@@ -20,6 +20,6 @@ Catalog and hub of the **Diagram Magic** family of LaTeX/TikZ diagram packages b
 | **aris-magic** | ARIS / Event-driven Process Chains (EPC) | WIP | https://xexeo.github.io/aris-magic/ |
 | **archmate-magic** | ArchiMate enterprise architecture | WIP | https://xexeo.github.io/archmate-magic/ |
 | **pertcpm-magic** | PERT/CPM project scheduling networks | WIP | https://xexeo.github.io/pertcpm-magic/ |
-| **organograma-magic** | Organization charts (organogramas) | WIP | https://xexeo.github.io/organograma-magic/ |
+| **organogram-magic** | Organization charts (organogramas) | WIP | https://xexeo.github.io/organogram-magic/ |
 
 License: LPPL 1.3c.
