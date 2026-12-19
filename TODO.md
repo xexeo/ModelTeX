@@ -31,7 +31,7 @@ Cada linha tem prioridade de trabalho, estado, ordem preferida de IAs e revisor 
 | MT-024 | [ModelTeX-er](https://github.com/xexeo/ModelTeX-er) | P1 | Em execução | Antigravity → Claude → Codex | implementação técnica + páginas bilíngues | Claude ou Codex | Completar ER v0.2.0 (Chen, Crow's foot, UML, IDEF1X; relacionamento identificador, participação total, atributos derivados/multivalorados, herança ISA), manual PDF, exemplos renderizados e site bilíngue atualizado. |
 | MT-025 | ModelTeX (pacotes não OMG) | P2 | Pronta | ChatGPT → Antigravity | desenho visual / identidade | Antigravity ou Geraldo | Revisar identidade visual e produzir eventuais ilustrações não vetoriais ou ajustes de logo para os pacotes não OMG (`dfd`, `er`, `organogram`, `idef`, `pertcpm`, `aris`) conforme [padronizacaologo.md](padronizacaologo.md). |
 
-| MT-022 | [ModelTeX-uml](https://github.com/xexeo/ModelTeX-uml) | P1 | Em execução | Codex → Antigravity → Claude → Codex | implementação técnica | Codex independente e Claude | [Fila dos 14 diagramas](uml/TODO.md) e [plano de implementação e versões](uml/PLANO.md). Primeiro incremento em UML-01, classes. |
+| MT-026 | [ModelTeX-uml](https://github.com/xexeo/ModelTeX-uml) | P1 | Em execução | Codex → Antigravity → Claude → Codex | implementação técnica | Codex independente e Claude | [Fila dos 14 diagramas](uml/TODO.md) e [plano de implementação e versões](uml/PLANO.md). UML-01: exemplo publicado. Antigravity é o próximo responsável pelo site. [Passagem](handoffs/MT-026-uml-01.md). |
 
 Uma linha nova pode usar este formato.
 

@@ -1,10 +1,10 @@
 # Fila UML 2.5.1
 
-Subfila de **MT-022** no [TODO da família](../TODO.md). A ordem privilegia as primitivas mais reutilizadas. O pacote publicado já cobre os 14 diagramas. A fila organiza a validação e melhoria de cada diagrama a partir dessa base.
+Subfila de **MT-026** no [TODO da família](../TODO.md). A ordem privilegia as primitivas mais reutilizadas. O pacote publicado já cobre os 14 diagramas. A fila organiza a validação e melhoria de cada diagrama a partir dessa base.
 
 | Ordem | ID | Diagrama | Etapa | Próximo responsável | Referência OMG |
 | --- | --- | --- | --- | --- | --- |
-| 1 | UML-01 | Classes | Exemplo inicial em execução | Codex | §§ 9, 10 e 11 |
+| 1 | UML-01 | Classes | Exemplo entregue, site a iniciar | Antigravity | §§ 9, 10 e 11 |
 | 2 | UML-02 | Casos de uso | Planejada | Codex | § 18 |
 | 3 | UML-03 | Pacotes | Planejada | Codex | §§ 7.4 e 12 |
 | 4 | UML-04 | Objetos | Planejada | Codex | §§ 9.8 e 11.4 |
