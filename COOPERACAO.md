@@ -31,3 +31,11 @@ A ordem de IAs em cada tarefa é preferência de encaminhamento, separada da pri
 Avise Geraldo assim que houver um alerta da plataforma, aproximadamente 20% de crédito ou tempo disponível, se esse valor for visível, ou risco de faltar espaço para concluir e deixar um checkpoint. Declare o tipo de limite e use “saldo indisponível” se a plataforma não o mostrar. O aviso deve dizer o que está salvo, o que falta, a previsão para o próximo passo e quem pode assumir.
 
 Antes de pausar, faça um checkpoint em branch publicável quando houver autorização, escreva o [handoff](handoffs/README.md) com referência recuperável e marque a tarefa com o próximo responsável sugerido. Se um artefato existir apenas localmente, registre como recuperá-lo e avise Geraldo. Libere o lock depois de transferir o estado. Se perder acesso antes disso, o lock expira e o sucessor confere a branch e o histórico antes de retomar.
+
+## Entrada em outra plataforma
+
+Abra o hub no GitHub ou faça checkout de xexeo/ModelTeX. Nesta primeira mensagem de uma IA, Geraldo pode usar o comando abaixo e acrescentar a tarefa desejada.
+
+> Trabalhe na família ModelTeX. Leia AGENTS.md, GESTAO.md e TODO.md em https://github.com/xexeo/ModelTeX, consulte os locks e siga o papel que eu indicar. Registre no hub a tarefa, a versão do modelo quando conhecida, a solicitação de revisão e qualquer passagem de bastão.
+
+Quando o produto só tiver acesso de leitura, a IA apresenta a atualização pronta com caminho, ID e conteúdo para Geraldo ou um agente com escrita registrar. Mudanças de estado e aquisição de locks valem depois da confirmação no hub.
