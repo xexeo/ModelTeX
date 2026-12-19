@@ -31,6 +31,8 @@ O ModelTeX é também o ponto de coordenação da família. Consulte a [fila e o
 | **ModelTeX-dmn** | OMG DMN 1.6 (DRD & decision tables) | v0.1.0 | https://xexeo.github.io/ModelTeX-dmn/ |
 | **ModelTeX-bmm** | OMG BMM 1.3 (Business Motivation Model) | v0.1.0 | https://xexeo.github.io/ModelTeX-bmm/ |
 | **ModelTeX-essence** | OMG Essence 1.2 (SEMAT alphas & state cards) | v0.1.0 | https://xexeo.github.io/ModelTeX-essence/ |
+| **ModelTeX-tables** | Native analysis tables, multipage tables and QFD | v0.1.0 | https://xexeo.github.io/ModelTeX-tables/ |
+| **ModelTeX-quadrants** | Quadrant charts and three-criterion analysis cubes | v0.1.0 | https://xexeo.github.io/ModelTeX-quadrants/ |
 | **ModelTeX-base** | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
 | **ModelTeX-dfd** | Data Flow Diagrams (Gane & Sarson, Yourdon) | WIP | https://xexeo.github.io/ModelTeX-dfd/ |
 | **ModelTeX-idef** | IDEF family (IDEF0, IDEF1X, IDEF3) | WIP | https://xexeo.github.io/ModelTeX-idef/ |

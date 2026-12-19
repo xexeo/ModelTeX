@@ -51,6 +51,8 @@ Todos os logos usam **exatamente as mesmas famílias de fonte**:
   - `ModelTeX-dmn`: `#25658F`
   - `ModelTeX-bmm`: `#A45C25`
   - `ModelTeX-essence`: `#7852A9`
+  - `ModelTeX-tables`: `#277583`
+  - `ModelTeX-quadrants`: `#425BA0`
 
 ## 5. Arquivos Derivados a Entregar
 Em cada repositório (raiz e `docs/`):
