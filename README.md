@@ -19,8 +19,8 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 
 | Package | Focus | Status | Website |
 | --- | --- | --- | --- |
-| **ModelTeX-uml** (`uml-magic`) | UML 2.5.1 (all 14 diagrams + XMI) | v1.0.0 | https://xexeo.github.io/ModelTeX-uml/ |
-| **ModelTeX-bpmn** (`bpmnx`) | OMG BPMN 2.0 (+ LuaLaTeX / Python) | Stable | https://xexeo.github.io/ModelTeX-bpmn/ |
+| **ModelTeX-uml** | UML 2.5.1 (all 14 diagrams + XMI) | v1.0.0 | https://xexeo.github.io/ModelTeX-uml/ |
+| **ModelTeX-bpmn** | OMG BPMN 2.0 (+ LuaLaTeX / Python) | Stable | https://xexeo.github.io/ModelTeX-bpmn/ |
 | **ModelTeX-er** (`er-magic`) | Entity-Relationship (Chen, Crow's foot, UML) | v0.1.0 | https://xexeo.github.io/ModelTeX-er/ |
 | **ModelTeX-base** (`base-magic`) | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
 | **ModelTeX-dfd** (`dfd-magic`) | Data Flow Diagrams (Gane & Sarson, Yourdon) | WIP | https://xexeo.github.io/ModelTeX-dfd/ |
