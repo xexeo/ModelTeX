@@ -27,6 +27,8 @@ Cada linha tem prioridade de trabalho, estado, ordem preferida de IAs e revisor 
 | MT-020 | [ModelTeX-bpmn](https://github.com/xexeo/ModelTeX-bpmn) | P1 | Em execução | Claude → Codex | implementação técnica | Codex ou Claude independente | Corrigir o manual no TeX Live (`\verb||` e `|` em `\texttt`) e concluir a renomeação bpmnx para ModelTeX-bpmn. Entregável: manual sem erros em LuaLaTeX. |
 | MT-021 | [ModelTeX-pertcpm](https://github.com/xexeo/ModelTeX-pertcpm) e [ModelTeX-idef](https://github.com/xexeo/ModelTeX-idef) e [ModelTeX-aris](https://github.com/xexeo/ModelTeX-aris) | P2 | Em execução | Claude → Codex | implementação técnica | Codex ou Claude independente | Código e exemplos de PERT/CPM (v0.1.0), IDEF0/3/5/1X (v0.2.0) e ARIS EPC/eEPC (v0.2.0) sobre o base. Entregável: manuais e exemplos verificados nas imagens. |
 
+| MT-022 | [ModelTeX-uml](https://github.com/xexeo/ModelTeX-uml) | P1 | Em execução | Codex → Antigravity → Claude → Codex | implementação técnica | Codex independente e Claude | [Fila dos 14 diagramas](uml/TODO.md) e [plano de implementação e versões](uml/PLANO.md). Primeiro incremento em UML-01, classes. |
+
 Uma linha nova pode usar este formato.
 
 ```text
