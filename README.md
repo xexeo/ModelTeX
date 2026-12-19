@@ -11,6 +11,8 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 
 O ModelTeX é também o ponto de coordenação da família. Consulte a [fila e o roteiro](TODO.md), a [gestão e os papéis](GESTAO.md) e o [modelo de cooperação](COOPERACAO.md). Agentes devem começar pelas [instruções compartilhadas](AGENTS.md), conferir os [locks](locks/), registrar [passagens de tarefa](handoffs/) e solicitar [revisão independente](reviews/).
 
+[Quadro local de acompanhamento](painel/) e [plano dos 14 diagramas UML](uml/PLANO.md).
+
 ## Overview
 
 **ModelTeX** brings together modular LaTeX/TikZ packages for authoring technical modeling diagrams directly inside the source of papers, books, theses, and slides. Every package follows three design principles:
