@@ -48,6 +48,9 @@ Todos os logos usam **exatamente as mesmas famílias de fonte**:
   - `ModelTeX-aris`: `#1F6FB2`
   - `ModelTeX-organogram`: `#6C7A89`
   - `ModelTeX-archimate`: `#B7950B`
+  - `ModelTeX-dmn`: `#25658F`
+  - `ModelTeX-bmm`: `#A45C25`
+  - `ModelTeX-essence`: `#7852A9`
 
 ## 5. Arquivos Derivados a Entregar
 Em cada repositório (raiz e `docs/`):

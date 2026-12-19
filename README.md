@@ -22,6 +22,9 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 | **ModelTeX-uml** | UML 2.5.1 (all 14 diagrams + XMI) | v1.0.0 | https://xexeo.github.io/ModelTeX-uml/ |
 | **ModelTeX-bpmn** | OMG BPMN 2.0 (+ LuaLaTeX / Python) | Stable | https://xexeo.github.io/ModelTeX-bpmn/ |
 | **ModelTeX-er** | Entity-Relationship (Chen, Crow's foot, UML) | v0.1.0 | https://xexeo.github.io/ModelTeX-er/ |
+| **ModelTeX-dmn** | OMG DMN 1.6 (DRD & decision tables) | v0.1.0 | https://xexeo.github.io/ModelTeX-dmn/ |
+| **ModelTeX-bmm** | OMG BMM 1.3 (Business Motivation Model) | v0.1.0 | https://xexeo.github.io/ModelTeX-bmm/ |
+| **ModelTeX-essence** | OMG Essence 1.2 (SEMAT alphas & state cards) | v0.1.0 | https://xexeo.github.io/ModelTeX-essence/ |
 | **ModelTeX-base** | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
 | **ModelTeX-dfd** | Data Flow Diagrams (Gane & Sarson, Yourdon) | WIP | https://xexeo.github.io/ModelTeX-dfd/ |
 | **ModelTeX-idef** | IDEF family (IDEF0, IDEF1X, IDEF3) | WIP | https://xexeo.github.io/ModelTeX-idef/ |
