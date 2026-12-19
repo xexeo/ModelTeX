@@ -28,7 +28,7 @@
   var hubHref = pt ? 'https://xexeo.github.io/ModelTeX/pt/' : 'https://xexeo.github.io/ModelTeX/';
   var packages = [
     { slug: 'modeltex-base',       short: 'Base',       full: 'modeltex-base',       url: 'https://xexeo.github.io/ModelTeX-base/',       hasPt: true },
-    { slug: 'modeltex-uml',        short: 'UML',        full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: false },
+    { slug: 'modeltex-uml',        short: 'UML',        full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true },
     { slug: 'modeltex-bpmn',       short: 'BPMN',       full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
     { slug: 'modeltex-er',         short: 'ER',         full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
     { slug: 'modeltex-dfd',        short: 'DFD',        full: 'modeltex-dfd',        url: 'https://xexeo.github.io/ModelTeX-dfd/',        hasPt: true },
