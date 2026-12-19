@@ -1,0 +1,191 @@
+/* Central chrome for all ModelTeX sites (sub-header bar, family pre-footer, and identification note).
+ *
+ * One file, one place to edit: each ModelTeX page loads
+ *     <script src="https://xexeo.github.io/assets/header.js" defer></script>
+ *     <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+ *     <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+ *
+ * Optional attributes on this <script> tag:
+ *   data-mode="hub"   : omits the ModelTeX sub-header bar (used on the ModelTeX hub itself).
+ *   data-note="..."   : custom identification / AI-use note (optional).
+ *
+ * Order-independent mounting:
+ *   - Top bar mounts immediately after `#xexeo-topbar` (or at the top of `<body>`).
+ *   - Family pre-footer + identification note mount immediately before `#xexeo-footer`
+ *     (or at the end of `<body>`, where `footer.js` appends after them).
+ *   - Replaces any legacy static `.mtx-bar`, `section#family`, and `.ai-note` blocks.
+ */
+(function () {
+  'use strict';
+  if (document.getElementById('modeltex-chrome-loaded')) { return; }
+
+  var script = document.currentScript || document.querySelector('script[src*="modeltex-chrome.js"]');
+  var isHub = script && script.getAttribute('data-mode') === 'hub';
+  var customNote = script ? script.getAttribute('data-note') : '';
+  var pt = /^pt/i.test(document.documentElement.lang || '');
+  var loc = (window.location.pathname || '').toLowerCase();
+
+  var hubHref = pt ? 'https://xexeo.github.io/ModelTeX/pt/' : 'https://xexeo.github.io/ModelTeX/';
+  var packages = [
+    { slug: 'modeltex-base',       short: 'Base',       full: 'modeltex-base',       url: 'https://xexeo.github.io/ModelTeX-base/',       hasPt: true },
+    { slug: 'modeltex-uml',        short: 'UML',        full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: false },
+    { slug: 'modeltex-bpmn',       short: 'BPMN',       full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
+    { slug: 'modeltex-er',         short: 'ER',         full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
+    { slug: 'modeltex-dfd',        short: 'DFD',        full: 'modeltex-dfd',        url: 'https://xexeo.github.io/ModelTeX-dfd/',        hasPt: true },
+    { slug: 'modeltex-idef',       short: 'IDEF',       full: 'modeltex-idef',       url: 'https://xexeo.github.io/ModelTeX-idef/',       hasPt: true },
+    { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',   full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
+    { slug: 'modeltex-aris',       short: 'ARIS',       full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
+    { slug: 'modeltex-organogram', short: 'Organogram', full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
+    { slug: 'modeltex-archimate',  short: 'ArchiMate',  full: 'modeltex-archimate',  url: 'https://xexeo.github.io/ModelTeX-archimate/',  hasPt: true },
+    { slug: 'modeltex-dmn',        short: 'DMN',        full: 'modeltex-dmn',        url: 'https://xexeo.github.io/ModelTeX-dmn/',        hasPt: true },
+    { slug: 'modeltex-bmm',        short: 'BMM',        full: 'modeltex-bmm',        url: 'https://xexeo.github.io/ModelTeX-bmm/',        hasPt: true },
+    { slug: 'modeltex-essence',    short: 'Essence',    full: 'modeltex-essence',    url: 'https://xexeo.github.io/ModelTeX-essence/',    hasPt: true },
+    { slug: 'modeltex-tables',     short: 'Tables',     full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
+    { slug: 'modeltex-quadrants',  short: 'Quadrants',  full: 'modeltex-quadrants',  url: 'https://xexeo.github.io/ModelTeX-quadrants/',  hasPt: true }
+  ];
+
+  function pkgHref(p) {
+    return (pt && p.hasPt) ? (p.url + 'pt/') : p.url;
+  }
+
+  function isCurrent(p) {
+    return loc.indexOf('/' + p.slug + '/') !== -1 || loc.endsWith('/' + p.slug);
+  }
+
+  var css =
+    '#modeltex-bar{all:initial;display:block;box-sizing:border-box;width:100%;background:#1B2540;' +
+    'border-bottom:1px solid rgba(224,138,46,.35);color:#E2E8F0;' +
+    'font:12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '#modeltex-bar *{box-sizing:border-box}' +
+    '#modeltex-bar .mc-wrap{max-width:1180px;margin:0 auto;padding:6px 20px;display:flex;align-items:center;' +
+    'gap:10px 14px;flex-wrap:wrap}' +
+    '#modeltex-bar .mc-brand{color:#FFFFFF;font-weight:800;font-size:13.5px;text-decoration:none;' +
+    'letter-spacing:.01em;border-bottom:2px solid #E08A2E;padding-bottom:1px}' +
+    '#modeltex-bar .mc-brand:hover{color:#F5B763}' +
+    '#modeltex-bar .mc-tag{color:#94A3B8;font-size:12px;margin-right:auto}' +
+    '#modeltex-bar .mc-links{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}' +
+    '#modeltex-bar .mc-links a{color:#CBD5E1;text-decoration:none;font-size:12px;font-weight:600;' +
+    'padding:2px 6px;border-radius:4px;transition:background .15s,color .15s}' +
+    '#modeltex-bar .mc-links a:hover{background:rgba(255,255,255,.1);color:#FFFFFF}' +
+    '#modeltex-bar .mc-links a.mc-active{background:rgba(224,138,46,.22);color:#FDE68A}' +
+
+    '#modeltex-family-prefooter{all:initial;display:block;box-sizing:border-box;width:100%;background:#F8FAFC;' +
+    'border-top:1px solid #E2E8F0;padding:40px 20px 36px;color:#1E293B;' +
+    'font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '#modeltex-family-prefooter *{box-sizing:border-box}' +
+    '#modeltex-family-prefooter .mf-wrap{max-width:1080px;margin:0 auto}' +
+    '#modeltex-family-prefooter h2{margin:0 0 6px;font-size:24px;line-height:1.25;font-weight:800;color:#0F172A}' +
+    '#modeltex-family-prefooter p{margin:0 0 18px;font-size:14.5px;color:#475569}' +
+    '#modeltex-family-prefooter code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;' +
+    'background:#E2E8F0;color:#0F172A;padding:1px 5px;border-radius:4px}' +
+    '#modeltex-family-prefooter .mf-pills{display:flex;flex-wrap:wrap;gap:9px}' +
+    '#modeltex-family-prefooter .mf-pill{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;' +
+    'border:1px solid #CBD5E1;background:#FFFFFF;color:#1E293B;text-decoration:none;font-size:13.5px;font-weight:600;' +
+    'transition:border-color .15s,background .15s,color .15s,transform .12s}' +
+    '#modeltex-family-prefooter .mf-pill:hover{border-color:#1B2540;background:#EEF2FF;color:#1B2540;transform:translateY(-1px)}' +
+    '#modeltex-family-prefooter .mf-pill.mf-hub{background:#1B2540;border-color:#1B2540;color:#FFFFFF}' +
+    '#modeltex-family-prefooter .mf-pill.mf-hub:hover{background:#2B3A63;color:#FDE68A}' +
+    '#modeltex-family-prefooter .mf-pill.mf-cur{border-color:#E08A2E;background:#FFF7ED;color:#9A3412}' +
+
+    '#modeltex-id-note{all:initial;display:block;box-sizing:border-box;width:100%;background:#F1F5F9;' +
+    'border-top:1px solid #E2E8F0;padding:14px 20px;color:#475569;text-align:center;' +
+    'font:12.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '#modeltex-id-note *{box-sizing:border-box}' +
+    '#modeltex-id-note .mi-wrap{max-width:1080px;margin:0 auto}' +
+    '#modeltex-id-note a{color:#1B2540;font-weight:600;text-decoration:none}' +
+    '#modeltex-id-note a:hover{text-decoration:underline}' +
+    '@media (max-width:720px){#modeltex-bar .mc-tag{display:none}}';
+
+  function buildTopBar() {
+    var bar = document.createElement('div');
+    bar.id = 'modeltex-bar';
+    bar.setAttribute('role', 'navigation');
+    bar.setAttribute('aria-label', pt ? 'Navegação da família ModelTeX' : 'ModelTeX family navigation');
+    var linksHtml = packages.filter(function (p) { return p.slug !== 'modeltex-base'; }).map(function (p) {
+      var cls = isCurrent(p) ? ' class="mc-active" aria-current="page"' : '';
+      return '<a href="' + pkgHref(p) + '"' + cls + '>' + p.short + '</a>';
+    }).join('');
+    bar.innerHTML =
+      '<div class="mc-wrap">' +
+        '<a class="mc-brand" href="' + hubHref + '">ModelTeX</a>' +
+        '<span class="mc-tag">' + (pt ? 'Diagramas para LaTeX e TikZ' : 'Diagrams for LaTeX &amp; TikZ') + '</span>' +
+        '<span class="mc-links">' + linksHtml + '</span>' +
+      '</div>';
+    return bar;
+  }
+
+  function buildFamilyPrefooter() {
+    var sec = document.createElement('section');
+    sec.id = 'modeltex-family-prefooter';
+    sec.setAttribute('aria-label', pt ? 'A família ModelTeX' : 'The ModelTeX family');
+    var pillsHtml = '<a class="mf-pill mf-hub" href="' + hubHref + '">ModelTeX</a>' +
+      packages.map(function (p) {
+        var cls = isCurrent(p) ? 'mf-pill mf-cur' : 'mf-pill';
+        var cur = isCurrent(p) ? ' aria-current="page"' : '';
+        return '<a class="' + cls + '" href="' + pkgHref(p) + '"' + cur + '>' + p.full + '</a>';
+      }).join('');
+    sec.innerHTML =
+      '<div class="mf-wrap">' +
+        '<h2>' + (pt ? 'A família ModelTeX' : 'The ModelTeX family') + '</h2>' +
+        '<p>' + (pt
+          ? 'Todos os pacotes compartilham a mesma linguagem visual e o núcleo comum <code>modeltex-base</code>.'
+          : 'All packages share the same visual design language and the common <code>modeltex-base</code> core.') + '</p>' +
+        '<div class="mf-pills">' + pillsHtml + '</div>' +
+      '</div>';
+    return sec;
+  }
+
+  function buildIdNote() {
+    var div = document.createElement('div');
+    div.id = 'modeltex-id-note';
+    var defaultText = pt
+      ? 'Por <a href="https://xexeo.net" target="_blank" rel="noopener">Geraldo Xexéo</a>, Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro. Parte da família <a href="' + hubHref + '">ModelTeX</a> (código aberto, LPPL 1.3c). Declaração de uso de IA: pacotes e documentação bilíngue desenvolvidos com auxílio de IA.'
+      : 'By <a href="https://xexeo.net" target="_blank" rel="noopener">Geraldo Xexéo</a>, Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro. Part of the <a href="' + hubHref + '">ModelTeX</a> family (open source, LPPL 1.3c). Declaration of AI use: packages and bilingual documentation developed with AI assistance.';
+    div.innerHTML = '<div class="mi-wrap">' + (customNote || defaultText) + '</div>';
+    return div;
+  }
+
+  function mount() {
+    if (document.getElementById('modeltex-chrome-loaded')) { return; }
+    var marker = document.createElement('meta');
+    marker.id = 'modeltex-chrome-loaded';
+    (document.head || document.documentElement).appendChild(marker);
+
+    var style = document.createElement('style');
+    style.id = 'modeltex-chrome-style';
+    style.textContent = css;
+    (document.head || document.documentElement).appendChild(style);
+
+    // Remove legacy static duplicates so the central component is the single source of truth.
+    Array.prototype.forEach.call(document.querySelectorAll('.mtx-bar, #modeltex-bar, section#family, .ai-note'), function (el) {
+      if (el.parentNode) { el.parentNode.removeChild(el); }
+    });
+
+    // 1. Sub-header bar right below #xexeo-topbar (unless hub mode)
+    if (!isHub) {
+      var bar = buildTopBar();
+      var xTop = document.getElementById('xexeo-topbar');
+      if (xTop && xTop.parentNode) {
+        xTop.parentNode.insertBefore(bar, xTop.nextSibling);
+      } else if (document.body.firstChild) {
+        document.body.insertBefore(bar, document.body.firstChild);
+      } else {
+        document.body.appendChild(bar);
+      }
+    }
+
+    // 2. Family pre-footer + identification note right before #xexeo-footer
+    var pref = buildFamilyPrefooter();
+    var note = buildIdNote();
+    var xFoot = document.getElementById('xexeo-footer');
+    if (xFoot && xFoot.parentNode) {
+      xFoot.parentNode.insertBefore(pref, xFoot);
+      xFoot.parentNode.insertBefore(note, xFoot);
+    } else {
+      document.body.appendChild(pref);
+      document.body.appendChild(note);
+    }
+  }
+
+  if (document.body) { mount(); } else { document.addEventListener('DOMContentLoaded', mount); }
+})();
