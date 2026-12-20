@@ -23,8 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 1 | `modeltex-structurechart` | A | A | — | Stevens, Myers & Constantine, Structured Design (IBM Systems Journal, 1974); Yourdon & Constantine, Structured Design (1979) | Constantine & Yourdon Structure Charts: modules, predefined/library modules (sidebars), call arrows, data couples (hollow circle), control couples/flags (filled circle), conditional diamonds, and loop arcs |
-| 11 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
+| 1 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
 | 10 | `modeltex-ovm` | A | A | — | Pohl, Böckle & van der Linden, Software Product Line Engineering (2005); ISO/IEC 26550 | Orthogonal Variability Models (Variation Points, Variants, constraints); complements `modeltex-feature` |
 | 11 | `modeltex-sdl` | M | A | P | ITU-T Z.100 series (public availability to confirm by edition) | SDL tools; SDL/GR |
 | 12 | `modeltex-msc` | M | A | P | ITU-T Z.120 (public availability to confirm by edition) | MSC tools; coordinate with SDL and UML |
