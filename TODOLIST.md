@@ -25,6 +25,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 |---:|---|:---:|:---:|:---:|---|---|
 | 12 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
 | 13 | `modeltex-ovm` | A | A | — | Pohl, Böckle & van der Linden, Software Product Line Engineering (2005); ISO/IEC 26550 | Orthogonal Variability Models (Variation Points, Variants, constraints); complements `modeltex-feature` |
+| 14 | `modeltex-ibis` | A | A | — | Kunz & Rittel (1970); Conklin & Begeman, gIBIS (1988, DOI `10.1145/58566.59297`); MacLean et al., QOC (1991) | Design rationale & deliberation graphs: IBIS / Compendium (Issues, Positions, Pros/Cons, Decisions) and QOC profile; complements `modeltex-argument` |
 | 13 | `modeltex-sdl` | M | A | P | ITU-T Z.100 series (public availability to confirm by edition) | SDL tools; SDL/GR |
 | 14 | `modeltex-msc` | M | A | P | ITU-T Z.120 (public availability to confirm by edition) | MSC tools; coordinate with SDL and UML |
 | 15 | `modeltex-bayes` | M | A | — | Koller & Friedman, Probabilistic Graphical Models (2009) | Graphviz; distinguish factor graphs and plate notation |
