@@ -1,0 +1,109 @@
+%%
+%% This is file `modeltex-ssm-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-ssm.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-ssm-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-ssm.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-ssm}
+\begin{document}
+\begin{ssmdiagram}[name=ssm-full]
+  \SSMExternal[at={(-7.5,2.0)}]{ext_in}{Stakeholder\\Needs}
+  \SSMExternal[at={(7.5,2.0)}]{ext_out}{Improved\\Service}
+  \SSMActivity[num=1,at={(-3.2,2.0)}]{a1}{Appreciate\\situation}
+  \SSMActivity[num=2,at={(0.4,2.0)}]{a2}{Formulate\\plan}
+  \SSMActivity[num=3,at={(4.0,2.0)}]{a3}{Execute\\operations}
+  \SSMMonitor[num=4,criteria={E1, E2, E3},at={(-1.4,-1.0)}]{m1}{Monitor\\against 3E}
+  \SSMControl[num=5,at={(3.0,-1.0)}]{c1}{Take control\\action}
+  \SSMInput{ext_in}{a1}{mandate}
+  \SSMInput{a3}{ext_out}{output}
+  \SSMDepend{a1}{a2}{}
+  \SSMDepend{a2}{a3}{}
+  \SSMDepend{m1}{c1}{3E gap}
+  \SSMFeedback{a3.south west}{m1.north east}{metrics}
+  \SSMFeedback[bend right=20]{c1.north east}{a3.south}{adjust}
+  \SSMControlSystem{cs1}{Monitoring \& Control (3E)}{(m1)(c1)}
+  \SSMBoundary{bnd1}{Operational Human Activity System}{(a1)(a2)(a3)(cs1)}
+\end{ssmdiagram}
+\typeout{SSM TEST full passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ssmdiagram}[name=ssm-invalid]
+  \SSMActivity[num=1,at={(0,0)}]{x}{First Activity}
+  \SSMActivity[num=2,at={(3,0)}]{x}{Duplicate ID}
+  \SSMDepend{x}{missing}{depends}
+  \SSMBoundary{bg}{Bad Boundary}{x,ghost}
+\end{ssmdiagram}
+\endgroup
+\typeout{SSM TEST invalid passed}
+
+\begin{ssmdiagram}[monochrome,name=ssm-mono]
+  \SSMExternal[at={(-7.0,1.6)}]{em1}{External Input}
+  \SSMActivity[num=1,at={(-2.8,1.6)}]{am1}{Activity One}
+  \SSMActivity[num=2,at={(2.0,1.6)}]{am2}{Activity Two}
+  \SSMMonitor[num=3,criteria={E1, E2, E3, E4, E5},at={(-2.2,-1.2)}]{mm1}{Monitor 5E}
+  \SSMControl[num=4,at={(2.4,-1.2)}]{cm1}{Control Action}
+  \SSMInput{em1}{am1}{in}
+  \SSMDepend{am1}{am2}{requires}
+  \SSMDepend{mm1}{cm1}{5E gap}
+  \SSMFeedback[bend left=18]{am2.south west}{mm1.north east}{measure}
+  \SSMFeedback[bend right=18]{cm1.north}{am2.south}{adjust}
+  \SSMControlSystem{csm}{5E Subsystem}{(mm1)(cm1)}
+  \SSMBoundary{bm}{System Boundary}{(am1)(am2)(csm)}
+\end{ssmdiagram}
+\typeout{SSM TEST monochrome passed}
+
+\begingroup
+\ModelTeXModelElement{act-model}{PurposefulActivity}{Core Activity}
+\ModelTeXSetStyle{ssm/activity}{fill=teal!14,draw=teal!80!black}
+\ModelTeXSetStyle{ssm/feedback}{draw=blue!70!black}
+\begin{ssmdiagram}[name=ssm-restyle]
+  \SSMActivity[num=1,model=act-model,at={(0,0)}]{s1}{Styled Activity}
+  \SSMMonitor[num=2,at={(4.4,0)}]{s2}{Monitor}
+  \SSMFeedback[bend left=20]{s1}{s2}{styled arc}
+\end{ssmdiagram}
+\endgroup
+\begin{ssmdiagram}[name=ssm-iso]
+  \SSMActivity[num=1,at={(0,0)}]{s1}{Isolated Activity}
+\end{ssmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SSM TEST restyle-iso passed}
+
+\begin{ssmdiagram}[name=ssm-routing]
+  \SSMActivity[num=1,at={(0,0)}]{r1}{Activity A}
+  \SSMMonitor[num=2,criteria={{E1: Efficacy\\E2: Efficiency}},at={(5.8,0)}]{r2}{Monitor B}
+  \SSMFeedback[bend left=24,label at=0.45]{r1}{r2}{{feedback, check}}
+  \SSMFeedback[bend right=24,label at=0.5]{r2}{r1}{corrective loop}
+  \SSMDepend[route=hvh,turn=0.4]{r1.south}{r2.south}{step}
+  \SSMControlSystem{rc}{Control}{(r1)(r2)}
+  \SSMBoundary{rb}{Outer}{r1,r2,rc}
+\end{ssmdiagram}
+\typeout{SSM TEST routing passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-ssm-tests.tex'.
