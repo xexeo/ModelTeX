@@ -16,4 +16,3 @@ Regra de coordenaÃ§Ã£o:
 - ModelTeX-sdmn
 - ModelTeX-spem
 - ModelTeX-sysml
-- ModelTeX-tables
