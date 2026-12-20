@@ -14,4 +14,3 @@ Regra de coordenaÃ§Ã£o:
 - ModelTeX-quadrants
 - ModelTeX-sdmn
 - ModelTeX-spem
-- ModelTeX-sysml
