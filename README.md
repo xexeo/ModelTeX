@@ -4,18 +4,18 @@
 
 # ModelTeX-feature
 
-> **Status:** In development (WIP)
-
-**FODA Feature Models (Kang et al. 1990 / FeatureIDE) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
+**FODA Feature Models (Kang et al. 1990; FeatureIDE, Thüm et al. 2014) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
 - **Web page (EN):** https://xexeo.github.io/ModelTeX-feature/
 - **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-feature/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX-feature/manual.pdf
+- **Version:** `0.1.0`
 
-## Planned Scope
+## Features
 
-- **Feature Nodes:** `\Feature` (root, concrete, and `abstract` italic/dashed features, plus optional `card=[m..n]` annotations).
-- **Hierarchical Decomposition:** `\FMandatory` (filled circle `●`), `\FOptional` (open circle `○`), `\FXorGroup` (open alternative arc between children), `\FOrGroup` (filled inclusive-or arc between children), and `\FCardGroup` (cardinality `[m..n]` arc).
-- **Cross-Tree Constraints:** `\FRequires` (dashed single arrow) and `\FExcludes` (dashed bidirectional arrow), plus an optional legend/constraint box (`\FConstraints`).
+- **Feature Nodes:** `\Feature` supporting `root`, `abstract` (dashed/italic), `card=[m..n]`, and local `color=` overrides.
+- **Variability & Decomposition:** `\FMandatory` (filled circle `●`), `\FOptional` (open circle `○`), `\FXorGroup` (open alternative arc), `\FOrGroup` (filled inclusive-or sector), and `\FCardGroup` (cardinality-annotated arc).
+- **Cross-Tree Constraints:** `\FRequires` (dashed arrow), `\FExcludes` (bidirectional dashed arrow), and `\FConstraints` (propositional constraints box).
 - **OMG DD 1.1 & Monochrome:** Full ID/endpoint validation via `modeltex-base`, global/scoped `\ModelTeXSetStyle`, and strict black-and-white `[monochrome]` output verified on both `pdfLaTeX` and `LuaLaTeX`.
 
 ## Repository Structure
