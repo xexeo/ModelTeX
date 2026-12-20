@@ -1,9 +1,9 @@
-# ModelTeX OMG Diagram Definition 1.1 Architecture (`omgdd`)
+# ModelTeX OMG Diagram Definition 1.1 Architecture
 
-Use the `omgdd` branch of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base/tree/omgdd) (`v0.6.0+`) as the shared core for every notation package in the ModelTeX ecosystem. `modeltex-base` implements the three normative layers of **OMG Diagram Definition 1.1** (`formal/2015-06-01`) — **Diagram Common (DC)**, **Diagram Interchange (DI)**, and **Diagram Graphics (DG)** — directly in LaTeX3 and TikZ, and also generates `modeltex-basic.sty` as the general-purpose front end.
+Use `main` of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base) (`v0.6.1+`) as the shared core for every notation package in the ModelTeX ecosystem. `modeltex-base` implements the three normative layers of **OMG Diagram Definition 1.1** (`formal/2015-06-01`) — **Diagram Common (DC)**, **Diagram Interchange (DI)**, and **Diagram Graphics (DG)** — directly in LaTeX3 and TikZ, and also generates `modeltex-basic.sty` as the general-purpose front end.
 
-- **Core manual (4-phase literate PDF):** [`ModelTeX-base/docs/manual.pdf`](https://github.com/xexeo/ModelTeX-base/blob/omgdd/docs/manual.pdf)
-- **Normative OMG DD 1.1 reference index:** [`ModelTeX-base/refs/OMG-DD-1.1.md`](https://github.com/xexeo/ModelTeX-base/blob/omgdd/refs/OMG-DD-1.1.md)
+- **Core manual (4-phase literate PDF):** [`ModelTeX-base/docs/manual.pdf`](https://github.com/xexeo/ModelTeX-base/blob/main/docs/manual.pdf)
+- **Normative OMG DD 1.1 reference index:** [`ModelTeX-base/refs/OMG-DD-1.1.md`](https://github.com/xexeo/ModelTeX-base/blob/main/refs/OMG-DD-1.1.md)
 - **Literate programming workflow:** [`AGENTS.md`](AGENTS.md)
 
 ---
