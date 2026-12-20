@@ -49,6 +49,7 @@
     { slug: 'modeltex-ibis',         short: 'IBIS',            full: 'modeltex-ibis',         url: 'https://xexeo.github.io/ModelTeX-ibis/',         hasPt: true },
     { slug: 'modeltex-idef',         short: 'IDEF',            full: 'modeltex-idef',         url: 'https://xexeo.github.io/ModelTeX-idef/',         hasPt: true },
     { slug: 'modeltex-jackson',      short: 'Jackson',         full: 'modeltex-jackson',      url: 'https://xexeo.github.io/ModelTeX-jackson/',      hasPt: true },
+    { slug: 'modeltex-kg',           short: 'Knowledge Graph', full: 'modeltex-kg',           url: 'https://xexeo.github.io/ModelTeX-kg/',           hasPt: true },
     { slug: 'modeltex-machinations', short: 'Machinations',    full: 'modeltex-machinations', url: 'https://xexeo.github.io/ModelTeX-machinations/', hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram',      full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
@@ -63,6 +64,7 @@
     { slug: 'modeltex-story',      short: 'Story',           full: 'modeltex-story',      url: 'https://xexeo.github.io/ModelTeX-story/',      hasPt: true },
     { slug: 'modeltex-sysml',      short: 'SysML',           full: 'modeltex-sysml',      url: 'https://xexeo.github.io/ModelTeX-sysml/',      hasPt: true },
     { slug: 'modeltex-tables',     short: 'Tables',          full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
+    { slug: 'modeltex-trees',      short: 'Trees',           full: 'modeltex-trees',      url: 'https://xexeo.github.io/ModelTeX-trees/',      hasPt: true },
     { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true }
   ];
 

@@ -23,9 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 1 | `modeltex-kg` | A | A | P | W3C RDF 1.1 / RDF-star; Hogan et al., Knowledge Graphs (2021); ISO/IEC 39075 (GQL) / Neo4j Arrows | Two profiles: W3C RDF (IRI ovals, literal boxes, blank nodes) and Labeled Property Graphs (circles with `:Label` and `{k:v}` properties); distinct from `modeltex-ontology` (OWL/VOWL) |
-| 6 | `modeltex-trees` | M | A | — | Cormen et al., Introduction to Algorithms | forest; distinguish semantic API |
-| 7 | `modeltex-ontology` | M | M | P | W3C OWL 2 (open, not graphical); VOWL specification | WebVOWL; coordinate with ODM |
+| 1 | `modeltex-ontology` | M | M | P | W3C OWL 2 (open, not graphical); VOWL specification | WebVOWL; coordinate with ODM |
 | 8 | `modeltex-ssm` | B | B | — | Checkland, Systems Thinking, Systems Practice (1981) | Conceptual activity models only; rich pictures excluded as informal |
 | 9 | `modeltex-jackson` *(v0.2.0)* | A | A | — | Jackson, Principles of Program Design (1975); Jackson, System Development (1983); UWaterloo CS446 | Completeness expansion: JSP backtracking (`posit`/`quit`/`admit`), conditions, SND & program inversion + JSD ESD, SSD (data streams, state vectors, `||` multiplicity, rough merges) and SID (scheduler, inverted processes, SV databases, buffers) |
 | 10 | `modeltex-structurechart` | A | A | — | Stevens, Myers & Constantine, Structured Design (IBM Systems Journal, 1974); Yourdon & Constantine, Structured Design (1979) | Constantine & Yourdon Structure Charts: modules, predefined/library modules (sidebars), call arrows, data couples (hollow circle), control couples/flags (filled circle), conditional diamonds, and loop arcs |
