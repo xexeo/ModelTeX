@@ -4,20 +4,19 @@
 
 # ModelTeX-nassi
 
-> **Status:** In development (WIP)
-
-**Nassi–Shneiderman structograms (DIN 66261) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on `modeltex-base` (OMG Diagram Definition 1.1).
+**Nassi–Shneiderman structograms (DIN 66261) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family. Because a structogram is a recursive top-down tiled layout rather than a node-and-edge graph, `nassidiagram` renders directly on `tikzpicture` while reusing `modeltex-base` for the shared `DG::Style` registry (`\ModelTeXDeclareStyle` / `\ModelTeXSetStyle`) and `\diagramfit`.
 
 - **Web page (EN):** https://xexeo.github.io/ModelTeX-nassi/
 - **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-nassi/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX-nassi/manual.pdf
+- **Version:** `0.1.0`
 
-## Planned Scope
+## Features
 
-- Sequential blocks: `\NSHeader`, `\NSProcess`, `\NSCall` (DIN 66261 vertical sidebars), and `\NSExit`.
-- Binary selection (`\NSIf`, `\NSIfThen`) with diagonal condition triangles (DIN 66261).
-- Multi-way selection (`\NSSwitch` / `\NSCase`) with diagonal header and automatic column alignment.
-- Pre-test (`\NSWhile` / `\NSFor`), post-test (`\NSRepeat`), and endless (`\NSForever`) loop blocks.
-- Parallel execution (`\NSParallel` / `\NSBranch`), scoped restyling via `\ModelTeXSetStyle`, and pure black-and-white `[monochrome]` mode.
+- **Complete DIN 66261 constructs:** `\NSHeader`, `\NSProcess` (`\NSStmt`), `\NSCall` (vertical sidebars), `\NSExit` (left exit arrow), `\NSIf` / `\NSIfThen` (diagonal condition triangle), `\NSSwitch` / `\NSCase` (multi-way selection), `\NSWhile` / `\NSFor` (L-shaped pre-test loop), `\NSRepeat` (inverted-L post-test loop), `\NSForever` (C-shaped endless loop), and `\NSParallel` / `\NSBranch` (parallel execution).
+- **Arbitrary recursive nesting:** Automatic text-height measurement and flush column-bottom alignment across nested selections, switches, loops, and parallel blocks.
+- **Global & local restyling + monochrome:** Full support for `\ModelTeXSetStyle`, local `color=` / TikZ options, and strict black-and-white `[monochrome]` output.
+- **Dual-engine verified:** Tested on both `pdfLaTeX` and `LuaLaTeX`.
 
 ## Repository Structure
 
