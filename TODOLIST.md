@@ -24,35 +24,35 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
 | 1 | `modeltex-gameflow` | M | A | — | No dominant diagram standard identified; define scope | Game design progression maps |
-| 3 | `modeltex-decision` | M | A | — | Raiffa, Decision Analysis (1968) | Decision analysis tools; distinguish DMN |
-| 4 | `modeltex-goals` | M | M | P | ITU-T Z.151 (GRL); iStar 2.0 guide; KAOS literature | jUCMNav; separate profiles |
-| 5 | `modeltex-concept` | M | M | — | Novak & Gowin, Learning How to Learn (1984) | CmapTools |
-| 6 | `modeltex-kg` | A | A | P | W3C RDF 1.1 / RDF-star; Hogan et al., Knowledge Graphs (2021); ISO/IEC 39075 (GQL) / Neo4j Arrows | Two profiles: W3C RDF (IRI ovals, literal boxes, blank nodes) and Labeled Property Graphs (circles with `:Label` and `{k:v}` properties); distinct from `modeltex-ontology` (OWL/VOWL) |
-| 7 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
-| 8 | `modeltex-ovm` | A | A | — | Pohl, Böckle & van der Linden, Software Product Line Engineering (2005); ISO/IEC 26550 | Orthogonal Variability Models (Variation Points, Variants, constraints); complements `modeltex-feature` |
-| 9 | `modeltex-sdl` | M | A | P | ITU-T Z.100 series (public availability to confirm by edition) | SDL tools; SDL/GR |
-| 10 | `modeltex-msc` | M | A | P | ITU-T Z.120 (public availability to confirm by edition) | MSC tools; coordinate with SDL and UML |
-| 11 | `modeltex-bayes` | M | A | — | Koller & Friedman, Probabilistic Graphical Models (2009) | Graphviz; distinguish factor graphs and plate notation |
-| 12 | `modeltex-queueing` | M | A | — | Kleinrock, Queueing Systems (1975–1976) | queueing network textbook examples |
-| 13 | `modeltex-argument` | M | A | — | Toulmin, The Uses of Argument (1958); Dung (1995) | Argdown; coordinate with SACM |
-| 14 | `modeltex-trace` | M | A | — | Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (1978) | Space-time diagrams in distributed systems literature |
-| 15 | `modeltex-trees` | M | A | — | Cormen et al., Introduction to Algorithms | forest; distinguish semantic API |
-| 16 | `modeltex-ontology` | M | M | P | W3C OWL 2 (open, not graphical); VOWL specification | WebVOWL; coordinate with ODM |
+| 2 | `modeltex-decision` | M | A | — | Raiffa, Decision Analysis (1968) | Decision analysis tools; distinguish DMN |
+| 3 | `modeltex-goals` | M | M | P | ITU-T Z.151 (GRL); iStar 2.0 guide; KAOS literature | jUCMNav; separate profiles |
+| 4 | `modeltex-concept` | M | M | — | Novak & Gowin, Learning How to Learn (1984) | CmapTools |
+| 5 | `modeltex-kg` | A | A | P | W3C RDF 1.1 / RDF-star; Hogan et al., Knowledge Graphs (2021); ISO/IEC 39075 (GQL) / Neo4j Arrows | Two profiles: W3C RDF (IRI ovals, literal boxes, blank nodes) and Labeled Property Graphs (circles with `:Label` and `{k:v}` properties); distinct from `modeltex-ontology` (OWL/VOWL) |
+| 6 | `modeltex-trees` | M | A | — | Cormen et al., Introduction to Algorithms | forest; distinguish semantic API |
+| 7 | `modeltex-ontology` | M | M | P | W3C OWL 2 (open, not graphical); VOWL specification | WebVOWL; coordinate with ODM |
+| 8 | `modeltex-ssm` | B | B | — | Checkland, Systems Thinking, Systems Practice (1981) | Conceptual activity models only; rich pictures excluded as informal |
+| 9 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
+| 10 | `modeltex-ovm` | A | A | — | Pohl, Böckle & van der Linden, Software Product Line Engineering (2005); ISO/IEC 26550 | Orthogonal Variability Models (Variation Points, Variants, constraints); complements `modeltex-feature` |
+| 11 | `modeltex-sdl` | M | A | P | ITU-T Z.100 series (public availability to confirm by edition) | SDL tools; SDL/GR |
+| 12 | `modeltex-msc` | M | A | P | ITU-T Z.120 (public availability to confirm by edition) | MSC tools; coordinate with SDL and UML |
+| 13 | `modeltex-bayes` | M | A | — | Koller & Friedman, Probabilistic Graphical Models (2009) | Graphviz; distinguish factor graphs and plate notation |
+| 14 | `modeltex-queueing` | M | A | — | Kleinrock, Queueing Systems (1975–1976) | queueing network textbook examples |
+| 15 | `modeltex-argument` | M | A | — | Toulmin, The Uses of Argument (1958); Dung (1995) | Argdown; coordinate with SACM |
+| 16 | `modeltex-trace` | M | A | — | Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (1978) | Space-time diagrams in distributed systems literature |
 | 17 | `modeltex-opm` | M | M | ? | ISO 19450; Dori, Object-Process Methodology (2002) | OPCloud |
 | 18 | `modeltex-vsm` | M | M | — | Rother & Shook, Learning to See (1999) | Lean Enterprise Institute |
 | 19 | `modeltex-devs` | M | M | — | Zeigler et al., Theory of Modeling and Simulation | DEVS tools |
-| 29 | `modeltex-faulttree` | B | M | ? | IEC 61025 | Coordinate with RAAML; prefer extension if sufficient |
-| 30 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
-| 31 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
-| 32 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
-| 33 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
-| 34 | `modeltex-grafcet` | B | M | ? | IEC 60848; IEC 61131-3 (SFC distinct) | Automation tools |
-| 35 | `modeltex-hasse` | B | M | — | Davey & Priestley, Introduction to Lattices and Order | SageMath |
-| 36 | `modeltex-block` | B | M | — | Ogata, Modern Control Engineering | Simulink |
-| 37 | `modeltex-bondgraph` | B | B | — | Karnopp, Margolis & Rosenberg, System Dynamics: Modeling, Simulation, and Control of Mechatronic Systems | 20-sim |
-| 38 | `modeltex-timing` | B | B | — | Digital design textbooks; protocol-specific standards | tikz-timing; WaveDrom |
-| 39 | `modeltex-sankey` | B | B | — | Sankey diagram literature; no single normative notation assumed | SankeyMATIC |
-| 40 | `modeltex-ssm` | B | B | — | Checkland, Systems Thinking, Systems Practice (1981) | Conceptual activity models only; rich pictures excluded as informal |
+| 20 | `modeltex-faulttree` | B | M | ? | IEC 61025 | Coordinate with RAAML; prefer extension if sufficient |
+| 21 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
+| 22 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
+| 23 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
+| 24 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
+| 25 | `modeltex-grafcet` | B | M | ? | IEC 60848; IEC 61131-3 (SFC distinct) | Automation tools |
+| 26 | `modeltex-hasse` | B | M | — | Davey & Priestley, Introduction to Lattices and Order | SageMath |
+| 27 | `modeltex-block` | B | M | — | Ogata, Modern Control Engineering | Simulink |
+| 28 | `modeltex-bondgraph` | B | B | — | Karnopp, Margolis & Rosenberg, System Dynamics: Modeling, Simulation, and Control of Mechatronic Systems | 20-sim |
+| 29 | `modeltex-timing` | B | B | — | Digital design textbooks; protocol-specific standards | tikz-timing; WaveDrom |
+| 30 | `modeltex-sankey` | B | B | — | Sankey diagram literature; no single normative notation assumed | SankeyMATIC |
 
 ## Escopo e dependências
 
