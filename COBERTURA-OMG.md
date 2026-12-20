@@ -11,17 +11,9 @@ Este quadro registra a cobertura técnica dos três pacotes. Use a edição form
 
 ## ModelTeX-SPEM
 
-[SPEM 2.0, documento formal/08-04-01](https://www.omg.org/spec/SPEM/2.0/PDF) · [Repositório](https://github.com/xexeo/ModelTeX-spem)
+A versão 0.3.0 inclui as cinco vistas do capítulo 15, exemplos editáveis, notação de perfil UML e um registro de 66 tipos de elemento e 26 tipos de relação. O guia e o manual introduzem o método, explicam os comandos e citam a norma. [SPEM 2.0](https://www.omg.org/spec/SPEM/2.0/PDF) · [Matriz detalhada](https://github.com/xexeo/ModelTeX-spem/blob/main/COBERTURA.md) · [Manual](https://xexeo.github.io/ModelTeX-spem/manual.pdf)
 
-| Área da norma | Entrega a verificar |
-| --- | --- |
-| Núcleo e estrutura de processo, capítulos 8–9 | Elementos de trabalho, parâmetros, participantes, responsabilidades, decomposição, sequência e reutilização de atividades. A versão inicial tem atividades, marcos, alguns vínculos e a sequência visual. |
-| Comportamento, capítulo 10 | Referências para modelos comportamentais e conexões entre comportamento e parâmetros. |
-| Conteúdo gerenciado e conteúdo de método, capítulos 11–12 | Descrições, categorias, orientações, métricas, etapas, qualificações, ferramentas e definições reutilizáveis. A versão inicial tem definições de tarefa, papel e produto de trabalho. |
-| Processos com métodos, capítulo 13 | Vínculos de definição para uso, uso de tarefas e papéis, produtos de trabalho, equipes e qualificações no contexto de uma atividade. |
-| Plug-ins e variabilidade, capítulo 14 | Bibliotecas, plug-ins, pacotes e configuração de método. Conferir contribuição, extensão, substituição e visibilidade. |
-| Vistas, capítulo 15 | A versão 0.2.0 inclui fluxo, detalhe de atividade, dependência entre produtos e equipe com responsabilidades. Faltam a vista de componentes e a conferência sistemática com a notação do perfil. |
-| Plug-in base, capítulo 18 | Tipos padronizados de atividade, categoria, orientação e produto. |
+O ponto formal de conformidade *SPEM Complete* inclui validação de modelos e requisitos de intercâmbio. O pacote fornece a representação gráfica das vistas documentadas na matriz.
 
 ## ModelTeX-PPMN
 
