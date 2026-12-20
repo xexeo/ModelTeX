@@ -54,6 +54,13 @@
     { slug: 'modeltex-quadrants',  short: 'Quadrants',  full: 'modeltex-quadrants',  url: 'https://xexeo.github.io/ModelTeX-quadrants/',  hasPt: true }
   ];
 
+  function packagesByLabel(label) {
+    var collator = new Intl.Collator(pt ? 'pt-BR' : 'en', { sensitivity: 'base', numeric: true });
+    return packages.slice().sort(function (a, b) {
+      return collator.compare(a[label], b[label]);
+    });
+  }
+
   function pkgHref(p) {
     return (pt && p.hasPt) ? (p.url + 'pt/') : p.url;
   }
@@ -111,7 +118,7 @@
     bar.id = 'modeltex-bar';
     bar.setAttribute('role', 'navigation');
     bar.setAttribute('aria-label', pt ? 'Navegação da família ModelTeX' : 'ModelTeX family navigation');
-    var linksHtml = packages.filter(function (p) { return p.slug !== 'modeltex-base'; }).map(function (p) {
+    var linksHtml = packagesByLabel('short').filter(function (p) { return p.slug !== 'modeltex-base'; }).map(function (p) {
       var cls = isCurrent(p) ? ' class="mc-active" aria-current="page"' : '';
       return '<a href="' + pkgHref(p) + '"' + cls + '>' + p.short + '</a>';
     }).join('');
@@ -129,7 +136,7 @@
     sec.id = 'modeltex-family-prefooter';
     sec.setAttribute('aria-label', pt ? 'A família ModelTeX' : 'The ModelTeX family');
     var pillsHtml = '<a class="mf-pill mf-hub" href="' + hubHref + '">ModelTeX</a>' +
-      packages.map(function (p) {
+      packagesByLabel('full').map(function (p) {
         var cls = isCurrent(p) ? 'mf-pill mf-cur' : 'mf-pill';
         var cur = isCurrent(p) ? ' aria-current="page"' : '';
         return '<a class="' + cls + '" href="' + pkgHref(p) + '"' + cur + '>' + p.full + '</a>';
