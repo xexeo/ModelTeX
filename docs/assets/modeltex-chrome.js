@@ -36,6 +36,7 @@
     { slug: 'modeltex-fluxogram',  short: 'Fluxogram',  full: 'modeltex-fluxogram',  url: 'https://xexeo.github.io/ModelTeX-fluxogram/',  hasPt: true },
     { slug: 'modeltex-idef',       short: 'IDEF',       full: 'modeltex-idef',       url: 'https://xexeo.github.io/ModelTeX-idef/',       hasPt: true },
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',   full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
+    { slug: 'modeltex-sd',         short: 'System Dynamics', full: 'modeltex-sd', url: 'https://xexeo.github.io/ModelTeX-sd/', hasPt: true },
     { slug: 'modeltex-petri',      short: 'Petri/CPN',  full: 'modeltex-petri',      url: 'https://xexeo.github.io/ModelTeX-petri/',      hasPt: true },
     { slug: 'modeltex-c4',         short: 'C4',         full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
     { slug: 'modeltex-nassi',      short: 'Nassi',      full: 'modeltex-nassi',      url: 'https://xexeo.github.io/ModelTeX-nassi/',      hasPt: true },
