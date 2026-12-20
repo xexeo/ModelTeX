@@ -39,7 +39,7 @@ Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sem
 ### Coordenação na `TODOLIST.md` e bootstrap de novos pacotes
 
 1. **Um modelo por vez:** faça `git pull` no hub `ModelTeX`, remova apenas a linha do modelo escolhido em `TODOLIST.md` (preservando UTF-8), faça `commit` e `push` imediatamente antes de começar, e anuncie ao usuário qual modelo está iniciando.
-2. **Bootstrap completo antes do `.dtx`:** crie e publique primeiro o repositório `xexeo/ModelTeX-<pacote>` com `README.md`, `favicon.svg`, `logo.svg`, `.gitignore`, `docs/.nojekyll`, páginas WIP bilíngues (`docs/index.html` e `docs/pt/index.html`) no padrão completo, `README.md` em todas as subpastas, ative o GitHub Pages em `main /docs`, adicione o card `In development` / `Em desenvolvimento` e o logo no hub `ModelTeX` (incluindo `docs/assets/modeltex-chrome.js`), faça `push` e informe imediatamente a URL `https://xexeo.github.io/ModelTeX-<pacote>/`.
+2. **Bootstrap completo antes do `.dtx`:** crie e publique primeiro o repositório `xexeo/ModelTeX-<pacote>` com `README.md`, `favicon.svg`, `logo.svg`, `.gitignore`, `docs/.nojekyll`, páginas WIP bilíngues (`docs/index.html` e `docs/pt/index.html`) no padrão completo, `README.md` em todas as subpastas, ative o GitHub Pages em `main /docs`, adicione o card `In development` / `Em desenvolvimento` e o logo no hub `ModelTeX` (incluindo `docs/assets/modeltex-chrome.js`), **atualize TODOS os contadores de pacotes e totais por categoria/status em `ModelTeX/docs/index.html` e `docs/pt/index.html`** (tanto ao adicionar como WIP quanto ao marcar como lançado), faça `push` e informe imediatamente a URL `https://xexeo.github.io/ModelTeX-<pacote>/`.
 
 ### Padrão obrigatório de `README.md`
 
