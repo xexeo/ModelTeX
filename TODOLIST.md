@@ -23,8 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 1 | `modeltex-story` | M | A | — | Interactive narrative literature; no dominant diagram standard identified | Twine |
-| 2 | `modeltex-gameflow` | M | A | — | No dominant diagram standard identified; define scope | Game design progression maps |
+| 1 | `modeltex-gameflow` | M | A | — | No dominant diagram standard identified; define scope | Game design progression maps |
 | 3 | `modeltex-decision` | M | A | — | Raiffa, Decision Analysis (1968) | Decision analysis tools; distinguish DMN |
 | 4 | `modeltex-goals` | M | M | P | ITU-T Z.151 (GRL); iStar 2.0 guide; KAOS literature | jUCMNav; separate profiles |
 | 5 | `modeltex-concept` | M | M | — | Novak & Gowin, Learning How to Learn (1984) | CmapTools |
