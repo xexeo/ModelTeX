@@ -23,8 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 1 | `modeltex-gameflow` | M | A | — | No dominant diagram standard identified; define scope | Game design progression maps |
-| 2 | `modeltex-decision` | M | A | — | Raiffa, Decision Analysis (1968) | Decision analysis tools; distinguish DMN |
+| 1 | `modeltex-decision` | M | A | — | Raiffa, Decision Analysis (1968) | Decision analysis tools; distinguish DMN |
 | 3 | `modeltex-goals` | M | M | P | ITU-T Z.151 (GRL); iStar 2.0 guide; KAOS literature | jUCMNav; separate profiles |
 | 4 | `modeltex-concept` | M | M | — | Novak & Gowin, Learning How to Learn (1984) | CmapTools |
 | 5 | `modeltex-kg` | A | A | P | W3C RDF 1.1 / RDF-star; Hogan et al., Knowledge Graphs (2021); ISO/IEC 39075 (GQL) / Neo4j Arrows | Two profiles: W3C RDF (IRI ovals, literal boxes, blank nodes) and Labeled Property Graphs (circles with `:Label` and `{k:v}` properties); distinct from `modeltex-ontology` (OWL/VOWL) |

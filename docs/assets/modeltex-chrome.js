@@ -41,6 +41,7 @@
     { slug: 'modeltex-essence',      short: 'Essence',         full: 'modeltex-essence',      url: 'https://xexeo.github.io/ModelTeX-essence/',      hasPt: true },
     { slug: 'modeltex-feature',      short: 'Feature',         full: 'modeltex-feature',      url: 'https://xexeo.github.io/ModelTeX-feature/',      hasPt: true },
     { slug: 'modeltex-fluxogram',    short: 'Fluxogram',       full: 'modeltex-fluxogram',    url: 'https://xexeo.github.io/ModelTeX-fluxogram/',    hasPt: true },
+    { slug: 'modeltex-gameflow',     short: 'Gameflow',        full: 'modeltex-gameflow',     url: 'https://xexeo.github.io/ModelTeX-gameflow/',     hasPt: true },
     { slug: 'modeltex-grammar',      short: 'Grammar',         full: 'modeltex-grammar',      url: 'https://xexeo.github.io/ModelTeX-grammar/',      hasPt: true },
     { slug: 'modeltex-ibis',         short: 'IBIS',            full: 'modeltex-ibis',         url: 'https://xexeo.github.io/ModelTeX-ibis/',         hasPt: true },
     { slug: 'modeltex-idef',         short: 'IDEF',            full: 'modeltex-idef',         url: 'https://xexeo.github.io/ModelTeX-idef/',         hasPt: true },
