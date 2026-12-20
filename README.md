@@ -4,19 +4,19 @@
 
 # ModelTeX-ibis
 
-> **Status:** In development (WIP)
-
-**IBIS / gIBIS / Compendium & QOC Design Rationale Diagrams (Kunz & Rittel 1970; Conklin & Begeman 1988; MacLean et al. 1991) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
+**IBIS, gIBIS, Compendium & QOC Design Rationale Diagrams (Kunz & Rittel 1970; Conklin & Begeman 1988; MacLean et al. 1991) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
 - **Web page (EN):** https://xexeo.github.io/ModelTeX-ibis/
 - **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-ibis/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX-ibis/manual.pdf
+- **Version:** `0.1.0`
 
-## Planned Scope
+## Features
 
-- **IBIS / Compendium Nodes:** `\IBISIssue` (`?` question), `\IBISPosition` (`P` / idea), `\IBISPro` (`+` supporting argument), `\IBISCon` (`−` objecting argument), `\IBISDecision` (`✓` accepted decision), `\IBISNote` (note/reference), and `\IBISMap` (Compendium map/list container).
-- **QOC Profile (Questions, Options, Criteria):** `\QOCQuestion`, `\QOCOption`, `\QOCCriterion`, `\QOCPositive` (solid `+` assessment), and `\QOCNegative` (dashed `−` assessment).
+- **IBIS & Compendium Nodes:** `\IBISIssue` (`?`), `\IBISPosition` (`P`), `\IBISPro` (`+`), `\IBISCon` (`−`), `\IBISDecision` (`D`), and `\IBISNote` (`N`).
+- **QOC Profile:** `\QOCQuestion` (`Q`), `\QOCOption` (`O`), `\QOCCriterion` (`C`), `\QOCPositive` (solid `+`), and `\QOCNegative` (dashed `−`).
 - **Typed Deliberation Links:** `\IBISRespondsTo`, `\IBISSupport`, `\IBISObject`, `\IBISQuestions`, `\IBISDecides`, and generic `\IBISLink`.
-- **OMG DD 1.1 & Monochrome:** Full ID/endpoint validation via `modeltex-base`, global/scoped `\ModelTeXSetStyle`, and strict black-and-white `[monochrome]` output verified on both `pdfLaTeX` and `LuaLaTeX`.
+- **OMG DD 1.1 & Monochrome:** Full ID and endpoint validation via `modeltex-base`, global/scoped `\ModelTeXSetStyle`, and strict black-and-white `[monochrome]` output verified on both `pdfLaTeX` and `LuaLaTeX`.
 
 ## Repository Structure
 
