@@ -23,3 +23,35 @@ O estado de uma figura deve acabar com o grupo da figura. Use atribuições loca
 - **Compatibilidade e falhas.** Exercite os pontos reais de entrada, incluindo documentos existentes. Preserve o significado de opções, rótulos e âncoras ao mover o código para a nova camada. Valide referências e dados antes de desenhar quando a arquitetura permitir e use diagnósticos que identifiquem o elemento e a condição encontrada.
 - **Expansão e composição.** Explique onde os argumentos precisam ser expandidos, preservados como tokens ou congelados para execução posterior. Teste valores com grupos, vírgulas e comandos LaTeX onde a interface os aceite. Verifique a convivência das bibliotecas e a repetição de figuras com os mesmos identificadores.
 - **Evidência de revisão.** Confira cada regra nova com um teste observável e cada exemplo com sua figura. Use comparações que verifiquem o resultado relevante. Uma compilação é evidência de que o arquivo é processável, enquanto a ordem das chamadas, a posição de um elemento ou o conteúdo de um rótulo podem exigir uma asserção própria.
+
+---
+
+### Leitura obrigatória antes de iniciar qualquer repositório
+
+Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sempre** no hub (`ModelTeX`):
+
+1. `AGENTS.md` (este documento);
+2. `OMGDD.md` (contratos `DC`/`DI`/`DG` do `modeltex-base`);
+3. `padronizacaologo.md` (padrão visual de `favicon.svg` e `logo.svg`, incluindo fonte e brilho dourado `#E08A2E` no canto superior direito);
+4. `TODOLIST.md` (backlog compartilhado com outras IAs);
+5. Um site de referência completo do padrão ModelTeX (por exemplo `ModelTeX-fluxogram/docs/index.html`, `docs/pt/index.html` e `docs/style.css`).
+
+### Coordenação na `TODOLIST.md` e bootstrap de novos pacotes
+
+1. **Um modelo por vez:** faça `git pull` no hub `ModelTeX`, remova apenas a linha do modelo escolhido em `TODOLIST.md` (preservando UTF-8), faça `commit` e `push` imediatamente antes de começar, e anuncie ao usuário qual modelo está iniciando.
+2. **Bootstrap completo antes do `.dtx`:** crie e publique primeiro o repositório `xexeo/ModelTeX-<pacote>` com `README.md`, `favicon.svg`, `logo.svg`, `.gitignore`, `docs/.nojekyll`, páginas WIP bilíngues (`docs/index.html` e `docs/pt/index.html`) no padrão completo, `README.md` em todas as subpastas, ative o GitHub Pages em `main /docs`, adicione o card `In development` / `Em desenvolvimento` e o logo no hub `ModelTeX` (incluindo `docs/assets/modeltex-chrome.js`), faça `push` e informe imediatamente a URL `https://xexeo.github.io/ModelTeX-<pacote>/`.
+
+### Padrão obrigatório de `README.md`
+
+- **Raiz do repositório:** todo `README.md` na raiz de um repositório ModelTeX **deve exibir o `logo.svg` do pacote** no topo (por exemplo `<p align="center"><img src="logo.svg" alt="ModelTeX-<pacote> logo" width="440"></p>`).
+- **Todas as subpastas:** toda subpasta versionada do repositório (`docs/`, `docs/pt/`, `examples/`, `scripts/`, etc.) **deve possuir seu próprio `README.md`** descrevendo de forma concisa seu conteúdo e finalidade.
+
+### Padrão obrigatório das páginas web (`docs/`)
+
+- **Template único da família:** todas as páginas (`docs/index.html` e `docs/pt/index.html`) — inclusive durante a fase *In development* — devem seguir o padrão visual consolidado de `ModelTeX-fluxogram/docs/` (`style.css` dedicado, `<header class="site-header">` com `.nav-brand`, `.nav-links`, pílula `.nav-hub` e `.lang-switch` com bandeiras EN/PT-BR; `<section class="hero">` centralizada com `.hero-logo`, `.badges`, `<h1>`, `.lead` e `.cta-row`; seções alternadas com `.alt`, grades `.cards-3` e `.cards-2`, figuras em `.fig` e blocos `<pre><code>`).
+- **Chrome compartilhado:** carregar ao final do `<body>`, com `defer`:
+  - `https://xexeo.github.io/assets/header.js`
+  - `https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js`
+  - `https://xexeo.github.io/assets/footer.js`
+- **Exemplo monocromático obrigatório:** ao lançar o pacote, tanto o manual (`docs/manual.pdf`) quanto as páginas EN e PT-BR devem exibir pelo menos um exemplo estritamente preto e branco (`[monochrome]`, fundo branco e primeiro plano preto, sem nenhuma outra cor).
+- **Inspeção visual obrigatória:** inspecionar visualmente todos os PNGs gerados antes de publicar.
