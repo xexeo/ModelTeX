@@ -10,6 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
+- modeltex-automata — autômatos finitos e perfil separado de Statecharts de Harel, com JFLAP como referência gráfica para autômatos.
 - modeltex-sd — System Dynamics (ciclos causais e estoques e fluxos), com referência ao OASIS XMILE 1.0 e às convenções de Vensim e Stella/iThink.
 
 ## Backlog priorizado
@@ -19,7 +20,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
 | 4 | `modeltex-flowchart` | A | A | ? | ISO 5807 | ISO catalogue; full text access unconfirmed |
-| 8 | `modeltex-automata` | A | A | — | Hopcroft, Motwani & Ullman, Introduction to Automata Theory, Languages, and Computation | JFLAP; include Harel statecharts as distinct profile |
 | 9 | `modeltex-feature` | A | A | — | Kang et al., Feature-Oriented Domain Analysis (1990) | FeatureIDE |
 | 10 | `modeltex-jackson` | A | A | — | Jackson, Principles of Program Design (1975) | JSP diagrams in reference book |
 | 11 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
