@@ -46,6 +46,12 @@ For example:
 % DI -> DG Mappings (aliases: \ModelTeXDeclareNodeType, \ModelTeXDeclareEdgeType)
 \ModelTeXDeclareShapeMapping{archimate/process}{\ArchiProcessRenderer}
 \ModelTeXDeclareEdgeMapping{archimate/realization}{\ArchiRealizeRenderer}
+
+% One-line public notation factories (register DI->DG mapping + dual-mode command)
+\ModelTeXDefineShapeCommand\FlowProcess{fluxogram/process}{flux process}
+\ModelTeXDefineConnectorCommand\FlowLine{fluxogram/flow}{end marker=fluxogram/flow}
+% Public port-alias resolver for specialized custom connectors:
+% \ModelTeXResolveEndpoint\myTarget{node.port}
 ```
 
 Every registry (`styles`, `markers`, `kinds`, `node_types`, `edge_types`, `models`) is **local to the enclosing TeX group**, preventing cross-package leakage.
