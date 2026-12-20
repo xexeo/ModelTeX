@@ -20,7 +20,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 4 | `modeltex-flowchart` | A | A | ? | ISO 5807 | ISO catalogue; full text access unconfirmed |
 | 10 | `modeltex-jackson` | A | A | — | Jackson, Principles of Program Design (1975) | JSP diagrams in reference book |
 | 11 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
 | 12 | `modeltex-provenance` | A | M | P | W3C PROV-DM and PROV-N (open; graphical conventions need separate definition) | W3C PROV examples; coordinate with PPMN |
