@@ -27,7 +27,8 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | 6 | `modeltex-trees` | M | A | — | Cormen et al., Introduction to Algorithms | forest; distinguish semantic API |
 | 7 | `modeltex-ontology` | M | M | P | W3C OWL 2 (open, not graphical); VOWL specification | WebVOWL; coordinate with ODM |
 | 8 | `modeltex-ssm` | B | B | — | Checkland, Systems Thinking, Systems Practice (1981) | Conceptual activity models only; rich pictures excluded as informal |
-| 9 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
+| 9 | `modeltex-jackson` *(v0.2.0)* | A | A | — | Jackson, Principles of Program Design (1975); Jackson, System Development (1983); UWaterloo CS446 | Completeness expansion: JSP backtracking (`posit`/`quit`/`admit`), conditions, SND & program inversion + JSD ESD, SSD (data streams, state vectors, `||` multiplicity, rough merges) and SID (scheduler, inverted processes, SV databases, buffers) |
+| 10 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
 | 10 | `modeltex-ovm` | A | A | — | Pohl, Böckle & van der Linden, Software Product Line Engineering (2005); ISO/IEC 26550 | Orthogonal Variability Models (Variation Points, Variants, constraints); complements `modeltex-feature` |
 | 11 | `modeltex-sdl` | M | A | P | ITU-T Z.100 series (public availability to confirm by edition) | SDL tools; SDL/GR |
 | 12 | `modeltex-msc` | M | A | P | ITU-T Z.120 (public availability to confirm by edition) | MSC tools; coordinate with SDL and UML |
