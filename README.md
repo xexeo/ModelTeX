@@ -39,6 +39,7 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 | **ModelTeX-idef** | IDEF family (IDEF0, IDEF1X, IDEF3) | WIP | https://xexeo.github.io/ModelTeX-idef/ |
 | **ModelTeX-aris** | ARIS / Event-driven Process Chains (EPC) | WIP | https://xexeo.github.io/ModelTeX-aris/ |
 | **ModelTeX-archimate** | ArchiMate enterprise architecture | WIP | https://xexeo.github.io/ModelTeX-archimate/ |
+| **ModelTeX-sd** | System Dynamics (causal loops, stocks and flows; OASIS XMILE 1.0 reference) | WIP | https://xexeo.github.io/ModelTeX-sd/ |
 | **ModelTeX-pertcpm** | PERT/CPM project scheduling networks | WIP | https://xexeo.github.io/ModelTeX-pertcpm/ |
 | **ModelTeX-organogram** | Organization charts (organogramas) | WIP | https://xexeo.github.io/ModelTeX-organogram/ |
 
