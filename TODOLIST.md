@@ -23,8 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 1 | `modeltex-jackson` *(v0.2.0)* | A | A | — | Jackson, Principles of Program Design (1975); Jackson, System Development (1983); UWaterloo CS446 | Completeness expansion: JSP backtracking (`posit`/`quit`/`admit`), conditions, SND & program inversion + JSD ESD, SSD (data streams, state vectors, `||` multiplicity, rough merges) and SID (scheduler, inverted processes, SV databases, buffers) |
-| 10 | `modeltex-structurechart` | A | A | — | Stevens, Myers & Constantine, Structured Design (IBM Systems Journal, 1974); Yourdon & Constantine, Structured Design (1979) | Constantine & Yourdon Structure Charts: modules, predefined/library modules (sidebars), call arrows, data couples (hollow circle), control couples/flags (filled circle), conditional diamonds, and loop arcs |
+| 1 | `modeltex-structurechart` | A | A | — | Stevens, Myers & Constantine, Structured Design (IBM Systems Journal, 1974); Yourdon & Constantine, Structured Design (1979) | Constantine & Yourdon Structure Charts: modules, predefined/library modules (sidebars), call arrows, data couples (hollow circle), control couples/flags (filled circle), conditional diamonds, and loop arcs |
 | 11 | `modeltex-threat` | A | A | — | Schneier, Attack Trees (1999); STRIDE guidance | OWASP Threat Dragon; distinguish DFD-based models and attack trees |
 | 10 | `modeltex-ovm` | A | A | — | Pohl, Böckle & van der Linden, Software Product Line Engineering (2005); ISO/IEC 26550 | Orthogonal Variability Models (Variation Points, Variants, constraints); complements `modeltex-feature` |
 | 11 | `modeltex-sdl` | M | A | P | ITU-T Z.100 series (public availability to confirm by edition) | SDL tools; SDL/GR |
