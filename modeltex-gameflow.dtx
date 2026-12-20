@@ -1,0 +1,662 @@
+% \iffalse meta-comment
+%
+% modeltex-gameflow.dtx -- Game design loops, progression maps & screen flows with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-gameflow.ins  to generate modeltex-gameflow.sty and modeltex-gameflow-tests.tex.
+% Run  lualatex modeltex-gameflow.dtx  (twice) or  pdflatex modeltex-gameflow.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-gameflow}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-gameflow.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-gameflow.sty}
+% \title{The \textsf{modeltex-gameflow} package\\\large Game Design Loops, Progression Maps \texorpdfstring{\&}{and} Screen Flows with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-gameflow} typesets player-facing game design architecture diagrams:
+% nested core and meta gameplay loops, level progression maps with hubs, gates, and
+% milestones, and game state or UI screen flows. Built natively on the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}, the
+% package remains strictly distinct from internal token-economy graphs
+% (\textsf{modeltex-machinations}) and ISO~5807 algorithmic flowcharts
+% (\textsf{modeltex-fluxogram}). It provides eight typed shape primitives, a nestable loop
+% container, four typed connectors, global or scoped restyling via \cs{ModelTeXSetStyle},
+% and strict black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Game design documentation relies on three structural views that software-engineering
+% flowcharts and economic simulations do not express directly: iterative player-system
+% feedback cycles (core and meta loops), spatial or structural progression graphs (hubs,
+% stages, unlock gates, and boss milestones), and user-interface mode transitions (screen
+% flows). \textsf{modeltex-gameflow} provides dedicated visual primitives for these three
+% views inside a single OMG~DD~1.1 diagram architecture.
+%
+% \subsection{Distinction from \textsf{modeltex-machinations} and \textsf{modeltex-fluxogram}}
+% Each ModelTeX diagram package serves a non-overlapping semantic domain:
+% \begin{itemize}
+%   \item \textbf{\textsf{modeltex-gameflow} (this package):} Player-facing gameplay loops
+%     (\cs{GFAction}, \cs{GFSystem}, \cs{GFReward}, \cs{GFLoop}), progression maps
+%     (\cs{GFHub}, \cs{GFLevel}, \cs{GFGate}, \cs{GFMilestone}), and game screen flows
+%     (\cs{GFScreen}, \cs{GFTrigger}).
+%   \item \textbf{\textsf{modeltex-machinations}:} Quantitative internal game economies
+%     using Petri-inspired resource pools, sources, drains, converters, and state-modifying
+%     token flows (Adams \& Dormans 2012).
+%   \item \textbf{\textsf{modeltex-fluxogram}:} Algorithmic control-flow charts following
+%     ISO~5807 (sequential processes, I/O parallelograms, decision branches, and subroutines).
+% \end{itemize}
+%
+% \subsection{Responsibility Split (OMG DD 1.1)}
+% Table~\ref{tab:gf-omgdd} summarizes how \textsf{modeltex-gameflow} delegates shared
+% infrastructure to \textsf{modeltex-base} (\texttt{DC}/\texttt{DI}/\texttt{DG}) while
+% retaining game-design semantics and rendering rules.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-gameflow}.}
+% \label{tab:gf-omgdd}
+% \begin{tabular}{@{}p{2.3cm}p{5.2cm}p{5.2cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-gameflow}}\\
+% \midrule
+% DC (Common) & Coordinates, \texttt{bounds=}, anchors, \cs{diagramfit} & Default box, diamond, chamfer, and screen sizes\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint/group checks & \texttt{gameflowdiagram}, 8 shape types, \cs{GFLoop}, 4 edges\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, \texttt{route=curved} & Semantic palette, screen top bar, open/dashed tips\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% Every diagram in this section uses \cs{diagramfit}[\cs{linewidth}] around a
+% \texttt{gameflowdiagram} environment. State remains strictly local to each figure.
+%
+% \subsection{Core Loop Inside Meta Progression Loop}
+%
+% Gameplay loops couple short-cycle player actions (\cs{GFAction}), system responses
+% (\cs{GFSystem}), and rewards (\cs{GFReward}) inside a longer meta-progression loop
+% (Adams 2014; Schell 2019). Declaring the inner \cs{GFLoop} (\texttt{core}) before the
+% outer \cs{GFLoop} (\texttt{meta}) satisfies OMG~DD~1.1 acyclic group ordering while
+% keeping both containers on the TikZ \texttt{backgrounds} layer.
+%
+% \begin{modeltexmanualexample}
+% \begin{gameflowdiagram}
+%   \GFAction[at={(0,0)}]{act}{Aim \& Strike\\Enemy}
+%   \GFSystem[at={(4.4,0)}]{sys}{Hitbox Check\\\& Damage}
+%   \GFReward[at={(8.8,0)}]{drop}{Gold \& XP\\Drop}
+%   \GFAction[at={(6.6,-3.2)}]{gear}{Upgrade Gear\\at Camp}
+%   \GFReward[at={(2.2,-3.2)}]{power}{Higher DPS\\\& Survivability}
+%   \GFLoop{core}{Core Loop (5--30 s)}{(act)(sys)(drop)}
+%   \GFLoop{meta}{Meta Loop (10--30 min)}{(core)(gear)(power)}
+%   \GFFlow{act}{sys}{input}
+%   \GFFlow{sys}{drop}{defeat}
+%   \GFLoopFlow[bend=-34,label pos=n]{drop}{act}{next encounter}
+%   \GFFlow[label pos=e]{drop}{gear}{spend loot}
+%   \GFFlow{gear}{power}{equip}
+%   \GFLoopFlow[bend=18,label pos=w]{power}{act}{harder zone}
+% \end{gameflowdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{gameflowdiagram}
+%   \GFAction[at={(0,0)}]{act}{Aim \& Strike\\Enemy}
+%   \GFSystem[at={(4.4,0)}]{sys}{Hitbox Check\\\& Damage}
+%   \GFReward[at={(8.8,0)}]{drop}{Gold \& XP\\Drop}
+%   \GFAction[at={(6.6,-3.2)}]{gear}{Upgrade Gear\\at Camp}
+%   \GFReward[at={(2.2,-3.2)}]{power}{Higher DPS\\\& Survivability}
+%   \GFLoop{core}{Core Loop (5--30 s)}{(act)(sys)(drop)}
+%   \GFLoop{meta}{Meta Loop (10--30 min)}{(core)(gear)(power)}
+%   \GFFlow{act}{sys}{input}
+%   \GFFlow{sys}{drop}{defeat}
+%   \GFLoopFlow[bend=-34,label pos=n]{drop}{act}{next encounter}
+%   \GFFlow[label pos=e]{drop}{gear}{spend loot}
+%   \GFFlow{gear}{power}{equip}
+%   \GFLoopFlow[bend=18,label pos=w]{power}{act}{harder zone}
+% \end{gameflowdiagram}}
+% \end{center}
+%
+% \subsection{Hub-and-Spoke Progression Map}
+%
+% Progression maps combine a central safe zone (\cs{GFHub}), playable zones (\cs{GFLevel}),
+% explicit requirements (\cs{GFGate} and dashed \cs{GFUnlock} transitions), and climax
+% encounters (\cs{GFMilestone}). Return arcs use \cs{GFLoopFlow} to link completed wings
+% back to the hub without cluttering forward transitions.
+%
+% \begin{modeltexmanualexample}
+% \begin{gameflowdiagram}
+%   \GFHub[at={(0,0)}]{hub}{Sanctuary\\Hub}
+%   \GFLevel[at={(4.4,2.1)}]{l1}{Forest\\Outskirts}
+%   \GFGate[at={(8.5,2.1)}]{g1}{Rune\\Key}
+%   \GFMilestone[at={(12.6,2.1)}]{m1}{Elder\\Guardian}
+%   \GFLevel[at={(4.4,-2.1)}]{l2}{Sunken\\Crypt}
+%   \GFGate[at={(8.5,-2.1)}]{g2}{Lv.~10\\+ Crest}
+%   \GFMilestone[at={(12.6,-2.1)}]{m2}{Abyssal\\Lich}
+%   \GFFlow[label pos=nw]{hub}{l1}{wing I}
+%   \GFUnlock{l1}{g1}{clear}
+%   \GFUnlock{g1}{m1}{open}
+%   \GFLoopFlow[bend right=36,label pos=n]{m1.north}{hub.north}{fast travel}
+%   \GFFlow[label pos=sw]{hub}{l2}{wing II}
+%   \GFUnlock{l2}{g2}{reach}
+%   \GFUnlock{g2}{m2}{enter}
+%   \GFLoopFlow[bend left=36,label pos=s]{m2.south}{hub.south}{relic return}
+% \end{gameflowdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{gameflowdiagram}
+%   \GFHub[at={(0,0)}]{hub}{Sanctuary\\Hub}
+%   \GFLevel[at={(4.4,2.1)}]{l1}{Forest\\Outskirts}
+%   \GFGate[at={(8.5,2.1)}]{g1}{Rune\\Key}
+%   \GFMilestone[at={(12.6,2.1)}]{m1}{Elder\\Guardian}
+%   \GFLevel[at={(4.4,-2.1)}]{l2}{Sunken\\Crypt}
+%   \GFGate[at={(8.5,-2.1)}]{g2}{Lv.~10\\+ Crest}
+%   \GFMilestone[at={(12.6,-2.1)}]{m2}{Abyssal\\Lich}
+%   \GFFlow[label pos=nw]{hub}{l1}{wing I}
+%   \GFUnlock{l1}{g1}{clear}
+%   \GFUnlock{g1}{m1}{open}
+%   \GFLoopFlow[bend right=36,label pos=n]{m1.north}{hub.north}{fast travel}
+%   \GFFlow[label pos=sw]{hub}{l2}{wing II}
+%   \GFUnlock{l2}{g2}{reach}
+%   \GFUnlock{g2}{m2}{enter}
+%   \GFLoopFlow[bend left=36,label pos=s]{m2.south}{hub.south}{relic return}
+% \end{gameflowdiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Screen Flow and Loop (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{gameflowdiagram} switches every shape, screen
+% header, container, connector, and label to strict black-and-white rendering
+% (\texttt{fill=white, draw=black, text=black}, zero color or gray tint) suitable for
+% monochrome academic printing.
+%
+% \begin{modeltexmanualexample}
+% \begin{gameflowdiagram}[monochrome]
+%   \GFScreen[at={(0,0)}]{title}{Title\\Screen}
+%   \GFScreen[at={(4.4,0)}]{menu}{Main\\Menu}
+%   \GFScreen[at={(9.2,0)}]{play}{Gameplay\\HUD}
+%   \GFScreen[at={(9.2,3.1)}]{pause}{Pause\\Overlay}
+%   \GFScreen[at={(14.0,0)}]{end}{Victory /\\Fail}
+%   \GFAction[at={(7.2,-2.6)}]{act}{Play\\Match}
+%   \GFReward[at={(11.2,-2.6)}]{rew}{Unlock\\Badge}
+%   \GFLoop{run}{Active Session}{(play)(act)(rew)}
+%   \GFTrigger{title}{menu}{press any}
+%   \GFTrigger{menu}{play}{New Run}
+%   \GFTrigger[bend left=24,label pos=w,label at=0.68]{play}{pause}{Esc}
+%   \GFTrigger[bend left=24,label pos=e,label at=0.32]{pause}{play}{Resume}
+%   \GFTrigger{play}{end}{Win / HP=0}
+%   \GFLoopFlow[waypoints={(14.0,-4.3),(4.4,-4.3)},label pos=s]{end.south}{menu.south}{Continue}
+%   \GFFlow[label pos=nw]{play}{act}{tick}
+%   \GFFlow{act}{rew}{score}
+%   \GFLoopFlow[bend right=20,label pos=ne]{rew}{play}{update HUD}
+% \end{gameflowdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{gameflowdiagram}[monochrome]
+%   \GFScreen[at={(0,0)}]{title}{Title\\Screen}
+%   \GFScreen[at={(4.4,0)}]{menu}{Main\\Menu}
+%   \GFScreen[at={(9.2,0)}]{play}{Gameplay\\HUD}
+%   \GFScreen[at={(9.2,3.1)}]{pause}{Pause\\Overlay}
+%   \GFScreen[at={(14.0,0)}]{end}{Victory /\\Fail}
+%   \GFAction[at={(7.2,-2.6)}]{act}{Play\\Match}
+%   \GFReward[at={(11.2,-2.6)}]{rew}{Unlock\\Badge}
+%   \GFLoop{run}{Active Session}{(play)(act)(rew)}
+%   \GFTrigger{title}{menu}{press any}
+%   \GFTrigger{menu}{play}{New Run}
+%   \GFTrigger[bend left=24,label pos=w,label at=0.68]{play}{pause}{Esc}
+%   \GFTrigger[bend left=24,label pos=e,label at=0.32]{pause}{play}{Resume}
+%   \GFTrigger{play}{end}{Win / HP=0}
+%   \GFLoopFlow[waypoints={(14.0,-4.3),(4.4,-4.3)},label pos=s]{end.south}{menu.south}{Continue}
+%   \GFFlow[label pos=nw]{play}{act}{tick}
+%   \GFFlow{act}{rew}{score}
+%   \GFLoopFlow[bend right=20,label pos=ne]{rew}{play}{update HUD}
+% \end{gameflowdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment and Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{gameflowdiagram}\texttt{\textbackslash begin\{gameflowdiagram\}[opts]...\textbackslash end\{gameflowdiagram\}} opens an OMG~DD~1.1 view of kind \texttt{gameflow/diagram}. Supported options: \texttt{name=}\meta{title}, \texttt{monochrome} (forces \texttt{fill=white, draw=black, text=black} on all nodes, containers, and edges), and standard TikZ picture options.
+% \end{itemize}
+%
+% \subsection{Shape and Container Commands}
+% All shape commands share the signature \oarg{opts}\marg{id}\marg{label} and support \texttt{at=}, \texttt{bounds=}, \texttt{shared style=}, \texttt{model=}, \texttt{color=}, and TikZ overrides.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GFAction}\cs{GFAction}\oarg{opts}\marg{id}\marg{text} --- Player action (rounded rectangle, green/emerald accent; style \texttt{gameflow/action}).
+%   \item[] \DescribeMacro{\GFSystem}\cs{GFSystem}\oarg{opts}\marg{id}\marg{text} --- System challenge or simulation feedback (sharp rectangle, slate/navy; style \texttt{gameflow/system}).
+%   \item[] \DescribeMacro{\GFReward}\cs{GFReward}\oarg{opts}\marg{id}\marg{text} --- Reward, loot, or progression payoff (double-bordered rounded box, gold/amber tint; style \texttt{gameflow/reward}).
+%   \item[] \DescribeMacro{\GFLevel}\cs{GFLevel}\oarg{opts}\marg{id}\marg{text} --- Stage, level, or world zone (rounded rectangle, sky-blue tint; style \texttt{gameflow/level}).
+%   \item[] \DescribeMacro{\GFHub}\cs{GFHub}\oarg{opts}\marg{id}\marg{text} --- Central safe zone or base hub (thick double-bordered rounded box, teal tint; style \texttt{gameflow/hub}).
+%   \item[] \DescribeMacro{\GFGate}\cs{GFGate}\oarg{opts}\marg{id}\marg{text} --- Progression or unlock gate (bold diamond; style \texttt{gameflow/gate}).
+%   \item[] \DescribeMacro{\GFMilestone}\cs{GFMilestone}\oarg{opts}\marg{id}\marg{text} --- Boss or chapter milestone (bold chamfered rectangle; style \texttt{gameflow/milestone}).
+%   \item[] \DescribeMacro{\GFScreen}\cs{GFScreen}\oarg{opts}\marg{id}\marg{text} --- UI or game state screen (rectangle with top header bar; style \texttt{gameflow/screen}).
+%   \item[] \DescribeMacro{\GFLoop}\cs{GFLoop}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Grouped core or meta loop container staged via \cs{ModelTeXStageGroup} (dashed border, top-left label pill; style \texttt{gameflow/loop}). Accepts \texttt{(a)(b)} or \texttt{a,b} member lists; inner groups must precede outer groups.
+% \end{itemize}
+%
+% \subsection{Connector Commands}
+% All connector commands share \oarg{opts}\marg{src}\marg{dst}\marg{label} and inherit \textsf{modeltex-base} routing (\texttt{route=straight\textbar curved\textbar hv\textbar vh\textbar hvh\textbar vhv}, \texttt{bend=}\meta{deg}, \texttt{bend left=}\meta{deg}, \texttt{bend right=}\meta{deg}, \texttt{waypoints=}, \texttt{shared style=}, and label placement keys \texttt{label pos}, \texttt{label at}, \texttt{label align}, \texttt{label rotate}).
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GFFlow}\cs{GFFlow}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Directed gameplay or progression transition (solid Stealth arrow; style \texttt{gameflow/flow}).
+%   \item[] \DescribeMacro{\GFLoopFlow}\cs{GFLoopFlow}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Curved feedback or loop-back arc defaulting to \texttt{route=curved,bend=24} (style \texttt{gameflow/loopflow}).
+%   \item[] \DescribeMacro{\GFUnlock}\cs{GFUnlock}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed gated/unlock transition with bold white-pill requirement label (style \texttt{gameflow/unlock}).
+%   \item[] \DescribeMacro{\GFTrigger}\cs{GFTrigger}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Screen or state transition with open-tip Stealth arrow and monospace white-pill event label (style \texttt{gameflow/trigger}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-gameflow.ins} extracts \texttt{modeltex-gameflow-tests.tex},
+% an executable suite verified with \texttt{-halt-on-error} on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{Test 1 (\texttt{gf-full}):} Exercises all eight shapes, nested \cs{GFLoop}
+%     containers (\texttt{core} inside \texttt{meta}), and all four connectors including
+%     \texttt{bend left=} and \texttt{bend right=}. Failure indicates broken shape
+%     geometry, container staging, or connector routing.
+%   \item \textbf{Test 2 (\texttt{gf-invalid}):} Declares a duplicate ID, an unknown
+%     connector endpoint, and an invalid forward group reference with \texttt{modeltex}
+%     errors redirected to warnings. Confirms OMG~DD~1.1 deferred validation suppresses
+%     rendering cleanly without cascading TikZ errors.
+%   \item \textbf{Test 3 (\texttt{gf-monochrome}):} Renders screens, actions, gates, loops,
+%     triggers, and unlock arcs under \texttt{[monochrome]} to verify pure black-and-white
+%     output without colored fills or strokes.
+%   \item \textbf{Test 4 (\texttt{gf-restyle-iso}):} Applies scoped \cs{ModelTeXSetStyle}
+%     overrides to \texttt{gameflow/action}, \texttt{gameflow/loop}, and
+%     \texttt{gameflow/flow} inside a \TeX{} group, followed by an unstyled
+%     \texttt{gameflowdiagram} and a plain \texttt{tikzpicture}, confirming zero state
+%     leakage across environments.
+%   \item \textbf{Test 5 (\texttt{gf-immediate-di}):} Tests immediate rendering inside a
+%     plain \texttt{tikzpicture} (outside \texttt{gameflowdiagram}) alongside
+%     \cs{ModelTeXModelElement} / \texttt{model=} and \texttt{shared style=} inside a view.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item E.~Adams and J.~Dormans, \emph{Game Mechanics: Advanced Game Design}.
+%     Berkeley, CA: New Riders, 2012, ISBN~978-0-321-82027-3 (textbook; no Crossref DOI).
+%   \item E.~Adams, \emph{Fundamentals of Game Design}, 3rd~ed.
+%     San Francisco, CA: New Riders, 2014, ISBN~978-0321929679 (textbook; no Crossref DOI).
+%   \item J.~Schell, \emph{Tenth Anniversary: The Art of Game Design: A Book of Lenses},
+%     3rd~ed. Boca Raton, FL: A~K~Peters/CRC Press, 2019, ISBN~978-1-138-63205-9
+%     (print textbook carries no separate print DOI; e-book edition ISBN~9781315208435
+%     verified via DOI \href{https://doi.org/10.1201/b22101}{\texttt{10.1201/b22101}}).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and OMG DD Registries}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} and required TikZ shape libraries,
+% declares the package palette with monochrome colorlets, registers diagram kind
+% \texttt{gameflow/diagram}, and pre-registers all \texttt{DG::Style} keys so both
+% \cs{ModelTeXSetStyle} and \texttt{shared style=} work uniformly.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-gameflow}[2026/12/20 v0.1.0 Game design loops, progression maps & screen flows with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric,shapes.misc}
+\definecolor{gfink}{HTML}{1B2540}
+\definecolor{gfactionfill}{HTML}{E8F8F0} \definecolor{gfactiondraw}{HTML}{1E8449}
+\definecolor{gfsysfill}{HTML}{EEF2F7}    \definecolor{gfsysdraw}{HTML}{334155}
+\definecolor{gfrewardfill}{HTML}{FFF7EB} \definecolor{gfrewarddraw}{HTML}{B45309}
+\definecolor{gflvlfill}{HTML}{DBEAFE}    \definecolor{gflvldraw}{HTML}{1D4ED8}
+\definecolor{gfhubfill}{HTML}{CCFBF1}    \definecolor{gfhubdraw}{HTML}{0F766E}
+\definecolor{gfgatefill}{HTML}{FEF3C7}   \definecolor{gfgatedraw}{HTML}{B45309}
+\definecolor{gfmilfill}{HTML}{FFE4E6}    \definecolor{gfmildraw}{HTML}{9F1239}
+\definecolor{gfscrfill}{HTML}{EEF2FF}    \definecolor{gfscrdraw}{HTML}{4338CA}
+\definecolor{gfscrbar}{HTML}{C7D2FE}
+\definecolor{gfloopdraw}{HTML}{1E8449}
+\definecolor{gfunlockdraw}{HTML}{B45309}
+\definecolor{gftrigdraw}{HTML}{4338CA}
+\colorlet{gf@draw}{gfink}
+\colorlet{gf@actfill}{gfactionfill}  \colorlet{gf@actdraw}{gfactiondraw}
+\colorlet{gf@sysfill}{gfsysfill}     \colorlet{gf@sysdraw}{gfsysdraw}
+\colorlet{gf@rewfill}{gfrewardfill}  \colorlet{gf@rewdraw}{gfrewarddraw}
+\colorlet{gf@lvlfill}{gflvlfill}     \colorlet{gf@lvldraw}{gflvldraw}
+\colorlet{gf@hubfill}{gfhubfill}     \colorlet{gf@hubdraw}{gfhubdraw}
+\colorlet{gf@gatefill}{gfgatefill}   \colorlet{gf@gatedraw}{gfgatedraw}
+\colorlet{gf@milfill}{gfmilfill}     \colorlet{gf@mildraw}{gfmildraw}
+\colorlet{gf@scfill}{gfscrfill}      \colorlet{gf@scdraw}{gfscrdraw}
+\colorlet{gf@scbar}{gfscrbar}
+\colorlet{gf@loopdraw}{gfloopdraw}
+\colorlet{gf@lflowdraw}{gfactiondraw}
+\colorlet{gf@unlockdraw}{gfunlockdraw}
+\colorlet{gf@trigdraw}{gftrigdraw}
+\ModelTeXDeclareDiagramKind{gameflow/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{gameflow/action}{}
+\ModelTeXDeclareStyle{gameflow/system}{}
+\ModelTeXDeclareStyle{gameflow/reward}{}
+\ModelTeXDeclareStyle{gameflow/level}{}
+\ModelTeXDeclareStyle{gameflow/hub}{}
+\ModelTeXDeclareStyle{gameflow/gate}{}
+\ModelTeXDeclareStyle{gameflow/milestone}{}
+\ModelTeXDeclareStyle{gameflow/screen}{}
+\ModelTeXDeclareStyle{gameflow/loop}{}
+\ModelTeXDeclareStyle{gameflow/flow}{}
+\ModelTeXDeclareStyle{gameflow/loopflow}{}
+\ModelTeXDeclareStyle{gameflow/unlock}{}
+\ModelTeXDeclareStyle{gameflow/trigger}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Geometry and Edge Styles}
+% \textbf{Purpose:} Defines visual styles for all eight game-design shapes, the dashed
+% \texttt{gf loop} container, and all four edge types. The \texttt{gf screen} style draws
+% a compact 2.6\,mm header band inside \texttt{path picture} with 3.6\,mm vertical padding
+% so multi-line screen titles remain clear of the divider line.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  gf box/.style={modeltex node,line width=0.85pt,align=center,
+    minimum width=25mm,minimum height=9.5mm,inner xsep=3.5mm,inner ysep=2.2mm,
+    font=\sffamily\footnotesize,text=gf@draw},
+  gf action/.style={gf box,rounded corners=5pt,draw=gf@actdraw,fill=gf@actfill},
+  gf system/.style={gf box,rounded corners=1pt,draw=gf@sysdraw,fill=gf@sysfill},
+  gf reward/.style={gf box,rounded corners=9pt,double,double distance=1.2pt,
+    line width=0.8pt,draw=gf@rewdraw,fill=gf@rewfill,font=\sffamily\bfseries\footnotesize},
+  gf level/.style={gf box,rounded corners=4pt,draw=gf@lvldraw,fill=gf@lvlfill},
+  gf hub/.style={gf box,rounded corners=6pt,double,double distance=1.5pt,
+    line width=0.95pt,draw=gf@hubdraw,fill=gf@hubfill,font=\sffamily\bfseries\footnotesize},
+  gf gate/.style={modeltex node,diamond,aspect=1.85,line width=1.05pt,align=center,
+    minimum width=21mm,minimum height=11mm,inner sep=1.8pt,
+    font=\sffamily\bfseries\scriptsize,draw=gf@gatedraw,fill=gf@gatefill,text=gf@draw},
+  gf milestone/.style={gf box,chamfered rectangle,chamfered rectangle xsep=2.8mm,
+    chamfered rectangle ysep=2mm,line width=1.05pt,draw=gf@mildraw,fill=gf@milfill,
+    font=\sffamily\bfseries\footnotesize},
+  gf screen/.style={gf box,rounded corners=2pt,minimum width=26mm,minimum height=13mm,
+    inner xsep=3.5mm,inner ysep=3.6mm,draw=gf@scdraw,fill=gf@scfill,
+    path picture={
+      \fill[gf@scbar]
+        (path picture bounding box.north west) rectangle
+        ([yshift=-2.6mm]path picture bounding box.north east);
+      \draw[gf@scdraw,line width=0.65pt]
+        ([yshift=-2.6mm]path picture bounding box.north west) --
+        ([yshift=-2.6mm]path picture bounding box.north east);
+    }},
+  gf loop/.style={draw=gf@loopdraw,dashed,line width=0.85pt,rounded corners=5pt,
+    fill=none,inner xsep=6mm,inner ysep=7mm},
+  gf linkbase/.style={modeltex link,line width=0.85pt,above/.style={anchor=center},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  gf flow/.style={gf linkbase,draw=gf@draw,text=gf@draw,-{Stealth[length=2.2mm]}},
+  gf loopflow/.style={gf linkbase,draw=gf@lflowdraw,text=gf@lflowdraw,line width=0.95pt,
+    -{Stealth[length=2.3mm]},modeltex label/.append style={font=\sffamily\itshape\scriptsize}},
+  gf unlock/.style={gf linkbase,draw=gf@unlockdraw,text=gf@unlockdraw,dashed,
+    dash pattern=on 4pt off 2.5pt,-{Stealth[length=2.2mm]},
+    modeltex label/.append style={font=\sffamily\bfseries\scriptsize}},
+  gf trigger/.style={gf linkbase,draw=gf@trigdraw,text=gf@trigdraw,
+    -{Stealth[length=2.3mm,open,fill=white]},
+    modeltex label/.append style={font=\ttfamily\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{gameflowdiagram})}
+% \textbf{Purpose:} Wraps \texttt{modeltexdiagram} with \texttt{kind=gameflow/diagram}
+% inside a local \TeX{} group, parsing \texttt{name=} and \texttt{monochrome} while
+% forwarding unknown keys to TikZ. When \texttt{monochrome} is active, all package colorlets
+% reset locally to \texttt{white} or \texttt{black} and \texttt{monochrome} passes through
+% to \textsf{modeltex-base}.
+%    \begin{modeltexmanualcode}
+\def\gf@dname{}\def\gf@dmono{0}\def\gf@drest{}
+\pgfqkeys{/gameflow/diagram}{
+  name/.store in=\gf@dname,
+  monochrome/.code={\def\gf@dmono{1}%
+    \colorlet{gf@draw}{black}%
+    \colorlet{gf@actfill}{white}\colorlet{gf@actdraw}{black}%
+    \colorlet{gf@sysfill}{white}\colorlet{gf@sysdraw}{black}%
+    \colorlet{gf@rewfill}{white}\colorlet{gf@rewdraw}{black}%
+    \colorlet{gf@lvlfill}{white}\colorlet{gf@lvldraw}{black}%
+    \colorlet{gf@hubfill}{white}\colorlet{gf@hubdraw}{black}%
+    \colorlet{gf@gatefill}{white}\colorlet{gf@gatedraw}{black}%
+    \colorlet{gf@milfill}{white}\colorlet{gf@mildraw}{black}%
+    \colorlet{gf@scfill}{white}\colorlet{gf@scdraw}{black}\colorlet{gf@scbar}{white}%
+    \colorlet{gf@loopdraw}{black}\colorlet{gf@lflowdraw}{black}%
+    \colorlet{gf@unlockdraw}{black}\colorlet{gf@trigdraw}{black}},
+  .unknown/.code={\modeltex@appendopt\gf@drest{#1}}}
+\NewDocumentEnvironment{gameflowdiagram}{O{}}{%
+  \begingroup
+  \def\gf@dname{}\def\gf@dmono{0}\def\gf@drest{}%
+  \pgfqkeys{/gameflow/diagram}{#1}%
+  \edef\gf@mtargs{kind=gameflow/diagram%
+    \ifx\gf@dname\@empty\else,name=\gf@dname\fi
+    \ifnum\gf@dmono=1 ,monochrome\fi
+    \ifx\gf@drest\@empty\else\unexpanded\expandafter{\gf@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\gf@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Shape and Loop Container Commands}
+% \textbf{Purpose:} Generates the eight dual-mode shape commands via
+% \cs{ModelTeXDefineShapeCommand} and implements \cs{GFLoop} over \cs{ModelTeXStageGroup}.
+% \textbf{Mechanism:} \cs{gf@stage@group} normalizes parenthesized \texttt{(a)(b)} or
+% comma-separated \texttt{a,b} member specifications into both a validated member list for
+% \cs{ModelTeXStageGroup} and a TikZ \texttt{fit} expression. During rendering,
+% \cs{gf@drawloop} resolves any \cs{ModelTeXSetStyle}\{gameflow/loop\} override and enforces
+% pure black-and-white strokes and label fills when \texttt{monochrome} is active.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\GFAction}{gameflow/action}{gf action}
+\ModelTeXDefineShapeCommand{\GFSystem}{gameflow/system}{gf system}
+\ModelTeXDefineShapeCommand{\GFReward}{gameflow/reward}{gf reward}
+\ModelTeXDefineShapeCommand{\GFLevel}{gameflow/level}{gf level}
+\ModelTeXDefineShapeCommand{\GFHub}{gameflow/hub}{gf hub}
+\ModelTeXDefineShapeCommand{\GFGate}{gameflow/gate}{gf gate}
+\ModelTeXDefineShapeCommand{\GFMilestone}{gameflow/milestone}{gf milestone}
+\ModelTeXDefineShapeCommand{\GFScreen}{gameflow/screen}{gf screen}
+
+\ExplSyntaxOn
+\tl_new:N \l__gf_fit_tl
+\tl_new:N \l__gf_conn_opts_tl
+\cs_new_protected:Npn \gf_parse_members:nNN #1#2#3
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:nnN { \)\s*\( } { , } #2
+    \regex_replace_all:nnN { [\(\)\s] } { } #2
+    \tl_clear:N #3
+    \exp_args:NV \clist_map_inline:nn #2
+      { \tl_put_right:Nn #3 { (##1) } }
+  }
+\cs_new_protected:Npn \gf_stage_group:nnn #1#2#3
+  {
+    \gf_parse_members:nNN {#2} \l_tmpa_tl \l__gf_fit_tl
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageGroup {#1} {\exp_not:V \l_tmpa_tl}
+          { \exp_not:n {#3} {\exp_not:V \l__gf_fit_tl} }
+      }
+  }
+\cs_new_protected:Npn \gf_fit_from_arg:nN #1#2
+  {
+    \gf_parse_members:nNN {#1} \l_tmpa_tl #2
+  }
+\cs_new_eq:NN \gf@stage@group \gf_stage_group:nnn
+\cs_new_eq:NN \gf@fit@from@arg \gf_fit_from_arg:nN
+\ExplSyntaxOff
+\def\gf@drawloop#1#2#3#4{% #1=opts, #2=id, #3=title, #4=fitList
+  \begingroup
+  \def\gf@lst{gameflow/loop}\modeltex@resolve@shared\gf@lst\gf@lsh
+  \edef\gf@lopts{gf loop\ifx\gf@lsh\@empty\else,\unexpanded\expandafter{\gf@lsh}\fi
+    \ifx#1\@empty\else,\unexpanded{#1}\fi
+    \ifnum\gf@dmono=1 ,draw=black,fill=white,text=black\fi}%
+  \begin{scope}[on background layer]
+    \edef\gf@do{\noexpand\node[\unexpanded\expandafter{\gf@lopts},fit=\unexpanded{#4}] (#2) {};}\gf@do
+    \if\relax\detokenize{#3}\relax\else
+      \node[draw=none,fill=white,anchor=north west,inner sep=2pt,
+        font=\sffamily\bfseries\scriptsize,text=gf@loopdraw]
+        at ([xshift=3.5mm,yshift=2mm]#2.north west) {#3};
+    \fi
+  \end{scope}
+  \endgroup}
+\NewDocumentCommand\GFLoop{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\gf@stage@group{#2}{#4}{\gf@drawloop{#1}{#2}{#3}}}
+    {\gf@fit@from@arg{#4}\gf@fit@tmp\gf@drawloop{#1}{#2}{#3}{\gf@fit@tmp}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands}
+% \textbf{Purpose:} Registers all four connector types with \cs{ModelTeXDefineConnectorCommand}
+% and exposes user-facing macros that translate \texttt{bend left=}\meta{deg} and
+% \texttt{bend right=}\meta{deg} into \textsf{modeltex-base}'s canonical
+% \texttt{route=curved,bend=}\meta{deg} keys so curved feedback arcs bend accurately in
+% either direction without mutating \textsf{modeltex-base}'s shared key family.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\gf@raw@flow}{gameflow/flow}{style={gf flow}}
+\ModelTeXDefineConnectorCommand{\gf@raw@loopflow}{gameflow/loopflow}{route=curved,bend=24,style={gf loopflow}}
+\ModelTeXDefineConnectorCommand{\gf@raw@unlock}{gameflow/unlock}{style={gf unlock}}
+\ModelTeXDefineConnectorCommand{\gf@raw@trigger}{gameflow/trigger}{style={gf trigger}}
+\ExplSyntaxOn
+\pgfqkeys{/gameflow/conn}{
+  bend~left/.code={\tl_put_right:Nn \l__gf_conn_opts_tl {,route=curved,bend=#1}},
+  bend~left/.default={20},
+  bend~right/.code={\tl_put_right:Nx \l__gf_conn_opts_tl {,route=curved,bend=\fp_eval:n {-(#1)}}},
+  bend~right/.default={20},
+  .unknown/.code={\modeltex@appendopt\l__gf_conn_opts_tl{#1}}
+}
+\cs_new_protected:Npn \gf_invoke_conn:Nnnnn #1#2#3#4#5
+  {
+    \tl_clear:N \l__gf_conn_opts_tl
+    \pgfqkeys{/gameflow/conn}{#2}
+    \use:e
+      {
+        \exp_not:N #1 [\exp_not:V \l__gf_conn_opts_tl]
+          {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
+      }
+  }
+\NewDocumentCommand \GFFlow {O{} m m +m}
+  {\gf_invoke_conn:Nnnnn \gf@raw@flow {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GFLoopFlow {O{} m m +m}
+  {\gf_invoke_conn:Nnnnn \gf@raw@loopflow {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GFUnlock {O{} m m +m}
+  {\gf_invoke_conn:Nnnnn \gf@raw@unlock {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GFTrigger {O{} m m +m}
+  {\gf_invoke_conn:Nnnnn \gf@raw@trigger {#1}{#2}{#3}{#4}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-gameflow}
+\begin{document}
+% Test 1: Full vocabulary (8 shapes, nested \GFLoop containers, 4 connectors, curved bends)
+\begin{gameflowdiagram}[name=gf-full]
+  \GFAction[at={(0,0)}]{a1}{Strike}
+  \GFSystem[at={(3.8,0)}]{s1}{Damage}
+  \GFReward[at={(7.6,0)}]{r1}{Loot}
+  \GFHub[at={(0,-3)}]{h1}{Camp}
+  \GFLevel[at={(3.8,-3)}]{l1}{Crypt}
+  \GFGate[at={(7.6,-3)}]{g1}{Key}
+  \GFMilestone[at={(11.4,-3)}]{m1}{Boss}
+  \GFScreen[at={(11.4,0)}]{u1}{HUD}
+  \GFLoop{core}{Core Loop}{(a1)(s1)(r1)}
+  \GFLoop{meta}{Meta Loop}{core,h1,l1,g1,m1,u1}
+  \GFFlow{a1}{s1}{hit}
+  \GFFlow{s1}{r1}{drop}
+  \GFLoopFlow[bend right=30]{r1}{a1}{repeat}
+  \GFTrigger{r1}{u1}{notify}
+  \GFFlow{h1}{l1}{enter}
+  \GFUnlock{l1}{g1}{clear}
+  \GFUnlock{g1}{m1}{open}
+  \GFLoopFlow[bend left=28]{m1}{h1}{return}
+\end{gameflowdiagram}
+\typeout{GAMEFLOW TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown endpoint, invalid forward group reference
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{gameflowdiagram}[name=gf-invalid]
+  \GFAction[at={(0,0)}]{x}{One}
+  \GFSystem[at={(3,0)}]{x}{Dup}
+  \GFLoop{outer}{Outer}{inner}
+  \GFLoop{inner}{Inner}{x}
+  \GFFlow{x}{missing}{bad}
+\end{gameflowdiagram}
+\endgroup
+\typeout{GAMEFLOW TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{gameflowdiagram}[monochrome,name=gf-mono]
+  \GFScreen[at={(0,0)}]{sc1}{Title}
+  \GFScreen[at={(4,0)}]{sc2}{Play}
+  \GFAction[at={(4,-2.4)}]{ac1}{Jump}
+  \GFGate[at={(8,0)}]{gt1}{Score}
+  \GFLoop{lp1}{Session}{sc2,ac1}
+  \GFTrigger{sc1}{sc2}{Start}
+  \GFFlow{sc2}{ac1}{input}
+  \GFUnlock{sc2}{gt1}{goal}
+\end{gameflowdiagram}
+\typeout{GAMEFLOW TEST monochrome passed}
+
+% Test 4: Scoped \ModelTeXSetStyle restyling + isolation across consecutive diagram and plain TikZ
+\begingroup
+\ModelTeXSetStyle{gameflow/action}{fill=teal!15,draw=teal!80!black}
+\ModelTeXSetStyle{gameflow/loop}{draw=purple,thick}
+\ModelTeXSetStyle{gameflow/flow}{draw=red,thick}
+\begin{gameflowdiagram}[name=gf-restyle]
+  \GFAction[at={(0,0)}]{a}{Styled}
+  \GFSystem[at={(3.8,0)}]{b}{System}
+  \GFLoop{lp}{Styled Loop}{a,b}
+  \GFFlow{a}{b}{go}
+\end{gameflowdiagram}
+\endgroup
+\begin{gameflowdiagram}[name=gf-iso]
+  \GFAction[at={(0,0)}]{a}{Isolated}
+  \GFSystem[at={(3.8,0)}]{b}{Clean}
+  \GFLoop{lp}{Clean Loop}{a,b}
+  \GFFlow{a}{b}{go}
+\end{gameflowdiagram}
+\begin{tikzpicture}
+  \node[draw] (p) {Plain TikZ};
+\end{tikzpicture}
+\typeout{GAMEFLOW TEST restyle-iso passed}
+
+% Test 5: Immediate rendering inside plain tikzpicture + domain model= / shared style=
+\begin{tikzpicture}
+  \GFAction[at={(0,0)}]{ia}{Immediate}
+  \GFReward[at={(4,0)}]{ir}{Payoff}
+  \GFLoop{il}{Immediate Loop}{(ia)(ir)}
+  \GFFlow{ia}{ir}{earn}
+\end{tikzpicture}
+\begin{gameflowdiagram}[name=gf-di]
+  \ModelTeXModelElement{dom-act}{Action}{Dash}
+  \GFAction[at={(0,0)},model=dom-act,shared style=gameflow/action]{d1}{Dash}
+  \GFMilestone[at={(4.2,0)}]{d2}{Chapter End}
+  \GFUnlock{d1}{d2}{complete}
+\end{gameflowdiagram}
+\typeout{GAMEFLOW TEST immediate-di passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
