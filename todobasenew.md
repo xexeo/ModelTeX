@@ -7,7 +7,6 @@ Regra de coordenaÃ§Ã£o:
 
 ## Pacotes pendentes (ordem alfabÃ©tica)
 
-- ModelTeX-pertcpm
 - ModelTeX-ppmn
 - ModelTeX-quadrants
 - ModelTeX-sdmn
