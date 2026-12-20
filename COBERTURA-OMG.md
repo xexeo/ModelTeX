@@ -11,7 +11,7 @@ Este quadro registra a cobertura técnica dos três pacotes. Use a edição form
 
 ## ModelTeX-SPEM
 
-A versão 0.3.0 inclui as cinco vistas do capítulo 15, exemplos editáveis, notação de perfil UML e um registro de 66 tipos de elemento e 26 tipos de relação. O guia e o manual introduzem o método, explicam os comandos e citam a norma. [SPEM 2.0](https://www.omg.org/spec/SPEM/2.0/PDF) · [Matriz detalhada](https://github.com/xexeo/ModelTeX-spem/blob/main/COBERTURA.md) · [Manual](https://xexeo.github.io/ModelTeX-spem/manual.pdf)
+A versão 0.4.0 usa o ModelTeX-basic para desenhar as cinco vistas do capítulo 15. O pacote inclui exemplos editáveis, notação de perfil UML e um registro de 66 tipos de elemento e 26 tipos de relação. O guia e o manual introduzem o método, explicam os comandos e citam a norma. [SPEM 2.0](https://www.omg.org/spec/SPEM/2.0/PDF) · [Matriz detalhada](https://github.com/xexeo/ModelTeX-spem/blob/main/COBERTURA.md) · [Manual](https://xexeo.github.io/ModelTeX-spem/manual.pdf)
 
 O ponto formal de conformidade *SPEM Complete* inclui validação de modelos e requisitos de intercâmbio. O pacote fornece a representação gráfica das vistas documentadas na matriz.
 
@@ -36,7 +36,7 @@ A versão 0.2.0 tem vistas de produção, linhagem, atribuição e custódia. Os
 | --- | --- |
 | Modelo compartilhado | Estrutura de modelos, pacotes, itens, definições reutilizáveis, importações e dependências. |
 | Itens e definições | Pastas, documentos, itens importados, tipos simples e compostos, componentes, multiplicidades e marcações correspondentes. |
-| Conectores e artefatos gráficos | A versão 0.2.0 inclui composição, contenção com círculo e cruz, referência e associação de dados. Faltam anotações, grupos e a conferência das associações com a edição formal. |
+| Conectores e artefatos gráficos | A versão 0.3.0 usa vistas do ModelTeX-basic e inclui composição, contenção com círculo e cruz, referência e associação de dados. Faltam anotações, grupos e a conferência das associações com a edição formal. |
 | Mapeamento BPM+ | Mapas de itens, tipos e multiplicidades para BPMN, CMMN e DMN, com exemplos que distingam os três. |
 | Intercâmbio e extensões | XML, diagramas intercambiáveis, identificadores e extensões segundo os arquivos normativos. |
 
