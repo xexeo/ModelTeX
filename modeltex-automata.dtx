@@ -1,0 +1,490 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage{modeltex-automata}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\DefineVerbatimEnvironment{AutomataCode}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere}
+\newcommand\AutomataExample[1]{%
+  \VerbatimInput[fontsize=\footnotesize,breaklines]{#1.tex}%
+  \begin{center}\input{#1.tex}\end{center}}
+\begin{document}
+\DocInput{modeltex-automata.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{ModelTeX-automata}
+% \author{Geraldo Xexéo}
+% \date{20 December 2026}
+% \maketitle
+% \tableofcontents
+%
+% \section{Introduction}
+% Finite automata represent languages with states and symbol-labelled
+% transitions. Statecharts represent reactive behavior and add state
+% containment, orthogonal regions and history. Both profiles share the
+% ModelTeX OMG DD infrastructure for geometry (DC), deferred view declarations
+% and validation (DI), and shape/connector mappings (DG).
+% Their notation follows the finite-automaton diagrams of
+% \href{https://www.jflap.org/tutorial/fa/createfa/fa.html}{JFLAP} and
+% \href{https://doi.org/10.1016/0167-6423(87)90035-9}{Harel (1987)}.
+% The package draws authored diagrams. Transition labels do not imply
+% an inferred alphabet or simulator, and the Statechart profile has
+% no UML execution semantics.
+%
+% \section{Diagram models}
+% \subsection{Finite automata}
+% In the parity DFA, the start arrow enters the double-ring accepting state.
+% The two transitions alternate parity for every input symbol $a$. The
+% \texttt{monochrome} option gives black marks on white without color.
+% \AutomataExample{fa-minimal}
+%
+% A label can contain a group of symbols or TeX math. A loop illustrates
+% repeated symbols without introducing an extra state.
+% \AutomataExample{fa-symbols}
+%
+% The branching NFA accepts strings consisting of zero or more $a$'s followed
+% by $b$, or zero or more $b$'s followed by $a$. The two labelled
+% $\varepsilon$ transitions consume no input.
+% \AutomataExample{fa-nfa}
+%
+% \subsection{Harel Statecharts}
+% A default entry uses a small filled dot and an unlabelled transition.
+% States have rounded boxes and transitions can carry an event or condition.
+% \AutomataExample{sc-minimal}
+%
+% Encapsulation puts alternative substates inside a composite. The event
+% \texttt{submit} is annotated with the parenthesized condition \texttt{valid}.
+% \AutomataExample{sc-hierarchy}
+%
+% Here the two regions inside Working are orthogonal. Their vertical
+% divider separates concurrent components. The circled H and H* are
+% shallow and deep history, and the outgoing arcs from them show fallbacks.
+% The pause transition leaves the whole composite.
+% \AutomataExample{sc-parallel}
+%
+% \section{Reference}
+% \texttt{modeltexautomaton} and \texttt{modeltexstatechart} accept the
+% diagram keys \texttt{name}, \texttt{monochrome}, and TikZ picture options.
+% Identifiers and model bindings use the core DI registries. The core
+% diagnoses duplicate IDs, unknown references and invalid containment
+% and suppresses drawing on these errors. Edges can precede their
+% targets. Nested groups must be declared from inner to outer.
+%
+% \paragraph{Shapes.}
+% \cs{FAState} and \cs{SCState} take optional node keys and then ID and
+% label. Use \texttt{automata initial} and \texttt{automata accepting}
+% independently on a finite state, including both on one state. The
+% default is an ordinary state and the default start arrow enters from the left.
+% The shape keys include \texttt{at}, \texttt{bounds}, \texttt{model} and
+% \texttt{shared style}. With no explicit or shared layout, states sit
+% at the origin. \cs{SCInitial}, \cs{SCHistory}, and \cs{SCDeepHistory}
+% take optional keys and an ID. The initial dot and the two history
+% symbols have fixed labels. Their outgoing edges are declared separately.
+%
+% \paragraph{Transitions.}
+% \cs{FATransition} and \cs{SCTransition} take optional link keys then
+% source, target and label. The default route is straight. You can use
+% core routes, \texttt{waypoints}, a named semantic port, or a node or
+% group anchor. Parameters of a transition in a statechart are authored
+% as text, for example an event followed by \texttt{(condition)} and
+% an optional slash and an action. Use \cs{AutomataLoop}\oarg{keys}
+% \marg{id}\marg{label} for a self-transition in either profile.
+% Its keys \texttt{side} (\texttt{above}, \texttt{below}, \texttt{left} or \texttt{right}) and \texttt{looseness}
+% default to \texttt{above} and \texttt{8}. Other keys are TikZ path
+% options. The label follows the same side. Local TikZ overrides
+% should omit added colors when producing strict monochrome figures.
+%
+% \paragraph{Containment and orthogonality.}
+% \cs{SCComposite}, \cs{SCRegion} and \cs{SCParallel} take optional fit
+% options then ID, comma-separated members and title. A region has no
+% standalone border. In a parallel state pass the region IDs in visual
+% order. Use \texttt{partition=columns} (the default, left to right),
+% or \texttt{partition=rows} (top to bottom). Place regions so their
+% bounding boxes do not overlap in the partition direction. Dividers
+% use the gaps between fitted regions; a one-member group simply has
+% no divider. Titles remain upright. Use the core to nest composites
+% and to attach transitions to their boundaries.
+%
+% \paragraph{Scope and styles.}
+% Registries, view options and loop settings stay in their current
+% \TeX{} group. To override a mapped DG style, use \cs{ModelTeXSetStyle}
+% with \texttt{automata/fa-state}, \texttt{automata/sc-state}, or
+% the connector types \texttt{automata/fa-transition} and
+% \texttt{automata/sc-transition}. The examples demonstrate DC placement
+% and routing. An ordinary TikZ picture in the same document keeps its
+% own style settings.
+%
+% \subsection{Verification}
+% Extract the independent suite and examples with
+% \texttt{latex modeltex-automata.ins}. The suite checks that a
+% forward edge renders after both mapped states, the registered
+% model can be bound to a view and explicit placement wins over
+% default layout. It checks that a port resolves to its specified
+% anchor and that a waypoint and an authored, grouped label survive
+% collection. It measures a divider's midpoint for both partition
+% orientations, and checks that local style overrides do not affect the
+% following figure. A deliberately missing loop endpoint should raise the
+% core diagnostic and suppress drawing. Any failed assertion is a
+% package error from the suite. The baseline skeleton failed at the first example because
+% \texttt{modeltexautomaton} was undefined.
+% Compile the suite, manual and examples with pdfLaTeX and LuaLaTeX.
+%
+% \iffalse
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-automata}
+\makeatletter
+\newcount\AutomataTestOrder
+\newcount\AutomataTestLabel
+\newcount\AutomataTestPaint
+\newcommand\AutomataTestFail[1]{\PackageError{automata-test}{#1}{}}
+\newcommand\AutomataTestMark{\global\advance\AutomataTestLabel by 1 $\{a,b\}$}
+\tikzset{
+  automata test shape/.code={\global\advance\AutomataTestOrder by 1},
+  automata test edge/.code={\ifnum\AutomataTestOrder=2\else
+    \AutomataTestFail{Edge drawn before its shapes}\fi},
+  automata test paint/.code={\global\advance\AutomataTestPaint by 1}}
+\newcommand\AutomataTestNodeAt[3]{%
+  \pgfextractx{\dimen@}{\pgfpointanchor{#1}{center}}%
+  \advance\dimen@ by -#2\relax
+  \ifdim\dimexpr\dimen@*\ifdim\dimen@<0pt -1\else 1\fi\relax > .1pt
+    \AutomataTestFail{Unexpected horizontal position of #1}\fi
+  \pgfextracty{\dimen@}{\pgfpointanchor{#1}{center}}%
+  \advance\dimen@ by -#3\relax
+  \ifdim\dimexpr\dimen@*\ifdim\dimen@<0pt -1\else 1\fi\relax > .1pt
+    \AutomataTestFail{Unexpected vertical position of #1}\fi}
+\newcommand\AutomataTestWaypoint{%
+  \pgfextracty{\dimen@}{\pgfpointanchor{current bounding box}{north}}%
+  \ifdim\dimen@<.95cm \AutomataTestFail{Waypoint geometry was lost}\fi}
+\newcommand\AutomataTestPort{%
+  \ModelTeXResolveEndpoint\actual{b.in}%
+  \def\expected{b.west}%
+  \ifx\actual\expected\else\AutomataTestFail{Port resolution failed}\fi}
+\makeatother
+\begin{document}
+\input{fa-minimal.tex}\par
+\input{fa-symbols.tex}\par
+\input{fa-nfa.tex}\par
+\input{sc-minimal.tex}\par
+\input{sc-hierarchy.tex}\par
+\input{sc-parallel.tex}\par
+\begin{modeltexautomaton}[monochrome]
+  \ModelTeXModelElement{word}{State}{A word with a comma, and math}
+  \ModelTeXDeclareStyle{automata/test}{automata test shape}
+  \ModelTeXSetStyle{automata/fa-state}{automata test paint}
+  \ModelTeXViewLayout{\ModelTeXPlaceViewNode{a}{(9,9)}}
+  \FATransition[automata test edge,waypoints={(1,1),(3,1)}]
+    {a}{b.in}{\AutomataTestMark}
+  \FAState[at={(0,0)},model=word,shared style=automata/test]{a}{$a$}
+  \FAState[at={(4,0)},shared style=automata/test]{b}{$b$}
+  \ModelTeXViewPort{b}{in}{west}
+  \ModelTeXViewAnnotation{%
+    \AutomataTestPort\AutomataTestWaypoint\AutomataTestNodeAt{a}{0pt}{0pt}}
+\end{modeltexautomaton}\par
+\ifnum\AutomataTestLabel=1\else\AutomataTestFail{Label did not render once}\fi
+\begin{modeltexautomaton}
+  \FAState[at={(2,0)}]{a}{$a$}
+  \AutomataLoop[side=right]{a}{$\varepsilon$}
+  \ModelTeXViewAnnotation{\AutomataTestNodeAt{a}{2cm}{0pt}}
+\end{modeltexautomaton}\par
+\ifnum\AutomataTestPaint=2\else\AutomataTestFail{Local style leaked}\fi
+\newcommand\AutomataTestDivider[3]{\AutomataTestNodeAt{mt-automata-divider-#1-1}{#2}{#3}}
+\begin{modeltexstatechart}
+  \SCState[at={(0,0)}]{a}{$a$}
+  \SCState[at={(4,0)}]{b}{$b$}
+  \SCRegion{left}{a}{}
+  \SCRegion{right}{b}{}
+  \SCParallel{panel}{left,right}{Columns}
+  \ModelTeXViewAnnotation{\AutomataTestDivider{panel}{2cm}{0pt}}
+\end{modeltexstatechart}\par
+\begin{modeltexstatechart}
+  \SCState[at={(0,2)}]{a}{$a$}
+  \SCState[at={(0,-2)}]{b}{$b$}
+  \SCRegion{upper}{a}{}
+  \SCRegion{lower}{b}{}
+  \SCParallel[partition=rows]{panel}{upper,lower}{Rows}
+  \ModelTeXViewAnnotation{\AutomataTestDivider{panel}{0pt}{0pt}}
+\end{modeltexstatechart}\par
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex} {unknown-endpoint} {warning}
+\ExplSyntaxOff
+\begin{modeltexautomaton}
+  \FAState[automata test paint]{valid}{Valid}
+  \AutomataLoop{unknown}{$x$}
+\end{modeltexautomaton}
+\begin{tikzpicture}
+  \node[draw=red,fill=yellow] (a) {Plain TikZ};
+\end{tikzpicture}
+\ifnum\AutomataTestPaint=2\else\AutomataTestFail{Invalid view painted a shape}\fi
+\typeout{MODELTEX-AUTOMATA TESTS PASSED}
+\end{document}
+%</test>
+% \fi
+% \iffalse
+%<*fa-minimal>
+\begin{modeltexautomaton}[monochrome]
+  \FATransition[route=curved]{even}{odd}{$a$}
+  \FATransition[route=curved,label pos=s]{odd}{even}{$a$}
+  \FAState[at={(0,0)},automata initial,automata accepting]{even}{$q_0$}
+  \FAState[at={(3.6,0)}]{odd}{$q_1$}
+\end{modeltexautomaton}
+%</fa-minimal>
+% \fi
+% \iffalse
+%<*fa-symbols>
+\begin{modeltexautomaton}
+  \FAState[at={(0,0)},automata initial]{start}{$q_0$}
+  \FAState[at={(3.3,0)},automata accepting]{seen}{$q_1$}
+  \FATransition{start}{seen}{$\{0,1\}$}
+  \AutomataLoop[side=right]{seen}{$0,1$}
+\end{modeltexautomaton}
+%</fa-symbols>
+% \fi
+% \iffalse
+%<*fa-nfa>
+\begin{modeltexautomaton}
+  \FAState[at={(0,0)},automata initial]{start}{$q_0$}
+  \FAState[at={(2.5,1.35)}]{left}{$q_1$}
+  \FAState[at={(2.5,-1.35)}]{right}{$q_2$}
+  \FAState[at={(5.6,0)},automata accepting]{accept}{$q_f$}
+  \AutomataLoop[side=above]{left}{$a$}
+  \AutomataLoop[side=below]{right}{$b$}
+  \FATransition{start}{left}{$\varepsilon$}
+  \FATransition[label pos=s]{start}{right}{$\varepsilon$}
+  \FATransition{left}{accept}{$b$}
+  \FATransition[label pos=s]{right}{accept}{$a$}
+\end{modeltexautomaton}
+%</fa-nfa>
+% \fi
+% \iffalse
+%<*sc-minimal>
+\begin{modeltexstatechart}[monochrome]
+  \SCInitial[at={(0,0)}]{start}
+  \SCState[at={(1.65,0)}]{idle}{Idle}
+  \SCState[at={(4.6,0)}]{active}{Active}
+  \SCTransition{start}{idle}{}
+  \SCTransition{idle}{active}{open}
+\end{modeltexstatechart}
+%</sc-minimal>
+% \fi
+% \iffalse
+%<*sc-hierarchy>
+\begin{modeltexstatechart}
+  \SCState[at={(0,0)}]{draft}{Draft}
+  \SCState[at={(4.0,0)}]{review}{In review}
+  \SCComposite{working}{draft,review}{Editing}
+  \SCTransition{draft}{review}{submit(valid)}
+\end{modeltexstatechart}
+%</sc-hierarchy>
+% \fi
+% \iffalse
+%<*sc-parallel>
+\begin{modeltexstatechart}
+  \SCInitial[at={(-1.65,0)}]{viewstart}
+  \SCInitial[at={(2.85,0)}]{inputstart}
+  \SCState[at={(0,0)}]{compact}{Compact}
+  \SCState[at={(0,-2)}]{detail}{Detail}
+  \SCState[at={(4.6,0)}]{ready}{Ready}
+  \SCState[at={(4.6,-2)}]{queued}{Queued}
+  \SCHistory[at={(-1.65,-2)}]{lastview}
+  \SCDeepHistory[at={(2.85,-2)}]{lastinput}
+  \SCRegion{display}{viewstart,compact,detail,lastview}{Display}
+  \SCRegion{input}{inputstart,ready,queued,lastinput}{Input}
+  \SCParallel{working}{display,input}{Working}
+  \SCState[at={(8,-1)}]{paused}{Paused}
+  \SCTransition{viewstart}{compact}{}
+  \SCTransition{inputstart}{ready}{}
+  \SCTransition{lastview}{detail}{}
+  \SCTransition{lastinput}{queued}{}
+  \SCTransition[label pos=e]{compact}{detail}{expand}
+  \SCTransition[label pos=e]{ready}{queued}{receive}
+  \SCTransition{working.e}{paused.w}{pause}
+\end{modeltexstatechart}
+%</sc-parallel>
+% \fi
+% \section{Annotated implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{AutomataCode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-automata}[2026/12/20 v0.1.0 Automata and Statecharts]
+\RequirePackage{modeltex-basic}[2026/12/20]
+%    \end{AutomataCode}
+%
+% The two environments select distinct view kinds. Shape and connector
+% factories map the notation to TikZ while the core handles collection,
+% labels, anchors, markers and scoped style overrides. Statechart
+% decorations with fixed content pass it to ordinary shape factories.
+%    \begin{AutomataCode}
+\usetikzlibrary{automata}
+\definecolor{modeltex automata ink}{HTML}{445199}
+\tikzset{
+  automata finite state/.style={
+    circle,draw=modeltex automata ink,fill=modeltex automata ink!8,
+    font=\small,inner sep=3pt,minimum size=9mm},
+  automata accepting/.style={accepting by double},
+  automata initial/.style={
+    initial left,initial text={},initial distance=9mm,
+    every initial by arrow/.style={draw=black,-{Stealth[length=2.2mm]}}},
+  automata chart state/.style={
+    modeltex node,draw=modeltex automata ink,fill=modeltex automata ink!8,
+    rounded corners=4pt,minimum width=16mm,minimum height=8mm},
+  automata initial dot/.style={
+    circle,draw=black,fill=black,inner sep=0pt,minimum size=4pt},
+  automata history/.style={
+    circle,draw=black,fill=white,inner sep=1pt,minimum size=5mm,font=\scriptsize},
+  automata composite/.style={
+    solid,rounded corners=5pt,draw=black,inner sep=6pt},
+  automata region/.style={draw=none,fill=none,inner sep=9pt},
+  automata arrow/.style={draw=black,-{Stealth[length=2.2mm]}}}
+\ModelTeXDeclareDiagramKind{automata/finite}{}
+\ModelTeXDeclareDiagramKind{automata/statechart}{}
+\NewDocumentEnvironment{modeltexautomaton}{O{}}
+  {\begin{modeltexdiagram}[#1,kind=automata/finite]}
+  {\end{modeltexdiagram}}
+\NewDocumentEnvironment{modeltexstatechart}{O{}}
+  {\begin{modeltexdiagram}[#1,kind=automata/statechart]}
+  {\end{modeltexdiagram}}
+\ModelTeXDefineShapeCommand\FAState{automata/fa-state}{automata finite state}
+\ModelTeXDefineShapeCommand\SCState{automata/sc-state}{automata chart state}
+\ModelTeXDefineShapeCommand\automataInitialShape{automata/sc-initial}{automata initial dot}
+\ModelTeXDefineShapeCommand\automataHistoryShape{automata/sc-history}{automata history}
+\NewDocumentCommand\SCInitial{O{} m}
+  {\automataInitialShape[#1,fill=black]{#2}{}}
+\NewDocumentCommand\SCHistory{O{} m}
+  {\automataHistoryShape[#1]{#2}{$H$}}
+\NewDocumentCommand\SCDeepHistory{O{} m}
+  {\automataHistoryShape[#1]{#2}{$H^{*}$}}
+\ModelTeXDeclareMarker{automata/arrow}{Stealth[length=2.2mm]}
+\ModelTeXDefineConnectorCommand\FATransition{automata/fa-transition}
+  {draw=modeltex automata ink,end marker=automata/arrow}
+\ModelTeXDefineConnectorCommand\SCTransition{automata/sc-transition}
+  {draw=modeltex automata ink,end marker=automata/arrow}
+%    \end{AutomataCode}
+%
+% The loop command queues itself when a view is collecting. Its deferred
+% target is checked by the core. At draw time TikZ's loop control points
+% determine the geometry from one node. The private keys select side and
+% looseness, and the option list is passed through without expanding the
+% author's keys or label.
+%    \begin{AutomataCode}
+\ExplSyntaxOn
+\tl_new:N \l__automata_loop_side_tl
+\tl_new:N \l__automata_looseness_tl
+\tl_new:N \l__automata_options_tl
+\keys_define:nn {automata/loop}
+  {
+    side .choices:nn = {above,below,left,right}
+      {\tl_set_eq:NN \l__automata_loop_side_tl \l_keys_choice_tl},
+    looseness .tl_set:N = \l__automata_looseness_tl
+  }
+\NewDocumentCommand \AutomataLoop {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2}{\AutomataLoop[#1]{#2}{#3}}}
+      {
+        \group_begin:
+        \tl_set:Nn \l__automata_loop_side_tl {above}
+        \tl_set:Nn \l__automata_looseness_tl {8}
+        \keys_set_known:nnN {automata/loop}{#1}\l__automata_options_tl
+        \use:e
+          {
+            \exp_not:N \__automata_draw_loop:nnnnn
+              {\exp_not:V \l__automata_loop_side_tl}
+              {\exp_not:V \l__automata_looseness_tl}
+              {\exp_not:V \l__automata_options_tl}
+              {\exp_not:n {#2}}{\exp_not:n {#3}}
+          }
+        \group_end:
+      }
+  }
+\cs_new_protected:Npn \__automata_draw_loop:nnnnn #1#2#3#4#5
+  {
+    \draw[automata~arrow,#3] (#4) to[loop~#1,looseness=#2]
+      node[modeltex~label,#1] {#5} (#4);
+  }
+%    \end{AutomataCode}
+%
+% Composite and region commands stage fitted groups. The parallel command
+% additionally keeps one annotation carrying the partition direction and
+% member order. As each group is visited, a divider falls on the midpoint
+% between its facing anchor and the previous group's facing anchor.
+% A background layer keeps the dashed partition behind states and edges.
+%    \begin{AutomataCode}
+\NewDocumentCommand \SCComposite {O{} m m +m}
+  {\ModelTeXViewGroup[automata~composite,#1]{#2}{#3}{#4}}
+\NewDocumentCommand \SCRegion {O{} m m +m}
+  {
+    \ModelTeXViewGroup[automata~region,#1]{#2}{#3}{}
+    \tl_if_blank:nF {#4}
+      {
+        \ModelTeXViewAnnotation
+          {\node[font=\scriptsize,anchor=north,inner~sep=1pt] at (#2.north) {#4};}
+      }
+  }
+\tl_new:N \l__automata_partition_tl
+\tl_new:N \l__automata_previous_region_tl
+\int_new:N \l__automata_divider_int
+\keys_define:nn {automata/parallel}
+  {
+    partition .choices:nn = {columns,rows}
+      {\tl_set_eq:NN \l__automata_partition_tl \l_keys_choice_tl}
+  }
+\NewDocumentCommand \SCParallel {O{} m m +m}
+  {
+    \tl_set:Nn \l__automata_partition_tl {columns}
+    \keys_set_known:nnN {automata/parallel}{#1}\l__automata_options_tl
+    \use:e
+      {
+        \exp_not:N \SCComposite[\exp_not:V \l__automata_options_tl]
+          {\exp_not:n {#2}}{\exp_not:n {#3}}{\exp_not:n {#4}}
+        \exp_not:N \ModelTeXViewAnnotation
+          {
+            \exp_not:N \__automata_partitions:nnn
+              {\exp_not:V \l__automata_partition_tl}{\exp_not:n {#2}}{\exp_not:n {#3}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__automata_partitions:nnn #1#2#3
+  {
+    \begin{scope}[on~background~layer]
+    \tl_clear:N \l__automata_previous_region_tl
+    \int_zero:N \l__automata_divider_int
+    \clist_map_inline:nn {#3}
+      {
+        \tl_if_empty:NF \l__automata_previous_region_tl
+          {
+            \int_incr:N \l__automata_divider_int
+            \str_if_eq:nnTF {#1}{columns}
+              {\__automata_column_divider:nn {#2}{##1}}
+              {\__automata_row_divider:nn {#2}{##1}}
+          }
+        \tl_set:Nn \l__automata_previous_region_tl {##1}
+      }
+    \end{scope}
+  }
+\cs_new_protected:Npn \__automata_column_divider:nn #1#2
+  {
+    \coordinate (mt-automata-divider-#1-\int_use:N \l__automata_divider_int)
+      at ($(\l__automata_previous_region_tl.east)!.5!(#2.west)$);
+    \draw[dashed,draw=black]
+      (mt-automata-divider-#1-\int_use:N \l__automata_divider_int |- #1.north)
+      -- (mt-automata-divider-#1-\int_use:N \l__automata_divider_int |- #1.south);
+  }
+\cs_new_protected:Npn \__automata_row_divider:nn #1#2
+  {
+    \coordinate (mt-automata-divider-#1-\int_use:N \l__automata_divider_int)
+      at ($(\l__automata_previous_region_tl.south)!.5!(#2.north)$);
+    \draw[dashed,draw=black]
+      (mt-automata-divider-#1-\int_use:N \l__automata_divider_int -| #1.west)
+      -- (mt-automata-divider-#1-\int_use:N \l__automata_divider_int -| #1.east);
+  }
+\ExplSyntaxOff
+%    \end{AutomataCode}
+% \iffalse
+%</package>
+% \fi
+% \Finale

@@ -1,0 +1,151 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-automata}[2026/12/20 v0.1.0 Automata and Statecharts]
+\RequirePackage{modeltex-basic}[2026/12/20]
+\usetikzlibrary{automata}
+\definecolor{modeltex automata ink}{HTML}{445199}
+\tikzset{
+  automata finite state/.style={
+    circle,draw=modeltex automata ink,fill=modeltex automata ink!8,
+    font=\small,inner sep=3pt,minimum size=9mm},
+  automata accepting/.style={accepting by double},
+  automata initial/.style={
+    initial left,initial text={},initial distance=9mm,
+    every initial by arrow/.style={draw=black,-{Stealth[length=2.2mm]}}},
+  automata chart state/.style={
+    modeltex node,draw=modeltex automata ink,fill=modeltex automata ink!8,
+    rounded corners=4pt,minimum width=16mm,minimum height=8mm},
+  automata initial dot/.style={
+    circle,draw=black,fill=black,inner sep=0pt,minimum size=4pt},
+  automata history/.style={
+    circle,draw=black,fill=white,inner sep=1pt,minimum size=5mm,font=\scriptsize},
+  automata composite/.style={
+    solid,rounded corners=5pt,draw=black,inner sep=6pt},
+  automata region/.style={draw=none,fill=none,inner sep=9pt},
+  automata arrow/.style={draw=black,-{Stealth[length=2.2mm]}}}
+\ModelTeXDeclareDiagramKind{automata/finite}{}
+\ModelTeXDeclareDiagramKind{automata/statechart}{}
+\NewDocumentEnvironment{modeltexautomaton}{O{}}
+  {\begin{modeltexdiagram}[#1,kind=automata/finite]}
+  {\end{modeltexdiagram}}
+\NewDocumentEnvironment{modeltexstatechart}{O{}}
+  {\begin{modeltexdiagram}[#1,kind=automata/statechart]}
+  {\end{modeltexdiagram}}
+\ModelTeXDefineShapeCommand\FAState{automata/fa-state}{automata finite state}
+\ModelTeXDefineShapeCommand\SCState{automata/sc-state}{automata chart state}
+\ModelTeXDefineShapeCommand\automataInitialShape{automata/sc-initial}{automata initial dot}
+\ModelTeXDefineShapeCommand\automataHistoryShape{automata/sc-history}{automata history}
+\NewDocumentCommand\SCInitial{O{} m}
+  {\automataInitialShape[#1,fill=black]{#2}{}}
+\NewDocumentCommand\SCHistory{O{} m}
+  {\automataHistoryShape[#1]{#2}{$H$}}
+\NewDocumentCommand\SCDeepHistory{O{} m}
+  {\automataHistoryShape[#1]{#2}{$H^{*}$}}
+\ModelTeXDeclareMarker{automata/arrow}{Stealth[length=2.2mm]}
+\ModelTeXDefineConnectorCommand\FATransition{automata/fa-transition}
+  {draw=modeltex automata ink,end marker=automata/arrow}
+\ModelTeXDefineConnectorCommand\SCTransition{automata/sc-transition}
+  {draw=modeltex automata ink,end marker=automata/arrow}
+\ExplSyntaxOn
+\tl_new:N \l__automata_loop_side_tl
+\tl_new:N \l__automata_looseness_tl
+\tl_new:N \l__automata_options_tl
+\keys_define:nn {automata/loop}
+  {
+    side .choices:nn = {above,below,left,right}
+      {\tl_set_eq:NN \l__automata_loop_side_tl \l_keys_choice_tl},
+    looseness .tl_set:N = \l__automata_looseness_tl
+  }
+\NewDocumentCommand \AutomataLoop {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2}{\AutomataLoop[#1]{#2}{#3}}}
+      {
+        \group_begin:
+        \tl_set:Nn \l__automata_loop_side_tl {above}
+        \tl_set:Nn \l__automata_looseness_tl {8}
+        \keys_set_known:nnN {automata/loop}{#1}\l__automata_options_tl
+        \use:e
+          {
+            \exp_not:N \__automata_draw_loop:nnnnn
+              {\exp_not:V \l__automata_loop_side_tl}
+              {\exp_not:V \l__automata_looseness_tl}
+              {\exp_not:V \l__automata_options_tl}
+              {\exp_not:n {#2}}{\exp_not:n {#3}}
+          }
+        \group_end:
+      }
+  }
+\cs_new_protected:Npn \__automata_draw_loop:nnnnn #1#2#3#4#5
+  {
+    \draw[automata~arrow,#3] (#4) to[loop~#1,looseness=#2]
+      node[modeltex~label,#1] {#5} (#4);
+  }
+\NewDocumentCommand \SCComposite {O{} m m +m}
+  {\ModelTeXViewGroup[automata~composite,#1]{#2}{#3}{#4}}
+\NewDocumentCommand \SCRegion {O{} m m +m}
+  {
+    \ModelTeXViewGroup[automata~region,#1]{#2}{#3}{}
+    \tl_if_blank:nF {#4}
+      {
+        \ModelTeXViewAnnotation
+          {\node[font=\scriptsize,anchor=north,inner~sep=1pt] at (#2.north) {#4};}
+      }
+  }
+\tl_new:N \l__automata_partition_tl
+\tl_new:N \l__automata_previous_region_tl
+\int_new:N \l__automata_divider_int
+\keys_define:nn {automata/parallel}
+  {
+    partition .choices:nn = {columns,rows}
+      {\tl_set_eq:NN \l__automata_partition_tl \l_keys_choice_tl}
+  }
+\NewDocumentCommand \SCParallel {O{} m m +m}
+  {
+    \tl_set:Nn \l__automata_partition_tl {columns}
+    \keys_set_known:nnN {automata/parallel}{#1}\l__automata_options_tl
+    \use:e
+      {
+        \exp_not:N \SCComposite[\exp_not:V \l__automata_options_tl]
+          {\exp_not:n {#2}}{\exp_not:n {#3}}{\exp_not:n {#4}}
+        \exp_not:N \ModelTeXViewAnnotation
+          {
+            \exp_not:N \__automata_partitions:nnn
+              {\exp_not:V \l__automata_partition_tl}{\exp_not:n {#2}}{\exp_not:n {#3}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__automata_partitions:nnn #1#2#3
+  {
+    \begin{scope}[on~background~layer]
+    \tl_clear:N \l__automata_previous_region_tl
+    \int_zero:N \l__automata_divider_int
+    \clist_map_inline:nn {#3}
+      {
+        \tl_if_empty:NF \l__automata_previous_region_tl
+          {
+            \int_incr:N \l__automata_divider_int
+            \str_if_eq:nnTF {#1}{columns}
+              {\__automata_column_divider:nn {#2}{##1}}
+              {\__automata_row_divider:nn {#2}{##1}}
+          }
+        \tl_set:Nn \l__automata_previous_region_tl {##1}
+      }
+    \end{scope}
+  }
+\cs_new_protected:Npn \__automata_column_divider:nn #1#2
+  {
+    \coordinate (mt-automata-divider-#1-\int_use:N \l__automata_divider_int)
+      at ($(\l__automata_previous_region_tl.east)!.5!(#2.west)$);
+    \draw[dashed,draw=black]
+      (mt-automata-divider-#1-\int_use:N \l__automata_divider_int |- #1.north)
+      -- (mt-automata-divider-#1-\int_use:N \l__automata_divider_int |- #1.south);
+  }
+\cs_new_protected:Npn \__automata_row_divider:nn #1#2
+  {
+    \coordinate (mt-automata-divider-#1-\int_use:N \l__automata_divider_int)
+      at ($(\l__automata_previous_region_tl.south)!.5!(#2.north)$);
+    \draw[dashed,draw=black]
+      (mt-automata-divider-#1-\int_use:N \l__automata_divider_int -| #1.west)
+      -- (mt-automata-divider-#1-\int_use:N \l__automata_divider_int -| #1.east);
+  }
+\ExplSyntaxOff
