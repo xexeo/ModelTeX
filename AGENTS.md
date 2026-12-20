@@ -48,7 +48,9 @@ Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sem
 
 ### Padrão obrigatório das páginas web (`docs/`)
 
-- **Template único da família:** todas as páginas (`docs/index.html` e `docs/pt/index.html`) — inclusive durante a fase *In development* — devem seguir o padrão visual consolidado de `ModelTeX-fluxogram/docs/` (`style.css` dedicado, `<header class="site-header">` com `.nav-brand`, `.nav-links`, pílula `.nav-hub` e `.lang-switch` com bandeiras EN/PT-BR; `<section class="hero">` centralizada com `.hero-logo`, `.badges`, `<h1>`, `.lead` e `.cta-row`; seções alternadas com `.alt`, grades `.cards-3` e `.cards-2`, figuras em `.fig` e blocos `<pre><code>`).
+- **Template único da família:** use nas duas línguas, inclusive durante o desenvolvimento, o estilo de `ModelTeX-fluxogram/docs/` e a sequência visual do ModelTeX-uml. Apresente o cabeçalho Geraldo Xexéo, o cabeçalho ModelTeX, a seleção de idioma, o logo e uma explicação breve. Use folhas de estilo dedicadas, seções alternadas, grades responsivas e figuras da própria compilação.
+- **Botões após a explicação:** coloque GitHub, Manual, Referência rápida e ModelTeX, nessa ordem, imediatamente após a explicação e antes do corpo. Use os destinos do pacote e do idioma correspondente. A referência rápida pode ser um PDF, uma página dedicada ou uma seção da página.
+- **Rodapés:** depois do corpo, apresente o rodapé da família ModelTeX e em seguida o rodapé Geraldo Xexéo.
 - **Chrome compartilhado:** carregar ao final do `<body>`, com `defer`:
   - `https://xexeo.github.io/assets/header.js`
   - `https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js`
