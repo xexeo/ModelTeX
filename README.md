@@ -33,7 +33,7 @@ O ModelTeX é também o ponto de coordenação da família. Consulte a [fila e o
 | **ModelTeX-essence** | OMG Essence 1.2 (SEMAT alphas & state cards) | v0.1.0 | https://xexeo.github.io/ModelTeX-essence/ |
 | **ModelTeX-spem** | Software and systems processes | v0.1.0 | https://xexeo.github.io/ModelTeX-spem/ |
 | **ModelTeX-ppmn** | Pedigree and provenance | v0.1.0 | https://xexeo.github.io/ModelTeX-ppmn/ |
-| **ModelTeX-sdmn** | Shared data modeling | In development | https://github.com/xexeo/ModelTeX-sdmn |
+| **ModelTeX-sdmn** | Shared data modeling | v0.1.0 | https://xexeo.github.io/ModelTeX-sdmn/ |
 | **ModelTeX-tables** | Native analysis tables, multipage tables and QFD | v0.1.0 | https://xexeo.github.io/ModelTeX-tables/ |
 | **ModelTeX-quadrants** | Quadrant charts and three-criterion analysis cubes | v0.1.0 | https://xexeo.github.io/ModelTeX-quadrants/ |
 | **ModelTeX-base** | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
