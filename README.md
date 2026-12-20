@@ -4,18 +4,18 @@
 
 # ModelTeX-provenance
 
-> **Status:** In development (WIP)
-
-**W3C PROV-DM / PROV-N data provenance diagrams for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
+**W3C PROV-DM / PROV-N data provenance diagrams (Moreau & Missier 2013; Moreau et al. 2015) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
 - **Web page (EN):** https://xexeo.github.io/ModelTeX-provenance/
 - **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-provenance/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX-provenance/manual.pdf
+- **Version:** `0.1.0`
 
-## Planned Scope
+## Features
 
-- **W3C PROV Core Types:** `\ProvEntity` (yellow oval), `\ProvActivity` (blue rectangle), `\ProvAgent` (orange house-shaped pentagon), and `\ProvBundle` (labeled dashed provenance bundle via `\ModelTeXStageGroup`).
+- **Canonical W3C PROV Visual Triad:** `\ProvEntity` (yellow oval), `\ProvActivity` (blue rectangle), `\ProvAgent` (orange house-shaped pentagon), and `\ProvBundle` (labeled dashed bundle staged via `\ModelTeXStageGroup`).
 - **Normative PROV-DM Relations:** `\ProvWasGeneratedBy`, `\ProvUsed`, `\ProvWasDerivedFrom`, `\ProvWasInformedBy`, `\ProvWasAttributedTo`, `\ProvWasAssociatedWith`, `\ProvActedOnBehalfOf`, `\ProvWasStartedBy`, `\ProvWasEndedBy`, `\ProvHadMember`, `\ProvSpecializationOf`, `\ProvAlternateOf`, and generic `\ProvRel`.
-- **OMG DD 1.1 & Monochrome:** Full ID/bundle/endpoint validation via `modeltex-base`, global/scoped `\ModelTeXSetStyle`, and strict black-and-white `[monochrome]` output verified on both `pdfLaTeX` and `LuaLaTeX`.
+- **OMG DD 1.1 & Monochrome:** Full ID, bundle membership, and relation endpoint validation via `modeltex-base`, global/scoped `\ModelTeXSetStyle`, and strict black-and-white `[monochrome]` output verified on both `pdfLaTeX` and `LuaLaTeX`.
 
 ## Repository Structure
 
