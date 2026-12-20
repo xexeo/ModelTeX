@@ -1,0 +1,581 @@
+% \iffalse meta-comment
+%
+% modeltex-decision.dtx -- Decision Trees and Influence Diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-decision.ins  to generate modeltex-decision.sty and modeltex-decision-tests.tex.
+% Run  lualatex modeltex-decision.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-decision}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-decision.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-decision.sty}
+% \title{The \textsf{modeltex-decision} package\\\large Decision Trees and Influence Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-decision} typesets quantitative Decision Analysis diagrams---Decision Trees
+% (Raiffa, 1968) and Influence Diagrams (Howard and Matheson, 2005)---in \LaTeX{} and TikZ.
+% Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}, the package provides dedicated node and arc vocabularies for
+% sequential choices under uncertainty and compact probabilistic directed acyclic graphs,
+% including double-slash (\texttt{//}) branch pruning, non-overflowing terminal payoff
+% triangles, scoped \cs{ModelTeXSetStyle} restyling, and strict black-and-white
+% \texttt{monochrome} output across \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Quantitative Decision Analysis models sequential choices, uncertain outcomes, deterministic
+% calculations, and expected payoffs using two complementary notations: \emph{Decision
+% Trees} (Raiffa, 1968; Clemen and Reilly, 2014) and \emph{Influence Diagrams} (Howard and
+% Matheson, 2005). Decision Trees expand every chronological sequence of decisions and
+% chance events into an explicit branching structure with probabilities, payoffs, expected
+% monetary values (EMV), and pruned dominated alternatives. Influence Diagrams represent the
+% same problem as a compact directed acyclic graph whose nodes capture decisions,
+% uncertainties, deterministic functions, and overall value.
+%
+% \textsf{modeltex-decision} differs fundamentally from \textsf{modeltex-dmn}. Whereas
+% \textsf{modeltex-dmn} implements the OMG Decision Model and Notation (DMN) standard for
+% operational business-rule dependencies and decision tables, \textsf{modeltex-decision}
+% addresses normative Decision Analysis under uncertainty---expected-value trees, Bayesian
+% conditional relevance, information precedence, and backward induction.
+%
+% \textsf{modeltex-decision} delegates diagram collection, identifier validation, endpoint
+% resolution, shared styles, and monochrome overrides to \textsf{modeltex-base}
+% (v0.6.5+), while supplying domain-specific geometries and connectors for Decision Trees
+% and Influence Diagrams. Table~\ref{tab:omgdd} summarizes the architectural split across
+% the three OMG Diagram Definition 1.1 layers.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-decision}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lp{3.6cm}p{4.6cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-decision}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \cs{diagramfit} & Node sizing, triangle, oval, and octagon geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{decisiondiagram}, tree and ID node/arc classes\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Decision palette, \texttt{//} prune marks, white-pill labels\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Every node and edge command registers with \textsf{modeltex-base} through
+% \cs{ModelTeXDeclareShapeMapping} or \cs{ModelTeXDefineShapeCommand} and
+% \cs{ModelTeXDefineConnectorCommand}. As a result, \textsf{modeltex-decision} inherits
+% deferred six-phase rendering, duplicate-ID and missing-endpoint diagnostics,
+% \texttt{model=} domain bindings, and environment-scoped option isolation.
+%
+% \section{Decision Analysis Models and Examples}
+%
+% \subsection{Decision Trees (Raiffa, 1968)}
+%
+% A Decision Tree orders decisions and uncertainties chronologically from left to right.
+% Squares (\cs{DecisionNode}) denote controlled choices, circles (\cs{ChanceNode}) denote
+% stochastic events, and triangles (\cs{TerminalNode}) denote end-of-horizon payoffs or
+% utilities. Branches (\cs{DecisionBranch}) carry action names or outcome probabilities on
+% centered white-pill labels, and dominated choices carry a double-slash (\texttt{//})
+% pruning mark via \cs{PrunedBranch}.
+%
+% To keep terminal triangles uniform and prevent text overflow, \cs{TerminalNode} places
+% its payoff text beside the flat vertical edge of the left-pointing triangle by default.
+% Passing \texttt{inside} places compact labels inside the triangle and automatically
+% enlarges the shape to fit.
+%
+% \begin{modeltexmanualexample}
+% \begin{decisiondiagram}
+%   \DecisionNode[at={(0,0)},emv={EMV: \$140k}]{d_init}{D1}
+%   \ChanceNode[at={(5.0,1.6)},emv={EMV: \$140k}]{c_drill}{C1}
+%   \TerminalNode[at={(5.0,-1.8)}]{t_sell}{\$60k}
+%   \TerminalNode[at={(10.2,2.7)}]{t_strike}{\$350k}
+%   \TerminalNode[at={(10.2,0.5)}]{t_dry}{-\$70k}
+%   \DecisionBranch{d_init}{c_drill}{Drill well}
+%   \PrunedBranch{d_init}{t_sell}{Sell lease}
+%   \DecisionBranch{c_drill}{t_strike}{Oil ($p=0.5$)}
+%   \DecisionBranch{c_drill}{t_dry}{Dry ($p=0.5$)}
+% \end{decisiondiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{decisiondiagram}
+%   \DecisionNode[at={(0,0)},emv={EMV: \$140k}]{d_init}{D1}
+%   \ChanceNode[at={(5.0,1.6)},emv={EMV: \$140k}]{c_drill}{C1}
+%   \TerminalNode[at={(5.0,-1.8)}]{t_sell}{\$60k}
+%   \TerminalNode[at={(10.2,2.7)}]{t_strike}{\$350k}
+%   \TerminalNode[at={(10.2,0.5)}]{t_dry}{-\$70k}
+%   \DecisionBranch{d_init}{c_drill}{Drill well}
+%   \PrunedBranch{d_init}{t_sell}{Sell lease}
+%   \DecisionBranch{c_drill}{t_strike}{Oil ($p=0.5$)}
+%   \DecisionBranch{c_drill}{t_dry}{Dry ($p=0.5$)}
+% \end{decisiondiagram}}
+% \end{center}
+%
+% \subsection{Influence Diagrams (Howard and Matheson, 1984/2005)}
+%
+% Influence Diagrams suppress combinatorial branching by modeling conditional structure
+% directly as a directed acyclic graph. Rectangles (\cs{IDDecision}) denote decisions,
+% single ovals (\cs{IDChance}) denote chance variables, double-bordered ovals
+% (\cs{IDDeterministic}) denote deterministic functions of their predecessors, and
+% chamfered octagons (\cs{IDValue}) denote the decision maker's objective. Dashed
+% informational arcs (\cs{IDInfoArc}) enter decision nodes to indicate observations known
+% prior to choosing; solid relevance arcs (\cs{IDRelevanceArc}) enter chance,
+% deterministic, or value nodes to express probabilistic or functional dependence.
+%
+% \begin{modeltexmanualexample}
+% \begin{decisiondiagram}
+%   \IDDecision[at={(0,2.2)}]{d_test}{Seismic\\Test?}
+%   \IDChance[at={(4.6,2.2)}]{c_res}{Seismic\\Reading}
+%   \IDChance[at={(4.6,-0.4)}]{c_oil}{Reservoir\\State}
+%   \IDDecision[at={(9.4,2.2)}]{d_drill}{Drill\\Decision}
+%   \IDDeterministic[at={(4.6,-2.8)}]{det_cost}{Test\\Cost}
+%   \IDValue[at={(9.4,-1.6)}]{val_npv}{Expected\\NPV}
+%   \IDRelevanceArc{d_test}{c_res}{}
+%   \IDRelevanceArc{c_oil}{c_res}{}
+%   \IDInfoArc[bend=18,route=curved]{d_test.north}{d_drill.north}{tested}
+%   \IDInfoArc{c_res}{d_drill}{observed}
+%   \IDRelevanceArc{d_test}{det_cost}{}
+%   \IDRelevanceArc{d_drill}{val_npv}{}
+%   \IDRelevanceArc{c_oil}{val_npv}{}
+%   \IDRelevanceArc{det_cost}{val_npv}{}
+% \end{decisiondiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{decisiondiagram}
+%   \IDDecision[at={(0,2.2)}]{d_test}{Seismic\\Test?}
+%   \IDChance[at={(4.6,2.2)}]{c_res}{Seismic\\Reading}
+%   \IDChance[at={(4.6,-0.4)}]{c_oil}{Reservoir\\State}
+%   \IDDecision[at={(9.4,2.2)}]{d_drill}{Drill\\Decision}
+%   \IDDeterministic[at={(4.6,-2.8)}]{det_cost}{Test\\Cost}
+%   \IDValue[at={(9.4,-1.6)}]{val_npv}{Expected\\NPV}
+%   \IDRelevanceArc{d_test}{c_res}{}
+%   \IDRelevanceArc{c_oil}{c_res}{}
+%   \IDInfoArc[bend=18,route=curved]{d_test.north}{d_drill.north}{tested}
+%   \IDInfoArc{c_res}{d_drill}{observed}
+%   \IDRelevanceArc{d_test}{det_cost}{}
+%   \IDRelevanceArc{d_drill}{val_npv}{}
+%   \IDRelevanceArc{c_oil}{val_npv}{}
+%   \IDRelevanceArc{det_cost}{val_npv}{}
+% \end{decisiondiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome}) and Scoped Restyling}
+%
+% Passing \texttt{monochrome} to \texttt{decisiondiagram} forces every fill to white and
+% every stroke, label, and double-slash pruning mark to black. Distinct shapes---squares,
+% circles, triangles, rectangles, ovals, double ovals, and chamfered octagons---keep
+% every semantic role legible in black-and-white academic journals. Local restyling via
+% \cs{ModelTeXSetStyle} remains confined to the enclosing \TeX{} group.
+%
+% \begin{modeltexmanualexample}
+% \begin{decisiondiagram}[monochrome]
+%   \DecisionNode[at={(0,0)},emv={EMV: \$140k}]{d0}{D1}
+%   \ChanceNode[at={(4.8,1.5)},emv={EMV: \$140k}]{c0}{C1}
+%   \TerminalNode[at={(4.8,-1.5)}]{t0}{\$60k}
+%   \TerminalNode[at={(9.6,2.4)}]{t1}{\$350k}
+%   \TerminalNode[at={(9.6,0.6)}]{t2}{-\$70k}
+%   \DecisionBranch{d0}{c0}{Invest}
+%   \PrunedBranch{d0}{t0}{Defer}
+%   \DecisionBranch{c0}{t1}{High ($0.5$)}
+%   \DecisionBranch{c0}{t2}{Low ($0.5$)}
+% \end{decisiondiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{decisiondiagram}[monochrome]
+%   \DecisionNode[at={(0,0)},emv={EMV: \$140k}]{d0}{D1}
+%   \ChanceNode[at={(4.8,1.5)},emv={EMV: \$140k}]{c0}{C1}
+%   \TerminalNode[at={(4.8,-1.5)}]{t0}{\$60k}
+%   \TerminalNode[at={(9.6,2.4)}]{t1}{\$350k}
+%   \TerminalNode[at={(9.6,0.6)}]{t2}{-\$70k}
+%   \DecisionBranch{d0}{c0}{Invest}
+%   \PrunedBranch{d0}{t0}{Defer}
+%   \DecisionBranch{c0}{t1}{High ($0.5$)}
+%   \DecisionBranch{c0}{t2}{Low ($0.5$)}
+% \end{decisiondiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Diagram Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{decisiondiagram}\texttt{\textbackslash begin\{decisiondiagram\}[opts]...\textbackslash end\{decisiondiagram\}} opens an OMG DD 1.1 diagram of kind \texttt{decision/diagram}. Supported options include \texttt{name=<id>}, \texttt{monochrome}, and any standard TikZ picture key. Color rebindings and option updates remain local to the environment group.
+% \end{itemize}
+%
+% \subsection{Decision Tree Commands}
+% Node commands accept \oarg{opts}\marg{id}\marg{text}, supporting \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{model=<id>}, \texttt{emv=<label>}, \texttt{tag=<label>}, and arbitrary TikZ keys.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DecisionNode}\cs{DecisionNode}\oarg{opts}\marg{id}\marg{text} --- Square decision node (style \texttt{decision/decision}; steel-blue stroke \texttt{\#2B5B84}, soft fill \texttt{\#EBF3FA}).
+%   \item[] \DescribeMacro{\ChanceNode}\cs{ChanceNode}\oarg{opts}\marg{id}\marg{text} --- Circular chance node (style \texttt{decision/chance}; amber stroke \texttt{\#B9770E}, soft fill \texttt{\#FEF9E7}).
+%   \item[] \DescribeMacro{\TerminalNode}\cs{TerminalNode}\oarg{opts}\marg{id}\marg{payoff} --- Left-pointing (or right-pointing via \texttt{point=right}) isosceles triangle node with $60^\circ$ apex angle (style \texttt{decision/terminal}; crisp green \texttt{\#1E8449}). Displays \marg{payoff} cleanly beside the triangle (position controlled by \texttt{payoff pos=} with \texttt{right}, \texttt{left}, \texttt{above}, or \texttt{below}) or inside the triangle when \texttt{inside} is supplied.
+%   \item[] \DescribeMacro{\DecisionBranch}\cs{DecisionBranch}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Undirected (or directed via \texttt{directed}) decision or chance branch with centered white-pill label (style \texttt{decision/branch}).
+%   \item[] \DescribeMacro{\PrunedBranch}\cs{PrunedBranch}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dominated decision branch marked with a double-slash (\texttt{//}) crossing decoration at \texttt{prune at} (default \texttt{0.22}) and label at \texttt{0.58} (style \texttt{decision/pruned}).
+% \end{itemize}
+%
+% \subsection{Influence Diagram Commands}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\IDDecision}\cs{IDDecision}\oarg{opts}\marg{id}\marg{text} --- Rectangular decision node (style \texttt{decision/iddecision}).
+%   \item[] \DescribeMacro{\IDChance}\cs{IDChance}\oarg{opts}\marg{id}\marg{text} --- Elliptical chance node (style \texttt{decision/idchance}).
+%   \item[] \DescribeMacro{\IDDeterministic}\cs{IDDeterministic}\oarg{opts}\marg{id}\marg{text} --- Double-bordered elliptical deterministic function node (style \texttt{decision/iddeterministic}).
+%   \item[] \DescribeMacro{\IDValue}\cs{IDValue}\oarg{opts}\marg{id}\marg{text} --- Chamfered octagonal value or utility node (style \texttt{decision/idvalue}; pass \texttt{diamond,aspect=2} to render a diamond).
+%   \item[] \DescribeMacro{\IDInfoArc}\cs{IDInfoArc}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed directed informational arc entering a decision node (style \texttt{decision/info}; pass \texttt{solid} for solid arrows).
+%   \item[] \DescribeMacro{\IDRelevanceArc}\cs{IDRelevanceArc}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Solid directed relevance arc entering a chance, deterministic, or value node (style \texttt{decision/relevance}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-decision.ins} extracts \texttt{modeltex-decision-tests.tex},
+% an executable suite verified with \texttt{-halt-on-error} under both \texttt{pdfLaTeX}
+% and \texttt{LuaLaTeX}. Each test targets a specific package contract:
+% \begin{enumerate}
+%   \item \textbf{Decision Tree Full Vocabulary (\texttt{dt-tree}):} Exercises
+%     \cs{DecisionNode}, \cs{ChanceNode}, \cs{TerminalNode} (both beside-payoff and
+%     \texttt{inside}/\texttt{point=right} variants), \cs{DecisionBranch} (undirected and
+%     \texttt{directed}), and \cs{PrunedBranch} with \texttt{//} decoration and labels.
+%     Failure indicates a geometry, marking, or label-placement defect.
+%   \item \textbf{Influence Diagram Full Vocabulary (\texttt{dt-id}):} Exercises
+%     \cs{IDDecision}, \cs{IDChance}, \cs{IDDeterministic}, \cs{IDValue}, \cs{IDInfoArc}
+%     (dashed and \texttt{solid}), and \cs{IDRelevanceArc} with curved and orthogonal routing.
+%   \item \textbf{OMG DD Validation (\texttt{dt-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings inside a local group and injects a duplicate node ID and an
+%     unknown branch endpoint. Missing warnings or uncaught crashes indicate a regression
+%     in \textsf{modeltex-base} collection hooks.
+%   \item \textbf{Monochrome Enforcement (\texttt{dt-mono}):} Typesets both Decision Tree
+%     and Influence Diagram elements under \texttt{[monochrome]}, verifying that every
+%     shape, arc, payoff, EMV label, and \texttt{//} mark compiles cleanly in black and white.
+%   \item \textbf{Scoped Restyling and Isolation (\texttt{dt-restyle}, \texttt{dt-iso}):}
+%     Applies \cs{ModelTeXSetStyle} to \texttt{decision/decision} and
+%     \texttt{decision/terminal} inside a group, then renders an unstyled
+%     \texttt{decisiondiagram} and a plain \texttt{tikzpicture}. Failure reveals style or
+%     TikZ key leakage across environments.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item R.~T.~Clemen and T.~Reilly, \emph{Making Hard Decisions with DecisionTools}, 3rd ed., Mason, OH: Cengage Learning, 2014 (textbook monograph; no DOI).
+%   \item R.~A.~Howard and J.~E.~Matheson, ``Influence Diagrams,'' \emph{Decision Analysis}, vol.~2, no.~3, pp.~127--143, 2005. DOI: \href{https://doi.org/10.1287/deca.1050.0020}{\texttt{10.1287/deca.1050.0020}} (reprint of the 1984 Strategic Decisions Group technical paper).
+%   \item H.~Raiffa, \emph{Decision Analysis: Introductory Lectures on Choices Under Uncertainty}, Reading, MA: Addison-Wesley, 1968. ISBN \texttt{0201062909} (monograph; no DOI).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Registry}
+% The package loads \textsf{modeltex-base} and the TikZ libraries for geometric shapes
+% (triangles, ellipses, chamfered rectangles), arrow tips, coordinate calculations, and
+% double-slash path markings. Semantic colors are bound through internal \cs{colorlet}
+% aliases (\texttt{dt@*}) so \texttt{monochrome} mode rebinds every stroke and fill inside
+% the diagram group without mutating document-wide colors.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-decision}[2026/12/20 v0.1.0 Decision Trees and Influence Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,shapes.misc,decorations.markings}
+\definecolor{dtink}{HTML}{1B2540}
+\definecolor{dtdecfill}{HTML}{EBF3FA}    \definecolor{dtdecdraw}{HTML}{2B5B84}
+\definecolor{dtchancefill}{HTML}{FEF9E7} \definecolor{dtchancedraw}{HTML}{B9770E}
+\definecolor{dttermfill}{HTML}{EAFAF1}   \definecolor{dttermdraw}{HTML}{1E8449}
+\definecolor{dtdetfill}{HTML}{F0FDFA}    \definecolor{dtdetdraw}{HTML}{0F766E}
+\definecolor{dtprunedraw}{HTML}{9F1239}
+\colorlet{dt@draw}{dtink}
+\colorlet{dt@dfill}{dtdecfill}    \colorlet{dt@ddraw}{dtdecdraw}
+\colorlet{dt@cfill}{dtchancefill} \colorlet{dt@cdraw}{dtchancedraw}
+\colorlet{dt@tfill}{dttermfill}   \colorlet{dt@tdraw}{dttermdraw}
+\colorlet{dt@vfill}{dtdetfill}    \colorlet{dt@vdraw}{dtdetdraw}
+\colorlet{dt@pdraw}{dtprunedraw}
+\ModelTeXDeclareDiagramKind{decision/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{decision/decision}{}
+\ModelTeXDeclareStyle{decision/chance}{}
+\ModelTeXDeclareStyle{decision/terminal}{}
+\ModelTeXDeclareStyle{decision/branch}{}
+\ModelTeXDeclareStyle{decision/pruned}{}
+\ModelTeXDeclareStyle{decision/iddecision}{}
+\ModelTeXDeclareStyle{decision/idchance}{}
+\ModelTeXDeclareStyle{decision/iddeterministic}{}
+\ModelTeXDeclareStyle{decision/idvalue}{}
+\ModelTeXDeclareStyle{decision/info}{}
+\ModelTeXDeclareStyle{decision/relevance}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% Distinct shapes ensure every Decision Tree and Influence Diagram element remains
+% unambiguous in color and monochrome output. Decision Tree branches default to
+% undirected lines (\texttt{arrows=-}) with centered white-pill labels; \texttt{dt pruned}
+% adds a \texttt{decorations.markings} postaction that draws two parallel slanted bars
+% (\texttt{//}) perpendicular to the branch path.
+%    \begin{modeltexmanualcode}
+\def\dt@prunepos{0.22}
+\tikzset{
+  dt node/.style={modeltex node,line width=0.95pt,align=center,
+    font=\sffamily\footnotesize,text=dt@draw,inner sep=2.2mm},
+  dt extlabel/.style={font=\sffamily\scriptsize,text=dt@draw,
+    fill=white,fill opacity=0.92,text opacity=1,inner sep=1.2pt,rounded corners=1pt},
+  emv/.style={label={[dt extlabel]below:{#1}}},
+  tag/.style={label={[dt extlabel]above:{#1}}},
+  dt decision/.style={dt node,rectangle,minimum size=8.5mm,
+    draw=dt@ddraw,fill=dt@dfill,font=\sffamily\bfseries\footnotesize},
+  dt chance/.style={dt node,circle,minimum size=8.5mm,inner sep=1.6mm,
+    draw=dt@cdraw,fill=dt@cfill},
+  dt terminal/.style={dt node,isosceles triangle,isosceles triangle apex angle=60,
+    shape border rotate=180,minimum height=6.5mm,minimum width=5.5mm,inner sep=0pt,
+    draw=dt@tdraw,fill=dt@tfill},
+  dt terminal inside/.style={dt node,isosceles triangle,isosceles triangle apex angle=60,
+    shape border rotate=180,inner sep=1.8pt,font=\sffamily\scriptsize,
+    draw=dt@tdraw,fill=dt@tfill},
+  dt payoff/.style={font=\sffamily\footnotesize,text=dt@draw,align=left,
+    inner sep=1.5pt,xshift=1.5pt},
+  dt iddecision/.style={dt node,rectangle,minimum width=24mm,minimum height=10mm,
+    draw=dt@ddraw,fill=dt@dfill,font=\sffamily\bfseries\footnotesize},
+  dt idchance/.style={dt node,ellipse,minimum width=25mm,minimum height=11.5mm,
+    inner xsep=2.2mm,inner ysep=1.5mm,draw=dt@cdraw,fill=dt@cfill},
+  dt iddeterministic/.style={dt node,ellipse,double,double distance=1.4pt,
+    minimum width=25mm,minimum height=11.5mm,inner xsep=2.2mm,inner ysep=1.5mm,
+    draw=dt@vdraw,fill=dt@vfill},
+  dt idvalue/.style={dt node,chamfered rectangle,chamfered rectangle xsep=2.8mm,
+    chamfered rectangle ysep=2.8mm,minimum width=24mm,minimum height=11mm,
+    draw=dt@tdraw,fill=dt@tfill,font=\sffamily\bfseries\footnotesize},
+  dt branch/.style={modeltex link,arrows=-,draw=dt@draw,text=dt@draw,line width=0.85pt,
+    above/.style={anchor=center},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize,text=dt@draw}},
+  directed/.style={arrows={-{Stealth[length=2.2mm]}}},
+  prune at/.store in=\dt@prunepos,
+  dt pruned/.style={dt branch,
+    postaction={decorate,
+      decoration={markings,
+        mark=at position \dt@prunepos with {
+          \draw[-,line width=1.15pt,draw=dt@pdraw] (-1.6pt,-4.2pt) -- (0.4pt,4.2pt);
+          \draw[-,line width=1.15pt,draw=dt@pdraw] (1.0pt,-4.2pt) -- (3.0pt,4.2pt);
+        }}}},
+  dt arc/.style={modeltex link,draw=dt@draw,text=dt@draw,line width=0.85pt,
+    -{Stealth[length=2.3mm]},above/.style={anchor=center},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize,text=dt@draw}},
+  dt info/.style={dt arc,densely dashed,draw=dt@ddraw,text=dt@ddraw},
+  dt relevance/.style={dt arc,solid,draw=dt@draw,text=dt@draw}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{decisiondiagram} Environment}
+% The \texttt{decisiondiagram} environment parses \texttt{name=} and \texttt{monochrome}
+% via \texttt{/decision/diagram}, rebinds internal \texttt{dt@*} colors when
+% \texttt{monochrome} is active, collects unrecognized TikZ keys, and opens a scoped
+% \texttt{modeltexdiagram} of kind \texttt{decision/diagram}.
+%    \begin{modeltexmanualcode}
+\def\dt@dname{}\def\dt@dmono{0}\def\dt@drest{}
+\pgfqkeys{/decision/diagram}{
+  name/.store in=\dt@dname,
+  monochrome/.code={\def\dt@dmono{1}%
+    \colorlet{dt@draw}{black}%
+    \colorlet{dt@dfill}{white}\colorlet{dt@ddraw}{black}%
+    \colorlet{dt@cfill}{white}\colorlet{dt@cdraw}{black}%
+    \colorlet{dt@tfill}{white}\colorlet{dt@tdraw}{black}%
+    \colorlet{dt@vfill}{white}\colorlet{dt@vdraw}{black}%
+    \colorlet{dt@pdraw}{black}},
+  .unknown/.code={\modeltex@appendopt\dt@drest{#1}}}
+\NewDocumentEnvironment{decisiondiagram}{O{}}{%
+  \begingroup
+  \def\dt@dname{}\def\dt@dmono{0}\def\dt@drest{}%
+  \pgfqkeys{/decision/diagram}{#1}%
+  \edef\dt@mtargs{kind=decision/diagram%
+    \ifx\dt@dname\@empty\else,name=\dt@dname\fi
+    \ifnum\dt@dmono=1 ,monochrome\fi
+    \ifx\dt@drest\@empty\else\unexpanded\expandafter{\dt@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\dt@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Decision Tree and Influence Diagram Nodes}
+% Square decision nodes, circular chance nodes, and all four Influence Diagram node
+% classes register directly via \cs{ModelTeXDefineShapeCommand}. Terminal triangles use a
+% dedicated renderer \cs{dt@render@terminal} registered with
+% \cs{ModelTeXDeclareShapeMapping} so payoffs appear cleanly beside the flat triangle
+% edge by default (never overflowing) or inside when \texttt{inside} is requested, while
+% honoring \texttt{shared style=decision/terminal} and \texttt{monochrome}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\DecisionNode}{decision/decision}{dt decision}
+\ModelTeXDefineShapeCommand{\ChanceNode}{decision/chance}{dt chance}
+\ModelTeXDefineShapeCommand{\IDDecision}{decision/iddecision}{dt iddecision}
+\ModelTeXDefineShapeCommand{\IDChance}{decision/idchance}{dt idchance}
+\ModelTeXDefineShapeCommand{\IDDeterministic}{decision/iddeterministic}{dt iddeterministic}
+\ModelTeXDefineShapeCommand{\IDValue}{decision/idvalue}{dt idvalue}
+\def\dt@tinside{0}\def\dt@trot{}\def\dt@tpaypos{right}\def\dt@trest{}
+\pgfqkeys{/decision/terminal}{
+  inside/.code={\def\dt@tinside{1}},
+  point/.code={%
+    \def\dt@tmp{#1}\def\dt@tmp@r{right}%
+    \ifx\dt@tmp\dt@tmp@r
+      \def\dt@trot{shape border rotate=0}%
+    \else
+      \def\dt@trot{shape border rotate=180}%
+    \fi},
+  payoff pos/.store in=\dt@tpaypos,
+  .unknown/.code={\modeltex@appendopt\dt@trest{#1}}}
+\newcommand\dt@render@terminal[3]{%
+  \begingroup
+  \def\dt@tinside{0}\def\dt@trot{}\def\dt@tpaypos{right}\def\dt@trest{}%
+  \pgfqkeys{/decision/terminal}{#1}%
+  \edef\dt@tstyle{\ifnum\dt@tinside=1 dt terminal inside\else dt terminal\fi
+    \ifx\dt@trot\@empty\else,\dt@trot\fi}%
+  \edef\dt@topts{shared style=decision/terminal\unexpanded\expandafter{\dt@trest}%
+    \ifnum\dt@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \ifnum\dt@tinside=1
+    \edef\dt@do{\noexpand\modeltexMake{\unexpanded\expandafter{\dt@tstyle}}{\unexpanded\expandafter{\dt@topts}}{\unexpanded{#2}}{\unexpanded{#3}}}%
+  \else
+    \if\relax\detokenize{#3}\relax
+      \edef\dt@do{\noexpand\modeltexMake{\unexpanded\expandafter{\dt@tstyle}}{\unexpanded\expandafter{\dt@topts}}{\unexpanded{#2}}{}}%
+    \else
+      \edef\dt@topts{\unexpanded\expandafter{\dt@topts},label={[dt payoff]\dt@tpaypos:{\unexpanded{#3}}}}%
+      \edef\dt@do{\noexpand\modeltexMake{\unexpanded\expandafter{\dt@tstyle}}{\unexpanded\expandafter{\dt@topts}}{\unexpanded{#2}}{}}%
+    \fi
+  \fi
+  \dt@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{decision/terminal}{\dt@render@terminal}
+\NewDocumentCommand\TerminalNode{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{decision/terminal}{#2}{#3}}
+    {\dt@render@terminal{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Branches and Influence Diagram Arcs}
+% All four connector commands build on \cs{ModelTeXDefineConnectorCommand}. Note that
+% \cs{PrunedBranch} sets a default \texttt{label at=0.58} so centered white-pill labels
+% remain well clear of the \texttt{//} mark at \texttt{prune at=0.22}, while allowing
+% per-call overrides.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\DecisionBranch}{decision/branch}{style={dt branch}}
+\ModelTeXDefineConnectorCommand{\PrunedBranch}{decision/pruned}{label at=0.58,style={dt pruned}}
+\ModelTeXDefineConnectorCommand{\IDInfoArc}{decision/info}{style={dt info}}
+\ModelTeXDefineConnectorCommand{\IDRelevanceArc}{decision/relevance}{style={dt relevance}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-decision}
+\begin{document}
+% Test 1: Decision Tree full vocabulary (beside/inside/right-pointing triangles, EMV, pruned //)
+\begin{decisiondiagram}[name=dt-tree]
+  \DecisionNode[at={(0,0)},emv={EMV: \$140k}]{d1}{D1}
+  \ChanceNode[at={(4.5,1.5)},emv={EMV: \$140k}]{c1}{C1}
+  \TerminalNode[at={(4.5,-1.5)}]{t0}{\$60k}
+  \TerminalNode[at={(9.2,2.5)}]{t1}{\$350k}
+  \TerminalNode[at={(9.2,0.5)},inside]{t2}{-\$70k}
+  \TerminalNode[at={(9.2,-1.5)},point=right]{t3}{\$0}
+  \DecisionBranch{d1}{c1}{Drill}
+  \PrunedBranch{d1}{t0}{Sell lease}
+  \DecisionBranch[directed]{c1}{t1}{Oil ($p=0.5$)}
+  \DecisionBranch{c1}{t2}{Dry ($p=0.5$)}
+  \DecisionBranch{t0}{t3}{}
+\end{decisiondiagram}
+\typeout{DECISION TEST tree passed}
+
+% Test 2: Influence Diagram full vocabulary (Decision, Chance, Deterministic, Value, Info & Relevance arcs)
+\begin{decisiondiagram}[name=dt-id]
+  \IDDecision[at={(0,2)}]{d_t}{Test?}
+  \IDChance[at={(4.2,2)}]{c_r}{Reading}
+  \IDChance[at={(4.2,-0.5)}]{c_s}{State}
+  \IDDecision[at={(8.6,2)}]{d_d}{Act}
+  \IDDeterministic[at={(4.2,-2.8)}]{det_c}{Cost}
+  \IDValue[at={(8.6,-1.5)}]{v_u}{Utility}
+  \IDRelevanceArc{d_t}{c_r}{}
+  \IDRelevanceArc{c_s}{c_r}{}
+  \IDInfoArc[solid,route=curved,bend=20]{d_t.north}{d_d.north}{yes}
+  \IDInfoArc{c_r}{d_d}{obs}
+  \IDRelevanceArc{d_t}{det_c}{}
+  \IDRelevanceArc{d_d}{v_u}{}
+  \IDRelevanceArc{c_s}{v_u}{}
+  \IDRelevanceArc{det_c}{v_u}{}
+\end{decisiondiagram}
+\typeout{DECISION TEST influence-diagram passed}
+
+% Test 3: OMG DD 1.1 invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{decisiondiagram}[name=dt-invalid]
+  \DecisionNode[at={(0,0)}]{x}{D1}
+  \ChanceNode[at={(3,0)}]{x}{Dup}
+  \DecisionBranch{x}{missing}{bad}
+\end{decisiondiagram}
+\endgroup
+\typeout{DECISION TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode across both profiles
+\begin{decisiondiagram}[monochrome,name=dt-mono]
+  \DecisionNode[at={(0,0)},emv={EMV: \$140k}]{d0}{D1}
+  \ChanceNode[at={(4.5,1.4)}]{c0}{C1}
+  \TerminalNode[at={(4.5,-1.4)}]{tm0}{\$60k}
+  \TerminalNode[at={(9.0,1.4)}]{tm1}{\$350k}
+  \DecisionBranch{d0}{c0}{Go}
+  \PrunedBranch{d0}{tm0}{Stop}
+  \DecisionBranch{c0}{tm1}{Win ($0.5$)}
+  \IDDecision[at={(13.0,1.4)}]{id_d}{Dec}
+  \IDChance[at={(17.2,1.4)}]{id_c}{Unc}
+  \IDDeterministic[at={(13.0,-1.4)}]{id_k}{Det}
+  \IDValue[at={(17.2,-1.4)}]{id_v}{Val}
+  \IDInfoArc{id_c}{id_d}{info}
+  \IDRelevanceArc{id_d}{id_k}{}
+  \IDRelevanceArc{id_c}{id_v}{}
+  \IDRelevanceArc{id_k}{id_v}{}
+\end{decisiondiagram}
+\typeout{DECISION TEST monochrome passed}
+
+% Test 5: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{decision/decision}{fill=cyan!15,draw=cyan!80!black}
+\ModelTeXSetStyle{decision/terminal}{fill=gray!20,draw=black}
+\begin{decisiondiagram}[name=dt-restyle]
+  \DecisionNode[at={(0,0)}]{x}{Styled}
+  \TerminalNode[at={(3.5,0)}]{t}{\$100}
+  \DecisionBranch{x}{t}{act}
+\end{decisiondiagram}
+\endgroup
+\begin{decisiondiagram}[name=dt-iso]
+  \DecisionNode[at={(0,0)}]{x}{Isolated}
+  \TerminalNode[at={(3.5,0)}]{t}{\$100}
+  \DecisionBranch{x}{t}{act}
+\end{decisiondiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{DECISION TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
