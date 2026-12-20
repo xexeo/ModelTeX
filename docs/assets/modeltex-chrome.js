@@ -56,6 +56,7 @@
     { slug: 'modeltex-sd',         short: 'System Dynamics', full: 'modeltex-sd',         url: 'https://xexeo.github.io/ModelTeX-sd/',         hasPt: true },
     { slug: 'modeltex-sdmn',       short: 'SDMN',            full: 'modeltex-sdmn',       url: 'https://xexeo.github.io/ModelTeX-sdmn/',       hasPt: true },
     { slug: 'modeltex-spem',       short: 'SPEM',            full: 'modeltex-spem',       url: 'https://xexeo.github.io/ModelTeX-spem/',       hasPt: true },
+    { slug: 'modeltex-story',      short: 'Story',           full: 'modeltex-story',      url: 'https://xexeo.github.io/ModelTeX-story/',      hasPt: true },
     { slug: 'modeltex-sysml',      short: 'SysML',           full: 'modeltex-sysml',      url: 'https://xexeo.github.io/ModelTeX-sysml/',      hasPt: true },
     { slug: 'modeltex-tables',     short: 'Tables',          full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
     { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true }
