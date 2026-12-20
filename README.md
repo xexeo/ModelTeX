@@ -7,11 +7,7 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 - **Website (EN):** https://xexeo.github.io/ModelTeX/
 - **Website (PT-BR):** https://xexeo.github.io/ModelTeX/pt/
 
-## Coordenação da família
-
-O ModelTeX é também o ponto de coordenação da família. Consulte a [fila e o roteiro](TODO.md), a [gestão e os papéis](GESTAO.md) e o [modelo de cooperação](COOPERACAO.md). Agentes devem começar pelas [instruções compartilhadas](AGENTS.md), conferir os [locks](locks/), registrar [passagens de tarefa](handoffs/) e solicitar [revisão independente](reviews/).
-
-[Quadro local de acompanhamento](painel/) e [plano dos 14 diagramas UML](uml/PLANO.md).
+[Roteiro técnico da família](TODO.md) · [Plano dos diagramas UML](uml/PLANO.md)
 
 ## Overview
 

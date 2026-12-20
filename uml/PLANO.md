@@ -6,17 +6,9 @@
 - Norma: [OMG UML 2.5.1, formal/17-12-05](https://www.omg.org/spec/UML/2.5.1/PDF). Cópia local disponível em `D:/GitHub/ModelTeX-uml/refs/UML-2.5.1-formal-17-12-05.pdf`. SHA-256 da cópia: `416b57e1933780eb48bd60fe513e031da220c28a521bdd334a366bebc78a463e`. Registrar a seção e a página usadas para cada decisão de notação. Referenciar o PDF pelo link oficial.
 - A cópia inicial usa `umlmagic` e `base-magic`. Quando a renomeação pendente entrar no remoto, atualizar os exemplos junto com o pacote e checar o nome nos PDFs, README, arquivos gerados e site.
 
-## Sequência obrigatória por diagrama
+## Validação técnica
 
-1. **Codex, exemplo mínimo.** Confirmar base, tarefa e lock, ler a cláusula da OMG, criar um exemplo pequeno e compilar em pdfLaTeX e LuaLaTeX. Fazer commit e push da branch da tarefa. Registrar o SHA, as entradas reproduzíveis e o que é uma prova inicial.
-2. **Antigravity, site.** Criar ou atualizar a seção bilíngue no site do UML. Mostrar imagem legível, código copiável, referência OMG e links dos artefatos da versão. Fazer commit e push e registrar a checagem dos dois idiomas.
-3. **Claude, implementação principal.** Auditar a cobertura existente e o site contra a norma. Consolidar símbolos na biblioteca TikZ e expor a API de alto nível, preservando os chamadores. Adicionar os casos previstos abaixo, refazer os gerados pelo DocStrip, manual e referência rápida. Fazer commits e pushes separados por resultado verificável.
-4. **Codex, revisão independente.** Em sessão distinta da autoria da etapa principal, validar o SHA de Claude, a forma das figuras, o build, os exemplos, os arquivos publicados e regressões relevantes. Pedir ajuste quando houver divergência e registrar o resultado no hub. As mudanças que o Codex escrever seguem para revisão de outro agente.
-5. **Claude, decisão técnica.** Claude decide se a etapa cumpre a matriz de cobertura e pode promover a versão, após a validação do Codex e as autorizações de publicação de Geraldo. A gestão geral permanece sob designação de Geraldo. Registre a decisão, os SHAs, o PR, a versão e as limitações conhecidas.
-
-A marca **1.0 por diagrama** representa o fim dessa sequência no TODO, inclusive para tipos já disponíveis no pacote. A versão do pacote continua a partir da última versão publicada. Use patch para correção ou material compatível, minor para capacidade pública compatível nova e major para quebra deliberada de compatibilidade. O primeiro candidato compatível desta trilha pode ser `v1.0.3-rc.1`, se a base continuar em v1.0.2 quando chegar ao release. Checar tags remotos antes de reservar o número. Fazer merge e publicar a versão estável após os pareceres. Os metadados, o changelog, os manuais, o site e o tag devem apontar para o mesmo conteúdo.
-
-Em todos os diagramas, testar um caso mínimo e um caso de regressão que use âncoras, caracteres acentuados, ou coexistência com TikZ, conforme o escopo. Onde houver importação, manter um arquivo de entrada e conferir o resultado. O registro deve dizer quais elementos e formatos foram efetivamente cobertos.
+Para cada tipo de diagrama, a matriz abaixo identifica a cláusula da norma, os elementos a cobrir, os exemplos previstos e os resultados a conferir. Compile os exemplos em pdfLaTeX e LuaLaTeX e verifique as figuras. Onde houver importação, mantenha uma entrada representativa e confira o resultado.
 
 ## UML-01 · Classes
 
