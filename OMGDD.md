@@ -34,8 +34,8 @@ For example:
 % Reusable DI::Style / DG::Style (local keys always override shared style)
 \ModelTeXDeclareStyle{archimate/business}{draw=archiBusinessDraw,fill=archiBusinessFill}
 % Global or per-diagram restyling of any registered shape or connector type:
-\ModelTeXSetStyle{fluxogram/process}{fill=orange!15,draw=orange!70!black}
-\ModelTeXSetStyle{fluxogram/flow}{draw=red,thick}
+\ModelTeXSetStyle{flowchart/process}{fill=orange!15,draw=orange!70!black}
+\ModelTeXSetStyle{flowchart/flow}{draw=red,thick}
 
 % Reusable DG::Marker (arrows.meta tip specification)
 \ModelTeXDeclareMarker{archimate/realize}{Triangle[open,length=2.5mm,width=2.3mm,fill=white]}
@@ -51,8 +51,8 @@ For example:
 \ModelTeXDeclareEdgeMapping{archimate/realization}{\ArchiRealizeRenderer}
 
 % One-line public notation factories (register DI->DG mapping + dual-mode command)
-\ModelTeXDefineShapeCommand\FlowProcess{fluxogram/process}{flux process}
-\ModelTeXDefineConnectorCommand\FlowLine{fluxogram/flow}{end marker=fluxogram/flow}
+\ModelTeXDefineShapeCommand\FlowProcess{flowchart/process}{flux process}
+\ModelTeXDefineConnectorCommand\FlowLine{flowchart/flow}{end marker=flowchart/flow}
 % Public port-alias resolver for specialized custom connectors:
 % \ModelTeXResolveEndpoint\myTarget{node.port}
 ```

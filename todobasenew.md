@@ -3,6 +3,6 @@
 Regra de coordenaÃ§Ã£o:
 - **Remova o nome do pacote desta lista (com commit + push em `main`) imediatamente ANTES de comeÃ§ar a migrÃ¡-lo.**
 - Uma IA trabalha em **ordem alfabÃ©tica direta** (do topo para o fim); outra IA trabalha em **ordem alfabÃ©tica inversa** (do fim para o topo).
-- JÃ¡ migrados / concluÃ­dos: `ModelTeX-base` (v0.6.1), `ModelTeX-fluxogram` (v0.1.0).
+- JÃ¡ migrados / concluÃ­dos: `ModelTeX-base` (v0.6.1), `ModelTeX-flowchart` (v0.2.0).
 
 ## Pacotes pendentes (ordem alfabÃ©tica)

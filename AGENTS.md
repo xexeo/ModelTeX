@@ -34,7 +34,7 @@ Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sem
 2. `OMGDD.md` (contratos `DC`/`DI`/`DG` do `modeltex-base`);
 3. `padronizacaologo.md` (padrão visual de `favicon.svg` e `logo.svg`, incluindo fonte e brilho dourado `#E08A2E` no canto superior direito);
 4. `TODOLIST.md` (backlog compartilhado com outras IAs);
-5. Um site de referência completo do padrão ModelTeX (por exemplo `ModelTeX-fluxogram/docs/index.html`, `docs/pt/index.html` e `docs/style.css`).
+5. Um site de referência completo do padrão ModelTeX (por exemplo `ModelTeX-flowchart/docs/index.html`, `docs/pt/index.html` e `docs/style.css`).
 
 ### Coordenação na `TODOLIST.md` e bootstrap de novos pacotes
 
@@ -48,7 +48,7 @@ Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sem
 
 ### Padrão obrigatório das páginas web (`docs/`)
 
-- **Template único da família:** use nas duas línguas, inclusive durante o desenvolvimento, o estilo de `ModelTeX-fluxogram/docs/` e a sequência visual do ModelTeX-uml. Apresente o cabeçalho Geraldo Xexéo, o cabeçalho ModelTeX, a seleção de idioma, o logo e uma explicação breve. Use folhas de estilo dedicadas, seções alternadas, grades responsivas e figuras da própria compilação.
+- **Template único da família:** use nas duas línguas, inclusive durante o desenvolvimento, o estilo de `ModelTeX-flowchart/docs/` e a sequência visual do ModelTeX-uml. Apresente o cabeçalho Geraldo Xexéo, o cabeçalho ModelTeX, a seleção de idioma, o logo e uma explicação breve. Use folhas de estilo dedicadas, seções alternadas, grades responsivas e figuras da própria compilação.
 - **Botões após a explicação:** coloque GitHub, Manual, Referência rápida e ModelTeX, nessa ordem, imediatamente após a explicação e antes do corpo. Use os destinos do pacote e do idioma correspondente. A referência rápida pode ser um PDF, uma página dedicada ou uma seção da página.
 - **Rodapés:** depois do corpo, apresente o rodapé da família ModelTeX e em seguida o rodapé Geraldo Xexéo.
 - **Chrome compartilhado:** carregar ao final do `<body>`, com `defer`:
