@@ -2,6 +2,8 @@
 
 Esta seção rege o trabalho da frente `omgdd` em todos os repositórios da família. Consulte a branch `omgdd` do hub antes de escrever código LaTeX. Em cada pacote, use a branch `omgdd` para a migração e mantenha o arquivo `.dtx` como fonte do manual, dos exemplos, dos testes e da implementação distribuída.
 
+Consulte [OMGDD.md](OMGDD.md) para os contratos do núcleo e os exemplos de migração.
+
 ### Ordem de trabalho
 
 1. **Especifique no manual.** Apresente o problema, os conceitos e a divisão de responsabilidades. Antes de escrever a implementação, descreva o contrato do comportamento novo ou alterado, as entradas e saídas, as opções e seus valores padrão, o escopo do estado e os diagnósticos. Antecipe casos-limite e a interação com os comandos existentes.

@@ -1,6 +1,6 @@
 # ModelTeX declared diagram views
 
-Use the `omgdd` branch of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base/tree/omgdd) as the shared implementation. The reference implementation is [this commit](https://github.com/xexeo/ModelTeX-base/commit/06a653943918e5339ef84fc1b70b6f1593a1a7df). It provides the declared-view API and generates `modeltex-basic.sty` as the general-purpose front end. The [manual](https://github.com/xexeo/ModelTeX-base/blob/omgdd/docs/manual.pdf) explains the contracts and shows source beside its compiled drawings. The [reference index](https://github.com/xexeo/ModelTeX-base/blob/omgdd/refs/OMG-DD-1.1.md) links to the official OMG specification and normative XMI artifacts.
+Use the `omgdd` branch of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base/tree/omgdd) as the shared implementation. The reference implementation is [this commit](https://github.com/xexeo/ModelTeX-base/commit/661a880b7badea6dba19c0f93d9025dd028163d8). It provides the declared-view API and generates `modeltex-basic.sty` as the general-purpose front end. The [manual](https://github.com/xexeo/ModelTeX-base/blob/omgdd/docs/manual.pdf) explains the contracts and shows source beside its compiled drawings. The [reference index](https://github.com/xexeo/ModelTeX-base/blob/omgdd/refs/OMG-DD-1.1.md) links to the official OMG specification and normative XMI artifacts.
 
 ## Assign each responsibility to its owner
 

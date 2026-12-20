@@ -9,6 +9,8 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 
 [Roteiro técnico da família](TODO.md) · [Plano dos diagramas UML](uml/PLANO.md)
 
+[OMGDD diagram architecture and migration guide](OMGDD.md)
+
 ## Overview
 
 **ModelTeX** brings together modular LaTeX/TikZ packages for authoring technical modeling diagrams directly inside the source of papers, books, theses, and slides. Every package follows three design principles:
