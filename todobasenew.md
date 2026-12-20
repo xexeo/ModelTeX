@@ -7,7 +7,6 @@ Regra de coordenaÃ§Ã£o:
 
 ## Pacotes pendentes (ordem alfabÃ©tica)
 
-- ModelTeX-idef
 - ModelTeX-organogram
 - ModelTeX-pertcpm
 - ModelTeX-ppmn
