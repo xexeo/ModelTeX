@@ -10,6 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
+- modeltex-cmmn — prioridade solicitada antes de modeltex-automata. Primeiro incremento da notação OMG CMMN 1.1.
 - modeltex-automata — autômatos finitos e perfil separado de Statecharts de Harel, com JFLAP como referência gráfica para autômatos.
 - modeltex-sd — System Dynamics (ciclos causais e estoques e fluxos), com referência ao OASIS XMILE 1.0 e às convenções de Vensim e Stella/iThink.
 
