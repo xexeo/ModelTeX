@@ -45,6 +45,7 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 | **ModelTeX-sd** | System Dynamics (causal loops, stocks and flows; OASIS XMILE 1.0 reference) | WIP | https://xexeo.github.io/ModelTeX-sd/ |
 | **ModelTeX-pertcpm** | PERT/CPM project scheduling networks | WIP | https://xexeo.github.io/ModelTeX-pertcpm/ |
 | **ModelTeX-organogram** | Organization charts (organogramas) | WIP | https://xexeo.github.io/ModelTeX-organogram/ |
+| **ModelTeX-threat** | Defensive threat modeling | WIP | https://xexeo.github.io/ModelTeX-threat/ |
 
 ## Author
 

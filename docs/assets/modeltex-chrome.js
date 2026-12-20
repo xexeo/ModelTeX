@@ -67,6 +67,7 @@
     { slug: 'modeltex-structurechart', short: 'Structure Chart', full: 'modeltex-structurechart', url: 'https://xexeo.github.io/ModelTeX-structurechart/', hasPt: true },
     { slug: 'modeltex-sysml',      short: 'SysML',           full: 'modeltex-sysml',      url: 'https://xexeo.github.io/ModelTeX-sysml/',      hasPt: true },
     { slug: 'modeltex-tables',     short: 'Tables',          full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
+    { slug: 'modeltex-threat', short: 'Threat', full: 'modeltex-threat', url: 'https://xexeo.github.io/ModelTeX-threat/', hasPt: true },
     { slug: 'modeltex-trees',      short: 'Trees',           full: 'modeltex-trees',      url: 'https://xexeo.github.io/ModelTeX-trees/',      hasPt: true },
     { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true }
   ];
