@@ -37,6 +37,7 @@
     { slug: 'modeltex-idef',       short: 'IDEF',       full: 'modeltex-idef',       url: 'https://xexeo.github.io/ModelTeX-idef/',       hasPt: true },
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',   full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
     { slug: 'modeltex-petri',      short: 'Petri/CPN',  full: 'modeltex-petri',      url: 'https://xexeo.github.io/ModelTeX-petri/',      hasPt: true },
+    { slug: 'modeltex-c4',         short: 'C4',         full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
     { slug: 'modeltex-aris',       short: 'ARIS',       full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram', full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
     { slug: 'modeltex-archimate',  short: 'ArchiMate',  full: 'modeltex-archimate',  url: 'https://xexeo.github.io/ModelTeX-archimate/',  hasPt: true },
