@@ -11,4 +11,3 @@ Regra de coordenaÃ§Ã£o:
 - ModelTeX-ppmn
 - ModelTeX-quadrants
 - ModelTeX-sdmn
-- ModelTeX-spem
