@@ -23,8 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 1 | `modeltex-goals` | M | M | P | ITU-T Z.151 (GRL); iStar 2.0 guide; KAOS literature | jUCMNav; separate profiles |
-| 4 | `modeltex-concept` | M | M | — | Novak & Gowin, Learning How to Learn (1984) | CmapTools |
+| 1 | `modeltex-concept` | M | M | — | Novak & Gowin, Learning How to Learn (1984) | CmapTools |
 | 5 | `modeltex-kg` | A | A | P | W3C RDF 1.1 / RDF-star; Hogan et al., Knowledge Graphs (2021); ISO/IEC 39075 (GQL) / Neo4j Arrows | Two profiles: W3C RDF (IRI ovals, literal boxes, blank nodes) and Labeled Property Graphs (circles with `:Label` and `{k:v}` properties); distinct from `modeltex-ontology` (OWL/VOWL) |
 | 6 | `modeltex-trees` | M | A | — | Cormen et al., Introduction to Algorithms | forest; distinguish semantic API |
 | 7 | `modeltex-ontology` | M | M | P | W3C OWL 2 (open, not graphical); VOWL specification | WebVOWL; coordinate with ODM |
