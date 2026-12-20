@@ -40,6 +40,8 @@
     { slug: 'modeltex-dmn',        short: 'DMN',        full: 'modeltex-dmn',        url: 'https://xexeo.github.io/ModelTeX-dmn/',        hasPt: true },
     { slug: 'modeltex-bmm',        short: 'BMM',        full: 'modeltex-bmm',        url: 'https://xexeo.github.io/ModelTeX-bmm/',        hasPt: true },
     { slug: 'modeltex-essence',    short: 'Essence',    full: 'modeltex-essence',    url: 'https://xexeo.github.io/ModelTeX-essence/',    hasPt: true },
+    { slug: 'modeltex-spem', short: 'SPEM', full: 'modeltex-spem', url: 'https://xexeo.github.io/ModelTeX-spem/', hasPt: true },
+    { slug: 'modeltex-ppmn', short: 'PPMN', full: 'modeltex-ppmn', url: 'https://xexeo.github.io/ModelTeX-ppmn/', hasPt: true },
     { slug: 'modeltex-tables',     short: 'Tables',     full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
     { slug: 'modeltex-quadrants',  short: 'Quadrants',  full: 'modeltex-quadrants',  url: 'https://xexeo.github.io/ModelTeX-quadrants/',  hasPt: true }
   ];
