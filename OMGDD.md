@@ -33,6 +33,9 @@ For example:
 ```latex
 % Reusable DI::Style / DG::Style (local keys always override shared style)
 \ModelTeXDeclareStyle{archimate/business}{draw=archiBusinessDraw,fill=archiBusinessFill}
+% Global or per-diagram restyling of any registered shape or connector type:
+\ModelTeXSetStyle{fluxogram/process}{fill=orange!15,draw=orange!70!black}
+\ModelTeXSetStyle{fluxogram/flow}{draw=red,thick}
 
 % Reusable DG::Marker (arrows.meta tip specification)
 \ModelTeXDeclareMarker{archimate/realize}{Triangle[open,length=2.5mm,width=2.3mm,fill=white]}
