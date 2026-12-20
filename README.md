@@ -38,6 +38,7 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 | **ModelTeX-automata** | Finite automata and Harel Statecharts | v0.1.0 | https://xexeo.github.io/ModelTeX-automata/ |
 | **ModelTeX-base** | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
 | **ModelTeX-dfd** | Data Flow Diagrams (Gane & Sarson, Yourdon) | WIP | https://xexeo.github.io/ModelTeX-dfd/ |
+| **ModelTeX-flowchart** | ISO 5807 data, program, and system flowcharts | v0.2.0 | https://xexeo.github.io/ModelTeX-flowchart/ |
 | **ModelTeX-idef** | IDEF family (IDEF0, IDEF1X, IDEF3) | WIP | https://xexeo.github.io/ModelTeX-idef/ |
 | **ModelTeX-aris** | ARIS / Event-driven Process Chains (EPC) | WIP | https://xexeo.github.io/ModelTeX-aris/ |
 | **ModelTeX-archimate** | ArchiMate enterprise architecture | WIP | https://xexeo.github.io/ModelTeX-archimate/ |
