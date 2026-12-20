@@ -43,6 +43,7 @@
     { slug: 'modeltex-fluxogram',    short: 'Fluxogram',       full: 'modeltex-fluxogram',    url: 'https://xexeo.github.io/ModelTeX-fluxogram/',    hasPt: true },
     { slug: 'modeltex-grammar',    short: 'Grammar',         full: 'modeltex-grammar',    url: 'https://xexeo.github.io/ModelTeX-grammar/',    hasPt: true },
     { slug: 'modeltex-idef',         short: 'IDEF',            full: 'modeltex-idef',         url: 'https://xexeo.github.io/ModelTeX-idef/',         hasPt: true },
+    { slug: 'modeltex-jackson',      short: 'Jackson',         full: 'modeltex-jackson',      url: 'https://xexeo.github.io/ModelTeX-jackson/',      hasPt: true },
     { slug: 'modeltex-machinations', short: 'Machinations',    full: 'modeltex-machinations', url: 'https://xexeo.github.io/ModelTeX-machinations/', hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram',      full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
