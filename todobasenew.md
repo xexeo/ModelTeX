@@ -19,4 +19,3 @@ Regra de coordenaÃ§Ã£o:
 - ModelTeX-spem
 - ModelTeX-sysml
 - ModelTeX-tables
-- ModelTeX-uml
