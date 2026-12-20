@@ -1,23 +1,79 @@
-# ModelTeX declared diagram views
+# ModelTeX OMG Diagram Definition 1.1 Architecture (`omgdd`)
 
-Use the `omgdd` branch of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base/tree/omgdd) as the shared implementation. The reference implementation is [this commit](https://github.com/xexeo/ModelTeX-base/commit/661a880b7badea6dba19c0f93d9025dd028163d8). It provides the declared-view API and generates `modeltex-basic.sty` as the general-purpose front end. The [manual](https://github.com/xexeo/ModelTeX-base/blob/omgdd/docs/manual.pdf) explains the contracts and shows source beside its compiled drawings. The [reference index](https://github.com/xexeo/ModelTeX-base/blob/omgdd/refs/OMG-DD-1.1.md) links to the official OMG specification and normative XMI artifacts.
+Use the `omgdd` branch of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base/tree/omgdd) (`v0.6.0+`) as the shared core for every notation package in the ModelTeX ecosystem. `modeltex-base` implements the three normative layers of **OMG Diagram Definition 1.1** (`formal/2015-06-01`) — **Diagram Common (DC)**, **Diagram Interchange (DI)**, and **Diagram Graphics (DG)** — directly in LaTeX3 and TikZ, and also generates `modeltex-basic.sty` as the general-purpose front end.
 
-## Assign each responsibility to its owner
+- **Core manual (4-phase literate PDF):** [`ModelTeX-base/docs/manual.pdf`](https://github.com/xexeo/ModelTeX-base/blob/omgdd/docs/manual.pdf)
+- **Normative OMG DD 1.1 reference index:** [`ModelTeX-base/refs/OMG-DD-1.1.md`](https://github.com/xexeo/ModelTeX-base/blob/omgdd/refs/OMG-DD-1.1.md)
+- **Literate programming workflow:** [`AGENTS.md`](AGENTS.md)
 
-| Responsibility | Shared core | Notation package |
+---
+
+## 1. Architectural Theory: DC, DI, and DG in LaTeX/TikZ
+
+OMG Diagram Definition 1.1 separates **what a model means** (Domain Model), **what a diagram shows and where** (DI + DC), and **how it is drawn** (DG). Every ModelTeX notation package builds inside this boundary rather than reimplementing diagram infrastructure:
+
+| OMG DD 1.1 Layer | Shared Core (`modeltex-base`) | Notation Package (`modeltex-*`) |
 | --- | --- | --- |
-| Domain model | A view can reference declared objects through occurrences and typed callbacks. | Own the meaning, element types, relationship roles, cardinalities and domain validation. |
-| Diagram view | Own local IDs, endpoints, groups, port aliases, deferred reference validation and layout execution. | Select what the figure shows and define geometry requirements specific to the notation. |
-| Visual notation | Supply drawing primitives for nodes, routes, anchors and labels. | Map domain objects to the notation's shapes, markers, styles and labels. |
-| Interchange | A typed view can receive geometry through node and edge keys. | Keep the parser and any lossless import or export logic with the notation that defines the format. |
+| **Domain Model** | Registers domain objects with `\ModelTeXModelElement{id}{kind}{meta}` and binds multiple DI occurrences to the same element via `model=<id>` (queried with `\ModelTeXGetModelElement`). | Owns semantic meaning, domain element kinds, relationship roles, cardinalities, and domain validation rules. |
+| **DC (Diagram Common)** | Provides coordinates (`at={(x,y)}`), bounding boxes (`bounds={x,y,w,h}`), and explicit edge polylines (`waypoints={(x1,y1),(x2,y2)}`). | Supplies notation-specific default dimensions, grids, and spacing constants. |
+| **DI (Diagram Interchange)** | Owns `Diagram` (`modeltexdiagram` / `modeltexview` / `modeltexcollect`), `Shape` (`\ModelTeXViewShape` / `\ModelTeXViewNode`), `Edge` (`\ModelTeXViewEdge`), containment groups (`\ModelTeXViewGroup`), semantic ports (`\ModelTeXViewPort`), `shared style=` vs. local style override, deferred validation, and layout scheduling (`\ModelTeXViewLayout`). | Declares diagram kinds (`\ModelTeXDeclareDiagramKind`), chooses which domain objects appear in a view, and owns lossless interchange parsers (XMI, BPMN DI, ArchiMate XML). |
+| **DG (Diagram Graphics)** | Owns scoped `DG::Style` (`\ModelTeXDeclareStyle`) and `DG::Marker` (`\ModelTeXDeclareMarker`) registries, layered TikZ canvas (`background` → shapes → groups → edges → annotations), routes (`straight`, `curved`, `hv`, `vh`), compass anchors, and universal arrow labels. | Maps DI shapes and edges to TikZ geometry, corner icons, colors, and markers via `\ModelTeXDeclareShapeMapping` and `\ModelTeXDeclareEdgeMapping`. |
 
-For ER, one relationship can render as a Chen diamond with multiple participant links or as a crow's-foot connector. For IDEF0, the direction of an ICOM arrow carries meaning. Keep these decisions in their packages. Reuse the common collection and drawing operations where their contracts apply.
+For example:
+- In **ER**, a single domain relationship can render as a Chen diamond with multiple participant links or as a crow's-foot edge; `modeltex-er` owns that semantic mapping while reusing `modeltex-base` for collection, validation, markers, and routing.
+- In **IDEF0**, the side of an ICOM arrow carries meaning; `modeltex-idef` maps inputs, controls, outputs, and mechanisms to semantic ports (`\ModelTeXViewPort`) and lets `modeltex-base` validate and route them.
+- In **ArchiMate / BPMN / UML / SysML**, shared layer styles, arrow markers, explicit imported `bounds=` and `waypoints=`, and diagram kinds (`kind=bdd`, `kind=layered`, `kind=bpmn`) all live cleanly in the OMG DD registries.
 
-## Migrate one diagram type through its public entry point
+---
 
-Read the package's `.dtx` and identify the supported markup, all entrance paths, and the reusable renderers. Treat existing documents as regression fixtures. Compare arrangements, labels, anchors and compound shapes. Use `modeltexcollect` inside an existing TikZ environment when the package owns picture setup, such as styles or coordinate units.
+## 2. Core OMG DD 1.1 API for Package Authors
 
-Use `\ModelTeXViewNode` and `\ModelTeXViewEdge` with package-prefixed types when the shared arguments fit. Use `\ModelTeXStageNode` and `\ModelTeXStageEdge` for a specialized renderer or an n-ary connection. Supply every participant to the staging check and let the callback draw the notation's representation. Use `\ModelTeXIfCollectingTF` to adapt an existing command so its renderer can also be used in an immediate TikZ context.
+### 2.1 Scoped DG Registries (install inside package or TeX group)
+
+```latex
+% Reusable DI::Style / DG::Style (local keys always override shared style)
+\ModelTeXDeclareStyle{archimate/business}{draw=archiBusinessDraw,fill=archiBusinessFill}
+
+% Reusable DG::Marker (arrows.meta tip specification)
+\ModelTeXDeclareMarker{archimate/realize}{Triangle[open,length=2.5mm,width=2.3mm,fill=white]}
+\ModelTeXDeclareMarker{archimate/compose}{Diamond[length=2.8mm,width=1.9mm,fill=black]}
+
+% Diagram kind initializer (invoked by \begin{modeltexdiagram}[kind=...])
+\ModelTeXDeclareDiagramKind{archimate/layered}{%
+  % Optional default layout or diagram frame setup
+}
+
+% DI -> DG Mappings (aliases: \ModelTeXDeclareNodeType, \ModelTeXDeclareEdgeType)
+\ModelTeXDeclareShapeMapping{archimate/process}{\ArchiProcessRenderer}
+\ModelTeXDeclareEdgeMapping{archimate/realization}{\ArchiRealizeRenderer}
+```
+
+Every registry (`styles`, `markers`, `kinds`, `node_types`, `edge_types`, `models`) is **local to the enclosing TeX group**, preventing cross-package leakage.
+
+### 2.2 Declaring Domain Models and DI Views
+
+```latex
+\begin{modeltexdiagram}[kind=archimate/layered,name=Claims Handling]
+  % Domain model elements (one element can have multiple shape occurrences)
+  \ModelTeXModelElement{proc-claim}{BusinessProcess}{Handle Claim}
+
+  % DI Shapes with model binding, shared style, local override, and DC bounds
+  \ModelTeXViewShape[model=proc-claim,shared style=archimate/business,
+                     bounds={0,0,3.2cm,1.2cm}]{box}{p1}{Handle Claim}
+
+  % DI Edges with explicit waypoints and registered DG markers
+  \ModelTeXViewEdge[dashed,end marker=archimate/realize,
+                    waypoints={(2.2,1.2),(4.4,1.2)},label pos=n]
+                   {arrow}{r1}{p1.north}{s1.south}{realizes}
+\end{modeltexdiagram}
+```
+
+### 2.3 Migrating Existing Notation Commands (Backward-Compatible Adapter Pattern)
+
+When migrating an existing package (`ModelTeX-uml`, `ModelTeX-er`, `ModelTeX-dfd`, `ModelTeX-archimate`, etc.), keep every existing public command working both inside a declared view (`modeltexcollect` / `modeltexdiagram`) and in immediate TikZ pictures:
+
+1. Use `modeltexcollect` inside the package's existing diagram environment when the package owns picture-level options or coordinate units.
+2. Wrap shape commands with `\ModelTeXIfCollectingTF` + `\ModelTeXStageNode` (or `\ModelTeXViewShape` when shared arguments fit):
 
 ```latex
 \NewDocumentCommand\PackageStep{O{} m m}{%
@@ -26,14 +82,37 @@ Use `\ModelTeXViewNode` and `\ModelTeXViewEdge` with package-prefixed types when
     {\modeltexMake{package step}{#1}{#2}{#3}}}
 ```
 
-When the callback runs, collection is inactive. The original renderer receives the original option and content tokens. Install types or notation-specific styles in a suitable TeX group and make their names distinct from other packages. Use a layout callback when the view has enough information to place nodes. Preserve imported geometry or explicit positions where the public contract requires it.
+3. Wrap connection commands (including $n$-ary relations without an explicit edge ID) with `\ModelTeXStageConnection` (or `\ModelTeXStageEdge` when an ID exists), passing every participant endpoint for deferred validation:
 
-## Write and verify the literate source
+```latex
+\NewDocumentCommand\PackageLink{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\PackageLink[#1]{#2}{#3}{#4}}}
+    {\modeltexLink[end marker=package/tip,#1]{#2}{#3}{#4}}}
+```
 
-1. In the `.dtx`, specify the view and renderer contracts before the implementation. Explain purpose, callers, dependencies, inputs, results, state lifetime and use for each new routine or tightly related group.
-2. In the same manual, show a minimal and a complex example for each diagram type, with both compilable source and its resulting drawing. Add intermediate examples for features that need a shorter explanation.
-3. Write the explained test section and extract its executable `.tex` with a dedicated DocStrip guard. Exercise the old baseline first. Assert the effect that matters, including reference resolution, geometry, data preservation or state isolation where relevant.
-4. Implement in the `.dtx`. Extract the runtime packages and examples. Check pdfLaTeX and LuaLaTeX, the existing authoring path and any alternate renderer or import path affected by the change.
-5. Update the corresponding web gallery and its downloadable source from the compiled examples. Use the generated output for the documented inputs.
+During the render phase, collection is inactive (`\ModelTeXIfCollectingTF` takes the immediate branch), so the original renderer receives untouched option and content tokens.
 
-The `omgdd` branches provide the place to make these migrations. Creating a branch alone does not indicate that its package has been migrated.
+---
+
+## 3. Six-Phase Execution and Validation Contract
+
+At `\end{modeltexcollect}`, `modeltex-base` executes six deterministic phases:
+
+1. **Validation:** Checks all identifiers, duplicate IDs, port owners, edge endpoints, `model=` references, and acyclic group memberships. If *any* check fails, the view is marked invalid and phases 2–6 are skipped (preventing cascading TikZ errors).
+2. **Layout:** Runs the view's `\ModelTeXViewLayout` callback (if any); `\ModelTeXPlaceViewNode` records default coordinates, always overridden by explicit `at=` or `bounds=`.
+3. **Shapes:** Renders all shapes in declaration order.
+4. **Groups:** Renders all containment groups in declaration order on the TikZ `background` layer using `fit`.
+5. **Edges:** Resolves semantic port aliases (`\ModelTeXViewPort`) and renders all edges in declaration order (using `waypoints=` if given, otherwise `route=`).
+6. **Annotations:** Executes `\ModelTeXViewAnnotation` callbacks after all node and group anchors exist.
+
+---
+
+## 4. Migration and Verification Workflow (`omgdd` Branch)
+
+Follow [`AGENTS.md`](AGENTS.md) on the `omgdd` branch of each repository:
+
+1. **Four-phase manual in `.dtx`:** (I) Package introduction & OMG DD responsibility split, (II) Diagram models with minimal, intermediate, and complex examples (source + actual rendered figures), (III) Complete reference manual + dedicated verification section, (IV) Annotated implementation.
+2. **Executable test suite first:** Extract `modeltex-<pkg>-tests.tex` via a dedicated DocStrip guard (`test`). Assert render order, validation suppression, geometry, `model=` bindings, `shared style=` overrides, DG markers, waypoints, and state isolation across consecutive views and plain TikZ.
+3. **Dual-engine verification:** Extract all DocStrip outputs (`latex modeltex-<pkg>.ins`), run tests with `pdflatex -halt-on-error` and `lualatex -halt-on-error`, and compile the manual and gallery examples on both engines.
+4. **Web gallery sync:** Update `docs/manual.pdf` and the gallery PNGs/sources from the compiled examples.
