@@ -39,6 +39,7 @@
     { slug: 'modeltex-petri',      short: 'Petri/CPN',  full: 'modeltex-petri',      url: 'https://xexeo.github.io/ModelTeX-petri/',      hasPt: true },
     { slug: 'modeltex-c4',         short: 'C4',         full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
     { slug: 'modeltex-nassi',      short: 'Nassi',      full: 'modeltex-nassi',      url: 'https://xexeo.github.io/ModelTeX-nassi/',      hasPt: true },
+    { slug: 'modeltex-grammar',    short: 'Grammar',    full: 'modeltex-grammar',    url: 'https://xexeo.github.io/ModelTeX-grammar/',    hasPt: true },
     { slug: 'modeltex-aris',       short: 'ARIS',       full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram', full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
     { slug: 'modeltex-archimate',  short: 'ArchiMate',  full: 'modeltex-archimate',  url: 'https://xexeo.github.io/ModelTeX-archimate/',  hasPt: true },
