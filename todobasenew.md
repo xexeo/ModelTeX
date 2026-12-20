@@ -8,7 +8,6 @@ Regra de coordenaÃ§Ã£o:
 ## Pacotes pendentes (ordem alfabÃ©tica)
 
 - ModelTeX-er
-- ModelTeX-essence
 - ModelTeX-idef
 - ModelTeX-organogram
 - ModelTeX-pertcpm
