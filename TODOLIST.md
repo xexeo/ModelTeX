@@ -18,7 +18,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 3 | `modeltex-c4` | A | A | P | C4 model public specification/guidance (not a formal standard) | c4model.com |
 | 4 | `modeltex-flowchart` | A | A | ? | ISO 5807 | ISO catalogue; full text access unconfirmed |
 | 5 | `modeltex-nassi` | A | A | ? | DIN 66261; Nassi & Shneiderman (1973) | Structorizer |
 | 6 | `modeltex-grammar` | A | A | ? | ISO/IEC 14977 (EBNF, not graphical notation); Wirth, What Can We Do About the Unnecessary Diversity of Notation for Syntactic Definitions? (1977) | SQLite syntax diagrams |
