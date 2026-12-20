@@ -7,7 +7,6 @@ Regra de coordenação:
 
 ## Pacotes pendentes (ordem alfabética)
 
-- ModelTeX-archimate
 - ModelTeX-aris
 - ModelTeX-bmm
 - ModelTeX-bpmn
