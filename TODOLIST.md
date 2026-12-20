@@ -24,7 +24,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 12 | `modeltex-msc` | M | A | P | ITU-T Z.120 (public availability to confirm by edition) | MSC tools; coordinate with SDL and UML |
 | 13 | `modeltex-bayes` | M | A | — | Koller & Friedman, Probabilistic Graphical Models (2009) | Graphviz; distinguish factor graphs and plate notation |
 | 14 | `modeltex-queueing` | M | A | — | Kleinrock, Queueing Systems (1975–1976) | queueing network textbook examples |
 | 15 | `modeltex-argument` | M | A | — | Toulmin, The Uses of Argument (1958); Dung (1995) | Argdown; coordinate with SACM |
