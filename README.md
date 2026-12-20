@@ -19,6 +19,8 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 
 ## Packages in the Family
 
+[Coverage and validation of SPEM, PPMN and SDMN](COBERTURA-OMG.md)
+
 | Package | Focus | Status | Website |
 | --- | --- | --- | --- |
 | **ModelTeX-uml** | UML 2.5.1 (all 14 diagrams + XMI) | v1.0.0 | https://xexeo.github.io/ModelTeX-uml/ |
@@ -27,9 +29,9 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 | **ModelTeX-dmn** | OMG DMN 1.6 (DRD & decision tables) | v0.1.0 | https://xexeo.github.io/ModelTeX-dmn/ |
 | **ModelTeX-bmm** | OMG BMM 1.3 (Business Motivation Model) | v0.1.0 | https://xexeo.github.io/ModelTeX-bmm/ |
 | **ModelTeX-essence** | OMG Essence 1.2 (SEMAT alphas & state cards) | v0.1.0 | https://xexeo.github.io/ModelTeX-essence/ |
-| **ModelTeX-spem** | Software and systems processes | v0.1.0 | https://xexeo.github.io/ModelTeX-spem/ |
-| **ModelTeX-ppmn** | Pedigree and provenance | v0.1.0 | https://xexeo.github.io/ModelTeX-ppmn/ |
-| **ModelTeX-sdmn** | Shared data modeling | v0.1.0 | https://xexeo.github.io/ModelTeX-sdmn/ |
+| **ModelTeX-spem** | Software and systems processes | v0.2.0 | https://xexeo.github.io/ModelTeX-spem/ |
+| **ModelTeX-ppmn** | Pedigree and provenance | v0.2.0 | https://xexeo.github.io/ModelTeX-ppmn/ |
+| **ModelTeX-sdmn** | Shared data modeling | v0.2.0 | https://xexeo.github.io/ModelTeX-sdmn/ |
 | **ModelTeX-tables** | Native analysis tables, multipage tables and QFD | v0.1.0 | https://xexeo.github.io/ModelTeX-tables/ |
 | **ModelTeX-quadrants** | Quadrant charts and three-criterion analysis cubes | v0.1.0 | https://xexeo.github.io/ModelTeX-quadrants/ |
 | **ModelTeX-base** | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
