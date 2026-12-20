@@ -7,7 +7,6 @@ Regra de coordenação:
 
 ## Pacotes pendentes (ordem alfabética)
 
-- ModelTeX-bmm
 - ModelTeX-bpmn
 - ModelTeX-dfd
 - ModelTeX-dmn
