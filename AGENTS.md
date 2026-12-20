@@ -56,4 +56,5 @@ Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sem
   - `https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js`
   - `https://xexeo.github.io/assets/footer.js`
 - **Exemplo monocromático obrigatório:** ao lançar o pacote, tanto o manual (`docs/manual.pdf`) quanto as páginas EN e PT-BR devem exibir pelo menos um exemplo estritamente preto e branco (`[monochrome]`, fundo branco e primeiro plano preto, sem nenhuma outra cor).
+- **Lista de referências e padrões na página web:** ao final do corpo das páginas EN e PT-BR, inclua uma seção de **Referências, Padrões e Ferramentas** (`References, Standards & Tools`) com links que abrem em nova aba (`target="_blank" rel="noopener"`) para padrões acessíveis (OMG, W3C, ISO, ITU-T, etc.), literatura de referência (com links DOI quando existirem) e ferramentas/sites oficiais relacionados.
 - **Inspeção visual obrigatória:** inspecionar visualmente todos os PNGs gerados antes de publicar.
