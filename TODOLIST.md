@@ -19,7 +19,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
 | 4 | `modeltex-flowchart` | A | A | ? | ISO 5807 | ISO catalogue; full text access unconfirmed |
-| 7 | `modeltex-machinations` | A | A | — | Dormans, Engineering Emergence (2010); Machinations documentation | machinations.io |
 | 8 | `modeltex-automata` | A | A | — | Hopcroft, Motwani & Ullman, Introduction to Automata Theory, Languages, and Computation | JFLAP; include Harel statecharts as distinct profile |
 | 9 | `modeltex-feature` | A | A | — | Kang et al., Feature-Oriented Domain Analysis (1990) | FeatureIDE |
 | 10 | `modeltex-jackson` | A | A | — | Jackson, Principles of Program Design (1975) | JSP diagrams in reference book |
