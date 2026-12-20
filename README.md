@@ -34,6 +34,7 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 | **ModelTeX-sdmn** | Shared data modeling | v0.2.0 | https://xexeo.github.io/ModelTeX-sdmn/ |
 | **ModelTeX-tables** | Native analysis tables, multipage tables and QFD | v0.1.0 | https://xexeo.github.io/ModelTeX-tables/ |
 | **ModelTeX-quadrants** | Quadrant charts and three-criterion analysis cubes | v0.1.0 | https://xexeo.github.io/ModelTeX-quadrants/ |
+| **ModelTeX-automata** | Finite automata and Harel Statecharts | WIP | https://xexeo.github.io/ModelTeX-automata/ |
 | **ModelTeX-base** | Shared core (figures, routing, arrow labels) | Core | https://xexeo.github.io/ModelTeX-base/ |
 | **ModelTeX-dfd** | Data Flow Diagrams (Gane & Sarson, Yourdon) | WIP | https://xexeo.github.io/ModelTeX-dfd/ |
 | **ModelTeX-idef** | IDEF family (IDEF0, IDEF1X, IDEF3) | WIP | https://xexeo.github.io/ModelTeX-idef/ |
