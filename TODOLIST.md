@@ -8,13 +8,16 @@ Ordem lexicográfica, sem soma ponderada: (1) uso nos livros do autor; (2) uso e
 
 A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de software, computação, IA e game design; não constitui confirmação de uso efetivo. P = referência pública candidata (não comprova acesso pessoal nem necessariamente norma formal); ? = norma identificada, acesso pessoal desconhecido; — = nenhuma norma formal identificada nesta triagem. Não classificar acesso desconhecido como ausência de acesso. A ordem abaixo é provisória: confirmar livros, disciplinas e acesso às normas, depois reordenar lexicograficamente. Dentro de empates provisórios, considerar escolhas expressas do autor e adequação ao escopo. Referências bibliográficas e versões normativas são pontos de partida, não auditoria de conformidade.
 
+## Em desenvolvimento
+
+- modeltex-sd — System Dynamics (ciclos causais e estoques e fluxos), com referência ao OASIS XMILE 1.0 e às convenções de Vensim e Stella/iThink.
+
 ## Backlog priorizado
 
 **Prioridade absoluta definida pelo autor:** implementar primeiro `modeltex-petri`, reunindo redes de Petri tradicionais e Colored Petri Nets (CPN). Esta decisão explícita prevalece sobre a ordenação provisória dos demais candidatos.
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 2 | `modeltex-sd` | A | A | P | OASIS XMILE 1.0 (open; primarily stock-flow interchange) | Vensim; Stella/iThink |
 | 3 | `modeltex-c4` | A | A | P | C4 model public specification/guidance (not a formal standard) | c4model.com |
 | 4 | `modeltex-flowchart` | A | A | ? | ISO 5807 | ISO catalogue; full text access unconfirmed |
 | 5 | `modeltex-nassi` | A | A | ? | DIN 66261; Nassi & Shneiderman (1973) | Structorizer |
