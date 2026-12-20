@@ -33,6 +33,7 @@
     { slug: 'modeltex-bpmn',       short: 'BPMN',       full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
     { slug: 'modeltex-er',         short: 'ER',         full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
     { slug: 'modeltex-dfd',        short: 'DFD',        full: 'modeltex-dfd',        url: 'https://xexeo.github.io/ModelTeX-dfd/',        hasPt: true },
+    { slug: 'modeltex-fluxogram',  short: 'Fluxogram',  full: 'modeltex-fluxogram',  url: 'https://xexeo.github.io/ModelTeX-fluxogram/',  hasPt: true },
     { slug: 'modeltex-idef',       short: 'IDEF',       full: 'modeltex-idef',       url: 'https://xexeo.github.io/ModelTeX-idef/',       hasPt: true },
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',   full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
     { slug: 'modeltex-aris',       short: 'ARIS',       full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
