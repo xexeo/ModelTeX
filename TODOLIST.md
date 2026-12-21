@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-opm` — Object-Process Methodology (ISO 19450 / Dov Dori): Objects, Processes, States, Structural & Procedural Links, In-Zooming (`SD`→`SD1`), and OPL annotations.
+- `modeltex-devs` — Discrete Event System Specification (DEVS, Zeigler et al.): Atomic DEVS state-transition diagrams ($\delta_{\text{int}}$, $\delta_{\text{ext}}$, $\delta_{\text{con}}$, $ta(s)$) and Coupled DEVS block-and-port diagrams (EIC, IC, EOC).
 - `modeltex-vsm` — Value Stream Mapping (*Learning to See*, Rother & Shook 1999): Suppliers/Customers, Process & Data Boxes, Inventories/Supermarkets/FIFO, Push/Pull/Kanban/Heijunka, Kaizen Bursts, and Lead-Time Ladder.
 
 ## Publicados
@@ -18,6 +18,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - modeltex-argument v0.1.0 — Diagramas de Argumentação (Modelo de Toulmin, Frameworks Abstratos e Bipolares de Dung e Mapas Estruturados de Argumentos).
 - modeltex-automata v0.1.0 — autômatos finitos e perfil separado de Statecharts de Harel.
 - modeltex-cmmn v0.1.0 — OMG CMMN 1.1 (planos de caso, estágios, marcos, sentinelas e itens de arquivo).
+- modeltex-opm v0.1.0 — Object-Process Methodology (ISO 19450 / Dov Dori: Objetos, Processos, Estados, Enlaces Estruturais/Procedurais e In-Zooming SD→SD1).
 - modeltex-sd v0.1.0 — System Dynamics (CLD e SFD, OASIS XMILE 1.0, Vensim e Stella/iThink).
 - modeltex-threat v0.1.0 — Árvores de Ataque–Defesa (OR, AND, SAND, contramedidas) e diagramas STRIDE com fronteiras de confiança.
 - modeltex-trace v0.1.0 — Diagramas Espaço-Tempo de Sistemas Distribuídos (Relógios de Lamport, Relógios Vetoriais e cortes consistentes/inconsistentes de Chandy–Lamport).
@@ -28,7 +29,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 19 | `modeltex-devs` | M | M | — | Zeigler et al., Theory of Modeling and Simulation | DEVS tools |
 | 20 | `modeltex-faulttree` | B | M | ? | IEC 61025 | Coordinate with RAAML; prefer extension if sufficient |
 | 21 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
 | 22 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
