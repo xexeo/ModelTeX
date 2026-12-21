@@ -71,6 +71,7 @@
     { slug: 'modeltex-provenance',   short: 'Provenance',      full: 'modeltex-provenance',   url: 'https://xexeo.github.io/ModelTeX-provenance/',   hasPt: true },
     { slug: 'modeltex-quadrants',    short: 'Quadrants',       full: 'modeltex-quadrants',    url: 'https://xexeo.github.io/ModelTeX-quadrants/',    hasPt: true },
     { slug: 'modeltex-queueing',     short: 'Queueing',        full: 'modeltex-queueing',     url: 'https://xexeo.github.io/ModelTeX-queueing/',     hasPt: true },
+    { slug: 'modeltex-sankey',       short: 'Sankey',          full: 'modeltex-sankey',       url: 'https://xexeo.github.io/ModelTeX-sankey/',       hasPt: true },
     { slug: 'modeltex-sd',         short: 'System Dynamics', full: 'modeltex-sd',         url: 'https://xexeo.github.io/ModelTeX-sd/',         hasPt: true },
     { slug: 'modeltex-sdl',        short: 'SDL/GR',          full: 'modeltex-sdl',        url: 'https://xexeo.github.io/ModelTeX-sdl/',        hasPt: true },
     { slug: 'modeltex-sdmn',       short: 'SDMN',            full: 'modeltex-sdmn',       url: 'https://xexeo.github.io/ModelTeX-sdmn/',       hasPt: true },
