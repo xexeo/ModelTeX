@@ -115,7 +115,7 @@ Ideias anotadas a pedido do autor. Não estão na fila nem no backlog, e não au
 - Perfil de busca no `modeltex-trees` — Árvores de busca, minimax, poda alfa-beta e A* com custos. Especificar junto com `modeltex-gametree` para não duplicar minimax.
 - `modeltex-semnet` — Redes semânticas, *frames* e grafos conceituais de Sowa.
 - `modeltex-agents` — Fluxos de LLM, RAG, ferramentas e sistemas multiagente; não se achou notação estável.
-- `modeltex-neural` — Camadas e dimensões, CNN, RNN, transformers e grafos computacionais.
+- `modeltex-neural` — Camadas e dimensões, CNN, RNN, transformers e grafos computacionais. Repositório básico e especificação detalhada em https://github.com/xexeo/ModelTeX-neural (ESPECIFICACAO.md); ainda sem card no catálogo do hub.
 
 ## Não fazer: já há bons pacotes LaTeX
 
