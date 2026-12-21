@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- Nenhum.
+- `modeltex-eventtree` — Event Tree Analysis (IEC 62502:2010): Initiating Events, sequential mitigating barrier columns, binary & multi-state branching with probabilities, pass-throughs, outcomes, and sequence frequencies.
 
 ## Notas do ModelTeX-dimensional
 
@@ -68,7 +68,6 @@ Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog pri
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 15 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
 | 16 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
 | 17 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
 | 18 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
