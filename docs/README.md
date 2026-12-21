@@ -1,3 +1,3 @@
 # docs
 
-Página do pacote publicada pelo GitHub Pages (inglês), com estilo, logo e ícone. A versão em português fica em `pt/`.
+Site bilíngue publicado pelo GitHub Pages: `index.html` (inglês), `pt/` (português), `manual.pdf` e as figuras `ex-*.png`, geradas por `scripts/build.sh` a partir de `examples/`.

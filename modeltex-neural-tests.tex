@@ -1,0 +1,132 @@
+%%
+%% This is file `modeltex-neural-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-neural.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-neural-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-neural.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern,amsmath}
+\usepackage[landscape,margin=1cm]{geometry}
+\usepackage{modeltex-neural}
+\usepackage{etoolbox}\AfterEndEnvironment{neuraldiagram}{\par\bigskip}
+\begin{document}
+\begin{neuraldiagram}[direction=down,shapes=node,params=node,draw=true,level sep=1.9cm]
+  \NNInput[shape=1x32x32]{x}{}
+  \NNConv[out=6,kernel=5]{c1}{}   \NNPool[kernel=2]{s2}{}
+  \NNConv[out=16,kernel=5]{c3}{}  \NNPool[kernel=2]{s4}{}
+  \NNFlatten{f}{}                 \NNDense[units=120]{c5}{}
+  \NNDense[units=84]{f6}{}        \NNDense[units=10]{y}{}
+\end{neuraldiagram}
+\NNAssertShape{c1}{6x28x28}\NNAssertShape{s4}{16x5x5}\NNAssertShape{f}{400}
+\NNAssertParams{61706}
+\begin{neuraldiagram}[draw=false]
+  \NNInput[shape=3x224x224]{x}{}
+  \NNConv[out=64,kernel=7,stride=2,pad=3]{c}{}
+  \NNBreak
+  \NNInput[shape=8x7x7]{y}{}
+  \NNDeconv[out=4,kernel=4,stride=2,pad=1]{d}{}
+\end{neuraldiagram}
+\NNAssertShape{c}{64x112x112}\NNAssertShape{d}{4x14x14}
+\begin{neuraldiagram}[draw=false]
+  \NNInput[shape=Tx10]{x}{}
+  \NNRecurrent[type=lstm,hidden=20,return=sequence]{r}{}
+\end{neuraldiagram}
+\NNAssertShape{r}{Tx20}\NNAssertParams{2480}
+\newcommand\vggc[2]{\NNConv[out=#2,kernel=3,pad=1]{#1}{}}
+\begin{neuraldiagram}[draw=false]
+  \NNInput[shape=3x224x224]{x}{}
+  \vggc{a}{64}\vggc{b}{64}\NNPool[kernel=2]{p1}{}
+  \vggc{c}{128}\vggc{d}{128}\NNPool[kernel=2]{p2}{}
+  \vggc{e}{256}\vggc{f}{256}\vggc{g}{256}\NNPool[kernel=2]{p3}{}
+  \vggc{h}{512}\vggc{i}{512}\vggc{j}{512}\NNPool[kernel=2]{p4}{}
+  \vggc{k}{512}\vggc{l}{512}\vggc{m}{512}\NNPool[kernel=2]{p5}{}
+  \NNFlatten{fl}{}\NNDense[units=4096]{f1}{}\NNDense[units=4096]{f2}{}
+  \NNDense[units=1000]{f3}{}
+\end{neuraldiagram}
+\NNAssertParams{138357544}
+\NNExpectError{NN-CYCLE}
+\begin{neuraldiagram}
+  \NNInput[shape=4]{x}{}\NNDense[units=4]{a}{}\NNDense[units=4]{b}{}
+  \NNConnect{b}{a}
+\end{neuraldiagram}
+\NNAssertSeen
+\begin{neuraldiagram}
+  \NNInput[shape=4]{x}{}\NNDense[units=4]{a}{}\NNDense[units=4]{b}{}
+  \NNRecur{b}{a}
+\end{neuraldiagram}
+\NNAssertShape{b}{4}
+\NNExpectError{NN-SHAPE}
+\begin{neuraldiagram}
+  \NNInput[shape=4]{x}{}\NNDense[units=8]{a}{}\NNMerge{s}{}
+  \NNSkip{x}{s}
+\end{neuraldiagram}
+\NNAssertSeen
+\NNExpectError{NN-DUP}
+\begin{neuraldiagram}
+  \NNInput[shape=4]{x}{}\NNDense[units=2]{x}{}
+\end{neuraldiagram}
+\NNAssertSeen
+\NNExpectError{NN-REF}
+\begin{neuraldiagram}
+  \NNInput[shape=4]{x}{}\NNConnect{x}{nowhere}
+\end{neuraldiagram}
+\NNAssertSeen
+\NNExpectError{NN-SYM}
+\begin{neuraldiagram}
+  \NNInput[shape=Tx4]{x}{}\NNFlatten{f}{}
+\end{neuraldiagram}
+\NNAssertSeen
+\begin{neuraldiagram}[draw=false]
+  \NNInput[shape=10]{x}{}\NNDense[units=10,repeat=3]{a}{}\NNMerge[op=concat]{m}{}
+  \NNSkip{x}{m}
+\end{neuraldiagram}
+\NNAssertShape{m}{20}\NNAssertParams{330}
+\begin{neuraldiagram}[chain=false,name=side]
+  \NNInput[shape=4]{p}{}\NNInput[shape=4]{q}{}\NNMerge{s}{}
+  \NNConnect{p}{s}\NNConnect{q}{s}
+\end{neuraldiagram}
+\NNAssertApart{p}{q}
+\begin{neuraldiagram}
+  \NNNeuron[x={1,0.5,-1},w={0.4,-0.2,0.1},b=0.2,activation=sigmoid]
+\end{neuraldiagram}
+\NNAssertNeuron{0.4}{0.599}
+\def\andcase#1#2#3{%
+  \begin{neuraldiagram}[draw=false]
+    \NNNeuron[x={#1,#2},w={1,1},b=-1.5,activation=step]
+  \end{neuraldiagram}%
+  \NNAssertNeuron{#3}{\ifnum#1#2=11 1\else0\fi}}
+\andcase{0}{0}{-1.5}\andcase{0}{1}{-0.5}\andcase{1}{0}{-0.5}\andcase{1}{1}{0.5}
+\begin{neuraldiagram}\NNCell[type=lstm,highlight=input,equations=true]\end{neuraldiagram}
+\begin{neuraldiagram}\NNCell[type=gru,highlight=reset]\end{neuraldiagram}
+\begin{neuraldiagram}\NNCell[type=rnn]\end{neuraldiagram}
+\begin{neuraldiagram}\NNUnrolled[type=gru,steps={1,2,3},zoom=2]\end{neuraldiagram}
+\begin{neuraldiagram}[monochrome,language=pt,shapes=node]
+  \NNInput[shape=4]{x}{}\NNDense[units=2]{a}{}
+\end{neuraldiagram}
+\begin{neuraldiagram}
+  \NNInput[shape=4]{x}{}\NNDense[units=2]{a}{}
+\end{neuraldiagram}
+\begin{tikzpicture}\node[draw]{plain TikZ};\end{tikzpicture}
+\typeout{NEURAL TESTS DONE}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-neural-tests.tex'.

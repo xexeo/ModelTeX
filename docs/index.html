@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>modeltex-neural — Neural network diagrams for LaTeX (in specification)</title>
+  <title>modeltex-neural — Neural network diagrams for LaTeX</title>
   <meta name="author" content="Geraldo Xexéo">
   <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-neural/">
   <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-neural/pt/">
@@ -18,12 +18,63 @@
   <main>
     <section class="hero"><div class="wrap">
       <div class="hero-logo-wrap"><img class="hero-logo" src="logo.svg" alt="modeltex-neural logo"></div>
-      <div class="badges"><span class="badge">In specification — not yet implemented</span></div>
+      <div class="badges"><span class="badge stable">Version 0.1.0</span></div>
       <h1>Neural network diagrams in LaTeX</h1>
-      <p class="lead">A planned ModelTeX package: describe an architecture once, draw it in several views, and check it.</p>
-      <div class="cta-row"><a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-neural">GitHub</a><a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-neural/blob/main/ESPECIFICACAO.md">Manual (specification draft, in Portuguese)</a><a class="btn btn-secondary" href="#scope">Quick Reference</a><a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a></div>
+      <p class="lead">Describe an architecture once: tensor shapes and parameter counts are computed, the graph is checked, and you can open a neuron or a recurrent cell.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-neural">GitHub</a><a class="btn btn-secondary" href="manual.pdf">Manual</a><a class="btn btn-secondary" href="#quick">Quick reference</a><a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a></div>
     </div></section>
-    <section class="alt" id="scope"><div class="wrap"><h2 class="sec-title">Planned scope</h2><div class="cards-3"><article class="card"><h3>Architectures</h3><p>Dense, convolutional, residual, U-Net, autoencoders, GANs and transformers.</p></article><article class="card"><h3>Time and recurrence</h3><p>RNN, LSTM, GRU, unrolled and bidirectional views, temporal convolutions.</p></article><article class="card"><h3>Checked models</h3><p>Planned computation of tensor shapes and parameter counts, with validation.</p></article></div></div></section>
+    <section id="examples"><div class="wrap"><h2 class="sec-title">Examples</h2><div class="cards-2">
+<article class="card"><h3>A minimal network</h3><p>Shapes and parameters are computed.</p><div class="fig"><img src="ex-minimal.png" alt="A minimal network" loading="lazy"></div><pre><code>\begin{neuraldiagram}[shapes=node,params=total]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>LeNet-5 in black and white</h3><p>61,706 parameters; ready for print.</p><div class="fig"><img src="ex-lenet-bw.png" alt="LeNet-5 in black and white" loading="lazy"></div><pre><code>\begin{neuraldiagram}[direction=down,shapes=node,params=total,monochrome,level sep=1.25cm]
+  \NNInput[shape=1x32x32]{x}{}
+  \NNConv[out=6,kernel=5]{c1}{}   \NNPool[kernel=2]{s2}{}
+  \NNConv[out=16,kernel=5]{c3}{}  \NNPool[kernel=2]{s4}{}
+  \NNFlatten{f}{}                 \NNDense[units=120]{c5}{}
+  \NNDense[units=84]{f6}{}        \NNDense[units=10]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Residual block</h3><p>The sum checks that both shapes agree.</p><div class="fig"><img src="ex-residual.png" alt="Residual block" loading="lazy"></div><pre><code>\begin{neuraldiagram}[shapes=edge]
+  \NNInput[shape=64x56x56]{x}{}
+  \begin{NNGroup}{res}{Residual block}
+    \NNConv[out=64,kernel=3,pad=1,act=relu]{c1}{}
+    \NNConv[out=64,kernel=3,pad=1]{c2}{}
+    \NNMerge[op=add]{sum}{}
+  \end{NNGroup}
+  \NNSkip{x}{sum}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Generator and discriminator</h3><p>The dashed edge is the gradient.</p><div class="fig"><img src="ex-gan.png" alt="Generator and discriminator" loading="lazy"></div><pre><code>\begin{neuraldiagram}[chain=false,level sep=3.2cm]
+  \NNInput[shape=100]{z}{$z$}
+  \NNBlackbox[out shape=1x28x28]{g}{Generator $G$}
+  \NNInput[shape=1x28x28]{real}{real data}
+  \NNChoice{sel}{either}
+  \NNBlackbox[out shape=1]{d}{Discriminator $D$}
+  \NNConnect{z}{g} \NNConnect{g}{sel} \NNConnect{real}{sel} \NNConnect{sel}{d}
+  \NNConnect[type=gradient]{d}{g}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Recurrence and attention</h3><p>The symbolic length T is carried through.</p><div class="fig"><img src="ex-attention.png" alt="Recurrence and attention" loading="lazy"></div><pre><code>\begin{neuraldiagram}[shapes=edge]
+  \NNInput[shape=Tx128]{x}{}
+  \NNRecurrent[type=lstm,hidden=256,return=sequence]{r}{}
+  \NNAttention[dmodel=256,heads=4]{a}{}
+  \NNDense[units=10]{y}{}
+  \NNRecur{r}{r}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Inside a neuron</h3><p>Values are calculated, not typed.</p><div class="fig"><img src="ex-neuron.png" alt="Inside a neuron" loading="lazy"></div><pre><code>\begin{neuraldiagram}
+  \NNNeuron[x={1,0.5,-1},w={0.4,-0.2,0.1},b=0.2,activation=sigmoid]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Inside an LSTM</h3><p>The forget path is highlighted.</p><div class="fig"><img src="ex-lstm.png" alt="Inside an LSTM" loading="lazy"></div><pre><code>\begin{neuraldiagram}
+  \NNCell[type=lstm,highlight=forget,equations=true]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Inside a GRU, black and white</h3><p>With its equations.</p><div class="fig"><img src="ex-gru-bw.png" alt="Inside a GRU, black and white" loading="lazy"></div><pre><code>\begin{neuraldiagram}[monochrome]
+  \NNCell[type=gru,equations=true]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Unrolled LSTM</h3><p>One step is opened.</p><div class="fig"><img src="ex-unrolled.png" alt="Unrolled LSTM" loading="lazy"></div><pre><code>\begin{neuraldiagram}
+  \NNUnrolled[type=lstm,steps={t-1,t,t+1},zoom=2]
+\end{neuraldiagram}</code></pre></article>
+</div></div></section>
+    <section class="alt" id="quick"><div class="wrap"><h2 class="sec-title">Quick reference</h2><div class="cards-3"><article class="card"><h3><code>\NNInput, \NNDense, \NNConv, \NNPool, \NNFlatten</code></h3><p>Layers: [options]{id}{label}</p></article><article class="card"><h3><code>\NNRecurrent, \NNAttention, \NNEmbed, \NNNorm, \NNBlackbox</code></h3><p>Sequence layers and opaque blocks</p></article><article class="card"><h3><code>\NNMerge, \NNSkip, \NNConnect, \NNRecur, NNGroup</code></h3><p>Merges, shortcuts, gradients, recurrence, grouping</p></article><article class="card"><h3><code>\NNNeuron, \NNCell, \NNUnrolled</code></h3><p>Inside a neuron, an RNN/LSTM/GRU cell, and unrolled time</p></article><article class="card"><h3><code>shapes, params, direction, monochrome, language</code></h3><p>Main environment options</p></article></div><p class="sec-sub" style="margin-top:20px">Requires <a href="https://github.com/xexeo/ModelTeX-base">modeltex-base</a>. Run <code>latex modeltex-neural.ins</code> to generate the package. Works with pdfLaTeX and LuaLaTeX. Not yet available: neuron-by-neuron, volumetric and computational-graph views, reusable block definitions.</p></div></section>
     <section id="references"><div class="wrap"><h2 class="sec-title">References, Standards &amp; Tools</h2><ul><li><a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG Diagram Definition 1.1</a></li><li><a href="https://doi.org/10.1162/neco.1997.9.8.1735" target="_blank" rel="noopener">Hochreiter &amp; Schmidhuber (1997), Long Short-Term Memory</a></li><li><a href="https://doi.org/10.1109/5.726791" target="_blank" rel="noopener">LeCun et al. (1998), Gradient-based learning applied to document recognition</a></li><li><a href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener">Goodfellow et al. (2014), Generative Adversarial Networks</a></li><li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al. (2017), Attention Is All You Need</a></li><li><a href="https://arxiv.org/abs/1603.07285" target="_blank" rel="noopener">Dumoulin &amp; Visin (2016), A guide to convolution arithmetic</a></li></ul></div></section>
   </main>
   <script src="https://xexeo.github.io/assets/header.js" defer></script>

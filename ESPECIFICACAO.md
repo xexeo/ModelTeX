@@ -1,6 +1,6 @@
 # modeltex-neural — análise e especificação
 
-Versão 0.1 da especificação, 2026-12-21. **Proposta para discussão: nada aqui está implementado.** Quando a implementação começar, este texto migra para a fase de manual do `modeltex-neural.dtx`, que passa a ser a fonte única (ver `AGENTS.md` do hub ModelTeX).
+Versão 0.1 da especificação, 2026-12-21. **A versão 0.1.0 do pacote implementa só parte deste documento**; a fonte única do que existe é o `modeltex-neural.dtx` (manual em `docs/manual.pdf`, limites na seção "Limits of version 0.1.0"). O restante continua sendo proposta. Diferenças de interface na 0.1.0: as células são desenhadas com `\NNCell` e `\NNUnrolled` (no lugar de `\NNExpand`, `\NNZoom` e `\NNUnroll`), e não há opções `view` nem `order`.
 
 ## 1. Problema
 
