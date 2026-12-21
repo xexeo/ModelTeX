@@ -1,0 +1,1648 @@
+% \iffalse meta-comment
+%
+% modeltex-hasse.dtx -- Hasse Diagrams for Posets, Lattices, and Boolean Algebras with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-hasse.ins
+%      to generate modeltex-hasse.sty and modeltex-hasse-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-hasse.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-hasse}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-hasse.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-hasse.sty}
+% \title{The \textsf{modeltex-hasse} package\\\large Hasse Diagrams for Posets, Lattices, and Boolean Algebras with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-hasse} typesets canonical Hasse diagrams for partially ordered sets
+% (posets), lattices, and Boolean algebras following Davey and Priestley~(2002),
+% Grätzer~(2011), and Stanley~(2011) on top of the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. Elements are
+% placed bottom-up by rank and column coordinates inside \texttt{hassediagram} (kind
+% \texttt{hasse/poset}) using \cs{HasseNode} with selectable \texttt{dot}, \texttt{circle},
+% or \texttt{pill} geometries and semantic roles (\texttt{normal}, \texttt{top},
+% \texttt{bottom}, \texttt{joinirr}, \texttt{meetirr}). Undirected covering relations
+% (\cs{HasseCovers}, \cs{HasseCover}), highlighted chains (\cs{HasseChain}), rounded
+% background subregions (\cs{HasseSubregion} for \texttt{antichain}, \texttt{ideal},
+% \texttt{filter}, and \texttt{sublattice}), and rank guides (\cs{HasseRankLabel}) all
+% integrate with Phase-1 validation, domain-element binding (\texttt{model=}), scoped
+% \cs{ModelTeXSetStyle}, strict pure black-and-white \texttt{monochrome} output, and
+% dual-engine execution in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Order-Theoretic Notation}
+%
+% A Hasse diagram represents a finite partially ordered set $(P, \le)$ by drawing each
+% element as a vertex whose vertical coordinate respects the covering relation: whenever
+% $y$ covers $x$ ($x \prec y$, meaning $x < y$ and no $z \in P$ satisfies $x < z < y$),
+% $y$ sits strictly above $x$ and a straight, undirected line segment joins $x$ to $y$.
+% Transitive and reflexive edges are omitted, and arrows are never drawn because upward
+% orientation encodes order.
+%
+% \textsf{modeltex-hasse} embeds this mathematical convention inside the three normative
+% layers of OMG Diagram Definition~1.1 (\texttt{formal/2015-06-01}) implemented by
+% \textsf{modeltex-base}: \textbf{Diagram Common (DC)} handles coordinates and bounding
+% boxes, \textbf{Diagram Interchange (DI)} handles two-phase collection, identifier and
+% endpoint checks, containment groups, and domain bindings, and \textbf{Diagram Graphics
+% (DG)} manages scoped styles, layered TikZ rendering, and pure black-and-white
+% \texttt{monochrome} overrides.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-hasse}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-hasse}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Poset elements, covering pairs, chains, subregions\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Bottom-up \texttt{rank sep} / \texttt{col sep} grid\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and group checks & \texttt{hassediagram} (\texttt{hasse/poset}), chain/rank queues\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Role glyphs, undirected covers, region enclosures\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Visual Vocabulary: Node Styles, Roles, and Subregions}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Visual encoding across color and pure black-and-white \texttt{monochrome} modes.}
+% \begin{tabular}{@{}p{3.0cm}p{4.2cm}p{4.1cm}@{}}
+% \toprule
+% \textbf{Construct} & \textbf{Default Color Mode} & \textbf{\texttt{monochrome} Mode}\\
+% \midrule
+% \texttt{role=normal} & Solid ink dot (or crisp white circle/pill) & Solid black dot (or black/white circle/pill)\\
+% \texttt{role=top} ($\top$) & Violet-filled emphasized circle & Double-ringed solid black circle\\
+% \texttt{role=bottom} ($\bot$) & Hollow ring with thick ink border & Hollow ring with thick black border\\
+% \texttt{role=joinirr} ($J(L)$) & Hollow ring with amber border and cream fill & Hollow double-bordered circle\\
+% \texttt{role=meetirr} ($M(L)$) & Teal-bordered diamond (dashed border in circle/pill) & Black diamond (dashed border in circle/pill)\\
+% \cs{HasseCovers} / \cs{HasseCover} & Undirected slate-ink straight segments & Undirected thin black straight segments\\
+% \cs{HasseChain} & Thick amber path stopping cleanly at node rims & Thick black path stopping cleanly at node rims\\
+% \texttt{kind=antichain} & Dashed amber rounded enclosure & Densely dashed black-on-white enclosure\\
+% \texttt{kind=ideal} ($\downarrow x$) & Dotted violet rounded enclosure & Densely dotted black-on-white enclosure\\
+% \texttt{kind=filter} ($\uparrow x$) & Dash-dotted teal rounded enclosure & Dash-dotted black-on-white enclosure\\
+% \texttt{kind=sublattice} & Solid slate rounded enclosure & Solid black-on-white enclosure\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Bottom-Up Geometry, Precedence, and Validation}
+%
+% Every \texttt{hassediagram} environment runs inside a local \TeX{} group so diagram
+% parameters (\texttt{rank sep=}, \texttt{col sep=}, \texttt{node style=},
+% \texttt{monochrome}), local styles, and queued chains or rank guides never leak into
+% subsequent diagrams or plain \texttt{tikzpicture} environments.
+%
+% \begin{itemize}
+%   \item \textbf{Bottom-up coordinate mapping:} Unless explicit \texttt{at=} or
+%     \texttt{bounds=} is supplied, \cs{HasseNode} places element \meta{id} at
+%     $(x \cdot \texttt{col sep},\; \mathrm{rank} \cdot \texttt{rank sep})$, where
+%     \texttt{rank=0} is the bottom level and higher ranks grow upward.
+%   \item \textbf{Label-safe geometry:} In \texttt{node style=dot}, labels are rendered as
+%     named companion nodes (\texttt{hasse-lbl-\meta{id}}) anchored adjacent to the geometric
+%     vertex so covering edges always connect vertex rims directly. \cs{HasseSubregion}
+%     includes companion label nodes in its \texttt{fit} hull by default
+%     (\texttt{fit labels=true}) so enclosures never slice across mathematical labels.
+%   \item \textbf{Chain layering and node-rim clipping:} Highlighted chains declared via
+%     \cs{HasseChain} render in Phase~6 after covering edges (before rank guides and the
+%     diagram title), drawing pairwise segments $n_i$--$n_{i+1}$ that stop cleanly
+%     at each vertex boundary without obscuring hollow rings or interior labels.
+%   \item \textbf{Style precedence:} Package base TikZ style, then \cs{ModelTeXSetStyle}
+%     registry entry, then per-element \texttt{shared style=}, then \texttt{monochrome}
+%     pure black-and-white override (when active), and finally explicit per-element TikZ
+%     options.
+%   \item \textbf{Phase-1 validation:} Duplicate identifiers, invalid identifiers, empty
+%     covering target lists, unknown covering endpoints, chains with fewer than two nodes or
+%     unknown vertices, and empty or invalid \cs{HasseSubregion} members fail during
+%     Phase~1 validation and suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Poset: The Four-Element Boolean Lattice \texorpdfstring{$B_2$}{B2}}
+%
+% A minimal Hasse diagram places the bottom element $\emptyset$ at \texttt{rank=0}, the
+% two atoms at \texttt{rank=1}, and the top element $\{a,b\}$ at \texttt{rank=2}, joining
+% them with undirected covering segments via \cs{HasseCovers}.
+%
+% \begin{modeltexmanualexample}
+% \begin{hassediagram}[rank sep=1.25cm,col sep=1.35cm]
+%   \HasseNode[rank=0,x=0,role=bottom,label pos=below]{bot}{$\emptyset$}
+%   \HasseNode[rank=1,x=-1,role=joinirr,label pos=left]{a}{$\{a\}$}
+%   \HasseNode[rank=1,x=1,role=joinirr,label pos=right]{b}{$\{b\}$}
+%   \HasseNode[rank=2,x=0,role=top,label pos=above]{top}{$\{a,b\}$}
+%   \HasseCovers{bot}{a,b}
+%   \HasseCovers{a}{top}
+%   \HasseCovers{b}{top}
+% \end{hassediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{hassediagram}[rank sep=1.25cm,col sep=1.35cm]
+%   \HasseNode[rank=0,x=0,role=bottom,label pos=below]{bot}{$\emptyset$}
+%   \HasseNode[rank=1,x=-1,role=joinirr,label pos=left]{a}{$\{a\}$}
+%   \HasseNode[rank=1,x=1,role=joinirr,label pos=right]{b}{$\{b\}$}
+%   \HasseNode[rank=2,x=0,role=top,label pos=above]{top}{$\{a,b\}$}
+%   \HasseCovers{bot}{a,b}
+%   \HasseCovers{a}{top}
+%   \HasseCovers{b}{top}
+% \end{hassediagram}
+% \end{center}
+%
+% \subsection{Boolean Algebra \texorpdfstring{$B_3 = (\mathcal{P}(\{a,b,c\}), \subseteq)$}{B3} with Ranks and Maximal Chain}
+%
+% The power set of $\{a,b,c\}$ ordered by inclusion forms the Boolean lattice $B_3$.
+% Horizontal rank guides (\cs{HasseRankLabel}) mark subset cardinalities, atoms carry
+% \texttt{role=joinirr}, coatoms carry \texttt{role=meetirr}, and \cs{HasseChain}
+% highlights a maximal chain $\emptyset \prec \{a\} \prec \{a,b\} \prec \{a,b,c\}$.
+%
+% \begin{modeltexmanualexample}
+% \begin{hassediagram}[title={Boolean Algebra $B_3 = (\mathcal{P}(\{a,b,c\}),\subseteq)$},
+%                      rank sep=1.4cm,col sep=1.55cm]
+%   \HasseNode[rank=0,x=0,role=bottom,label pos=below]{empty}{$\emptyset$}
+%   \HasseNode[rank=1,x=-1.6,role=joinirr,label pos=left]{a}{$\{a\}$}
+%   \HasseNode[rank=1,x=0,role=joinirr,label pos=right]{b}{$\{b\}$}
+%   \HasseNode[rank=1,x=1.6,role=joinirr,label pos=right]{c}{$\{c\}$}
+%   \HasseNode[rank=2,x=-1.6,role=meetirr,label pos=left]{ab}{$\{a,b\}$}
+%   \HasseNode[rank=2,x=0,role=meetirr,label pos=right]{ac}{$\{a,c\}$}
+%   \HasseNode[rank=2,x=1.6,role=meetirr,label pos=right]{bc}{$\{b,c\}$}
+%   \HasseNode[rank=3,x=0,role=top,label pos=above]{abc}{$\{a,b,c\}$}
+%   \HasseCovers{empty}{a,b,c}
+%   \HasseCovers{a}{ab,ac}
+%   \HasseCovers{b}{ab,bc}
+%   \HasseCovers{c}{ac,bc}
+%   \HasseCovers{ab}{abc}
+%   \HasseCovers{ac}{abc}
+%   \HasseCovers{bc}{abc}
+%   \HasseChain[label={maximal chain},label pos=nw]{empty,a,ab,abc}
+%   \HasseRankLabel{0}{Rank 0}
+%   \HasseRankLabel{1}{Rank 1}
+%   \HasseRankLabel{2}{Rank 2}
+%   \HasseRankLabel{3}{Rank 3}
+% \end{hassediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{hassediagram}[title={Boolean Algebra $B_3 = (\mathcal{P}(\{a,b,c\}),\subseteq)$},
+%                      rank sep=1.4cm,col sep=1.55cm]
+%   \HasseNode[rank=0,x=0,role=bottom,label pos=below]{empty}{$\emptyset$}
+%   \HasseNode[rank=1,x=-1.6,role=joinirr,label pos=left]{a}{$\{a\}$}
+%   \HasseNode[rank=1,x=0,role=joinirr,label pos=right]{b}{$\{b\}$}
+%   \HasseNode[rank=1,x=1.6,role=joinirr,label pos=right]{c}{$\{c\}$}
+%   \HasseNode[rank=2,x=-1.6,role=meetirr,label pos=left]{ab}{$\{a,b\}$}
+%   \HasseNode[rank=2,x=0,role=meetirr,label pos=right]{ac}{$\{a,c\}$}
+%   \HasseNode[rank=2,x=1.6,role=meetirr,label pos=right]{bc}{$\{b,c\}$}
+%   \HasseNode[rank=3,x=0,role=top,label pos=above]{abc}{$\{a,b,c\}$}
+%   \HasseCovers{empty}{a,b,c}
+%   \HasseCovers{a}{ab,ac}
+%   \HasseCovers{b}{ab,bc}
+%   \HasseCovers{c}{ac,bc}
+%   \HasseCovers{ab}{abc}
+%   \HasseCovers{ac}{abc}
+%   \HasseCovers{bc}{abc}
+%   \HasseChain[label={maximal chain},label pos=nw]{empty,a,ab,abc}
+%   \HasseRankLabel{0}{Rank 0}
+%   \HasseRankLabel{1}{Rank 1}
+%   \HasseRankLabel{2}{Rank 2}
+%   \HasseRankLabel{3}{Rank 3}
+% \end{hassediagram}}
+% \end{center}
+%
+% \subsection{Divisibility Lattice \texorpdfstring{$D_{30}$}{D30} with Principal Filter and Antichain}
+%
+% Using \texttt{node style=circle}, the divisors of $30$ display interior integer labels
+% with \cs{HasseSubregion} marking both the principal filter $\uparrow 2 = \{2,6,10,30\}$
+% and the antichain $\{3,5\}$.
+%
+% \begin{modeltexmanualexample}
+% \begin{hassediagram}[title={Divisibility Lattice $(D_{30}, \mid)$},
+%                      node style=circle,rank sep=1.45cm,col sep=1.65cm]
+%   \HasseNode[rank=0,x=0,role=bottom]{d1}{$1$}
+%   \HasseNode[rank=1,x=-1.8,role=joinirr]{d2}{$2$}
+%   \HasseNode[rank=1,x=0.6,role=joinirr]{d3}{$3$}
+%   \HasseNode[rank=1,x=2.0,role=joinirr]{d5}{$5$}
+%   \HasseNode[rank=2,x=-1.8,role=meetirr]{d6}{$6$}
+%   \HasseNode[rank=2,x=-0.5,role=meetirr]{d10}{$10$}
+%   \HasseNode[rank=2,x=1.8,role=meetirr]{d15}{$15$}
+%   \HasseNode[rank=3,x=0,role=top]{d30}{$30$}
+%   \HasseCovers{d1}{d2,d3,d5}
+%   \HasseCovers{d2}{d6,d10}
+%   \HasseCovers{d3}{d6,d15}
+%   \HasseCovers{d5}{d10,d15}
+%   \HasseCovers{d6}{d30}
+%   \HasseCovers{d10}{d30}
+%   \HasseCovers{d15}{d30}
+%   \HasseSubregion[kind=filter,label={$\uparrow 2$},label pos=nw,padding=9pt]{flt2}{d2,d6,d10,d30}
+%   \HasseSubregion[kind=antichain,label={antichain $\{3,5\}$},label pos=se,padding=8pt]{anti}{d3,d5}
+% \end{hassediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{hassediagram}[title={Divisibility Lattice $(D_{30}, \mid)$},
+%                      node style=circle,rank sep=1.45cm,col sep=1.65cm]
+%   \HasseNode[rank=0,x=0,role=bottom]{d1}{$1$}
+%   \HasseNode[rank=1,x=-1.8,role=joinirr]{d2}{$2$}
+%   \HasseNode[rank=1,x=0.6,role=joinirr]{d3}{$3$}
+%   \HasseNode[rank=1,x=2.0,role=joinirr]{d5}{$5$}
+%   \HasseNode[rank=2,x=-1.8,role=meetirr]{d6}{$6$}
+%   \HasseNode[rank=2,x=-0.5,role=meetirr]{d10}{$10$}
+%   \HasseNode[rank=2,x=1.8,role=meetirr]{d15}{$15$}
+%   \HasseNode[rank=3,x=0,role=top]{d30}{$30$}
+%   \HasseCovers{d1}{d2,d3,d5}
+%   \HasseCovers{d2}{d6,d10}
+%   \HasseCovers{d3}{d6,d15}
+%   \HasseCovers{d5}{d10,d15}
+%   \HasseCovers{d6}{d30}
+%   \HasseCovers{d10}{d30}
+%   \HasseCovers{d15}{d30}
+%   \HasseSubregion[kind=filter,label={$\uparrow 2$},label pos=nw,padding=9pt]{flt2}{d2,d6,d10,d30}
+%   \HasseSubregion[kind=antichain,label={antichain $\{3,5\}$},label pos=se,padding=8pt]{anti}{d3,d5}
+% \end{hassediagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Characterization: \texorpdfstring{$M_3$}{M3} and \texorpdfstring{$N_5$}{N5} (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} produces strict pure black-and-white graphics for academic
+% print venues while preserving role shapes, line patterns, and chain emphasis. Here the
+% modular non-distributive diamond $M_3$ sits beside the non-modular pentagon $N_5$ with a
+% highlighted chain and principal ideal $\downarrow c$.
+%
+% \begin{modeltexmanualexample}
+% \begin{hassediagram}[monochrome,node style=circle,rank sep=1.3cm,col sep=1.3cm,
+%                      title={Forbidden Sublattices: $M_3$ (left) and $N_5$ (right)}]
+%   % M3 (diamond)
+%   \HasseNode[rank=0,x=-2.4,role=bottom]{m0}{$0$}
+%   \HasseNode[rank=1,x=-3.5,role=joinirr]{ma}{$a$}
+%   \HasseNode[rank=1,x=-2.4,role=joinirr]{mb}{$b$}
+%   \HasseNode[rank=1,x=-1.3,role=joinirr]{mc}{$c$}
+%   \HasseNode[rank=2,x=-2.4,role=top]{m1}{$1$}
+%   \HasseCovers{m0}{ma,mb,mc}
+%   \HasseCovers{ma}{m1}
+%   \HasseCovers{mb}{m1}
+%   \HasseCovers{mc}{m1}
+%   % N5 (pentagon)
+%   \HasseNode[rank=0,x=2.2,role=bottom]{n0}{$0$}
+%   \HasseNode[rank=1,x=1.2,role=joinirr]{na}{$a$}
+%   \HasseNode[rank=2,x=1.2,role=meetirr]{nb}{$b$}
+%   \HasseNode[rank=1.5,x=3.2,role=joinirr]{nc}{$c$}
+%   \HasseNode[rank=3,x=2.2,role=top]{n1}{$1$}
+%   \HasseCovers{n0}{na,nc}
+%   \HasseCovers{na}{nb}
+%   \HasseCovers{nb}{n1}
+%   \HasseCovers{nc}{n1}
+%   \HasseChain[label={chain},label pos=w]{n0,na,nb,n1}
+%   \HasseSubregion[kind=ideal,label={$\downarrow c$},label pos=e,padding=8pt]{nid}{n0,nc}
+% \end{hassediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{hassediagram}[monochrome,node style=circle,rank sep=1.3cm,col sep=1.3cm,
+%                      title={Forbidden Sublattices: $M_3$ (left) and $N_5$ (right)}]
+%   \HasseNode[rank=0,x=-2.4,role=bottom]{m0}{$0$}
+%   \HasseNode[rank=1,x=-3.5,role=joinirr]{ma}{$a$}
+%   \HasseNode[rank=1,x=-2.4,role=joinirr]{mb}{$b$}
+%   \HasseNode[rank=1,x=-1.3,role=joinirr]{mc}{$c$}
+%   \HasseNode[rank=2,x=-2.4,role=top]{m1}{$1$}
+%   \HasseCovers{m0}{ma,mb,mc}
+%   \HasseCovers{ma}{m1}
+%   \HasseCovers{mb}{m1}
+%   \HasseCovers{mc}{m1}
+%   \HasseNode[rank=0,x=2.2,role=bottom]{n0}{$0$}
+%   \HasseNode[rank=1,x=1.2,role=joinirr]{na}{$a$}
+%   \HasseNode[rank=2,x=1.2,role=meetirr]{nb}{$b$}
+%   \HasseNode[rank=1.5,x=3.2,role=joinirr]{nc}{$c$}
+%   \HasseNode[rank=3,x=2.2,role=top]{n1}{$1$}
+%   \HasseCovers{n0}{na,nc}
+%   \HasseCovers{na}{nb}
+%   \HasseCovers{nb}{n1}
+%   \HasseCovers{nc}{n1}
+%   \HasseChain[label={chain},label pos=w]{n0,na,nb,n1}
+%   \HasseSubregion[kind=ideal,label={$\downarrow c$},label pos=e,padding=8pt]{nid}{n0,nc}
+% \end{hassediagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{hassediagram}\texttt{\textbackslash begin\{hassediagram\}[opts]\ldots\textbackslash end\{hassediagram\}}\\
+%     opens an OMG~DD diagram of kind \texttt{hasse/poset}. Accepts:
+%     \texttt{monochrome}, \texttt{rank sep=<dim>} (default \texttt{1.45cm}),
+%     \texttt{col sep=<dim>} (default \texttt{1.5cm}),
+%     \texttt{node style=dot\textbar circle\textbar pill} (default \texttt{dot}),
+%     \texttt{title=<text>}, \texttt{name=<id>}, and arbitrary TikZ \texttt{tikzpicture}
+%     keys.
+% \end{itemize}
+%
+% \subsection{Poset Elements, Coverings, Chains, Subregions, and Ranks}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\HasseNode}\cs{HasseNode}\oarg{opts}\marg{id}\marg{label}
+%     --- Declares a poset vertex \meta{id} with mathematical or text \meta{label}.
+%     Coordinate options: \texttt{rank=<n>} (default \texttt{0}, bottom-up),
+%     \texttt{x=<num>} (default \texttt{0}), explicit \texttt{at=\{(x,y)\}}, and
+%     \texttt{bounds=\{x,y,w,h\}}. Style and role options:
+%     \texttt{node style=dot\textbar circle\textbar pill},
+%     \texttt{role=normal\textbar top\textbar bottom\textbar joinirr\textbar meetirr}
+%     (default \texttt{normal}), \texttt{label pos=right\textbar left\textbar above\textbar below\textbar inside\textbar n\textbar s\textbar e\textbar w\textbar ne\textbar nw\textbar se\textbar sw}
+%     (defaults to \texttt{right} for \texttt{dot} and \texttt{inside} for \texttt{circle}/\texttt{pill}),
+%     \texttt{model=<id>}, \texttt{shared style=<id>}, \texttt{color=<color>}, and
+%     arbitrary TikZ node keys.
+%   \item[] \DescribeMacro{\HasseCovers}\cs{HasseCovers}\oarg{opts}\marg{lowerId}\marg{upper1,upper2,\ldots}
+%     --- Draws straight, undirected covering segments from \meta{lowerId} to every node
+%     in the comma-separated upper list (never drawing arrowheads). Supports
+%     \texttt{highlight}, \texttt{dashed}, \texttt{dotted}, \texttt{shared style=},
+%     \texttt{model=}, and TikZ path keys.
+%   \item[] \DescribeMacro{\HasseCover}\cs{HasseCover}\oarg{opts}\marg{lowerId}\marg{upperId}
+%     --- Draws a single undirected covering edge between \meta{lowerId} and
+%     \meta{upperId}. Supports \texttt{highlight}, \texttt{label=<text>},
+%     \texttt{label pos=}, \texttt{label at=}, \texttt{label align=},
+%     \texttt{label rotate=}, \texttt{dashed}, \texttt{bend left=}, \texttt{bend right=},
+%     \texttt{route=}, \texttt{waypoints=}, \texttt{shared style=}, and \texttt{model=}.
+%   \item[] \DescribeMacro{\HasseChain}\cs{HasseChain}\oarg{opts}\marg{n1,n2,n3,\ldots}
+%     --- Highlights a chain path $n_1 \prec n_2 \prec \cdots \prec n_k$ with a thick
+%     accent stroke (thick black in \texttt{monochrome}), drawing pairwise segments that
+%     stop at each vertex boundary. Supports \texttt{label=<text>}, \texttt{label pos=},
+%     \texttt{label at=}, \texttt{label segment=<k>}, \texttt{dashed},
+%     \texttt{shared style=}, and \texttt{model=}.
+%   \item[] \DescribeMacro{\HasseSubregion}\cs{HasseSubregion}\oarg{opts}\marg{id}\marg{n1,n2,\ldots}
+%     --- Encloses the listed nodes (and earlier groups) inside a rounded background region
+%     on the \texttt{background} layer via \cs{ModelTeXStageGroup}. Supports
+%     \texttt{kind=antichain\textbar ideal\textbar filter\textbar sublattice} (default
+%     \texttt{sublattice}), \texttt{label=<text>}, \texttt{label pos=},
+%     \texttt{padding=<dim>} (default \texttt{10pt}), \texttt{fit labels=true\textbar false}
+%     (default \texttt{true}), \texttt{shared style=}, and \texttt{color=}.
+%   \item[] \DescribeMacro{\HasseRankLabel}\cs{HasseRankLabel}\oarg{opts}\marg{rank}\marg{text}
+%     --- Places a rank margin label and subtle horizontal guide line at vertical position
+%     $\meta{rank} \cdot \texttt{rank sep}$. Accepts \texttt{x=<num>} (auto-aligned to the
+%     diagram's left margin when omitted), \texttt{guide=true\textbar false} (default
+%     \texttt{true}), and \texttt{shared style=}.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local
+% \TeX{} group to restyle any element: \texttt{hasse/node}, \texttt{hasse/top},
+% \texttt{hasse/bottom}, \texttt{hasse/joinirr}, \texttt{hasse/meetirr},
+% \texttt{hasse/cover}, \texttt{hasse/chain}, \texttt{hasse/antichain},
+% \texttt{hasse/ideal}, \texttt{hasse/filter}, \texttt{hasse/sublattice}, and
+% \texttt{hasse/rank}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-hasse.ins}
+% extracts \texttt{modeltex-hasse-tests.tex}, an executable 5-test verification suite
+% validated on both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{hasse-b3}):} Exercises the 8-element Boolean lattice
+%     $B_3$ with \texttt{rank=}/\texttt{x=} placement, all five \texttt{role=} variants,
+%     \cs{HasseCovers}, \cs{HasseCover}, \cs{HasseChain}, and \cs{HasseRankLabel}, and
+%     asserts exact $x$ and $y$ coordinates.
+%   \item \textbf{Test~2 (\texttt{hasse-d30}):} Exercises the divisibility lattice $D_{30}$
+%     with \texttt{node style=circle} and \texttt{pill}, principal filter
+%     (\texttt{kind=filter}), and \texttt{antichain} subregions, asserting node and
+%     subregion existence.
+%   \item \textbf{Test~3 (\texttt{hasse-n5-m3}):} Exercises $N_5$ vs.\ $M_3$ with
+%     highlighted \cs{HasseChain}, \texttt{kind=ideal}, \texttt{kind=sublattice}, and
+%     \texttt{highlight} / \texttt{dashed} coverings.
+%   \item \textbf{Test~4 (\texttt{hasse-mono-iso}):} Exercises pure black-and-white
+%     \texttt{monochrome} mode (both option and \cs{ModelTeXMonochrome}), scoped
+%     \cs{ModelTeXSetStyle}, and style isolation across subsequent diagrams and plain
+%     \texttt{tikzpicture}.
+%   \item \textbf{Test~5 (\texttt{hasse-invalid-omgdd}):} Exercises Phase-1 validation
+%     (duplicate node ID, unknown cover target, empty cover target, singleton chain,
+%     invalid subregion member), OMG~DD~1.1 \cs{ModelTeXModelElement} (\texttt{model=}),
+%     explicit \texttt{bounds=} and \texttt{waypoints=}, and immediate-mode rendering.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item B.~A.~Davey and H.~A.~Priestley, \emph{Introduction to Lattices and Order},
+%     2nd~ed. Cambridge University Press, 2002.
+%     DOI: \href{https://doi.org/10.1017/CBO9780511809088}{\texttt{10.1017/CBO9780511809088}}
+%     (verified via \texttt{doi.org}).
+%   \item G.~Grätzer, \emph{Lattice Theory: Foundation}. Springer Basel, 2011.
+%     DOI: \href{https://doi.org/10.1007/978-3-0348-0018-1}{\texttt{10.1007/978-3-0348-0018-1}}
+%     (verified via \texttt{doi.org}).
+%   \item R.~P.~Stanley, \emph{Enumerative Combinatorics}, Volume~1, 2nd~ed. Cambridge
+%     University Press, 2011.
+%     DOI: \href{https://doi.org/10.1017/CBO9781139058520}{\texttt{10.1017/CBO9781139058520}}
+%     (verified via \texttt{doi.org}).
+%   \item SageMath, \emph{Posets and Hasse Diagrams Reference Documentation}.
+%     \url{https://doc.sagemath.org/html/en/reference/combinat/sage/combinat/posets/hasse_diagram.html}.
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-hasse} builds on \textsf{modeltex-base} and loads TikZ library
+% \texttt{shapes.geometric} for diamond meet-irreducible markers. All colors resolve
+% through semantic \cs{colorlet} aliases so \cs{hasse@apply@mono} switches every stroke,
+% fill, and label to pure \texttt{black} and \texttt{white} inside the active \TeX{}
+% group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-hasse}[2026/12/21 v0.1.0 Hasse Diagrams for Posets, Lattices, and Boolean Algebras with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric}
+\definecolor{hasseink}{HTML}{1B2540}
+\definecolor{hasseviolet}{HTML}{5E3A8C}
+\definecolor{hassevioletdark}{HTML}{432668}
+\definecolor{hassevioletsoft}{HTML}{F2ECFA}
+\definecolor{hassegold}{HTML}{C26D18}
+\definecolor{hassegoldbright}{HTML}{E08A2E}
+\definecolor{hassegoldsoft}{HTML}{FFF7EB}
+\definecolor{hasseteal}{HTML}{0F766E}
+\definecolor{hassetealsoft}{HTML}{F0FDFA}
+\definecolor{hasseslate}{HTML}{475569}
+\definecolor{hasseslatebg}{HTML}{F8FAFC}
+\definecolor{hasserank}{HTML}{CBD5E1}
+\colorlet{hasse@ink}{hasseink}
+\colorlet{hasse@nodedraw}{hasseink}
+\colorlet{hasse@nodefill}{hasseink}
+\colorlet{hasse@circlefill}{white}
+\colorlet{hasse@topdraw}{hasseink}
+\colorlet{hasse@topfill}{hasseviolet}
+\colorlet{hasse@botdraw}{hasseink}
+\colorlet{hasse@botfill}{white}
+\colorlet{hasse@joindraw}{hassegold}
+\colorlet{hasse@joinfill}{hassegoldsoft}
+\colorlet{hasse@meetdraw}{hasseteal}
+\colorlet{hasse@meetfill}{hassetealsoft}
+\colorlet{hasse@edgedraw}{hasseslate}
+\colorlet{hasse@hlcolor}{hasseviolet}
+\colorlet{hasse@chaincolor}{hassegold}
+\colorlet{hasse@antichaindraw}{hassegold}
+\colorlet{hasse@antichainfill}{hassegoldsoft}
+\colorlet{hasse@idealdraw}{hasseviolet}
+\colorlet{hasse@idealfill}{hassevioletsoft}
+\colorlet{hasse@filterdraw}{hasseteal}
+\colorlet{hasse@filterfill}{hassetealsoft}
+\colorlet{hasse@sublatticedraw}{hasseslate}
+\colorlet{hasse@sublatticefill}{hasseslatebg}
+\colorlet{hasse@rankline}{hasserank}
+\colorlet{hasse@ranktext}{hasseslate}
+\colorlet{hasse@titlefill}{hassevioletsoft}
+\colorlet{hasse@titledraw}{hasseviolet}
+%    \end{modeltexmanualcode}
+%
+% \cs{hasse@apply@mono} overrides every semantic color alias to pure \texttt{black} or
+% \texttt{white}, and \cs{hasse@sync@mono} checks \cs{l\_\_modeltex\_monochrome\_bool}
+% before rendering any node, covering edge, chain, subregion, rank guide, or title.
+%
+%    \begin{modeltexmanualcode}
+\def\hasse@dmono{0}
+\def\hasse@apply@mono{%
+  \def\hasse@dmono{1}%
+  \colorlet{hasse@ink}{black}%
+  \colorlet{hasse@nodedraw}{black}%
+  \colorlet{hasse@nodefill}{black}%
+  \colorlet{hasse@circlefill}{white}%
+  \colorlet{hasse@topdraw}{black}%
+  \colorlet{hasse@topfill}{black}%
+  \colorlet{hasse@botdraw}{black}%
+  \colorlet{hasse@botfill}{white}%
+  \colorlet{hasse@joindraw}{black}%
+  \colorlet{hasse@joinfill}{white}%
+  \colorlet{hasse@meetdraw}{black}%
+  \colorlet{hasse@meetfill}{white}%
+  \colorlet{hasse@edgedraw}{black}%
+  \colorlet{hasse@hlcolor}{black}%
+  \colorlet{hasse@chaincolor}{black}%
+  \colorlet{hasse@antichaindraw}{black}%
+  \colorlet{hasse@antichainfill}{white}%
+  \colorlet{hasse@idealdraw}{black}%
+  \colorlet{hasse@idealfill}{white}%
+  \colorlet{hasse@filterdraw}{black}%
+  \colorlet{hasse@filterfill}{white}%
+  \colorlet{hasse@sublatticedraw}{black}%
+  \colorlet{hasse@sublatticefill}{white}%
+  \colorlet{hasse@rankline}{black}%
+  \colorlet{hasse@ranktext}{black}%
+  \colorlet{hasse@titlefill}{white}%
+  \colorlet{hasse@titledraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \hasse_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\hasse@apply@mono} }
+\cs_new_eq:NN \hasse@sync@mono \hasse_sync_mono:
+\ModelTeXDeclareDiagramKind{hasse/poset}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\hasse@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{hasse/node}{}
+\ModelTeXDeclareStyle{hasse/top}{}
+\ModelTeXDeclareStyle{hasse/bottom}{}
+\ModelTeXDeclareStyle{hasse/joinirr}{}
+\ModelTeXDeclareStyle{hasse/meetirr}{}
+\ModelTeXDeclareStyle{hasse/cover}{}
+\ModelTeXDeclareStyle{hasse/chain}{}
+\ModelTeXDeclareStyle{hasse/antichain}{}
+\ModelTeXDeclareStyle{hasse/ideal}{}
+\ModelTeXDeclareStyle{hasse/filter}{}
+\ModelTeXDeclareStyle{hasse/sublattice}{}
+\ModelTeXDeclareStyle{hasse/rank}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Poset Elements, Covers, Chains, and Subregions}
+%
+% Every covering segment disables arrow tips (`arrows={-}`) per canonical Hasse diagram
+% convention. Roles distinguish \texttt{normal}, \texttt{top}, \texttt{bottom},
+% \texttt{joinirr}, and \texttt{meetirr} across \texttt{dot}, \texttt{circle}, and
+% \texttt{pill} geometries as well as in pure black-and-white \texttt{monochrome} mode.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  hasse dot normal/.style={circle,minimum size=5.6pt,inner sep=0pt,outer sep=0pt,
+    line width=0.85pt,draw=hasse@nodedraw,fill=hasse@nodefill},
+  hasse dot top/.style={circle,minimum size=8.0pt,inner sep=0pt,outer sep=0pt,
+    line width=1.1pt,draw=hasse@topdraw,fill=hasse@topfill},
+  hasse dot bottom/.style={circle,minimum size=7.4pt,inner sep=0pt,outer sep=0pt,
+    line width=1.35pt,draw=hasse@botdraw,fill=hasse@botfill},
+  hasse dot joinirr/.style={circle,minimum size=7.6pt,inner sep=0pt,outer sep=0pt,
+    line width=1.25pt,draw=hasse@joindraw,fill=hasse@joinfill},
+  hasse dot meetirr/.style={diamond,minimum size=8.8pt,inner sep=0pt,outer sep=0pt,
+    line width=1.05pt,draw=hasse@meetdraw,fill=hasse@meetfill},
+  hasse circle base/.style={circle,minimum size=7.6mm,inner sep=1.4pt,align=center,
+    font=\small,text=hasse@ink},
+  hasse circle normal/.style={hasse circle base,line width=0.9pt,
+    draw=hasse@nodedraw,fill=hasse@circlefill},
+  hasse circle top/.style={hasse circle base,line width=1.25pt,
+    draw=hasse@topdraw,fill=hassevioletsoft},
+  hasse circle bottom/.style={hasse circle base,line width=1.3pt,
+    draw=hasse@botdraw,fill=hasseslatebg},
+  hasse circle joinirr/.style={hasse circle base,line width=1.15pt,
+    draw=hasse@joindraw,fill=hasse@joinfill},
+  hasse circle meetirr/.style={hasse circle base,line width=1.1pt,
+    draw=hasse@meetdraw,fill=hasse@meetfill},
+  hasse pill base/.style={rectangle,rounded corners=7pt,minimum width=11.5mm,
+    minimum height=6.6mm,inner xsep=3.2pt,inner ysep=1.8pt,align=center,
+    font=\small,text=hasse@ink},
+  hasse pill normal/.style={hasse pill base,line width=0.9pt,
+    draw=hasse@nodedraw,fill=hasse@circlefill},
+  hasse pill top/.style={hasse pill base,line width=1.25pt,
+    draw=hasse@topdraw,fill=hassevioletsoft},
+  hasse pill bottom/.style={hasse pill base,line width=1.3pt,
+    draw=hasse@botdraw,fill=hasseslatebg},
+  hasse pill joinirr/.style={hasse pill base,line width=1.15pt,
+    draw=hasse@joindraw,fill=hasse@joinfill},
+  hasse pill meetirr/.style={hasse pill base,line width=1.1pt,
+    draw=hasse@meetdraw,fill=hasse@meetfill},
+  hasse node label/.style={font=\small,text=hasse@ink,fill=white,
+    fill opacity=0.92,text opacity=1,inner sep=1.1pt,rounded corners=1.2pt},
+  hasse edge label/.style={fill=white,fill opacity=0.94,text opacity=1,
+    inner sep=1.2pt,rounded corners=1.2pt,font=\scriptsize,text=hasse@ink},
+  hasse cover/.style={modeltex link,arrows={-},draw=hasse@edgedraw,text=hasse@ink,
+    line width=0.85pt,line cap=round,
+    modeltex label/.append style={hasse edge label}},
+  hasse cover highlight/.style={draw=hasse@hlcolor,line width=1.65pt},
+  hasse chain/.style={draw=hasse@chaincolor,text=hasse@ink,line width=2.3pt,
+    line join=round},
+  hasse chain label/.style={fill=white,fill opacity=0.95,text opacity=1,
+    inner sep=1.4pt,rounded corners=1.5pt,font=\scriptsize\sffamily,text=hasse@ink},
+  hasse region antichain/.style={draw=hasse@antichaindraw,fill=hasse@antichainfill,
+    densely dashed,line width=0.95pt,rounded corners=8pt},
+  hasse region ideal/.style={draw=hasse@idealdraw,fill=hasse@idealfill,
+    densely dotted,line width=1.05pt,rounded corners=9pt},
+  hasse region filter/.style={draw=hasse@filterdraw,fill=hasse@filterfill,
+    dash pattern=on 5pt off 2.2pt on 1.3pt off 2.2pt,line width=0.95pt,rounded corners=9pt},
+  hasse region sublattice/.style={draw=hasse@sublatticedraw,fill=hasse@sublatticefill,
+    solid,line width=0.95pt,rounded corners=8pt},
+  hasse region badge/.style={fill=white,fill opacity=0.95,text opacity=1,
+    rounded corners=2.2pt,line width=0.65pt,inner xsep=3.5pt,inner ysep=1.4pt,
+    font=\scriptsize\sffamily,text=hasse@ink},
+  hasse rank line/.style={draw=hasse@rankline,densely dashed,line width=0.5pt},
+  hasse rank label/.style={font=\scriptsize\sffamily,text=hasse@ranktext,
+    inner sep=1.5pt},
+  hasse title/.style={draw=hasse@titledraw,fill=hasse@titlefill,text=hasse@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5.5pt,inner ysep=2.3pt,
+    font=\sffamily\bfseries\footnotesize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{hassediagram}), Queues, and Label Helpers}
+%
+% \texttt{hassediagram} initializes local spacing dimensions (\cs{l\_\_hasse\_ranksep\_dim},
+% \cs{l\_\_hasse\_colsep\_dim}), default \texttt{node style}, and local Phase-6 queues
+% for highlighted chains (\cs{l\_\_hasse\_chains\_seq}) and rank guides
+% (\cs{l\_\_hasse\_ranks\_seq}). Using Phase-6 callbacks guarantees that chains overlay
+% covering edges regardless of source declaration order and that all rank guides share a
+% uniform horizontal span captured prior to rank label placement.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\dim_new:N \l__hasse_ranksep_dim
+\dim_new:N \l__hasse_colsep_dim
+\dim_set:Nn \l__hasse_ranksep_dim {1.45cm}
+\dim_set:Nn \l__hasse_colsep_dim {1.5cm}
+\tl_new:N \l__hasse_default_nstyle_tl
+\tl_set:Nn \l__hasse_default_nstyle_tl {dot}
+\seq_new:N \l__hasse_chains_seq
+\seq_new:N \l__hasse_ranks_seq
+\bool_new:N \l__hasse_has_nodes_bool
+\cs_new_protected:Npn \hasse_reset_queues:
+  {
+    \seq_clear:N \l__hasse_chains_seq
+    \seq_clear:N \l__hasse_ranks_seq
+    \bool_set_false:N \l__hasse_has_nodes_bool
+  }
+\cs_new_protected:Npn \hasse_flush_chains:
+  { \seq_map_inline:Nn \l__hasse_chains_seq {##1} }
+\cs_new_protected:Npn \hasse_flush_ranks:
+  {
+    \seq_if_empty:NF \l__hasse_ranks_seq
+      {
+        \bool_if:NT \l__hasse_has_nodes_bool
+          {
+            \coordinate (hasse-bbox-w) at (current~bounding~box.west);
+            \coordinate (hasse-bbox-e) at (current~bounding~box.east);
+          }
+        \seq_map_inline:Nn \l__hasse_ranks_seq {##1}
+      }
+  }
+\cs_new_protected:Npn \hasse_normalize_edge_lpos:N #1
+  {
+    \str_case:Vn #1
+      {
+        {above} {\tl_set:Nn #1 {n}}
+        {below} {\tl_set:Nn #1 {s}}
+        {right} {\tl_set:Nn #1 {e}}
+        {left} {\tl_set:Nn #1 {w}}
+        {above~right} {\tl_set:Nn #1 {ne}}
+        {above~left} {\tl_set:Nn #1 {nw}}
+        {below~right} {\tl_set:Nn #1 {se}}
+        {below~left} {\tl_set:Nn #1 {sw}}
+      }
+  }
+\cs_new_protected:Npn \hasse_set_ranksep:n #1 {\dim_set:Nn \l__hasse_ranksep_dim {#1}}
+\cs_new_protected:Npn \hasse_set_colsep:n #1 {\dim_set:Nn \l__hasse_colsep_dim {#1}}
+\cs_new_protected:Npn \hasse_set_nstyle:n #1 {\tl_set:Nn \l__hasse_default_nstyle_tl {#1}}
+\cs_new_eq:NN \hasse@reset@queues \hasse_reset_queues:
+\cs_new_eq:NN \hasse@flush@chains \hasse_flush_chains:
+\cs_new_eq:NN \hasse@flush@ranks \hasse_flush_ranks:
+\cs_new_eq:NN \hasse@norm@edgelpos \hasse_normalize_edge_lpos:N
+\cs_new_eq:NN \hasse@set@ranksep \hasse_set_ranksep:n
+\cs_new_eq:NN \hasse@set@colsep \hasse_set_colsep:n
+\cs_new_eq:NN \hasse@set@nstyle \hasse_set_nstyle:n
+\ExplSyntaxOff
+\def\hasse@dname{}\def\hasse@dtitle{}\def\hasse@drest{}
+\pgfqkeys{/hasse/diagram}{
+  name/.store in=\hasse@dname,
+  title/.store in=\hasse@dtitle,
+  rank sep/.code={\hasse@set@ranksep{#1}},
+  col sep/.code={\hasse@set@colsep{#1}},
+  node style/.code={\hasse@set@nstyle{#1}},
+  monochrome/.code={\hasse@apply@mono},
+  .unknown/.code={\modeltex@appendopt\hasse@drest{#1}}}
+\def\hasse@draw@title#1{%
+  \hasse@sync@mono
+  \ifnum\hasse@dmono=1\relax
+    \node[hasse title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[hasse title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{hassediagram}{O{}}{%
+  \begingroup
+  \hasse@reset@queues
+  \def\hasse@dname{}\def\hasse@dtitle{}\def\hasse@dmono{0}\def\hasse@drest{}%
+  \hasse@set@ranksep{1.45cm}%
+  \hasse@set@colsep{1.5cm}%
+  \hasse@set@nstyle{dot}%
+  \pgfqkeys{/hasse/diagram}{#1}%
+  \edef\hasse@mtargs{kind=hasse/poset%
+    \ifx\hasse@dname\@empty\else,name=\hasse@dname\fi
+    \ifnum\hasse@dmono=1 ,monochrome\fi
+    \ifx\hasse@drest\@empty\else\unexpanded\expandafter{\hasse@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\hasse@mtargs]%
+  \ModelTeXViewAnnotation{\hasse@flush@chains}%
+  \ModelTeXViewAnnotation{\hasse@flush@ranks}%
+  \ifx\hasse@dtitle\@empty\else
+    \edef\hasse@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\hasse@draw@title{\unexpanded\expandafter{\hasse@dtitle}}}}%
+    \hasse@mktitle
+  \fi}%
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{HasseNode}: Rank Geometry, Roles, and Companion Labels}
+%
+% \cs{HasseNode} validates \texttt{node style} (\texttt{dot}, \texttt{circle},
+% \texttt{pill}), \texttt{role} (\texttt{normal}, \texttt{top}, \texttt{bottom},
+% \texttt{joinirr}, \texttt{meetirr}), and \texttt{label pos}. When \texttt{at=} and
+% \texttt{bounds=} are omitted, coordinates evaluate as
+% $(x \cdot \texttt{col sep},\; \mathrm{rank} \cdot \texttt{rank sep})$ using LaTeX3
+% floating-point arithmetic so fractional ranks and column offsets work uniformly.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__hasse_rank_tl
+\tl_new:N \l__hasse_x_tl
+\tl_new:N \l__hasse_at_tl
+\tl_new:N \l__hasse_bdims_tl
+\tl_new:N \l__hasse_role_tl
+\tl_new:N \l__hasse_nstyle_tl
+\tl_new:N \l__hasse_lpos_tl
+\tl_new:N \l__hasse_shared_tl
+\tl_new:N \l__hasse_col_tl
+\tl_new:N \l__hasse_rest_tl
+\tl_new:N \l__hasse_lbl_anchor_tl
+\tl_new:N \l__hasse_lbl_keys_tl
+\cs_new_protected:Npn \hasse_parse_bounds:nnnn #1#2#3#4
+  {
+    \tl_set:Nn \l__hasse_at_tl {(#1,#2)}
+    \tl_set:Nn \l__hasse_bdims_tl {,minimum~width=#3,minimum~height=#4}
+  }
+\cs_new_protected:Npn \hasse_parse_bounds_wrapper:n #1
+  {\hasse_parse_bounds_aux:w #1 \q_stop}
+\cs_new_protected:Npn \hasse_parse_bounds_aux:w #1,#2,#3,#4 \q_stop
+  {\hasse_parse_bounds:nnnn {#1}{#2}{#3}{#4}}
+\pgfqkeys{/hasse/node}{
+  rank/.code={\tl_set:Nn \l__hasse_rank_tl {#1}},
+  x/.code={\tl_set:Nn \l__hasse_x_tl {#1}},
+  at/.code={\tl_set:Nn \l__hasse_at_tl {#1}},
+  bounds/.code={\hasse_parse_bounds_wrapper:n {#1}},
+  role/.code={\tl_set:Nn \l__hasse_role_tl {#1}},
+  node~style/.code={\tl_set:Nn \l__hasse_nstyle_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__hasse_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__hasse_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__hasse_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__hasse_rest_tl{#1}}
+}
+\cs_new_protected:Npn \hasse_resolve_node_lpos:n #1
+  {
+    \str_case:VnF \l__hasse_lpos_tl
+      {
+        {inside} {\tl_set:Nn \l__hasse_lbl_anchor_tl {inside}}
+        {right} {\tl_set:Nn \l__hasse_lbl_anchor_tl {east} \tl_set:Nn \l__hasse_lbl_keys_tl {right=3pt}}
+        {e} {\tl_set:Nn \l__hasse_lbl_anchor_tl {east} \tl_set:Nn \l__hasse_lbl_keys_tl {right=3pt}}
+        {left} {\tl_set:Nn \l__hasse_lbl_anchor_tl {west} \tl_set:Nn \l__hasse_lbl_keys_tl {left=3pt}}
+        {w} {\tl_set:Nn \l__hasse_lbl_anchor_tl {west} \tl_set:Nn \l__hasse_lbl_keys_tl {left=3pt}}
+        {above} {\tl_set:Nn \l__hasse_lbl_anchor_tl {north} \tl_set:Nn \l__hasse_lbl_keys_tl {above=2.5pt}}
+        {n} {\tl_set:Nn \l__hasse_lbl_anchor_tl {north} \tl_set:Nn \l__hasse_lbl_keys_tl {above=2.5pt}}
+        {below} {\tl_set:Nn \l__hasse_lbl_anchor_tl {south} \tl_set:Nn \l__hasse_lbl_keys_tl {below=2.5pt}}
+        {s} {\tl_set:Nn \l__hasse_lbl_anchor_tl {south} \tl_set:Nn \l__hasse_lbl_keys_tl {below=2.5pt}}
+        {ne} {\tl_set:Nn \l__hasse_lbl_anchor_tl {north~east} \tl_set:Nn \l__hasse_lbl_keys_tl {above~right=1.5pt}}
+        {above~right} {\tl_set:Nn \l__hasse_lbl_anchor_tl {north~east} \tl_set:Nn \l__hasse_lbl_keys_tl {above~right=1.5pt}}
+        {nw} {\tl_set:Nn \l__hasse_lbl_anchor_tl {north~west} \tl_set:Nn \l__hasse_lbl_keys_tl {above~left=1.5pt}}
+        {above~left} {\tl_set:Nn \l__hasse_lbl_anchor_tl {north~west} \tl_set:Nn \l__hasse_lbl_keys_tl {above~left=1.5pt}}
+        {se} {\tl_set:Nn \l__hasse_lbl_anchor_tl {south~east} \tl_set:Nn \l__hasse_lbl_keys_tl {below~right=1.5pt}}
+        {below~right} {\tl_set:Nn \l__hasse_lbl_anchor_tl {south~east} \tl_set:Nn \l__hasse_lbl_keys_tl {below~right=1.5pt}}
+        {sw} {\tl_set:Nn \l__hasse_lbl_anchor_tl {south~west} \tl_set:Nn \l__hasse_lbl_keys_tl {below~left=1.5pt}}
+        {below~left} {\tl_set:Nn \l__hasse_lbl_anchor_tl {south~west} \tl_set:Nn \l__hasse_lbl_keys_tl {below~left=1.5pt}}
+      }
+      {
+        \PackageError{modeltex-hasse}
+          {Unknown~label~pos~`\l__hasse_lpos_tl'~(use~right,~left,~above,~below,~inside,~n,~s,~e,~w,~ne,~nw,~se,~sw)}{}
+      }
+  }
+\cs_new_protected:Npn \hasse_render_node:nnn #1#2#3
+  {
+    \group_begin:
+      \hasse_sync_mono:
+      \tl_set:Nn \l__hasse_rank_tl {0}
+      \tl_set:Nn \l__hasse_x_tl {0}
+      \tl_clear:N \l__hasse_at_tl
+      \tl_clear:N \l__hasse_bdims_tl
+      \tl_set:Nn \l__hasse_role_tl {normal}
+      \tl_set_eq:NN \l__hasse_nstyle_tl \l__hasse_default_nstyle_tl
+      \tl_clear:N \l__hasse_lpos_tl
+      \tl_clear:N \l__hasse_shared_tl
+      \tl_clear:N \l__hasse_col_tl
+      \tl_clear:N \l__hasse_rest_tl
+      \pgfqkeys{/hasse/node}{#1}
+      \str_case:VnF \l__hasse_nstyle_tl
+        { {dot}{} {circle}{} {pill}{} }
+        { \PackageError{modeltex-hasse}{Unknown~node~style~`\l__hasse_nstyle_tl'~(use~dot,~circle,~pill)}{} }
+      \str_case:VnF \l__hasse_role_tl
+        { {normal}{} {top}{} {bottom}{} {joinirr}{} {meetirr}{} }
+        { \PackageError{modeltex-hasse}{Unknown~role~`\l__hasse_role_tl'~(use~normal,~top,~bottom,~joinirr,~meetirr)}{} }
+      \tl_if_empty:NT \l__hasse_lpos_tl
+        {
+          \str_if_eq:VnTF \l__hasse_nstyle_tl {dot}
+            {\tl_set:Nn \l__hasse_lpos_tl {right}}
+            {\tl_set:Nn \l__hasse_lpos_tl {inside}}
+        }
+      \hasse_resolve_node_lpos:n {\l__hasse_lpos_tl}
+      \tl_if_empty:NT \l__hasse_at_tl
+        {
+          \tl_set:Nx \l__hasse_at_tl
+            {
+              (\fp_eval:n { (\l__hasse_x_tl) * \dim_to_fp:n {\l__hasse_colsep_dim} }pt,
+               \fp_eval:n { (\l__hasse_rank_tl) * \dim_to_fp:n {\l__hasse_ranksep_dim} }pt)
+            }
+        }
+      \tl_set:Nn \l_tmpa_tl {hasse/node}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \tl_clear:N \l_tmpa_tl
+      \str_if_eq:VnF \l__hasse_role_tl {normal}
+        {
+          \tl_set:Nx \l_tmpa_tl {hasse/\l__hasse_role_tl}
+          \modeltex@resolve@shared \l_tmpa_tl \l_tmpa_tl
+        }
+      \modeltex@resolve@shared \l__hasse_shared_tl \l__hasse_shared_tl
+      \tl_set:Nx \l__hasse_nopts
+        {hasse~\l__hasse_nstyle_tl\space\l__hasse_role_tl}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__hasse_nopts {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l_tmpa_tl
+        {\tl_put_right:Nx \l__hasse_nopts {,\exp_not:V \l_tmpa_tl}}
+      \tl_if_empty:NF \l__hasse_shared_tl
+        {\tl_put_right:Nx \l__hasse_nopts {,\exp_not:V \l__hasse_shared_tl}}
+      \tl_if_empty:NF \l__hasse_bdims_tl
+        {\tl_put_right:NV \l__hasse_nopts \l__hasse_bdims_tl}
+      \int_compare:nNnTF {\hasse@dmono} = {1}
+        {
+          \str_case:Vn \l__hasse_role_tl
+            {
+              {normal}
+                {
+                  \str_if_eq:VnTF \l__hasse_nstyle_tl {dot}
+                    {\tl_put_right:Nn \l__hasse_nopts {,draw=black,fill=black}}
+                    {\tl_put_right:Nn \l__hasse_nopts {,draw=black,fill=white,text=black}}
+                }
+              {top}
+                {
+                  \str_if_eq:VnTF \l__hasse_nstyle_tl {dot}
+                    {\tl_put_right:Nn \l__hasse_nopts {,draw=black,double=white,double~distance=1.1pt,fill=black}}
+                    {\tl_put_right:Nn \l__hasse_nopts {,draw=black,double=white,double~distance=1.0pt,fill=white,text=black}}
+                }
+              {bottom}
+                {\tl_put_right:Nn \l__hasse_nopts {,draw=black,fill=white,text=black,line~width=1.35pt}}
+              {joinirr}
+                {\tl_put_right:Nn \l__hasse_nopts {,draw=black,double=white,double~distance=1.0pt,fill=white,text=black}}
+              {meetirr}
+                {
+                  \str_if_eq:VnTF \l__hasse_nstyle_tl {dot}
+                    {\tl_put_right:Nn \l__hasse_nopts {,draw=black,fill=white,line~width=1.1pt}}
+                    {\tl_put_right:Nn \l__hasse_nopts {,draw=black,densely~dashed,fill=white,text=black,line~width=1.1pt}}
+                }
+            }
+        }
+        {
+          \tl_if_empty:NF \l__hasse_col_tl
+            {\tl_put_right:Nx \l__hasse_nopts {,fill=\l__hasse_col_tl}}
+        }
+      \tl_if_empty:NF \l__hasse_rest_tl
+        {\tl_put_right:NV \l__hasse_nopts \l__hasse_rest_tl}
+      \str_if_eq:VnTF \l__hasse_lbl_anchor_tl {inside}
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__hasse_nopts] (#2) at \exp_not:V \l__hasse_at_tl
+                {\exp_not:n {#3}};
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__hasse_nopts] (#2) at \exp_not:V \l__hasse_at_tl {};
+            }
+          \tl_if_blank:nF {#3}
+            {
+              \use:e
+                {
+                  \exp_not:N \node[hasse~node~label,\exp_not:V \l__hasse_lbl_keys_tl
+                    \int_compare:nNnT {\hasse@dmono} = {1} {,fill=white,fill~opacity=1,text=black}]
+                    (hasse-lbl-#2) at (#2.\exp_not:V \l__hasse_lbl_anchor_tl) {\exp_not:n {#3}};
+                }
+            }
+        }
+    \group_end:
+  }
+\tl_new:N \l__hasse_nopts
+\cs_new_eq:NN \hasse@render@node \hasse_render_node:nnn
+\ModelTeXDeclareShapeMapping{hasse/node}{\hasse@render@node}
+\NewDocumentCommand \HasseNode {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {
+        \bool_set_true:N \l__hasse_has_nodes_bool
+        \ModelTeXViewShape[#1]{hasse/node}{#2}{#3}
+      }
+      {\hasse_render_node:nnn {#1}{#2}{#3}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{HasseCovers} and \cs{HasseCover}: Undirected Covering Edges}
+%
+% Covering segments use `arrows={-}` so arrowheads are never drawn. \cs{HasseCovers}
+% expands a comma-separated list of upper elements and validates both \meta{lowerId} and
+% all upper elements in Phase~1 (rejecting empty target lists). \cs{HasseCover} draws a
+% single covering segment with optional \texttt{label=}, \texttt{highlight}, and routing
+% controls.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__hasse_cov_lbl_tl
+\tl_new:N \l__hasse_cov_shared_tl
+\tl_new:N \l__hasse_cov_extra_tl
+\tl_new:N \l__hasse_cov_rest_tl
+\tl_new:N \l__hasse_cov_src_tl
+\tl_new:N \l__hasse_cov_dst_tl
+\bool_new:N \l__hasse_cov_hl_bool
+\pgfqkeys{/hasse/cover}{
+  highlight/.code={\bool_set_true:N \l__hasse_cov_hl_bool},
+  label/.code={\tl_set:Nn \l__hasse_cov_lbl_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__hasse_cov_shared_tl {#1}},
+  model/.code={},
+  bend~left/.code={
+    \tl_if_eq:nnTF {#1} {\pgfkeysnovalue}
+      {\tl_put_right:Nn \l__hasse_cov_extra_tl {,route=curved,bend=30}}
+      {\tl_put_right:Nn \l__hasse_cov_extra_tl {,route=curved,bend={#1}}}
+  },
+  bend~left/.default=\pgfkeysnovalue,
+  bend~right/.code={
+    \tl_if_eq:nnTF {#1} {\pgfkeysnovalue}
+      {\tl_put_right:Nn \l__hasse_cov_extra_tl {,route=curved,bend=-30}}
+      {\tl_put_right:Nx \l__hasse_cov_extra_tl {,route=curved,bend={\fp_eval:n {-(#1)}}}}
+  },
+  bend~right/.default=\pgfkeysnovalue,
+  label~pos/.code={
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \hasse_normalize_edge_lpos:N \l_tmpa_tl
+    \tl_put_right:Nx \l__hasse_cov_extra_tl {,label~pos={\exp_not:V \l_tmpa_tl}}
+  },
+  .unknown/.code={\modeltex@appendopt\l__hasse_cov_rest_tl{#1}}
+}
+\cs_new_protected:Npn \hasse_render_cover:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \hasse_sync_mono:
+      \modeltexLabelReset
+      \bool_set_false:N \l__hasse_cov_hl_bool
+      \tl_clear:N \l__hasse_cov_lbl_tl
+      \tl_clear:N \l__hasse_cov_shared_tl
+      \tl_clear:N \l__hasse_cov_extra_tl
+      \tl_clear:N \l__hasse_cov_rest_tl
+      \pgfqkeys{/hasse/cover}{#1}
+      \tl_if_blank:nF {#4} {\tl_set:Nn \l__hasse_cov_lbl_tl {#4}}
+      \ModelTeXResolveEndpoint \l__hasse_cov_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__hasse_cov_dst_tl {#3}
+      \tl_set:Nn \l_tmpa_tl {hasse/cover}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__hasse_cov_shared_tl \l__hasse_cov_shared_tl
+      \tl_set:Nn \l_tmpa_tl {route=straight,style={hasse~cover}}
+      \bool_if:NT \l__hasse_cov_hl_bool
+        {\tl_put_right:Nn \l_tmpa_tl {,style={hasse~cover~highlight}}}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,style={\exp_not:V \l_tmpb_tl}}}
+      \tl_if_empty:NF \l__hasse_cov_shared_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,style={\exp_not:V \l__hasse_cov_shared_tl}}}
+      \int_compare:nNnT {\hasse@dmono} = {1}
+        {
+          \bool_if:NTF \l__hasse_cov_hl_bool
+            {\tl_put_right:Nn \l_tmpa_tl {,draw=black,text=black,line~width=1.85pt}}
+            {\tl_put_right:Nn \l_tmpa_tl {,draw=black,text=black}}
+        }
+      \tl_if_empty:NF \l__hasse_cov_extra_tl
+        {\tl_put_right:NV \l_tmpa_tl \l__hasse_cov_extra_tl}
+      \tl_if_empty:NF \l__hasse_cov_rest_tl
+        {\tl_put_right:NV \l_tmpa_tl \l__hasse_cov_rest_tl}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \l_tmpa_tl]
+            {\exp_not:V \l__hasse_cov_src_tl}
+            {\exp_not:V \l__hasse_cov_dst_tl}
+            {\exp_not:V \l__hasse_cov_lbl_tl}
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \hasse_render_covers:nnn #1#2#3
+  {
+    \clist_map_inline:nn {#2}
+      {
+        \clist_map_inline:nn {#3}
+          {\hasse_render_cover:nnnn {#1}{##1}{####1}{}}
+      }
+  }
+\cs_new_eq:NN \hasse@render@cover \hasse_render_cover:nnnn
+\ModelTeXDeclareEdgeMapping{hasse/cover}{\hasse@render@cover}
+\NewDocumentCommand \HasseCovers {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      {
+        \clist_if_empty:nTF {#3}
+          {\ModelTeXStageConnection{#2,hasse-empty-upper}{}}
+          {\ModelTeXStageConnection{#2,#3}{\hasse_render_covers:nnn {#1}{#2}{#3}}}
+      }
+      {\hasse_render_covers:nnn {#1}{#2}{#3}}
+  }
+\NewDocumentCommand \HasseCover {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\hasse_render_cover:nnnn {#1}{#2}{#3}{}}}
+      {\hasse_render_cover:nnnn {#1}{#2}{#3}{}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{HasseChain}, \cs{HasseSubregion}, and \cs{HasseRankLabel}}
+%
+% \cs{HasseChain} validates all vertices in Phase~1 and schedules pairwise boundary-to-boundary
+% segments in Phase~6 so highlighted chains sit cleanly atop thin covering segments
+% without crossing through hollow vertices or interior labels. \cs{HasseSubregion} wraps
+% \cs{ModelTeXStageGroup} to validate members and render rounded background enclosures on
+% the \texttt{background} layer. \cs{HasseRankLabel} places rank labels and subtle
+% horizontal guides aligned across the diagram span.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__hasse_ch_lbl_tl
+\tl_new:N \l__hasse_ch_lpos_tl
+\tl_new:N \l__hasse_ch_lat_tl
+\tl_new:N \l__hasse_ch_lseg_tl
+\tl_new:N \l__hasse_ch_shared_tl
+\tl_new:N \l__hasse_ch_rest_tl
+\seq_new:N \l__hasse_ch_nodes_seq
+\int_new:N \l__hasse_ch_idx_int
+\int_new:N \l__hasse_ch_target_int
+\tl_new:N \l__hasse_tmp_tl
+\tl_new:N \l__hasse_ch_opts_tl
+\tl_new:N \l__hasse_ch_lkeys_tl
+\pgfqkeys{/hasse/chain}{
+  label/.code={\tl_set:Nn \l__hasse_ch_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__hasse_ch_lpos_tl {#1}},
+  label~at/.code={\tl_set:Nn \l__hasse_ch_lat_tl {#1}},
+  label~segment/.code={\tl_set:Nn \l__hasse_ch_lseg_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__hasse_ch_shared_tl {#1}},
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\l__hasse_ch_rest_tl{#1}}
+}
+\cs_new_protected:Npn \hasse_chain_lpos_keys:Nn #1#2
+  {
+    \tl_set:Nx \l__hasse_tmp_tl {#2}
+    \hasse_normalize_edge_lpos:N \l__hasse_tmp_tl
+    \str_case:VnF \l__hasse_tmp_tl
+      {
+        {n} {\tl_set:Nn #1 {above=2.5pt}}
+        {s} {\tl_set:Nn #1 {below=2.5pt}}
+        {e} {\tl_set:Nn #1 {right=3pt}}
+        {w} {\tl_set:Nn #1 {left=3pt}}
+        {ne} {\tl_set:Nn #1 {above~right=2pt}}
+        {nw} {\tl_set:Nn #1 {above~left=2pt}}
+        {se} {\tl_set:Nn #1 {below~right=2pt}}
+        {sw} {\tl_set:Nn #1 {below~left=2pt}}
+      }
+      {\tl_set:Nn #1 {above~left=2pt}}
+  }
+\cs_new_protected:Npn \hasse_render_chain:nn #1#2
+  {
+    \group_begin:
+      \hasse_sync_mono:
+      \tl_clear:N \l__hasse_ch_lbl_tl
+      \tl_set:Nn \l__hasse_ch_lpos_tl {nw}
+      \tl_set:Nn \l__hasse_ch_lat_tl {0.5}
+      \tl_clear:N \l__hasse_ch_lseg_tl
+      \tl_clear:N \l__hasse_ch_shared_tl
+      \tl_clear:N \l__hasse_ch_rest_tl
+      \pgfqkeys{/hasse/chain}{#1}
+      \seq_set_from_clist:Nn \l__hasse_ch_nodes_seq {#2}
+      \int_compare:nNnTF {\seq_count:N \l__hasse_ch_nodes_seq} < {2}
+        {\PackageError{modeltex-hasse}{HasseChain~requires~at~least~two~nodes}{}}
+        {
+          \tl_set:Nn \l_tmpa_tl {hasse/chain}
+          \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+          \modeltex@resolve@shared \l__hasse_ch_shared_tl \l__hasse_ch_shared_tl
+          \tl_set:Nn \l__hasse_ch_opts_tl {hasse~chain}
+          \tl_if_empty:NF \l_tmpb_tl
+            {\tl_put_right:Nx \l__hasse_ch_opts_tl {,\exp_not:V \l_tmpb_tl}}
+          \tl_if_empty:NF \l__hasse_ch_shared_tl
+            {\tl_put_right:Nx \l__hasse_ch_opts_tl {,\exp_not:V \l__hasse_ch_shared_tl}}
+          \int_compare:nNnT {\hasse@dmono} = {1}
+            {\tl_put_right:Nn \l__hasse_ch_opts_tl {,draw=black,text=black,line~width=2.4pt}}
+          \tl_if_empty:NF \l__hasse_ch_rest_tl
+            {\tl_put_right:NV \l__hasse_ch_opts_tl \l__hasse_ch_rest_tl}
+          \int_zero:N \l__hasse_ch_idx_int
+          \tl_if_empty:NTF \l__hasse_ch_lseg_tl
+            {
+              \int_set:Nn \l__hasse_ch_target_int
+                {\int_div_truncate:nn {\seq_count:N \l__hasse_ch_nodes_seq} {2}}
+            }
+            {\int_set:Nn \l__hasse_ch_target_int {\l__hasse_ch_lseg_tl}}
+          \hasse_chain_lpos_keys:Nn \l__hasse_ch_lkeys_tl {\l__hasse_ch_lpos_tl}
+          \int_set:Nn \l_tmpa_int {1}
+          \int_while_do:nNnn {\l_tmpa_int} < {\seq_count:N \l__hasse_ch_nodes_seq}
+            {
+              \exp_args:NNx \ModelTeXResolveEndpoint \l__hasse_cov_src_tl
+                {\seq_item:Nn \l__hasse_ch_nodes_seq {\l_tmpa_int}}
+              \exp_args:NNx \ModelTeXResolveEndpoint \l__hasse_cov_dst_tl
+                {\seq_item:Nn \l__hasse_ch_nodes_seq {\int_eval:n {\l_tmpa_int + 1}}}
+              \bool_lazy_and:nnTF
+                {!\tl_if_empty_p:N \l__hasse_ch_lbl_tl}
+                {\int_compare_p:n {\l_tmpa_int = \l__hasse_ch_target_int}}
+                {
+                  \use:e
+                    {
+                      \exp_not:N \draw[\exp_not:V \l__hasse_ch_opts_tl]
+                        (\exp_not:V \l__hasse_cov_src_tl) --
+                        node[hasse~chain~label,\exp_not:V \l__hasse_ch_lkeys_tl,pos=\exp_not:V \l__hasse_ch_lat_tl
+                          \int_compare:nNnT {\hasse@dmono} = {1} {,fill=white,fill~opacity=1,text=black}]
+                          {\exp_not:V \l__hasse_ch_lbl_tl}
+                        (\exp_not:V \l__hasse_cov_dst_tl);
+                    }
+                }
+                {
+                  \use:e
+                    {
+                      \exp_not:N \draw[\exp_not:V \l__hasse_ch_opts_tl]
+                        (\exp_not:V \l__hasse_cov_src_tl) -- (\exp_not:V \l__hasse_cov_dst_tl);
+                    }
+                }
+              \int_incr:N \l_tmpa_int
+            }
+        }
+    \group_end:
+  }
+\NewDocumentCommand \HasseChain {O{} m}
+  {
+    \ModelTeXIfCollectingTF
+      {
+        \seq_set_from_clist:Nn \l__hasse_ch_nodes_seq {#2}
+        \int_compare:nNnTF {\seq_count:N \l__hasse_ch_nodes_seq} < {2}
+          {\ModelTeXStageConnection{#2,hasse-chain-needs-two-nodes}{}}
+          {
+            \ModelTeXStageConnection{#2}
+              {\seq_put_right:Nn \l__hasse_chains_seq {\hasse_render_chain:nn {#1}{#2}}}
+          }
+      }
+      {\hasse_render_chain:nn {#1}{#2}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \cs{HasseSubregion} encloses \meta{n1,n2,\ldots} on the \texttt{background} layer via
+% \cs{ModelTeXStageGroup}, fitting both vertex nodes and companion label nodes by default
+% (\texttt{fit labels=true}).
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__hasse_reg_kind_tl
+\tl_new:N \l__hasse_reg_lbl_tl
+\tl_new:N \l__hasse_reg_lpos_tl
+\tl_new:N \l__hasse_reg_pad_tl
+\tl_new:N \l__hasse_reg_shared_tl
+\tl_new:N \l__hasse_reg_col_tl
+\tl_new:N \l__hasse_reg_rest_tl
+\tl_new:N \l__hasse_reg_fit_tl
+\bool_new:N \l__hasse_reg_fitlbl_bool
+\pgfqkeys{/hasse/region}{
+  kind/.code={\tl_set:Nn \l__hasse_reg_kind_tl {#1}},
+  label/.code={\tl_set:Nn \l__hasse_reg_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__hasse_reg_lpos_tl {#1}},
+  padding/.code={\tl_set:Nn \l__hasse_reg_pad_tl {#1}},
+  fit~labels/.code={
+    \str_if_eq:nnTF {#1} {false}
+      {\bool_set_false:N \l__hasse_reg_fitlbl_bool}
+      {\bool_set_true:N \l__hasse_reg_fitlbl_bool}
+  },
+  fit~labels/.default=true,
+  shared~style/.code={\tl_set:Nn \l__hasse_reg_shared_tl {#1}},
+  color/.code={\tl_set:Nn \l__hasse_reg_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__hasse_reg_rest_tl{#1}}
+}
+\cs_new_protected:Npn \hasse_region_badge_pos:NNn #1#2#3
+  % #1=anchor out, #2=keys out, #3=pos token
+  {
+    \tl_set:Nx \l__hasse_tmp_tl {#3}
+    \hasse_normalize_edge_lpos:N \l__hasse_tmp_tl
+    \str_case:VnF \l__hasse_tmp_tl
+      {
+        {n}  {\tl_set:Nn #1 {north} \tl_set:Nn #2 {anchor=south,yshift=2pt}}
+        {s}  {\tl_set:Nn #1 {south} \tl_set:Nn #2 {anchor=north,yshift=-2pt}}
+        {e}  {\tl_set:Nn #1 {east}  \tl_set:Nn #2 {anchor=west,xshift=3pt}}
+        {w}  {\tl_set:Nn #1 {west}  \tl_set:Nn #2 {anchor=east,xshift=-3pt}}
+        {ne} {\tl_set:Nn #1 {north~east} \tl_set:Nn #2 {anchor=south~east,xshift=-3pt,yshift=1.5pt}}
+        {nw} {\tl_set:Nn #1 {north~west} \tl_set:Nn #2 {anchor=south~west,xshift=3pt,yshift=1.5pt}}
+        {se} {\tl_set:Nn #1 {south~east} \tl_set:Nn #2 {anchor=north~east,xshift=-3pt,yshift=-1.5pt}}
+        {sw} {\tl_set:Nn #1 {south~west} \tl_set:Nn #2 {anchor=north~west,xshift=3pt,yshift=-1.5pt}}
+      }
+      {\tl_set:Nn #1 {north~west} \tl_set:Nn #2 {anchor=south~west,xshift=3pt,yshift=1.5pt}}
+  }
+\cs_new_protected:Npn \hasse_render_subregion:nnn #1#2#3
+  {
+    \group_begin:
+      \hasse_sync_mono:
+      \tl_set:Nn \l__hasse_reg_kind_tl {sublattice}
+      \tl_clear:N \l__hasse_reg_lbl_tl
+      \tl_set:Nn \l__hasse_reg_lpos_tl {nw}
+      \tl_set:Nn \l__hasse_reg_pad_tl {10pt}
+      \bool_set_true:N \l__hasse_reg_fitlbl_bool
+      \tl_clear:N \l__hasse_reg_shared_tl
+      \tl_clear:N \l__hasse_reg_col_tl
+      \tl_clear:N \l__hasse_reg_rest_tl
+      \pgfqkeys{/hasse/region}{#1}
+      \str_case:VnF \l__hasse_reg_kind_tl
+        { {antichain}{} {ideal}{} {filter}{} {sublattice}{} }
+        { \PackageError{modeltex-hasse}{Unknown~subregion~kind~`\l__hasse_reg_kind_tl'~(use~antichain,~ideal,~filter,~sublattice)}{} }
+      \tl_set:Nx \l_tmpa_tl {hasse/\l__hasse_reg_kind_tl}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__hasse_reg_shared_tl \l__hasse_reg_shared_tl
+      \tl_clear:N \l__hasse_reg_fit_tl
+      \clist_map_inline:nn {#3}
+        {
+          \tl_put_right:Nn \l__hasse_reg_fit_tl {(##1)}
+          \bool_if:NT \l__hasse_reg_fitlbl_bool
+            {
+              \cs_if_exist:cT {pgf@sh@ns@hasse-lbl-##1}
+                {\tl_put_right:Nn \l__hasse_reg_fit_tl {(hasse-lbl-##1)}}
+            }
+        }
+      \tl_set:Nx \l_tmpa_tl
+        {hasse~region~\l__hasse_reg_kind_tl,inner~sep=\l__hasse_reg_pad_tl}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__hasse_reg_shared_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,\exp_not:V \l__hasse_reg_shared_tl}}
+      \int_compare:nNnTF {\hasse@dmono} = {1}
+        {\tl_put_right:Nn \l_tmpa_tl {,draw=black,fill=white}}
+        {
+          \tl_if_empty:NF \l__hasse_reg_col_tl
+            {\tl_put_right:Nx \l_tmpa_tl {,draw=\l__hasse_reg_col_tl}}
+        }
+      \tl_if_empty:NF \l__hasse_reg_rest_tl
+        {\tl_put_right:NV \l_tmpa_tl \l__hasse_reg_rest_tl}
+      \begin{scope}[on~background~layer]
+        \use:e
+          {
+            \exp_not:N \node[\exp_not:V \l_tmpa_tl,fit/.expanded={\exp_not:V \l__hasse_reg_fit_tl}] (#2) {};
+          }
+        \exp_args:NV \tl_if_blank:nF \l__hasse_reg_lbl_tl
+          {
+            \hasse_region_badge_pos:NNn \l_tmpa_tl \l_tmpb_tl {\l__hasse_reg_lpos_tl}
+            \tl_set:Nx \l__hasse_cov_src_tl {hasse~\l__hasse_reg_kind_tl~draw}
+            \str_case:Vn \l__hasse_reg_kind_tl
+              {
+                {antichain}  {\tl_set:Nn \l__hasse_cov_src_tl {hasse@antichaindraw}}
+                {ideal}      {\tl_set:Nn \l__hasse_cov_src_tl {hasse@idealdraw}}
+                {filter}     {\tl_set:Nn \l__hasse_cov_src_tl {hasse@filterdraw}}
+                {sublattice} {\tl_set:Nn \l__hasse_cov_src_tl {hasse@sublatticedraw}}
+              }
+            \int_compare:nNnT {\hasse@dmono} = {1}
+              {\tl_set:Nn \l__hasse_cov_src_tl {black}}
+            \use:e
+              {
+                \exp_not:N \node[hasse~region~badge,draw=\exp_not:V \l__hasse_cov_src_tl,\exp_not:V \l_tmpb_tl
+                  \int_compare:nNnT {\hasse@dmono} = {1} {,fill=white,fill~opacity=1,text=black}]
+                  at (#2.\exp_not:V \l_tmpa_tl) {\exp_not:V \l__hasse_reg_lbl_tl};
+              }
+          }
+      \end{scope}
+    \group_end:
+  }
+\NewDocumentCommand \HasseSubregion {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageGroup{#2}{#3}{\hasse_render_subregion:nnn {#1}{#2}{#3}}}
+      {\hasse_render_subregion:nnn {#1}{#2}{#3}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \cs{HasseRankLabel} places a rank margin label and subtle horizontal guide at
+% $y = \meta{rank} \cdot \texttt{rank sep}$.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__hasse_rk_x_tl
+\tl_new:N \l__hasse_rk_y_tl
+\tl_new:N \l__hasse_rk_shared_tl
+\tl_new:N \l__hasse_rk_rest_tl
+\bool_new:N \l__hasse_rk_guide_bool
+\pgfqkeys{/hasse/rank}{
+  x/.code={\tl_set:Nn \l__hasse_rk_x_tl {#1}},
+  guide/.code={
+    \str_if_eq:nnTF {#1} {false}
+      {\bool_set_false:N \l__hasse_rk_guide_bool}
+      {\bool_set_true:N \l__hasse_rk_guide_bool}
+  },
+  guide/.default=true,
+  shared~style/.code={\tl_set:Nn \l__hasse_rk_shared_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__hasse_rk_rest_tl{#1}}
+}
+\cs_new_protected:Npn \hasse_render_rank:nnn #1#2#3
+  {
+    \group_begin:
+      \hasse_sync_mono:
+      \tl_clear:N \l__hasse_rk_x_tl
+      \bool_set_true:N \l__hasse_rk_guide_bool
+      \tl_clear:N \l__hasse_rk_shared_tl
+      \tl_clear:N \l__hasse_rk_rest_tl
+      \pgfqkeys{/hasse/rank}{#1}
+      \tl_set:Nx \l__hasse_rk_y_tl
+        {\fp_eval:n { (#2) * \dim_to_fp:n {\l__hasse_ranksep_dim} }pt}
+      \tl_set:Nn \l_tmpb_tl {hasse/rank}
+      \modeltex@resolve@shared \l_tmpb_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__hasse_rk_shared_tl \l__hasse_rk_shared_tl
+      \tl_set:Nn \l__hasse_cov_src_tl {hasse~rank~line}
+      \tl_set:Nn \l__hasse_cov_dst_tl {hasse~rank~label}
+      \tl_if_empty:NF \l_tmpb_tl
+        {
+          \tl_put_right:Nx \l__hasse_cov_src_tl {,\exp_not:V \l_tmpb_tl}
+          \tl_put_right:Nx \l__hasse_cov_dst_tl {,\exp_not:V \l_tmpb_tl}
+        }
+      \tl_if_empty:NF \l__hasse_rk_shared_tl
+        {
+          \tl_put_right:Nx \l__hasse_cov_src_tl {,\exp_not:V \l__hasse_rk_shared_tl}
+          \tl_put_right:Nx \l__hasse_cov_dst_tl {,\exp_not:V \l__hasse_rk_shared_tl}
+        }
+      \int_compare:nNnT {\hasse@dmono} = {1}
+        {
+          \tl_put_right:Nn \l__hasse_cov_src_tl {,draw=black,densely~dotted,line~width=0.4pt}
+          \tl_put_right:Nn \l__hasse_cov_dst_tl {,text=black}
+        }
+      \tl_if_empty:NF \l__hasse_rk_rest_tl
+        {\tl_put_right:NV \l__hasse_cov_dst_tl \l__hasse_rk_rest_tl}
+      \coordinate (hasse-rk-y) at (0,\l__hasse_rk_y_tl);
+      \tl_if_empty:NTF \l__hasse_rk_x_tl
+        {
+          \cs_if_exist:cTF {pgf@sh@ns@hasse-bbox-w}
+            {
+              \coordinate (hasse-rk-l) at ([xshift=-5mm]hasse-bbox-w |- hasse-rk-y);
+              \coordinate (hasse-rk-r) at ([xshift=5mm]hasse-bbox-e |- hasse-rk-y);
+            }
+            {
+              \coordinate (hasse-rk-l) at ([xshift=-5mm]current~bounding~box.west |- hasse-rk-y);
+              \coordinate (hasse-rk-r) at ([xshift=5mm]current~bounding~box.east |- hasse-rk-y);
+            }
+        }
+        {
+          \tl_set:Nx \l__hasse_cov_lbl_tl
+            {\fp_eval:n { (\l__hasse_rk_x_tl) * \dim_to_fp:n {\l__hasse_colsep_dim} }pt}
+          \coordinate (hasse-rk-l) at (\l__hasse_cov_lbl_tl,\l__hasse_rk_y_tl);
+          \cs_if_exist:cTF {pgf@sh@ns@hasse-bbox-e}
+            {\coordinate (hasse-rk-r) at ([xshift=5mm]hasse-bbox-e |- hasse-rk-y);}
+            {\coordinate (hasse-rk-r) at ([xshift=5mm]current~bounding~box.east |- hasse-rk-y);}
+        }
+      \bool_if:NT \l__hasse_rk_guide_bool
+        {
+          \begin{scope}[on~background~layer]
+            \use:e
+              {
+                \exp_not:N \draw[\exp_not:V \l__hasse_cov_src_tl]
+                  (hasse-rk-l) -- (hasse-rk-r);
+              }
+          \end{scope}
+        }
+      \tl_if_blank:nF {#3}
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__hasse_cov_dst_tl,anchor=east,xshift=-3pt]
+                at (hasse-rk-l) {\exp_not:n {#3}};
+            }
+        }
+    \group_end:
+  }
+\NewDocumentCommand \HasseRankLabel {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\seq_put_right:Nn \l__hasse_ranks_seq {\hasse_render_rank:nnn {#1}{#2}{#3}}}
+      {\hasse_render_rank:nnn {#1}{#2}{#3}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{modeltex-hasse}
+\ExplSyntaxOn
+\msg_new:nnn {hasse-test} {failed} {#1}
+\NewDocumentCommand \HasseTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {hasse-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \HasseTestAssertMissing {m}
+  {
+    \cs_if_exist:cT {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {hasse-test} {failed} {Expected~TikZ~node~'#1'~NOT~to~exist.}}
+  }
+\NewDocumentCommand \HasseTestAssertXY {m m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.05pt}
+      {\msg_fatal:nnn {hasse-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpb_dim - #3}} < {0.05pt}
+      {\msg_fatal:nnn {hasse-test} {failed} {Unexpected~y~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \HasseTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {hasse-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Boolean lattice B_3 with rank/x geometry, all 5 roles, covers, chain, and rank labels
+\begin{hassediagram}[name=hasse-b3,rank sep=1.4cm,col sep=1.5cm,title={Boolean Lattice $B_3$}]
+  \HasseNode[rank=0,x=0,role=bottom,label pos=below]{e}{$\emptyset$}
+  \HasseNode[rank=1,x=-1.5,role=joinirr,label pos=left]{a}{$\{a\}$}
+  \HasseNode[rank=1,x=0,role=joinirr,label pos=right]{b}{$\{b\}$}
+  \HasseNode[rank=1,x=1.5,role=joinirr,label pos=right]{c}{$\{c\}$}
+  \HasseNode[rank=2,x=-1.5,role=meetirr,label pos=left]{ab}{$\{a,b\}$}
+  \HasseNode[rank=2,x=0,role=normal,label pos=right]{ac}{$\{a,c\}$}
+  \HasseNode[rank=2,x=1.5,role=meetirr,label pos=right]{bc}{$\{b,c\}$}
+  \HasseNode[rank=3,x=0,role=top,label pos=above]{abc}{$\{a,b,c\}$}
+  \HasseCovers{e}{a,b,c}
+  \HasseCovers{a}{ab,ac}
+  \HasseCovers{b}{ab,bc}
+  \HasseCovers{c}{ac,bc}
+  \HasseCover[label={$\cup\{c\}$},label pos=nw]{ab}{abc}
+  \HasseCovers{ac}{abc}
+  \HasseCovers{bc}{abc}
+  \HasseChain[label={max chain},label pos=w]{e,a,ab,abc}
+  \HasseRankLabel{0}{Rank 0}
+  \HasseRankLabel{1}{Rank 1}
+  \HasseRankLabel{2}{Rank 2}
+  \HasseRankLabel{3}{Rank 3}
+  \ModelTeXViewAnnotation{%
+    \HasseTestAssertExists{e}%
+    \HasseTestAssertExists{abc}%
+    \HasseTestAssertXY{e}{0pt}{0pt}%
+    \HasseTestAssertXY{a}{-2.25cm}{1.4cm}%
+    \HasseTestAssertXY{abc}{0pt}{4.2cm}%
+  }
+\end{hassediagram}
+\typeout{HASSE TEST b3 passed}
+
+% Test 2: Divisibility lattice D_30 with circle/pill styles, principal filter, and antichain
+\begin{hassediagram}[name=hasse-d30,node style=circle,rank sep=1.4cm,col sep=1.6cm]
+  \HasseNode[rank=0,x=0,role=bottom]{d1}{$1$}
+  \HasseNode[rank=1,x=-1.5,role=joinirr]{d2}{$2$}
+  \HasseNode[rank=1,x=0,role=joinirr]{d3}{$3$}
+  \HasseNode[rank=1,x=1.5,role=joinirr]{d5}{$5$}
+  \HasseNode[rank=2,x=-1.5,role=meetirr]{d6}{$6$}
+  \HasseNode[rank=2,x=0,role=meetirr]{d10}{$10$}
+  \HasseNode[rank=2,x=1.5,role=meetirr]{d15}{$15$}
+  \HasseNode[rank=3,x=0,role=top,node style=pill]{d30}{$30$}
+  \HasseCovers{d1}{d2,d3,d5}
+  \HasseCovers{d2}{d6,d10}
+  \HasseCovers{d3}{d6,d15}
+  \HasseCovers{d5}{d10,d15}
+  \HasseCovers{d6}{d30}
+  \HasseCovers{d10}{d30}
+  \HasseCovers{d15}{d30}
+  \HasseSubregion[kind=filter,label={$\uparrow 2$},label pos=nw]{flt2}{d2,d6,d10,d30}
+  \HasseSubregion[kind=antichain,label={antichain},label pos=se]{anti}{d3,d5}
+  \ModelTeXViewAnnotation{%
+    \HasseTestAssertExists{flt2}%
+    \HasseTestAssertExists{anti}%
+    \HasseTestAssertExists{d30}%
+  }
+\end{hassediagram}
+\typeout{HASSE TEST d30 passed}
+
+% Test 3: Non-modular pentagon N_5 vs diamond M_3 with chain, ideal, sublattice, and highlight/dashed covers
+\begin{hassediagram}[name=hasse-n5-m3,node style=circle,rank sep=1.25cm,col sep=1.25cm]
+  \HasseNode[rank=0,x=-2.2,role=bottom]{m0}{$0$}
+  \HasseNode[rank=1,x=-3.2,role=joinirr]{ma}{$a$}
+  \HasseNode[rank=1,x=-2.2,role=joinirr]{mb}{$b$}
+  \HasseNode[rank=1,x=-1.2,role=joinirr]{mc}{$c$}
+  \HasseNode[rank=2,x=-2.2,role=top]{m1}{$1$}
+  \HasseCovers{m0}{ma,mb,mc}
+  \HasseCovers[highlight]{ma}{m1}
+  \HasseCovers[dashed]{mb}{m1}
+  \HasseCovers[dashed]{mc}{m1}
+  \HasseSubregion[kind=sublattice,label={$M_3$},label pos=n]{subm3}{m0,ma,mb,mc,m1}
+
+  \HasseNode[rank=0,x=2.0,role=bottom]{n0}{$0$}
+  \HasseNode[rank=1,x=1.0,role=joinirr]{na}{$a$}
+  \HasseNode[rank=2,x=1.0,role=meetirr]{nb}{$b$}
+  \HasseNode[rank=1.5,x=3.0,role=joinirr]{nc}{$c$}
+  \HasseNode[rank=3,x=2.0,role=top]{n1}{$1$}
+  \HasseCovers{n0}{na,nc}
+  \HasseCovers{na}{nb}
+  \HasseCovers{nb}{n1}
+  \HasseCovers{nc}{n1}
+  \HasseChain[label={chain},label pos=w]{n0,na,nb,n1}
+  \HasseSubregion[kind=ideal,label={$\downarrow c$},label pos=e]{idnc}{n0,nc}
+  \ModelTeXViewAnnotation{%
+    \HasseTestAssertExists{subm3}%
+    \HasseTestAssertExists{idnc}%
+  }
+\end{hassediagram}
+\typeout{HASSE TEST n5-m3 passed}
+
+% Test 4: Strict monochrome mode & scoped ModelTeXSetStyle isolation
+\begingroup
+\ModelTeXSetStyle{hasse/node}{fill=orange!20,draw=orange!80!black}
+\ModelTeXSetStyle{hasse/cover}{draw=red,thick}
+\begin{hassediagram}[name=hasse-restyle]
+  \HasseNode[rank=0,x=0]{r0}{$0$}
+  \HasseNode[rank=1,x=0]{r1}{$1$}
+  \HasseCovers{r0}{r1}
+\end{hassediagram}
+\endgroup
+\begin{hassediagram}[monochrome,name=hasse-mono-opt,rank sep=1.2cm,col sep=1.2cm]
+  \HasseNode[rank=0,x=0,role=bottom,label pos=below]{m0}{$\bot$}
+  \HasseNode[rank=1,x=-1,role=joinirr,label pos=left]{ma}{$x$}
+  \HasseNode[rank=1,x=1,role=meetirr,label pos=right]{mb}{$y$}
+  \HasseNode[rank=2,x=0,role=top,label pos=above]{m1}{$\top$}
+  \HasseCovers[highlight]{m0}{ma}
+  \HasseCovers[dashed]{m0}{mb}
+  \HasseCovers{ma}{m1}
+  \HasseCovers{mb}{m1}
+  \HasseChain[label={$C$},label pos=nw]{m0,ma,m1}
+  \HasseSubregion[kind=antichain,label={$A$},label pos=e]{ma_anti}{ma,mb}
+  \HasseRankLabel[x=-2.0]{1}{Rank 1}
+\end{hassediagram}
+\begin{hassediagram}[name=hasse-mono-cmd]
+  \ModelTeXMonochrome
+  \HasseNode[rank=0,x=0,role=bottom]{c0}{$0$}
+  \HasseNode[rank=1,x=0,role=top]{c1}{$1$}
+  \HasseCovers{c0}{c1}
+\end{hassediagram}
+\typeout{HASSE TEST mono-iso passed}
+
+% Test 5: Phase-1 validation, OMG DD 1.1 model=/bounds=/waypoints=, and immediate mode
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{hassediagram}[name=hasse-invalid]
+  \HasseNode[rank=0,x=0]{v1}{$x$}
+  \HasseNode[rank=1,x=0]{v1}{Dup}
+  \HasseCovers{v1}{missing_upper}
+  \HasseCovers{v1}{}
+  \HasseChain{v1}
+  \HasseSubregion{g1}{v1,missing_member}
+\end{hassediagram}
+\HasseTestAssertMissing{v1}
+\endgroup
+\begin{hassediagram}[name=hasse-omgdd]
+  \ModelTeXModelElement{dom-bot}{LatticeBottom}{Zero}
+  \ModelTeXModelElement{dom-top}{LatticeTop}{One}
+  \HasseNode[model=dom-bot,bounds={0,0,1.2cm,0.7cm},node style=pill,role=bottom]{o0}{$0$}
+  \HasseNode[model=dom-top,bounds={0,2.2,1.2cm,0.7cm},node style=pill,role=top]{o1}{$1$}
+  \HasseCover[waypoints={(1.1,1.1)},label={$\prec$},label pos=e]{o0}{o1}
+  \ModelTeXViewAnnotation{%
+    \HasseTestAssertModel{o0}{dom-bot}%
+    \HasseTestAssertModel{o1}{dom-top}%
+    \HasseTestAssertXY{o0}{0pt}{0pt}%
+    \HasseTestAssertXY{o1}{0pt}{2.2cm}%
+  }
+\end{hassediagram}
+\begin{tikzpicture}
+  \HasseNode[rank=0,x=0,role=bottom]{i0}{$\bot$}
+  \HasseNode[rank=1,x=0,role=top]{i1}{$\top$}
+  \HasseCovers{i0}{i1}
+  \HasseTestAssertExists{i0}
+  \HasseTestAssertExists{i1}
+\end{tikzpicture}
+\typeout{HASSE TEST invalid-omgdd passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput
