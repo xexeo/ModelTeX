@@ -11,7 +11,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 ## Em desenvolvimento
 
 - `modeltex-faulttree` — Fault Tree Analysis (IEC 61025:2006 & NASA Fault Tree Handbook): Top/Intermediate/Basic/Undeveloped/House/Conditioning/Transfer events and AND, OR, PAND, XOR, Voting ($k/n$), and Inhibit logic gates.
-- `modeltex-vsm` — Value Stream Mapping (*Learning to See*, Rother & Shook 1999): Suppliers/Customers, Process & Data Boxes, Inventories/Supermarkets/FIFO, Push/Pull/Kanban/Heijunka, Kaizen Bursts, and Lead-Time Ladder.
+- `modeltex-hasse` — Hasse Diagrams for Partially Ordered Sets, Lattices, and Boolean Algebras (Davey & Priestley, *Introduction to Lattices and Order*).
 
 ## Publicados
 
@@ -23,6 +23,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - modeltex-sd v0.1.0 — System Dynamics (CLD e SFD, OASIS XMILE 1.0, Vensim e Stella/iThink).
 - modeltex-threat v0.1.0 — Árvores de Ataque–Defesa (OR, AND, SAND, contramedidas) e diagramas STRIDE com fronteiras de confiança.
 - modeltex-trace v0.1.0 — Diagramas Espaço-Tempo de Sistemas Distribuídos (Relógios de Lamport, Relógios Vetoriais e cortes consistentes/inconsistentes de Chandy–Lamport).
+- modeltex-vsm v0.1.0 — Value Stream Mapping (*Learning to See*, Rother & Shook 1999: Caixas de Processo/Dados, Supermercados, FIFO, Push/Pull/Kanban/Heijunka, Kaizen e Escada de Lead Time).
 
 ## Backlog priorizado
 
@@ -35,7 +36,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | 23 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
 | 24 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
 | 25 | `modeltex-grafcet` | B | M | ? | IEC 60848; IEC 61131-3 (SFC distinct) | Automation tools |
-| 26 | `modeltex-hasse` | B | M | — | Davey & Priestley, Introduction to Lattices and Order | SageMath |
 | 27 | `modeltex-block` | B | M | — | Ogata, Modern Control Engineering | Simulink |
 | 28 | `modeltex-bondgraph` | B | B | — | Karnopp, Margolis & Rosenberg, System Dynamics: Modeling, Simulation, and Control of Mechatronic Systems | 20-sim |
 | 29 | `modeltex-timing` | B | B | — | Digital design textbooks; protocol-specific standards | tikz-timing; WaveDrom |
