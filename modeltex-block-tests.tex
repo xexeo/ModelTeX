@@ -53,6 +53,20 @@
     \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
       {\msg_fatal:nnn {block-test} {failed} {Expected~model~'#2'~for~'#1'.}}
   }
+\NewDocumentCommand \BlockTestAssertAnchor {m m m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.6pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~x~of~anchor~'#2'~of~'#1'.}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpb_dim - #4}} < {0.6pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~y~of~anchor~'#2'~of~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertDiagnosed {m}
+  {
+    \seq_if_in:NnF \g__block_diag_seq {#1}
+      {\msg_fatal:nnn {block-test} {failed} {Missing~diagnostic~'#1'.}}
+  }
 \ExplSyntaxOff
 \begin{document}
 
@@ -223,6 +237,66 @@
   \BlockTestAssertExists{i1}
 \end{tikzpicture}
 \typeout{BLOCK TEST invalid-omgdd passed}
+\begin{blockdiagram}[name=block-simulation]
+  \BlockSource[at={(0,1)},kind=step]{s1}
+  \BlockSource[at={(0,0)},kind=ramp]{s2}
+  \BlockSource[at={(0,-1)},kind=pulse]{s3}
+  \BlockMux[at={(2,0)},inputs=3,bounds={2,0,2mm,3cm}]{mx}
+  \BlockLookup[at={(4,0)},points={0/0,1/2,3/2}]{lt}
+  \BlockDelay[at={(6,0)},steps=3]{dl}
+  \BlockIntegrator[at={(8,0)}]{in}
+  \BlockDemux[at={(10,0)},bounds={10,0,2mm,2cm}]{dx}
+  \BlockScope[at={(12,0)},inputs=2,bounds={12,0,1.2cm,2cm}]{sc}
+  \BlockSignal[route=hv]{s1}{mx.in1}{}
+  \BlockSignal{s2}{mx.in2}{}
+  \BlockSignal[route=hv]{s3}{mx.in3}{}
+  \BlockSignal{mx.out}{lt}{}
+  \BlockSignal{lt}{dl}{}
+  \BlockSignal{dl}{in}{}
+  \BlockSignal{in}{dx.in}{}
+  \BlockSignal{dx.out1}{sc.in1}{}
+  \BlockSignal{dx.out2}{sc.in2}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{s1}\BlockTestAssertExists{s2}\BlockTestAssertExists{s3}%
+    \BlockTestAssertExists{lt}\BlockTestAssertExists{dl}\BlockTestAssertExists{in}%
+    \BlockTestAssertAnchor{mx}{in1}{1.9cm}{1cm}%
+    \BlockTestAssertAnchor{mx}{in2}{1.9cm}{0pt}%
+    \BlockTestAssertAnchor{mx}{in3}{1.9cm}{-1cm}%
+    \BlockTestAssertAnchor{mx}{out}{2.1cm}{0pt}%
+    \BlockTestAssertAnchor{dx}{out1}{10.1cm}{0.5cm}%
+    \BlockTestAssertAnchor{dx}{out2}{10.1cm}{-0.5cm}%
+    \BlockTestAssertAnchor{sc}{in1}{11.4cm}{0.5cm}%
+    \BlockTestAssertXY{lt}{4cm}{0pt}%
+  }
+\end{blockdiagram}
+\begin{blockdiagram}[monochrome,name=block-simulation-mono]
+  \BlockSource[at={(0,0)},kind=sine]{a}
+  \BlockSource[at={(0,-2)},kind=constant,value={9.81}]{b}
+  \BlockScope[at={(2,0)}]{c}
+  \BlockSignal{a}{c}{}
+  \ModelTeXViewAnnotation{\BlockTestAssertExists{a}\BlockTestAssertExists{b}\BlockTestAssertExists{c}}
+\end{blockdiagram}
+\typeout{BLOCK TEST simulation passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex-block} {error} {warning}
+\ExplSyntaxOff
+\begin{tikzpicture}
+  \BlockSource[kind=noise]{e1}
+  \BlockMux[inputs=9]{e2}
+  \BlockDelay[steps=0]{e3}
+  \BlockLookup[points={0/0}]{e4}
+  \BlockMux[inputs=2]{e5}
+  \path (e5.in3);
+\end{tikzpicture}
+\endgroup
+\BlockTestAssertDiagnosed{source-kind}
+\BlockTestAssertDiagnosed{port-count}
+\BlockTestAssertDiagnosed{steps}
+\BlockTestAssertDiagnosed{points}
+\BlockTestAssertDiagnosed{port}
+\typeout{BLOCK TEST simulation-diagnostics passed}
 \end{document}
 \endinput
 %%

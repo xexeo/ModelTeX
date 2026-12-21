@@ -21,7 +21,7 @@
 %% same distribution. (The sources need not necessarily be
 %% in the same archive or directory.)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-block}[2026/12/21 v0.1.0 Control Systems Block Diagrams with TikZ]
+\ProvidesPackage{modeltex-block}[2026/12/21 v0.2.0 Control and Simulation Block Diagrams with TikZ]
 \RequirePackage{amsmath}
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{shapes.geometric}
@@ -837,6 +837,325 @@
     \ModelTeXIfCollectingTF
       {\ModelTeXViewShape[#1]{block/terminal}{#2}{#3}}
       {\block_render_terminal:nnn {#1}{#2}{#3}}
+  }
+\ExplSyntaxOff
+\pgfkeys{/pgf/block inputs/.initial=1,/pgf/block outputs/.initial=1}
+\def\block@portanchor#1#2#3{% #1 count, #2 index, #3 side point
+  \ifnum#2>#1\relax
+    \block@diag@port{#2}%
+  \fi
+  \pgf@process{\northeast}\pgf@ya=\pgf@y
+  \pgf@process{\southwest}\advance\pgf@ya-\pgf@y
+  \c@pgf@counta=#1\relax \multiply\c@pgf@counta2
+  \c@pgf@countb=#2\relax \multiply\c@pgf@countb2 \advance\c@pgf@countb-1
+  \advance\c@pgf@countb-\c@pgf@counta \multiply\c@pgf@countb-1
+  \divide\pgf@ya\c@pgf@counta \multiply\pgf@ya\c@pgf@countb
+  \advance\pgf@ya\pgf@y
+  \pgf@process{#3}\pgf@y=\pgf@ya}
+\def\block@in#1{\block@portanchor{\nin}{#1}{\southwest}}
+\def\block@out#1{\block@portanchor{\nout}{#1}{\northeast}}
+\pgfdeclareshape{block ported}{%
+  \inheritsavedanchors[from=rectangle]%
+  \savedmacro\nin{\edef\nin{\pgfkeysvalueof{/pgf/block inputs}}}%
+  \savedmacro\nout{\edef\nout{\pgfkeysvalueof{/pgf/block outputs}}}%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{east}%
+  \inheritanchor[from=rectangle]{west}\inheritanchor[from=rectangle]{north east}%
+  \inheritanchor[from=rectangle]{north west}\inheritanchor[from=rectangle]{south east}%
+  \inheritanchor[from=rectangle]{south west}%
+  \inheritanchorborder[from=rectangle]%
+  \inheritbackgroundpath[from=rectangle]%
+  \anchor{in}{\pgf@process{\southwest}\pgf@xa=\pgf@x
+    \pgf@process{\northeast}\pgf@ya=\pgf@y
+    \pgf@process{\southwest}\advance\pgf@ya\pgf@y \divide\pgf@ya2
+    \pgf@x=\pgf@xa \pgf@y=\pgf@ya}%
+  \anchor{out}{\pgf@process{\southwest}\pgf@ya=\pgf@y
+    \pgf@process{\northeast}\advance\pgf@ya\pgf@y \divide\pgf@ya2 \pgf@y=\pgf@ya}%
+  \anchor{in1}{\block@in1}\anchor{in2}{\block@in2}\anchor{in3}{\block@in3}%
+  \anchor{in4}{\block@in4}\anchor{in5}{\block@in5}\anchor{in6}{\block@in6}%
+  \anchor{in7}{\block@in7}\anchor{in8}{\block@in8}%
+  \anchor{out1}{\block@out1}\anchor{out2}{\block@out2}\anchor{out3}{\block@out3}%
+  \anchor{out4}{\block@out4}\anchor{out5}{\block@out5}\anchor{out6}{\block@out6}%
+  \anchor{out7}{\block@out7}\anchor{out8}{\block@out8}}
+\def\block@icon{}
+\def\block@drawicon{%
+  \pgfpointanchor{path picture bounding box}{south west}%
+  \edef\block@xa{\the\pgf@x}\edef\block@ya{\the\pgf@y}%
+  \pgfpointanchor{path picture bounding box}{north east}%
+  \edef\block@xb{\the\pgf@x}\edef\block@yb{\the\pgf@y}%
+  \begin{scope}
+    \pgftransformshift{\pgfqpoint{\block@xa}{\block@ya}}%
+    \pgfsetxvec{\pgfqpoint{\dimexpr\block@xb-\block@xa\relax}{0pt}}%
+    \pgfsetyvec{\pgfqpoint{0pt}{\dimexpr\block@yb-\block@ya\relax}}%
+    \block@icon
+  \end{scope}}
+\tikzset{
+  block source/.style={block tf,shape=block ported,minimum width=11mm,
+    minimum height=10mm,inner sep=0pt,outer sep=0pt},
+  block mux/.style={shape=block ported,inner sep=0pt,outer sep=0pt,
+    minimum width=1.6mm,line width=0.6pt,draw=block@ink,fill=block@ink},
+  block icon/.style={path picture={\block@drawicon}}}
+\ExplSyntaxOn
+\seq_new:N \g__block_diag_seq
+\msg_new:nnn {modeltex-block} {source-kind}
+  {Unknown~source~kind~'#1'~(use~constant,~step,~ramp,~sine,~or~pulse).}
+\msg_new:nnn {modeltex-block} {port-count} {Number~of~ports~'#1'~is~out~of~range.}
+\msg_new:nnn {modeltex-block} {steps} {Delay~steps~'#1'~must~be~a~positive~integer.}
+\msg_new:nnn {modeltex-block} {points} {Lookup~table~needs~at~least~two~points~'x/y'.}
+\msg_new:nnn {modeltex-block} {port} {Port~#1~does~not~exist~on~this~block.}
+\cs_new_protected:Npn \block_diag:nn #1#2
+  {
+    \seq_gput_right:Nn \g__block_diag_seq {#1}
+    \msg_error:nnn {modeltex-block} {#1} {#2}
+  }
+\cs_new_protected:Npn \block@diag@port #1 { \block_diag:nn {port} {#1} }
+\tl_new:N \l__block_kind_tl
+\tl_new:N \l__block_value_tl
+\tl_new:N \l__block_steps_tl
+\tl_new:N \l__block_points_tl
+\tl_new:N \l__block_body_tl
+\tl_new:N \l__block_icon_tl
+\int_new:N \l__block_in_int
+\int_new:N \l__block_out_int
+\int_new:N \l__block_ports_int
+\seq_new:N \l__block_pts_seq
+\seq_new:N \l__block_pair_seq
+\fp_new:N \l__block_xmin_fp
+\fp_new:N \l__block_xmax_fp
+\fp_new:N \l__block_ymin_fp
+\fp_new:N \l__block_ymax_fp
+\pgfqkeys{/block/sim}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  kind/.code={\tl_set:Nn \l__block_kind_tl {#1}},
+  value/.code={\tl_set:Nn \l__block_value_tl {#1}},
+  steps/.code={\tl_set:Nn \l__block_steps_tl {#1}},
+  points/.code={\tl_set:Nn \l__block_points_tl {#1}},
+  inputs/.code={\tl_set:Nn \l__block_in_tl {#1}},
+  outputs/.code={\tl_set:Nn \l__block_out_tl {#1}},
+  label/.code={\tl_set:Nn \l__block_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\tl_new:N \l__block_in_tl
+\tl_new:N \l__block_out_tl
+\cs_new_protected:Npn \block_icon_add:nn #1#2
+  { \tl_put_right:Nn \l__block_icon_tl { \draw[#1] #2 ; } }
+\cs_generate_variant:Nn \block_icon_add:nn {ne,nV}
+\cs_new_protected:Npn \block_icon_source:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {step}  {\block_icon_add:nn {block~nl~curve}
+                   {(0.15,0.28)--(0.45,0.28)--(0.45,0.72)--(0.85,0.72)}}
+        {ramp}  {\block_icon_add:nn {block~nl~curve}
+                   {(0.15,0.25)--(0.35,0.25)--(0.85,0.78)}}
+        {pulse} {\block_icon_add:nn {block~nl~curve}
+                   {(0.12,0.28)--(0.28,0.28)--(0.28,0.72)--(0.45,0.72)--(0.45,0.28)
+                    --(0.62,0.28)--(0.62,0.72)--(0.78,0.72)--(0.78,0.28)--(0.90,0.28)}}
+        {sine}  {\block_icon_wave:n {0.5}}
+      }
+      { \block_diag:nn {source-kind} {#1} }
+  }
+\cs_new_protected:Npn \block_icon_wave:n #1
+  {
+    \tl_set:Nn \l__block_tmp_tl {(0.12,#1)}
+    \int_step_inline:nn {24}
+      {
+        \tl_put_right:Ne \l__block_tmp_tl
+          {--(\fp_eval:n{round(0.12+0.76*##1/24,4)},\fp_eval:n{round(#1+0.27*sin(2*pi*##1/24),4)})}
+      }
+    \block_icon_add:nV {block~nl~curve} \l__block_tmp_tl
+  }
+\cs_new_protected:Npn \block_icon_lookup:
+  {
+    \exp_args:NNV \seq_set_from_clist:Nn \l__block_pts_seq \l__block_points_tl
+    \int_compare:nNnTF {\seq_count:N \l__block_pts_seq} < {2}
+      { \block_diag:nn {points} {} }
+      {
+        \fp_set:Nn \l__block_xmin_fp {inf}
+        \fp_set:Nn \l__block_ymin_fp {inf}
+        \fp_set:Nn \l__block_xmax_fp {-inf}
+        \fp_set:Nn \l__block_ymax_fp {-inf}
+        \seq_map_inline:Nn \l__block_pts_seq { \block_lookup_range:w ##1 \q_stop }
+        \tl_clear:N \l__block_tmp_tl
+        \seq_map_inline:Nn \l__block_pts_seq { \block_lookup_point:w ##1 \q_stop }
+        \block_icon_add:nn {block~nl~axis} {(0.12,0.12)--(0.12,0.90)}
+        \block_icon_add:nn {block~nl~axis} {(0.10,0.15)--(0.90,0.15)}
+        \exp_args:NnV \block_icon_add:nn {block~nl~curve} \l__block_tmp_tl
+      }
+  }
+\cs_new_protected:Npn \block_lookup_range:w #1/#2 \q_stop
+  {
+    \fp_set:Nn \l__block_xmin_fp {min(\l__block_xmin_fp,#1)}
+    \fp_set:Nn \l__block_xmax_fp {max(\l__block_xmax_fp,#1)}
+    \fp_set:Nn \l__block_ymin_fp {min(\l__block_ymin_fp,#2)}
+    \fp_set:Nn \l__block_ymax_fp {max(\l__block_ymax_fp,#2)}
+  }
+\cs_new_protected:Npn \block_lookup_point:w #1/#2 \q_stop
+  {
+    \tl_if_empty:NF \l__block_tmp_tl { \tl_put_right:Nn \l__block_tmp_tl {--} }
+    \tl_put_right:Ne \l__block_tmp_tl
+      {
+        (\fp_eval:n {round(\l__block_xmax_fp = \l__block_xmin_fp ? 0.5 :
+            0.18+0.68*((#1)-\l__block_xmin_fp)/(\l__block_xmax_fp-\l__block_xmin_fp),4)},
+         \fp_eval:n {round(\l__block_ymax_fp = \l__block_ymin_fp ? 0.5 :
+            0.22+0.62*((#2)-\l__block_ymin_fp)/(\l__block_ymax_fp-\l__block_ymin_fp),4)})
+      }
+  }
+\cs_new_protected:Npn \block_port_count:Nnn #1#2#3
+  {
+    \tl_if_empty:NTF #1
+      { \int_set:Nn \l__block_ports_int {#2} }
+      {
+        \regex_match:nVTF {\A [0-9]+ \Z} #1
+          { \int_set:Nn \l__block_ports_int {#1} }
+          { \int_set:Nn \l__block_ports_int {0} }
+      }
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn {\l__block_ports_int} < {#3} }
+      { \int_compare_p:nNn {\l__block_ports_int} > {8} }
+      {
+        \exp_args:NnV \block_diag:nn {port-count} #1
+        \int_set:Nn \l__block_ports_int {#2}
+      }
+  }
+\cs_new_protected:Npn \block_render_sim:nnn #1#2#3
+  % #1 options, #2 id, #3 kind (source, integrator, delay, mux, demux, scope, lookup)
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_clear:N \l__block_lbl_tl
+      \tl_set:Nn \l__block_lpos_tl {below}
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \tl_set:Nn \l__block_kind_tl {step}
+      \tl_set:Nn \l__block_value_tl {1}
+      \tl_set:Nn \l__block_steps_tl {1}
+      \tl_clear:N \l__block_points_tl
+      \tl_clear:N \l__block_in_tl
+      \tl_clear:N \l__block_out_tl
+      \tl_clear:N \l__block_body_tl
+      \tl_clear:N \l__block_icon_tl
+      \int_set:Nn \l__block_in_int {1}
+      \int_set:Nn \l__block_out_int {1}
+      \pgfqkeys{/block/sim}{#1}
+      \tl_set:Nn \l__block_nopts_tl {block~source}
+      \str_case:nn {#3}
+        {
+          {source}
+            {
+              \str_if_eq:VnTF \l__block_kind_tl {constant}
+                { \tl_set_eq:NN \l__block_body_tl \l__block_value_tl }
+                { \exp_args:NV \block_icon_source:n \l__block_kind_tl }
+            }
+          {integrator} { \tl_set:Nn \l__block_body_tl {$\dfrac{1}{s}$} }
+          {delay}
+            {
+              \regex_match:nVF {\A 0* [1-9] [0-9]* \Z} \l__block_steps_tl
+                {
+                  \exp_args:NnV \block_diag:nn {steps} \l__block_steps_tl
+                  \tl_set:Nn \l__block_steps_tl {1}
+                }
+              \tl_set:Ne \l__block_body_tl
+                {$z\sp{-\l__block_steps_tl}$}
+            }
+          {mux}
+            {
+              \block_port_count:Nnn \l__block_in_tl {2} {2}
+              \int_set_eq:NN \l__block_in_int \l__block_ports_int
+              \tl_set:Ne \l__block_nopts_tl
+                {block~mux,minimum~height=\int_eval:n {\int_max:nn {12} {6*\l__block_in_int}}mm}
+            }
+          {demux}
+            {
+              \block_port_count:Nnn \l__block_out_tl {2} {2}
+              \int_set_eq:NN \l__block_out_int \l__block_ports_int
+              \tl_set:Ne \l__block_nopts_tl
+                {block~mux,minimum~height=\int_eval:n {\int_max:nn {12} {6*\l__block_out_int}}mm}
+            }
+          {scope}
+            {
+              \block_port_count:Nnn \l__block_in_tl {1} {1}
+              \int_set_eq:NN \l__block_in_int \l__block_ports_int
+              \tl_set:Ne \l__block_nopts_tl
+                {block~source,minimum~height=\int_eval:n {\int_max:nn {12} {6*\l__block_in_int}}mm}
+              \block_icon_add:nn {block~nl~axis,rounded~corners=1pt}
+                {(0.18,0.20)--(0.82,0.20)--(0.82,0.80)--(0.18,0.80)--cycle}
+              \block_icon_add:nn {block~nl~curve}
+                {(0.24,0.38)--(0.38,0.64)--(0.50,0.42)--(0.62,0.62)--(0.76,0.50)}
+            }
+          {lookup}
+            {
+              \tl_set:Nn \l__block_nopts_tl {block~source,minimum~width=13mm,minimum~height=11mm}
+              \block_icon_lookup:
+            }
+        }
+      \tl_put_right:Ne \l__block_nopts_tl
+        {,block~inputs=\int_use:N \l__block_in_int,block~outputs=\int_use:N \l__block_out_int}
+      \tl_if_empty:NF \l__block_icon_tl
+        { \tl_put_right:Nn \l__block_nopts_tl {,block~icon} }
+      \tl_set:Nn \l_tmpa_tl {block/#3}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \bool_lazy_or:nnTF
+        { \str_if_eq_p:nn {#3} {mux} } { \str_if_eq_p:nn {#3} {demux} }
+        {
+          \int_compare:nNnTF {\block@dmono} = {1}
+            {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=black}}
+            {
+              \tl_if_empty:NF \l__block_col_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,draw=\l__block_col_tl,fill=\l__block_col_tl}}
+            }
+        }
+        {
+          \int_compare:nNnTF {\block@dmono} = {1}
+            {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=white,text=black}}
+            {
+              \tl_if_empty:NF \l__block_col_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,fill=\l__block_col_tl}}
+            }
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \cs_set_eq:NN \block@icon \l__block_icon_tl
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl
+            {\exp_not:V \l__block_body_tl};
+        }
+      \block_render_caption:n {#2}
+    \group_end:
+  }
+\clist_map_inline:nn
+  {source/Source,integrator/Integrator,delay/Delay,mux/Mux,demux/Demux,scope/Scope,lookup/Lookup}
+  {
+    \cs_set_protected:Npn \__block_define_sim:w ##1/##2 \q_stop
+      {
+        \ModelTeXDeclareStyle{block/##1}{}
+        \cs_new_protected:cpn {block@render@##1} ####1####2####3
+          { \block_render_sim:nnn {####1} {####2} {##1} }
+        \exp_args:Nnc \ModelTeXDeclareShapeMapping {block/##1} {block@render@##1}
+        \exp_args:Nc \NewDocumentCommand {Block##2} {O{} m}
+          {
+            \ModelTeXIfCollectingTF
+              {\ModelTeXViewShape[####1]{block/##1}{####2}{}}
+              {\block_render_sim:nnn {####1} {####2} {##1}}
+          }
+      }
+    \__block_define_sim:w #1 \q_stop
   }
 \ExplSyntaxOff
 \ExplSyntaxOn

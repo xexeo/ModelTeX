@@ -2,7 +2,7 @@
 
 # ModelTeX-block
 
-> **Status:** `v0.1.0` (OMG Diagram Definition 1.1) — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family.
+> **Status:** `v0.2.0` (OMG Diagram Definition 1.1) — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family.
 
 LaTeX / TikZ package for **Control Systems Block Diagrams** (Ogata, *Modern Control Engineering*; Åström & Murray, *Feedback Systems*; MathWorks Simulink), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
@@ -19,6 +19,7 @@ LaTeX / TikZ package for **Control Systems Block Diagrams** (Ogata, *Modern Cont
   - Directional Gain triangles (`\BlockGain` with `dir=right` or `dir=left` for feedback paths).
   - Nonlinear characteristic blocks (`\BlockNonlinear` with `kind=sat|deadzone|relay` drawn via TikZ `path picture` over `path picture bounding box`, plus optional caption).
   - Dashed/rounded background subsystem containers (`\BlockSubsystem` via `\ModelTeXStageGroup`).
+- **Simulation Blocks (Simulink / Xcos style, drawing only):** `\BlockSource` (`kind=constant|step|ramp|sine|pulse`), `\BlockIntegrator`, `\BlockDelay` (`steps=`), `\BlockMux` / `\BlockDemux` with ports `.in1`, `.out1`, `\BlockScope` and `\BlockLookup` (`points={x/y,...}`).
 - **Junctions, Terminals & Feedback Loops:**
   - Summing junctions (`\BlockSum` $7\,\mathrm{mm}$ circle with `west=`, `east=`, `north=`, `south=` signs and `style=perimeter|quadrant`).
   - Take-off branch points (`\BlockBranch` $3.2\,\mathrm{pt}$ dot) and signal terminals (`\BlockTerminal` with `label pos=`).
