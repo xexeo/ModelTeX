@@ -20,6 +20,7 @@
 \usepackage{modeltex-neural}
 \usepackage{hyperref}
 \usepackage{fvextra}
+\usepackage{pdflscape}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
   {fontsize=\footnotesize,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
 \DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
@@ -30,7 +31,7 @@
 %</driver>
 % \fi
 %
-% \title{The \textsf{modeltex-neural} package\\\large Neural network diagrams with TikZ, version 0.2.0}
+% \title{The \textsf{modeltex-neural} package\\\large Neural network diagrams with TikZ, version 0.3.0}
 % \author{Geraldo Xexéo\\ PESC/COPPE, Universidade Federal do Rio de Janeiro}
 % \date{21 December 2026}
 % \maketitle
@@ -274,7 +275,7 @@
 %     \NNWeights{y}{0.6,2,1,0.6,5; 1,3,0.6,2,3; 3,0.6,4,0.8,2}
 %   \end{neuraldiagram}
 % \end{modeltexmanualexample}
-% \begin{center}\resizebox{\linewidth}{!}{%
+% \begin{landscape}\begin{center}\resizebox{\linewidth}{!}{%
 % \begin{neuraldiagram}[view=neuron,detail=full]
 %   \NNInput[shape=2]{x}{}
 %   \NNDense[units=4,act=sigmoid]{h1}{}
@@ -284,7 +285,7 @@
 %   \NNWeights{h2}{2,4,0.5,4; 0.8,1,1,0.5; 3,1,1,3; 0.6,4,0.8,6; 3,0.6,3,0.8}
 %   \NNWeights{y}{0.6,2,1,0.6,5; 1,3,0.6,2,3; 3,0.6,4,0.8,2}
 % \end{neuraldiagram}%
-% }\end{center}
+% }\end{center}\end{landscape}
 %
 % \subsection{Volume view}
 % Cuboids on a logarithmic scale; an illustration, with exact shapes below.
@@ -299,7 +300,7 @@
 %     \NNDense[units=10]{y}{}
 %   \end{neuraldiagram}
 % \end{modeltexmanualexample}
-% \begin{center}\resizebox{\linewidth}{!}{%
+% \begin{landscape}\begin{center}\resizebox{\linewidth}{!}{%
 % \begin{neuraldiagram}[view=volume]
 %   \NNInput[shape=3x224x224]{x}{}
 %   \NNConv[out=64,kernel=7,stride=2,pad=3,act=relu]{c1}{}
@@ -309,7 +310,7 @@
 %   \NNFlatten{f}{}
 %   \NNDense[units=10]{y}{}
 % \end{neuraldiagram}%
-% }\end{center}
+% }\end{center}\end{landscape}
 %
 % \subsection{Computational graph in black and white}
 % Parameters appear as tensors: $128\times784+128$ is what the first dense layer
@@ -355,7 +356,7 @@
 %     \NNDense[units=10]{y}{}
 %   \end{neuraldiagram}
 % \end{modeltexmanualexample}
-% \begin{center}\resizebox{\linewidth}{!}{%
+% \begin{landscape}\begin{center}\resizebox{\linewidth}{!}{%
 % \begin{neuraldiagram}[view=volume,kernels]
 %   \NNInput[shape=1x32x32]{x}{}
 %   \NNConv[out=6,kernel=5]{c1}{}
@@ -365,7 +366,7 @@
 %   \NNFlatten{f}{}
 %   \NNDense[units=10]{y}{}
 % \end{neuraldiagram}%
-% }\end{center}
+% }\end{center}\end{landscape}
 %
 % \subsection{Folded and unrolled recurrence}
 % The same weights are used at every step.
@@ -403,6 +404,168 @@
 % \begin{center}\resizebox{.72\linewidth}{!}{%
 % \begin{neuraldiagram}[monochrome]
 %   \NNTransformer[norm=pre]
+% \end{neuraldiagram}%
+% }\end{center}
+%
+% \subsection{The transformer built from primitives}
+% Every block is a layer of the model, so shapes and parameters are computed
+% (101\,007\,496 with a 37\,000-word vocabulary). Positions are given with |at|,
+% in centimetres. |\NNTransformer| remains as a shortcut.
+% \begin{modeltexmanualexample}
+%   \begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+%     % encoder
+%     \NNInput[at={0,0},shape=T,style={draw=none,fill=none}]{src}{inputs}
+%     \NNEmbed[at={0,1.1},vocab=37000,dim=512]{se}{Embedding}
+%     \NNPosEncoding[at={0,2.1}]{sp}{}
+%     \NNAttention[at={0,3.8},dmodel=512,heads=8,repeat=6]{ea}{Multi-head\\attention}
+%     \NNAddNorm[at={0,4.9},repeat=6]{e1}{}
+%     \NNFeedForward[at={0,6.3},dff=2048,repeat=6]{ef}{}
+%     \NNAddNorm[at={0,7.4},repeat=6]{e2}{}
+%     \NNConnect{src}{se} \NNConnect{se}{sp} \NNConnect{sp}{ea}
+%     \NNConnect{ea}{e1}  \NNConnect{e1}{ef} \NNConnect{ef}{e2}
+%     \NNResidual{sp}{e1} \NNResidual{e1}{e2}
+%     % decoder
+%     \NNInput[at={7.2,0},shape=S,style={draw=none,fill=none}]{tgt}{outputs\\(shifted right)}
+%     \NNEmbed[at={7.2,1.1},vocab=37000,dim=512]{te}{Embedding}
+%     \NNPosEncoding[at={7.2,2.1}]{tp}{}
+%     \NNAttention[at={7.2,3.8},dmodel=512,heads=8,masked,repeat=6]{da}{Masked multi-head\\attention}
+%     \NNAddNorm[at={7.2,4.9},repeat=6]{d1}{}
+%     \NNAttention[at={7.2,6.9},dmodel=512,heads=8,cross,repeat=6]{dc}{Multi-head\\cross-attention}
+%     \NNAddNorm[at={7.2,8},repeat=6]{d2}{}
+%     \NNFeedForward[at={7.2,9.4},dff=2048,repeat=6]{df}{}
+%     \NNAddNorm[at={7.2,10.5},repeat=6]{d3}{}
+%     \NNDense[at={7.2,11.9},units=37000]{lin}{Linear}
+%     \NNAct[at={7.2,12.9},type=softmax]{sm}{Softmax}
+%     \NNConnect{tgt}{te} \NNConnect{te}{tp} \NNConnect{tp}{da}
+%     \NNConnect{da}{d1}  \NNConnect{d1}{dc.q} \NNRoute[via=3.6]{e2}{dc.kv}
+%     \NNConnect{dc}{d2}  \NNConnect{d2}{df} \NNConnect{df}{d3}
+%     \NNConnect{d3}{lin} \NNConnect{lin}{sm}
+%     \NNResidual{tp}{d1} \NNResidual{d1}{d2} \NNResidual{d2}{d3}
+%     % frames
+%     \NNStack[side=left]{sp,ea,e2}{encoder\\$6\times$}
+%     \NNStack[side=right]{tp,da,d3}{decoder\\$6\times$}
+%   \end{neuraldiagram}
+% \end{modeltexmanualexample}
+% \begin{center}\resizebox{.85\linewidth}{!}{%
+% \begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+%   \NNInput[at={0,0},shape=T,style={draw=none,fill=none}]{src}{inputs}
+%   \NNEmbed[at={0,1.1},vocab=37000,dim=512]{se}{Embedding}
+%   \NNPosEncoding[at={0,2.1}]{sp}{}
+%   \NNAttention[at={0,3.8},dmodel=512,heads=8,repeat=6]{ea}{Multi-head\\attention}
+%   \NNAddNorm[at={0,4.9},repeat=6]{e1}{}
+%   \NNFeedForward[at={0,6.3},dff=2048,repeat=6]{ef}{}
+%   \NNAddNorm[at={0,7.4},repeat=6]{e2}{}
+%   \NNConnect{src}{se} \NNConnect{se}{sp} \NNConnect{sp}{ea}
+%   \NNConnect{ea}{e1}  \NNConnect{e1}{ef} \NNConnect{ef}{e2}
+%   \NNResidual{sp}{e1} \NNResidual{e1}{e2}
+%   \NNInput[at={7.2,0},shape=S,style={draw=none,fill=none}]{tgt}{outputs\\(shifted right)}
+%   \NNEmbed[at={7.2,1.1},vocab=37000,dim=512]{te}{Embedding}
+%   \NNPosEncoding[at={7.2,2.1}]{tp}{}
+%   \NNAttention[at={7.2,3.8},dmodel=512,heads=8,masked,repeat=6]{da}{Masked multi-head\\attention}
+%   \NNAddNorm[at={7.2,4.9},repeat=6]{d1}{}
+%   \NNAttention[at={7.2,6.9},dmodel=512,heads=8,cross,repeat=6]{dc}{Multi-head\\cross-attention}
+%   \NNAddNorm[at={7.2,8},repeat=6]{d2}{}
+%   \NNFeedForward[at={7.2,9.4},dff=2048,repeat=6]{df}{}
+%   \NNAddNorm[at={7.2,10.5},repeat=6]{d3}{}
+%   \NNDense[at={7.2,11.9},units=37000]{lin}{Linear}
+%   \NNAct[at={7.2,12.9},type=softmax]{sm}{Softmax}
+%   \NNConnect{tgt}{te} \NNConnect{te}{tp} \NNConnect{tp}{da}
+%   \NNConnect{da}{d1}  \NNConnect{d1}{dc.q} \NNRoute[via=3.6]{e2}{dc.kv}
+%   \NNConnect{dc}{d2}  \NNConnect{d2}{df} \NNConnect{df}{d3}
+%   \NNConnect{d3}{lin} \NNConnect{lin}{sm}
+%   \NNResidual{tp}{d1} \NNResidual{d1}{d2} \NNResidual{d2}{d3}
+%   \NNStack[side=left]{sp,ea,e2}{encoder\\$6\times$}
+%   \NNStack[side=right]{tp,da,d3}{decoder\\$6\times$}
+% \end{neuraldiagram}%
+% }\end{center}
+%
+% \subsection{One level of the transformer}
+% |\NNEncoderBlock| and |\NNDecoderBlock| build one level from the same
+% primitives.
+% \begin{modeltexmanualexample}
+%   \begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+%     \NNInput[at={0,0},shape=Tx512]{x}{source}
+%     \NNInput[at={7.2,0},shape=Sx512]{t}{target}
+%     \NNEncoderBlock[at={0,2}]{e}{x}
+%     \NNDecoderBlock[at={7.2,2}]{d}{t}{e-n2}
+%     \NNStack[side=left]{e-att,e-n2}{one encoder\\level}
+%     \NNStack[side=right]{d-self,d-n3}{one decoder\\level}
+%   \end{neuraldiagram}
+% \end{modeltexmanualexample}
+% \begin{center}\resizebox{.8\linewidth}{!}{%
+% \begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+%   \NNInput[at={0,0},shape=Tx512]{x}{source}
+%   \NNInput[at={7.2,0},shape=Sx512]{t}{target}
+%   \NNEncoderBlock[at={0,2}]{e}{x}
+%   \NNDecoderBlock[at={7.2,2}]{d}{t}{e-n2}
+%   \NNStack[side=left]{e-att,e-n2}{one encoder\\level}
+%   \NNStack[side=right]{d-self,d-n3}{one decoder\\level}
+% \end{neuraldiagram}%
+% }\end{center}
+%
+% \subsection{Reusable blocks and collapsing}
+% |\NNDefine| names a block; |\NNUse| instantiates it. |collapse| draws equal
+% successive layers once, and still counts each.
+% \begin{modeltexmanualexample}
+%   \NNDefine{res}{%
+%     \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-a}{}%
+%     \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-b}{}}
+%   \begin{neuraldiagram}[collapse,shapes=node,params=total]
+%     \NNInput[shape=64x56x56]{x}{}
+%     \NNUse[times=3]{res}{r}
+%     \NNPool[kernel=2]{p}{}
+%   \end{neuraldiagram}
+% \end{modeltexmanualexample}
+% \begin{center}\resizebox{\linewidth}{!}{%
+% \NNDefine{res}{%
+%   \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-a}{}%
+%   \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-b}{}}
+% \begin{neuraldiagram}[collapse,shapes=node,params=total]
+%   \NNInput[shape=64x56x56]{x}{}
+%   \NNUse[times=3]{res}{r}
+%   \NNPool[kernel=2]{p}{}
+% \end{neuraldiagram}%
+% }\end{center}
+%
+% \subsection{Zooming into layers}
+% |\NNZoom| opens a recurrent, attention, feed-forward or dense layer.
+% \begin{modeltexmanualexample}
+%   \begin{neuraldiagram}[shapes=edge,level sep=38mm]
+%     \NNInput[shape=Tx512]{x}{}
+%     \NNAttention[dmodel=512,heads=8,masked]{a}{}
+%     \NNFeedForward[dff=2048]{f}{}
+%     \NNZoom{a}
+%     \NNZoom{f}
+%   \end{neuraldiagram}
+% \end{modeltexmanualexample}
+% \begin{center}\resizebox{\linewidth}{!}{%
+% \begin{neuraldiagram}[shapes=edge,level sep=38mm]
+%   \NNInput[shape=Tx512]{x}{}
+%   \NNAttention[dmodel=512,heads=8,masked]{a}{}
+%   \NNFeedForward[dff=2048]{f}{}
+%   \NNZoom{a}
+%   \NNZoom{f}
+% \end{neuraldiagram}%
+% }\end{center}
+%
+% \subsection{Separators between layer groups}
+% Vertical bars mark input, hidden and output layers.
+% \begin{modeltexmanualexample}
+%   \begin{neuraldiagram}[view=neuron,separators,max units=4,monochrome]
+%     \NNInput[shape=128]{x}{}
+%     \NNDense[units=256]{h1}{}
+%     \NNDense[units=256]{h2}{}
+%     \NNDense[units=64]{h3}{}
+%     \NNDense[units=2]{y}{}
+%   \end{neuraldiagram}
+% \end{modeltexmanualexample}
+% \begin{center}\resizebox{.8\linewidth}{!}{%
+% \begin{neuraldiagram}[view=neuron,separators,max units=4,monochrome]
+%   \NNInput[shape=128]{x}{}
+%   \NNDense[units=256]{h1}{}
+%   \NNDense[units=256]{h2}{}
+%   \NNDense[units=64]{h3}{}
+%   \NNDense[units=2]{y}{}
 % \end{neuraldiagram}%
 % }\end{center}
 %
@@ -490,11 +653,27 @@
 % numerically; |NN-CONV| non-positive output or indivisible groups or heads; |NN-VIEW| the
 % chosen view cannot show the model.
 %
-% \subsection{Limits of version 0.2.0}
-% Not yet implemented: reusable block definitions, automatic collapsing,
-% |\NNZoom| on an arbitrary layer and gradient path inference. Layout is simple
-% layered placement; dense graphs may need |chain=false| and larger
-% separations.
+% \subsection{Transformer primitives and structure}
+% Layers: \cs{NNPosEncoding}; \cs{NNAddNorm} (parameters $2d$);
+% \cs{NNFeedForward} with |dff| (default $4d$); \cs{NNAttention} with |masked|
+% and |cross|; \cs{NNNorm}|[type=layer]| normalizes the last dimension.
+% Wiring: \cs{NNConnect} to |id.q|, |id.k|, |id.v| or |id.kv|;
+% \cs{NNResidual}\oarg{right or left}\marg{from}\marg{to};
+% \cs{NNRoute}|[via=x]|\marg{from}\marg{to} for the encoder--decoder wire.
+% Layout: |at={x,y}| on any layer, |direction=up|, |kind colors|, |box width|,
+% |show repeat|; \cs{NNStack}\oarg{left or right}\marg{ids}\marg{label}.
+% Ports, residuals and routes are drawn for vertical directions (routes and
+% ports: |up|).
+% Blocks: \cs{NNEncoderBlock}\oarg{options}\marg{prefix}\marg{from} and
+% \cs{NNDecoderBlock}\oarg{options}\marg{prefix}\marg{from}\marg{memory}, with
+% |at|, |dmodel|, |heads|, |dff|, |repeat|. \cs{NNDefine}\marg{name}\marg{body}
+% (|#1| is the prefix) and \cs{NNUse}|[times=n]|\marg{name}\marg{prefix}.
+% Environment options |collapse| and |separators| (neuron view).
+%
+% \subsection{Limits of version 0.3.0}
+% There is no automatic routing: long connections need |via| or |at|.
+% Gradient path inference is not implemented, and collapsing merges only
+% identical successive layers, not repeated multi-layer blocks.
 %
 % \section{Verification}
 % The |test| guard yields |modeltex-neural-tests.tex|. \cs{NNAssertShape},
@@ -509,6 +688,10 @@
 % (two sources of one level drawn on top of each other). The views are tested
 % by the number of drawn units (truncated layers), by the |NN-VIEW| diagnostic,
 % by the weight shapes of the graph, and by the receptive fields 31 and 16.
+%
+% The primitives are tested by the parameter counts of one encoder and decoder
+% level and of the whole transformer; blocks, collapsing, zoom and separators
+% by their own assertions.
 %
 % \section{References}
 % LeCun et al.\ (1998), \texttt{doi:10.1109/5.726791}; Hochreiter and
@@ -530,7 +713,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-neural}[2026/12/21 v0.2.0 Neural network diagrams with TikZ]
+\ProvidesPackage{modeltex-neural}[2026/12/21 v0.3.0 Neural network diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{arrows.meta,calc,fit,backgrounds,positioning,decorations.pathreplacing}
 \definecolor{nnink}{HTML}{1B2540}
@@ -661,7 +844,8 @@
 %    \begin{modeltexmanualcode}
 \ExplSyntaxOn
 \seq_new:N \g__nn_nodes_seq      \seq_new:N \g__nn_edges_seq
-\seq_new:N \g__nn_views_seq      \seq_new:N \g__nn_groups_seq
+\seq_new:N \g__nn_views_seq      \seq_new:N \g__nn_zoom_seq
+\seq_new:N \l__nn_ports_seq      \prop_new:N \g__nn_coll_prop      \seq_new:N \g__nn_groups_seq
 \seq_new:N \l__nn_stack_seq      \seq_new:N \l__nn_order_seq
 \seq_new:N \l__nn_tmp_seq        \seq_new:N \l__nn_tmpb_seq
 \prop_new:N \g__nn_type_prop     \prop_new:N \g__nn_label_prop
@@ -691,7 +875,7 @@
 
 \keys_define:nn { nn / env }
   {
-    direction .choices:nn = {right,down}{\tl_set_eq:NN \l__nn_dir_tl \l_keys_choice_tl},
+    direction .choices:nn = {right,down,up}{\tl_set_eq:NN \l__nn_dir_tl \l_keys_choice_tl},
     shapes .choices:nn = {none,node,edge}{\tl_set_eq:NN \l__nn_shapes_tl \l_keys_choice_tl},
     params .choices:nn = {none,node,total}{\tl_set_eq:NN \l__nn_params_tl \l_keys_choice_tl},
     language .choices:nn = {en,pt}{\tl_set_eq:NN \l__nn_lang_tl \l_keys_choice_tl},
@@ -700,6 +884,14 @@
     view .choices:nn = {layer,neuron,volume,graph}{\tl_set_eq:NN \l__nn_view_tl \l_keys_choice_tl},
     max~units .int_set:N = \l__nn_max_int,
     detail .choices:nn = {units,full}{\tl_set_eq:NN \l__nn_detail_tl \l_keys_choice_tl},
+    kind~colors .bool_set:N = \l__nn_kind_bool,
+    kind~colors .default:n = true,
+    box~width .tl_set:N = \l__nn_boxw_tl,
+    show~repeat .bool_set:N = \l__nn_showrep_bool,
+    collapse .bool_set:N = \l__nn_collapse_bool,
+    collapse .default:n = true,
+    separators .bool_set:N = \l__nn_sep_bool,
+    separators .default:n = true,
     kernels .bool_set:N = \l__nn_kernels_bool,
     kernels .default:n = true,
     unit~labels .bool_set:N = \l__nn_ulab_bool,
@@ -738,6 +930,13 @@
     repeat .tl_set:N = \l__nn_k_repeat_tl,
     style .tl_set:N = \l__nn_k_style_tl,
     p .tl_set:N = \l__nn_k_p_tl,
+    at .tl_set:N = \l__nn_k_at_tl,
+    dff .tl_set:N = \l__nn_k_dff_tl,
+    masked .bool_set:N = \l__nn_k_masked_bool,
+    masked .default:n = true,
+    cross .bool_set:N = \l__nn_k_cross_bool,
+    cross .default:n = true,
+    side .tl_set:N = \l__nn_k_side_tl,
   }
 \cs_new_protected:Npn \__nn_load:n #1
   {
@@ -745,7 +944,7 @@
       { shape=, units=, out=, out~shape=, params=, kernel=1, stride=, pad=0,
         outpad=0, dilation=1, groups=1, bias=true, act=, type=, op=add,
         hidden=, return=last, bidirectional=false, dmodel=, heads=1, vocab=,
-        dim=, repeat=1, style=, p= }
+        dim=, repeat=1, style=, p=, at=, dff=, masked=false, cross=false, side=left }
     \prop_get:NnN \g__nn_opts_prop {#1} \l__nn_opt_tl
     \exp_args:NnV \keys_set:nn { nn / layer } \l__nn_opt_tl
   }
@@ -790,11 +989,118 @@
 \__nn_layercmd:Nn \NNRecurrent {recurrent}
 \__nn_layercmd:Nn \NNAttention {attention}
 \__nn_layercmd:Nn \NNBlackbox {blackbox}
+\__nn_layercmd:Nn \NNPosEncoding {posenc}
+\__nn_layercmd:Nn \NNAddNorm {addnorm}
+\__nn_layercmd:Nn \NNFeedForward {ffn}
+% a target may name an input port of an attention layer: id.q, id.k, id.v, id.kv
 \NewDocumentCommand \NNConnect { O{type=data} m m }
   {
     \tl_set:Nn \l__nn_a_tl {#1}
     \tl_remove_all:Nn \l__nn_a_tl {type=}
-    \seq_gput_right:Ne \g__nn_edges_seq {{\l__nn_a_tl}{#2}{#3}{}}
+    \__nn_target:n {#3}
+    \seq_gput_right:Ne \g__nn_edges_seq {{\l__nn_a_tl}{#2}{\l__nn_b_tl}{\l__nn_c_tl}}
+  }
+\cs_new_protected:Npn \__nn_target:n #1
+  {
+    \seq_set_split:Nnn \l__nn_tmp_seq {.} {#1}
+    \tl_set:Ne \l__nn_b_tl { \seq_item:Nn \l__nn_tmp_seq {1} }
+    \tl_set:Ne \l__nn_c_tl { \seq_item:Nn \l__nn_tmp_seq {2} }
+  }
+% route a long connection through a corridor at x=via (direction up)
+\tl_new:N \l__nn_via_tl
+\keys_define:nn { nn / route } { via .tl_set:N = \l__nn_via_tl }
+\NewDocumentCommand \NNRoute { O{via=0} m m }
+  {
+    \keys_set:nn { nn / route } {#1}
+    \__nn_target:n {#3}
+    \seq_gput_right:Ne \g__nn_edges_seq {{route}{#2}{\l__nn_b_tl}{{\l__nn_c_tl}{\l__nn_via_tl}}}
+  }
+% residual connection: taps the wire leaving #2 and enters the side of #3
+\NewDocumentCommand \NNResidual { O{right} m m }
+  { \seq_gput_right:Nn \g__nn_edges_seq {{res}{#2}{#3}{#1}} }
+% frame with a side label around the listed layers
+\NewDocumentCommand \NNStack { O{left} m m }
+  {
+    \tl_set:Nn \l__nn_b_tl {#1}
+    \tl_remove_all:Nn \l__nn_b_tl {side=}
+    \tl_clear:N \l__nn_a_tl
+    \clist_map_inline:nn {#2} { \tl_put_right:Nn \l__nn_a_tl {(##1)} }
+    \use:e
+      {
+        \seq_gput_right:Nn \exp_not:N \g__nn_views_seq
+          { \exp_not:N \nn@nstack { \exp_not:V \l__nn_b_tl } { \exp_not:V \l__nn_a_tl } { \exp_not:n {#3} } }
+      }
+  }
+\NewDocumentCommand \NNZoom { m } { \seq_gput_right:Nn \g__nn_zoom_seq {#1} }
+% one level of the transformer as a unit; positions grow upwards from "at"
+\tl_new:N \l__nn_bat_tl \tl_new:N \l__nn_bdm_tl \tl_new:N \l__nn_bh_tl
+\tl_new:N \l__nn_bdff_tl \tl_new:N \l__nn_brep_tl
+\keys_define:nn { nn / block }
+  {
+    at .tl_set:N = \l__nn_bat_tl, dmodel .tl_set:N = \l__nn_bdm_tl,
+    heads .tl_set:N = \l__nn_bh_tl, dff .tl_set:N = \l__nn_bdff_tl,
+    repeat .tl_set:N = \l__nn_brep_tl,
+  }
+\cs_new_protected:Npn \__nn_blockkeys:n #1
+  {
+    \keys_set:nn { nn / block } { at=, dmodel=512, heads=8, dff=2048, repeat=1 }
+    \keys_set:nn { nn / block } {#1}
+    \bool_set_false:N \l__nn_chain_bool
+  }
+\cs_new:Npn \__nn_at:n #1
+  {
+    \tl_if_empty:NF \l__nn_bat_tl
+      { , at={ \clist_item:Vn \l__nn_bat_tl {1} , \fp_eval:n { \clist_item:Vn \l__nn_bat_tl {2} + #1 } } }
+  }
+\cs_new_protected:Npn \__nn_bnode:nnnn #1#2#3#4
+  { \use:e { \__nn_add:nnnn {#1} { repeat=\l__nn_brep_tl , #2 \__nn_at:n {#3} } {#4} {} } }
+\cs_new:Npn \__nn_attopts: { dmodel=\l__nn_bdm_tl , heads=\l__nn_bh_tl }
+\NewDocumentCommand \NNEncoderBlock { O{} m m }
+  {
+    \group_begin:
+    \__nn_blockkeys:n {#1}
+    \__nn_bnode:nnnn {attention} { \__nn_attopts: } {0} {#2-att}
+    \__nn_bnode:nnnn {addnorm} {} {1.1} {#2-n1}
+    \__nn_bnode:nnnn {ffn} { dff=\l__nn_bdff_tl } {2.5} {#2-ff}
+    \__nn_bnode:nnnn {addnorm} {} {3.6} {#2-n2}
+    \NNConnect{#3}{#2-att} \NNConnect{#2-att}{#2-n1}
+    \NNConnect{#2-n1}{#2-ff} \NNConnect{#2-ff}{#2-n2}
+    \NNResidual{#3}{#2-n1} \NNResidual{#2-n1}{#2-n2}
+    \group_end:
+  }
+\NewDocumentCommand \NNDecoderBlock { O{} m m m }
+  {
+    \group_begin:
+    \__nn_blockkeys:n {#1}
+    \__nn_bnode:nnnn {attention} { \__nn_attopts: , masked } {0} {#2-self}
+    \__nn_bnode:nnnn {addnorm} {} {1.1} {#2-n1}
+    \__nn_bnode:nnnn {attention} { \__nn_attopts: , cross } {3.1} {#2-cross}
+    \__nn_bnode:nnnn {addnorm} {} {4.2} {#2-n2}
+    \__nn_bnode:nnnn {ffn} { dff=\l__nn_bdff_tl } {5.6} {#2-ff}
+    \__nn_bnode:nnnn {addnorm} {} {6.7} {#2-n3}
+    \NNConnect{#3}{#2-self} \NNConnect{#2-self}{#2-n1}
+    \NNConnect{#2-n1}{#2-cross.q}
+    \tl_if_empty:NTF \l__nn_bat_tl
+      { \NNConnect{#4}{#2-cross.kv} }
+      { \use:e { \exp_not:N \NNRoute [ via = \fp_eval:n { \clist_item:Vn \l__nn_bat_tl {1} - 3.6 } ] {#4} {#2-cross.kv} } }
+    \NNConnect{#2-cross}{#2-n2} \NNConnect{#2-n2}{#2-ff} \NNConnect{#2-ff}{#2-n3}
+    \NNResidual{#3}{#2-n1} \NNResidual{#2-n1}{#2-n2} \NNResidual{#2-n2}{#2-n3}
+    \group_end:
+  }
+% reusable blocks: #1 inside the body is the identifier prefix
+\int_new:N \l__nn_times_int
+\keys_define:nn { nn / use } { times .int_set:N = \l__nn_times_int }
+\NewDocumentCommand \NNDefine { m +m } { \cs_gset:cpn {nn@def@#1} ##1 {#2} }
+\NewDocumentCommand \NNUse { O{times=1} m m }
+  {
+    \keys_set:nn { nn / use } {#1}
+    \cs_if_exist:cTF {nn@def@#2}
+      {
+        \int_compare:nNnTF { \l__nn_times_int } = {1}
+          { \use:c {nn@def@#2} {#3} }
+          { \int_step_inline:nn { \l__nn_times_int } { \use:c {nn@def@#2} {#3##1} } }
+      }
+      { \__nn_error:nnn {NN-REF} {#2} {unknown~block~definition} }
   }
 \NewDocumentCommand \NNSkip { m m }
   { \seq_gput_right:Nn \g__nn_edges_seq {{skip}{#1}{#2}{}} }
@@ -823,7 +1129,7 @@
 % level. Nodes left over belong to a cycle.
 %    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__nn_forward:nnnnT #1#2#3#4#5
-  { \bool_lazy_or:nnT {\str_if_eq_p:nn {#1}{data}} {\str_if_eq_p:nn {#1}{skip}} {#5} }
+  { \str_case:nnT {#1} { {data}{} {skip}{} {res}{} {route}{} } {#5} }
 \cs_new_protected:Npn \__nn_validate:
   {
     \seq_map_inline:Nn \g__nn_edges_seq { \__nn_checkedge:nnnn ##1 }
@@ -899,7 +1205,7 @@
 %    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__nn_inputs:n #1
   {
-    \seq_clear:N \l__nn_tmpb_seq
+    \seq_clear:N \l__nn_tmpb_seq \seq_clear:N \l__nn_ports_seq
     \seq_map_inline:Nn \g__nn_edges_seq { \__nn_in:nnnnn {#1} ##1 }
   }
 \cs_new_protected:Npn \__nn_in:nnnnn #1#2#3#4#5
@@ -907,7 +1213,11 @@
     \str_if_eq:nnT {#1} {#4}
       {
         \__nn_forward:nnnnT {#2}{#3}{#4}{#5}
-          { \seq_put_right:Ne \l__nn_tmpb_seq { \prop_item:Nn \g__nn_shape_prop {#3} } }
+          {
+            \seq_put_right:Ne \l__nn_tmpb_seq { \prop_item:Nn \g__nn_shape_prop {#3} }
+            \seq_put_right:Ne \l__nn_ports_seq
+              { \str_case:nnF {#2} { {data}{#5} {route}{ \use_i:nn #5 } } {} }
+          }
       }
   }
 \cs_new:Npn \__nn_isint:nTF #1#2#3
@@ -980,6 +1290,12 @@
     \__nn_load:n {#1}
     \__nn_inputs:n {#1}
     \tl_set:Ne \l__nn_a_tl { \seq_item:Nn \l__nn_tmpb_seq {1} }
+    % the query input of an attention layer gives the output shape
+    \int_step_inline:nn { \seq_count:N \l__nn_ports_seq }
+      {
+        \str_if_eq:eeT { \seq_item:Nn \l__nn_ports_seq {##1} } {q}
+          { \tl_set:Ne \l__nn_a_tl { \seq_item:Nn \l__nn_tmpb_seq {##1} } }
+      }
     \__nn_split:V \l__nn_a_tl
     \__nn_setpar:nn {#1} {0}
     \str_case_e:nnF { \prop_item:Nn \g__nn_type_prop {#1} }
@@ -1039,8 +1355,11 @@
           }
         {norm}
           {
-            \__nn_need:ne {#1} {\__nn_first:}
-            \bool_if:NF \g__nn_failed_bool { \__nn_setpar:nn {#1} { 2 * \__nn_first: } }
+            \str_if_eq:VnTF \l__nn_k_type_tl {layer}
+              { \tl_set:Ne \l__nn_b_tl { \__nn_last: } }
+              { \tl_set:Ne \l__nn_b_tl { \__nn_first: } }
+            \__nn_need:ne {#1} {\l__nn_b_tl}
+            \bool_if:NF \g__nn_failed_bool { \__nn_setpar:nn {#1} { 2 * \l__nn_b_tl } }
             \__nn_setshape:nV {#1} \l__nn_a_tl
           }
         {embed}
@@ -1049,6 +1368,26 @@
             \__nn_setshape:ne {#1} { \l__nn_a_tl x \l__nn_k_dim_tl }
           }
         {merge}  { \__nn_merge:n {#1} }
+        {addnorm}
+          {
+            \__nn_merge_equal:n {#1}
+            \__nn_need:ne {#1} {\__nn_last:}
+            \bool_if:NF \g__nn_failed_bool { \__nn_setpar:nn {#1} { 2 * \__nn_last: } }
+            \__nn_setshape:nV {#1} \l__nn_a_tl
+          }
+        {ffn}
+          {
+            \__nn_need:ne {#1} {\__nn_last:}
+            \bool_if:NF \g__nn_failed_bool
+              {
+                \tl_if_empty:NT \l__nn_k_dff_tl
+                  { \tl_set:Ne \l__nn_k_dff_tl { \int_eval:n { 4 * \__nn_last: } } }
+                \__nn_setpar:nn {#1}
+                  { 2 * \__nn_last: * \l__nn_k_dff_tl
+                    + \bool_if:NTF \l__nn_k_bias_bool {1}{0} * ( \l__nn_k_dff_tl + \__nn_last: ) }
+              }
+            \__nn_setshape:nV {#1} \l__nn_a_tl
+          }
         {choice} { \__nn_merge_equal:n {#1} \__nn_setshape:nV {#1} \l__nn_a_tl }
         {recurrent}
           {
@@ -1074,8 +1413,12 @@
             \__nn_need:ne {#1} {\l__nn_k_dmodel_tl}
             \bool_if:NF \g__nn_failed_bool
               {
-                \str_if_eq:eeF { \__nn_last: } { \l__nn_k_dmodel_tl }
-                  { \__nn_error:nnn {NN-SHAPE} {#1} {last~dimension~differs~from~dmodel} }
+                \seq_map_inline:Nn \l__nn_tmpb_seq
+                  {
+                    \__nn_split:n {##1}
+                    \str_if_eq:eeF { \__nn_last: } { \l__nn_k_dmodel_tl }
+                      { \__nn_error:nnn {NN-SHAPE} {#1} {last~dimension~differs~from~dmodel} }
+                  }
                 \int_compare:nNnF { \int_mod:nn {\l__nn_k_dmodel_tl} {\l__nn_k_heads_tl} } = {0}
                   { \__nn_error:nnn {NN-CONV} {#1} {dmodel~not~divisible~by~heads} }
                 \__nn_setpar:nn {#1}
@@ -1165,6 +1508,8 @@
         {embed-en}{Embedding} {embed-pt}{Embedding} {attention-en}{Attention}
         {attention-pt}{Atenção} {recurrent-en}{Recurrent} {recurrent-pt}{Recorrente}
         {sample-en}{Sample} {sample-pt}{Amostra}
+        {addnorm-en}{Add~\&~norm} {addnorm-pt}{Soma~e~norm.}
+        {ffn-en}{Feed~forward} {ffn-pt}{Feed-forward}
       }
       {#1}
   }
@@ -1184,12 +1529,28 @@
                         {concat}{concat} } } }
             {recurrent}
               { \tl_set:Ne \l__nn_text_tl { \text_uppercase:n { \l__nn_k_type_tl } } }
+            {posenc} { \tl_set:Nn \l__nn_text_tl {$+$} }
+            {attention}
+              {
+                \tl_set:Ne \l__nn_text_tl
+                  {
+                    \bool_lazy_or:nnTF { \l__nn_k_masked_bool } { \l__nn_k_cross_bool }
+                      {
+                        \bool_if:NTF \l__nn_k_masked_bool
+                          { \str_if_eq:VnTF \l__nn_lang_tl {pt} {Atenção~mascarada} {Masked~attention} }
+                          { \str_if_eq:VnTF \l__nn_lang_tl {pt} {Atenção~cruzada} {Cross-attention} }
+                      }
+                      { \__nn_name:n {attention} }
+                  }
+              }
           }
           { \tl_set:Ne \l__nn_text_tl { \__nn_name:n { \l__nn_b_tl } } }
       }
     \tl_if_empty:NF \l__nn_k_act_tl
       { \tl_put_right:Ne \l__nn_text_tl { \exp_not:N \\ \l__nn_k_act_tl } }
-    \int_compare:nNnT {\l__nn_k_repeat_tl} > {1}
+    \prop_if_in:NnT \g__nn_coll_prop {#1}
+      { \tl_put_right:Ne \l__nn_text_tl { \exp_not:n { ~$\times$ } \prop_item:Nn \g__nn_coll_prop {#1} } }
+    \bool_lazy_and:nnT { \l__nn_showrep_bool } { \int_compare_p:nNn {\l__nn_k_repeat_tl} > {1} }
       { \tl_put_right:Ne \l__nn_text_tl { \exp_not:n { ~$\times$ } \l__nn_k_repeat_tl } }
     \str_if_eq:VnT \l__nn_shapes_tl {node}
       {
@@ -1222,6 +1583,15 @@
 % position of node #1 in centimetres, from its level and its slot in the level
 \cs_new_protected:Npn \__nn_xy:n #1
   {
+    \__nn_load:n {#1}
+    \tl_if_empty:NTF \l__nn_k_at_tl { \__nn_autoxy:n {#1} }
+      {
+        \tl_set:Ne \l__nn_x_tl { \clist_item:Vn \l__nn_k_at_tl {1} }
+        \tl_set:Ne \l__nn_y_tl { \clist_item:Vn \l__nn_k_at_tl {2} }
+      }
+  }
+\cs_new_protected:Npn \__nn_autoxy:n #1
+  {
     \tl_set:Ne \l__nn_a_tl { \prop_item:Nn \l__nn_level_prop {#1} }
     \tl_set:Ne \l__nn_b_tl
       { \fp_eval:n { \prop_item:Nn \g__nn_pos_prop {#1}
@@ -1233,9 +1603,24 @@
       }
       {
         \tl_set:Ne \l__nn_x_tl { \fp_eval:n { \l__nn_b_tl * \dim_to_fp:n {\l__nn_tsep_tl} / \dim_to_fp:n {1cm} } }
-        \tl_set:Ne \l__nn_y_tl { \fp_eval:n { - \l__nn_a_tl * \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} } }
+        \tl_set:Ne \l__nn_y_tl
+          { \fp_eval:n { \str_if_eq:VnTF \l__nn_dir_tl {up} {} {-} \l__nn_a_tl
+              * \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} } }
       }
   }
+\cs_new:Npn \__nn_kind:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {attention}{ \__nn_paint:n {hid} } {addnorm}{ \__nn_paint:n {in} }
+        {norm}{ \__nn_paint:n {in} } {ffn}{ \__nn_paint:n {out} }
+        {embed}{ \__nn_paint:n {in} } {dense}{ \__nn_paint:n {hid} }
+        {act}{ \__nn_paint:n {out} }
+      }
+      {}
+  }
+\cs_generate_variant:Nn \__nn_kind:n {e}
+\cs_new:Npn \__nn_paint:n #1 { , draw=nn@#1 , fill=nn@#1 fill }
 \cs_new_protected:Npn \__nn_shape:n #1
   {
     \__nn_xy:n {#1}
@@ -1246,9 +1631,13 @@
         \exp_not:N \ModelTeXViewShape
           [ at={ \l__nn_c_tl } , nn~layer
             \str_case_e:nnF { \prop_item:Nn \g__nn_type_prop {#1} }
-              { {merge}{ \str_if_eq:VnF \l__nn_k_op_tl {concat} {,nn~op,rounded~corners=3mm,minimum~width=6mm,minimum~height=6mm} }
+              { {posenc}{,nn~op} {merge}{ \str_if_eq:VnF \l__nn_k_op_tl {concat} {,nn~op,rounded~corners=3mm,minimum~width=6mm,minimum~height=6mm} }
                 {sample}{,dashed} }
               { }
+            \bool_if:NT \l__nn_kind_bool { \__nn_kind:e { \prop_item:Nn \g__nn_type_prop {#1} } }
+            \tl_if_empty:NF \l__nn_boxw_tl
+              { \str_case_e:nnF { \prop_item:Nn \g__nn_type_prop {#1} } { {posenc}{} {merge}{} }
+                  { , minimum~width = \l__nn_boxw_tl } }
             \tl_if_empty:NF \l__nn_k_style_tl { , \exp_not:V \l__nn_k_style_tl } ]
           {box} {#1} { \exp_not:V \l__nn_text_tl }
       }
@@ -1259,6 +1648,8 @@
     \str_if_eq:VnTF \l__nn_dir_tl {right}
       { \tl_set:Nn \l__nn_a_tl {east} \tl_set:Nn \l__nn_b_tl {west} \tl_set:Nn \l__nn_c_tl {north} }
       { \tl_set:Nn \l__nn_a_tl {south} \tl_set:Nn \l__nn_b_tl {north} \tl_set:Nn \l__nn_c_tl {east} }
+    \str_if_eq:VnT \l__nn_dir_tl {up}
+      { \tl_set:Nn \l__nn_a_tl {north} \tl_set:Nn \l__nn_b_tl {south} }
     \tl_clear:N \l__nn_text_tl
     \str_if_eq:VnT \l__nn_shapes_tl {edge}
       {
@@ -1267,14 +1658,37 @@
       }
     \str_case:nn {#1}
       {
+        {res}
+          {
+            \str_if_eq:VnTF \l__nn_dir_tl {right}
+              { \__nn_curve:eeee {nn@skip} {#2} {#3} {north} }
+              { \__nn_curve:eeee {nn@res#4} {#2} {#3} {\l__nn_dir_tl} }
+          }
+        {route}
+          { \ModelTeXViewAnnotation { \nn@route {#2} {#3} #4 } }
         {data}
           {
+            \__nn_inputs:n {#3}
+            \bool_lazy_all:nTF
+              {
+                { \str_if_eq_p:ee { \prop_item:Nn \g__nn_type_prop {#3} } {attention} }
+                { \str_if_eq_p:Vn \l__nn_dir_tl {up} }
+                { \bool_lazy_or_p:nn { ! \tl_if_empty_p:n {#4} }
+                    { \int_compare_p:nNn { \seq_count:N \l__nn_tmpb_seq } = {1} } }
+              }
+              {
+                \tl_if_empty:nTF {#4}
+                  { \ModelTeXViewAnnotation { \nn@fork {#3} {#2.north} } }
+                  { \ModelTeXViewAnnotation { \nn@port {#2} {#3} {#4} } }
+              }
+              {
             \use:e
               {
                 \exp_not:N \ModelTeXViewEdge [ draw=nn@ink , label~pos=
                   \str_if_eq:VnTF \l__nn_dir_tl {right} {n} {e} ]
                   {arrow} { nne \int_use:N \l_tmpa_int }
                   {#2.\l__nn_a_tl} {#3.\l__nn_b_tl} { \exp_not:V \l__nn_text_tl }
+              }
               }
           }
         {skip}      { \__nn_curve:eeee {nn@skip} {#2} {#3} {\l__nn_c_tl} }
@@ -1313,6 +1727,54 @@
           { \fp_eval:n { \g__nn_total_tl + \prop_item:Nn \g__nn_par_prop {##1} } }
       }
   }
+% sine mark beside a positional encoding
+\cs_new_protected:Npn \__nn_posmark:n #1
+  {
+    \str_if_eq:eeT { \prop_item:Nn \g__nn_type_prop {#1} } {posenc}
+      {
+        \__nn_load:n {#1}
+        \use:e { \exp_not:N \ModelTeXViewAnnotation { \exp_not:c {nn@pos \l__nn_k_side_tl} {#1} } }
+      }
+  }
+% enlarged internals of one layer, drawn below the diagram
+\cs_new_protected:Npn \__nn_zoom:n #1
+  {
+    \__nn_load:n {#1}
+    \__nn_inputs:n {#1}
+    \__nn_split:e { \seq_item:Nn \l__nn_tmpb_seq {1} }
+    \tl_set:Ne \l__nn_a_tl { \prop_item:Nn \g__nn_type_prop {#1} }
+    \prop_gput:NnV \g__nn_info_prop {zoom} \l__nn_a_tl
+    \str_case:Vn \l__nn_a_tl
+      {
+        {recurrent}
+          {
+            \tl_if_empty:NT \l__nn_k_type_tl { \tl_set:Nn \l__nn_k_type_tl {rnn} }
+            \use:e { \exp_not:N \ModelTeXViewAnnotation
+              { \exp_not:N \nn@zoomin {#1} { \exp_not:n { \def \nn@hl {none} \nn@sethl }
+                  \exp_not:c { nn@cell \l__nn_k_type_tl } } } }
+          }
+        {attention}
+          {
+            \use:e { \exp_not:N \ModelTeXViewAnnotation
+              { \exp_not:N \nn@zoomin {#1} { \exp_not:N \nn@zatt
+                  { \bool_if:NT \l__nn_k_masked_bool {Mask} } } } }
+          }
+        {ffn}
+          {
+            \tl_if_empty:NT \l__nn_k_dff_tl { \tl_set:Ne \l__nn_k_dff_tl { \int_eval:n { 4 * \__nn_last: } } }
+            \use:e { \exp_not:N \ModelTeXViewAnnotation
+              { \exp_not:N \nn@zoomin {#1} { \exp_not:N \nn@zffn { \__nn_last: } { \l__nn_k_dff_tl } } } }
+          }
+        {dense}
+          { \ModelTeXViewAnnotation { \nn@zoomin {#1} { \nn@zneuron } } }
+      }
+  }
+\cs_new_protected:Npn \__nn_checkzoom:n #1
+  {
+    \str_case_e:nnF { \prop_item:Nn \g__nn_type_prop {#1} }
+      { {recurrent}{} {attention}{} {ffn}{} {dense}{} }
+      { \__nn_error:nnn {NN-VIEW} {#1} {this~layer~cannot~be~zoomed} }
+  }
 \cs_new_protected:Npn \__nn_emit:
   {
     \tl_if_empty:NT \l__nn_tsep_tl { \tl_set:Nn \l__nn_tsep_tl {20mm} }
@@ -1328,10 +1790,13 @@
         \seq_map_function:NN \g__nn_nodes_seq \__nn_shape:n
         \seq_map_inline:Nn \g__nn_groups_seq { \__nn_group:nn ##1 }
         \seq_map_inline:Nn \g__nn_edges_seq { \__nn_edge:nnnn ##1 }
+        \seq_map_function:NN \g__nn_nodes_seq \__nn_posmark:n
       }
       { \__nn_otherview: }
     \seq_map_inline:Nn \g__nn_views_seq
       { \ModelTeXViewAnnotation {##1} }
+    \str_if_eq:VnT \l__nn_view_tl {layer}
+      { \seq_map_function:NN \g__nn_zoom_seq \__nn_zoom:n }
     \str_if_eq:VnT \l__nn_params_tl {total}
       {
         \ModelTeXViewAnnotation
@@ -1513,6 +1978,34 @@
       }
   }
 \cs_new:Npn \__nn_word:nn #1#2 { \str_if_eq:VnTF \l__nn_lang_tl {pt} {#2} {#1} }
+% vertical bars between input, hidden and output layers
+\seq_new:N \l__nn_hx_seq
+\cs_new_protected:Npn \__nn_separators:
+  {
+    \seq_clear:N \l__nn_hx_seq \tl_clear:N \l__nn_inx_tl \tl_clear:N \l__nn_outx_tl
+    \seq_map_inline:Nn \g__nn_nodes_seq
+      {
+        \__nn_xy:n {##1}
+        \str_case_e:nn { \prop_item:Nn \g__nn_role_prop {##1} }
+          {
+            {in} { \tl_set_eq:NN \l__nn_inx_tl \l__nn_x_tl }
+            {out} { \tl_set_eq:NN \l__nn_outx_tl \l__nn_x_tl }
+            {hid} { \seq_put_right:NV \l__nn_hx_seq \l__nn_x_tl }
+          }
+      }
+    \int_zero:N \l_tmpa_int
+    \bool_lazy_or:nnF { \seq_if_empty_p:N \l__nn_hx_seq } { \tl_if_empty_p:N \l__nn_inx_tl }
+      { \__nn_bar:e { \fp_eval:n { ( \l__nn_inx_tl + \seq_item:Nn \l__nn_hx_seq {1} ) / 2 } } }
+    \bool_lazy_or:nnF { \seq_if_empty_p:N \l__nn_hx_seq } { \tl_if_empty_p:N \l__nn_outx_tl }
+      { \__nn_bar:e { \fp_eval:n { ( \l__nn_outx_tl + \seq_item:Nn \l__nn_hx_seq {-1} ) / 2 } } }
+    \prop_gput:Nne \g__nn_info_prop {separators} { \int_use:N \l_tmpa_int }
+  }
+\cs_new_protected:Npn \__nn_bar:n #1
+  {
+    \int_incr:N \l_tmpa_int
+    \__nn_pic:n { \exp_not:N \nn@bar {#1} { \l__nn_top_tl } }
+  }
+\cs_generate_variant:Nn \__nn_bar:n {e}
 \cs_new_protected:Npn \__nn_neuronview:
   {
     \__nn_roles:
@@ -1523,6 +2016,8 @@
     \__nn_pic:n { \exp_not:n { \begin{pgfonlayer}{background} } }
     \seq_map_inline:Nn \g__nn_edges_seq { \__nn_fan:nnnn ##1 }
     \__nn_pic:n { \exp_not:n { \end{pgfonlayer} } }
+    \bool_lazy_and:nnT { \l__nn_sep_bool } { \str_if_eq_p:Vn \l__nn_dir_tl {right} }
+      { \__nn_separators: }
     \str_if_eq:VnTF \l__nn_detail_tl {full}
       { \seq_map_function:NN \g__nn_nodes_seq \__nn_fulltitle:n }
       { \bool_if:NT \l__nn_titles_bool { \__nn_titles: } }
@@ -2033,6 +2528,7 @@
   {
     \seq_gclear:N \g__nn_nodes_seq  \seq_gclear:N \g__nn_edges_seq
     \seq_gclear:N \g__nn_views_seq  \seq_gclear:N \g__nn_groups_seq
+    \seq_gclear:N \g__nn_zoom_seq   \prop_gclear:N \g__nn_coll_prop
     \prop_gclear:N \g__nn_type_prop \prop_gclear:N \g__nn_opts_prop
     \prop_gclear:N \g__nn_label_prop \prop_gclear:N \g__nn_shape_prop
     \prop_gclear:N \g__nn_par_prop  \tl_gclear:N \g__nn_prev_tl
@@ -2042,7 +2538,8 @@
     \bool_set_false:N \l__nn_mono_bool
     \keys_set:nn { nn / env }
       { direction=right, shapes=none, params=none, language=en, chain=true,
-        draw=true, level~sep=, track~sep=, name=, view=layer, max~units=6, unit~labels=false, layer~titles=true, detail=units, kernels=false }
+        draw=true, level~sep=, track~sep=, name=, view=layer, max~units=6, unit~labels=false, layer~titles=true, detail=units, kernels=false, kind~colors=false, box~width=, show~repeat=true,
+        collapse=false, separators=false }
     \keys_set:nn { nn / env } {#1}
     \str_case:Vn \l__nn_view_tl
       {
@@ -2064,6 +2561,83 @@
         \tl_if_empty:NT \l__nn_tsep_tl { \tl_set:Nn \l__nn_tsep_tl {38mm} }
       }
   }
+%    \end{modeltexmanualcode}
+% \paragraph{Automatic collapsing.} Runs after the parameter total, so only the
+% drawing changes. A layer absorbs its only successor when both have the same
+% type, options, label, shape and parameters.
+%    \begin{modeltexmanualcode}
+\seq_new:N \l__nn_edges_seq
+\int_new:N \l__nn_from_int \int_new:N \l__nn_to_int
+\tl_new:N \l__nn_next_tl \bool_new:N \l__nn_more_bool
+\cs_new_protected:Npn \__nn_collapse:
+  {
+    \seq_map_inline:Nn \l__nn_order_seq
+      {
+        \seq_if_in:NnT \g__nn_nodes_seq {##1}
+          {
+            \bool_set_true:N \l__nn_more_bool
+            \bool_while_do:Nn \l__nn_more_bool { \__nn_absorb:n {##1} }
+          }
+      }
+    \__nn_toposort:
+  }
+\cs_new:Npn \__nn_sig:n #1
+  {
+    \prop_item:Nn \g__nn_type_prop {#1} | \prop_item:Nn \g__nn_opts_prop {#1} |
+    \prop_item:Nn \g__nn_label_prop {#1} | \prop_item:Nn \g__nn_shape_prop {#1} |
+    \prop_item:Nn \g__nn_par_prop {#1}
+  }
+\cs_generate_variant:Nn \__nn_sig:n {V}
+\cs_new_protected:Npn \__nn_absorb:n #1
+  {
+    \bool_set_false:N \l__nn_more_bool
+    \int_zero:N \l__nn_from_int \tl_clear:N \l__nn_next_tl
+    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_succ:nnnnn {#1} ##1 }
+    \bool_lazy_and:nnT
+      { \int_compare_p:nNn { \l__nn_from_int } = {1} } { ! \tl_if_empty_p:N \l__nn_next_tl }
+      {
+        \int_zero:N \l__nn_to_int
+        \seq_map_inline:Nn \g__nn_edges_seq { \__nn_pred:nnnnn { \l__nn_next_tl } ##1 }
+        \bool_lazy_and:nnT
+          { \int_compare_p:nNn { \l__nn_to_int } = {1} }
+          { \str_if_eq_p:ee { \__nn_sig:n {#1} } { \__nn_sig:V \l__nn_next_tl } }
+          { \__nn_merge_nodes:nV {#1} \l__nn_next_tl \bool_set_true:N \l__nn_more_bool }
+      }
+  }
+\cs_new_protected:Npn \__nn_succ:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:nnT {#1} {#3}
+      {
+        \int_incr:N \l__nn_from_int
+        \str_if_eq:nnT {#2} {data} { \tl_set:Nn \l__nn_next_tl {#4} }
+      }
+  }
+\cs_new_protected:Npn \__nn_pred:nnnnn #1#2#3#4#5
+  { \str_if_eq:eeT {#1} {#4} { \int_incr:N \l__nn_to_int } }
+\cs_new_protected:Npn \__nn_merge_nodes:nn #1#2
+  {
+    \seq_clear:N \l__nn_edges_seq
+    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_rewire:nnnnnn {#1}{#2} ##1 }
+    \seq_gset_eq:NN \g__nn_edges_seq \l__nn_edges_seq
+    \seq_gremove_all:Nn \g__nn_nodes_seq {#2}
+    \seq_map_inline:Nn \g__nn_groups_seq
+      { \seq_gremove_all:cn { g__nn_grp_ \use_i:nn ##1 _seq } {#2} }
+    \prop_gput:Nne \g__nn_coll_prop {#1}
+      { \int_eval:n { 0 \prop_item:Nn \g__nn_coll_prop {#1} + \prop_if_in:NnTF \g__nn_coll_prop {#1} {1} {2} } }
+  }
+\cs_generate_variant:Nn \__nn_merge_nodes:nn {nV}
+\cs_new_protected:Npn \__nn_rewire:nnnnnn #1#2#3#4#5#6
+  {
+    \str_if_eq:nnTF {#4} {#2}
+      { \seq_put_right:Nn \l__nn_edges_seq {{#3}{#1}{#5}{#6}} }
+      {
+        \bool_lazy_and:nnF { \str_if_eq_p:nn {#4} {#1} } { \str_if_eq_p:nn {#5} {#2} }
+          { \seq_put_right:Nn \l__nn_edges_seq {{#3}{#4}{#5}{#6}} }
+      }
+  }
+%    \end{modeltexmanualcode}
+% \paragraph{End of the environment.}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__nn_end:
   {
     \__nn_validate:
@@ -2075,6 +2649,8 @@
     \bool_if:NF \g__nn_failed_bool
       {
         \__nn_total:
+        \bool_if:NT \l__nn_collapse_bool { \__nn_collapse: }
+        \seq_map_function:NN \g__nn_zoom_seq \__nn_checkzoom:n
         \str_if_eq:VnT \l__nn_view_tl {neuron} { \__nn_checkneuron: }
         \bool_lazy_and:nnT { \l__nn_draw_bool } { ! \g__nn_failed_bool }
           {
@@ -2258,6 +2834,8 @@
   { \__nn_assert:nnn {stroke~#1-#2-#3} { \prop_item:Nn \g__nn_stroke_prop {#1-#2-#3} } {#4} }
 \NewDocumentCommand \NNAssertInfo { m m }
   { \__nn_assert:nnn {#1} { \prop_item:Nn \g__nn_info_prop {#1} } {#2} }
+\NewDocumentCommand \NNAssertCollapsed { m m }
+  { \__nn_assert:nnn {collapsed~#1} { \prop_item:Nn \g__nn_coll_prop {#1} } {#2} }
 \NewDocumentCommand \NNAssertDrawn { m m }
   { \__nn_assert:nnn {drawn~units~of~#1} { \prop_item:Nn \g__nn_drawn_prop {#1} } {#2} }
 \NewDocumentCommand \NNAssertWeights { m m }
@@ -2376,10 +2954,6 @@
   \node[nn op,minimum size=7mm] (#1s) at ([xshift=-19mm]#1p) {$\sim$};
   \node[nn small,align=center,anchor=east] at ([xshift=-1mm]#1s.west) {\nn@wPos};
   \draw[nn flow] (#1w) -- (#1e);\draw[nn flow] (#1e) -- (#1p);\draw[nn flow] (#1s) -- (#1p);}
-% three arrows V, K, Q into box #1 from a fork under it
-\def\nn@fork#1#2{\coordinate (nnf) at ([yshift=-5mm]#1.south);
-  \draw[nn plain] (#2) -- (nnf);
-  \foreach \nnd in {-9,0,9}{\draw[nn flow] (nnf) -| ([xshift=\nnd mm]#1.south);}}
 \def\nn@trends#1#2{%
   \nn@tb{lin}{(7.2,#1)}{hid}{\nn@wLin}\nn@tb{soft}{(7.2,#1+1)}{out}{Softmax}
   \node[nn small] (pr) at (7.2,#1+2) {\nn@wPr};
@@ -2430,6 +3004,61 @@
   \end{pgfonlayer}
   \node[nn small,align=center,anchor=east] at ([xshift=-1mm]enc.west) {\nn@wEnc\\#3$\times$ \nn@wL};
   \node[nn small,align=center,anchor=west] at ([xshift=1mm]dec.east) {\nn@wDec\\#3$\times$ \nn@wL};}
+\def\nn@nstack#1#2#3{\begin{pgfonlayer}{background}
+    \node[draw=nn@ink,rounded corners=8pt,fill=white,fit={#2},inner xsep=8mm,inner ysep=2.5mm] (nnst) {};
+  \end{pgfonlayer}
+  \def\nn@s{#1}\def\nn@l{left}%
+  \ifx\nn@s\nn@l\node[nn small,align=center,anchor=east] at ([xshift=-1mm]nnst.west) {#3};
+  \else\node[nn small,align=center,anchor=west] at ([xshift=1mm]nnst.east) {#3};\fi}
+\def\nn@posmark#1#2{\node[nn op,minimum size=7mm] (nnpm) at ([xshift=#2 19mm]#1) {$\sim$};
+  \draw[nn flow] (nnpm) -- (#1);}
+\def\nn@posleft#1{\nn@posmark{#1}{-}}
+\def\nn@posright#1{\nn@posmark{#1}{+}}
+% residual connections for direction up and down
+\def\nn@resv#1#2#3#4#5{\def\nn@d{#3}\def\nn@up{up}%
+  \ifx\nn@d\nn@up\def\nn@a{north}\def\nn@o{3mm}\else\def\nn@a{south}\def\nn@o{-3mm}\fi
+  \draw[nn plain] (#1.\nn@a) -- ([yshift=\nn@o]#1.\nn@a);
+  \draw[nn flow,rounded corners=3pt] ([yshift=\nn@o]#1.\nn@a) -| ([xshift=#4]#2.#5) -- (#2.#5);}
+\def\nn@resright#1#2#3{\nn@resv{#1}{#2}{#3}{4mm}{east}}
+\def\nn@resleft#1#2#3{\nn@resv{#1}{#2}{#3}{-4mm}{west}}
+% attention ports (direction up): v left, k middle, q right
+\def\nn@fork#1#2{\coordinate (nnf) at ([yshift=-5mm]#1.south);
+  \draw[nn plain] (#2) |- (nnf);
+  \foreach \nnd in {-9,0,9}{\draw[nn flow] (nnf) -| ([xshift=\nnd mm]#1.south);}}
+\def\nn@portoffsets#1{\def\nn@p{#1}\def\nn@q{q}\def\nn@k{k}\def\nn@v{v}\def\nn@kv{kv}%
+  \ifx\nn@p\nn@q\def\nn@off{9}\else\ifx\nn@p\nn@k\def\nn@off{0}\else
+  \ifx\nn@p\nn@v\def\nn@off{-9}\else\ifx\nn@p\nn@kv\def\nn@off{-9,0}\else\def\nn@off{0}\fi\fi\fi\fi}
+\def\nn@port#1#2#3{\nn@portoffsets{#3}%
+  \draw[nn plain] (#1.north) -- ([yshift=5.5mm]#1.north);
+  \foreach \nnd in \nn@off{\draw[nn flow] ([yshift=5.5mm]#1.north) -| ([xshift=\nnd mm]#2.south);}}
+\def\nn@route#1#2#3#4{\nn@portoffsets{#3}%
+  \coordinate (nnr) at ([yshift=-5mm]#2.south);\coordinate (nnv) at (#4,0);
+  \foreach \nnd in \nn@off{\draw[nn flow,rounded corners=3pt]
+    (#1.north) -- ++(0,.4) -| (nnv |- nnr) -| ([xshift=\nnd mm]#2.south);}}
+% zoom: content below the picture, framed and linked to the layer
+\def\nn@zoomin#1#2{\coordinate (nnzz) at ([yshift=-12mm]current bounding box.south);
+  \begin{scope}[local bounding box=nnzb,shift={(nnzz)}]
+    \begin{scope}[shift={(-5.2,-5)}]#2\end{scope}
+  \end{scope}
+  \draw[nn@accent,dashed,rounded corners=4pt] ([shift={(-.2,.2)}]nnzb.north west)
+    rectangle ([shift={(.2,-.2)}]nnzb.south east);
+  \draw[nn@accent,dashed] (#1.south) -- ([yshift=.2cm]nnzb.north);}
+\def\nn@zatt#1{\def\nn@m{#1}%
+  \nn@gate{zq}{(2,2)}{MatMul $QK^T$}\nn@gate{zs}{(4.6,2)}{$/\sqrt{d_k}$}
+  \ifx\nn@m\empty\draw[nn flow] (zq) -- (zs);\nn@gate{zm}{(6.6,2)}{softmax}\draw[nn flow] (zs) -- (zm);
+  \else\nn@gate{zk}{(6.4,2)}{mask}\nn@gate{zm}{(8.2,2)}{softmax}\draw[nn flow] (zq) -- (zs);
+    \draw[nn flow] (zs) -- (zk);\draw[nn flow] (zk) -- (zm);\fi
+  \nn@gate{zv}{(10.2,2)}{MatMul $V$}\draw[nn flow] (zm) -- (zv);
+  \draw[nn flow] (.2,2) node[left,nn small]{$Q,K$} -- (zq);
+  \draw[nn flow] (10.2,.9) node[below,nn small]{$V$} -- (zv);
+  \draw[nn flow] (zv) -- ++(1.4,0);}
+\def\nn@zffn#1#2{\nn@gate{za}{(2.4,2)}{Linear $#1\to#2$}\nn@gate{zr}{(5.6,2)}{ReLU}
+  \nn@gate{zb}{(8.8,2)}{Linear $#2\to#1$}
+  \draw[nn flow] (0,2) -- (za);\draw[nn flow] (za) -- (zr);\draw[nn flow] (zr) -- (zb);
+  \draw[nn flow] (zb) -- ++(2,0);}
+\def\nn@zneuron{\nn@drawneuron{1.3/{$x_1$}/{$w_1$},0/{$x_2$}/{$w_2$},-1.3/{$x_n$}/{$w_n$}}%
+  {$z$}{$\varphi$}{$y$}{$b$}{(-.6,.02) .. controls (-.1,.02) and (.1,.62) .. (.6,.62)}}
+\def\nn@bar#1#2{\draw[nn@ink,line width=.8pt] (#1,-#2-.1) -- (#1,#2+.1);}
 \def\nn@dims#1{\nn@dimsloop#1x\nn@end}
 \def\nn@dimsloop#1x#2\nn@end{#1\ifx\relax#2\relax\else$\times$\nn@dimsloop#2\nn@end\fi}
 \def\nn@skip#1#2#3{%
@@ -2613,6 +3242,82 @@
   \NNFlatten{f}{}\NNDense[units=10]{d}{}
 \end{neuraldiagram}
 \NNAssertInfo{windows}{2}
+% T28 transformer primitives: one encoder and one decoder layer (d=512, h=8)
+\begin{neuraldiagram}[draw=false,chain=false]
+  \NNInput[shape=Tx512]{x}{}
+  \NNAttention[dmodel=512,heads=8]{a}{}\NNAddNorm{n1}{}
+  \NNFeedForward[dff=2048]{f}{}\NNAddNorm{n2}{}
+  \NNConnect{x}{a}\NNConnect{a}{n1}\NNConnect{n1}{f}\NNConnect{f}{n2}
+  \NNResidual{x}{n1}\NNResidual{n1}{n2}
+\end{neuraldiagram}
+\NNAssertShape{n2}{Tx512}\NNAssertParams{3152384}
+% T29 the whole transformer built from primitives; cross-attention keeps S
+\begin{neuraldiagram}[draw=true,direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+  % encoder
+  \NNInput[at={0,0},shape=T,style={draw=none,fill=none}]{src}{inputs}
+  \NNEmbed[at={0,1.1},vocab=37000,dim=512]{se}{Embedding}
+  \NNPosEncoding[at={0,2.1}]{sp}{}
+  \NNAttention[at={0,3.8},dmodel=512,heads=8,repeat=6]{ea}{Multi-head\\attention}
+  \NNAddNorm[at={0,4.9},repeat=6]{e1}{}
+  \NNFeedForward[at={0,6.3},dff=2048,repeat=6]{ef}{}
+  \NNAddNorm[at={0,7.4},repeat=6]{e2}{}
+  \NNConnect{src}{se} \NNConnect{se}{sp} \NNConnect{sp}{ea}
+  \NNConnect{ea}{e1}  \NNConnect{e1}{ef} \NNConnect{ef}{e2}
+  \NNResidual{sp}{e1} \NNResidual{e1}{e2}
+  % decoder
+  \NNInput[at={7.2,0},shape=S,style={draw=none,fill=none}]{tgt}{outputs\\(shifted right)}
+  \NNEmbed[at={7.2,1.1},vocab=37000,dim=512]{te}{Embedding}
+  \NNPosEncoding[at={7.2,2.1}]{tp}{}
+  \NNAttention[at={7.2,3.8},dmodel=512,heads=8,masked,repeat=6]{da}{Masked multi-head\\attention}
+  \NNAddNorm[at={7.2,4.9},repeat=6]{d1}{}
+  \NNAttention[at={7.2,6.9},dmodel=512,heads=8,cross,repeat=6]{dc}{Multi-head\\cross-attention}
+  \NNAddNorm[at={7.2,8},repeat=6]{d2}{}
+  \NNFeedForward[at={7.2,9.4},dff=2048,repeat=6]{df}{}
+  \NNAddNorm[at={7.2,10.5},repeat=6]{d3}{}
+  \NNDense[at={7.2,11.9},units=37000]{lin}{Linear}
+  \NNAct[at={7.2,12.9},type=softmax]{sm}{Softmax}
+  \NNConnect{tgt}{te} \NNConnect{te}{tp} \NNConnect{tp}{da}
+  \NNConnect{da}{d1}  \NNConnect{d1}{dc.q} \NNRoute[via=3.6]{e2}{dc.kv}
+  \NNConnect{dc}{d2}  \NNConnect{d2}{df} \NNConnect{df}{d3}
+  \NNConnect{d3}{lin} \NNConnect{lin}{sm}
+  \NNResidual{tp}{d1} \NNResidual{d1}{d2} \NNResidual{d2}{d3}
+  % frames
+  \NNStack[side=left]{sp,ea,e2}{encoder\\$6\times$}
+  \NNStack[side=right]{tp,da,d3}{decoder\\$6\times$}
+\end{neuraldiagram}
+\NNAssertShape{e2}{Tx512}\NNAssertShape{dc}{Sx512}\NNAssertShape{sm}{Sx37000}
+\NNAssertParams{101007496}
+% T30 one level of the transformer as a unit
+\begin{neuraldiagram}[draw=false,chain=false]
+  \NNInput[shape=Tx512]{x}{}\NNInput[shape=Sx512]{t}{}
+  \NNEncoderBlock{e}{x}
+  \NNDecoderBlock{d}{t}{e-n2}
+\end{neuraldiagram}
+\NNAssertShape{d-n3}{Sx512}\NNAssertParams{7356416}
+% T31 reusable block, T32 automatic collapsing
+\NNDefine{pair}{\NNDense[units=8]{#1-a}{}\NNDense[units=8]{#1-b}{}}
+\begin{neuraldiagram}[draw=false]
+  \NNInput[shape=8]{x}{}\NNUse[times=2]{pair}{k}
+\end{neuraldiagram}
+\NNAssertShape{k2-b}{8}\NNAssertParams{288}
+\begin{neuraldiagram}[collapse]
+  \NNInput[shape=8]{x}{}\NNUse[times=2]{pair}{k}
+\end{neuraldiagram}
+\NNAssertCollapsed{k1-a}{4}\NNAssertParams{288}
+% T33 zoom into a layer, T34 separators between layer groups
+\begin{neuraldiagram}
+  \NNInput[shape=Tx8]{x}{}\NNRecurrent[type=lstm,hidden=4]{r}{}\NNZoom{r}
+\end{neuraldiagram}
+\NNAssertInfo{zoom}{recurrent}
+\begin{neuraldiagram}
+  \NNInput[shape=Tx512]{x}{}\NNAttention[dmodel=512,heads=8,masked]{a}{}\NNFeedForward{f}{}
+  \NNZoom{a}\NNZoom{f}
+\end{neuraldiagram}
+\NNAssertInfo{zoom}{ffn}
+\begin{neuraldiagram}[view=neuron,separators]
+  \NNInput[shape=3]{x}{}\NNDense[units=4]{h}{}\NNDense[units=4]{g}{}\NNDense[units=2]{y}{}
+\end{neuraldiagram}
+\NNAssertInfo{separators}{2}
 % T19 a view that cannot show a layer says so
 \NNExpectError{NN-VIEW}
 \begin{neuraldiagram}[view=neuron]

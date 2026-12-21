@@ -1,6 +1,6 @@
 # modeltex-neural — análise e especificação
 
-Versão 0.1 da especificação, 2026-12-21. **A versão 0.2.0 do pacote implementa parte deste documento**; a fonte única do que existe é o `modeltex-neural.dtx` (manual em `docs/manual.pdf`, limites na seção "Limits of version 0.2.0"). O restante continua sendo proposta. Diferenças de interface na 0.1.0: as células são desenhadas com `\NNCell` e `\NNUnrolled` (no lugar de `\NNExpand`, `\NNZoom` e `\NNUnroll`), há `view=layer|neuron|volume|graph` (a vista desenrolada é o comando `\NNUnrolled`) e não há a opção `order`.
+Versão 0.1 da especificação, 2026-12-21. **A versão 0.3.0 do pacote implementa parte deste documento**; a fonte única do que existe é o `modeltex-neural.dtx` (manual em `docs/manual.pdf`, limites na seção "Limits of version 0.3.0"). O restante continua sendo proposta. Diferenças de interface na 0.1.0: as células são desenhadas com `\NNCell` e `\NNUnrolled` (no lugar de `\NNExpand`, `\NNZoom` e `\NNUnroll`), há `view=layer|neuron|volume|graph` (a vista desenrolada é o comando `\NNUnrolled`) e não há a opção `order`.
 
 ## 1. Problema
 
