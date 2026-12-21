@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-Nenhum pacote em desenvolvimento.
+- `modeltex-neural` — em implementação (reservado em 2026-12-21).
 
 ## Notas do ModelTeX-dimensional
 
@@ -44,10 +44,6 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 - Adamson, C. (2010). *Star Schema: The Complete Reference*. McGraw-Hill.
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
-
-## Próximo pacote: 2. `modeltex-neural`
-
-Escolha expressa do autor (2026-12-21): é o próximo a ser implementado. Diagramas de redes neurais: camadas, formas e parâmetros, recorrências e desenrolamento, células abertas (LSTM, GRU), neurônio, redes antagonistas e transformers. O repositório básico e a especificação detalhada estão em https://github.com/xexeo/ModelTeX-neural (`ESPECIFICACAO.md`). Ainda sem card no catálogo do hub: completar o bootstrap ao iniciar, e responder antes às questões em aberto da especificação.
 
 ## Em seguida (itens 3 a 14)
 
