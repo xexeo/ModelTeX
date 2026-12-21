@@ -20,8 +20,10 @@
       </a>
       <nav class="nav-links">
         <a href="#overview">Visão Geral</a>
+        <a href="#examples">Exemplos</a>
         <a href="#quickref">Referência Rápida</a>
         <a href="#references">Referências</a>
+        <a href="../manual.pdf">Manual PDF</a>
         <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
         <span class="lang-switch" aria-label="Idioma">
           <a href="../"><span class="flag flag-us"></span>EN</a>
@@ -36,16 +38,16 @@
       <div class="wrap">
         <div class="hero-logo-wrap"><img class="hero-logo" src="../logo.svg" alt="Logo modeltex-block"></div>
         <div class="badges">
-          <span class="badge wip">Em desenvolvimento · v0.1.0-dev</span>
+          <span class="badge stable">v0.1.0 · OMG DD 1.1</span>
           <span class="badge">Engenharia de Controle · Funções de Transferência · Realimentação</span>
-          <span class="badge">OMG DD 1.1</span>
+          <span class="badge">pdfLaTeX e LuaLaTeX</span>
           <span class="badge">LPPL 1.3c</span>
         </div>
         <h1>Diagramas de Blocos de Sistemas de Controle em LaTeX e TikZ</h1>
-        <p class="lead">Desenhe <strong>Diagramas de Blocos de Controle</strong> seguindo Ogata, Åström &amp; Murray e Simulink — Funções de Transferência, Junções Somadoras, Pontos de Ramificação, Triângulos de Ganho, blocos Não Lineares/Saturação e malhas ortogonais de realimentação sobre <code>modeltex-base</code> (OMG DD 1.1).</p>
+        <p class="lead">Desenhe <strong>Diagramas de Blocos de Controle</strong> seguindo Ogata, Åström &amp; Murray e Simulink — Funções de Transferência, Junções Somadoras, Pontos de Ramificação, Triângulos Direcionais de Ganho, Blocos Não Lineares, Subsistemas e malhas ortogonais de realimentação sobre <code>modeltex-base</code> (OMG DD 1.1).</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-block">GitHub</a>
-          <a class="btn btn-secondary" href="#overview">Manual (em breve)</a>
+          <a class="btn btn-secondary" href="../manual.pdf">Manual (PDF)</a>
           <a class="btn btn-secondary" href="#quickref">Referência rápida</a>
           <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
         </div>
@@ -54,47 +56,79 @@
 
     <section class="alt" id="overview">
       <div class="wrap">
-        <h2 class="sec-title">Arquitetura Planejada (Em Desenvolvimento)</h2>
-        <p class="sec-sub">Este pacote está em implementação a partir de fonte literária única (<code>modeltex-block.dtx</code>), com verificação em pdfLaTeX e LuaLaTeX e modo estritamente preto e branco <code>[monochrome]</code>.</p>
+        <h2 class="sec-title">Modelagem de Controle sobre OMG DD 1.1</h2>
+        <p class="sec-sub">Gerado a partir de fonte literária única em 4 fases (<code>modeltex-block.dtx</code>), com suíte executável de 5 testes em pdfLaTeX e LuaLaTeX.</p>
         <div class="cards-3">
           <article class="card">
             <span class="pill-tag">Blocos e Não Linearidades</span>
-            <h3>Funções de Transferência, Ganhos e Saturação</h3>
-            <p>Retângulos de funções de transferência LTI, triângulos direcionais de ganho, integradores e blocos não lineares com curvas de saturação, zona morta e relé.</p>
+            <h3>Funções de Transferência, Ganhos e Curvas</h3>
+            <p>Retângulos de funções de transferência LTI (<code>\BlockTF</code>), triângulos direcionais de ganho (<code>\BlockGain</code>), blocos não lineares com curvas de saturação, zona morta e relé (<code>\BlockNonlinear</code>) e contêineres <code>\BlockSubsystem</code>.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Junções e Malhas</span>
             <h3>Somadores e Realimentação</h3>
-            <p>Junções somadoras com sinais explícitos por porta (<code>+</code>/<code>-</code>), pontos de derivação, entradas de perturbação e malhas ortogonais de realimentação.</p>
+            <p>Junções somadoras (<code>\BlockSum</code>) com sinais <code>+</code>/<code>-</code> no perímetro ou quadrantes, pontos de derivação (<code>\BlockBranch</code>), terminais (<code>\BlockTerminal</code>), setas (<code>\BlockSignal</code>) e malhas ortogonais <code>\BlockFeedback</code>.</p>
           </article>
           <article class="card">
             <span class="pill-tag">OMG DD 1.1 e Monocromático</span>
             <h3>Validação e Impressão P&amp;B</h3>
-            <p>Validação em fase 1, vínculo de domínio (<code>model=</code>), <code>\ModelTeXSetStyle</code> e saída estritamente P&amp;B <code>[monochrome]</code>.</p>
+            <p>Validação em fase 1 de IDs, extremidades e grupos, vínculo de domínio (<code>model=</code>), <code>bounds=</code>/<code>waypoints=</code> explícitos, <code>\ModelTeXSetStyle</code> e saída estritamente P&amp;B <code>[monochrome]</code>.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="quickref">
+    <section id="examples">
       <div class="wrap">
-        <h2 class="sec-title">Referência Rápida (API Preliminar)</h2>
-        <p class="sec-sub">Sintaxe em desenvolvimento sobre <code>modeltex-base</code> (OMG DD 1.1):</p>
-        <pre><code>\begin{blockdiagram}
-  \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
-  \BlockSum[at={(2,0)},west=+,south=-]{sum1}
-  \BlockTF[at={(4.5,0)}]{g}{$G(s)$}
-  \BlockBranch[at={(6.8,0)}]{br1}
-  \BlockTerminal[at={(8.5,0)}]{y}{$Y(s)$}
-  \BlockTF[at={(4.5,-2)}]{h}{$H(s)$}
-  \BlockSignal{r}{sum1}{} \BlockSignal{sum1}{g}{$E(s)$}
-  \BlockSignal{g}{br1}{} \BlockSignal{br1}{y}{}
-  \BlockSignal[route=vh]{br1}{h}{} \BlockSignal[route=hv]{h}{sum1}{}
-\end{blockdiagram}</code></pre>
+        <h2 class="sec-title">Exemplos Renderizados</h2>
+        <p class="sec-sub">Compilados diretamente dos exemplos independentes em <code>examples/</code> com pdfLaTeX e rasterizados a 180 DPI.</p>
+        <div class="cards-2">
+          <article class="card">
+            <span class="pill-tag">Malha Fechada · R(s) → Y(s)</span>
+            <h3>Sistema Canônico com Realimentação e Perturbação</h3>
+            <div class="fig"><img src="../ex-feedback.png" alt="Diagrama de blocos de sistema em malha fechada canônico com referência R(s), somadores, controlador C(s), perturbação D(s), planta G(s), derivação, sensor H(s) e saída Y(s)"></div>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Cascata e Não Linear · Subsistemas</span>
+            <h3>PID em Cascata + Saturação + Ganho + Ruído</h3>
+            <div class="fig"><img src="../ex-nonlinear-cascade.png" alt="Controle PID em cascata com bloco não linear de saturação, triângulos de ganho direto e reverso, planta, ruído de medição N(s) e subsistemas tracejados"></div>
+          </article>
+          <article class="card wide">
+            <span class="pill-tag">Monocromático · Impressão P&amp;B</span>
+            <h3>Malha de Realimentação Unitária Estritamente Preto e Branco (<code>\begin{blockdiagram}[monochrome]</code>)</h3>
+            <div class="fig"><img src="../ex-monochrome.png" alt="Diagrama de blocos estritamente preto e branco com ganho Kp, blocos não lineares de relé e zona morta, perturbação d(t), planta e realimentação unitária ortogonal"></div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="alt" id="references">
+    <section class="alt" id="quickref">
+      <div class="wrap">
+        <h2 class="sec-title">Referência Rápida e Compilação</h2>
+        <p class="sec-sub">Requer <code>modeltex-base</code> v0.6.5+. Envolva as declarações em <code>\begin{blockdiagram}[opções]</code> (tipo <code>block/control</code>):</p>
+        <pre><code>\begin{blockdiagram}[title={Sistema de Controle em Malha Fechada}]
+  \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+  \BlockSum[at={(1.8,0)},west=+,south=-]{sum1}
+  \BlockTF[at={(3.7,0)}]{c}{$C(s)$}
+  \BlockNonlinear[at={(5.7,0)},kind=sat,label={Saturação}]{sat}
+  \BlockGain[at={(7.6,0)},dir=right]{k}{$K$}
+  \BlockTF[at={(9.7,0)}]{g}{$\dfrac{1}{\tau s + 1}$}
+  \BlockBranch[at={(11.6,0)}]{br1}
+  \BlockTerminal[at={(13.0,0)}]{y}{$Y(s)$}
+  \BlockSubsystem[padding=10pt]{ctrl}{c,sat}{Controlador}
+  \BlockSignal{r}{sum1}{} \BlockSignal{sum1}{c}{$E(s)$}
+  \BlockSignal{c}{sat}{} \BlockSignal{sat}{k}{}
+  \BlockSignal{k}{g}{} \BlockSignal{g}{br1}{} \BlockSignal{br1}{y}{}
+  \BlockFeedback[drop=1.55cm]{br1}{sum1}{Realimentação Unitária}
+\end{blockdiagram}</code></pre>
+        <pre><code>latex -interaction=nonstopmode -halt-on-error modeltex-block.ins
+pdflatex -interaction=nonstopmode -halt-on-error modeltex-block-tests.tex
+lualatex -interaction=nonstopmode -halt-on-error modeltex-block-tests.tex
+lualatex -interaction=nonstopmode -halt-on-error modeltex-block.dtx</code></pre>
+      </div>
+    </section>
+
+    <section id="references">
       <div class="wrap">
         <h2 class="sec-title">Referências, Padrões e Ferramentas</h2>
         <p class="sec-sub">Livros clássicos de engenharia de controle, grafos de fluxo de sinal e ferramentas de simulação.</p>
