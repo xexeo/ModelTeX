@@ -56,6 +56,7 @@
     { slug: 'modeltex-msc',          short: 'MSC',             full: 'modeltex-msc',          url: 'https://xexeo.github.io/ModelTeX-msc/',          hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
     { slug: 'modeltex-ontology',     short: 'Ontology',        full: 'modeltex-ontology',     url: 'https://xexeo.github.io/ModelTeX-ontology/',     hasPt: true },
+    { slug: 'modeltex-opm',          short: 'OPM',             full: 'modeltex-opm',          url: 'https://xexeo.github.io/ModelTeX-opm/',          hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram',      full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
     { slug: 'modeltex-ovm',        short: 'OVM',             full: 'modeltex-ovm',        url: 'https://xexeo.github.io/ModelTeX-ovm/',        hasPt: true },
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',        full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
@@ -76,7 +77,8 @@
     { slug: 'modeltex-threat',     short: 'Threat',          full: 'modeltex-threat',     url: 'https://xexeo.github.io/ModelTeX-threat/',     hasPt: true },
     { slug: 'modeltex-trace',      short: 'Trace',           full: 'modeltex-trace',      url: 'https://xexeo.github.io/ModelTeX-trace/',      hasPt: true },
     { slug: 'modeltex-trees',      short: 'Trees',           full: 'modeltex-trees',      url: 'https://xexeo.github.io/ModelTeX-trees/',      hasPt: true },
-    { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true }
+    { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true },
+    { slug: 'modeltex-vsm',        short: 'VSM',             full: 'modeltex-vsm',        url: 'https://xexeo.github.io/ModelTeX-vsm/',        hasPt: true }
   ];
 
   function packagesByLabel(label) {
