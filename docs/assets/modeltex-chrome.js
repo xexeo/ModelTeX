@@ -39,6 +39,7 @@
     { slug: 'modeltex-cmmn', short: 'CMMN', full: 'modeltex-cmmn', url: 'https://xexeo.github.io/ModelTeX-cmmn/', hasPt: true },
     { slug: 'modeltex-concept',    short: 'Concept',         full: 'modeltex-concept',    url: 'https://xexeo.github.io/ModelTeX-concept/',    hasPt: true },
     { slug: 'modeltex-decision',   short: 'Decision',        full: 'modeltex-decision',   url: 'https://xexeo.github.io/ModelTeX-decision/',   hasPt: true },
+    { slug: 'modeltex-devs',       short: 'DEVS',            full: 'modeltex-devs',       url: 'https://xexeo.github.io/ModelTeX-devs/',       hasPt: true },
     { slug: 'modeltex-dfd',        short: 'DFD',             full: 'modeltex-dfd',        url: 'https://xexeo.github.io/ModelTeX-dfd/',        hasPt: true },
     { slug: 'modeltex-dmn',        short: 'DMN',             full: 'modeltex-dmn',        url: 'https://xexeo.github.io/ModelTeX-dmn/',        hasPt: true },
     { slug: 'modeltex-er',         short: 'ER',              full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
