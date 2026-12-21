@@ -71,6 +71,7 @@ Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog pri
 3. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
 4. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
 5. `modeltex-markov` — Cadeias de Markov em tempo discreto e contínuo, nascimento e morte, HMM, MDP e POMDP. IEC 61165:2006, *Application of Markov techniques*. A conferir: Norris, *Markov Chains*; Puterman, *Markov Decision Processes*; Rabiner (1989), tutorial de HMM. Comparar com `modeltex-queueing`, `modeltex-bayes` e `modeltex-automata`.
+6. `modeltex-ifml` — OMG IFML 1.0 (https://www.omg.org/spec/IFML/1.0): contêineres e componentes de interface, eventos, ações e fluxos de navegação e dados. Primeiro incremento e exemplo de aceitação (busca, seleção e detalhe com parâmetros) no README do repositório `ModelTeX-ifml`, que já existe sem implementação (MT-002 no TODO.md).
 
 ## Backlog priorizado
 
@@ -118,4 +119,4 @@ Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em li
 
 ## Inventário existente (não duplicar)
 
-ModelTeX, base, uml, bpmn, er, dmn, bmm, essence, spem, ppmn, sdmn, tables, quadrants, dfd, idef, aris, archimate, pertcpm, organogram, cmmn, ifml, raaml, odm, utp2, smm, sacm, sysml, sysml2. Inventário baseado na consulta aos repositórios e ao README/TODO da branch main; não certifica completude.
+ModelTeX, base, uml, bpmn, er, dmn, bmm, essence, spem, ppmn, sdmn, tables, quadrants, dfd, idef, aris, archimate, pertcpm, organogram, cmmn, raaml, odm, utp2, smm, sacm, sysml, sysml2. Inventário baseado na consulta aos repositórios e ao README/TODO da branch main; não certifica completude. `ifml` saiu desta lista em 2026-12-21: o repositório ainda não tem implementação e está na fila acima.
