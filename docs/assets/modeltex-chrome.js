@@ -31,6 +31,7 @@
     { slug: 'modeltex-aris',       short: 'ARIS',            full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
     { slug: 'modeltex-automata', short: 'Automata', full: 'modeltex-automata', url: 'https://xexeo.github.io/ModelTeX-automata/', hasPt: true },
     { slug: 'modeltex-base',       short: 'Base',            full: 'modeltex-base',       url: 'https://xexeo.github.io/ModelTeX-base/',       hasPt: true },
+    { slug: 'modeltex-bayes',      short: 'Bayes',           full: 'modeltex-bayes',      url: 'https://xexeo.github.io/ModelTeX-bayes/',      hasPt: true },
     { slug: 'modeltex-bmm',        short: 'BMM',             full: 'modeltex-bmm',        url: 'https://xexeo.github.io/ModelTeX-bmm/',        hasPt: true },
     { slug: 'modeltex-bpmn',       short: 'BPMN',            full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
     { slug: 'modeltex-c4',         short: 'C4',              full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
