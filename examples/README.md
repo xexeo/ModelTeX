@@ -12,3 +12,13 @@ Compile from the repository root with `scripts/build.sh`.
 - `lstm.tex`
 - `gru-bw.tex`
 - `unrolled.tex`
+- `mlp.tex`
+- `volume.tex`
+- `graph-bw.tex`
+- `dilation.tex`
+- `deep.tex`
+- `full.tex`
+- `transformer.tex`
+- `transformer-bw.tex`
+- `folded.tex`
+- `kernels.tex`

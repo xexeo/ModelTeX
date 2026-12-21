@@ -2,7 +2,9 @@
 
 Pacote da família [ModelTeX](https://github.com/xexeo/ModelTeX) para diagramas de redes neurais em LaTeX/TikZ.
 
-**Versão 0.1.0.** Calcula formas de tensores e parâmetros, valida o grafo e desenha o interior de neurônios e de células RNN, LSTM e GRU.
+**Versão 0.2.0.** Calcula formas de tensores e parâmetros, valida o grafo desenha o interior de neurônios e de células RNN, LSTM e GRU, e oferece vistas por neurônios (simples ou com somas, ativações e pesos), em volumes, em grafo computacional, convoluções dilatadas, RNN dobrada e transformer.
+
+<p align="center"><img src="docs/ex-full.png" alt="Rede com somas, ativações e pesos" width="720"></p>
 
 <p align="center"><img src="docs/ex-unrolled.png" alt="LSTM desenrolada com um passo aberto" width="520"></p>
 

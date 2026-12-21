@@ -21,18 +21,25 @@
 %% same distribution. (The sources need not necessarily be
 %% in the same archive or directory.)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-neural}[2026/12/21 v0.1.0 Neural network diagrams with TikZ]
+\ProvidesPackage{modeltex-neural}[2026/12/21 v0.2.0 Neural network diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
-\usetikzlibrary{arrows.meta,calc,fit,backgrounds,positioning}
+\usetikzlibrary{arrows.meta,calc,fit,backgrounds,positioning,decorations.pathreplacing}
 \definecolor{nnink}{HTML}{1B2540}
 \definecolor{nnaccent}{HTML}{8E3B7A}
 \definecolor{nnfill}{HTML}{F6E6F3}
 \definecolor{nnhot}{HTML}{C2410C}
+\definecolor{nnin}{HTML}{2E7D32}
+\definecolor{nnhid}{HTML}{3843A8}
+\definecolor{nnout}{HTML}{B42318}
+\colorlet{nn@in}{nnin}\colorlet{nn@hid}{nnhid}\colorlet{nn@out}{nnout}
+\colorlet{nn@infill}{nnin!22}\colorlet{nn@hidfill}{nnhid!20}\colorlet{nn@outfill}{nnout!18}
 \colorlet{nn@ink}{nnink}\colorlet{nn@accent}{nnaccent}
 \colorlet{nn@fill}{nnfill}\colorlet{nn@hot}{nnhot}
 \def\nn@mono{%
   \colorlet{nn@ink}{black}\colorlet{nn@accent}{black}%
-  \colorlet{nn@fill}{white}\colorlet{nn@hot}{black}}
+  \colorlet{nn@fill}{white}\colorlet{nn@hot}{black}%
+  \colorlet{nn@in}{black}\colorlet{nn@hid}{black}\colorlet{nn@out}{black}%
+  \colorlet{nn@infill}{white}\colorlet{nn@hidfill}{white}\colorlet{nn@outfill}{white}}
 \tikzset{
   nn layer/.style={draw=nn@accent,fill=nn@fill,text=nn@ink,rounded corners=2pt,
     line width=.7pt,align=center,font=\sffamily\small,inner sep=3pt,
@@ -133,7 +140,10 @@
 \seq_new:N \l__nn_tmp_seq        \seq_new:N \l__nn_tmpb_seq
 \prop_new:N \g__nn_type_prop     \prop_new:N \g__nn_label_prop
 \prop_new:N \g__nn_opts_prop     \prop_new:N \g__nn_shape_prop
-\prop_new:N \g__nn_par_prop      \prop_new:N \l__nn_level_prop
+\prop_new:N \g__nn_par_prop      \prop_new:N \g__nn_wm_prop
+\prop_new:N \g__nn_stroke_prop
+\prop_new:N \g__nn_info_prop
+\int_new:N \l__nn_win_int      \prop_new:N \l__nn_level_prop
 \prop_new:N \l__nn_deg_prop      \prop_new:N \l__nn_count_prop
 \prop_new:N \g__nn_pos_prop
 \tl_new:N \g__nn_prev_tl         \tl_new:N \g__nn_expect_tl
@@ -161,6 +171,14 @@
     language .choices:nn = {en,pt}{\tl_set_eq:NN \l__nn_lang_tl \l_keys_choice_tl},
     chain .bool_set:N = \l__nn_chain_bool,
     draw .bool_set:N = \l__nn_draw_bool,
+    view .choices:nn = {layer,neuron,volume,graph}{\tl_set_eq:NN \l__nn_view_tl \l_keys_choice_tl},
+    max~units .int_set:N = \l__nn_max_int,
+    detail .choices:nn = {units,full}{\tl_set_eq:NN \l__nn_detail_tl \l_keys_choice_tl},
+    kernels .bool_set:N = \l__nn_kernels_bool,
+    kernels .default:n = true,
+    unit~labels .bool_set:N = \l__nn_ulab_bool,
+    unit~labels .default:n = true,
+    layer~titles .bool_set:N = \l__nn_titles_bool,
     monochrome .code:n = { \bool_set_true:N \l__nn_mono_bool },
     level~sep .tl_set:N = \l__nn_lsep_tl,
     track~sep .tl_set:N = \l__nn_tsep_tl,
@@ -255,6 +273,8 @@
       { \__nn_error:nnn {NN-DELAY} {#2} {delay~must~be~at~least~1} }
       { \seq_gput_right:Nn \g__nn_edges_seq {{recur}{#2}{#3}{#1}} }
   }
+\NewDocumentCommand \NNWeights { m m }
+  { \prop_gput:Nnn \g__nn_wm_prop {#1} {#2} }
 \NewDocumentCommand \NNBreak {} { \tl_gclear:N \g__nn_prev_tl }
 \NewDocumentEnvironment {NNGroup} { m m }
   {
@@ -650,7 +670,8 @@
         \prop_put:Nee \l__nn_count_prop { \l__nn_a_tl } { \int_eval:n { \l__nn_b_tl + 1 } }
       }
   }
-\cs_new_protected:Npn \__nn_shape:n #1
+\tl_new:N \l__nn_x_tl \tl_new:N \l__nn_y_tl
+\cs_new_protected:Npn \__nn_xy:n #1
   {
     \tl_set:Ne \l__nn_a_tl { \prop_item:Nn \l__nn_level_prop {#1} }
     \tl_set:Ne \l__nn_b_tl
@@ -658,15 +679,18 @@
           - ( \prop_item:Ne \l__nn_count_prop { \l__nn_a_tl } - 1 ) / 2 } }
     \str_if_eq:VnTF \l__nn_dir_tl {right}
       {
-        \tl_set:Ne \l__nn_c_tl
-          { ( \fp_eval:n { \l__nn_a_tl * \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} } cm ,
-              \fp_eval:n { - \l__nn_b_tl * \dim_to_fp:n {\l__nn_tsep_tl} / \dim_to_fp:n {1cm} } cm ) }
+        \tl_set:Ne \l__nn_x_tl { \fp_eval:n { \l__nn_a_tl * \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} } }
+        \tl_set:Ne \l__nn_y_tl { \fp_eval:n { - \l__nn_b_tl * \dim_to_fp:n {\l__nn_tsep_tl} / \dim_to_fp:n {1cm} } }
       }
       {
-        \tl_set:Ne \l__nn_c_tl
-          { ( \fp_eval:n { \l__nn_b_tl * \dim_to_fp:n {\l__nn_tsep_tl} / \dim_to_fp:n {1cm} } cm ,
-              \fp_eval:n { - \l__nn_a_tl * \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} } cm ) }
+        \tl_set:Ne \l__nn_x_tl { \fp_eval:n { \l__nn_b_tl * \dim_to_fp:n {\l__nn_tsep_tl} / \dim_to_fp:n {1cm} } }
+        \tl_set:Ne \l__nn_y_tl { \fp_eval:n { - \l__nn_a_tl * \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} } }
       }
+  }
+\cs_new_protected:Npn \__nn_shape:n #1
+  {
+    \__nn_xy:n {#1}
+    \tl_set:Ne \l__nn_c_tl { ( \l__nn_x_tl cm , \l__nn_y_tl cm ) }
     \__nn_text:n {#1}
     \use:e
       {
@@ -742,6 +766,7 @@
   }
 \cs_new_protected:Npn \__nn_emit:
   {
+    \tl_if_empty:NT \l__nn_tsep_tl { \tl_set:Nn \l__nn_tsep_tl {20mm} }
     \__nn_place:
     \int_zero:N \l_tmpa_int
     \use:e
@@ -749,9 +774,13 @@
         \exp_not:N \begin{modeltexdiagram}
           [ name=\l__nn_name_tl \bool_if:NT \l__nn_mono_bool {,monochrome} ]
       }
-    \seq_map_function:NN \g__nn_nodes_seq \__nn_shape:n
-    \seq_map_inline:Nn \g__nn_groups_seq { \__nn_group:nn ##1 }
-    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_edge:nnnn ##1 }
+    \str_if_eq:VnTF \l__nn_view_tl {layer}
+      {
+        \seq_map_function:NN \g__nn_nodes_seq \__nn_shape:n
+        \seq_map_inline:Nn \g__nn_groups_seq { \__nn_group:nn ##1 }
+        \seq_map_inline:Nn \g__nn_edges_seq { \__nn_edge:nnnn ##1 }
+      }
+      { \__nn_otherview: }
     \seq_map_inline:Nn \g__nn_views_seq
       { \ModelTeXViewAnnotation {##1} }
     \str_if_eq:VnT \l__nn_params_tl {total}
@@ -764,6 +793,635 @@
       }
     \end{modeltexdiagram}
   }
+\tl_new:N \l__nn_pic_tl
+\prop_new:N \g__nn_drawn_prop  \prop_new:N \g__nn_w_prop
+\prop_new:N \l__nn_slots_prop  \prop_new:N \l__nn_out_prop
+\int_new:N \l__nn_n_int  \int_new:N \l__nn_slot_int
+\cs_new_protected:Npn \__nn_otherview:
+  {
+    \tl_clear:N \l__nn_pic_tl
+    \prop_gclear:N \g__nn_drawn_prop \prop_gclear:N \g__nn_w_prop
+    \prop_clear:N \l__nn_slots_prop  \prop_clear:N \l__nn_out_prop
+    \str_case:Vn \l__nn_view_tl
+      {
+        {neuron} { \__nn_neuronview: }
+        {volume} { \__nn_volumeview: }
+        {graph}  { \__nn_graphview: }
+      }
+    \exp_args:NV \ModelTeXViewAnnotation \l__nn_pic_tl
+  }
+\cs_new_protected:Npn \__nn_pic:n #1
+  { \tl_put_right:Ne \l__nn_pic_tl {#1} }
+\cs_new_protected:Npn \__nn_checkneuron:
+  {
+    \seq_map_inline:Nn \g__nn_nodes_seq
+      {
+        \str_case_e:nnF { \prop_item:Nn \g__nn_type_prop {##1} }
+          { {input}{} {output}{} {dense}{} {flatten}{} {blackbox}{} }
+          { \__nn_error:nnn {NN-VIEW} {##1} {the~neuron~view~shows~only~vector~layers} }
+        \regex_match:neF { \A \d+ \Z } { \prop_item:Nn \g__nn_shape_prop {##1} }
+          { \__nn_error:nnn {NN-VIEW} {##1} {the~neuron~view~needs~a~numeric~vector~size} }
+      }
+    \bool_if:NF \g__nn_failed_bool
+      { \seq_map_inline:Nn \g__nn_edges_seq { \__nn_checkw:nnnn ##1 } }
+    \bool_lazy_and:nnT
+      { \str_if_eq_p:Vn \l__nn_detail_tl {full} } { ! \str_if_eq_p:Vn \l__nn_dir_tl {right} }
+      { \__nn_error:nnn {NN-VIEW} {detail} {detail=full~is~drawn~left~to~right~only} }
+  }
+\cs_new_protected:Npn \__nn_checkw:nnnn #1#2#3#4
+  {
+    \prop_get:NnNT \g__nn_wm_prop {#3} \l__nn_a_tl
+      {
+        \seq_set_split:NnV \l__nn_tmp_seq {;} \l__nn_a_tl
+        \str_if_eq:eeF { \seq_count:N \l__nn_tmp_seq } { \prop_item:Nn \g__nn_shape_prop {#3} }
+          { \__nn_error:nnn {NN-SHAPE} {#3} {one~row~of~weights~per~unit~is~needed} }
+        \seq_map_inline:Nn \l__nn_tmp_seq
+          {
+            \str_if_eq:eeF { \clist_count:n {##1} } { \prop_item:Nn \g__nn_shape_prop {#2} }
+              { \__nn_error:nnn {NN-SHAPE} {#3} {one~weight~per~source~unit~is~needed} }
+          }
+      }
+  }
+\cs_generate_variant:Nn \regex_match:nnF {ne}
+\prop_new:N \g__nn_role_prop  \prop_new:N \l__nn_src_prop
+\prop_new:N \l__nn_idx_prop   \seq_new:N \l__nn_idx_seq
+\tl_new:N \l__nn_sx_tl \tl_new:N \l__nn_bx_tl \tl_new:N \l__nn_act_name_tl
+\tl_new:N \l__nn_max_tl \tl_new:N \l__nn_wd_tl \tl_new:N \l__nn_wst_tl
+\seq_new:N \l__nn_hidx_seq
+\tl_new:N \l__nn_role_tl  \tl_new:N \l__nn_gap_tl  \tl_new:N \l__nn_top_tl
+\tl_new:N \l__nn_inx_tl  \tl_new:N \l__nn_outx_tl
+\cs_new_protected:Npn \__nn_roles:
+  {
+    \prop_clear:N \l__nn_src_prop \prop_gclear:N \g__nn_role_prop
+    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_source:nnnn ##1 }
+    \seq_map_inline:Nn \g__nn_nodes_seq
+      {
+        \tl_set:Ne \l__nn_a_tl { \prop_item:Nn \g__nn_type_prop {##1} }
+        \str_if_eq:VnTF \l__nn_a_tl {input}
+          { \prop_gput:Nnn \g__nn_role_prop {##1} {in} }
+          {
+            \bool_lazy_or:nnTF
+              { \str_if_eq_p:Vn \l__nn_a_tl {output} }
+              { ! \prop_if_in_p:Nn \l__nn_src_prop {##1} }
+              { \prop_gput:Nnn \g__nn_role_prop {##1} {out} }
+              { \prop_gput:Nnn \g__nn_role_prop {##1} {hid} }
+          }
+      }
+  }
+\cs_new_protected:Npn \__nn_source:nnnn #1#2#3#4
+  { \__nn_forward:nnnnT {#1}{#2}{#3}{#4} { \prop_put:Nnn \l__nn_src_prop {#2} {yes} } }
+\cs_new_protected:Npn \__nn_titles:
+  {
+    \seq_map_inline:Nn \g__nn_nodes_seq
+      {
+        \__nn_xy:n {##1}
+        \tl_set:Ne \l__nn_a_tl
+          { \str_if_eq:VnTF \l__nn_dir_tl {right} { \l__nn_x_tl } { \l__nn_y_tl } }
+        \str_case_e:nn { \prop_item:Nn \g__nn_role_prop {##1} }
+          {
+            {in}  { \__nn_title:ee { \l__nn_a_tl }
+                      { \str_if_eq:VnTF \l__nn_lang_tl {pt} { camada\exp_not:N\\de~entrada } { input\exp_not:N\\layer } } }
+            {out} { \__nn_title:ee { \l__nn_a_tl }
+                      { \str_if_eq:VnTF \l__nn_lang_tl {pt} { camada\exp_not:N\\de~saída } { output\exp_not:N\\layer } } }
+            {hid} { \seq_put_right:NV \l__nn_hidx_seq \l__nn_a_tl }
+          }
+      }
+    \seq_if_empty:NF \l__nn_hidx_seq
+      {
+        \__nn_title:ee
+          { \fp_eval:n { ( \seq_item:Nn \l__nn_hidx_seq {1} + \seq_item:Nn \l__nn_hidx_seq {-1} ) / 2 } }
+          {
+            \int_compare:nNnTF { \seq_count:N \l__nn_hidx_seq } > {1}
+              { \str_if_eq:VnTF \l__nn_lang_tl {pt} { camadas~ocultas } { hidden~layers } }
+              { \str_if_eq:VnTF \l__nn_lang_tl {pt} { camada~oculta } { hidden~layer } }
+          }
+      }
+  }
+\cs_new_protected:Npn \__nn_title:nn #1#2
+  {
+    \str_if_eq:VnTF \l__nn_dir_tl {right}
+      { \__nn_pic:n { \exp_not:N \nn@caption {#1} { \l__nn_top_tl } {above} {#2} } }
+      { \__nn_pic:n { \exp_not:N \nn@caption { -\l__nn_top_tl } {#1} {left} {#2} } }
+  }
+\cs_generate_variant:Nn \__nn_title:nn {ee}
+\cs_new_protected:Npn \__nn_fulltitle:n #1
+  {
+    \__nn_xy:n {#1}
+    \tl_set:Ne \l__nn_role_tl { \prop_item:Nn \g__nn_role_prop {#1} }
+    \tl_set:Ne \l__nn_c_tl { \prop_item:Nn \l__nn_level_prop {#1} }
+    \str_if_eq:VnTF \l__nn_role_tl {in}
+      {
+        \bool_if:NT \l__nn_titles_bool
+          { \__nn_title:ee { \l__nn_x_tl } { \__nn_word:nn {input} {entrada} } }
+      }
+      {
+        \bool_if:NT \l__nn_titles_bool
+          {
+            \__nn_title:ee { \fp_eval:n { \l__nn_x_tl - 2.8 } } { \__nn_word:nn {scores} {somas} }
+            \__nn_title:ee { \fp_eval:n { \l__nn_x_tl - 1.4 } }
+              { \__nn_word:nn {activation} {função\exp_not:N\\de} \exp_not:N\\ \__nn_word:nn {function} {ativação} }
+            \__nn_title:ee { \l__nn_x_tl }
+              { \str_if_eq:VnTF \l__nn_role_tl {out}
+                  { \__nn_word:nn {output} {saída} }
+                  { \__nn_word:nn {hidden} {unidades} \exp_not:N\\ \__nn_word:nn {units} {ocultas} } }
+          }
+        \__nn_pic:n
+          {
+            \exp_not:N \nn@brace
+              { \fp_eval:n { \l__nn_x_tl - \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {1cm} + 0.4 } }
+              { \fp_eval:n { \l__nn_x_tl + 0.4 } }
+              { \fp_eval:n { - \l__nn_top_tl - 0.7 } }
+              { \str_if_eq:VnTF \l__nn_lang_tl {pt}
+                  { camada~\l__nn_c_tl }
+                  { \int_case:nnF { \l__nn_c_tl } { {1}{1st} {2}{2nd} {3}{3rd} } { \l__nn_c_tl th } ~layer } }
+          }
+        \__nn_pic:n
+          {
+            \exp_not:N \nn@caption
+              { \fp_eval:n { \l__nn_x_tl - \dim_to_fp:n {\l__nn_lsep_tl} / \dim_to_fp:n {2cm} - 1.4 } }
+              { \fp_eval:n { - \l__nn_top_tl } } { below }
+              { \__nn_word:nn {weights} {pesos} ~ $W \exp_not:N ^{(\l__nn_c_tl)}$ }
+          }
+      }
+  }
+\cs_new:Npn \__nn_word:nn #1#2 { \str_if_eq:VnTF \l__nn_lang_tl {pt} {#2} {#1} }
+\cs_new_protected:Npn \__nn_neuronview:
+  {
+    \__nn_roles:
+    \seq_clear:N \l__nn_hidx_seq
+    \tl_set:Ne \l__nn_gap_tl { \bool_if:NTF \l__nn_ulab_bool {1.25} { \str_if_eq:VnTF \l__nn_detail_tl {full} {1.15} {0.8} } }
+    \tl_set:Nn \l__nn_top_tl {0}
+    \seq_map_function:NN \g__nn_nodes_seq \__nn_column:n
+    \__nn_pic:n { \exp_not:n { \begin{pgfonlayer}{background} } }
+    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_fan:nnnn ##1 }
+    \__nn_pic:n { \exp_not:n { \end{pgfonlayer} } }
+    \str_if_eq:VnTF \l__nn_detail_tl {full}
+      { \seq_map_function:NN \g__nn_nodes_seq \__nn_fulltitle:n }
+      { \bool_if:NT \l__nn_titles_bool { \__nn_titles: } }
+  }
+\cs_new_protected:Npn \__nn_column:n #1
+  {
+    \__nn_xy:n {#1}
+    \int_set:Nn \l__nn_n_int { \prop_item:Nn \g__nn_shape_prop {#1} }
+    \seq_clear:N \l__nn_tmp_seq
+    \int_compare:nNnTF { \l__nn_n_int } > { \l__nn_max_int }
+      {
+        \int_step_inline:nn { \l__nn_max_int - 1 } { \seq_put_right:Nn \l__nn_tmp_seq {##1} }
+        \seq_put_right:Nn \l__nn_tmp_seq {dots}
+        \seq_put_right:Ne \l__nn_tmp_seq { \int_use:N \l__nn_n_int }
+      }
+      {
+        \int_step_inline:nn { \l__nn_n_int } { \seq_put_right:Nn \l__nn_tmp_seq {##1} }
+      }
+    \int_zero:N \l__nn_slot_int
+    \seq_clear:N \l__nn_tmpb_seq \seq_clear:N \l__nn_idx_seq
+    \__nn_load:n {#1}
+    \tl_set_eq:NN \l__nn_act_name_tl \l__nn_k_act_tl
+    \tl_set:Ne \l__nn_sx_tl { \fp_eval:n { \l__nn_x_tl - 2.8 } }
+    \tl_set:Ne \l__nn_bx_tl { \fp_eval:n { \l__nn_x_tl - 1.4 } }
+    \seq_map_inline:Nn \l__nn_tmp_seq { \__nn_unit:nn {#1} {##1} }
+    \prop_gput:Nne \g__nn_drawn_prop {#1} { \seq_count:N \l__nn_tmpb_seq }
+    \prop_put:Nne \l__nn_slots_prop {#1} { \seq_use:Nn \l__nn_tmpb_seq {,} }
+    \prop_put:Nne \l__nn_idx_prop {#1} { \seq_use:Nn \l__nn_idx_seq {,} }
+    \__nn_load:n {#1}
+    \__nn_caption:n {#1}
+    \tl_set:Ne \l__nn_c_tl
+      { \fp_eval:n { ( \seq_count:N \l__nn_tmp_seq + 1 ) / 2 * \l__nn_gap_tl } }
+    \tl_set:Ne \l__nn_top_tl { \fp_eval:n { max( \l__nn_top_tl , \l__nn_c_tl - 0.15 ) } }
+    \str_if_eq:VnF \l__nn_detail_tl {full} { \__nn_colcaption: }
+  }
+\cs_new_protected:Npn \__nn_colcaption:
+  {
+    \str_if_eq:VnTF \l__nn_dir_tl {right}
+      { \__nn_pic:n { \exp_not:N \nn@caption { \l__nn_x_tl }
+          { \fp_eval:n { \l__nn_y_tl - \l__nn_c_tl } } { below } { \exp_not:V \l__nn_text_tl } } }
+      { \__nn_pic:n { \exp_not:N \nn@caption
+          { \fp_eval:n { \l__nn_x_tl + \l__nn_c_tl } } { \l__nn_y_tl } { right } { \exp_not:V \l__nn_text_tl } } }
+  }
+\cs_new_protected:Npn \__nn_unit:nn #1#2
+  {
+    \int_incr:N \l__nn_slot_int
+    \tl_set:Ne \l__nn_c_tl
+      { \fp_eval:n { ( ( \seq_count:N \l__nn_tmp_seq + 1 ) / 2 - \l__nn_slot_int ) * \l__nn_gap_tl } }
+    \str_if_eq:VnTF \l__nn_dir_tl {right}
+      {
+        \tl_set:Ne \l__nn_a_tl { \l__nn_x_tl }
+        \tl_set:Ne \l__nn_b_tl { \fp_eval:n { \l__nn_y_tl + \l__nn_c_tl } }
+      }
+      {
+        \tl_set:Ne \l__nn_a_tl { \fp_eval:n { \l__nn_x_tl - \l__nn_c_tl } }
+        \tl_set:Ne \l__nn_b_tl { \l__nn_y_tl }
+      }
+    \bool_set:Nn \l_tmpa_bool
+      { \bool_lazy_and_p:nn { \str_if_eq_p:Vn \l__nn_detail_tl {full} }
+          { ! \str_if_eq_p:ee { \prop_item:Nn \g__nn_role_prop {#1} } {in} } }
+    \str_if_eq:nnTF {#2} {dots}
+      {
+        \__nn_pic:n { \exp_not:N \nn@dots { \l__nn_a_tl } { \l__nn_b_tl } { \l__nn_dir_tl } }
+        \bool_if:NT \l_tmpa_bool
+          {
+            \__nn_pic:n { \exp_not:N \nn@dots { \l__nn_sx_tl } { \l__nn_b_tl } { \l__nn_dir_tl }
+              \exp_not:N \nn@dots { \l__nn_bx_tl } { \l__nn_b_tl } { \l__nn_dir_tl } }
+          }
+      }
+      {
+        \seq_put_right:Nn \l__nn_idx_seq {#2}
+        \tl_set:Ne \l__nn_role_tl { \prop_item:Nn \g__nn_role_prop {#1} }
+        \__nn_pic:n
+          {
+            \exp_not:N \nn@unit { nn-#1-#2 } { \l__nn_a_tl } { \l__nn_b_tl } { \l__nn_role_tl }
+              { \bool_if:NTF \l__nn_ulab_bool { 9mm } { \bool_if:NTF \l_tmpa_bool {6.5mm} {5.5mm} } }
+              { \bool_if:NTF \l__nn_ulab_bool
+                  { \exp_not:N \nn@alabel {#2} { \prop_item:Nn \l__nn_level_prop {#1} } }
+                  {
+                    \bool_lazy_and:nnT
+                      { \str_if_eq_p:Vn \l__nn_detail_tl {full} } { \str_if_eq_p:Vn \l__nn_role_tl {in} }
+                      { \exp_not:N \nn@xlabel {#2} }
+                  } }
+          }
+        \bool_if:NT \l_tmpa_bool
+          {
+            \__nn_pic:n
+              {
+                \exp_not:N \nn@stage { nn-#1-#2 } { \l__nn_sx_tl } { \l__nn_bx_tl } { \l__nn_b_tl }
+                  { \l__nn_role_tl }
+                  { \str_case:VnF \l__nn_act_name_tl
+                      {
+                        {sigmoid}{ \__nn_plot:n {sigmoid} } {tanh}{ \__nn_plot:n {tanh} }
+                        {relu}{ \__nn_plot:n {relu} } {step}{ \__nn_plot:n {step} }
+                        {sign}{ \__nn_plot:n {sign} } {leaky~relu}{ \__nn_plot:n {leaky~relu} }
+                        {}{ \__nn_plot:n {identity} } {identity}{ \__nn_plot:n {identity} }
+                      }
+                      {} }
+                  { \str_case:VnF \l__nn_act_name_tl
+                      { {sigmoid}{} {tanh}{} {relu}{} {step}{} {sign}{} {leaky~relu}{} {}{} {identity}{} }
+                      { \l__nn_act_name_tl } }
+              }
+          }
+        \seq_put_right:Nn \l__nn_tmpb_seq { nn-#1-#2 }
+      }
+  }
+\cs_new_protected:Npn \__nn_fan:nnnn #1#2#3#4
+  {
+    \__nn_forward:nnnnT {#1}{#2}{#3}{#4}
+      {
+        \tl_clear:N \l__nn_wst_tl
+        \prop_get:NnNT \g__nn_wm_prop {#3} \l__nn_wst_tl { \__nn_wmax: }
+        \clist_map_inline:en { \prop_item:Nn \l__nn_idx_prop {#2} }
+          {
+            \clist_map_inline:en { \prop_item:Nn \l__nn_idx_prop {#3} }
+              { \__nn_link:nnnn {#2} {##1} {#3} {####1} }
+          }
+      }
+  }
+\cs_new_protected:Npn \__nn_wmax:
+  {
+    \tl_set:Nn \l__nn_max_tl {0}
+    \seq_set_split:NnV \l__nn_tmp_seq {;} \l__nn_wst_tl
+    \seq_map_inline:Nn \l__nn_tmp_seq
+      {
+        \clist_map_inline:nn {##1}
+          { \tl_set:Ne \l__nn_max_tl { \fp_eval:n { max( \l__nn_max_tl , abs(####1) ) } } }
+      }
+  }
+\cs_new_protected:Npn \__nn_link:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l__nn_b_tl
+      { nn-#3-#4 \bool_lazy_and:nnT { \str_if_eq_p:Vn \l__nn_detail_tl {full} } { \c_true_bool } {-s} }
+    \tl_if_empty:NTF \l__nn_wst_tl
+      { \__nn_pic:n { \exp_not:N \nn@synapse { nn-#1-#2 } { \l__nn_b_tl } } }
+      {
+        \seq_set_split:NnV \l__nn_tmp_seq {;} \l__nn_wst_tl
+        \tl_set:Ne \l__nn_a_tl { \seq_item:Nn \l__nn_tmp_seq {#4} }
+        \tl_set:Ne \l__nn_a_tl { \clist_item:Vn \l__nn_a_tl {#2} }
+        \tl_set:Ne \l__nn_wd_tl
+          { \fp_eval:n { round( 0.2 + 2.2 * abs(\l__nn_a_tl) / max( \l__nn_max_tl , 1e-9 ) , 2 ) } }
+        \prop_gput:NnV \g__nn_stroke_prop {#3-#4-#2} \l__nn_wd_tl
+        \__nn_pic:n
+          {
+            \exp_not:N \nn@weighted { nn-#1-#2 } { \l__nn_b_tl } { \l__nn_wd_tl }
+              { \fp_compare:nNnT { \l__nn_a_tl } < {0} { dashed } }
+          }
+      }
+  }
+\cs_generate_variant:Nn \clist_item:nn {Vn}
+\cs_generate_variant:Nn \clist_map_inline:nn {en}
+\cs_new_protected:Npn \__nn_caption:n #1
+  {
+    \prop_get:NnN \g__nn_label_prop {#1} \l__nn_text_tl
+    \tl_if_empty:NT \l__nn_text_tl
+      { \tl_set:Ne \l__nn_text_tl { \__nn_name:n { \prop_item:Nn \g__nn_type_prop {#1} } } }
+    \tl_put_right:Ne \l__nn_text_tl
+      { \exp_not:N \\ \__nn_pretty:n { \prop_item:Nn \g__nn_shape_prop {#1} } }
+    \tl_if_empty:NF \l__nn_k_act_tl
+      { \tl_put_right:Ne \l__nn_text_tl { \exp_not:N \\ \l__nn_k_act_tl } }
+  }
+\tl_new:N \l__nn_cw_tl \tl_new:N \l__nn_ch_tl \tl_new:N \l__nn_cd_tl
+\cs_new:Npn \__nn_size:n #1
+  { \int_compare:nNnTF { 0 \__nn_numeric:n {#1} } > {0} {#1} {16} }
+\cs_new:Npn \__nn_numeric:n #1
+  { \str_case:nnF {#1} { {T}{0} {N}{0} {?}{0} } {#1} }
+\cs_new_protected:Npn \__nn_volumeview:
+  {
+    \seq_map_function:NN \g__nn_nodes_seq \__nn_cuboid:n
+    \int_zero:N \l__nn_win_int
+    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_vedge:nnnn ##1 }
+    \prop_gput:Nne \g__nn_info_prop {windows} { \int_use:N \l__nn_win_int }
+  }
+\cs_new_protected:Npn \__nn_cuboid:n #1
+  {
+    \__nn_xy:n {#1}
+    \__nn_load:n {#1}
+    \__nn_split:e { \prop_item:Nn \g__nn_shape_prop {#1} }
+    \int_compare:nNnTF { \seq_count:N \l__nn_tmp_seq } = {1}
+      {
+        \tl_set:Nn \l__nn_cw_tl {0.25}
+        \tl_set:Ne \l__nn_ch_tl { \fp_eval:n { 0.2 + 0.3 * ln( 1 + \__nn_size:n {\__nn_first:} ) } }
+        \tl_set:Nn \l__nn_cd_tl {0.2}
+      }
+      {
+        \tl_set:Ne \l__nn_cw_tl { \fp_eval:n { 0.1 + 0.14 * ln( 1 + \__nn_size:n {\__nn_first:} ) } }
+        \tl_set:Ne \l__nn_ch_tl
+          { \fp_eval:n { 0.2 + 0.3 * ln( 1 + \__nn_size:n { \seq_item:Nn \l__nn_tmp_seq {2} } ) } }
+        \tl_set:Ne \l__nn_cd_tl
+          { \int_compare:nNnTF { \seq_count:N \l__nn_tmp_seq } = {2} {0.25}
+              { \fp_eval:n { 0.14 * ln( 1 + \__nn_size:n {\__nn_last:} ) } } }
+      }
+    \__nn_caption:n {#1}
+    \__nn_pic:n
+      {
+        \exp_not:N \nn@cuboid { nn-#1 } { \l__nn_x_tl } { \l__nn_y_tl }
+          { \l__nn_cw_tl } { \l__nn_ch_tl } { \l__nn_cd_tl } { \exp_not:V \l__nn_text_tl }
+      }
+  }
+\cs_new_protected:Npn \__nn_vline:nn #1#2
+  {
+    \str_if_eq:VnTF \l__nn_dir_tl {right}
+      { \__nn_pic:n { \exp_not:N \nn@link { nn-#1-e } { nn-#2-w } } }
+      { \__nn_pic:n { \exp_not:N \nn@link { nn-#1-s } { nn-#2-n } } }
+  }
+\cs_new_protected:Npn \__nn_window:nn #1#2
+  {
+    \__nn_load:n {#2}
+    \tl_set:Ne \l__nn_a_tl { \prop_item:Nn \g__nn_type_prop {#2} }
+    \str_case:VnF \l__nn_a_tl
+      {
+        {conv}
+          {
+            \int_incr:N \l__nn_win_int
+            \__nn_pic:n { \exp_not:N \nn@window { nn-#1-e } { nn-#2-w }
+              { conv~$\l__nn_k_kernel_tl \exp_not:N \times \l__nn_k_kernel_tl$ } }
+          }
+        {pool}
+          {
+            \int_incr:N \l__nn_win_int
+            \__nn_pic:n { \exp_not:N \nn@window { nn-#1-e } { nn-#2-w }
+              { pool~$\l__nn_k_kernel_tl \exp_not:N \times \l__nn_k_kernel_tl$ } }
+          }
+      }
+      { \__nn_vline:nn {#1} {#2} }
+  }
+\cs_new_protected:Npn \__nn_vedge:nnnn #1#2#3#4
+  {
+    \str_case:nn {#1}
+      {
+        {data}
+          {
+            \bool_lazy_and:nnTF
+              { \l__nn_kernels_bool } { \str_if_eq_p:Vn \l__nn_dir_tl {right} }
+              { \__nn_window:nn {#2} {#3} }
+              { \__nn_vline:nn {#2} {#3} }
+          }
+        {skip} { \__nn_pic:n { \exp_not:N \nn@vskip { nn-#2-n } { nn-#3-n } } }
+      }
+  }
+\tl_new:N \l__nn_W_tl \tl_new:N \l__nn_B_tl \tl_new:N \l__nn_Wn_tl
+\cs_new_protected:Npn \__nn_graphview:
+  {
+    \seq_map_function:NN \l__nn_order_seq \__nn_opnode:n
+    \seq_map_inline:Nn \g__nn_edges_seq { \__nn_gedge:nnnn ##1 }
+  }
+\cs_new_protected:Npn \__nn_weights:n #1
+  {
+    \tl_clear:N \l__nn_W_tl \tl_clear:N \l__nn_B_tl
+    \tl_set:Nn \l__nn_Wn_tl {W}
+    \__nn_load:n {#1}
+    \__nn_inputs:n {#1}
+    \__nn_split:e { \seq_item:Nn \l__nn_tmpb_seq {1} }
+    \str_case_e:nn { \prop_item:Nn \g__nn_type_prop {#1} }
+      {
+        {dense}
+          {
+            \tl_set:Ne \l__nn_W_tl { \l__nn_k_units_tl x \__nn_last: }
+            \tl_set:Ne \l__nn_B_tl { \l__nn_k_units_tl }
+          }
+        {conv} { \__nn_kweights:nn { \l__nn_k_out_tl } { \int_eval:n { \__nn_first: / \l__nn_k_groups_tl } } }
+        {deconv} { \__nn_kweights:nn { \__nn_first: } { \int_eval:n { \l__nn_k_out_tl / \l__nn_k_groups_tl } } }
+        {norm}
+          {
+            \tl_set:Ne \l__nn_W_tl { \__nn_first: } \tl_set:Ne \l__nn_B_tl { \__nn_first: }
+            \tl_set:Nn \l__nn_Wn_tl { \gamma, b }
+          }
+        {embed} { \tl_set:Ne \l__nn_W_tl { \l__nn_k_vocab_tl x \l__nn_k_dim_tl } }
+        {recurrent}
+          {
+            \tl_if_empty:NT \l__nn_k_type_tl { \tl_set:Nn \l__nn_k_type_tl {rnn} }
+            \tl_set:Ne \l__nn_a_tl
+              { \int_eval:n { \str_case:Vn \l__nn_k_type_tl { {rnn}{1} {gru}{3} {lstm}{4} }
+                  * \bool_if:NTF \l__nn_k_bidir_bool {2}{1} } }
+            \tl_set:Ne \l__nn_W_tl
+              { \l__nn_a_tl x \l__nn_k_hidden_tl x \int_eval:n { \__nn_last: + \l__nn_k_hidden_tl } }
+            \tl_set:Ne \l__nn_B_tl { \l__nn_a_tl x \l__nn_k_hidden_tl }
+            \tl_set:Nn \l__nn_Wn_tl { [W,U] }
+          }
+        {attention}
+          {
+            \tl_set:Ne \l__nn_W_tl { 4 x \l__nn_k_dmodel_tl x \l__nn_k_dmodel_tl }
+            \tl_set:Ne \l__nn_B_tl { 4 x \l__nn_k_dmodel_tl }
+          }
+      }
+    \bool_if:NF \l__nn_k_bias_bool { \tl_clear:N \l__nn_B_tl }
+  }
+\cs_new_protected:Npn \__nn_kweights:nn #1#2
+  {
+    \tl_set:Ne \l__nn_W_tl {#1 x #2}
+    \int_step_inline:nn { \seq_count:N \l__nn_tmp_seq - 1 }
+      { \tl_put_right:Ne \l__nn_W_tl { x \l__nn_k_kernel_tl } }
+    \tl_set:Ne \l__nn_B_tl { \l__nn_k_out_tl }
+  }
+\cs_new:Npn \__nn_opname:n #1
+  {
+    \str_case_e:nnF {#1}
+      {
+        {dense}{MatMul~+~Add} {conv}{Convolution} {deconv}{ConvTranspose}
+        {pool}{Pool} {flatten}{Reshape} {norm}{Normalize} {dropout}{Dropout}
+        {embed}{Gather} {attention}{Attention} {recurrent}{Recurrence}
+        {choice}{Switch} {sample}{Sample} {act}{Activation} {blackbox}{Block}
+      }
+      {#1}
+  }
+\cs_new_protected:Npn \__nn_opnode:n #1
+  {
+    \__nn_xy:n {#1}
+    \__nn_weights:n {#1}
+    \prop_gput:NnV \g__nn_w_prop {#1} \l__nn_W_tl
+    \tl_set:Ne \l__nn_a_tl { \prop_item:Nn \g__nn_type_prop {#1} }
+    \prop_get:NnN \g__nn_label_prop {#1} \l__nn_text_tl
+    \tl_if_empty:NT \l__nn_text_tl
+      {
+        \str_case:VnF \l__nn_a_tl
+          {
+            {input} { \tl_set:Ne \l__nn_text_tl { \__nn_name:n {input} } }
+            {output} { \tl_set:Ne \l__nn_text_tl { \__nn_name:n {output} } }
+            {merge} { \tl_set:Ne \l__nn_text_tl
+              { \str_case:Vn \l__nn_k_op_tl { {add}{Add} {mul}{Mul} {concat}{Concat} } } }
+            {act} { \tl_set:Ne \l__nn_text_tl { \l__nn_k_type_tl } }
+          }
+          { \tl_set:Ne \l__nn_text_tl { \__nn_opname:n { \l__nn_a_tl } } }
+      }
+    \str_case:VnTF \l__nn_a_tl { {input}{} {output}{} }
+      { \__nn_pic:n { \exp_not:N \nn@tensor { nn-#1 } { \l__nn_x_tl } { \l__nn_y_tl }
+          { \exp_not:V \l__nn_text_tl } } }
+      { \__nn_pic:n { \exp_not:N \nn@operation { nn-#1 } { \l__nn_x_tl } { \l__nn_y_tl }
+          { \exp_not:V \l__nn_text_tl } } }
+    \prop_put:Nnn \l__nn_out_prop {#1} {nn-#1}
+    \tl_if_empty:NF \l__nn_W_tl { \__nn_param:nnnn {#1} {W} {\l__nn_Wn_tl} {\l__nn_W_tl} }
+    \tl_if_empty:NF \l__nn_B_tl { \__nn_param:nnnn {#1} {B} {b} {\l__nn_B_tl} }
+    \tl_if_empty:NF \l__nn_k_act_tl
+      {
+        \str_if_eq:VnTF \l__nn_dir_tl {right}
+          { \__nn_pic:n { \exp_not:N \nn@operation { nn-#1-act }
+              { \fp_eval:n { \l__nn_x_tl + 2.1 } } { \l__nn_y_tl } { \l__nn_k_act_tl } } }
+          { \__nn_pic:n { \exp_not:N \nn@operation { nn-#1-act }
+              { \l__nn_x_tl } { \fp_eval:n { \l__nn_y_tl - 1.2 } } { \l__nn_k_act_tl } } }
+        \__nn_pic:n { \exp_not:N \nn@link { nn-#1 } { nn-#1-act } }
+        \prop_put:Nnn \l__nn_out_prop {#1} {nn-#1-act}
+      }
+  }
+\cs_new_protected:Npn \__nn_param:nnnn #1#2#3#4
+  {
+    \str_if_eq:VnTF \l__nn_dir_tl {right}
+      {
+        \tl_set:Ne \l__nn_a_tl { \fp_eval:n { \l__nn_x_tl \str_if_eq:nnTF {#2} {W} { - 0.8 } { + 0.8 } } }
+        \tl_set:Ne \l__nn_b_tl { \fp_eval:n { \l__nn_y_tl \str_if_eq:nnTF {#2} {W} { + 1.35 } { - 1.35 } } }
+      }
+      {
+        \tl_set:Ne \l__nn_a_tl { \fp_eval:n { \l__nn_x_tl \str_if_eq:nnTF {#2} {W} { + 3 } { - 3 } } }
+        \tl_set:Ne \l__nn_b_tl { \l__nn_y_tl }
+      }
+    \__nn_pic:n
+      {
+        \exp_not:N \nn@weight { nn-#1-#2 } { \l__nn_a_tl } { \l__nn_b_tl }
+          { #3 } { \__nn_pretty:n {#4} }
+        \exp_not:N \nn@link { nn-#1-#2 } { nn-#1 }
+      }
+  }
+\cs_new_protected:Npn \__nn_gedge:nnnn #1#2#3#4
+  {
+    \__nn_forward:nnnnT {#1}{#2}{#3}{#4}
+      {
+        \str_if_eq:nnTF {#1} {skip}
+          { \__nn_pic:n { \exp_not:N \nn@vskip { \prop_item:Nn \l__nn_out_prop {#2} } { nn-#3 } } }
+          {
+            \__nn_pic:n
+              {
+                \exp_not:N \nn@flowlabel { \prop_item:Nn \l__nn_out_prop {#2} } { nn-#3 }
+                  { \__nn_pretty:n { \prop_item:Nn \g__nn_shape_prop {#2} } }
+              }
+          }
+      }
+  }
+\tl_new:N \g__nn_rf_tl
+\int_new:N \l__nn_kern_int \int_new:N \l__nn_rf_int
+\clist_new:N \l__nn_dils_clist
+\seq_new:N \l__nn_active_seq \seq_new:N \l__nn_next_seq
+\keys_define:nn { nn / dil }
+  { kernel .int_set:N = \l__nn_kern_int, dilations .clist_set:N = \l__nn_dils_clist }
+\NewDocumentCommand \NNDilation { O{} }
+  {
+    \group_begin:
+    \keys_set:nn { nn / dil } { kernel=2, dilations={1,2,4,8} }
+    \keys_set:nn { nn / dil } {#1}
+    \int_set:Nn \l__nn_rf_int {1}
+    \clist_map_inline:Nn \l__nn_dils_clist
+      { \int_add:Nn \l__nn_rf_int { ( \l__nn_kern_int - 1 ) * ##1 } }
+    \tl_gset:Ne \g__nn_rf_tl { \int_use:N \l__nn_rf_int }
+    \int_compare:nNnTF { \l__nn_rf_int } > {64}
+      { \__nn_error:nnn {NN-VIEW} {dilation} {receptive~field~above~64~is~too~wide~to~draw} }
+      { \__nn_dilation: }
+    \group_end:
+  }
+\cs_new_protected:Npn \__nn_dilation:
+  {
+    \tl_clear:N \l__nn_pic_tl
+    \int_set:Nn \l__nn_n_int { \clist_count:N \l__nn_dils_clist }
+    \int_step_inline:nnn {0} { \l__nn_n_int }
+      { \__nn_pic:n { \exp_not:N \nn@timerow {##1} { \int_eval:n { \l__nn_rf_int - 1 } } } }
+    \seq_clear:N \l__nn_active_seq \seq_put_right:Nn \l__nn_active_seq {0}
+    \int_step_inline:nnnn { \l__nn_n_int } {-1} {1}
+      {
+        \seq_clear:N \l__nn_next_seq
+        \tl_set:Ne \l__nn_a_tl { \clist_item:Nn \l__nn_dils_clist {##1} }
+        \seq_map_inline:Nn \l__nn_active_seq
+          {
+            \int_step_inline:nnn {0} { \l__nn_kern_int - 1 }
+              {
+                \tl_set:Ne \l__nn_b_tl { \int_eval:n { ####1 + ########1 * \l__nn_a_tl } }
+                \seq_if_in:NVF \l__nn_next_seq \l__nn_b_tl
+                  { \seq_put_right:NV \l__nn_next_seq \l__nn_b_tl }
+                \__nn_pic:n
+                  { \exp_not:N \nn@cone {##1} { \int_eval:n { \l__nn_rf_int - 1 - ####1 } }
+                      { \int_eval:n { \l__nn_rf_int - 1 - \l__nn_b_tl } } }
+              }
+          }
+        \seq_set_eq:NN \l__nn_active_seq \l__nn_next_seq
+        \__nn_pic:n { \exp_not:N \nn@dlabel {##1} { \l__nn_a_tl } }
+      }
+    \__nn_pic:n { \exp_not:N \nn@rflabel { \int_eval:n { \l__nn_rf_int - 1 } } { \int_use:N \l__nn_rf_int } }
+    \seq_gput_right:NV \g__nn_views_seq \l__nn_pic_tl
+  }
+\tl_new:N \l__nn_norm_tl \tl_new:N \l__nn_nx_tl
+\keys_define:nn { nn / tr }
+  {
+    norm .choices:nn = {post,pre}{\tl_set_eq:NN \l__nn_norm_tl \l_keys_choice_tl},
+    layers .tl_set:N = \l__nn_nx_tl,
+  }
+\NewDocumentCommand \NNTransformer { O{} }
+  {
+    \group_begin:
+    \keys_set:nn { nn / tr } { norm=post, layers=N }
+    \keys_set:nn { nn / tr } {#1}
+    \prop_gput:Nne \g__nn_info_prop {transformer} { \l__nn_norm_tl , \l__nn_nx_tl }
+    \use:e
+      {
+        \seq_gput_right:Nn \exp_not:N \g__nn_views_seq
+          {
+            \exp_not:c { nn@trwords \l__nn_lang_tl }
+            \exp_not:c { nn@tr \l__nn_norm_tl } { \l__nn_nx_tl }
+          }
+      }
+    \group_end:
+  }
+\clist_new:N \l__nn_fsteps_clist
+\keys_define:nn { nn / folded } { steps .clist_set:N = \l__nn_fsteps_clist }
+\NewDocumentCommand \NNFolded { O{} }
+  {
+    \group_begin:
+    \keys_set:nn { nn / folded } { steps={1,2,T} }
+    \keys_set:nn { nn / folded } {#1}
+    \tl_set:Nn \l__nn_list_tl { \nn@rnnfolded }
+    \int_zero:N \l_tmpa_int
+    \clist_map_inline:Nn \l__nn_fsteps_clist
+      {
+        \int_incr:N \l_tmpa_int
+        \tl_put_right:Ne \l__nn_list_tl
+          { \exp_not:N \nn@rnnstep { \int_use:N \l_tmpa_int } { \exp_not:n {##1} }
+              { \int_compare:nNnTF { \l_tmpa_int } = { \clist_count:N \l__nn_fsteps_clist } {last} {mid} } }
+      }
+    \prop_gput:Nne \g__nn_info_prop {folded} { \int_use:N \l_tmpa_int }
+    \seq_gput_right:NV \g__nn_views_seq \l__nn_list_tl
+    \group_end:
+  }
 \cs_new_protected:Npn \__nn_begin:n #1
   {
     \seq_gclear:N \g__nn_nodes_seq  \seq_gclear:N \g__nn_edges_seq
@@ -771,13 +1429,23 @@
     \prop_gclear:N \g__nn_type_prop \prop_gclear:N \g__nn_opts_prop
     \prop_gclear:N \g__nn_label_prop \prop_gclear:N \g__nn_shape_prop
     \prop_gclear:N \g__nn_par_prop  \tl_gclear:N \g__nn_prev_tl
+    \prop_gclear:N \g__nn_info_prop \prop_gclear:N \g__nn_wm_prop \prop_gclear:N \g__nn_stroke_prop
     \bool_gset_false:N \g__nn_failed_bool
     \seq_clear:N \l__nn_stack_seq
     \bool_set_false:N \l__nn_mono_bool
     \keys_set:nn { nn / env }
       { direction=right, shapes=none, params=none, language=en, chain=true,
-        draw=true, level~sep=, track~sep=, name= }
+        draw=true, level~sep=, track~sep=, name=, view=layer, max~units=6, unit~labels=false, layer~titles=true, detail=units, kernels=false }
     \keys_set:nn { nn / env } {#1}
+    \str_case:Vn \l__nn_view_tl
+      {
+        {neuron} { \tl_if_empty:NT \l__nn_lsep_tl
+                     { \tl_set:Ne \l__nn_lsep_tl { \str_if_eq:VnTF \l__nn_detail_tl {full} {58mm} {32mm} } } }
+        {volume} { \tl_if_empty:NT \l__nn_lsep_tl { \tl_set:Nn \l__nn_lsep_tl {30mm} }
+                   \tl_if_empty:NT \l__nn_tsep_tl { \tl_set:Nn \l__nn_tsep_tl {42mm} } }
+        {graph}  { \tl_if_empty:NT \l__nn_lsep_tl { \tl_set:Nn \l__nn_lsep_tl {48mm} }
+                   \tl_if_empty:NT \l__nn_tsep_tl { \tl_set:Nn \l__nn_tsep_tl {40mm} } }
+      }
     \str_if_eq:VnTF \l__nn_dir_tl {right}
       {
         \tl_if_empty:NT \l__nn_lsep_tl
@@ -800,7 +1468,8 @@
     \bool_if:NF \g__nn_failed_bool
       {
         \__nn_total:
-        \bool_if:NT \l__nn_draw_bool
+        \str_if_eq:VnT \l__nn_view_tl {neuron} { \__nn_checkneuron: }
+        \bool_lazy_and:nnT { \l__nn_draw_bool } { ! \g__nn_failed_bool }
           {
             \bool_if:NT \l__nn_mono_bool { \nn@mono }
             \__nn_emit:
@@ -969,6 +1638,18 @@
       { \msg_error:nnnee {neural} {assert} {position~#1} {same~as~#2} {distinct} }
       { \iow_term:e {NN~OK~#1~apart~from~#2} }
   }
+\NewDocumentCommand \NNAssertRole { m m }
+  { \__nn_assert:nnn {role~of~#1} { \prop_item:Nn \g__nn_role_prop {#1} } {#2} }
+\NewDocumentCommand \NNAssertStroke { m m m m }
+  { \__nn_assert:nnn {stroke~#1-#2-#3} { \prop_item:Nn \g__nn_stroke_prop {#1-#2-#3} } {#4} }
+\NewDocumentCommand \NNAssertInfo { m m }
+  { \__nn_assert:nnn {#1} { \prop_item:Nn \g__nn_info_prop {#1} } {#2} }
+\NewDocumentCommand \NNAssertDrawn { m m }
+  { \__nn_assert:nnn {drawn~units~of~#1} { \prop_item:Nn \g__nn_drawn_prop {#1} } {#2} }
+\NewDocumentCommand \NNAssertWeights { m m }
+  { \__nn_assert:nnn {weights~of~#1} { \prop_item:Nn \g__nn_w_prop {#1} } {#2} }
+\NewDocumentCommand \NNAssertRF { m }
+  { \__nn_assert:nnn {receptive~field} { \g__nn_rf_tl } {#1} }
 \NewDocumentCommand \NNExpectError { m }
   { \tl_gset:Nn \g__nn_expect_tl {#1} \bool_gset_false:N \g__nn_seen_bool }
 \NewDocumentCommand \NNAssertSeen {}
@@ -979,6 +1660,153 @@
     \tl_gclear:N \g__nn_expect_tl
   }
 \ExplSyntaxOff
+\def\nn@unit#1#2#3#4#5#6{\node[nn op,draw=nn@#4,fill=nn@#4fill,line width=.7pt,
+  inner sep=0pt,minimum size=#5] (#1) at (#2,#3) {#6};}
+\def\nn@alabel#1#2{$a_{#1}^{(#2)}$}
+\def\nn@xlabel#1{$x_{#1}$}
+\def\nn@stage#1#2#3#4#5#6#7{%
+  \node[nn op,draw=nn@#5,fill=nn@#5fill,minimum size=6.5mm] (#1-s) at (#2,#4) {};
+  \node[draw=nn@ink,fill=nn@hidfill,minimum size=9mm,inner sep=0pt,font=\tiny\sffamily,text=nn@ink]
+    (#1-f) at (#3,#4) {#7};
+  \begin{scope}[shift={(#3,#4)},scale=.55]\draw[nn@ink,line width=.9pt] #6;\end{scope}
+  \draw[nn flow] (#1-s) -- (#1-f);
+  \draw[nn flow] (#1-f) -- (#1);}
+\def\nn@weighted#1#2#3#4{\draw[nn@ink,line width=#3pt,-{Stealth[length=1.6mm+#3pt,width=1mm+#3pt]},#4]
+  (#1) -- (#2);}
+\def\nn@brace#1#2#3#4{\draw[nn@ink,line width=.8pt,decorate,decoration={brace,mirror,amplitude=6pt}]
+  (#1,#3) -- node[nn small,below=7pt,font=\sffamily\small]{#4} (#2,#3);}
+\def\nn@dots#1#2#3{\def\nn@d{#3}\def\nn@r{right}%
+  \ifx\nn@d\nn@r\node[nn small] at (#1,#2) {$\vdots$};\else\node[nn small] at (#1,#2) {$\cdots$};\fi}
+\def\nn@synapse#1#2{\draw[nn@ink,line width=.3pt,-{Stealth[length=1.5mm]}] (#1) -- (#2);}
+\def\nn@caption#1#2#3#4{\node[nn small,align=center,#3] at (#1,#2) {#4};}
+\def\nn@link#1#2{\draw[nn flow] (#1) -- (#2);}
+\def\nn@vskip#1#2{\draw[nn flow] (#1) to[out=40,in=140] (#2);}
+\def\nn@flowlabel#1#2#3{\draw[nn flow] (#1) -- node[nn small,below]{#3} (#2);}
+\def\nn@cuboid#1#2#3#4#5#6#7{%
+  \begin{scope}[shift={(#2,#3)}]
+    \coordinate (a) at (-#4/2,-#5/2);\coordinate (b) at (#4/2,-#5/2);
+    \coordinate (c) at (#4/2,#5/2);\coordinate (e) at (-#4/2,#5/2);
+    \coordinate (o) at (.6*#6,.5*#6);
+    \draw[nn@accent,fill=nn@fill] (a) rectangle (c);
+    \draw[nn@accent,fill=nn@fill] (e) -- ($(e)+(o)$) -- ($(c)+(o)$) -- (c) -- cycle;
+    \draw[nn@accent,fill=nn@fill] (b) -- ($(b)+(o)$) -- ($(c)+(o)$) -- (c) -- cycle;
+    \coordinate (#1-w) at (-#4/2,0);
+    \coordinate (#1-e) at ($(#4/2,0)+(o)$);
+    \coordinate (#1-s) at (0,-#5/2);
+    \coordinate (#1-n) at ($(0,#5/2)+(o)$);
+    \node[nn small,align=center,below] at (0,-#5/2) {#7};
+  \end{scope}}
+\def\nn@operation#1#2#3#4{\node[nn layer,rounded corners=4mm,minimum width=10mm] (#1) at (#2,#3) {#4};}
+\def\nn@tensor#1#2#3#4{\node[nn layer,rounded corners=0pt,fill=white] (#1) at (#2,#3) {#4};}
+\def\nn@weight#1#2#3#4#5{\node[nn small,draw=nn@ink,align=center] (#1) at (#2,#3) {$#4$\\#5};}
+\def\nn@timerow#1#2{\foreach \nnt in {0,...,#2}{\fill[nn@ink!35] (.42*\nnt,1.3*#1) circle (1.4pt);}}
+\def\nn@cone#1#2#3{\draw[nn@hot,line width=.6pt,-{Stealth[length=1.4mm]}]
+  (.42*#3,1.3*#1-1.3) -- (.42*#2,1.3*#1);
+  \fill[nn@hot] (.42*#3,1.3*#1-1.3) circle (1.6pt);\fill[nn@hot] (.42*#2,1.3*#1) circle (1.6pt);}
+\def\nn@dlabel#1#2{\node[nn small,anchor=east] at (-.3,1.3*#1-.65) {$d=#2$};}
+\def\nn@rflabel#1#2{\draw[nn@ink,|-|] (0,-.45) -- node[nn small,below]{receptive field = #2} (.42*#1,-.45);}
+\def\nn@window#1#2#3{%
+  \path (#1) ++(-.38,0) coordinate (nnw);
+  \draw[nn@ink,line width=.4pt] ([shift={(-.14,-.14)}]nnw) rectangle ([shift={(.14,.14)}]nnw);
+  \foreach \nnc in {(-.14,-.14),(-.14,.14),(.14,-.14),(.14,.14)}
+    {\draw[nn@ink,line width=.3pt] ([shift={\nnc}]nnw) -- ([shift={(.12,0)}]#2);}
+  \path (#1) -- node[nn small,pos=.5,yshift=11mm,align=center]{#3} (#2);}
+\def\nn@rnnio#1#2#3{%
+  \node[nn op,draw=nn@in,fill=nn@infill,minimum size=9mm] (x#1) at (#2,-2) {$x_{#3}$};
+  \node[nn layer,minimum width=11mm] (h#1) at (#2,0) {$h_{#3}$};
+  \node[nn op,draw=nn@out,fill=nn@outfill,minimum size=9mm] (o#1) at (#2,2) {$o_{#3}$};
+  \draw[nn flow] (x#1) -- node[right,nn small]{$W_{hx}$} (h#1);
+  \draw[nn flow] (h#1) -- node[right,nn small,pos=.68]{$W_{oh},b_o$} (o#1);}
+\def\nn@rnnfolded{%
+  \nn@rnnio{0}{0}{t}
+  \draw[nn flow] (h0.east) -- ++(.7,0) |- ([shift={(-.9,.32)}]h0.north)
+    node[pos=.25,right,nn small]{$W_{hh},b_h$} |- (h0.west);
+  \node[font=\Large,text=nn@ink] at (2.7,0) {$=$};}
+\def\nn@rnnstep#1#2#3{%
+  \def\nn@k{#3}\def\nn@l{last}%
+  \ifx\nn@k\nn@l
+    \nn@rnnio{#1}{3*#1+2.6}{#2}
+    \draw[nn flow] (h\the\numexpr#1-1\relax) -- node[fill=white,inner sep=2pt]{$\cdots$} (h#1);
+    \draw[nn flow] (h#1) -- ++(1.6,0);
+  \else
+    \nn@rnnio{#1}{3*#1+1}{#2}
+    \ifnum#1>1\relax
+      \draw[nn flow] (h\the\numexpr#1-1\relax) -- node[below,nn small]{$W_{hh},b_h$} (h#1);
+    \fi
+  \fi}
+\def\nn@trwordsen{\def\nn@wAtt{Multi-head\\attention}\def\nn@wMask{Masked multi-head\\attention}%
+  \def\nn@wCross{Multi-head\\cross-attention}\def\nn@wFF{Feed\\forward}\def\nn@wAN{Add \& norm}%
+  \def\nn@wN{Norm}\def\nn@wEmb{Embedding}\def\nn@wPos{positional\\encoding}\def\nn@wIn{inputs}%
+  \def\nn@wOut{outputs\\(shifted right)}\def\nn@wPr{output probabilities}\def\nn@wL{layers}%
+  \def\nn@wEnc{encoder}\def\nn@wDec{decoder}\def\nn@wLin{Linear}}
+\def\nn@trwordspt{\def\nn@wAtt{Atenção\\multicabeça}\def\nn@wMask{Atenção multicabeça\\mascarada}%
+  \def\nn@wCross{Atenção\\cruzada}\def\nn@wFF{Rede\\feed-forward}\def\nn@wAN{Soma e norm.}%
+  \def\nn@wN{Norm.}\def\nn@wEmb{Embedding}\def\nn@wPos{codificação\\posicional}\def\nn@wIn{entradas}%
+  \def\nn@wOut{saídas\\(deslocadas)}\def\nn@wPr{probabilidades de saída}\def\nn@wL{camadas}%
+  \def\nn@wEnc{codificador}\def\nn@wDec{decodificador}\def\nn@wLin{Linear}}
+\def\nn@tb#1#2#3#4{\node[nn layer,draw=nn@#3,fill=nn@#3fill,minimum width=34mm,minimum height=6mm] (#1) at #2 {#4};}
+\def\nn@plus#1#2{\node[nn op,minimum size=5mm] (#1) at #2 {$+$};}
+\def\nn@by#1#2{\draw[nn flow,rounded corners=3pt] (#1) -- ++(2.1,0) |- (#2.east);}
+\def\nn@embed#1#2#3{%
+  \node[nn small,align=center] (#1w) at (#2,-.2) {#3};
+  \nn@tb{#1e}{(#2,1)}{in}{\nn@wEmb}
+  \nn@plus{#1p}{(#2,2)}
+  \node[nn op,minimum size=7mm] (#1s) at ([xshift=-19mm]#1p) {$\sim$};
+  \node[nn small,align=center,anchor=east] at ([xshift=-1mm]#1s.west) {\nn@wPos};
+  \draw[nn flow] (#1w) -- (#1e);\draw[nn flow] (#1e) -- (#1p);\draw[nn flow] (#1s) -- (#1p);}
+\def\nn@fork#1#2{\coordinate (nnf) at ([yshift=-5mm]#1.south);
+  \draw[nn plain] (#2) -- (nnf);
+  \foreach \nnd in {-9,0,9}{\draw[nn flow] (nnf) -| ([xshift=\nnd mm]#1.south);}}
+\def\nn@trends#1#2{%
+  \nn@tb{lin}{(7.2,#1)}{hid}{\nn@wLin}\nn@tb{soft}{(7.2,#1+1)}{out}{Softmax}
+  \node[nn small] (pr) at (7.2,#1+2) {\nn@wPr};
+  \draw[nn flow] (#2) -- (lin);\draw[nn flow] (lin) -- (soft);\draw[nn flow] (soft) -- (pr);}
+\def\nn@trpost#1{%
+  \nn@embed{E}{0}{\nn@wIn}\nn@embed{D}{7.2}{\nn@wOut}
+  \nn@tb{ea}{(0,3.8)}{hid}{\nn@wAtt}\nn@tb{en1}{(0,4.9)}{in}{\nn@wAN}
+  \nn@tb{ef}{(0,6.3)}{out}{\nn@wFF}\nn@tb{en2}{(0,7.4)}{in}{\nn@wAN}
+  \nn@fork{ea}{Ep}\draw[nn flow] (ea) -- (en1);\draw[nn flow] (en1) -- (ef);\draw[nn flow] (ef) -- (en2);
+  \nn@by{[yshift=6mm]Ep.north}{en1}\nn@by{[yshift=3mm]en1.north}{en2}
+  \nn@tb{dm}{(7.2,3.8)}{hid}{\nn@wMask}\nn@tb{dn1}{(7.2,4.9)}{in}{\nn@wAN}
+  \nn@tb{dc}{(7.2,6.9)}{hid}{\nn@wCross}\nn@tb{dn2}{(7.2,8)}{in}{\nn@wAN}
+  \nn@tb{df}{(7.2,9.4)}{out}{\nn@wFF}\nn@tb{dn3}{(7.2,10.5)}{in}{\nn@wAN}
+  \nn@fork{dm}{Dp}\draw[nn flow] (dm) -- (dn1);
+  \draw[nn plain] (dn1.north) -- ([yshift=5.5mm]dn1.north);
+  \draw[nn flow] ([yshift=5.5mm]dn1.north) -| ([xshift=9mm]dc.south);
+  \draw[nn flow,rounded corners=3pt] (en2.north) -- ++(0,.6) -| (3.6,6) -| ([xshift=-9mm]dc.south);
+  \draw[nn flow,rounded corners=3pt] (3.6,6) -| (dc.south);
+  \draw[nn flow] (dc) -- (dn2);\draw[nn flow] (dn2) -- (df);\draw[nn flow] (df) -- (dn3);
+  \nn@by{[yshift=6mm]Dp.north}{dn1}\nn@by{[yshift=3mm]dn1.north}{dn2}\nn@by{[yshift=3mm]dn2.north}{dn3}
+  \nn@trframe{(ea)(en2)([yshift=-7mm]ea.south)}{(dm)(dn3)([yshift=-7mm]dm.south)}{#1}
+  \nn@trends{11.9}{dn3}}
+\def\nn@trpre#1{%
+  \nn@embed{E}{0}{\nn@wIn}\nn@embed{D}{7.2}{\nn@wOut}
+  \nn@tb{en1}{(0,3.4)}{in}{\nn@wN}\nn@tb{ea}{(0,4.9)}{hid}{\nn@wAtt}\nn@plus{ep1}{(0,5.9)}
+  \nn@tb{en2}{(0,6.8)}{in}{\nn@wN}\nn@tb{ef}{(0,7.8)}{out}{\nn@wFF}\nn@plus{ep2}{(0,8.8)}
+  \nn@tb{ez}{(0,9.9)}{in}{\nn@wN}
+  \draw[nn flow] (Ep) -- (en1);\nn@fork{ea}{en1.north}
+  \foreach \a/\b in {ea/ep1,ep1/en2,en2/ef,ef/ep2,ep2/ez}{\draw[nn flow] (\a) -- (\b);}
+  \nn@by{[yshift=4mm]Ep.north}{ep1}\nn@by{[yshift=2mm]ep1.north}{ep2}
+  \nn@tb{dn1}{(7.2,3.4)}{in}{\nn@wN}\nn@tb{dm}{(7.2,4.9)}{hid}{\nn@wMask}\nn@plus{dp1}{(7.2,5.9)}
+  \nn@tb{dn2}{(7.2,6.8)}{in}{\nn@wN}\nn@tb{dc}{(7.2,8.4)}{hid}{\nn@wCross}\nn@plus{dp2}{(7.2,9.4)}
+  \nn@tb{dn3}{(7.2,10.3)}{in}{\nn@wN}\nn@tb{df}{(7.2,11.3)}{out}{\nn@wFF}\nn@plus{dp3}{(7.2,12.3)}
+  \nn@tb{dz}{(7.2,13.4)}{in}{\nn@wN}
+  \draw[nn flow] (Dp) -- (dn1);\nn@fork{dm}{dn1.north}
+  \foreach \a/\b in {dm/dp1,dp1/dn2,dp2/dn3,dn3/df,df/dp3,dp3/dz}{\draw[nn flow] (\a) -- (\b);}
+  \draw[nn plain] (dn2.north) -- ([yshift=4mm]dn2.north);
+  \draw[nn flow] ([yshift=4mm]dn2.north) -| ([xshift=9mm]dc.south);
+  \draw[nn flow,rounded corners=3pt] (ez.north) -- ++(0,.4) -| (3.6,7.5) -| ([xshift=-9mm]dc.south);
+  \draw[nn flow,rounded corners=3pt] (3.6,7.5) -| (dc.south);
+  \draw[nn flow] (dc) -- (dp2);
+  \nn@by{[yshift=4mm]Dp.north}{dp1}\nn@by{[yshift=2mm]dp1.north}{dp2}\nn@by{[yshift=2mm]dp2.north}{dp3}
+  \nn@trframe{(en1)(ep2)([yshift=-6mm]en1.south)}{(dn1)(dp3)([yshift=-6mm]dn1.south)}{#1}
+  \nn@trends{14.5}{dz}}
+\def\nn@trframe#1#2#3{\begin{pgfonlayer}{background}
+    \node[draw=nn@ink,rounded corners=8pt,fill=white,fit={#1},inner xsep=7mm,inner ysep=2mm] (enc) {};
+    \node[draw=nn@ink,rounded corners=8pt,fill=white,fit={#2},inner xsep=7mm,inner ysep=2mm] (dec) {};
+  \end{pgfonlayer}
+  \node[nn small,align=center,anchor=east] at ([xshift=-1mm]enc.west) {\nn@wEnc\\#3$\times$ \nn@wL};
+  \node[nn small,align=center,anchor=west] at ([xshift=1mm]dec.east) {\nn@wDec\\#3$\times$ \nn@wL};}
 \def\nn@dims#1{\nn@dimsloop#1x\nn@end}
 \def\nn@dimsloop#1x#2\nn@end{#1\ifx\relax#2\relax\else$\times$\nn@dimsloop#2\nn@end\fi}
 \def\nn@skip#1#2#3{%
