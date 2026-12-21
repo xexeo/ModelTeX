@@ -10,9 +10,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-sankey` — Sankey Flow Diagrams (Kennedy & Sankey 1898; Schmidt 2008; SankeyMATIC): Proportional vertical node bars, smooth cubic Bézier flow ribbons, mass/energy conservation, and downward loss branches.
-- `modeltex-timing` — Digital Timing Diagrams (IEEE 1164 / IEEE 1800 / WaveDrom): Clock waves, Binary 0/1 signals, High-Z, Unknown/Hatched X, Multi-bit Data Buses, Setup/Hold measurements, and Causal Trigger arrows.
-
 ## Publicados
 
 - modeltex-argument v0.1.0 — Diagramas de Argumentação (Modelo de Toulmin, Frameworks Abstratos e Bipolares de Dung e Mapas Estruturados de Argumentos).
@@ -25,8 +22,10 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - modeltex-grafcet v0.1.0 — GRAFCET (IEC 60848 / Sequential Function Charts: Etapas Iniciais/Normais/Macro, Ações qualificadas, Transições e ramos AND/OR).
 - modeltex-hasse v0.1.0 — Diagramas de Hasse para Posets, Reticulados e Álgebras Booleanas (Davey & Priestley, 2002).
 - modeltex-opm v0.1.0 — Object-Process Methodology (ISO 19450 / Dov Dori: Objetos, Processos, Estados, Enlaces Estruturais/Procedurais e In-Zooming SD→SD1).
+- modeltex-sankey v0.1.0 — Diagramas de Sankey com barras proporcionais, fitas Bézier, verificação de conservação e ramos de perda.
 - modeltex-sd v0.1.0 — System Dynamics (CLD e SFD, OASIS XMILE 1.0, Vensim e Stella/iThink).
 - modeltex-threat v0.1.0 — Árvores de Ataque–Defesa (OR, AND, SAND, contramedidas) e diagramas STRIDE com fronteiras de confiança.
+- modeltex-timing v0.1.0 — Diagramas de temporização digital com relógios, estados 0/1/X/Z, barramentos, medições de setup/hold e setas de disparo.
 - modeltex-trace v0.1.0 — Diagramas Espaço-Tempo de Sistemas Distribuídos (Relógios de Lamport, Relógios Vetoriais e cortes consistentes/inconsistentes de Chandy–Lamport).
 - modeltex-vsm v0.1.0 — Value Stream Mapping (*Learning to See*, Rother & Shook 1999: Caixas de Processo/Dados, Supermercados, FIFO, Push/Pull/Kanban/Heijunka, Kaizen e Escada de Lead Time).
 
