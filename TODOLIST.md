@@ -10,7 +10,8 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-*(Nenhum pacote em desenvolvimento no momento — todos os 48 pacotes do catálogo estão lançados.)*
+- `modeltex-argument` — Argumentation Diagrams (Toulmin's Model of Argument, Dung's Abstract & Bipolar Argumentation Frameworks, and Structured Argument Maps).
+- `modeltex-trace` — Distributed Systems Space-Time Diagrams (Lamport logical clocks, vector clocks, causal message ordering, and Chandy–Lamport consistent/inconsistent cuts).
 
 ## Publicados
 
@@ -25,8 +26,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 15 | `modeltex-argument` | M | A | — | Toulmin, The Uses of Argument (1958); Dung (1995) | Argdown; coordinate with SACM |
-| 16 | `modeltex-trace` | M | A | — | Lamport, Time, Clocks, and the Ordering of Events in a Distributed System (1978) | Space-time diagrams in distributed systems literature |
 | 17 | `modeltex-opm` | M | M | ? | ISO 19450; Dori, Object-Process Methodology (2002) | OPCloud |
 | 18 | `modeltex-vsm` | M | M | — | Rother & Shook, Learning to See (1999) | Lean Enterprise Institute |
 | 19 | `modeltex-devs` | M | M | — | Zeigler et al., Theory of Modeling and Simulation | DEVS tools |
