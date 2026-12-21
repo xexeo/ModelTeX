@@ -10,11 +10,9 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-Nenhum pacote em desenvolvimento.
+### 1. `modeltex-dimensional` — Em desenvolvimento
 
-## Próximo pacote: 1. `modeltex-dimensional`
-
-Escolha expressa do autor (2026-12-21): é o próximo a ser implementado, à frente de todos os itens do backlog. Modelagem dimensional de data warehouses.
+Modelagem dimensional de data warehouses. Reservado após confirmação do autor.
 
 **Uso nos livros do autor:** o livro de Data Warehouse (`MaterialEducacional/LivroDataWarehouse.pdf`) usa o Modelo Estrela de Kimball e o método BEAM*. Partir das notações e exemplos dele.
 
@@ -47,7 +45,7 @@ Escolha expressa do autor (2026-12-21): é o próximo a ser implementado, à fre
 
 ## Em seguida (itens 2 a 13)
 
-Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` permanece em primeiro por escolha expressa anterior. Itens marcados "a conferir" não tiveram a referência verificada na web.
+Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` foi reservado primeiro por escolha expressa do autor. Itens marcados "a conferir" não tiveram a referência verificada na web.
 
 2. Ampliação do `modeltex-block` (pacote existente) — Blocos no estilo Simulink e Xcos: fontes de sinal, integrador, atraso, multiplexador e demultiplexador, scope e tabela de consulta. Confirmar no `.dtx` o que já existe antes de especificar.
 3. `modeltex-skillatoms` — Cadeias de habilidades (*skill atoms* e *skill chains*). Referência a conferir: Cook, D. (2007), *The Chemistry of Game Design*.
