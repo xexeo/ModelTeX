@@ -10,13 +10,13 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- modeltex-threat — revisão defensiva com STRIDE, fronteiras de confiança e árvores de eventos indesejados.
-- modeltex-cmmn — prioridade solicitada antes de modeltex-automata. Primeiro incremento da notação OMG CMMN 1.1.
-- modeltex-sd — System Dynamics (ciclos causais e estoques e fluxos), com referência ao OASIS XMILE 1.0 e às convenções de Vensim e Stella/iThink.
+- modeltex-threat — árvores de ataque/defesa (OR/AND/SAND) e modelagem STRIDE com fronteiras de confiança.
 
 ## Publicados
 
 - modeltex-automata v0.1.0 — autômatos finitos e perfil separado de Statecharts de Harel.
+- modeltex-cmmn v0.1.0 — OMG CMMN 1.1 (planos de caso, estágios, marcos, sentinelas e itens de arquivo).
+- modeltex-sd v0.1.0 — System Dynamics (CLD e SFD, OASIS XMILE 1.0, Vensim e Stella/iThink).
 
 ## Backlog priorizado
 
