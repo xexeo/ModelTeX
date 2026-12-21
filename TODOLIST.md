@@ -10,13 +10,14 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- modeltex-threat — árvores de ataque/defesa (OR/AND/SAND) e modelagem STRIDE com fronteiras de confiança.
+*(Nenhum pacote em desenvolvimento no momento — todos os 48 pacotes do catálogo estão lançados.)*
 
 ## Publicados
 
 - modeltex-automata v0.1.0 — autômatos finitos e perfil separado de Statecharts de Harel.
 - modeltex-cmmn v0.1.0 — OMG CMMN 1.1 (planos de caso, estágios, marcos, sentinelas e itens de arquivo).
 - modeltex-sd v0.1.0 — System Dynamics (CLD e SFD, OASIS XMILE 1.0, Vensim e Stella/iThink).
+- modeltex-threat v0.1.0 — Árvores de Ataque–Defesa (OR, AND, SAND, contramedidas) e diagramas STRIDE com fronteiras de confiança.
 
 ## Backlog priorizado
 
