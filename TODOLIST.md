@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-bondgraph` — Bond Graphs for Mechatronic & Multi-Domain Systems (Paynter / Karnopp, Margolis & Rosenberg): Sources ($S_e, S_f$), Elements ($R, C, I$), Junctions ($0, 1$), Transducers ($TF, GY$), Half-Arrow Power Bonds, and Causal Strokes.
+- `modeltex-sankey` — Sankey Flow Diagrams (Kennedy & Sankey 1898; Schmidt 2008; SankeyMATIC): Proportional vertical node bars, smooth cubic Bézier flow ribbons, mass/energy conservation, and downward loss branches.
 - `modeltex-timing` — Digital Timing Diagrams (IEEE 1164 / IEEE 1800 / WaveDrom): Clock waves, Binary 0/1 signals, High-Z, Unknown/Hatched X, Multi-bit Data Buses, Setup/Hold measurements, and Causal Trigger arrows.
 
 ## Publicados
@@ -18,6 +18,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - modeltex-argument v0.1.0 — Diagramas de Argumentação (Modelo de Toulmin, Frameworks Abstratos e Bipolares de Dung e Mapas Estruturados de Argumentos).
 - modeltex-automata v0.1.0 — autômatos finitos e perfil separado de Statecharts de Harel.
 - modeltex-block v0.1.0 — Diagramas de Blocos de Sistemas de Controle (Ogata / Åström & Murray / Simulink: Funções de Transferência, Somadores, Ganhos, Saturação/Relé e Realimentação).
+- modeltex-bondgraph v0.1.0 — Bond Graphs para Sistemas Físicos e Mecatrônicos (Paynter; Karnopp et al.: Fontes, R/C/I, Junções 0/1, TF/GY, Meias-Setas e Traços Causais).
 - modeltex-cmmn v0.1.0 — OMG CMMN 1.1 (planos de caso, estágios, marcos, sentinelas e itens de arquivo).
 - modeltex-devs v0.1.0 — Discrete Event System Specification (DEVS Atômico e Acoplado, Classic & Parallel DEVS, Zeigler et al.).
 - modeltex-faulttree v0.1.0 — Análise por Árvore de Falhas (IEC 61025:2006 e NASA FTA: portas AND, OR, PAND, XOR, Votação k/n e Inibição).
@@ -39,7 +40,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | 22 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
 | 23 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
 | 24 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
-| 30 | `modeltex-sankey` | B | B | — | Sankey diagram literature; no single normative notation assumed | SankeyMATIC |
 
 ## Escopo e dependências
 
