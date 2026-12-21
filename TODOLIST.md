@@ -107,6 +107,25 @@ Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em li
 
 `ModelTeX-odm`, `ModelTeX-raaml`, `ModelTeX-sacm`, `ModelTeX-smm`, `ModelTeX-sysml2` e `ModelTeX-utp2` têm apenas o `README.md` e não estão no catálogo. Ainda sem posição na fila; ver [TODO.md](TODO.md). `ModelTeX-ifml` está na mesma situação e é o item 11.
 
+## Não fazer: já há bons pacotes LaTeX
+
+Usar o pacote indicado em vez de criar um no ModelTeX, salvo decisão expressa do autor. "Conferido" indica que a existência do pacote apareceu em busca na web em 2026-12-21; a qualidade não foi testada. "A conferir" vem de memória.
+
+| Diagrama | Pacote | Situação | Observação |
+|---|---|---|---|
+| Feynman | `tikz-feynman`, `axodraw2`, `feynmf` | Conferido | Posicionamento automático do `tikz-feynman` requer LuaLaTeX (a conferir) |
+| Ladder (IEC 61131-3) | `tikz-ladder` | Conferido | |
+| Gantt | `pgfgantt` | Conferido | |
+| Circuitos elétricos e eletrônicos | `circuitikz` | Conferido | |
+| P&ID e fluxogramas de processo | `chempid` (ISO 10628-2), `pfdicons` | Conferido | Não se achou pacote específico para ISA-5.1 |
+| Símbolos militares de mapa (APP-6) | `milsymb` | Conferido | Cobre APP-6(C), edição anterior à atual |
+| Circuitos quânticos | `quantikz` | A conferir | |
+| Formatos de pacotes e campos de bits | `bytefield` | A conferir | |
+| Estruturas químicas e mecanismos | `chemfig` | A conferir | |
+| Árvores de dependência sintática | `tikz-dependency` | A conferir | Árvores sintáticas: `forest` |
+
+**Casos em aberto:** há pacote, mas o item pode valer a pena. ORM 2 tem o `tkz-orm` (conferido; versão de 2016, candidato a refazer). Árvores de jogo têm o `istgame` e EXPRESS-G tem o `expressg`; ambos os itens seguem na lista, para comparar antes de especificar.
+
 ## Publicados (60, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
