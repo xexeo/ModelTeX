@@ -29,6 +29,39 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - modeltex-trace v0.1.0 — Diagramas Espaço-Tempo de Sistemas Distribuídos (Relógios de Lamport, Relógios Vetoriais e cortes consistentes/inconsistentes de Chandy–Lamport).
 - modeltex-vsm v0.1.0 — Value Stream Mapping (*Learning to See*, Rother & Shook 1999: Caixas de Processo/Dados, Supermercados, FIFO, Push/Pull/Kanban/Heijunka, Kaizen e Escada de Lead Time).
 
+## Próximo pacote: `modeltex-dimensional`
+
+Escolha expressa do autor (2026-12-21): é o próximo a ser implementado, à frente de todos os itens do backlog. Modelagem dimensional de data warehouses.
+
+**Uso nos livros do autor:** o livro de Data Warehouse (`MaterialEducacional/LivroDataWarehouse.pdf`) usa o Modelo Estrela de Kimball e o método BEAM*. Partir das notações e exemplos dele.
+
+**Perfis a especificar:** estrela, floco de neve e constelação (lógico); Dimensional Fact Model (conceitual); BEAM* (estrela aumentada com *short codes*, matriz de eventos, carta de hierarquia e linha de tempo); matriz de barramento de Kimball; tabelas ponte. Comparar com `modeltex-er`, `modeltex-sdmn` e `modeltex-tables` para não duplicar.
+
+### Referências usadas no livro do autor
+
+- Kimball, R.; Ross, M. (2013). *The Data Warehouse Toolkit*, 3ª ed. Wiley. ISBN 1118530802.
+- Kimball, R. et al. (2008). *The Data Warehouse Lifecycle Toolkit*, 2ª ed. Wiley.
+- Corr, L.; Stagnitto, J. (2012, ano como citado no livro). *Agile Data Warehouse Design* (BEAM*).
+- Inmon, W. H. (2005). *Building the Data Warehouse*, 4ª ed. Wiley. ISBN 978-0-7645-9944-6.
+
+### Referências com DOI conferido em busca na web
+
+- Golfarelli, M.; Maio, D.; Rizzi, S. (1998). The Dimensional Fact Model: a conceptual model for data warehouses. *IJCIS* 7(2–3), 215–247. https://doi.org/10.1142/S0218843098000118
+- Golfarelli, M.; Maio, D.; Rizzi, S. (1998). Conceptual design of data warehouses from E/R schemes. HICSS-31. https://doi.org/10.1109/HICSS.1998.649228
+- Sapia, C.; Blaschka, M.; Höfling, G.; Dinter, B. Extending the E/R model for the multidimensional paradigm. LNCS 1552 (ME/R). https://doi.org/10.1007/978-3-540-49121-7_9
+- Tryfona, N.; Busborg, F.; Christiansen, J. G. B. (1999). starER: a conceptual model for data warehouse design. DOLAP. https://doi.org/10.1145/319757.319776
+- Luján-Mora, S.; Trujillo, J.; Song, I.-Y. (2006). A UML profile for multidimensional modeling in data warehouses. *DKE* 59(3), 725–769. https://doi.org/10.1016/j.datak.2005.11.004
+- Vaisman, A.; Zimányi, E. (2022). *Data Warehouse Systems: Design and Implementation*, 2ª ed. (MultiDim). Springer. https://doi.org/10.1007/978-3-662-65167-4
+
+### Referências ainda a conferir
+
+- Golfarelli, M.; Rizzi, S. (2009). *Data Warehouse Design: Modern Principles and Methodologies*. McGraw-Hill.
+- Malinowski, E.; Zimányi, E. (2008). *Advanced Data Warehouse Design*. Springer.
+- Husemann, B.; Lechtenbörger, J.; Vossen, G. (2000). Conceptual data warehouse design. DMDW.
+- Adamson, C. (2010). *Star Schema: The Complete Reference*. McGraw-Hill.
+- OMG. *Common Warehouse Metamodel* (CWM) 1.1.
+- Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
+
 ## Backlog priorizado
 
 **Prioridade absoluta definida pelo autor:** implementar primeiro `modeltex-petri`, reunindo redes de Petri tradicionais e Colored Petri Nets (CPN). Esta decisão explícita prevalece sobre a ordenação provisória dos demais candidatos.
@@ -42,28 +75,27 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ### Candidatos levantados em 2026-12-21
 
-Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 25–30 são de prioridade alta sugerida; os demais, média.
+Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 25–29 são de prioridade alta sugerida; os demais, média.
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
 | 25 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
 | 26 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
 | 27 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
-| 28 | `modeltex-dimensional` | ? | ? | ? | Kimball; DFM (Golfarelli & Rizzi) | Modelagem de data warehouse |
-| 29 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
-| 30 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
-| 31 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
-| 32 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
-| 33 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
-| 34 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
-| 35 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
-| 36 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
-| 37 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
-| 38 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
-| 39 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
-| 40 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
-| 41 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
-| 42 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
+| 28 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
+| 29 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
+| 30 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
+| 31 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
+| 32 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
+| 33 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
+| 34 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
+| 35 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
+| 36 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
+| 37 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
+| 38 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
+| 39 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
+| 40 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
+| 41 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
 
 ## Escopo e dependências
 
