@@ -1,0 +1,1563 @@
+% \iffalse meta-comment
+%
+% modeltex-faulttree.dtx -- Fault Tree Analysis (IEC 61025 / NASA FTA) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-faulttree.ins
+%      to generate modeltex-faulttree.sty and modeltex-faulttree-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-faulttree.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-faulttree}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-faulttree.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-faulttree.sty}
+% \title{The \textsf{modeltex-faulttree} package\\\large Fault Tree Analysis (IEC 61025:2006 \& NASA FTA) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-faulttree} typesets top-down Fault Tree Analysis (FTA) diagrams following
+% \textbf{IEC~61025:2006} and the NASA/NRC Fault Tree Handbooks on top of the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}.
+% It provides all standard FTA events---\cs{FTTopEvent}, \cs{FTIntermediate}, \cs{FTBasic}
+% (clean circle or boxed description), \cs{FTUndeveloped}, \cs{FTHouse}, \cs{FTCondition},
+% \cs{FTTransferIn}, and \cs{FTTransferOut}---with optional identifier \texttt{code=},
+% probability \texttt{prob=}, and failure-rate \texttt{rate=} pills, paired with six custom
+% PGF/TikZ normative gate shapes: \cs{FTAnd}, \cs{FTOr}, \cs{FTPand}, \cs{FTXor},
+% \cs{FTVote} ($k/n$), and \cs{FTInhibit}. Orthogonal bus routing (\cs{FTConnect}), direct
+% and transfer links (\cs{FTLink}), conditioning attachments (\cs{FTConditionLink}), scoped
+% \cs{ModelTeXSetStyle}, strict pure black-and-white \texttt{monochrome} output, and
+% dual-engine verification (\texttt{pdfLaTeX} and \texttt{LuaLaTeX}) are built in.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and FTA Notation}
+%
+% Fault Tree Analysis (FTA) is a deductive, top-down failure-modeling formalism introduced
+% for aerospace safety analysis and standardized internationally in \textbf{IEC~61025:2006}
+% as well as the NRC \emph{Fault Tree Handbook} (NUREG-0492) and the NASA \emph{Fault Tree
+% Handbook with Aerospace Applications}. Starting from an undesired system-level
+% \emph{Top Event}, a fault tree traces causal combinations of intermediate faults, basic
+% component failures, undeveloped faults, external/normal house conditions, and conditioning
+% constraints through Boolean and sequential logic gates.
+%
+% \textsf{modeltex-faulttree} implements this notation inside the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) pipeline provided by \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-faulttree} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, scoped style registries, and edge routing primitives
+% to \textsf{modeltex-base}, while owning custom PGF gate geometries, event shapes,
+% quantitative probability/rate pills, orthogonal fan-out bus routing, and monochrome
+% synchronization.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-faulttree}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-faulttree}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Top, intermediate, basic, undeveloped, house, and gate semantics\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Gate dimensions, \texttt{bus sep=}, event badge offsets\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{faulttree} (\texttt{faulttree/fta}), multi-child staging\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Custom PGF gate shapes, house, transfer triangles, bus bars\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of Standard FTA Events and Normative Gates}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Standard FTA event macros and geometric shapes in \textsf{modeltex-faulttree}.}
+% \begin{tabular}{@{}p{3.4cm}p{3.2cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Shape} & \textbf{Role (IEC 61025 / NASA)}\\
+% \midrule
+% \cs{FTTopEvent} & Emphasized rectangle & System-level undesired top fault\\
+% \cs{FTIntermediate} & Standard rectangle & Fault resulting from lower-level logic\\
+% \cs{FTBasic} & Circle (or \texttt{box}+circle) & Independent initiating component failure\\
+% \cs{FTUndeveloped} & Diamond & Fault not further developed in this tree\\
+% \cs{FTHouse} & Five-sided pentagon & Normal/external event expected to occur\\
+% \cs{FTCondition} & Oval / ellipse & Conditioning restriction for Inhibit/PAND\\
+% \cs{FTTransferIn}, \cs{FTTransferOut} & Upright triangle & Subtree link (apex \texttt{north} / side)\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Normative IEC 61025 logic gates implemented as custom PGF shapes.}
+% \begin{tabular}{@{}p{2.8cm}p{3.5cm}p{5.1cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{PGF Shape} & \textbf{Visual Signature}\\
+% \midrule
+% \cs{FTAnd} & \texttt{ft and} & Flat bottom, vertical sides, semicircular arched top\\
+% \cs{FTOr} & \texttt{ft or} & Concave upward bottom, curved sides, pointed top\\
+% \cs{FTPand} & \texttt{ft pand} & AND contour with internal lower horizontal bar\\
+% \cs{FTXor} & \texttt{ft xor} & OR contour with parallel lower arc and \texttt{=1} mark\\
+% \cs{FTVote} & \texttt{ft vote} & OR-style dome displaying explicit \meta{k/n} threshold\\
+% \cs{FTInhibit} & \texttt{ft inhibit} & Hexagon with top/bottom vertices and side condition port\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Orientation, Bus Routing, Precedence, and Validation}
+%
+% \begin{itemize}
+%   \item \textbf{Top-down orientation:} Every \texttt{faulttree} diagram uses top-down flow:
+%     gate and event outputs leave from \texttt{north} and causal inputs enter at
+%     \texttt{south}. Custom PGF shapes define \texttt{south} directly on the concave arc
+%     midpoint for \cs{FTOr}, \cs{FTXor}, and \cs{FTVote}, ensuring stems meet the gate body
+%     with zero gap.
+%   \item \textbf{Orthogonal fan-out bus:} \cs{FTConnect}\marg{parentId}\marg{gateId}\marg{children}
+%     links \meta{parentId}.\texttt{south} to \meta{gateId}.\texttt{north}, drops a vertical
+%     stem by \texttt{bus sep=} (default \texttt{5mm}) below \meta{gateId}.\texttt{south}, and
+%     fans orthogonally down to every child's \texttt{north} anchor (or draws a clean
+%     vertical drop for a single child).
+%   \item \textbf{Style precedence and scoping:} Every \texttt{faulttree} environment runs in
+%     a local \TeX{} group; styles follow package base $\rightarrow$ \cs{ModelTeXSetStyle}
+%     $\rightarrow$ \texttt{shared style=} $\rightarrow$ \texttt{monochrome} override
+%     (forcing pure black strokes and white fills across all shapes, pills, and badges)
+%     $\rightarrow$ explicit per-element TikZ options.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, missing
+%     gate/parent/child endpoints in \cs{FTConnect}, \cs{FTLink}, or \cs{FTConditionLink},
+%     and undeclared \texttt{model=} targets fail during Phase~1 before any TikZ rendering.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Fault Tree: Loss of Backup Power}
+%
+% A minimal fault tree combines a \cs{FTTopEvent} with probability pill, an \cs{FTAnd}
+% gate, a \cs{FTBasic} event, and an \cs{FTUndeveloped} event wired through \cs{FTConnect}.
+%
+% \begin{modeltexmanualexample}
+% \begin{faulttree}
+%   \FTTopEvent[at={(0,0)},code={TOP},prob={1.2e-5}]{top}{Loss of Backup Power}
+%   \FTAnd[at={(0,-1.8)},label={G1}]{g1}
+%   \FTBasic[at={(-2.3,-3.8)},code={B1},prob={3.0e-3}]{b1}{Diesel Generator Fails}
+%   \FTUndeveloped[at={(2.3,-3.8)},code={U1},prob={4.0e-3}]{u1}{Battery Bank Depleted}
+%   \FTConnect{top}{g1}{b1,u1}
+% \end{faulttree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{faulttree}
+%   \FTTopEvent[at={(0,0)},code={TOP},prob={1.2e-5}]{top}{Loss of Backup Power}
+%   \FTAnd[at={(0,-1.8)},label={G1}]{g1}
+%   \FTBasic[at={(-2.3,-3.8)},code={B1},prob={3.0e-3}]{b1}{Diesel Generator Fails}
+%   \FTUndeveloped[at={(2.3,-3.8)},code={U1},prob={4.0e-3}]{u1}{Battery Bank Depleted}
+%   \FTConnect{top}{g1}{b1,u1}
+% \end{faulttree}}
+% \end{center}
+%
+% \subsection{Intermediate Aerospace Propulsion Fault Tree (All Six Gate Types)}
+%
+% This aerospace safety fault tree exercises \cs{FTPand}, \cs{FTXor}, \cs{FTVote}
+% (\texttt{2/3}), \cs{FTInhibit} with \cs{FTConditionLink} and \cs{FTCondition},
+% \cs{FTHouse}, \cs{FTBasic}[box], and \cs{FTTransferIn}/\cs{FTTransferOut}.
+%
+% \begin{modeltexmanualexample}
+% \begin{faulttree}[title={Aerospace Propulsion \& Avionics Anomaly}]
+%   \FTTopEvent[at={(0,0)},code={TOP},prob={2.4e-6}]{top}{Uncontrolled Thrust Anomaly}
+%   \FTOr[at={(0,-1.7)},label={G1}]{g_or}
+%   \FTIntermediate[at={(-4.8,-3.5)},code={IE1}]{ie1}{Propulsion Control Fault}
+%   \FTIntermediate[at={(1.6,-3.5)},code={IE2}]{ie2}{Sensor Bus Failure}
+%   \FTTransferOut[at={(5.0,-3.5)}]{tout}{T1}
+%   \FTConnect{top}{g_or}{ie1,ie2}
+%   \FTLink{ie2.east}{tout.west}
+%   \FTPand[at={(-4.8,-5.3)},label={G2}]{g_pand}
+%   \FTBasic[at={(-6.5,-7.4)},box,code={BE1}]{b_fuel}{Fuel Valve Stuck}
+%   \FTHouse[at={(-3.0,-7.4)},code={H1}]{h_ign}{Ignition Active}
+%   \FTConnect{ie1}{g_pand}{b_fuel,h_ign}
+%   \FTVote[at={(1.6,-5.3)}]{g_vote}{2/3}
+%   \FTInhibit[at={(-0.6,-7.6)},label={G3}]{g_inh}
+%   \FTCondition[at={(2.4,-7.6)}]{cond1}{Max Dynamic\\Pressure}
+%   \FTTransferIn[at={(5.0,-7.6)}]{tin}{T1}
+%   \FTConnect{ie2}{g_vote}{g_inh,tin}
+%   \FTConditionLink{g_inh}{cond1}
+%   \FTXor[at={(-0.6,-9.7)}]{g_xor}
+%   \FTConnect{g_inh}{g_xor}{b_ch1,b_ch2}
+%   \FTBasic[at={(-2.2,-11.7)},prob={1.5e-4}]{b_ch1}{Channel A Drift}
+%   \FTBasic[at={(1.0,-11.7)},prob={1.5e-4}]{b_ch2}{Channel B Drift}
+% \end{faulttree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{faulttree}[title={Aerospace Propulsion \& Avionics Anomaly}]
+%   \FTTopEvent[at={(0,0)},code={TOP},prob={2.4e-6}]{top}{Uncontrolled Thrust Anomaly}
+%   \FTOr[at={(0,-1.7)},label={G1}]{g_or}
+%   \FTIntermediate[at={(-4.8,-3.5)},code={IE1}]{ie1}{Propulsion Control Fault}
+%   \FTIntermediate[at={(1.6,-3.5)},code={IE2}]{ie2}{Sensor Bus Failure}
+%   \FTTransferOut[at={(5.0,-3.5)}]{tout}{T1}
+%   \FTConnect{top}{g_or}{ie1,ie2}
+%   \FTLink{ie2.east}{tout.west}
+%   \FTPand[at={(-4.8,-5.3)},label={G2}]{g_pand}
+%   \FTBasic[at={(-6.5,-7.6)},box,code={BE1}]{b_fuel}{Fuel Valve Stuck}
+%   \FTHouse[at={(-3.0,-7.6)},code={H1}]{h_ign}{Ignition Active}
+%   \FTConnect{ie1}{g_pand}{b_fuel,h_ign}
+%   \FTVote[at={(1.6,-5.3)}]{g_vote}{2/3}
+%   \FTInhibit[at={(-0.6,-7.6)},label={G3}]{g_inh}
+%   \FTCondition[at={(2.4,-7.6)}]{cond1}{Max Dynamic\\Pressure}
+%   \FTTransferIn[at={(5.0,-7.6)}]{tin}{T1}
+%   \FTConnect{ie2}{g_vote}{g_inh,tin}
+%   \FTConditionLink{g_inh}{cond1}
+%   \FTXor[at={(-0.6,-9.7)}]{g_xor}
+%   \FTConnect{g_inh}{g_xor}{b_ch1,b_ch2}
+%   \FTBasic[at={(-2.2,-11.8)},prob={1.5e-4}]{b_ch1}{Channel A Drift}
+%   \FTBasic[at={(1.0,-11.8)},prob={1.5e-4}]{b_ch2}{Channel B Drift}
+% \end{faulttree}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Print Fault Tree (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} strips all colors across events, logic gates, badges, and
+% orthogonal bus connections for archival and monochrome print production.
+%
+% \begin{modeltexmanualexample}
+% \begin{faulttree}[monochrome]
+%   \FTTopEvent[at={(0,0)},code={TOP},prob={4.5e-5}]{top}{Coolant Loop Failure}
+%   \FTAnd[at={(0,-1.8)},label={G1}]{g1}
+%   \FTIntermediate[at={(-2.8,-3.6)},code={IE1}]{ie1}{Primary Pump Loss}
+%   \FTInhibit[at={(2.8,-3.6)},label={G2}]{g2}
+%   \FTCondition[at={(6.2,-3.6)}]{cond}{High Core Load}
+%   \FTConditionLink{g2}{cond}
+%   \FTConnect{top}{g1}{ie1,g2}
+%   \FTOr[at={(-2.8,-5.4)},label={G3}]{g3}
+%   \FTBasic[at={(-4.4,-7.4)},prob={2.0e-3}]{b1}{Motor Burnout}
+%   \FTBasic[at={(-1.2,-7.4)},prob={1.2e-3}]{b2}{Bearing Seizure}
+%   \FTConnect{ie1}{g3}{b1,b2}
+%   \FTTransferIn[at={(2.8,-5.8)}]{t1}{T2}
+%   \FTConnect{}{g2}{t1}
+% \end{faulttree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{faulttree}[monochrome]
+%   \FTTopEvent[at={(0,0)},code={TOP},prob={4.5e-5}]{top}{Coolant Loop Failure}
+%   \FTAnd[at={(0,-1.8)},label={G1}]{g1}
+%   \FTIntermediate[at={(-2.8,-3.6)},code={IE1}]{ie1}{Primary Pump Loss}
+%   \FTInhibit[at={(2.8,-3.6)},label={G2}]{g2}
+%   \FTCondition[at={(6.2,-3.6)}]{cond}{High Core Load}
+%   \FTConditionLink{g2}{cond}
+%   \FTConnect{top}{g1}{ie1,g2}
+%   \FTOr[at={(-2.8,-5.4)},label={G3}]{g3}
+%   \FTBasic[at={(-4.4,-7.4)},prob={2.0e-3}]{b1}{Motor Burnout}
+%   \FTBasic[at={(-1.2,-7.4)},prob={1.2e-3}]{b2}{Bearing Seizure}
+%   \FTConnect{ie1}{g3}{b1,b2}
+%   \FTTransferIn[at={(2.8,-5.8)}]{t1}{T2}
+%   \FTConnect{}{g2}{t1}
+% \end{faulttree}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{faulttree}\texttt{\textbackslash begin\{faulttree\}[opts]\ldots\textbackslash end\{faulttree\}}\\
+%     opens an OMG~DD diagram of kind \texttt{faulttree/fta}. Accepts \texttt{monochrome},
+%     \texttt{name=<id>}, \texttt{title=<text>}, and arbitrary TikZ \texttt{tikzpicture}
+%     keys. Executed inside a local \TeX{} group for full state isolation.
+% \end{itemize}
+%
+% \subsection{Standard FTA Event Commands}
+%
+% All event commands accept \texttt{at=\{(x,y)\}}, \texttt{bounds=\{x,y,w,h\}},
+% \texttt{model=<id>}, \texttt{shared style=<id>}, \texttt{color=<color>}, and arbitrary
+% TikZ node keys. Top, intermediate, basic, undeveloped, and house events additionally
+% accept \texttt{code=<text>}, \texttt{prob=<expr>}, and \texttt{rate=<expr>}.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\FTTopEvent}\cs{FTTopEvent}\oarg{opts}\marg{id}\marg{text}
+%     --- Emphasized top-event rectangle with optional top-left \texttt{code=} pill and
+%     bottom-right \texttt{prob=}/\texttt{rate=} pill.
+%   \item[] \DescribeMacro{\FTIntermediate}\cs{FTIntermediate}\oarg{opts}\marg{id}\marg{text}
+%     --- Intermediate fault rectangle with optional \texttt{code=}, \texttt{prob=}, and
+%     \texttt{rate=} pills.
+%   \item[] \DescribeMacro{\FTBasic}\cs{FTBasic}\oarg{opts}\marg{id}\marg{text}
+%     --- Basic initiating failure circle. By default renders \meta{text} inside the
+%     circle with optional \texttt{prob=}/\texttt{rate=} below; passing \texttt{box} places
+%     \meta{text} in an attached rectangle directly above the circle (with \texttt{code=}
+%     inscribed in the circle when given).
+%   \item[] \DescribeMacro{\FTUndeveloped}\cs{FTUndeveloped}\oarg{opts}\marg{id}\marg{text}
+%     --- Diamond undeveloped event.
+%   \item[] \DescribeMacro{\FTHouse}\cs{FTHouse}\oarg{opts}\marg{id}\marg{text}
+%     --- Five-sided house pentagon (flat base, vertical walls, pitched roof) for
+%     normal/external events.
+%   \item[] \DescribeMacro{\FTCondition}\cs{FTCondition}\oarg{opts}\marg{id}\marg{text}
+%     --- Oval/ellipse conditioning event for \cs{FTInhibit} or \cs{FTPand}.
+%   \item[] \DescribeMacro{\FTTransferIn}\cs{FTTransferIn}\oarg{opts}\marg{id}\marg{ref}
+%     --- Upright transfer-in triangle connecting at its \texttt{north} apex.
+%   \item[] \DescribeMacro{\FTTransferOut}\cs{FTTransferOut}\oarg{opts}\marg{id}\marg{ref}
+%     --- Upright transfer-out triangle connecting at its slanted \texttt{west}/\texttt{east}
+%     side or via \cs{FTConnect}/\cs{FTLink}.
+% \end{itemize}
+%
+% \subsection{Normative IEC 61025 Logic Gate Commands}
+%
+% Gate commands accept \texttt{at=}, \texttt{bounds=}, \texttt{label=<text>},
+% \texttt{model=}, \texttt{shared style=}, \texttt{color=}, and arbitrary TikZ keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\FTAnd}\cs{FTAnd}\oarg{opts}\marg{id}
+%     --- AND gate (flat bottom, vertical sides, semicircular arched top).
+%   \item[] \DescribeMacro{\FTOr}\cs{FTOr}\oarg{opts}\marg{id}
+%     --- OR gate (concave upward bottom, curved sides meeting at pointed apex).
+%   \item[] \DescribeMacro{\FTPand}\cs{FTPand}\oarg{opts}\marg{id}
+%     --- Priority AND gate (AND contour with internal horizontal bar near the base).
+%   \item[] \DescribeMacro{\FTXor}\cs{FTXor}\oarg{opts}\marg{id}
+%     --- Exclusive OR gate (OR contour with second parallel lower arc and \texttt{=1} mark).
+%   \item[] \DescribeMacro{\FTVote}\cs{FTVote}\oarg{opts}\marg{id}\marg{k/n}
+%     --- Voting / $k$-out-of-$n$ gate displaying \meta{k/n} inside an OR-style dome.
+%   \item[] \DescribeMacro{\FTInhibit}\cs{FTInhibit}\oarg{opts}\marg{id}
+%     --- Hexagonal Inhibit gate with \texttt{north} output vertex, \texttt{south} primary
+%     input vertex, and \texttt{west}/\texttt{east} side attachment for \cs{FTCondition}.
+% \end{itemize}
+%
+% \subsection{Connector Commands}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\FTConnect}\cs{FTConnect}\oarg{opts}\marg{parentId}\marg{gateId}\marg{child1,child2,\ldots}
+%     --- Draws the vertical/orthogonal link from \meta{parentId}.\texttt{south} to
+%     \meta{gateId}.\texttt{north} (skipped if \meta{parentId} is empty), drops a stem of
+%     length \texttt{bus sep=} (default \texttt{5mm}) below \meta{gateId}.\texttt{south},
+%     and fans orthogonally to every child's \texttt{north} anchor (single child renders as a
+%     straight vertical line when aligned).
+%   \item[] \DescribeMacro{\FTLink}\cs{FTLink}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Direct connector routed through \cs{modeltexLink}, supporting \texttt{route=},
+%     \texttt{waypoints=}, \texttt{label=}, and anchor suffixes (\texttt{.east}, \texttt{.west}, etc.).
+%   \item[] \DescribeMacro{\FTConditionLink}\cs{FTConditionLink}\oarg{opts}\marg{gateId}\marg{condId}
+%     --- Horizontal or orthogonal side attachment between \meta{gateId} (\cs{FTInhibit} or
+%     \cs{FTPand}) and \meta{condId} (\cs{FTCondition}); \texttt{side=auto\textbar left\textbar right}
+%     (default \texttt{auto}) automatically selects \texttt{east}/\texttt{west} anchors.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Use \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} to restyle: \texttt{ft/top},
+% \texttt{ft/intermediate}, \texttt{ft/basic}, \texttt{ft/undeveloped}, \texttt{ft/house},
+% \texttt{ft/condition}, \texttt{ft/transfer}, \texttt{ft/and}, \texttt{ft/or},
+% \texttt{ft/pand}, \texttt{ft/xor}, \texttt{ft/vote}, \texttt{ft/inhibit},
+% \texttt{ft/connect}, \texttt{ft/link}, and \texttt{ft/condlink}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-faulttree.ins}
+% extracts \texttt{modeltex-faulttree-tests.tex}, a 5-test verification suite passing on
+% both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{ft-basic-tree}):} Top, intermediate, basic (plain and
+%     \texttt{box}), undeveloped events, \texttt{code=}, \texttt{prob=}, \texttt{rate=},
+%     AND/OR gates, and multi-child/single-child \cs{FTConnect}.
+%   \item \textbf{Test~2 (\texttt{ft-all-gates}):} All six logic gates (\cs{FTAnd},
+%     \cs{FTOr}, \cs{FTPand}, \cs{FTXor}, \cs{FTVote}, \cs{FTInhibit}), \cs{FTHouse},
+%     \cs{FTCondition} + \cs{FTConditionLink}, \cs{FTTransferIn}, \cs{FTTransferOut}, and
+%     \cs{FTLink}, asserting node and geometric anchor positions.
+%   \item \textbf{Test~3 (\texttt{ft-invalid}):} Redirects \texttt{modeltex} errors to
+%     warnings and verifies Phase-1 failure for duplicate IDs, missing parent/gate/child
+%     endpoints in \cs{FTConnect}, missing endpoints in \cs{FTLink}/\cs{FTConditionLink},
+%     and unknown \texttt{model=} references.
+%   \item \textbf{Test~4 (\texttt{ft-mono}):} Verifies \texttt{[monochrome]} and
+%     \cs{ModelTeXMonochrome} across events, gates, pills, conditioning ovals, and buses.
+%   \item \textbf{Test~5 (\texttt{ft-omgdd-iso}):} Verifies scoped \cs{ModelTeXSetStyle},
+%     isolation into a subsequent default diagram and plain \texttt{tikzpicture},
+%     \cs{ModelTeXModelElement} binding (\texttt{model=}), explicit \texttt{bounds=},
+%     \texttt{waypoints=}, and immediate-mode rendering.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item IEC~61025:2006, \emph{Fault tree analysis (FTA)}, 2nd~ed. International
+%     Electrotechnical Commission, 2006
+%     (\url{https://webstore.iec.ch/en/publication/4311}, no DOI assigned).
+%   \item W.~E.~Vesely, F.~F.~Goldberg, N.~H.~Roberts, and D.~F.~Haasl, \emph{Fault Tree
+%     Handbook} (NUREG-0492). U.S.~Nuclear Regulatory Commission, 1981 (no DOI assigned).
+%   \item M.~Stamatelatos, W.~Vesely, J.~Dugan, J.~Fragola, J.~Minarick, and
+%     J.~Railsback, \emph{Fault Tree Handbook with Aerospace Applications}, Version~1.1.
+%     NASA, 2002 (\url{https://ntrs.nasa.gov/}, no DOI assigned).
+%   \item E.~Ruijters and M.~Stoelinga, ``Fault tree analysis: A survey of the
+%     state-of-the-art in modeling, analysis and tools,'' \emph{Computer Science Review},
+%     vol.~15--16, pp.~29--62, 2015.
+%     DOI: \href{https://doi.org/10.1016/j.cosrev.2015.03.001}{\texttt{10.1016/j.cosrev.2015.03.001}}
+%     (verified via \texttt{doi.org}).
+%   \item W.~S.~Lee, D.~L.~Grosh, F.~A.~Tillman, and C.~H.~Lie, ``Fault Tree Analysis,
+%     Methods, and Applications --- A Review,'' \emph{IEEE Transactions on Reliability},
+%     vol.~R-34, no.~3, pp.~194--203, 1985.
+%     DOI: \href{https://doi.org/10.1109/TR.1985.5222114}{\texttt{10.1109/TR.1985.5222114}}
+%     (verified via \texttt{doi.org}).
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-faulttree} loads \textsf{modeltex-base} and TikZ library
+% \texttt{shapes.geometric}. Every stroke, fill, pill, and gate interior bar references
+% semantic \cs{colorlet} aliases so \cs{ft@apply@mono} cleanly forces pure \texttt{black}
+% and \texttt{white} output inside monochrome diagrams without leaking outside the group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-faulttree}[2026/12/21 v0.1.0 Fault Tree Analysis (IEC 61025 / NASA FTA) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric}
+\definecolor{ftink}{HTML}{1B2540}
+\definecolor{ftred}{HTML}{9B2C2C}
+\definecolor{ftredsoft}{HTML}{FDECEC}
+\definecolor{ftnavy}{HTML}{2C3A5E}
+\definecolor{ftnavysoft}{HTML}{EEF2F7}
+\definecolor{ftgold}{HTML}{B45309}
+\definecolor{ftgoldsoft}{HTML}{FFF7EB}
+\definecolor{ftteal}{HTML}{0F766E}
+\definecolor{fttealsoft}{HTML}{F0FDFA}
+\definecolor{ftslate}{HTML}{475569}
+\definecolor{ftslatebg}{HTML}{F8FAFC}
+\colorlet{ft@ink}{ftink}
+\colorlet{ft@topdraw}{ftred}
+\colorlet{ft@topfill}{ftredsoft}
+\colorlet{ft@interdraw}{ftnavy}
+\colorlet{ft@interfill}{ftslatebg}
+\colorlet{ft@basicdraw}{ftnavy}
+\colorlet{ft@basicfill}{white}
+\colorlet{ft@undevdraw}{ftgold}
+\colorlet{ft@undevfill}{ftgoldsoft}
+\colorlet{ft@housedraw}{ftteal}
+\colorlet{ft@housefill}{fttealsoft}
+\colorlet{ft@conddraw}{ftslate}
+\colorlet{ft@condfill}{ftslatebg}
+\colorlet{ft@transdraw}{ftnavy}
+\colorlet{ft@transfill}{ftnavysoft}
+\colorlet{ft@anddraw}{ftnavy}
+\colorlet{ft@andfill}{ftnavysoft}
+\colorlet{ft@ordraw}{ftnavy}
+\colorlet{ft@orfill}{ftnavysoft}
+\colorlet{ft@panddraw}{ftred}
+\colorlet{ft@pandfill}{ftredsoft}
+\colorlet{ft@xordraw}{ftgold}
+\colorlet{ft@xorfill}{ftgoldsoft}
+\colorlet{ft@votedraw}{ftteal}
+\colorlet{ft@votefill}{fttealsoft}
+\colorlet{ft@inhibitdraw}{ftslate}
+\colorlet{ft@inhibitfill}{ftslatebg}
+\colorlet{ft@wiredraw}{ftink}
+\colorlet{ft@badgefill}{white}
+\colorlet{ft@badgedraw}{ftslate}
+\colorlet{ft@badgetext}{ftink}
+\colorlet{ft@probdraw}{ftred}
+\colorlet{ft@probfill}{ftredsoft}
+\colorlet{ft@probtext}{ftred}
+\colorlet{ft@titlefill}{ftredsoft}
+\colorlet{ft@titledraw}{ftred}
+%    \end{modeltexmanualcode}
+%
+% \cs{ft@apply@mono} maps all semantic color aliases to \texttt{black} and \texttt{white},
+% and \cs{ft@sync@mono} synchronizes \cs{ModelTeXMonochrome} prior to rendering. One
+% diagram kind (\texttt{faulttree/fta}) and sixteen \cs{ModelTeXDeclareStyle} keys are
+% registered.
+%
+%    \begin{modeltexmanualcode}
+\def\ft@dmono{0}
+\def\ft@apply@mono{%
+  \def\ft@dmono{1}%
+  \colorlet{ft@ink}{black}%
+  \colorlet{ft@topdraw}{black}\colorlet{ft@topfill}{white}%
+  \colorlet{ft@interdraw}{black}\colorlet{ft@interfill}{white}%
+  \colorlet{ft@basicdraw}{black}\colorlet{ft@basicfill}{white}%
+  \colorlet{ft@undevdraw}{black}\colorlet{ft@undevfill}{white}%
+  \colorlet{ft@housedraw}{black}\colorlet{ft@housefill}{white}%
+  \colorlet{ft@conddraw}{black}\colorlet{ft@condfill}{white}%
+  \colorlet{ft@transdraw}{black}\colorlet{ft@transfill}{white}%
+  \colorlet{ft@anddraw}{black}\colorlet{ft@andfill}{white}%
+  \colorlet{ft@ordraw}{black}\colorlet{ft@orfill}{white}%
+  \colorlet{ft@panddraw}{black}\colorlet{ft@pandfill}{white}%
+  \colorlet{ft@xordraw}{black}\colorlet{ft@xorfill}{white}%
+  \colorlet{ft@votedraw}{black}\colorlet{ft@votefill}{white}%
+  \colorlet{ft@inhibitdraw}{black}\colorlet{ft@inhibitfill}{white}%
+  \colorlet{ft@wiredraw}{black}%
+  \colorlet{ft@badgefill}{white}\colorlet{ft@badgedraw}{black}\colorlet{ft@badgetext}{black}%
+  \colorlet{ft@probdraw}{black}\colorlet{ft@probfill}{white}\colorlet{ft@probtext}{black}%
+  \colorlet{ft@titlefill}{white}\colorlet{ft@titledraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ft_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\ft@apply@mono} }
+\cs_new_eq:NN \ft@sync@mono \ft_sync_mono:
+\ModelTeXDeclareDiagramKind{faulttree/fta}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\ft@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{ft/top}{}
+\ModelTeXDeclareStyle{ft/intermediate}{}
+\ModelTeXDeclareStyle{ft/basic}{}
+\ModelTeXDeclareStyle{ft/undeveloped}{}
+\ModelTeXDeclareStyle{ft/house}{}
+\ModelTeXDeclareStyle{ft/condition}{}
+\ModelTeXDeclareStyle{ft/transfer}{}
+\ModelTeXDeclareStyle{ft/and}{}
+\ModelTeXDeclareStyle{ft/or}{}
+\ModelTeXDeclareStyle{ft/pand}{}
+\ModelTeXDeclareStyle{ft/xor}{}
+\ModelTeXDeclareStyle{ft/vote}{}
+\ModelTeXDeclareStyle{ft/inhibit}{}
+\ModelTeXDeclareStyle{ft/connect}{}
+\ModelTeXDeclareStyle{ft/link}{}
+\ModelTeXDeclareStyle{ft/condlink}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Custom Normative PGF Shapes (Gates, House, and Transfer Triangles)}
+%
+% All six IEC~61025 logic gates, the five-sided house pentagon, and the upright transfer
+% triangle are declared as native PGF shapes outside \cs{ExplSyntaxOn}. Defining these
+% shapes at the PGF layer guarantees exact boundary anchors: \texttt{north} at the top
+% apex/crown, \texttt{south} directly on the concave bottom midpoint for OR/XOR/Voting
+% gates, and \texttt{east}/\texttt{west} directly on the vertical Inhibit sides and slanted
+% Transfer edges.
+%
+%    \begin{modeltexmanualcode}
+\newdimen\ft@hw\newdimen\ft@hh\newdimen\ft@yarch\newdimen\ft@ybar
+\pgfdeclareshape{ft and}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@xa=0.5\pgf@x
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=0.5\ht\pgfnodeparttextbox \advance\pgf@xb by 0.5\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by\pgf@xc
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi
+    \advance\pgf@xa by 1.5mm
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@x=0.707\pgf@x \pgf@y=\halfheight \pgf@y=0.707\pgf@y}%
+  \anchor{north west}{\pgf@x=\halfwidth \pgf@x=-0.707\pgf@x \pgf@y=\halfheight \pgf@y=0.707\pgf@y}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \advance\pgf@y by -0.5mm}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \ft@yarch=\ft@hh \advance\ft@yarch by -\ft@hw
+    \pgfpathmoveto{\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{\ft@yarch}}%
+    \pgfpatharc{0}{180}{\ft@hw}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{ft pand}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@xa=0.5\pgf@x
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=0.5\ht\pgfnodeparttextbox \advance\pgf@xb by 0.5\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by\pgf@xc
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi
+    \advance\pgf@xa by 2.0mm
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@x=0.707\pgf@x \pgf@y=\halfheight \pgf@y=0.707\pgf@y}%
+  \anchor{north west}{\pgf@x=\halfwidth \pgf@x=-0.707\pgf@x \pgf@y=\halfheight \pgf@y=0.707\pgf@y}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \advance\pgf@y by 0.5mm}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \ft@yarch=\ft@hh \advance\ft@yarch by -\ft@hw
+    \ft@ybar=-0.56\ft@hh
+    \pgfpathmoveto{\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{\ft@yarch}}%
+    \pgfpatharc{0}{180}{\ft@hw}%
+    \pgfpathclose
+    \pgfpathmoveto{\pgfpoint{-\ft@hw}{\ft@ybar}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{\ft@ybar}}}}
+
+\pgfdeclareshape{ft or}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.65\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=0.75\ht\pgfnodeparttextbox \advance\pgf@xb by 0.75\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by\pgf@xc
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=\halfheight \pgf@y=-0.63\pgf@y}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@x=0.90\pgf@x \pgf@y=\halfheight \pgf@y=-0.10\pgf@y}%
+  \anchor{west}{\pgf@x=\halfwidth \pgf@x=-0.90\pgf@x \pgf@y=\halfheight \pgf@y=-0.10\pgf@y}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@x=0.55\pgf@x \pgf@y=\halfheight \pgf@y=0.50\pgf@y}%
+  \anchor{north west}{\pgf@x=\halfwidth \pgf@x=-0.55\pgf@x \pgf@y=\halfheight \pgf@y=0.50\pgf@y}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \advance\pgf@y by -0.6mm}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \pgfpathmoveto{\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{-0.45\ft@hw}{-0.5067\ft@hh}}
+      {\pgfpoint{0.45\ft@hw}{-0.5067\ft@hh}}
+      {\pgfpoint{\ft@hw}{-\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{\ft@hw}{-0.15\ft@hh}}
+      {\pgfpoint{0.55\ft@hw}{0.58\ft@hh}}
+      {\pgfpoint{0pt}{\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{-0.55\ft@hw}{0.58\ft@hh}}
+      {\pgfpoint{-\ft@hw}{-0.15\ft@hh}}
+      {\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{ft xor}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.65\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=0.75\ht\pgfnodeparttextbox \advance\pgf@xb by 0.75\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by\pgf@xc
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=\halfheight \pgf@y=-0.63\pgf@y}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@x=0.90\pgf@x \pgf@y=\halfheight \pgf@y=-0.10\pgf@y}%
+  \anchor{west}{\pgf@x=\halfwidth \pgf@x=-0.90\pgf@x \pgf@y=\halfheight \pgf@y=-0.10\pgf@y}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@x=0.55\pgf@x \pgf@y=\halfheight \pgf@y=0.50\pgf@y}%
+  \anchor{north west}{\pgf@x=\halfwidth \pgf@x=-0.55\pgf@x \pgf@y=\halfheight \pgf@y=0.50\pgf@y}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \advance\pgf@y by 0.2mm}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \pgfpathmoveto{\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{-0.45\ft@hw}{-0.5067\ft@hh}}
+      {\pgfpoint{0.45\ft@hw}{-0.5067\ft@hh}}
+      {\pgfpoint{\ft@hw}{-\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{\ft@hw}{-0.15\ft@hh}}
+      {\pgfpoint{0.55\ft@hw}{0.58\ft@hh}}
+      {\pgfpoint{0pt}{\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{-0.55\ft@hw}{0.58\ft@hh}}
+      {\pgfpoint{-\ft@hw}{-0.15\ft@hh}}
+      {\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathclose
+    \pgfpathmoveto{\pgfpoint{-0.98\ft@hw}{-0.72\ft@hh}}%
+    \pgfpathcurveto
+      {\pgfpoint{-0.45\ft@hw}{-0.23\ft@hh}}
+      {\pgfpoint{0.45\ft@hw}{-0.23\ft@hh}}
+      {\pgfpoint{0.98\ft@hw}{-0.72\ft@hh}}}}
+
+\pgfdeclareshape{ft inhibit}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.55\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=0.70\ht\pgfnodeparttextbox \advance\pgf@xb by 0.70\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by\pgf@xc
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@y=\halfheight \pgf@y=0.5\pgf@y}%
+  \anchor{north west}{\pgf@x=-\halfwidth \pgf@y=\halfheight \pgf@y=0.5\pgf@y}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=\halfheight \pgf@y=-0.5\pgf@y}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=\halfheight \pgf@y=-0.5\pgf@y}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \pgfpathmoveto{\pgfpoint{0pt}{\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{0.5\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{-0.5\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{0pt}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{-\ft@hw}{-0.5\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{-\ft@hw}{0.5\ft@hh}}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{ft house}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=\ht\pgfnodeparttextbox \advance\pgf@xb by \dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by 2\pgf@xc
+    \pgf@xb=0.78\pgf@xb
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=\halfheight \pgf@y=-0.15\pgf@y}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=\halfheight \pgf@y=-0.15\pgf@y}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@y=\halfheight \pgf@y=0.28\pgf@y}%
+  \anchor{north west}{\pgf@x=-\halfwidth \pgf@y=\halfheight \pgf@y=0.28\pgf@y}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \pgf@ya=\halfheight \advance\pgf@y by -0.24\pgf@ya}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \pgfpathmoveto{\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{0.28\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{0pt}{\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{-\ft@hw}{0.28\ft@hh}}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{ft transfer}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.95\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xb=\ht\pgfnodeparttextbox \advance\pgf@xb by \dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xc{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xb by 2\pgf@xc
+    \ifdim\pgf@xb>\pgf@x \pgf@x=\pgf@xb\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@x=0.5\pgf@x \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=\halfwidth \pgf@x=-0.5\pgf@x \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@x=0.5\pgf@x \pgf@y=0pt}%
+  \anchor{north west}{\pgf@x=\halfwidth \pgf@x=-0.5\pgf@x \pgf@y=0pt}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \pgf@ya=\halfheight \advance\pgf@y by -0.32\pgf@ya}%
+  \backgroundpath{%
+    \ft@hw=\halfwidth \ft@hh=\halfheight
+    \pgfpathmoveto{\pgfpoint{0pt}{\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{\ft@hw}{-\ft@hh}}%
+    \pgfpathlineto{\pgfpoint{-\ft@hw}{-\ft@hh}}%
+    \pgfpathclose}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Events, Gates, Pills, and Wiring}
+%
+% Base TikZ styles control typography, node padding, corner rounding, and stroke weights
+% across all FTA elements while referencing semantic \cs{colorlet} tokens.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  ft event/.style={modeltex node,rounded corners=1.5pt,line width=0.95pt,align=center,
+    font=\sffamily\footnotesize,text=ft@ink,inner xsep=2.8mm,inner ysep=2.0mm},
+  ft top/.style={ft event,line width=1.25pt,minimum width=36mm,minimum height=12.5mm,
+    text width=30mm,draw=ft@topdraw,fill=ft@topfill},
+  ft intermediate/.style={ft event,minimum width=34mm,minimum height=11.5mm,
+    text width=28mm,draw=ft@interdraw,fill=ft@interfill},
+  ft basic/.style={modeltex node,circle,line width=0.95pt,align=center,
+    minimum size=17mm,text width=16mm,inner sep=1.6mm,
+    font=\sffamily\scriptsize,draw=ft@basicdraw,fill=ft@basicfill,text=ft@ink},
+  ft basic boxlabel/.style={ft event,minimum width=28mm,minimum height=9.5mm,
+    text width=23mm,font=\sffamily\scriptsize,draw=ft@basicdraw,fill=ft@basicfill},
+  ft basic boxcircle/.style={modeltex node,circle,line width=0.95pt,align=center,
+    minimum size=9.5mm,inner sep=1.2mm,font=\sffamily\bfseries\scriptsize,
+    draw=ft@basicdraw,fill=ft@basicfill,text=ft@ink},
+  ft undeveloped/.style={modeltex node,diamond,aspect=1.75,line width=0.95pt,align=center,
+    minimum width=30mm,minimum height=16mm,text width=18mm,inner sep=1.2mm,
+    font=\sffamily\scriptsize,draw=ft@undevdraw,fill=ft@undevfill,text=ft@ink},
+  ft house/.style={modeltex node,shape=ft house,line width=0.95pt,align=center,
+    minimum width=24mm,minimum height=16mm,text width=18mm,inner xsep=2.4mm,inner ysep=1.8mm,
+    font=\sffamily\scriptsize,draw=ft@housedraw,fill=ft@housefill,text=ft@ink},
+  ft condition/.style={modeltex node,ellipse,line width=0.9pt,align=center,
+    minimum width=26mm,minimum height=11mm,text width=20mm,inner sep=1.5mm,
+    font=\sffamily\scriptsize,draw=ft@conddraw,fill=ft@condfill,text=ft@ink},
+  ft transfer/.style={modeltex node,shape=ft transfer,line width=0.95pt,align=center,
+    minimum width=14mm,minimum height=12mm,inner xsep=1.8mm,inner ysep=1.4mm,
+    font=\sffamily\bfseries\scriptsize,draw=ft@transdraw,fill=ft@transfill,text=ft@ink},
+  ft gate/.style={modeltex node,line width=1.0pt,align=center,inner xsep=1.8mm,inner ysep=1.4mm,
+    font=\sffamily\bfseries\scriptsize,text=ft@ink},
+  ft and/.style={ft gate,shape=ft and,minimum width=11mm,minimum height=13.5mm,
+    draw=ft@anddraw,fill=ft@andfill},
+  ft or/.style={ft gate,shape=ft or,minimum width=11.5mm,minimum height=14mm,
+    draw=ft@ordraw,fill=ft@orfill},
+  ft pand/.style={ft gate,shape=ft pand,minimum width=11.5mm,minimum height=14mm,
+    draw=ft@panddraw,fill=ft@pandfill},
+  ft xor/.style={ft gate,shape=ft xor,minimum width=12mm,minimum height=14.5mm,
+    draw=ft@xordraw,fill=ft@xorfill},
+  ft vote/.style={ft gate,shape=ft or,minimum width=13.5mm,minimum height=15mm,
+    draw=ft@votedraw,fill=ft@votefill},
+  ft inhibit/.style={ft gate,shape=ft inhibit,minimum width=11.5mm,minimum height=14mm,
+    draw=ft@inhibitdraw,fill=ft@inhibitfill},
+  ft wire/.style={draw=ft@wiredraw,line width=0.9pt,line cap=round,line join=round},
+  ft code pill/.style={draw=ft@badgedraw,fill=ft@badgefill,text=ft@badgetext,
+    rounded corners=1.8pt,line width=0.6pt,inner xsep=2.6pt,inner ysep=1.2pt,
+    font=\sffamily\bfseries\tiny},
+  ft prob pill/.style={draw=ft@probdraw,fill=ft@probfill,text=ft@probtext,
+    rounded corners=1.8pt,line width=0.6pt,inner xsep=2.8pt,inner ysep=1.2pt,
+    font=\sffamily\tiny,align=center},
+  ft title/.style={draw=ft@titledraw,fill=ft@titlefill,text=ft@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5pt,inner ysep=2.2pt,
+    font=\sffamily\bfseries\footnotesize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{faulttree})}
+%
+% The \texttt{faulttree} environment opens a local \TeX{} group, parses \texttt{name=},
+% \texttt{title=}, \texttt{monochrome}, and arbitrary TikZ options, and delegates to
+% \texttt{modeltexdiagram} with kind \texttt{faulttree/fta}.
+%
+%    \begin{modeltexmanualcode}
+\def\ft@dname{}\def\ft@dtitle{}\def\ft@drest{}
+\pgfqkeys{/ft/diagram}{
+  name/.store in=\ft@dname,
+  title/.store in=\ft@dtitle,
+  monochrome/.code={\ft@apply@mono},
+  .unknown/.code={\modeltex@appendopt\ft@drest{#1}}}
+\def\ft@begin@diagram#1{%
+  \begingroup
+  \def\ft@dname{}\def\ft@dtitle{}\def\ft@dmono{0}\def\ft@drest{}%
+  \pgfqkeys{/ft/diagram}{#1}%
+  \edef\ft@mtargs{kind=faulttree/fta%
+    \ifx\ft@dname\@empty\else,name=\ft@dname\fi
+    \ifnum\ft@dmono=1 ,monochrome\fi
+    \ifx\ft@drest\@empty\else\unexpanded\expandafter{\ft@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\ft@mtargs]%
+  \ifx\ft@dtitle\@empty\else
+    \edef\ft@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\ft@draw@title{\unexpanded\expandafter{\ft@dtitle}}}}%
+    \ft@mktitle
+  \fi}
+\def\ft@draw@title#1{%
+  \ft@sync@mono
+  \ifnum\ft@dmono=1\relax
+    \node[ft title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[ft title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{faulttree}{O{}}
+  {\ft@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Event Renderers and Badge Formatting}
+%
+% Event macros share key parsing for \texttt{at=}, \texttt{bounds=}, \texttt{code=},
+% \texttt{prob=}, \texttt{rate=}, \texttt{box}, \texttt{shared style=}, \texttt{model=},
+% \texttt{color=}, and unknown TikZ keys. \cs{ft\_format\_quant:NN} formats \texttt{prob=}
+% and \texttt{rate=} cleanly into a compact quantitative pill placed clear of center wires.
+%
+%    \begin{modeltexmanualcode}
+\def\ft@at{(0,0)}\def\ft@col{}\def\ft@shared{}\def\ft@bdims{}\def\ft@rest{}
+\def\ft@code{}\def\ft@prob{}\def\ft@rate{}\def\ft@boxflag{0}
+\def\ft@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\ft@at{(#1,#2)}%
+  \def\ft@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/ft/event}{
+  at/.store in=\ft@at,
+  bounds/.code={\ft@parse@bounds#1\@nil},
+  shared style/.store in=\ft@shared,
+  model/.code={},
+  color/.store in=\ft@col,
+  code/.store in=\ft@code,
+  prob/.store in=\ft@prob,
+  rate/.store in=\ft@rate,
+  box/.code={\def\ft@boxflag{1}},
+  .unknown/.code={\modeltex@appendopt\ft@rest{#1}}}
+\def\ft@quant@tl{}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ft_format_single_quant:NNN #1#2#3
+  % #1=prefix token (P or \lambda), #2=raw macro, #3=output tl
+  {
+    \tl_set_eq:NN \l_tmpa_tl #2
+    \tl_if_blank:VTF \l_tmpa_tl
+      {\tl_clear:N #3}
+      {
+        \tl_if_in:NnTF \l_tmpa_tl {=}
+          {
+            \tl_if_in:NnTF \l_tmpa_tl {$}
+              {\tl_set_eq:NN #3 \l_tmpa_tl}
+              {\tl_set:Nx #3 {\exp_not:N \ensuremath{\exp_not:V \l_tmpa_tl}}}
+          }
+          {
+            \tl_if_in:NnTF \l_tmpa_tl {$}
+              {\tl_set:Nx #3 {\exp_not:N \ensuremath{\exp_not:n {#1}=\,}\exp_not:V \l_tmpa_tl}}
+              {\tl_set:Nx #3 {\exp_not:N \ensuremath{\exp_not:n {#1}=\exp_not:V \l_tmpa_tl}}}
+          }
+      }
+  }
+\tl_new:N \l__ft_qp_tl
+\tl_new:N \l__ft_qr_tl
+\cs_new_protected:Npn \ft_format_quant:NN #1#2
+  {
+    \ft_format_single_quant:NNN {P} #1 \l__ft_qp_tl
+    \ft_format_single_quant:NNN {\lambda} #2 \l__ft_qr_tl
+    \bool_lazy_and:nnTF {\tl_if_empty_p:N \l__ft_qp_tl} {\tl_if_empty_p:N \l__ft_qr_tl}
+      {\def\ft@quant@tl{}}
+      {
+        \tl_if_empty:NTF \l__ft_qp_tl
+          {\edef\ft@quant@tl{\exp_not:V \l__ft_qr_tl}}
+          {
+            \tl_if_empty:NTF \l__ft_qr_tl
+              {\edef\ft@quant@tl{\exp_not:V \l__ft_qp_tl}}
+              {\edef\ft@quant@tl{\exp_not:V \l__ft_qp_tl\noexpand\\ \exp_not:V \l__ft_qr_tl}}
+          }
+      }
+  }
+\cs_new_eq:NN \ft@format@quant \ft_format_quant:NN
+\ExplSyntaxOff
+\def\ft@draw@pills#1#2#3{% #1=nodeid, #2=codepos (1=rect corner,2=leaf), #3=quantpos (1=rect se,2=leaf south)
+  \ifx\ft@code\@empty\else
+    \ifnum#2=1\relax
+      \edef\ft@dopc{\noexpand\node[ft code pill,anchor=west%
+        \ifnum\ft@dmono=1 ,draw=black,fill=white,text=black\fi] at ([xshift=3pt]#1.north west) {\unexpanded\expandafter{\ft@code}};}%
+    \else
+      \edef\ft@dopc{\noexpand\node[ft code pill,anchor=south east%
+        \ifnum\ft@dmono=1 ,draw=black,fill=white,text=black\fi] at ([xshift=-1pt]#1.north west) {\unexpanded\expandafter{\ft@code}};}%
+    \fi
+    \ft@dopc
+  \fi
+  \ft@format@quant\ft@prob\ft@rate
+  \ifx\ft@quant@tl\@empty\else
+    \ifnum#3=1\relax
+      \edef\ft@dopq{\noexpand\node[ft prob pill,anchor=north west%
+        \ifnum\ft@dmono=1 ,draw=black,fill=white,text=black\fi] at ([xshift=2.5pt,yshift=-1.5pt]#1.south) {\unexpanded\expandafter{\ft@quant@tl}};}%
+    \else
+      \edef\ft@dopq{\noexpand\node[ft prob pill,anchor=north%
+        \ifnum\ft@dmono=1 ,draw=black,fill=white,text=black\fi] at ([yshift=-2pt]#1.south) {\unexpanded\expandafter{\ft@quant@tl}};}%
+    \fi
+    \ft@dopq
+  \fi}
+\def\ft@render@std#1#2#3#4#5#6#7{% #1=style-id,#2=tikz-base,#3=codepos,#4=quantpos,#5=opts,#6=id,#7=text
+  \begingroup
+  \ft@sync@mono
+  \def\ft@at{(0,0)}\def\ft@col{}\def\ft@shared{}\def\ft@bdims{}\def\ft@rest{}%
+  \def\ft@code{}\def\ft@prob{}\def\ft@rate{}\def\ft@boxflag{0}%
+  \pgfqkeys{/ft/event}{#5}%
+  \def\ft@st{#1}\modeltex@resolve@shared\ft@st\ft@sh
+  \modeltex@resolve@shared\ft@shared\ft@ush
+  \edef\ft@opts{#2%
+    \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+    \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+    \ft@bdims
+    \ifnum\ft@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\ft@col\@empty\else,fill=\ft@col\fi
+    \fi
+    \unexpanded\expandafter{\ft@rest}}%
+  \edef\ft@do{\noexpand\node[\unexpanded\expandafter{\ft@opts}] (#6) at \ft@at {\unexpanded{#7}};}%
+  \ft@do
+  \ft@draw@pills{#6}{#3}{#4}%
+  \endgroup}
+\def\ft@render@top#1#2#3{\ft@render@std{ft/top}{ft top}{1}{1}{#1}{#2}{#3}}
+\def\ft@render@inter#1#2#3{\ft@render@std{ft/intermediate}{ft intermediate}{1}{1}{#1}{#2}{#3}}
+\def\ft@render@undev#1#2#3{\ft@render@std{ft/undeveloped}{ft undeveloped}{2}{2}{#1}{#2}{#3}}
+\def\ft@render@house#1#2#3{\ft@render@std{ft/house}{ft house}{2}{2}{#1}{#2}{#3}}
+\def\ft@render@cond#1#2#3{\ft@render@std{ft/condition}{ft condition}{2}{2}{#1}{#2}{#3}}
+\def\ft@render@transfer#1#2#3{\ft@render@std{ft/transfer}{ft transfer}{2}{2}{#1}{#2}{#3}}
+\def\ft@render@basic#1#2#3{%
+  \begingroup
+  \ft@sync@mono
+  \def\ft@at{(0,0)}\def\ft@col{}\def\ft@shared{}\def\ft@bdims{}\def\ft@rest{}%
+  \def\ft@code{}\def\ft@prob{}\def\ft@rate{}\def\ft@boxflag{0}%
+  \pgfqkeys{/ft/event}{#1}%
+  \def\ft@st{ft/basic}\modeltex@resolve@shared\ft@st\ft@sh
+  \modeltex@resolve@shared\ft@shared\ft@ush
+  \ifnum\ft@boxflag=1\relax
+    \edef\ft@bopts{ft basic boxlabel%
+      \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+      \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+      \ft@bdims
+      \ifnum\ft@dmono=1 ,fill=white,draw=black,text=black\else
+        \ifx\ft@col\@empty\else,fill=\ft@col\fi
+      \fi
+      \unexpanded\expandafter{\ft@rest}}%
+    \edef\ft@copts{ft basic boxcircle%
+      \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+      \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+      \ifnum\ft@dmono=1 ,fill=white,draw=black,text=black\else
+        \ifx\ft@col\@empty\else,fill=\ft@col\fi
+      \fi}%
+    \edef\ft@dob{\noexpand\node[\unexpanded\expandafter{\ft@bopts}] (#2-box) at \ft@at {\unexpanded{#3}};}%
+    \ft@dob
+    \edef\ft@doc{\noexpand\node[\unexpanded\expandafter{\ft@copts},anchor=north] (#2-circ) at ([yshift=-2.8mm]#2-box.south) {\unexpanded\expandafter{\ft@code}};}%
+    \ft@doc
+    \edef\ft@bwopts{ft wire\ifnum\ft@dmono=1 ,draw=black\fi}%
+    \edef\ft@dow{\noexpand\draw[\unexpanded\expandafter{\ft@bwopts}] (#2-box.south) -- (#2-circ.north);}%
+    \ft@dow
+    \node[fit=(#2-box)(#2-circ),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (#2) {};
+    \def\ft@code{}%
+    \ft@draw@pills{#2}{2}{2}%
+  \else
+    \edef\ft@opts{ft basic%
+      \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+      \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+      \ft@bdims
+      \ifnum\ft@dmono=1 ,fill=white,draw=black,text=black\else
+        \ifx\ft@col\@empty\else,fill=\ft@col\fi
+      \fi
+      \unexpanded\expandafter{\ft@rest}}%
+    \edef\ft@do{\noexpand\node[\unexpanded\expandafter{\ft@opts}] (#2) at \ft@at {\unexpanded{#3}};}%
+    \ft@do
+    \ft@draw@pills{#2}{2}{2}%
+  \fi
+  \endgroup}
+\ModelTeXDeclareShapeMapping{ft/top}{\ft@render@top}
+\ModelTeXDeclareShapeMapping{ft/intermediate}{\ft@render@inter}
+\ModelTeXDeclareShapeMapping{ft/basic}{\ft@render@basic}
+\ModelTeXDeclareShapeMapping{ft/undeveloped}{\ft@render@undev}
+\ModelTeXDeclareShapeMapping{ft/house}{\ft@render@house}
+\ModelTeXDeclareShapeMapping{ft/condition}{\ft@render@cond}
+\ModelTeXDeclareShapeMapping{ft/transfer}{\ft@render@transfer}
+\NewDocumentCommand\FTTopEvent{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/top}{#2}{#3}}
+    {\ft@render@top{#1}{#2}{#3}}}
+\NewDocumentCommand\FTIntermediate{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/intermediate}{#2}{#3}}
+    {\ft@render@inter{#1}{#2}{#3}}}
+\NewDocumentCommand\FTBasic{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/basic}{#2}{#3}}
+    {\ft@render@basic{#1}{#2}{#3}}}
+\NewDocumentCommand\FTUndeveloped{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/undeveloped}{#2}{#3}}
+    {\ft@render@undev{#1}{#2}{#3}}}
+\NewDocumentCommand\FTHouse{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/house}{#2}{#3}}
+    {\ft@render@house{#1}{#2}{#3}}}
+\NewDocumentCommand\FTCondition{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/condition}{#2}{#3}}
+    {\ft@render@cond{#1}{#2}{#3}}}
+\NewDocumentCommand\FTTransferIn{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/transfer}{#2}{#3}}
+    {\ft@render@transfer{#1}{#2}{#3}}}
+\NewDocumentCommand\FTTransferOut{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/transfer}{#2}{#3}}
+    {\ft@render@transfer{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Logic Gate Renderers}
+%
+% All six gate commands invoke \cs{ft@render@gate}, passing the registered DG style key,
+% base TikZ style, default internal symbol (used by \cs{FTXor} when \texttt{label=} is
+% empty), options, node identifier, and text payload (used by \cs{FTVote} for \meta{k/n}).
+%
+%    \begin{modeltexmanualcode}
+\def\ft@glabel{}
+\pgfqkeys{/ft/gate}{
+  at/.store in=\ft@at,
+  bounds/.code={\ft@parse@bounds#1\@nil},
+  shared style/.store in=\ft@shared,
+  model/.code={},
+  color/.store in=\ft@col,
+  label/.store in=\ft@glabel,
+  .unknown/.code={\modeltex@appendopt\ft@rest{#1}}}
+\def\ft@render@gate#1#2#3#4#5#6{% #1=style-id,#2=tikz-base,#3=default-text,#4=opts,#5=id,#6=text
+  \begingroup
+  \ft@sync@mono
+  \def\ft@at{(0,0)}\def\ft@col{}\def\ft@shared{}\def\ft@bdims{}\def\ft@rest{}\def\ft@glabel{}%
+  \pgfqkeys{/ft/gate}{#4}%
+  \def\ft@st{#1}\modeltex@resolve@shared\ft@st\ft@sh
+  \modeltex@resolve@shared\ft@shared\ft@ush
+  \edef\ft@opts{#2%
+    \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+    \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+    \ft@bdims
+    \ifnum\ft@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\ft@col\@empty\else,fill=\ft@col\fi
+    \fi
+    \unexpanded\expandafter{\ft@rest}}%
+  \edef\ft@garg{#6}%
+  \ifx\ft@garg\@empty
+    \ifx\ft@glabel\@empty
+      \edef\ft@gbody{\unexpanded{#3}}%
+    \else
+      \edef\ft@gbody{\unexpanded\expandafter{\ft@glabel}}%
+    \fi
+  \else
+    \edef\ft@gbody{\unexpanded{#6}}%
+  \fi
+  \edef\ft@do{\noexpand\node[\unexpanded\expandafter{\ft@opts}] (#5) at \ft@at {\unexpanded\expandafter{\ft@gbody}};}%
+  \ft@do
+  \endgroup}
+\def\ft@render@and#1#2#3{\ft@render@gate{ft/and}{ft and}{}{#1}{#2}{#3}}
+\def\ft@render@or#1#2#3{\ft@render@gate{ft/or}{ft or}{}{#1}{#2}{#3}}
+\def\ft@render@pand#1#2#3{\ft@render@gate{ft/pand}{ft pand}{}{#1}{#2}{#3}}
+\def\ft@render@xor#1#2#3{\ft@render@gate{ft/xor}{ft xor}{=1}{#1}{#2}{#3}}
+\def\ft@render@vote#1#2#3{\ft@render@gate{ft/vote}{ft vote}{}{#1}{#2}{#3}}
+\def\ft@render@inhibit#1#2#3{\ft@render@gate{ft/inhibit}{ft inhibit}{}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{ft/and}{\ft@render@and}
+\ModelTeXDeclareShapeMapping{ft/or}{\ft@render@or}
+\ModelTeXDeclareShapeMapping{ft/pand}{\ft@render@pand}
+\ModelTeXDeclareShapeMapping{ft/xor}{\ft@render@xor}
+\ModelTeXDeclareShapeMapping{ft/vote}{\ft@render@vote}
+\ModelTeXDeclareShapeMapping{ft/inhibit}{\ft@render@inhibit}
+\NewDocumentCommand\FTAnd{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/and}{#2}{}}
+    {\ft@render@and{#1}{#2}{}}}
+\NewDocumentCommand\FTOr{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/or}{#2}{}}
+    {\ft@render@or{#1}{#2}{}}}
+\NewDocumentCommand\FTPand{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/pand}{#2}{}}
+    {\ft@render@pand{#1}{#2}{}}}
+\NewDocumentCommand\FTXor{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/xor}{#2}{}}
+    {\ft@render@xor{#1}{#2}{}}}
+\NewDocumentCommand\FTVote{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/vote}{#2}{#3}}
+    {\ft@render@vote{#1}{#2}{#3}}}
+\NewDocumentCommand\FTInhibit{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ft/inhibit}{#2}{}}
+    {\ft@render@inhibit{#1}{#2}{}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Bus Connections (\cs{FTConnect}), Direct Links (\cs{FTLink}), and Conditioning Links}
+%
+% \cs{FTConnect} builds an orthogonal fan-out bus below \meta{gateId}.\texttt{south} and
+% validates the non-empty parent, the gate, and every child in Phase~1. \cs{FTLink}
+% delegates to \cs{modeltexLink} for direct or transfer-out attachments, while
+% \cs{FTConditionLink} automatically chooses \texttt{east}/\texttt{west} side anchors
+% between a gate and its conditioning oval.
+%
+%    \begin{modeltexmanualcode}
+\def\ft@bussep{5mm}\def\ft@cshared{}\def\ft@crest{}
+\pgfqkeys{/ft/connect}{
+  bus sep/.store in=\ft@bussep,
+  shared style/.store in=\ft@cshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\ft@crest{#1}}}
+\newdimen\ft@ax\newdimen\ft@ay\newdimen\ft@bx\newdimen\ft@by\newdimen\ft@dx\newdimen\ft@dy
+\def\ft@render@connect#1#2#3#4{% #1=opts,#2=parent,#3=gate,#4=children
+  \begingroup
+  \ft@sync@mono
+  \def\ft@bussep{5mm}\def\ft@cshared{}\def\ft@crest{}%
+  \pgfqkeys{/ft/connect}{#1}%
+  \def\ft@st{ft/connect}\modeltex@resolve@shared\ft@st\ft@sh
+  \modeltex@resolve@shared\ft@cshared\ft@ush
+  \edef\ft@wopts{ft wire%
+    \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+    \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+    \ifnum\ft@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\ft@crest}}%
+  \edef\ft@parg{#2}%
+  \ifx\ft@parg\@empty\else
+    \pgfextractx{\ft@ax}{\pgfpointanchor{#2}{south}}%
+    \pgfextracty{\ft@ay}{\pgfpointanchor{#2}{south}}%
+    \pgfextractx{\ft@bx}{\pgfpointanchor{#3}{north}}%
+    \pgfextracty{\ft@by}{\pgfpointanchor{#3}{north}}%
+    \ft@dx=\ft@ax \advance\ft@dx by -\ft@bx
+    \ifdim\ft@dx<0pt \ft@dx=-\ft@dx\fi
+    \ifdim\ft@dx<0.5pt\relax
+      \edef\ft@dop{\noexpand\draw[\unexpanded\expandafter{\ft@wopts}] (#2.south) -- (#3.north);}%
+    \else
+      \coordinate (ft@pmid) at ($(#2.south)!0.5!(#3.north)$);
+      \edef\ft@dop{\noexpand\draw[\unexpanded\expandafter{\ft@wopts}] (#2.south) |- (ft@pmid) -| (#3.north);}%
+    \fi
+    \ft@dop
+  \fi
+  \count255=0\relax
+  \edef\ft@clist{\zap@space#4 \@empty}%
+  \@for\ft@ch:=\ft@clist\do{\ifx\ft@ch\@empty\else\advance\count255 by 1\relax\fi}%
+  \ifnum\count255=1\relax
+    \@for\ft@ch:=\ft@clist\do{%
+      \ifx\ft@ch\@empty\else
+        \pgfextractx{\ft@ax}{\pgfpointanchor{#3}{south}}%
+        \pgfextractx{\ft@bx}{\pgfpointanchor{\ft@ch}{north}}%
+        \ft@dx=\ft@ax \advance\ft@dx by -\ft@bx
+        \ifdim\ft@dx<0pt \ft@dx=-\ft@dx\fi
+        \ifdim\ft@dx<0.5pt\relax
+          \edef\ft@doc{\noexpand\draw[\unexpanded\expandafter{\ft@wopts}] (#3.south) -- (\ft@ch.north);}%
+        \else
+          \edef\ft@doc{\noexpand\draw[\unexpanded\expandafter{\ft@wopts}] (#3.south) -- ([yshift=-\ft@bussep]#3.south) -| (\ft@ch.north);}%
+        \fi
+        \ft@doc
+      \fi}%
+  \else\ifnum\count255>1\relax
+    \coordinate (ft@bus) at ([yshift=-\ft@bussep]#3.south);
+    \edef\ft@dos{\noexpand\draw[\unexpanded\expandafter{\ft@wopts}] (#3.south) -- (ft@bus);}%
+    \ft@dos
+    \@for\ft@ch:=\ft@clist\do{%
+      \ifx\ft@ch\@empty\else
+        \edef\ft@doc{\noexpand\draw[\unexpanded\expandafter{\ft@wopts}] (ft@bus) -| (\ft@ch.north);}%
+        \ft@doc
+      \fi}%
+  \fi\fi
+  \endgroup}
+\ExplSyntaxOn
+\tl_new:N \l__ft_ep_tl
+\cs_new_protected:Npn \ft_stage_connect:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l__ft_ep_tl
+    \tl_if_blank:nF {#2} {\tl_put_right:Nn \l__ft_ep_tl {#2,}}
+    \tl_put_right:Nn \l__ft_ep_tl {#3}
+    \tl_if_blank:nF {#4} {\tl_put_right:Nn \l__ft_ep_tl {,#4}}
+    \exp_args:NV \ModelTeXStageConnection \l__ft_ep_tl
+      {\ft@render@connect{#1}{#2}{#3}{#4}}
+  }
+\cs_new_eq:NN \ft@stage@connect \ft_stage_connect:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\FTConnect{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ft@stage@connect{#1}{#2}{#3}{#4}}
+    {\ft@render@connect{#1}{#2}{#3}{#4}}}
+\def\ft@llabel{}\def\ft@lshared{}\def\ft@lrest{}
+\pgfqkeys{/ft/link}{
+  label/.store in=\ft@llabel,
+  shared style/.store in=\ft@lshared,
+  .unknown/.code={\modeltex@appendopt\ft@lrest{#1}}}
+\def\ft@render@link#1#2#3{% #1=opts,#2=from,#3=to
+  \begingroup
+  \ft@sync@mono
+  \modeltexLabelReset
+  \def\ft@llabel{}\def\ft@lshared{}\def\ft@lrest{}%
+  \pgfqkeys{/ft/link}{#1}%
+  \ModelTeXResolveEndpoint\ft@src{#2}%
+  \ModelTeXResolveEndpoint\ft@dst{#3}%
+  \def\ft@st{ft/link}\modeltex@resolve@shared\ft@st\ft@sh
+  \modeltex@resolve@shared\ft@lshared\ft@ush
+  \edef\ft@lopts{route=straight,ft wire,arrows=-%
+    \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+    \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+    \ifnum\ft@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\ft@lrest}}%
+  \edef\ft@do{\noexpand\modeltexLink[\unexpanded\expandafter{\ft@lopts}]{\ft@src}{\ft@dst}{\unexpanded\expandafter{\ft@llabel}}}%
+  \ft@do
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{ft/link}{\ft@render@link}
+\NewDocumentCommand\FTLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ft@render@link{#1}{#2}{#3}}}
+    {\ft@render@link{#1}{#2}{#3}}}
+\def\ft@clside{auto}\def\ft@clshared{}\def\ft@clrest{}
+\def\ft@clside@auto{0}\def\ft@clside@right{1}\def\ft@clside@left{2}
+\pgfqkeys{/ft/condlink}{
+  side/.store in=\ft@clside,
+  shared style/.store in=\ft@clshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\ft@clrest{#1}}}
+\def\ft@render@condlink#1#2#3{% #1=opts,#2=gateId,#3=condId
+  \begingroup
+  \ft@sync@mono
+  \def\ft@clside{auto}\def\ft@clshared{}\def\ft@clrest{}%
+  \pgfqkeys{/ft/condlink}{#1}%
+  \@ifundefined{ft@clside@\ft@clside}%
+    {\PackageError{modeltex-faulttree}{Unknown condlink side `\ft@clside' (use auto, left, right)}{}}{}%
+  \def\ft@st{ft/condlink}\modeltex@resolve@shared\ft@st\ft@sh
+  \modeltex@resolve@shared\ft@clshared\ft@ush
+  \edef\ft@clopts{ft wire%
+    \ifx\ft@sh\@empty\else,\unexpanded\expandafter{\ft@sh}\fi
+    \ifx\ft@ush\@empty\else,\unexpanded\expandafter{\ft@ush}\fi
+    \ifnum\ft@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\ft@clrest}}%
+  \edef\ft@dir{\csname ft@clside@\ft@clside\endcsname}%
+  \ifnum\ft@dir=0\relax
+    \pgfextractx{\ft@ax}{\pgfpointanchor{#2}{center}}%
+    \pgfextractx{\ft@bx}{\pgfpointanchor{#3}{center}}%
+    \ifdim\ft@bx<\ft@ax \def\ft@dir{2}\else \def\ft@dir{1}\fi
+  \fi
+  \ifnum\ft@dir=1\relax
+    \def\ft@ga{east}\def\ft@ca{west}%
+  \else
+    \def\ft@ga{west}\def\ft@ca{east}%
+  \fi
+  \pgfextracty{\ft@ay}{\pgfpointanchor{#2}{\ft@ga}}%
+  \pgfextracty{\ft@by}{\pgfpointanchor{#3}{\ft@ca}}%
+  \ft@dy=\ft@ay \advance\ft@dy by -\ft@by
+  \ifdim\ft@dy<0pt \ft@dy=-\ft@dy\fi
+  \ifdim\ft@dy<0.5pt\relax
+    \edef\ft@do{\noexpand\draw[\unexpanded\expandafter{\ft@clopts}] (#2.\ft@ga) -- (#3.\ft@ca);}%
+  \else
+    \coordinate (ft@cmid) at ($(#2.\ft@ga)!0.5!(#3.\ft@ca)$);
+    \edef\ft@do{\noexpand\draw[\unexpanded\expandafter{\ft@clopts}] (#2.\ft@ga) -| (ft@cmid) |- (#3.\ft@ca);}%
+  \fi
+  \ft@do
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{ft/condlink}{\ft@render@condlink}
+\NewDocumentCommand\FTConditionLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ft@render@condlink{#1}{#2}{#3}}}
+    {\ft@render@condlink{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-faulttree}
+\ExplSyntaxOn
+\msg_new:nnn {ft-test} {failed} {#1}
+\NewDocumentCommand \FTTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {ft-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \FTTestAssertAnchorY {m m m}
+  {
+    \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.5pt}
+      {\msg_fatal:nnn {ft-test} {failed} {Unexpected~y~coordinate~for~'#1.#2'.}}
+  }
+\NewDocumentCommand \FTTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {ft-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \FTTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {ft-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Standard FTA tree with Top, Intermediate, Basic (circle & box), Undeveloped, code/prob/rate pills, AND/OR, FTConnect
+\begin{faulttree}[name=ft-basic-tree,title={Loss of Backup Power}]
+  \FTTopEvent[at={(0,0)},code={TOP},prob={1.2e-5}]{top}{Loss of Backup Power}
+  \FTAnd[at={(0,-1.8)},label={G1}]{g1}
+  \FTIntermediate[at={(-2.6,-3.6)},code={IE1},rate={2.0e-4/h}]{ie1}{Generator Subsystem Fault}
+  \FTUndeveloped[at={(2.6,-3.6)},code={U1},prob={4.0e-3}]{u1}{Battery Bank Depleted}
+  \FTConnect{top}{g1}{ie1,u1}
+  \FTOr[at={(-2.6,-5.4)},label={G2}]{g2}
+  \FTBasic[at={(-4.3,-7.4)},code={B1},prob={1.5e-3}]{b1}{Starter Relay Fails}
+  \FTBasic[at={(-0.9,-7.4)},box,code={B2},prob={8.0e-4}]{b2}{Fuel Line Clogged}
+  \FTConnect{ie1}{g2}{b1,b2}
+  \ModelTeXViewAnnotation{%
+    \FTTestAssertExists{top}%
+    \FTTestAssertExists{g1}%
+    \FTTestAssertExists{b2-box}%
+    \FTTestAssertExists{b2-circ}%
+  }
+\end{faulttree}
+\typeout{FAULTTREE TEST basic-tree passed}
+
+% Test 2: All 6 logic gates + House + Condition + ConditionLink + TransferIn/Out + FTLink
+\begin{faulttree}[name=ft-all-gates]
+  \FTTopEvent[at={(0,0)}]{t0}{Top Anomaly}
+  \FTOr[at={(0,-1.7)}]{gor}
+  \FTAnd[at={(-5,-3.6)}]{gand}
+  \FTPand[at={(-2.5,-3.6)}]{gpand}
+  \FTXor[at={(0,-3.6)}]{gxor}
+  \FTVote[at={(2.5,-3.6)}]{gvote}{2/3}
+  \FTInhibit[at={(5,-3.6)}]{ginh}
+  \FTCondition[at={(8.0,-3.6)}]{cond}{Env Condition}
+  \FTConnect{t0}{gor}{gand,gpand,gxor,gvote,ginh}
+  \FTConditionLink{ginh}{cond}
+  \FTHouse[at={(-5,-5.8)}]{h1}{Normal Mode}
+  \FTBasic[at={(-2.5,-5.8)}]{b1}{Event A}
+  \FTBasic[at={(0,-5.8)}]{b2}{Event B}
+  \FTTransferIn[at={(2.5,-5.8)}]{tin}{T1}
+  \FTTransferOut[at={(5,-5.8)}]{tout}{T2}
+  \FTConnect{}{gand}{h1}
+  \FTConnect{}{gpand}{b1}
+  \FTConnect{}{gxor}{b2}
+  \FTConnect{}{gvote}{tin}
+  \FTLink{ginh.south}{tout.west}
+  \ModelTeXViewAnnotation{%
+    \FTTestAssertExists{gand}%
+    \FTTestAssertExists{gor}%
+    \FTTestAssertExists{gpand}%
+    \FTTestAssertExists{gxor}%
+    \FTTestAssertExists{gvote}%
+    \FTTestAssertExists{ginh}%
+    \FTTestAssertExists{h1}%
+    \FTTestAssertExists{cond}%
+    \FTTestAssertExists{tin}%
+    \FTTestAssertExists{tout}%
+  }
+\end{faulttree}
+\typeout{FAULTTREE TEST all-gates passed}
+
+% Test 3: Phase-1 validation catches duplicates, unknown endpoints, and unknown models
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{faulttree}[name=ft-invalid]
+  \FTTopEvent[at={(0,0)},model=missing_model]{e1}{First}
+  \FTBasic[at={(0,-2)}]{e1}{Duplicate}
+  \FTAnd[at={(0,-1)}]{g1}
+  \FTConnect{e1}{missing_gate}{missing_child}
+  \FTLink{e1}{missing_target}
+  \FTConditionLink{g1}{missing_cond}
+\end{faulttree}
+\endgroup
+\typeout{FAULTTREE TEST invalid passed}
+
+% Test 4: Strict pure black-and-white monochrome mode (option and macro)
+\begin{faulttree}[monochrome,name=ft-mono-opt]
+  \FTTopEvent[at={(0,0)},code={TOP},prob={1.0e-4}]{mt}{Mono Top}
+  \FTAnd[at={(0,-1.8)},label={G1}]{mg1}
+  \FTBasic[at={(-2,-3.8)},prob={1.0e-2}]{mb1}{Mono Basic}
+  \FTInhibit[at={(2,-3.8)}]{mg2}
+  \FTCondition[at={(5.2,-3.8)}]{mc}{Mono Cond}
+  \FTTransferIn[at={(2,-5.8)}]{mtin}{T1}
+  \FTConnect{mt}{mg1}{mb1,mg2}
+  \FTConditionLink{mg2}{mc}
+  \FTConnect{}{mg2}{mtin}
+\end{faulttree}
+\begin{faulttree}[name=ft-mono-macro]
+  \ModelTeXMonochrome
+  \FTTopEvent[at={(0,0)}]{mt2}{Mono Macro}
+  \FTOr[at={(0,-1.7)}]{mo2}
+  \FTUndeveloped[at={(0,-3.6)}]{mu2}{Undev}
+  \FTConnect{mt2}{mo2}{mu2}
+\end{faulttree}
+\typeout{FAULTTREE TEST monochrome passed}
+
+% Test 5: Scoped ModelTeXSetStyle + isolation + OMG DD 1.1 model=/bounds=/waypoints= + immediate mode
+\begingroup
+\ModelTeXSetStyle{ft/top}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{ft/connect}{draw=blue,thick}
+\begin{faulttree}[name=ft-restyle]
+  \FTTopEvent[at={(0,0)}]{r1}{Restyled Top}
+  \FTAnd[at={(0,-1.8)}]{rg1}
+  \FTBasic[at={(0,-3.8)}]{rb1}{Restyled Basic}
+  \FTConnect{r1}{rg1}{rb1}
+\end{faulttree}
+\endgroup
+\begin{faulttree}[name=ft-omgdd]
+  \ModelTeXModelElement{dom-top}{FTTopEvent}{System Loss}
+  \ModelTeXModelElement{dom-b1}{FTBasic}{Valve Failure}
+  \FTTopEvent[model=dom-top,bounds={1,0,3.6cm,1.2cm}]{o1}{System Loss}
+  \FTBasic[model=dom-b1,bounds={5,-3,1.8cm,1.8cm}]{ob1}{Valve Failure}
+  \FTLink[waypoints={(1,-1.5),(5,-1.5)}]{o1.south}{ob1.north}
+  \ModelTeXViewAnnotation{%
+    \FTTestAssertModel{o1}{dom-top}%
+    \FTTestAssertModel{ob1}{dom-b1}%
+    \FTTestAssertX{o1}{1cm}%
+    \FTTestAssertX{ob1}{5cm}%
+  }
+\end{faulttree}
+\begin{tikzpicture}
+  \FTTopEvent[at={(0,0)}]{imm1}{Immediate Top}
+  \FTPand[at={(0,-1.8)}]{immg}
+  \FTBasic[at={(-1.8,-3.8)}]{immb1}{Basic A}
+  \FTBasic[at={(1.8,-3.8)}]{immb2}{Basic B}
+  \FTConnect{imm1}{immg}{immb1,immb2}
+\end{tikzpicture}
+\typeout{FAULTTREE TEST omgdd-iso passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput
