@@ -44,6 +44,7 @@
     { slug: 'modeltex-dmn',        short: 'DMN',             full: 'modeltex-dmn',        url: 'https://xexeo.github.io/ModelTeX-dmn/',        hasPt: true },
     { slug: 'modeltex-er',         short: 'ER',              full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
     { slug: 'modeltex-essence',      short: 'Essence',         full: 'modeltex-essence',      url: 'https://xexeo.github.io/ModelTeX-essence/',      hasPt: true },
+    { slug: 'modeltex-faulttree',    short: 'Fault Tree',      full: 'modeltex-faulttree',    url: 'https://xexeo.github.io/ModelTeX-faulttree/',    hasPt: true },
     { slug: 'modeltex-feature',      short: 'Feature',         full: 'modeltex-feature',      url: 'https://xexeo.github.io/ModelTeX-feature/',      hasPt: true },
     { slug: 'modeltex-flowchart',    short: 'Flowchart',       full: 'modeltex-flowchart',    url: 'https://xexeo.github.io/ModelTeX-flowchart/',    hasPt: true },
     { slug: 'modeltex-gameflow',     short: 'Gameflow',        full: 'modeltex-gameflow',     url: 'https://xexeo.github.io/ModelTeX-gameflow/',     hasPt: true },
