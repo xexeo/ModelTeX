@@ -6,7 +6,7 @@ Backlog de novas linguagens e extensões, revisado em 2026-12-21. Complementa [T
 
 Ordem lexicográfica, sem soma ponderada: (1) uso nos livros do autor; (2) uso em sala de aula; (3) padrão de referência ao qual o autor tem acesso; (4) padrão existente sem acesso; (5) artigo ou livro de referência; (6) ferramenta ou página de referência. A precedência de um critério superior não pode ser anulada por critérios inferiores.
 
-A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de software, computação, IA e game design; não constitui confirmação de uso efetivo. P = referência pública candidata (não comprova acesso pessoal nem necessariamente norma formal); ? = norma identificada, acesso pessoal desconhecido; — = nenhuma norma formal identificada nesta triagem. Não classificar acesso desconhecido como ausência de acesso. A ordem abaixo é provisória: confirmar livros, disciplinas e acesso às normas, depois reordenar lexicograficamente. Escolhas expressas do autor para a fila de implementação (itens 1 a 11) prevalecem sobre essa ordem. Dentro de empates provisórios, considerar escolhas expressas do autor e adequação ao escopo. Referências bibliográficas e versões normativas são pontos de partida, não auditoria de conformidade.
+A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de software, computação, IA e game design; não constitui confirmação de uso efetivo. P = referência pública candidata (não comprova acesso pessoal nem necessariamente norma formal); ? = norma identificada, acesso pessoal desconhecido; — = nenhuma norma formal identificada nesta triagem. Não classificar acesso desconhecido como ausência de acesso. A ordem abaixo é provisória: confirmar livros, disciplinas e acesso às normas, depois reordenar lexicograficamente. Escolhas expressas do autor para a fila de implementação (itens 1 a 13) prevalecem sobre essa ordem. Dentro de empates provisórios, considerar escolhas expressas do autor e adequação ao escopo. Referências bibliográficas e versões normativas são pontos de partida, não auditoria de conformidade.
 
 ## Em desenvolvimento
 
@@ -45,7 +45,7 @@ Escolha expressa do autor (2026-12-21): é o próximo a ser implementado, à fre
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
-## Em seguida (itens 2 a 11)
+## Em seguida (itens 2 a 13)
 
 Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A ordem entre eles é a do pedido e pode ser alterada. Itens marcados "a conferir" não tiveram a referência verificada na web.
 
@@ -59,41 +59,43 @@ Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog pri
 9. Ampliação do `modeltex-block` (pacote existente) — Blocos no estilo Simulink e Xcos: fontes de sinal, integrador, atraso, multiplexador e demultiplexador, scope e tabela de consulta. Confirmar no `.dtx` o que já existe antes de especificar.
 10. `modeltex-gpss` — Simulação de eventos discretos com diagramas de blocos GPSS (referência a conferir). Comparar com `modeltex-devs` e `modeltex-queueing`.
 11. Perfil de `modeltex-automata` — Máquinas de estados com fluxo, no estilo Stateflow (referência a conferir). Comparar com o perfil de Statecharts e com `modeltex-flowchart`.
+12. `modeltex-uaf` — Arquitetura de defesa e de sistemas de sistemas: OMG Unified Architecture Framework (versão a conferir em omg.org), com relação a DoDAF 2.02 (inclui a visão OV-1) e NAF v4. Avaliar reaproveitamento de `modeltex-sysml`.
+13. `modeltex-opdesign` — Desenho operacional (linhas de esforço, centros de gravidade; JP 5-0), ciclo OODA (Boyd), cadeia de ataque e modelo diamante de intrusão (Caltagirone et al.). Referências a conferir. Símbolos de mapa APP-6 ficam fora: usar o pacote MilSymb do CTAN.
 
 ## Backlog priorizado
 
-### Confiabilidade, risco e arquitetura (itens 12 a 15)
+### Confiabilidade, risco e arquitetura (itens 14 a 17)
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 12 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
-| 13 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
-| 14 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
-| 15 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
+| 14 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
+| 15 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
+| 16 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
+| 17 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
 
-### Candidatos levantados em 2026-12-21 (itens 16 a 32)
+### Candidatos levantados em 2026-12-21 (itens 18 a 34)
 
-Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 16 a 20 são de prioridade alta sugerida; os demais, média.
+Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 18 a 22 são de prioridade alta sugerida; os demais, média.
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 16 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
-| 17 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
-| 18 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
-| 19 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
-| 20 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
-| 21 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
-| 22 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
-| 23 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
-| 24 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
-| 25 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
-| 26 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
-| 27 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
-| 28 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
-| 29 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
-| 30 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
-| 31 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
-| 32 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
+| 18 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
+| 19 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
+| 20 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
+| 21 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
+| 22 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
+| 23 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
+| 24 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
+| 25 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
+| 26 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
+| 27 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
+| 28 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
+| 29 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
+| 30 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
+| 31 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
+| 32 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
+| 33 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
+| 34 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
 
 ## Escopo e dependências
 
