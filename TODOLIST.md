@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-faulttree` — Fault Tree Analysis (IEC 61025:2006 & NASA Fault Tree Handbook): Top/Intermediate/Basic/Undeveloped/House/Conditioning/Transfer events and AND, OR, PAND, XOR, Voting ($k/n$), and Inhibit logic gates.
+- `modeltex-grafcet` — IEC 60848 GRAFCET (Sequential Function Charts): Initial/Normal/Macro Steps, Actions, Transitions & Receptivities, AND/OR Divergences & Convergences.
 - `modeltex-hasse` — Hasse Diagrams for Partially Ordered Sets, Lattices, and Boolean Algebras (Davey & Priestley, *Introduction to Lattices and Order*).
 
 ## Publicados
@@ -19,6 +19,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - modeltex-automata v0.1.0 — autômatos finitos e perfil separado de Statecharts de Harel.
 - modeltex-cmmn v0.1.0 — OMG CMMN 1.1 (planos de caso, estágios, marcos, sentinelas e itens de arquivo).
 - modeltex-devs v0.1.0 — Discrete Event System Specification (DEVS Atômico e Acoplado, Classic & Parallel DEVS, Zeigler et al.).
+- modeltex-faulttree v0.1.0 — Análise por Árvore de Falhas (IEC 61025:2006 e NASA FTA: portas AND, OR, PAND, XOR, Votação k/n e Inibição).
 - modeltex-opm v0.1.0 — Object-Process Methodology (ISO 19450 / Dov Dori: Objetos, Processos, Estados, Enlaces Estruturais/Procedurais e In-Zooming SD→SD1).
 - modeltex-sd v0.1.0 — System Dynamics (CLD e SFD, OASIS XMILE 1.0, Vensim e Stella/iThink).
 - modeltex-threat v0.1.0 — Árvores de Ataque–Defesa (OR, AND, SAND, contramedidas) e diagramas STRIDE com fronteiras de confiança.
@@ -35,7 +36,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | 22 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
 | 23 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
 | 24 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
-| 25 | `modeltex-grafcet` | B | M | ? | IEC 60848; IEC 61131-3 (SFC distinct) | Automation tools |
 | 27 | `modeltex-block` | B | M | — | Ogata, Modern Control Engineering | Simulink |
 | 28 | `modeltex-bondgraph` | B | B | — | Karnopp, Margolis & Rosenberg, System Dynamics: Modeling, Simulation, and Control of Mechatronic Systems | 20-sim |
 | 29 | `modeltex-timing` | B | B | — | Digital design textbooks; protocol-specific standards | tikz-timing; WaveDrom |
