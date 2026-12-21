@@ -28,6 +28,7 @@
   var hubHref = pt ? 'https://xexeo.github.io/ModelTeX/pt/' : 'https://xexeo.github.io/ModelTeX/';
   var packages = [
     { slug: 'modeltex-archimate',  short: 'ArchiMate',       full: 'modeltex-archimate',  url: 'https://xexeo.github.io/ModelTeX-archimate/',  hasPt: true },
+    { slug: 'modeltex-argument',   short: 'Argument',        full: 'modeltex-argument',   url: 'https://xexeo.github.io/ModelTeX-argument/',   hasPt: true },
     { slug: 'modeltex-aris',       short: 'ARIS',            full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
     { slug: 'modeltex-automata', short: 'Automata', full: 'modeltex-automata', url: 'https://xexeo.github.io/ModelTeX-automata/', hasPt: true },
     { slug: 'modeltex-base',       short: 'Base',            full: 'modeltex-base',       url: 'https://xexeo.github.io/ModelTeX-base/',       hasPt: true },
@@ -72,7 +73,8 @@
     { slug: 'modeltex-structurechart', short: 'Structure Chart', full: 'modeltex-structurechart', url: 'https://xexeo.github.io/ModelTeX-structurechart/', hasPt: true },
     { slug: 'modeltex-sysml',      short: 'SysML',           full: 'modeltex-sysml',      url: 'https://xexeo.github.io/ModelTeX-sysml/',      hasPt: true },
     { slug: 'modeltex-tables',     short: 'Tables',          full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
-    { slug: 'modeltex-threat', short: 'Threat', full: 'modeltex-threat', url: 'https://xexeo.github.io/ModelTeX-threat/', hasPt: true },
+    { slug: 'modeltex-threat',     short: 'Threat',          full: 'modeltex-threat',     url: 'https://xexeo.github.io/ModelTeX-threat/',     hasPt: true },
+    { slug: 'modeltex-trace',      short: 'Trace',           full: 'modeltex-trace',      url: 'https://xexeo.github.io/ModelTeX-trace/',      hasPt: true },
     { slug: 'modeltex-trees',      short: 'Trees',           full: 'modeltex-trees',      url: 'https://xexeo.github.io/ModelTeX-trees/',      hasPt: true },
     { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true }
   ];
