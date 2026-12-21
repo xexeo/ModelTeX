@@ -62,6 +62,16 @@ Escolha expressa do autor (2026-12-21): é o próximo a ser implementado, à fre
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
+## Em seguida, após `modeltex-dimensional`
+
+Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A ordem entre eles é a do pedido e pode ser alterada. Itens marcados "a conferir" não tiveram a referência verificada na web.
+
+1. `modeltex-gametree` — Árvores de jogo em forma extensiva (nós de decisão e de acaso, conjuntos de informação, payoffs, subjogos). Já existe `istgame` no CTAN (TikZ, LPPL 1.3c, mantido): comparar antes de especificar. Referência a conferir: Kuhn (1953), *Extensive games and the problem of information*.
+2. `modeltex-skillatoms` — Cadeias de habilidades (*skill atoms* e *skill chains*). Referência a conferir: Cook, D. (2007), *The Chemistry of Game Design*.
+3. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
+4. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
+5. `modeltex-markov` — Cadeias de Markov em tempo discreto e contínuo, nascimento e morte, HMM, MDP e POMDP. IEC 61165:2006, *Application of Markov techniques*. A conferir: Norris, *Markov Chains*; Puterman, *Markov Decision Processes*; Rabiner (1989), tutorial de HMM. Comparar com `modeltex-queueing`, `modeltex-bayes` e `modeltex-automata`.
+
 ## Backlog priorizado
 
 **Prioridade absoluta definida pelo autor:** implementar primeiro `modeltex-petri`, reunindo redes de Petri tradicionais e Colored Petri Nets (CPN). Esta decisão explícita prevalece sobre a ordenação provisória dos demais candidatos.
