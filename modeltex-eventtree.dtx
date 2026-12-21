@@ -1,0 +1,1177 @@
+% \iffalse meta-comment
+%
+% modeltex-eventtree.dtx -- Event Tree Analysis (IEC 62502) with TikZ
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-eventtree.ins  to generate the package and the tests.
+% Run  pdflatex modeltex-eventtree.dtx  (twice) for this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern,amsmath,booktabs}
+\usepackage{modeltex-eventtree}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-eventtree.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-eventtree} package\\\large Event Tree Analysis (IEC 62502:2010), version 0.1.0}
+% \author{Geraldo Xex\'eo\\ Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE/UFRJ}
+% \date{21 December 2026}
+% \maketitle
+% \tableofcontents
+%
+% \section{Introduction}
+% An \emph{event tree} is an inductive analysis: it starts at one \emph{initiating event}
+% and follows, in chronological order, the success or failure of the barriers meant to
+% stop it. Each path ends in a consequence. IEC~62502:2010 names the parts used here:
+% initiating event, mitigating factors (the column headers), branches, sequences and
+% outcomes. The package is built on the OMG Diagram Definition core of
+% \textsf{modeltex-base}.
+%
+% \subsection{Division of responsibilities}
+% You describe the \emph{model}: the initiating event, the barriers in order and the
+% sequences as paths of barrier states. The package checks that the paths form a complete
+% tree, computes frequencies, lays the tree out and emits TikZ. No coordinates are given.
+%
+% \section{Models and examples}
+% \subsection{Minimal tree}
+% A path has one entry per barrier: |s| success, |f| failure, |-| the barrier does not
+% apply. |p=| is the probability of failure.
+%
+% \begin{modeltexmanualexample}
+% \begin{eventtree}
+%   \ETInitiating[freq=1e-2,unit=/yr]{ie}{Loss of offsite power}
+%   \ETBarrier[p=0.01]{dg}{Diesel generator starts}
+%   \ETBarrier[p=0.05]{bat}{Batteries hold the load}
+%   \ETSequence[class=safe]{s,s}{Safe shutdown}
+%   \ETSequence[class=degraded]{s,f}{Shutdown on generator}
+%   \ETSequence[class=severe]{f,-}{Station blackout}
+% \end{eventtree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{eventtree}
+%   \ETInitiating[freq=1e-2,unit=/yr]{ie}{Loss of offsite power}
+%   \ETBarrier[p=0.01]{dg}{Diesel generator starts}
+%   \ETBarrier[p=0.05]{bat}{Batteries hold the load}
+%   \ETSequence[class=safe]{s,s}{Safe shutdown}
+%   \ETSequence[class=degraded]{s,f}{Shutdown on generator}
+%   \ETSequence[class=severe]{f,-}{Station blackout}
+% \end{eventtree}}
+% \end{center}
+%
+% \subsection{Conditional probabilities, black and white}
+% |\ETProb{f}{s=0.2,f=0.8}| replaces the probabilities of the second barrier after a
+% failure of the first. |monochrome| prints the class of each outcome in words, and
+% |summary| adds the frequency per class.
+%
+% \begin{modeltexmanualexample}
+% \begin{eventtree}[monochrome,summary,column width=2.3cm]
+%   \ETInitiating[freq=0.1,unit=/yr]{fire}{Fire in the store}
+%   \ETBarrier[p=0.05]{det}{Detection}
+%   \ETBarrier[p=0.02]{spr}{Sprinklers}
+%   \ETBarrier[p=0.1]{bri}{Fire brigade}
+%   \ETProb{f}{s=0.2,f=0.8}
+%   \ETSequence[class=safe]{s,s,-}{Minor damage}
+%   \ETSequence[class=degraded]{s,f,s}{Room lost}
+%   \ETSequence[class=severe]{s,f,f}{Building lost}
+%   \ETSequence[class=degraded]{f,s,-}{Smoke damage}
+%   \ETSequence[class=catastrophic]{f,f,-}{Building and people}
+% \end{eventtree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{eventtree}[monochrome,summary,column width=2.3cm]
+%   \ETInitiating[freq=0.1,unit=/yr]{fire}{Fire in the store}
+%   \ETBarrier[p=0.05]{det}{Detection}
+%   \ETBarrier[p=0.02]{spr}{Sprinklers}
+%   \ETBarrier[p=0.1]{bri}{Fire brigade}
+%   \ETProb{f}{s=0.2,f=0.8}
+%   \ETSequence[class=safe]{s,s,-}{Minor damage}
+%   \ETSequence[class=degraded]{s,f,s}{Room lost}
+%   \ETSequence[class=severe]{s,f,f}{Building lost}
+%   \ETSequence[class=degraded]{f,s,-}{Smoke damage}
+%   \ETSequence[class=catastrophic]{f,f,-}{Building and people}
+% \end{eventtree}}
+% \end{center}
+%
+% \subsection{Barriers with several states}
+%
+% \begin{modeltexmanualexample}
+% \begin{eventtree}[summary]
+%   \ETInitiating[freq=2e-3,unit=/yr]{leak}{Coolant leak}
+%   \ETBarrier[states={full=0.90,partial=0.08,none=0.02}]{inj}{Injection}
+%   \ETBarrier[p=0.001]{cont}{Containment}
+%   \ETSequence[class=safe]{full,-}{Cooled}
+%   \ETSequence[class=degraded]{partial,s}{Core damage, contained}
+%   \ETSequence[class=catastrophic]{partial,f}{Release}
+%   \ETSequence[class=severe]{none,s}{Core melt, contained}
+%   \ETSequence[class=catastrophic]{none,f}{Large release}
+% \end{eventtree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{eventtree}[summary]
+%   \ETInitiating[freq=2e-3,unit=/yr]{leak}{Coolant leak}
+%   \ETBarrier[states={full=0.90,partial=0.08,none=0.02}]{inj}{Injection}
+%   \ETBarrier[p=0.001]{cont}{Containment}
+%   \ETSequence[class=safe]{full,-}{Cooled}
+%   \ETSequence[class=degraded]{partial,s}{Core damage, contained}
+%   \ETSequence[class=catastrophic]{partial,f}{Release}
+%   \ETSequence[class=severe]{none,s}{Core melt, contained}
+%   \ETSequence[class=catastrophic]{none,f}{Large release}
+% \end{eventtree}}
+% \end{center}
+%
+% \subsection{Qualitative tree in Portuguese}
+% Without any probability the tree is drawn without numbers.
+%
+% \begin{modeltexmanualexample}
+% \begin{eventtree}[language=pt,paths=false,guides=false]
+%   \ETInitiating{ie}{Vazamento de g\'as}
+%   \ETBarrier{ign}{N\~ao h\'a igni\c{c}\~ao}
+%   \ETBarrier{alarme}{Alarme dispara}
+%   \ETSequence[class=safe]{s,-}{Dispers\~ao}
+%   \ETSequence[class=severe]{f,s}{Inc\^endio com evacua\c{c}\~ao}
+%   \ETSequence[class=catastrophic]{f,f}{Inc\^endio com v\'itimas}
+% \end{eventtree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{eventtree}[language=pt,paths=false,guides=false]
+%   \ETInitiating{ie}{Vazamento de g\'as}
+%   \ETBarrier{ign}{N\~ao h\'a igni\c{c}\~ao}
+%   \ETBarrier{alarme}{Alarme dispara}
+%   \ETSequence[class=safe]{s,-}{Dispers\~ao}
+%   \ETSequence[class=severe]{f,s}{Inc\^endio com evacua\c{c}\~ao}
+%   \ETSequence[class=catastrophic]{f,f}{Inc\^endio com v\'itimas}
+% \end{eventtree}}
+% \end{center}
+%
+% \section{Reference manual}
+% \subsection{Environment \texttt{eventtree}}
+% \begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+% Option & Default & Effect\\\midrule
+% |column width| & |2.5cm| & width of each barrier column\\
+% |row height| & |9mm| & distance between sequences\\
+% |language| & |en| & headings in |en| or |pt|\\
+% |monochrome| & off & black on white only\\
+% |guides| & |true| & dashed lines between columns\\
+% |paths| & |true| & path notation beside each sequence\\
+% |summary| & |false| & frequency per consequence class\\
+% |draw| & |true| & |false| only checks and computes\\
+% \bottomrule\end{tabular}\end{center}
+%
+% \subsection{Commands}
+% All commands are used inside the environment. State lives until the next |eventtree|
+% begins, so that results can be asserted after it.
+%
+% \DescribeMacro{\ETInitiating}|\ETInitiating|\oarg{freq=, unit=}\marg{id}\marg{label}.
+% Exactly one; a second one replaces nothing and is reported as |ET-DUP|.
+%
+% \DescribeMacro{\ETBarrier}|\ETBarrier|\oarg{p=, states=, code=}\marg{id}\marg{label}.
+% Barriers are columns in the order declared, coded A, B, C\dots{} unless |code| is given.
+% |p=0.01| means states |s=0.99,f=0.01|. |states={a=..,b=..}| declares other states,
+% drawn top to bottom; the values must add to 1.
+%
+% \DescribeMacro{\ETProb}|\ETProb|\marg{path prefix}\marg{state=value,\dots} overrides the
+% probabilities of the barrier that follows that prefix.
+%
+% \DescribeMacro{\ETSequence}|\ETSequence|\oarg{class=}\marg{path}\marg{consequence}.
+% Classes: |safe|, |degraded|, |severe|, |catastrophic|. Sequences are numbered
+% $\delta_1, \delta_2,\dots$ from top to bottom of the tree.
+%
+% In the path notation a success is the letter of the barrier, a failure the letter with
+% a bar, another state the letter with the state as index.
+%
+% \subsection{Diagnostics}
+% Nothing is drawn when the model is wrong.
+% \begin{center}\small\begin{tabular}{@{}ll@{}}\toprule
+% Code & Condition\\\midrule
+% |ET-NOIE|, |ET-NOBARRIER| & no initiating event, no barrier\\
+% |ET-DUP| & repeated identifier or second initiating event\\
+% |ET-PATH| & path length differs from the number of barriers\\
+% |ET-STATE| & unknown state in a path\\
+% |ET-SEQDUP| & the same path twice\\
+% |ET-INCOMPLETE| & a state of a branching has no sequence\\
+% |ET-MIXED| & \texttt{-} and states at the same branching\\
+% |ET-PROB| & probabilities of a barrier do not add to 1\\
+% |ET-NOPROB| & some barriers have probabilities and others do not\\
+% \bottomrule\end{tabular}\end{center}
+%
+% \subsection{Limits of version 0.1.0}
+% No transfers between trees, no linking of a barrier to a fault tree, no uncertainty
+% propagation and no automatic collapsing of equal subtrees.
+%
+% \section{Verification}
+% The |test| guard writes |modeltex-eventtree-tests.tex|. Each assertion prints |ET OK| or
+% stops with an error. Before the implementation existed the file failed at its first
+% command (|\ETExpectError| undefined or |eventtree| unknown).
+% \begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+% Test & Expected & A failure would show\\\midrule
+% T1 & three frequencies, total $10^{-2}$ & wrong product along a path\\
+% T2 & five sequences, class totals & multi-state branching lost\\
+% T3 & $4\times10^{-3}$ after a failed detection & |\ETProb| ignored\\
+% T4 & tree order & numbering follows declaration\\
+% T5 & drawn without numbers & numbers required\\
+% T6--T15 & one diagnostic each & silent wrong drawing\\
+% T16 & second tree starts empty & state leaking between figures\\
+% \bottomrule\end{tabular}\end{center}
+% The assertions are |\ETAssertSequences|, |\ETAssertFrequency|, |\ETAssertClass|,
+% |\ETAssertTotal|, |\ETAssertOrder|, and |\ETExpectError| followed by
+% |\ETAssertDiagnosed|.
+%
+% \StopEventually{}
+% \section{Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{modeltex-eventtree}{2026/12/21}{0.1.0}{Event tree analysis (IEC 62502)}
+\RequirePackage{modeltex-base}
+%    \end{macrocode}
+%
+% \subsection{State}
+% The model is collected in global containers, so that the commands work at any
+% grouping level inside the environment and results survive it for assertions.
+% Everything is cleared by |\__et_reset:| when the next |eventtree| begins.
+% Barrier data is keyed by column number; sequences by the normalised path
+% (|/s,-,f,|), whose every prefix is also registered.
+%    \begin{macrocode}
+\seq_new:N \g__et_ids_seq      \seq_new:N \g__et_seqs_seq
+\seq_new:N \g__et_order_seq    \seq_new:N \l__et_tmp_seq
+\prop_new:N \g__et_bar_prop    \prop_new:N \g__et_cond_prop
+\prop_new:N \g__et_leaf_prop   \prop_new:N \g__et_pref_prop
+\prop_new:N \g__et_label_prop  \prop_new:N \g__et_class_prop
+\prop_new:N \g__et_y_prop      \prop_new:N \g__et_freq_prop
+\prop_new:N \g__et_total_prop
+\int_new:N \g__et_n_int        \int_new:N \g__et_leaf_int
+\tl_new:N \g__et_ie_tl         \tl_new:N \g__et_freq_tl
+\tl_new:N \g__et_unit_tl       \tl_new:N \g__et_draw_tl
+\tl_new:N \g__et_total_tl      \tl_new:N \g__et_pending_tl
+\tl_new:N \g__et_expect_tl     \tl_new:N \l__et_a_tl
+\tl_new:N \l__et_b_tl          \tl_new:N \l__et_c_tl
+\tl_new:N \l__et_id_tl         \tl_new:N \g__et_note_tl
+\bool_new:N \g__et_bad_bool    \bool_new:N \g__et_quant_bool
+\bool_new:N \g__et_seen_bool   \bool_new:N \g__et_diagnosed_bool
+\bool_new:N \l__et_mono_bool   \bool_new:N \l__et_guides_bool
+\bool_new:N \l__et_paths_bool  \bool_new:N \l__et_summary_bool
+\bool_new:N \l__et_draw_bool
+\fp_new:N \l__et_w_fp          \fp_new:N \l__et_h_fp
+\fp_new:N \l__et_sum_fp
+\msg_new:nnn {modeltex-eventtree} {model} { #1:~#2.~Nothing~is~drawn. }
+\msg_new:nnn {modeltex-eventtree} {assert} { Assertion~failed:~#1 }
+%    \end{macrocode}
+%
+% \subsection{Options and styles}
+% Options are read by the environment and are local to it.
+%    \begin{macrocode}
+\keys_define:nn { et }
+  {
+    column~width .dim_set:N = \l__et_colw_dim,
+    row~height .dim_set:N = \l__et_rowh_dim,
+    language .tl_set:N = \l__et_lang_tl,
+    monochrome .bool_set:N = \l__et_mono_bool,
+    monochrome .default:n = true,
+    guides .bool_set:N = \l__et_guides_bool,
+    paths .bool_set:N = \l__et_paths_bool,
+    summary .bool_set:N = \l__et_summary_bool,
+    summary .default:n = true,
+    draw .bool_set:N = \l__et_draw_bool,
+  }
+\keys_define:nn { et / ie }
+  {
+    freq .tl_gset:N = \g__et_freq_tl,
+    unit .tl_gset:N = \g__et_unit_tl,
+  }
+\keys_define:nn { et / barrier }
+  {
+    p .tl_set:N = \l__et_a_tl,
+    states .tl_set:N = \l__et_b_tl,
+    code .tl_set:N = \l__et_c_tl,
+  }
+\keys_define:nn { et / seq } { class .tl_set:N = \l__et_a_tl }
+\tikzset{
+  et~line/.style={draw=et@ink,line~width=.8pt},
+  et~guide/.style={draw=et@ink!45,line~width=.4pt,dashed},
+  et~text/.style={font=\sffamily\scriptsize,text=et@ink,inner~sep=1.5pt},
+  et~head/.style={font=\sffamily\footnotesize\bfseries,text=et@ink,align=center,
+    anchor=south},
+  et~ie/.style={draw=et@ink,fill=white,text=et@ink,line~width=1pt,align=center,
+    font=\sffamily\footnotesize,text~width=25mm,inner~sep=3pt},
+  et~outcome/.style={draw=et@ink,text=et@ink,align=center,rounded~corners=1.5pt,
+    font=\sffamily\scriptsize,text~width=34mm,inner~sep=2pt,line~width=.6pt},
+  et~safe/.style={fill=green!18},
+  et~degraded/.style={fill=yellow!35},
+  et~severe/.style={fill=orange!35},
+  et~catastrophic/.style={fill=red!30,line~width=1.4pt},
+  et~plain/.style={fill=white},
+}
+%    \end{macrocode}
+%
+% \subsection{Diagnostics}
+% |\__et_error:nn| is the only way an invalid model is reported. It marks the
+% figure as bad, so that later checks and drawing are skipped. Under
+% |\ETExpectError| the expected code is recorded instead of raising it.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_error:nn #1#2
+  {
+    \bool_if:NF \g__et_bad_bool
+      {
+        \bool_gset_true:N \g__et_bad_bool
+        \str_if_eq:VnTF \g__et_expect_tl {#1}
+          {
+            \bool_gset_true:N \g__et_diagnosed_bool
+            \iow_term:e { ET~OK~diagnostic~#1 }
+          }
+          { \msg_error:nnnn {modeltex-eventtree} {model} {#1} {#2} }
+      }
+  }
+\cs_generate_variant:Nn \__et_error:nn {ne}
+%    \end{macrocode}
+%
+% \subsection{Collecting the model}
+% The public commands only store. |\__et_id:n| is shared by the initiating event
+% and the barriers so that identifiers are unique across both.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_pending:n #1
+  { \tl_if_empty:NT \g__et_pending_tl { \tl_gset:Nn \g__et_pending_tl {#1} } }
+\cs_generate_variant:Nn \__et_pending:n {e}
+\cs_new_protected:Npn \__et_id:n #1
+  {
+    \seq_if_in:NnT \g__et_ids_seq {#1} { \__et_pending:n {#1} }
+    \seq_gput_right:Nn \g__et_ids_seq {#1}
+  }
+\cs_new_protected:Npn \__et_ie:nnn #1#2#3
+  {
+    \bool_if:NTF \g__et_seen_bool
+      { \__et_pending:n {#2} }
+      {
+        \bool_gset_true:N \g__et_seen_bool
+        \keys_set:nn { et / ie } {#1}
+        \__et_id:n {#2}
+        \tl_gset:Nn \g__et_ie_tl {#3}
+      }
+  }
+\cs_new_protected:Npn \__et_barrier:nnn #1#2#3
+  {
+    \group_begin:
+    \tl_clear:N \l__et_a_tl \tl_clear:N \l__et_b_tl \tl_clear:N \l__et_c_tl
+    \keys_set:nn { et / barrier } {#1}
+    \__et_id:n {#2}
+    \int_gincr:N \g__et_n_int
+    \tl_set:Ne \l__et_id_tl { \int_use:N \g__et_n_int }
+    \tl_if_empty:NT \l__et_c_tl
+      { \tl_set:Ne \l__et_c_tl { \int_to_Alph:n { \g__et_n_int } } }
+    \prop_gput:Nee \g__et_bar_prop { \l__et_id_tl !code } { \exp_not:V \l__et_c_tl }
+    \prop_gput:Nen \g__et_bar_prop { \l__et_id_tl !label } {#3}
+    \tl_if_empty:NTF \l__et_b_tl
+      {
+        \tl_if_empty:NTF \l__et_a_tl
+          { \tl_set:Nn \l__et_b_tl {s,f} }
+          {
+            \tl_set:Ne \l__et_b_tl
+              { s= \fp_eval:n { 1 - (\l__et_a_tl) } , f= \fp_eval:n { \l__et_a_tl } }
+          }
+      }
+      { }
+    \__et_states:eV { \l__et_id_tl } \l__et_b_tl
+    \group_end:
+  }
+%    \end{macrocode}
+% |\__et_states:nn| splits |name=value| items. The first argument is the column
+% number, or a path prefix for a conditional override made with |\ETProb|.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_states:nn #1#2
+  {
+    \seq_clear:N \l__et_tmp_seq
+    \clist_map_inline:nn {#2}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {=} {##1}
+        \seq_put_right:Ne \l__et_tmp_seq { \seq_item:Nn \l_tmpa_seq {1} }
+        \int_compare:nNnT { \seq_count:N \l_tmpa_seq } > 1
+          {
+            \prop_gput:Nee \g__et_cond_prop { #1 ! \seq_item:Nn \l_tmpa_seq {1} }
+              { \fp_eval:n { \seq_item:Nn \l_tmpa_seq {2} } }
+          }
+      }
+    \prop_gput:Nee \g__et_bar_prop { #1 !states } { \seq_use:Nn \l__et_tmp_seq {,} }
+  }
+\cs_generate_variant:Nn \__et_states:nn {eV}
+\cs_new_protected:Npn \__et_prob:nn #1#2
+  { \tl_set:Nn \l__et_b_tl {#2} \__et_states:eV { \__et_path:n {#1} } \l__et_b_tl }
+\cs_new:Npn \__et_path:n #1
+  { / \clist_map_function:nN {#1} \__et_step:n }
+\cs_new:Npn \__et_step:n #1 { #1 , }
+\cs_new_protected:Npn \__et_sequence:nnn #1#2#3
+  {
+    \group_begin:
+    \tl_clear:N \l__et_a_tl
+    \keys_set:nn { et / seq } {#1}
+    \tl_if_empty:NT \l__et_a_tl { \tl_set:Nn \l__et_a_tl {plain} }
+    \tl_set:Ne \l__et_id_tl { \__et_path:n {#2} }
+    \prop_if_in:NVT \g__et_leaf_prop \l__et_id_tl
+      { \tl_gset:Nn \g__et_note_tl {#2} }
+    \prop_gput:NVn \g__et_leaf_prop \l__et_id_tl {#2}
+    \prop_gput:NVn \g__et_label_prop \l__et_id_tl {#3}
+    \prop_gput:NVV \g__et_class_prop \l__et_id_tl \l__et_a_tl
+    \seq_gput_right:Nn \g__et_seqs_seq {#2}
+    \tl_set:Nn \l__et_b_tl {/}
+    \clist_map_inline:nn {#2}
+      {
+        \tl_put_right:Nn \l__et_b_tl {##1,}
+        \prop_gput:NVn \g__et_pref_prop \l__et_b_tl {}
+      }
+    \group_end:
+  }
+%    \end{macrocode}
+%
+% \subsection{Validation}
+% Checks run in an order in which each may rely on the previous ones.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_validate:
+  {
+    \bool_if:NF \g__et_seen_bool { \__et_error:nn {ET-NOIE} {no~initiating~event} }
+    \int_compare:nNnT \g__et_n_int = 0
+      { \__et_error:nn {ET-NOBARRIER} {no~barrier} }
+    \tl_if_empty:NF \g__et_pending_tl
+      { \__et_error:ne {ET-DUP} { duplicate~\g__et_pending_tl } }
+    \seq_map_inline:Nn \g__et_seqs_seq
+      {
+        \int_compare:nNnF { \clist_count:n {##1} } = \g__et_n_int
+          { \__et_error:nn {ET-PATH} {path~##1~has~the~wrong~length} }
+      }
+    \bool_if:NF \g__et_bad_bool
+      {
+        \seq_map_inline:Nn \g__et_seqs_seq
+          {
+            \int_zero:N \l_tmpa_int
+            \clist_map_inline:nn {##1}
+              {
+                \int_incr:N \l_tmpa_int
+                \str_if_eq:nnF {####1} {-}
+                  {
+                    \clist_if_in:eeF
+                      { \prop_item:Ne \g__et_bar_prop { \int_use:N \l_tmpa_int !states } }
+                      {####1}
+                      { \__et_error:nn {ET-STATE} {unknown~state~####1} }
+                  }
+              }
+          }
+      }
+    \tl_if_empty:NF \g__et_note_tl
+      { \__et_error:ne {ET-SEQDUP} { sequence~\exp_not:V \g__et_note_tl \c_space_tl repeated } }
+    \bool_if:NF \g__et_bad_bool { \__et_check_probs: }
+  }
+\cs_generate_variant:Nn \clist_if_in:nnF {ee}
+%    \end{macrocode}
+% Either every barrier has probabilities or none has; each set adds to one.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_check_probs:
+  {
+    \int_zero:N \l_tmpa_int
+    \int_step_inline:nn \g__et_n_int
+      {
+        \prop_if_in:NeT \g__et_cond_prop
+          { ##1 ! \clist_item:en { \prop_item:Nn \g__et_bar_prop {##1!states} } {1} }
+          { \int_incr:N \l_tmpa_int }
+      }
+    \bool_gset:Nn \g__et_quant_bool { \int_compare_p:nNn \l_tmpa_int = \g__et_n_int }
+    \int_compare:nT { 0 < \l_tmpa_int < \g__et_n_int }
+      { \__et_error:nn {ET-NOPROB} {some~barriers~lack~probabilities} }
+    \bool_if:NT \g__et_quant_bool
+      {
+        \int_step_inline:nn \g__et_n_int { \__et_check_sum:nn {##1} {##1} }
+        \prop_map_inline:Nn \g__et_bar_prop
+          {
+            \str_if_eq:eeT { \str_range:nnn {##1} {1} {1} } {/}
+              {
+                \seq_set_split:Nnn \l__et_tmp_seq {!} {##1}
+                \__et_check_sum:ee { \seq_item:Nn \l__et_tmp_seq {1} }
+                  { \seq_item:Nn \l__et_tmp_seq {1} }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \__et_check_sum:nn #1#2
+  {
+    \fp_zero:N \l__et_sum_fp
+    \clist_map_inline:en { \prop_item:Nn \g__et_bar_prop {#1!states} }
+      {
+        \prop_if_in:NnTF \g__et_cond_prop {#1!##1}
+          { \fp_add:Nn \l__et_sum_fp { \prop_item:Nn \g__et_cond_prop {#1!##1} } }
+          { \fp_add:Nn \l__et_sum_fp {2} }
+      }
+    \fp_compare:nNnT { abs( \l__et_sum_fp - 1 ) } > {1e-9}
+      { \__et_error:nn {ET-PROB} {probabilities~of~#2~do~not~add~to~1} }
+  }
+\cs_generate_variant:Nn \__et_check_sum:nn {ee}
+\cs_generate_variant:Nn \clist_map_inline:nn {en}
+\cs_generate_variant:Nn \clist_item:nn {en}
+%    \end{macrocode}
+%
+% \subsection{Layout}
+% |\__et_node:nnn| receives a path prefix, the number of barriers already decided
+% and the frequency reached. A leaf takes the next row; a branching sits halfway
+% between its first and last child. Vertical coordinates are global because the
+% recursion reads them after the children return. Barrier $k$ splits a quarter of
+% the way into column $k$.
+%    \begin{macrocode}
+\cs_new:Npn \__et_x:n #1 { \fp_eval:n { ( (#1) - 0.75 ) * \l__et_w_fp } }
+\cs_new_protected:Npn \__et_node:nnn #1#2#3
+  {
+    \bool_if:NF \g__et_bad_bool
+      {
+        \int_compare:nNnTF {#2} = \g__et_n_int
+          { \__et_leaf:nn {#1} {#3} }
+          { \__et_branch:nnn {#1} {#2} {#3} }
+      }
+  }
+\cs_generate_variant:Nn \__et_node:nnn {eee}
+\cs_new_protected:Npn \__et_leaf:nn #1#2
+  {
+    \prop_if_in:NnTF \g__et_leaf_prop {#1}
+      {
+        \prop_gput:Nne \g__et_y_prop {#1}
+          { \fp_eval:n { - \g__et_leaf_int * \l__et_h_fp } }
+        \int_gincr:N \g__et_leaf_int
+        \seq_gput_right:Nn \g__et_order_seq {#1}
+        \prop_gput:Nnn \g__et_freq_prop {#1} {#2}
+      }
+      { \__et_error:nn {ET-INCOMPLETE} {no~sequence~for~#1} }
+  }
+\cs_new_protected:Npn \__et_branch:nnn #1#2#3
+  {
+    \prop_if_in:NnTF \g__et_pref_prop {#1-,}
+      {
+        \clist_map_inline:en
+          { \prop_item:Ne \g__et_bar_prop { \int_eval:n {#2+1} !states } }
+          {
+            \prop_if_in:NnT \g__et_pref_prop {#1##1,}
+              { \__et_error:nn {ET-MIXED} {'-'~and~states~after~#1} }
+          }
+        \__et_node:eee {#1-,} { \int_eval:n {#2+1} } {#3}
+        \prop_gput:Nne \g__et_y_prop {#1} { \prop_item:Nn \g__et_y_prop {#1-,} }
+      }
+      {
+        \clist_map_inline:en
+          { \prop_item:Ne \g__et_bar_prop { \int_eval:n {#2+1} !states } }
+          {
+            \prop_if_in:NnTF \g__et_pref_prop {#1##1,}
+              {
+                \__et_node:eee {#1##1,} { \int_eval:n {#2+1} }
+                  { \__et_times:nnn {#1} {#2} {##1} {#3} }
+              }
+              { \__et_error:nn {ET-INCOMPLETE} {no~sequence~for~#1##1} }
+          }
+        \bool_if:NF \g__et_bad_bool
+          {
+            \exp_args:NNx \seq_set_from_clist:Nn \l__et_tmp_seq
+              { \prop_item:Ne \g__et_bar_prop { \int_eval:n {#2+1} !states } }
+            \tl_set:Ne \l__et_a_tl
+              { \prop_item:Ne \g__et_y_prop { #1 \seq_item:Nn \l__et_tmp_seq {1} , } }
+            \tl_set:Ne \l__et_b_tl
+              { \prop_item:Ne \g__et_y_prop { #1 \seq_item:Nn \l__et_tmp_seq {-1} , } }
+            \prop_gput:Nne \g__et_y_prop {#1}
+              { \fp_eval:n { ( \l__et_a_tl + \l__et_b_tl ) / 2 } }
+            \__et_draw:e
+              {
+                \exp_not:N \draw [et~line]
+                  ( \__et_x:n {#2+1} , \l__et_a_tl ) --
+                  ( \__et_x:n {#2+1} , \l__et_b_tl ) ;
+              }
+          }
+      }
+    \bool_if:NF \g__et_bad_bool { \__et_stems:nn {#1} {#2} }
+  }
+%    \end{macrocode}
+% The probability of state |#3| after prefix |#1|: an override made with |\ETProb|
+% wins over the value of the barrier.
+%    \begin{macrocode}
+\cs_new:Npn \__et_p:nnn #1#2#3
+  {
+    \prop_if_in:NnTF \g__et_cond_prop {#1!#3}
+      { \prop_item:Nn \g__et_cond_prop {#1!#3} }
+      { \prop_item:Ne \g__et_cond_prop { \int_eval:n {#2+1} !#3 } }
+  }
+\cs_new:Npn \__et_times:nnn #1#2#3#4
+  {
+    \bool_if:NTF \g__et_quant_bool
+      { \fp_eval:n { (#4) * \__et_p:nnn {#1} {#2} {#3} } }
+      {0}
+  }
+%    \end{macrocode}
+% Once the height of a branching is known, the horizontal stems to its children
+% are drawn, each with its probability (or yes/no in a qualitative tree).
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_stems:nn #1#2
+  {
+    \tl_set:Ne \l__et_c_tl
+      {
+        \int_compare:nNnTF {#2+1} = \g__et_n_int
+          { \fp_eval:n { \g__et_n_int * \l__et_w_fp } }
+          { \__et_x:n {#2+2} }
+      }
+    \prop_if_in:NnTF \g__et_pref_prop {#1-,}
+      { \__et_stem:nnn {#1-,} {#2} { } }
+      {
+        \clist_map_inline:en
+          { \prop_item:Ne \g__et_bar_prop { \int_eval:n {#2+1} !states } }
+          {
+            \__et_stem:nnn {#1##1,} {#2}
+              {
+                \str_case:nnF {##1}
+                  {
+                    {s} { \bool_if:NTF \g__et_quant_bool
+                            { \__et_p:nnn {#1} {#2} {s} }
+                            { \__et_word:nn {yes} {sim} } }
+                    {f} { \bool_if:NTF \g__et_quant_bool
+                            { \__et_p:nnn {#1} {#2} {f} }
+                            { \__et_word:nn {no} {não} } }
+                  }
+                  {
+                    ##1
+                    \bool_if:NT \g__et_quant_bool { ~ \__et_p:nnn {#1} {#2} {##1} }
+                  }
+              }
+          }
+      }
+  }
+\cs_new:Npn \__et_word:nn #1#2
+  { \str_if_eq:VnTF \l__et_lang_tl {pt} { \exp_not:n {#2} } { \exp_not:n {#1} } }
+\cs_new_protected:Npn \__et_stem:nnn #1#2#3
+  {
+    \__et_draw:e
+      {
+        \exp_not:N \draw [et~line]
+          ( \__et_x:n {#2+1} , \prop_item:Nn \g__et_y_prop {#1} ) --
+          node [et~text,above,near~start] {#3}
+          ( \l__et_c_tl , \prop_item:Nn \g__et_y_prop {#1} ) ;
+      }
+  }
+\cs_new_protected:Npn \__et_draw:n #1 { \tl_gput_right:Nn \g__et_draw_tl {#1} }
+\cs_generate_variant:Nn \__et_draw:n {e}
+%    \end{macrocode}
+%
+% \subsection{Numbers and notation}
+% Frequencies between $0.01$ and $999$ are printed in decimal form, others in
+% scientific notation with three significant digits.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_format:n #1
+  {
+    \fp_compare:nNnTF {#1} = {0}
+      { \tl_set:Nn \l__et_a_tl {0} }
+      {
+        \int_set:Nn \l_tmpa_int
+          { \fp_eval:n { floor( ln(#1) / ln(10) + 1e-9 ) } }
+        \tl_set:Ne \l__et_b_tl
+          { \fp_eval:n { round( (#1) / 10 ** \l_tmpa_int , 2 ) } }
+        \fp_compare:nNnT \l__et_b_tl = {10}
+          { \tl_set:Nn \l__et_b_tl {1} \int_incr:N \l_tmpa_int }
+        \bool_lazy_and:nnTF
+          { \int_compare_p:nNn \l_tmpa_int > {-3} }
+          { \int_compare_p:nNn \l_tmpa_int < {3} }
+          { \tl_set:Ne \l__et_a_tl { \fp_eval:n { round( #1 , 2 - \l_tmpa_int ) } } }
+          {
+            \tl_set:Ne \l__et_a_tl
+              {
+                \exp_not:N \ensuremath
+                  { \l__et_b_tl \exp_not:N \times 10 ^ { \int_use:N \l_tmpa_int } }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__et_format:n {e}
+%    \end{macrocode}
+% The path notation writes a success as the barrier code, a failure with a bar and
+% any other state as an index.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_notation:n #1
+  {
+    \tl_set:Nn \l__et_c_tl {I}
+    \int_zero:N \l_tmpa_int
+    \seq_set_split:Nnn \l__et_tmp_seq {,} {#1}
+    \seq_remove_all:Nn \l__et_tmp_seq {}
+    \seq_map_inline:Nn \l__et_tmp_seq
+      {
+        \int_incr:N \l_tmpa_int
+        \tl_set:Ne \l__et_b_tl { \tl_trim_spaces:n {##1} }
+        \tl_replace_all:Nnn \l__et_b_tl {/} {}
+        \tl_set:Ne \l__et_a_tl
+          { \prop_item:Ne \g__et_bar_prop { \int_use:N \l_tmpa_int !code } }
+        \str_case:VnF \l__et_b_tl
+          {
+            {-} { }
+            {s} { \tl_put_right:Ne \l__et_c_tl { \exp_not:N \, \exp_not:V \l__et_a_tl } }
+            {f} { \tl_put_right:Ne \l__et_c_tl
+                    { \exp_not:N \, \exp_not:N \overline { \exp_not:V \l__et_a_tl } } }
+          }
+          {
+            \tl_put_right:Ne \l__et_c_tl
+              { \exp_not:N \, \exp_not:V \l__et_a_tl
+                \c__et_sub_tl { \exp_not:N \mathrm { \l__et_b_tl } } }
+          }
+      }
+  }
+\tl_const:Ne \c__et_sub_tl { \char_generate:nn {`\_} {8} }
+%    \end{macrocode}
+%
+% \subsection{Emission}
+% |\__et_outcomes:| walks the leaves from top to bottom, computing totals even
+% when nothing is drawn. |\__et_emit:| then sends the collected strokes to the
+% core: boxes with |\ModelTeXViewShape|, everything else as annotations.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_outcomes:
+  {
+    \int_zero:N \l_tmpb_int
+    \seq_map_inline:Nn \g__et_order_seq
+      {
+        \int_incr:N \l_tmpb_int
+        \tl_set:Ne \l__et_id_tl { \prop_item:Nn \g__et_class_prop {##1} }
+        \fp_set:Nn \l__et_sum_fp
+          {
+            \bool_if:NTF \g__et_quant_bool
+              { \prop_item:Nn \g__et_freq_prop {##1} } {0}
+          }
+        \prop_get:NVNF \g__et_total_prop \l__et_id_tl \l__et_a_tl
+          { \tl_set:Nn \l__et_a_tl {0} }
+        \prop_gput:NVe \g__et_total_prop \l__et_id_tl
+          { \fp_eval:n { \l__et_a_tl + \l__et_sum_fp } }
+        \tl_gset:Ne \g__et_total_tl
+          { \fp_eval:n { \g__et_total_tl + \l__et_sum_fp } }
+      }
+  }
+\cs_new:Npn \__et_class:n #1
+  {
+    \str_case:nn {#1}
+      {
+        {safe} { \__et_word:nn {safe} {seguro} }
+        {degraded} { \__et_word:nn {degraded} {degradado} }
+        {severe} { \__et_word:nn {severe} {grave} }
+        {catastrophic} { \__et_word:nn {catastrophic} {catastrófico} }
+      }
+  }
+\cs_generate_variant:Nn \__et_class:n {V}
+\cs_new_protected:Npn \__et_row:n #1
+  {
+    \int_incr:N \l_tmpb_int
+    \tl_set:Ne \l__et_id_tl { \prop_item:Nn \g__et_y_prop {#1} }
+    \__et_at:nee {0.15} { \l__et_id_tl }
+      { $ \exp_not:N \delta \c__et_sub_tl { \int_use:N \l_tmpb_int } $ }
+    \bool_if:NT \l__et_paths_bool
+      {
+        \__et_notation:n {#1}
+        \__et_at:nee {0.85} { \l__et_id_tl } { $ \exp_not:V \l__et_c_tl $ }
+      }
+    \tl_set:Ne \l__et_a_tl { \prop_item:Nn \g__et_class_prop {#1} }
+    \use:e
+      {
+        \exp_not:N \ModelTeXViewShape
+          [
+            at = { ( \fp_eval:n
+                       { \g__et_n_int * \l__et_w_fp
+                         + \bool_if:NTF \l__et_paths_bool {4.3} {2.7} } cm ,
+                     \l__et_id_tl cm ) } ,
+            et~outcome ,
+            \bool_if:NTF \l__et_mono_bool { et~plain } { et~\l__et_a_tl }
+            \str_if_eq:VnT \l__et_a_tl {catastrophic} { , line~width=1.4pt }
+          ]
+          {box} { et-out-\int_use:N \l_tmpb_int }
+          {
+            \prop_item:Nn \g__et_label_prop {#1}
+            \bool_if:NT \l__et_mono_bool
+              {
+                \str_if_eq:VnF \l__et_a_tl {plain}
+                  { \exp_not:N \ ( \__et_class:V \l__et_a_tl ) }
+              }
+          }
+      }
+    \bool_if:NT \g__et_quant_bool
+      {
+        \__et_format:e { \prop_item:Nn \g__et_freq_prop {#1} }
+        \__et_at:nee
+          { \bool_if:NTF \l__et_paths_bool {6.25} {4.65} }
+          { \l__et_id_tl }
+          { \exp_not:V \l__et_a_tl \exp_not:V \g__et_unit_tl }
+      }
+  }
+%    \end{macrocode}
+% |\__et_at:nnn| places a text to the right of the last barrier column.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_at:nnn #1#2#3
+  {
+    \use:e
+      {
+        \exp_not:N \ModelTeXViewAnnotation
+          {
+            \exp_not:N \node [et~text,anchor=west] at
+              ( \fp_eval:n { \g__et_n_int * \l__et_w_fp + #1 } , #2 ) { \exp_not:n {#3} } ;
+          }
+      }
+  }
+\cs_generate_variant:Nn \__et_at:nnn {nee}
+\cs_new_protected:Npn \__et_headers:
+  {
+    \tl_set:Ne \l__et_a_tl
+      { \fp_eval:n { \l__et_w_fp - 0.2 } cm }
+    \int_step_inline:nn \g__et_n_int
+      {
+        \__et_draw:e
+          {
+            \exp_not:N \node [et~head,text~width=\l__et_a_tl] at
+              ( \fp_eval:n { ( ##1 - 0.5 ) * \l__et_w_fp } , 0.6 )
+              { \prop_item:Nn \g__et_bar_prop {##1!code} :~
+                \prop_item:Nn \g__et_bar_prop {##1!label} } ;
+          }
+        \bool_if:NT \l__et_guides_bool
+          {
+            \__et_draw:e
+              {
+                \exp_not:N \draw [et~guide]
+                  ( \fp_eval:n { ##1 * \l__et_w_fp } , 1.3 ) --
+                  ( \fp_eval:n { ##1 * \l__et_w_fp } ,
+                    \fp_eval:n { 0.4 - \g__et_leaf_int * \l__et_h_fp } ) ;
+              }
+          }
+      }
+    \__et_draw:e
+      {
+        \exp_not:N \node [et~head] at (-1.6,0.6)
+          { \__et_word:nn {Initiating~event} {Evento~iniciador} } ;
+        \exp_not:N \node [et~head,anchor=south~west] at
+          ( \fp_eval:n { \g__et_n_int * \l__et_w_fp + 0.15 } , 0.6 )
+          { \__et_word:nn {Sequence~and~consequence} {Sequência~e~consequência} } ;
+      }
+  }
+\cs_new_protected:Npn \__et_emit:
+  {
+    \tl_if_empty:NF \g__et_freq_tl
+      {
+        \__et_format:e { \g__et_freq_tl }
+        \tl_gset_eq:NN \g__et_freq_tl \l__et_a_tl
+      }
+    \__et_headers:
+    \tl_set:Ne \l__et_id_tl { \prop_item:Nn \g__et_y_prop {/} }
+    \tl_set:Ne \l__et_a_tl
+      {
+        \bool_if:NT \g__et_quant_bool
+          {
+            \tl_if_empty:NF \g__et_freq_tl
+              { $ \exp_not:N \lambda \c__et_sub_tl I $ ~ = ~ \exp_not:V \g__et_freq_tl
+                \exp_not:V \g__et_unit_tl }
+          }
+      }
+    \__et_draw:e
+      {
+        \exp_not:N \draw [et~line] (-0.2, \l__et_id_tl ) -- ( \__et_x:n {1} , \l__et_id_tl ) ;
+        \tl_if_empty:NF \l__et_a_tl
+          {
+            \exp_not:N \node [et~text,anchor=north] at
+              (-1.6, \fp_eval:n { \l__et_id_tl - 0.55 } ) { \exp_not:V \l__et_a_tl } ;
+          }
+      }
+    \use:e
+      {
+        \exp_not:N \begin{modeltexdiagram}
+          [ name=eventtree \bool_if:NT \l__et_mono_bool {,monochrome} ]
+      }
+    \exp_args:NV \ModelTeXViewAnnotation \g__et_draw_tl
+    \use:e
+      {
+        \exp_not:N \ModelTeXViewShape [ at={(-1.6cm,\l__et_id_tl cm)} , et~ie ]
+          {box} {et-ie} { \exp_not:V \g__et_ie_tl }
+      }
+    \int_zero:N \l_tmpb_int
+    \seq_map_function:NN \g__et_order_seq \__et_row:n
+    \bool_lazy_and:nnT { \l__et_summary_bool } { \g__et_quant_bool }
+      { \__et_table: }
+    \end{modeltexdiagram}
+  }
+%    \end{macrocode}
+% The optional summary lists the classes present, from the least severe.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_table:
+  {
+    \tl_clear:N \l__et_c_tl
+    \clist_map_inline:nn {safe,degraded,severe,catastrophic}
+      {
+        \prop_get:NnNT \g__et_total_prop {##1} \l__et_id_tl
+          {
+            \__et_format:e { \l__et_id_tl }
+            \tl_put_right:Ne \l__et_c_tl
+              { \__et_class:n {##1} & \exp_not:V \l__et_a_tl \exp_not:V \g__et_unit_tl \exp_not:N \\ }
+          }
+      }
+    \tl_set:Ne \l__et_b_tl
+      { \__et_word:nn {Frequency~per~class} {Frequência~por~classe} }
+    \use:e
+      {
+        \exp_not:N \ModelTeXViewAnnotation
+          {
+            \exp_not:N \node [et~text,anchor=north~west,draw=et@ink] at
+              ( 0 , \fp_eval:n { 0.2 - \g__et_leaf_int * \l__et_h_fp } )
+              {
+                \exp_not:N \begin{tabular}{lr}
+                \exp_not:N \multicolumn{2}{c}{ \exp_not:V \l__et_b_tl } \exp_not:N \\ \exp_not:N \hline
+                \exp_not:V \l__et_c_tl
+                \exp_not:N \end{tabular}
+              } ;
+          }
+      }
+  }
+%    \end{macrocode}
+%
+% \subsection{Environment and commands}
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_reset:
+  {
+    \seq_gclear:N \g__et_ids_seq \seq_gclear:N \g__et_seqs_seq
+    \seq_gclear:N \g__et_order_seq
+    \prop_gclear:N \g__et_bar_prop \prop_gclear:N \g__et_cond_prop
+    \prop_gclear:N \g__et_leaf_prop \prop_gclear:N \g__et_pref_prop
+    \prop_gclear:N \g__et_label_prop \prop_gclear:N \g__et_class_prop
+    \prop_gclear:N \g__et_y_prop \prop_gclear:N \g__et_freq_prop
+    \prop_gclear:N \g__et_total_prop
+    \int_gzero:N \g__et_n_int \int_gzero:N \g__et_leaf_int
+    \tl_gclear:N \g__et_ie_tl \tl_gclear:N \g__et_freq_tl
+    \tl_gclear:N \g__et_unit_tl \tl_gclear:N \g__et_draw_tl
+    \tl_gclear:N \g__et_pending_tl \tl_gclear:N \g__et_note_tl
+    \tl_gset:Nn \g__et_total_tl {0}
+    \bool_gset_false:N \g__et_bad_bool \bool_gset_false:N \g__et_quant_bool
+    \bool_gset_false:N \g__et_seen_bool
+  }
+\NewDocumentEnvironment{eventtree}{O{}}
+  {
+    \__et_reset:
+    \dim_set:Nn \l__et_colw_dim {2.5cm}
+    \dim_set:Nn \l__et_rowh_dim {9mm}
+    \tl_set:Nn \l__et_lang_tl {en}
+    \bool_set_false:N \l__et_mono_bool
+    \bool_set_true:N \l__et_guides_bool
+    \bool_set_true:N \l__et_paths_bool
+    \bool_set_false:N \l__et_summary_bool
+    \bool_set_true:N \l__et_draw_bool
+    \keys_set:nn {et} {#1}
+    \bool_if:NTF \l__et_mono_bool
+      { \colorlet{et@ink}{black} }
+      { \definecolor{et@ink}{HTML}{1B2540} }
+    \fp_set:Nn \l__et_w_fp { \dim_to_fp:n {\l__et_colw_dim} / \dim_to_fp:n {1cm} }
+    \fp_set:Nn \l__et_h_fp { \dim_to_fp:n {\l__et_rowh_dim} / \dim_to_fp:n {1cm} }
+    \ignorespaces
+  }
+  {
+    \__et_validate:
+    \bool_if:NF \g__et_bad_bool { \__et_node:nnn {/} {0} { \__et_start: } }
+    \bool_if:NF \g__et_bad_bool
+      {
+        \__et_outcomes:
+        \bool_if:NT \l__et_draw_bool { \__et_emit: }
+      }
+    \tl_gclear:N \g__et_expect_tl
+  }
+\cs_new:Npn \__et_start:
+  { \tl_if_empty:NTF \g__et_freq_tl {1} { \fp_eval:n { \g__et_freq_tl } } }
+\NewDocumentCommand \ETInitiating {O{} m +m} { \__et_ie:nnn {#1} {#2} {#3} }
+\NewDocumentCommand \ETBarrier {O{} m +m} { \__et_barrier:nnn {#1} {#2} {#3} }
+\NewDocumentCommand \ETProb {m m} { \__et_prob:nn {#1} {#2} }
+\NewDocumentCommand \ETSequence {O{} m +m} { \__et_sequence:nnn {#1} {#2} {#3} }
+%    \end{macrocode}
+%
+% \subsection{Assertions}
+% Used by the tests after an |eventtree|. Values are compared with a relative
+% tolerance of $10^{-6}$.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__et_assert:nn #1#2
+  {
+    \bool_if:nTF {#1}
+      { \iow_term:e {ET~OK~#2} }
+      { \msg_error:nnn {modeltex-eventtree} {assert} {#2} }
+  }
+\cs_new_protected:Npn \__et_close:nnn #1#2#3
+  {
+    \__et_assert:nn
+      { \fp_compare_p:nNn { abs( (#1) - (#2) ) } < { 1e-6 * abs(#2) + 1e-15 } }
+      {#3}
+  }
+\cs_generate_variant:Nn \__et_close:nnn {enn}
+\NewDocumentCommand \ETAssertSequences {m}
+  {
+    \__et_assert:nn { \int_compare_p:nNn { \seq_count:N \g__et_order_seq } = {#1} }
+      {sequences~#1}
+  }
+\NewDocumentCommand \ETAssertFrequency {m m}
+  {
+    \__et_close:enn
+      { \prop_item:Ne \g__et_freq_prop { \__et_path:n {#1} } } {#2} {frequency~#1}
+  }
+\NewDocumentCommand \ETAssertClass {m m}
+  { \__et_close:enn { \prop_item:Nn \g__et_total_prop {#1} } {#2} {class~#1} }
+\NewDocumentCommand \ETAssertTotal {m}
+  { \__et_close:enn { \g__et_total_tl } {#1} {total} }
+\NewDocumentCommand \ETAssertOrder {m}
+  {
+    \seq_set_split:Nnn \l__et_tmp_seq {;} {#1}
+    \tl_set:Ne \l__et_a_tl
+      { \seq_map_function:NN \l__et_tmp_seq \__et_path:n }
+    \tl_set:Ne \l__et_b_tl { \seq_use:Nn \g__et_order_seq {} }
+    \__et_assert:nn { \str_if_eq_p:VV \l__et_a_tl \l__et_b_tl } {order}
+  }
+\NewDocumentCommand \ETExpectError {m}
+  {
+    \tl_gset:Nn \g__et_expect_tl {#1}
+    \bool_gset_false:N \g__et_diagnosed_bool
+  }
+\NewDocumentCommand \ETAssertDiagnosed {}
+  { \__et_assert:nn { \bool_if_p:N \g__et_diagnosed_bool } {diagnosed} }
+%</package>
+%    \end{macrocode}
+%
+% \subsection{Tests}
+%    \begin{macrocode}
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[landscape,margin=1cm]{geometry}
+\usepackage{modeltex-eventtree}
+\begin{document}
+% T1 frequencies are the product along the path
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B}
+  \ETSequence{s,s}{1} \ETSequence{s,f}{2} \ETSequence{f,-}{3}
+\end{eventtree}
+\ETAssertSequences{3}
+\ETAssertFrequency{s,s}{0.009405}
+\ETAssertFrequency{s,f}{0.000495}
+\ETAssertFrequency{f,-}{0.0001}
+\ETAssertTotal{0.01}
+
+% T2 multi-state barrier, classes add up
+\begin{eventtree}[summary]
+  \ETInitiating[freq=2e-3,unit=/yr]{leak}{Coolant leak}
+  \ETBarrier[states={full=0.90,partial=0.08,none=0.02}]{inj}{Injection}
+  \ETBarrier[p=0.001]{cont}{Containment}
+  \ETSequence[class=safe]{full,-}{Cooled}
+  \ETSequence[class=degraded]{partial,s}{Core damage, contained}
+  \ETSequence[class=catastrophic]{partial,f}{Release}
+  \ETSequence[class=severe]{none,s}{Core melt, contained}
+  \ETSequence[class=catastrophic]{none,f}{Large release}
+\end{eventtree}
+\ETAssertSequences{5}
+\ETAssertFrequency{partial,f}{0.00000016}
+\ETAssertClass{catastrophic}{0.0000002}
+\ETAssertTotal{0.002}
+
+% T3 conditional probability after a given prefix
+\begin{eventtree}[monochrome,summary,column width=2.3cm]
+  \ETInitiating[freq=0.1,unit=/yr]{fire}{Fire in the store}
+  \ETBarrier[p=0.05]{det}{Detection}
+  \ETBarrier[p=0.02]{spr}{Sprinklers}
+  \ETBarrier[p=0.1]{bri}{Fire brigade}
+  \ETProb{f}{s=0.2,f=0.8}
+  \ETSequence[class=safe]{s,s,-}{Minor damage}
+  \ETSequence[class=degraded]{s,f,s}{Room lost}
+  \ETSequence[class=severe]{s,f,f}{Building lost}
+  \ETSequence[class=degraded]{f,s,-}{Smoke damage}
+  \ETSequence[class=catastrophic]{f,f,-}{Building and people}
+\end{eventtree}
+\ETAssertFrequency{f,f,-}{0.004}
+\ETAssertFrequency{s,f,f}{0.00019}
+\ETAssertTotal{0.1}
+
+% T4 sequences are ordered by the tree, not by declaration
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B}
+  \ETSequence{f,-}{3} \ETSequence{s,f}{2} \ETSequence{s,s}{1}
+\end{eventtree}
+\ETAssertOrder{s,s;s,f;f,-}
+
+% T5 qualitative tree, no probabilities
+\begin{eventtree}[language=pt,paths=false,guides=false]
+  \ETInitiating{ie}{Vazamento de g\'as}
+  \ETBarrier{ign}{N\~ao h\'a igni\c{c}\~ao}
+  \ETBarrier{alarme}{Alarme dispara}
+  \ETSequence[class=safe]{s,-}{Dispers\~ao}
+  \ETSequence[class=severe]{f,s}{Inc\^endio com evacua\c{c}\~ao}
+  \ETSequence[class=catastrophic]{f,f}{Inc\^endio com v\'itimas}
+\end{eventtree}
+\ETAssertSequences{3}
+
+% T6 to T15 diagnostics
+\ETExpectError{ET-NOIE}
+\begin{eventtree}
+  \ETBarrier[p=0.01]{a}{A} \ETSequence{s}{1} \ETSequence{f}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-NOBARRIER}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-DUP}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.01]{a}{A}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-PATH}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B} \ETSequence{s}{1}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-STATE}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETSequence{x}{1}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-SEQDUP}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETSequence{s}{1} \ETSequence{s}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-INCOMPLETE}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B} \ETSequence{s,s}{1} \ETSequence{f,-}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-MIXED}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B} \ETSequence{s,s}{1} \ETSequence{s,f}{2} \ETSequence{f,-}{3} \ETSequence{f,s}{4}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-PROB}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[states={u=0.5,v=0.4}]{a}{A} \ETSequence{u}{1} \ETSequence{v}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-NOPROB}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier{b}{B} \ETSequence{s,s}{1} \ETSequence{s,f}{2} \ETSequence{f,-}{3}
+\end{eventtree}
+\ETAssertDiagnosed
+
+% T16 state ends with the figure: the next tree starts empty, TikZ is untouched
+\begin{eventtree}[monochrome]
+  \ETInitiating[freq=1]{ie}{IE} \ETBarrier[p=0.5]{a}{A}
+  \ETSequence{s}{1} \ETSequence{f}{2}
+\end{eventtree}
+\ETAssertSequences{2}
+\ETAssertTotal{1}
+\begin{tikzpicture}\node[draw]{plain};\end{tikzpicture}
+\end{document}
+%</test>
+%    \end{macrocode}
+% \Finale
+\endinput
