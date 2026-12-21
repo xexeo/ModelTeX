@@ -10,9 +10,11 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-### 1. `modeltex-dimensional` — Em desenvolvimento
+Nenhum pacote em desenvolvimento.
 
-Modelagem dimensional de data warehouses. Reservado após confirmação do autor.
+## Notas do ModelTeX-dimensional
+
+O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/) implementa vistas de Kimball, BEAM* e DFM sobre um modelo comum.
 
 **Uso nos livros do autor:** o livro de Data Warehouse (`MaterialEducacional/LivroDataWarehouse.pdf`) usa o Modelo Estrela de Kimball e o método BEAM*. Partir das notações e exemplos dele.
 
@@ -146,7 +148,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 | Feynman (alternativas antigas) | `axodraw2`, `feynmf` | Conferido | Não refazer: preferir `tikz-feynman` |
 | EXPRESS-G | `expressg` | Conferido | Cobertura da ISO 10303-11 não confirmada; `modeltex-expressg` segue no backlog |
 
-## Publicados (60, conforme o catálogo)
+## Publicados (61, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
 - modeltex-argument v0.1.0 — Diagramas de Argumentação — Modelo de Toulmin, Frameworks de Argumentação Abstrata e Bipolar de Dung e Mapas Estruturados de Argumentos sobre OMG DD 1.1.
@@ -163,6 +165,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-concept v0.1.0 — Mapas Conceituais (Novak & Gowin, 1984 / CmapTools) com pergunta focal, conceitos hierárquicos, frases de ligação e ligações cruzadas sobre OMG DD 1.1.
 - modeltex-decision v0.1.0 — Diagramas de Análise de Decisão — Árvores de Decisão de Raiffa e Diagramas de Influência de Howard e Matheson — sobre OMG DD 1.1.
 - modeltex-devs v0.1.0 — Especificação de Sistemas a Eventos Discretos (DEVS Clássico e Paralelo, Zeigler et al.) — diagramas Atômicos de estados e Acoplados de blocos e portas sobre OMG DD 1.1.
+- modeltex-dimensional v0.1.0 — Modelagem dimensional de data warehouses com vistas Kimball, BEAM* e DFM a partir da mesma descrição.
 - modeltex-dfd v1.0.0 — Diagramas de Fluxo de Dados (DFD) nas notações Yourdon/DeMarco, Ward–Mellor, Gane & Sarson e SSADM v4, com numeração hierárquica e dicionário de dados DeMarco.
 - modeltex-dmn v0.2.0 — Diagramas de Requisitos de Decisão (DRD) OMG DMN 1.6, dependências tipadas (informação, conhecimento, autoridade) e tabelas de decisão em LaTeX/TikZ.
 - modeltex-er v0.3.0 — Diagramas entidade-relacionamento nas notações Chen, pé-de-galinha (crow's foot), UML e IDEF1X a partir de uma única descrição, com pontas de cardinalidade em TikZ.
