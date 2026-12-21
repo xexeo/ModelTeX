@@ -10,6 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
+- `modeltex-faulttree` — Fault Tree Analysis (IEC 61025:2006 & NASA Fault Tree Handbook): Top/Intermediate/Basic/Undeveloped/House/Conditioning/Transfer events and AND, OR, PAND, XOR, Voting ($k/n$), and Inhibit logic gates.
 - `modeltex-vsm` — Value Stream Mapping (*Learning to See*, Rother & Shook 1999): Suppliers/Customers, Process & Data Boxes, Inventories/Supermarkets/FIFO, Push/Pull/Kanban/Heijunka, Kaizen Bursts, and Lead-Time Ladder.
 
 ## Publicados
@@ -29,7 +30,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 20 | `modeltex-faulttree` | B | M | ? | IEC 61025 | Coordinate with RAAML; prefer extension if sufficient |
 | 21 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
 | 22 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
 | 23 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
