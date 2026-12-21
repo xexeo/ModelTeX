@@ -10,7 +10,8 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-*(Nenhum pacote em desenvolvimento no momento — todos os 50 pacotes do catálogo estão lançados.)*
+- `modeltex-opm` — Object-Process Methodology (ISO 19450 / Dov Dori): Objects, Processes, States, Structural & Procedural Links, In-Zooming (`SD`→`SD1`), and OPL annotations.
+- `modeltex-vsm` — Value Stream Mapping (*Learning to See*, Rother & Shook 1999): Suppliers/Customers, Process & Data Boxes, Inventories/Supermarkets/FIFO, Push/Pull/Kanban/Heijunka, Kaizen Bursts, and Lead-Time Ladder.
 
 ## Publicados
 
@@ -27,8 +28,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 17 | `modeltex-opm` | M | M | ? | ISO 19450; Dori, Object-Process Methodology (2002) | OPCloud |
-| 18 | `modeltex-vsm` | M | M | — | Rother & Shook, Learning to See (1999) | Lean Enterprise Institute |
 | 19 | `modeltex-devs` | M | M | — | Zeigler et al., Theory of Modeling and Simulation | DEVS tools |
 | 20 | `modeltex-faulttree` | B | M | ? | IEC 61025 | Coordinate with RAAML; prefer extension if sufficient |
 | 21 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
