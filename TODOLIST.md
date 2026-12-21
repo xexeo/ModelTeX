@@ -107,6 +107,12 @@ Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em li
 
 `ModelTeX-odm`, `ModelTeX-raaml`, `ModelTeX-sacm`, `ModelTeX-smm`, `ModelTeX-sysml2` e `ModelTeX-utp2` têm apenas o `README.md` e não estão no catálogo. Ainda sem posição na fila; ver [TODO.md](TODO.md). `ModelTeX-ifml` está na mesma situação e é o item 11.
 
+## Possibilidades futuras em discussão
+
+Ideias anotadas a pedido do autor. Não estão na fila nem no backlog, e não autorizam implementação.
+
+- `modeltex-oohistory` — Notações históricas de orientação a objetos, um perfil por método: Booch, OMT (Rumbaugh), OOSE/Objectory (Jacobson), Coad–Yourdon, Shlaer–Mellor, Martin–Odell e cartões CRC; começar por OMT e Booch. Booch, OMT, Coad e Shlaer são citados nos livros do autor de Análise de Sistemas e de Engenharia de Software (conferido por busca de nomes; falta ver se há diagramas). Datas e referências a conferir.
+
 ## Não fazer: já há bons pacotes LaTeX
 
 Usar o pacote indicado em vez de criar um no ModelTeX, salvo decisão expressa do autor. A divisão segue o critério: o pacote oferece uma linguagem como a do ModelTeX (comandos que nomeiam os elementos do modelo, em sintaxe concisa) ou apenas formas e desenho em nível baixo? A classificação é uma avaliação preliminar, sem teste dos pacotes. "Conferido" indica que a existência do pacote apareceu em busca na web em 2026-12-21; "a conferir" vem de memória.
