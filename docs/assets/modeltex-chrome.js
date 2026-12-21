@@ -35,6 +35,7 @@
     { slug: 'modeltex-bayes',      short: 'Bayes',           full: 'modeltex-bayes',      url: 'https://xexeo.github.io/ModelTeX-bayes/',      hasPt: true },
     { slug: 'modeltex-block',      short: 'Block',           full: 'modeltex-block',      url: 'https://xexeo.github.io/ModelTeX-block/',      hasPt: true },
     { slug: 'modeltex-bmm',        short: 'BMM',             full: 'modeltex-bmm',        url: 'https://xexeo.github.io/ModelTeX-bmm/',        hasPt: true },
+    { slug: 'modeltex-bondgraph',  short: 'Bond Graph',      full: 'modeltex-bondgraph',  url: 'https://xexeo.github.io/ModelTeX-bondgraph/',  hasPt: true },
     { slug: 'modeltex-bpmn',       short: 'BPMN',            full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
     { slug: 'modeltex-c4',         short: 'C4',              full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
     { slug: 'modeltex-cmmn', short: 'CMMN', full: 'modeltex-cmmn', url: 'https://xexeo.github.io/ModelTeX-cmmn/', hasPt: true },
