@@ -112,6 +112,10 @@ Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em li
 Ideias anotadas a pedido do autor. Não estão na fila nem no backlog, e não autorizam implementação.
 
 - `modeltex-oohistory` — Notações históricas de orientação a objetos, um perfil por método: Booch, OMT (Rumbaugh), OOSE/Objectory (Jacobson), Coad–Yourdon, Shlaer–Mellor, Martin–Odell e cartões CRC; começar por OMT e Booch. Booch, OMT, Coad e Shlaer são citados nos livros do autor de Análise de Sistemas e de Engenharia de Software (conferido por busca de nomes; falta ver se há diagramas). Datas e referências a conferir.
+- Perfil de busca no `modeltex-trees` — Árvores de busca, minimax, poda alfa-beta e A* com custos. Especificar junto com `modeltex-gametree` para não duplicar minimax.
+- `modeltex-semnet` — Redes semânticas, *frames* e grafos conceituais de Sowa.
+- `modeltex-agents` — Fluxos de LLM, RAG, ferramentas e sistemas multiagente; não se achou notação estável.
+- `modeltex-neural` — Camadas e dimensões, CNN, RNN, transformers e grafos computacionais.
 
 ## Não fazer: já há bons pacotes LaTeX
 
