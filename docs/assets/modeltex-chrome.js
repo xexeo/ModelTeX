@@ -62,6 +62,7 @@
     { slug: 'modeltex-machinations', short: 'Machinations',    full: 'modeltex-machinations', url: 'https://xexeo.github.io/ModelTeX-machinations/', hasPt: true },
     { slug: 'modeltex-msc',          short: 'MSC',             full: 'modeltex-msc',          url: 'https://xexeo.github.io/ModelTeX-msc/',          hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
+    { slug: 'modeltex-neural',       short: 'Neural',          full: 'modeltex-neural',       url: 'https://xexeo.github.io/ModelTeX-neural/',       hasPt: true },
     { slug: 'modeltex-ontology',     short: 'Ontology',        full: 'modeltex-ontology',     url: 'https://xexeo.github.io/ModelTeX-ontology/',     hasPt: true },
     { slug: 'modeltex-opm',          short: 'OPM',             full: 'modeltex-opm',          url: 'https://xexeo.github.io/ModelTeX-opm/',          hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram',      full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },

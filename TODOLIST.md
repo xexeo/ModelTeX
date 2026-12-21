@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-neural` — em implementação (reservado em 2026-12-21).
+- Nenhum.
 
 ## Notas do ModelTeX-dimensional
 
@@ -147,7 +147,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 | Feynman (alternativas antigas) | `axodraw2`, `feynmf` | Conferido | Não refazer: preferir `tikz-feynman` |
 | EXPRESS-G | `expressg` | Conferido | Cobertura da ISO 10303-11 não confirmada; `modeltex-expressg` segue no backlog |
 
-## Publicados (61, conforme o catálogo)
+## Publicados (62, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
 - modeltex-argument v0.1.0 — Diagramas de Argumentação — Modelo de Toulmin, Frameworks de Argumentação Abstrata e Bipolar de Dung e Mapas Estruturados de Argumentos sobre OMG DD 1.1.
@@ -184,6 +184,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-machinations v0.1.0 — Diagramas Machinations de economia interna de jogos (Dormans 2010) com Fontes, Poços, Drenos, Conversores, Traders, Portões, Atrasos e fluxos de recursos/estado.
 - modeltex-msc v0.1.0 — Message Sequence Charts (ITU-T Z.120) — linhas de vida, barras de término, mensagens, gates de moldura, condições hexagonais, timers ampulheta, corregions e expressões inline sobre OMG DD 1.1.
 - modeltex-nassi v0.1.0 — Diagramas Nassi–Shneiderman (estrutogramas / DIN 66261) para algoritmos estruturados — sequências, seleções, casos, laços e paralelismo — em LaTeX/TikZ.
+- modeltex-neural v0.1.0 — Redes neurais: camadas com formas e parâmetros calculados, validação, neurônio, células RNN/LSTM/GRU e rede desenrolada. Faltam as vistas de neurônios, volumétrica e de grafo (ver `ESPECIFICACAO.md` do pacote).
 - modeltex-ontology v0.1.0 — Diagramas de ontologias W3C OWL 2 na notação VOWL 2.0 — círculos de classes, datatypes, caixas de propriedades azuis/verdes, operadores e cardinalidades sobre OMG DD 1.1.
 - modeltex-opm v0.1.0 — Metodologia Objeto-Processo (ISO 19450 / Dov Dori) — Objetos, Processos, Estados, Enlaces Estruturais e Procedurais e In-Zooming SD→SD1 sobre OMG DD 1.1.
 - modeltex-organogram v0.2.0 — Organogramas, árvores EAP/WBS e hierarquias organizacionais gerados a partir de descrições concisas, com conexões ortogonais e papéis de assessoria.
