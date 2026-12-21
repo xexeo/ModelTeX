@@ -6,7 +6,7 @@ Backlog de novas linguagens e extensões, revisado em 2026-12-21. Complementa [T
 
 Ordem lexicográfica, sem soma ponderada: (1) uso nos livros do autor; (2) uso em sala de aula; (3) padrão de referência ao qual o autor tem acesso; (4) padrão existente sem acesso; (5) artigo ou livro de referência; (6) ferramenta ou página de referência. A precedência de um critério superior não pode ser anulada por critérios inferiores.
 
-A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de software, computação, IA e game design; não constitui confirmação de uso efetivo. P = referência pública candidata (não comprova acesso pessoal nem necessariamente norma formal); ? = norma identificada, acesso pessoal desconhecido; — = nenhuma norma formal identificada nesta triagem. Não classificar acesso desconhecido como ausência de acesso. A ordem abaixo é provisória: confirmar livros, disciplinas e acesso às normas, depois reordenar lexicograficamente. Escolhas expressas do autor para a fila de implementação (itens 1 a 13) prevalecem sobre essa ordem. Dentro de empates provisórios, considerar escolhas expressas do autor e adequação ao escopo. Referências bibliográficas e versões normativas são pontos de partida, não auditoria de conformidade.
+A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de software, computação, IA e game design; não constitui confirmação de uso efetivo. P = referência pública candidata (não comprova acesso pessoal nem necessariamente norma formal); ? = norma identificada, acesso pessoal desconhecido; — = nenhuma norma formal identificada nesta triagem. Não classificar acesso desconhecido como ausência de acesso. A ordem abaixo é provisória: confirmar livros, disciplinas e acesso às normas, depois reordenar lexicograficamente. Escolhas expressas do autor para a fila de implementação (a fila) prevalecem sobre essa ordem. Dentro de empates provisórios, considerar escolhas expressas do autor e adequação ao escopo. Referências bibliográficas e versões normativas são pontos de partida, não auditoria de conformidade.
 
 ## Em desenvolvimento
 
@@ -45,57 +45,61 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
-## Em seguida (itens 2 a 13)
+## Próximo pacote: 2. `modeltex-neural`
+
+Escolha expressa do autor (2026-12-21): é o próximo a ser implementado. Diagramas de redes neurais: camadas, formas e parâmetros, recorrências e desenrolamento, células abertas (LSTM, GRU), neurônio, redes antagonistas e transformers. O repositório básico e a especificação detalhada estão em https://github.com/xexeo/ModelTeX-neural (`ESPECIFICACAO.md`). Ainda sem card no catálogo do hub: completar o bootstrap ao iniciar, e responder antes às questões em aberto da especificação.
+
+## Em seguida (itens 3 a 14)
 
 Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` foi reservado primeiro por escolha expressa do autor. Itens marcados "a conferir" não tiveram a referência verificada na web.
 
-2. Ampliação do `modeltex-block` (pacote existente) — Blocos no estilo Simulink e Xcos: fontes de sinal, integrador, atraso, multiplexador e demultiplexador, scope e tabela de consulta. Confirmar no `.dtx` o que já existe antes de especificar.
-3. `modeltex-skillatoms` — Cadeias de habilidades (*skill atoms* e *skill chains*). Referência a conferir: Cook, D. (2007), *The Chemistry of Game Design*.
-4. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
-5. Perfil de `modeltex-automata` — Máquinas de estados com fluxo, no estilo Stateflow (referência a conferir). Comparar com o perfil de Statecharts e com `modeltex-flowchart`.
-6. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
-7. `modeltex-gametree` — Árvores de jogo em forma extensiva (nós de decisão e de acaso, conjuntos de informação, payoffs, subjogos). Já existe `istgame` no CTAN (TikZ, LPPL 1.3c, mantido): comparar antes de especificar. O autor mandou fazer: a existência do `istgame` não dispensa o pacote. Referência a conferir: Kuhn (1953), *Extensive games and the problem of information*.
-8. `modeltex-gpss` — Simulação de eventos discretos com diagramas de blocos GPSS (referência a conferir). Comparar com `modeltex-devs` e `modeltex-queueing`.
-9. `modeltex-markov` — Cadeias de Markov em tempo discreto e contínuo, nascimento e morte, HMM, MDP e POMDP. IEC 61165:2006, *Application of Markov techniques*. A conferir: Norris, *Markov Chains*; Puterman, *Markov Decision Processes*; Rabiner (1989), tutorial de HMM. Comparar com `modeltex-queueing`, `modeltex-bayes` e `modeltex-automata`.
-10. `modeltex-opdesign` — Desenho operacional (linhas de esforço, centros de gravidade; JP 5-0), ciclo OODA (Boyd), cadeia de ataque e modelo diamante de intrusão (Caltagirone et al.). Referências a conferir. Símbolos de mapa APP-6 ficam fora: usar o pacote MilSymb do CTAN.
-11. `modeltex-ifml` — OMG IFML 1.0 (https://www.omg.org/spec/IFML/1.0): contêineres e componentes de interface, eventos, ações e fluxos de navegação e dados. Primeiro incremento e exemplo de aceitação (busca, seleção e detalhe com parâmetros) no README do repositório `ModelTeX-ifml`, que já existe sem implementação (também listado no [TODO.md](TODO.md)). Inclui um perfil **WebML**, notação em que o IFML se inspirou (Ceri, Brambilla e Fraternali, *The history of WebML*).
-12. `modeltex-navigation` — Mapas de site e ligação entre telas, um perfil por notação: fluxo de diálogo (Engenharia de Informação; documentado no CA Gen); diagramas de transição de Wasserman (1985, https://www.researchgate.net/publication/3188749_Extending_State_Transition_Diagrams_for_the_Specification_of_Human-Computer_Interaction); Dialog Flow Notation (Book e Gruhn, a conferir, https://doi.org/10.1007/978-3-540-27834-4_57); OOHDM (Schwabe e Rossi); UWE (Koch, https://www.pst.ifi.lmu.de/~kochn/JWE-final.pdf); mapa do site (Garrett, *Visual Vocabulary*, a conferir); mapa de navegação (Constantine e Lockwood, a conferir).
-13. `modeltex-uaf` — Arquitetura de defesa e de sistemas de sistemas: OMG Unified Architecture Framework (versão a conferir em omg.org), com relação a DoDAF 2.02 (inclui a visão OV-1) e NAF v4. Avaliar reaproveitamento de `modeltex-sysml`.
+3. Ampliação do `modeltex-block` (pacote existente) — Blocos no estilo Simulink e Xcos: fontes de sinal, integrador, atraso, multiplexador e demultiplexador, scope e tabela de consulta. Confirmar no `.dtx` o que já existe antes de especificar.
+4. `modeltex-skillatoms` — Cadeias de habilidades (*skill atoms* e *skill chains*). Referência a conferir: Cook, D. (2007), *The Chemistry of Game Design*.
+5. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
+6. Perfil de `modeltex-automata` — Máquinas de estados com fluxo, no estilo Stateflow (referência a conferir). Comparar com o perfil de Statecharts e com `modeltex-flowchart`.
+7. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
+8. `modeltex-gametree` — Árvores de jogo em forma extensiva (nós de decisão e de acaso, conjuntos de informação, payoffs, subjogos). Já existe `istgame` no CTAN (TikZ, LPPL 1.3c, mantido): comparar antes de especificar. O autor mandou fazer: a existência do `istgame` não dispensa o pacote. Referência a conferir: Kuhn (1953), *Extensive games and the problem of information*.
+9. `modeltex-gpss` — Simulação de eventos discretos com diagramas de blocos GPSS (referência a conferir). Comparar com `modeltex-devs` e `modeltex-queueing`.
+10. `modeltex-markov` — Cadeias de Markov em tempo discreto e contínuo, nascimento e morte, HMM, MDP e POMDP. IEC 61165:2006, *Application of Markov techniques*. A conferir: Norris, *Markov Chains*; Puterman, *Markov Decision Processes*; Rabiner (1989), tutorial de HMM. Comparar com `modeltex-queueing`, `modeltex-bayes` e `modeltex-automata`.
+11. `modeltex-opdesign` — Desenho operacional (linhas de esforço, centros de gravidade; JP 5-0), ciclo OODA (Boyd), cadeia de ataque e modelo diamante de intrusão (Caltagirone et al.). Referências a conferir. Símbolos de mapa APP-6 ficam fora: usar o pacote MilSymb do CTAN.
+12. `modeltex-ifml` — OMG IFML 1.0 (https://www.omg.org/spec/IFML/1.0): contêineres e componentes de interface, eventos, ações e fluxos de navegação e dados. Primeiro incremento e exemplo de aceitação (busca, seleção e detalhe com parâmetros) no README do repositório `ModelTeX-ifml`, que já existe sem implementação (também listado no [TODO.md](TODO.md)). Inclui um perfil **WebML**, notação em que o IFML se inspirou (Ceri, Brambilla e Fraternali, *The history of WebML*).
+13. `modeltex-navigation` — Mapas de site e ligação entre telas, um perfil por notação: fluxo de diálogo (Engenharia de Informação; documentado no CA Gen); diagramas de transição de Wasserman (1985, https://www.researchgate.net/publication/3188749_Extending_State_Transition_Diagrams_for_the_Specification_of_Human-Computer_Interaction); Dialog Flow Notation (Book e Gruhn, a conferir, https://doi.org/10.1007/978-3-540-27834-4_57); OOHDM (Schwabe e Rossi); UWE (Koch, https://www.pst.ifi.lmu.de/~kochn/JWE-final.pdf); mapa do site (Garrett, *Visual Vocabulary*, a conferir); mapa de navegação (Constantine e Lockwood, a conferir).
+14. `modeltex-uaf` — Arquitetura de defesa e de sistemas de sistemas: OMG Unified Architecture Framework (versão a conferir em omg.org), com relação a DoDAF 2.02 (inclui a visão OV-1) e NAF v4. Avaliar reaproveitamento de `modeltex-sysml`.
 
 ## Backlog priorizado
 
-### Confiabilidade, risco e arquitetura (itens 14 a 17)
+### Confiabilidade, risco e arquitetura (itens 15 a 18)
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 14 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
-| 15 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
-| 16 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
-| 17 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
+| 15 | `modeltex-eventtree` | B | M | ? | IEC 62502 | Risk analysis tools; coordinate with RAAML |
+| 16 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
+| 17 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
+| 18 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
 
-### Candidatos levantados em 2026-12-21 (itens 18 a 34)
+### Candidatos levantados em 2026-12-21 (itens 19 a 35)
 
-Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 18 a 22 são de prioridade alta sugerida; os demais, média.
+Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 19 a 23 são de prioridade alta sugerida; os demais, média.
 
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
-| 18 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
-| 19 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
-| 20 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
-| 21 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
-| 22 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
-| 23 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
-| 24 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
-| 25 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
-| 26 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
-| 27 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
-| 28 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
-| 29 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
-| 30 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
-| 31 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
-| 32 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
-| 33 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
-| 34 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
+| 19 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
+| 20 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
+| 21 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
+| 22 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
+| 23 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
+| 24 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
+| 25 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
+| 26 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
+| 27 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
+| 28 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
+| 29 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
+| 30 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
+| 31 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
+| 32 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
+| 33 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
+| 34 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
+| 35 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
 
 ## Escopo e dependências
 
@@ -107,7 +111,7 @@ Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em li
 
 ## Repositórios preparados, sem implementação
 
-`ModelTeX-odm`, `ModelTeX-raaml`, `ModelTeX-sacm`, `ModelTeX-smm`, `ModelTeX-sysml2` e `ModelTeX-utp2` têm apenas o `README.md` e não estão no catálogo. Ainda sem posição na fila; ver [TODO.md](TODO.md). `ModelTeX-ifml` está na mesma situação e é o item 11.
+`ModelTeX-odm`, `ModelTeX-raaml`, `ModelTeX-sacm`, `ModelTeX-smm`, `ModelTeX-sysml2` e `ModelTeX-utp2` têm apenas o `README.md` e não estão no catálogo. Ainda sem posição na fila; ver [TODO.md](TODO.md). `ModelTeX-ifml` está na mesma situação e é o item 12.
 
 ## Possibilidades futuras em discussão
 
@@ -117,7 +121,6 @@ Ideias anotadas a pedido do autor. Não estão na fila nem no backlog, e não au
 - Perfil de busca no `modeltex-trees` — Árvores de busca, minimax, poda alfa-beta e A* com custos. Especificar junto com `modeltex-gametree` para não duplicar minimax.
 - `modeltex-semnet` — Redes semânticas, *frames* e grafos conceituais de Sowa.
 - `modeltex-agents` — Fluxos de LLM, RAG, ferramentas e sistemas multiagente; não se achou notação estável.
-- `modeltex-neural` — Camadas e dimensões, CNN, RNN, transformers e grafos computacionais. Repositório básico e especificação detalhada em https://github.com/xexeo/ModelTeX-neural (ESPECIFICACAO.md); ainda sem card no catálogo do hub.
 
 ## Não fazer: já há bons pacotes LaTeX
 
