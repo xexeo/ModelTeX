@@ -40,6 +40,31 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 | 23 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
 | 24 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
 
+### Candidatos levantados em 2026-12-21
+
+Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 25–30 são de prioridade alta sugerida; os demais, média.
+
+| Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
+|---:|---|:---:|:---:|:---:|---|---|
+| 25 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
+| 26 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
+| 27 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
+| 28 | `modeltex-dimensional` | ? | ? | ? | Kimball; DFM (Golfarelli & Rizzi) | Modelagem de data warehouse |
+| 29 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
+| 30 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
+| 31 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
+| 32 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
+| 33 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
+| 34 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
+| 35 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
+| 36 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
+| 37 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
+| 38 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
+| 39 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
+| 40 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
+| 41 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
+| 42 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
+
 ## Escopo e dependências
 
 - Seleção expressa do autor: sd, petri (incluindo CPN), machinations, flowchart, sdl, feature, jackson, provenance, c4, threat, vsm, queueing, automata.
