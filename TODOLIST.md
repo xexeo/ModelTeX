@@ -52,7 +52,7 @@ Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog pri
 4. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
 5. Perfil de `modeltex-automata` — Máquinas de estados com fluxo, no estilo Stateflow (referência a conferir). Comparar com o perfil de Statecharts e com `modeltex-flowchart`.
 6. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
-7. `modeltex-gametree` — Árvores de jogo em forma extensiva (nós de decisão e de acaso, conjuntos de informação, payoffs, subjogos). Já existe `istgame` no CTAN (TikZ, LPPL 1.3c, mantido): comparar antes de especificar. Referência a conferir: Kuhn (1953), *Extensive games and the problem of information*.
+7. `modeltex-gametree` — Árvores de jogo em forma extensiva (nós de decisão e de acaso, conjuntos de informação, payoffs, subjogos). Já existe `istgame` no CTAN (TikZ, LPPL 1.3c, mantido): comparar antes de especificar. O autor mandou fazer: a existência do `istgame` não dispensa o pacote. Referência a conferir: Kuhn (1953), *Extensive games and the problem of information*.
 8. `modeltex-gpss` — Simulação de eventos discretos com diagramas de blocos GPSS (referência a conferir). Comparar com `modeltex-devs` e `modeltex-queueing`.
 9. `modeltex-markov` — Cadeias de Markov em tempo discreto e contínuo, nascimento e morte, HMM, MDP e POMDP. IEC 61165:2006, *Application of Markov techniques*. A conferir: Norris, *Markov Chains*; Puterman, *Markov Decision Processes*; Rabiner (1989), tutorial de HMM. Comparar com `modeltex-queueing`, `modeltex-bayes` e `modeltex-automata`.
 10. `modeltex-opdesign` — Desenho operacional (linhas de esforço, centros de gravidade; JP 5-0), ciclo OODA (Boyd), cadeia de ataque e modelo diamante de intrusão (Caltagirone et al.). Referências a conferir. Símbolos de mapa APP-6 ficam fora: usar o pacote MilSymb do CTAN.
@@ -118,7 +118,6 @@ Usar o pacote indicado em vez de criar um no ModelTeX, salvo decisão expressa d
 | Feynman | `tikz-feynman` | Conferido | Vértices e tipos de linha; posicionamento automático requer LuaLaTeX (a conferir) |
 | Gantt | `pgfgantt` | Conferido | Barras, marcos, grupos e ligações |
 | Circuitos elétricos e eletrônicos | `circuitikz` | Conferido | Componentes nomeados sobre caminhos TikZ |
-| Árvores de jogo | `istgame` | Conferido | Raízes e ramos; `modeltex-gametree` segue na fila, para comparar antes |
 | Circuitos quânticos | `quantikz` | A conferir | Portas em grade |
 | Formatos de pacotes e campos de bits | `bytefield` | A conferir | Campos e palavras |
 | Estruturas químicas e mecanismos | `chemfig` | A conferir | Notação compacta de ligações |
