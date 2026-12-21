@@ -1,0 +1,1769 @@
+% \iffalse meta-comment
+%
+% modeltex-timing.dtx -- Digital Timing Diagrams (IEEE 1164/1800 & WaveDrom) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-timing.ins
+%      to generate modeltex-timing.sty and modeltex-timing-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-timing.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-timing}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-timing.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-timing.sty}
+% \title{The \textsf{modeltex-timing} package\\\large Digital Timing Diagrams (IEEE 1164/1800 \& WaveDrom) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-timing} typesets digital hardware timing diagrams following
+% IEEE~Std~1164, IEEE~Std~1364/1800, and WaveDrom conventions over the OMG
+% Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}. The package provides periodic clock waves with optional
+% rising/falling edge arrowheads (\cs{TimingClock}), multivalue logic signals with
+% sloped transitions, mid-rail high-impedance \texttt{z}, and cross-hatched unknown
+% \texttt{x} regions (\cs{TimingSignal}), hexagonal multi-bit data buses (\cs{TimingBus}),
+% vertical tick guides (\cs{TimingGuide}), setup/hold/propagation timing brackets
+% (\cs{TimingMeasure}), and causal trigger arrows (\cs{TimingTrigger}). Every view
+% enforces Phase~1 identifier and endpoint validation, domain-element binding
+% (\texttt{model=}), semantic ports (\cs{ModelTeXViewPort}), scoped
+% \cs{ModelTeXSetStyle} restyling, strict pure black-and-white \texttt{monochrome}
+% output, and dual-engine compatibility in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Timing Concepts}
+%
+% Hardware engineers and computer architects rely on digital timing diagrams to specify
+% clock-synchronous bus transactions, multivalue logic transitions (\texttt{0}, \texttt{1},
+% \texttt{X}, \texttt{Z} per IEEE~Std~1164-1993 and IEEE~Std~1800-2023), setup and hold
+% constraints ($t_{\text{su}}$, $t_{\text{h}}$), clock-to-output propagation delays
+% ($t_{\text{cq}}$, $t_{\text{pd}}$), and causal edge triggers. Hand-coding these figures
+% in raw TikZ demands repetitive coordinate arithmetic for horizontal lanes, sloped edge
+% midpoints, hexagonal bus crossings, clipped hatch polygons, and witness lines.
+% \textsf{modeltex-timing} replaces manual coordinate bookkeeping with a declarative API
+% anchored by lane identifiers and per-tick sub-anchors inside \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-timing} delegates two-phase collection, identifier and endpoint
+% validation, domain-element binding, style registries, semantic port resolution, and
+% label parsing to \textsf{modeltex-base}, while owning lane geometry, multivalue waveform
+% synthesis, cross-hatch clipping, hexagonal bus rendering, timing measurements, and causal
+% trigger routing.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-timing}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-timing}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Clocks, signals, buses, triggers, constraints\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \cs{diagramfit} & \texttt{unit}, \texttt{row sep}, \texttt{wave height}, \texttt{slope}\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{timingdiagram} (\texttt{timing/digital})\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, labels & Square clocks, sloped waves, hex buses, hatches\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of Core Commands}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Core commands provided by \textsf{modeltex-timing}.}
+% \begin{tabular}{@{}p{3.6cm}p{8.4cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Semantic Role}\\
+% \midrule
+% \cs{TimingClock} & Periodic square-wave clock with optional rising/falling edge arrows\\
+% \cs{TimingSignal} & Multivalue logic lane (\texttt{0}, \texttt{1}, \texttt{z}, hatched \texttt{x}, \texttt{val/dur})\\
+% \cs{TimingBus} & Multi-bit hexagonal data bus with \texttt{x} hatches and \texttt{z} mid-rail\\
+% \cs{TimingGuide} & Vertical dashed time-tick reference line with optional label\\
+% \cs{TimingMeasure} & Witness lines and double-headed bracket ($t_{\text{su}}$, $t_{\text{h}}$, $t_{\text{pd}}$)\\
+% \cs{TimingTrigger} & Curved or straight causal arrow between lane tick coordinates\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Layering, Edge Cases, and Diagnostics}
+%
+% Every \texttt{timingdiagram} environment executes inside a local TeX group. Diagram
+% options (\texttt{monochrome}, \texttt{ticks=}, \texttt{unit=}, \texttt{row sep=},
+% \texttt{wave height=}, \texttt{slope=}, \texttt{guides=}, \texttt{title=}, \texttt{name=},
+% and TikZ picture keys), lane coordinates, and \cs{colorlet} overrides never leak into
+% subsequent diagrams or plain \texttt{tikzpicture} environments. Rendering obeys a
+% deterministic layer hierarchy: automatic tick guides, explicit \cs{TimingGuide} lines,
+% and measurement witness extensions sit on the \texttt{background} layer; signal name
+% labels, waveforms, cross-hatched \texttt{x} polygons, hexagonal bus capsules, causal
+% trigger arrows, measurement brackets, and diagram titles sit on the main layer.
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Tick sub-anchors:} Every \cs{TimingClock}, \cs{TimingSignal}, and
+%     \cs{TimingBus} registers its left label node \meta{id} and centerline tick
+%     coordinates \texttt{(\meta{id}-t\meta{k})} for $k = 0, \dots, N$ so custom TikZ
+%     annotations, triggers, and tests can reference any tick directly.
+%   \item \textbf{Slope clamping:} Transition half-slopes automatically clamp to $35\%$ of
+%     adjacent segment widths so narrow fractional pulses (such as $0.4\,\text{ticks}$)
+%     never self-intersect.
+%   \item \textbf{Coalesced logic spans:} Consecutive identical states in \cs{TimingSignal}
+%     and consecutive \texttt{x}/\texttt{z} spans in \cs{TimingBus} coalesce seamlessly, while
+%     adjacent data values in \cs{TimingBus} retain distinct X-crossings.
+%   \item \textbf{Phase~1 validation:} Duplicate lane IDs, invalid identifiers, unknown
+%     trigger or measurement lane references, and unknown \texttt{model=} references fail
+%     in Phase~1 and suppress TikZ rendering.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Clock, Signal, and Multi-Bit Bus}
+%
+% The minimal diagram below combines an 8-cycle positive-edge clock, a binary request
+% signal using individual states, and a multi-bit data bus using compact
+% \texttt{val/dur} spans.
+%
+% \begin{modeltexmanualexample}
+% \begin{timingdiagram}[ticks=8,title={Minimal Handshake Timing}]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{8}
+%   \TimingSignal[row=1]{req}{REQ}{0,0,1,1,1,0,0,0}
+%   \TimingBus[row=2]{data}{DATA[7:0]}{x/2, 0xA4/3, 0x5F/2, z/1}
+% \end{timingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{timingdiagram}[ticks=8,title={Minimal Handshake Timing}]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{8}
+%   \TimingSignal[row=1]{req}{REQ}{0,0,1,1,1,0,0,0}
+%   \TimingBus[row=2]{data}{DATA[7:0]}{x/2, 0xA4/3, 0x5F/2, z/1}
+% \end{timingdiagram}}
+% \end{center}
+%
+% \subsection{Flip-Flop Setup, Hold, and Clock-to-Q Timing}
+%
+% Fractional \texttt{val/dur} durations model asynchronous data arrival relative to an
+% active clock edge. \cs{TimingMeasure} links witness lines directly to the \texttt{d},
+% \texttt{clk}, and \texttt{q} lanes, while \cs{TimingTrigger} highlights clock-to-Q
+% causality.
+%
+% \begin{modeltexmanualexample}
+% \begin{timingdiagram}[ticks=6,unit=1.15cm,row sep=1.35cm]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{6}
+%   \TimingSignal[row=1]{d}{D}{0/2.2, 1/1.5, x/0.8, 0/1.5}
+%   \TimingSignal[row=2]{q}{Q}{x/1.0, 0/2.4, 1/2.6}
+%   \TimingMeasure[pos=above,from=d,to=clk]{2.2}{3.0}{$t_{\text{su}}$}
+%   \TimingMeasure[pos=above,from=clk,to=d]{3.0}{3.7}{$t_{\text{h}}$}
+%   \TimingMeasure[pos=below,from=clk,to=q]{3.0}{3.4}{$t_{\text{cq}}$}
+%   \TimingTrigger[bend left=22]{clk}{3.0}{q}{3.4}{}
+% \end{timingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{timingdiagram}[ticks=6,unit=1.15cm,row sep=1.35cm]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{6}
+%   \TimingSignal[row=1]{d}{D}{0/2.2, 1/1.5, x/0.8, 0/1.5}
+%   \TimingSignal[row=2]{q}{Q}{x/1.0, 0/2.4, 1/2.6}
+%   \TimingMeasure[pos=above,from=d,to=clk]{2.2}{3.0}{$t_{\text{su}}$}
+%   \TimingMeasure[pos=above,from=clk,to=d]{3.0}{3.7}{$t_{\text{h}}$}
+%   \TimingMeasure[pos=below,from=clk,to=q]{3.0}{3.4}{$t_{\text{cq}}$}
+%   \TimingTrigger[bend left=22]{clk}{3.0}{q}{3.4}{}
+% \end{timingdiagram}}
+% \end{center}
+%
+% \subsection{Synchronous Bus Read Cycle with High-Z and Unknown Regions}
+%
+% A synchronous memory read transaction combines active-low control strobes, address and
+% data buses transitioning from high-impedance \texttt{z} through unknown \texttt{x} into
+% valid data words, causal triggers, and a propagation delay bracket $t_{\text{pd}}$.
+%
+% \begin{modeltexmanualexample}
+% \begin{timingdiagram}[ticks=8,unit=1.05cm,row sep=1.28cm]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{8}
+%   \TimingSignal[row=1]{cs}{\texttt{CS\_n}}{1/1, 0/5, 1/2}
+%   \TimingSignal[row=2]{rd}{\texttt{RD\_n}}{1/2, 0/4, 1/2}
+%   \TimingBus[row=3]{addr}{ADDR[15:0]}{z/1, ADDR0/2.5, ADDR1/2.5, z/2}
+%   \TimingBus[row=4]{data}{DATA[7:0]}{z/2, x/0.6, 0x4A/1.9, 0x9F/1.5, z/2}
+%   \TimingTrigger[bend left=18]{clk}{1.0}{cs}{1.0}{}
+%   \TimingTrigger[bend left=18]{rd}{2.0}{data}{2.6}{}
+%   \TimingMeasure[pos=below,from=rd,to=data]{2.0}{2.6}{$t_{\text{pd}}$}
+% \end{timingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{timingdiagram}[ticks=8,unit=1.05cm,row sep=1.28cm]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{8}
+%   \TimingSignal[row=1]{cs}{\texttt{CS\_n}}{1/1, 0/5, 1/2}
+%   \TimingSignal[row=2]{rd}{\texttt{RD\_n}}{1/2, 0/4, 1/2}
+%   \TimingBus[row=3]{addr}{ADDR[15:0]}{z/1, ADDR0/2.5, ADDR1/2.5, z/2}
+%   \TimingBus[row=4]{data}{DATA[7:0]}{z/2, x/0.6, 0x4A/1.9, 0x9F/1.5, z/2}
+%   \TimingTrigger[bend left=18]{clk}{1.0}{cs}{1.0}{}
+%   \TimingTrigger[bend left=18]{rd}{2.0}{data}{2.6}{}
+%   \TimingMeasure[pos=below,from=rd,to=data]{2.0}{2.6}{$t_{\text{pd}}$}
+% \end{timingdiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} forces every signal stroke, capsule fill, cross-hatch line,
+% trigger arrow, witness line, and guide to pure black and white for camera-ready print
+% publication.
+%
+% \begin{modeltexmanualexample}
+% \begin{timingdiagram}[monochrome,ticks=7,unit=1.05cm,row sep=1.3cm]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{7}
+%   \TimingSignal[row=1]{req}{REQ}{0/1, 1/3, 0/3}
+%   \TimingSignal[row=2]{ack}{ACK}{0/2.4, 1/2.6, 0/2}
+%   \TimingBus[row=3]{dat}{DATA}{z/1, x/1.4, 0x3C/2.6, z/2}
+%   \TimingTrigger[bend left=18]{req}{1.0}{ack}{2.4}{req}
+%   \TimingMeasure[pos=below,from=req,to=ack]{1.0}{2.4}{$t_{\text{ack}}$}
+% \end{timingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{timingdiagram}[monochrome,ticks=7,unit=1.05cm,row sep=1.3cm]
+%   \TimingClock[row=0,edge=up]{clk}{CLK}{7}
+%   \TimingSignal[row=1]{req}{REQ}{0/1, 1/3, 0/3}
+%   \TimingSignal[row=2]{ack}{ACK}{0/2.4, 1/2.6, 0/2}
+%   \TimingBus[row=3]{dat}{DATA}{z/1, x/1.4, 0x3C/2.6, z/2}
+%   \TimingTrigger[bend left=18]{req}{1.0}{ack}{2.4}{req}
+%   \TimingMeasure[pos=below,from=req,to=ack]{1.0}{2.4}{$t_{\text{ack}}$}
+% \end{timingdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{timingdiagram}\texttt{\textbackslash begin\{timingdiagram\}[opts]...\textbackslash end\{timingdiagram\}}
+%     opens an OMG~DD~1.1 diagram of kind \texttt{timing/digital}. Supported options:
+%     \begin{itemize}
+%       \item \texttt{monochrome}: enforces pure black-and-white output across all elements;
+%       \item \texttt{ticks=}\meta{n} (default \texttt{8}): default tick span and automatic
+%         guide count;
+%       \item \texttt{unit=}\meta{dim} (default \texttt{1.0cm}): horizontal width of one tick;
+%       \item \texttt{row sep=}\meta{dim} (default \texttt{1.25cm}): vertical spacing between
+%         consecutive lanes;
+%       \item \texttt{wave height=}\meta{dim} (default \texttt{0.62cm}): peak-to-peak height
+%         of waveforms and bus capsules;
+%       \item \texttt{slope=}\meta{dim} (default \texttt{0.12cm}): horizontal width of
+%         sloped transitions and bus crossings;
+%       \item \texttt{guides=true\textbar{}false} (default \texttt{true}): draws vertical
+%         dashed reference guides at integer ticks $0, \dots, \texttt{ticks}$;
+%       \item \texttt{tick labels=false\textbar{}top\textbar{}bottom} (default
+%         \texttt{false}): optional integer tick indices along guides;
+%       \item \texttt{title=}\marg{text}: optional centered diagram title above the top lane;
+%       \item \texttt{name=}\meta{title}: sets \cs{ModelTeXDiagramName};
+%       \item arbitrary TikZ \texttt{tikzpicture} keys (e.g.\ \texttt{scale=}, \texttt{font=}).
+%     \end{itemize}
+% \end{itemize}
+%
+% \subsection{Waveform Lanes (\cs{TimingClock}, \cs{TimingSignal}, \cs{TimingBus})}
+%
+% Every lane command accepts \texttt{row=}\meta{n} (auto-incrementing from $0$ when omitted),
+% \texttt{y=}\meta{dim}, \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, and \texttt{slope=}\meta{dim}. Each lane places
+% its name box \meta{id} at $x = -0.35\,\mathrm{cm}$ and registers centerline tick
+% coordinates \texttt{(\meta{id}-t\meta{k})} for $k = 0, \dots, N$.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TimingClock}\cs{TimingClock}\oarg{opts}\marg{id}\marg{name}\marg{cycles}
+%     --- Draws a periodic square wave for \meta{cycles} full cycles (each half-cycle
+%     equals $0.5 \times \texttt{unit}$). Additional options:
+%     \texttt{edge=up\textbar{}down\textbar{}none} (default \texttt{none}) places small
+%     vertical arrowheads on active rising or falling transitions;
+%     \texttt{start=0\textbar{}1} sets the initial half-cycle level (defaults to \texttt{0}
+%     when \texttt{edge=down}, otherwise \texttt{1} so active edges align with integer ticks).
+%   \item[] \DescribeMacro{\TimingSignal}\cs{TimingSignal}\oarg{opts}\marg{id}\marg{name}\marg{states}
+%     --- Draws a multivalue logic waveform from a comma-separated list of states
+%     (\texttt{0}, \texttt{1}, \texttt{z}/\texttt{Z} mid-rail high-Z, and
+%     \texttt{x}/\texttt{X} full-height cross-hatched unknown). Each entry may use
+%     \texttt{val/dur} notation (default duration \texttt{1}, fractional durations
+%     supported).
+%   \item[] \DescribeMacro{\TimingBus}\cs{TimingBus}\oarg{opts}\marg{id}\marg{name}\marg{segments}
+%     --- Draws a multi-bit data bus from comma-separated \texttt{val/dur} entries (default
+%     duration \texttt{1}). Values \texttt{x}/\texttt{X} render as cross-hatched unknown
+%     regions, \texttt{z}/\texttt{Z} render as mid-rail high-Z lines, and all other values
+%     render centered inside tinted hexagonal capsules separated by clean X-crossings.
+% \end{itemize}
+%
+% \subsection{Guides, Timing Measurements, and Causal Triggers}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TimingGuide}\cs{TimingGuide}\oarg{opts}\marg{tick}
+%     --- Draws a vertical dashed reference guide at $x = \meta{tick} \times \texttt{unit}$
+%     on the \texttt{background} layer. Options: \texttt{label=}\marg{text},
+%     \texttt{label pos=top\textbar{}bottom} (default \texttt{top}), \texttt{shared style=},
+%     \texttt{color=}.
+%   \item[] \DescribeMacro{\TimingMeasure}\cs{TimingMeasure}\oarg{opts}\marg{t1}\marg{t2}\marg{label}
+%     --- Draws vertical witness lines and a double-headed horizontal bracket
+%     (\texttt{<->}) between $x = \meta{t1}\times\texttt{unit}$ and
+%     $x = \meta{t2}\times\texttt{unit}$. Options: \texttt{pos=above\textbar{}below}
+%     (default \texttt{above}), \texttt{y=}\meta{num/dim} (explicit vertical coordinate),
+%     \texttt{lane=}\meta{id}, \texttt{from=}\meta{laneId}, \texttt{to=}\meta{laneId}
+%     (validates lane endpoints in Phase~1 and extends dashed witness lines directly to those
+%     lanes), \texttt{offset=}\meta{dim} (default \texttt{0.42cm}), \texttt{raise=}\meta{dim},
+%     \texttt{label pos=auto\textbar{}above\textbar{}below\textbar{}center},
+%     \texttt{shared style=}, and \texttt{color=}.
+%   \item[] \DescribeMacro{\TimingTrigger}\cs{TimingTrigger}\oarg{opts}\marg{fromLane}\marg{tFrom}\marg{toLane}\marg{tTo}\marg{label}
+%     --- Draws a curved or straight causal arrow from
+%     $(\meta{tFrom}\times\texttt{unit}, y(\meta{fromLane}))$ to
+%     $(\meta{tTo}\times\texttt{unit}, y(\meta{toLane}))$, validating both lanes in Phase~1.
+%     Options: \texttt{bend left=}\meta{deg}, \texttt{bend right=}\meta{deg},
+%     \texttt{bend=}\meta{deg}, \texttt{straight}, \texttt{shared style=}, \texttt{color=},
+%     and all \textsf{modeltex-base} label keys (\texttt{label pos=}, \texttt{label at=},
+%     \texttt{label align=}).
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local TeX
+% group to restyle any element: \texttt{timing/label}, \texttt{timing/clock},
+% \texttt{timing/signal}, \texttt{timing/bus}, \texttt{timing/highz},
+% \texttt{timing/unknown}, \texttt{timing/guide}, \texttt{timing/measure},
+% \texttt{timing/trigger}, and \texttt{timing/title}.
+%
+% \subsection{Verification and Executable Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-timing.ins}
+% extracts \texttt{modeltex-timing-tests.tex}, an executable 5-test verification suite
+% validated on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{timing-basic-bus}):} Exercises \cs{TimingClock}
+%     (\texttt{edge=up}), \cs{TimingSignal} (\texttt{0}, \texttt{1}, \texttt{val/dur}),
+%     \cs{TimingBus} capsules, automatic guides, and existence of \texttt{(id-t\meta{k})}
+%     sub-anchors.
+%   \item \textbf{Test~2 (\texttt{timing-hz-x}):} Exercises High-Z (\texttt{z}/\texttt{Z})
+%     and cross-hatched Unknown (\texttt{x}/\texttt{X}) in both \cs{TimingSignal} and
+%     \cs{TimingBus}, explicit \cs{TimingGuide}, \texttt{guides=false}, \texttt{title=},
+%     and custom geometry parameters.
+%   \item \textbf{Test~3 (\texttt{timing-measure-trigger}):} Exercises \cs{TimingMeasure}
+%     (\texttt{pos=above}, \texttt{pos=below}, \texttt{y=}, \texttt{from=}, \texttt{to=})
+%     and \cs{TimingTrigger} (\texttt{bend left=}, \texttt{bend right=}, \texttt{straight}).
+%   \item \textbf{Test~4 (\texttt{timing-mono-iso}):} Exercises \texttt{monochrome} across
+%     all primitives, scoped \cs{ModelTeXSetStyle}, and state isolation into a subsequent
+%     default diagram and plain \texttt{tikzpicture}.
+%   \item \textbf{Test~5 (\texttt{timing-validation-omgdd}):} Exercises Phase~1 validation
+%     (duplicate lane ID, invalid ID, unknown trigger lane, unknown measure lane, unknown
+%     \texttt{model=} reference) alongside valid OMG~DD~1.1 \cs{ModelTeXModelElement} and
+%     \cs{ModelTeXViewPort} usage.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item IEEE, \emph{IEEE Standard for SystemVerilog--Unified Hardware Design,
+%     Specification, and Verification Language} (IEEE Std 1800-2023), 2024.
+%     DOI: \href{https://doi.org/10.1109/IEEESTD.2024.10458102}{\texttt{10.1109/IEEESTD.2024.10458102}}
+%     (verified via \texttt{doi.org}).
+%   \item IEEE, \emph{IEEE Standard for Verilog Hardware Description Language}
+%     (IEEE Std 1364-2005), 2006.
+%     DOI: \href{https://doi.org/10.1109/IEEESTD.2006.99495}{\texttt{10.1109/IEEESTD.2006.99495}}
+%     (verified via \texttt{doi.org}).
+%   \item IEEE, \emph{IEEE Standard Multivalue Logic System for VHDL Model
+%     Interoperability (Stdlogic1164)} (IEEE Std 1164-1993), 1993.
+%     DOI: \href{https://doi.org/10.1109/IEEESTD.1993.115571}{\texttt{10.1109/IEEESTD.1993.115571}}
+%     (verified via \texttt{doi.org}).
+%   \item WaveDrom, \emph{Digital Timing Diagram Rendering Engine},
+%     \url{https://wavedrom.com/}.
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015, \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-timing} requires \textsf{modeltex-base} and loads TikZ libraries
+% \texttt{arrows.meta}, \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, and
+% \texttt{positioning}. All strokes, fills, hatch lines, guides, and annotations bind to
+% semantic \cs{colorlet} aliases so \cs{timing@apply@mono} switches every element to strict
+% black and white inside the enclosing TeX group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-timing}[2026/12/21 v0.1.0 Digital Timing Diagrams (IEEE 1164/1800 & WaveDrom) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\definecolor{timingink}{HTML}{1B2540}
+\definecolor{timinglabelf}{HTML}{F8FAFC}
+\definecolor{timinglabeld}{HTML}{475569}
+\definecolor{timingclk}{HTML}{1B2540}
+\definecolor{timingsig}{HTML}{1B2540}
+\definecolor{timingbusd}{HTML}{0F6B7A}
+\definecolor{timingbusf}{HTML}{E6F5F7}
+\definecolor{timinghighz}{HTML}{0E6BA8}
+\definecolor{timingxdraw}{HTML}{9F1239}
+\definecolor{timingxfill}{HTML}{FFF1F2}
+\definecolor{timingxhatch}{HTML}{BE123C}
+\definecolor{timingguide}{HTML}{CBD5E1}
+\definecolor{timingguidelbl}{HTML}{475569}
+\definecolor{timingmeas}{HTML}{334155}
+\definecolor{timingtrig}{HTML}{C2410C}
+\definecolor{timingmuted}{HTML}{64748B}
+\colorlet{timing@ink}{timingink}
+\colorlet{timing@labeldraw}{timinglabeld}
+\colorlet{timing@labelfill}{timinglabelf}
+\colorlet{timing@clkdraw}{timingclk}
+\colorlet{timing@sigdraw}{timingsig}
+\colorlet{timing@busdraw}{timingbusd}
+\colorlet{timing@busfill}{timingbusf}
+\colorlet{timing@zdraw}{timinghighz}
+\colorlet{timing@xdraw}{timingxdraw}
+\colorlet{timing@xfill}{timingxfill}
+\colorlet{timing@xhatch}{timingxhatch}
+\colorlet{timing@guidedraw}{timingguide}
+\colorlet{timing@guidelbl}{timingguidelbl}
+\colorlet{timing@measdraw}{timingmeas}
+\colorlet{timing@trigdraw}{timingtrig}
+\colorlet{timing@tickink}{timingmuted}
+%    \end{modeltexmanualcode}
+%
+% \cs{timing@apply@mono} maps every semantic color alias to \texttt{black} or
+% \texttt{white}, and \cs{timing@sync@mono} honors \cs{ModelTeXMonochrome} invoked inside
+% the diagram body. One OMG~DD diagram kind (\texttt{timing/digital}), one marker
+% (\texttt{timing/trigger}), and ten \cs{ModelTeXDeclareStyle} keys are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\timing@dmono{0}
+\def\timing@apply@mono{%
+  \def\timing@dmono{1}%
+  \colorlet{timing@ink}{black}%
+  \colorlet{timing@labeldraw}{black}%
+  \colorlet{timing@labelfill}{white}%
+  \colorlet{timing@clkdraw}{black}%
+  \colorlet{timing@sigdraw}{black}%
+  \colorlet{timing@busdraw}{black}%
+  \colorlet{timing@busfill}{white}%
+  \colorlet{timing@zdraw}{black}%
+  \colorlet{timing@xdraw}{black}%
+  \colorlet{timing@xfill}{white}%
+  \colorlet{timing@xhatch}{black}%
+  \colorlet{timing@guidedraw}{black}%
+  \colorlet{timing@guidelbl}{black}%
+  \colorlet{timing@measdraw}{black}%
+  \colorlet{timing@trigdraw}{black}%
+  \colorlet{timing@tickink}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \timing_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\timing@apply@mono} }
+\cs_new_eq:NN \timing@sync@mono \timing_sync_mono:
+\ModelTeXDeclareDiagramKind{timing/digital}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\timing@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareMarker{timing/trigger}{Stealth[length=2.1mm,width=1.5mm]}
+\ModelTeXDeclareStyle{timing/label}{}
+\ModelTeXDeclareStyle{timing/clock}{}
+\ModelTeXDeclareStyle{timing/signal}{}
+\ModelTeXDeclareStyle{timing/bus}{}
+\ModelTeXDeclareStyle{timing/highz}{}
+\ModelTeXDeclareStyle{timing/unknown}{}
+\ModelTeXDeclareStyle{timing/guide}{}
+\ModelTeXDeclareStyle{timing/measure}{}
+\ModelTeXDeclareStyle{timing/trigger}{}
+\ModelTeXDeclareStyle{timing/title}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles}
+%
+% These base styles define the visual geometry for signal name boxes, clock and logic
+% waveforms, high-impedance mid-rails, cross-hatched unknown regions, hexagonal data
+% capsules, vertical tick guides, measurement brackets, causal triggers, and titles.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  timing label/.style={modeltex node,rounded corners=2.5pt,line width=0.75pt,
+    minimum width=13mm,minimum height=6.4mm,inner xsep=2.2mm,inner ysep=1.2mm,
+    font=\sffamily\bfseries\small,draw=timing@labeldraw,fill=timing@labelfill,
+    text=timing@ink},
+  timing clock/.style={draw=timing@clkdraw,line width=1.05pt,line cap=round,
+    line join=round},
+  timing clock edge/.style={draw=timing@clkdraw,line width=0.9pt,
+    -{Stealth[length=1.7mm,width=1.45mm]}},
+  timing signal/.style={draw=timing@sigdraw,line width=1.05pt,line cap=round,
+    line join=round},
+  timing highz/.style={draw=timing@zdraw,line width=1.05pt,line cap=round},
+  timing bus/.style={draw=timing@busdraw,fill=timing@busfill,line width=1.0pt,
+    line join=round},
+  timing bus text/.style={font=\sffamily\scriptsize\bfseries,text=timing@ink,
+    inner sep=1pt,align=center},
+  timing unknown/.style={draw=timing@xdraw,fill=timing@xfill,line width=0.95pt,
+    line join=round},
+  timing hatch/.style={draw=timing@xhatch,line width=0.45pt},
+  timing guide/.style={draw=timing@guidedraw,dashed,dash pattern=on 2.5pt off 2.2pt,
+    line width=0.55pt},
+  timing guide mono/.style={draw=black,dashed,dash pattern=on 2.5pt off 2.5pt,
+    line width=0.4pt},
+  timing guide label/.style={font=\sffamily\scriptsize,text=timing@guidelbl,
+    fill=white,inner xsep=1.6pt,inner ysep=0.8pt,rounded corners=1pt},
+  timing tick label/.style={font=\sffamily\tiny,text=timing@tickink,
+    fill=white,inner sep=1pt},
+  timing witness/.style={draw=timing@measdraw,line width=0.55pt},
+  timing witness ext/.style={draw=timing@measdraw,densely dashed,line width=0.45pt},
+  timing measure arrow/.style={draw=timing@measdraw,line width=0.75pt,
+    {Stealth[length=1.55mm,width=1.25mm]}-{Stealth[length=1.55mm,width=1.25mm]}},
+  timing measure label/.style={font=\sffamily\scriptsize,text=timing@ink,
+    fill=white,inner xsep=1.5pt,inner ysep=0.6pt,rounded corners=1pt,align=center},
+  timing trigger/.style={modeltex link,draw=timing@trigdraw,text=timing@ink,
+    line width=0.95pt,{Circle[length=2.4pt,width=2.4pt]}-{Stealth[length=2.0mm,width=1.45mm]},
+    modeltex label/.append style={fill=white,inner sep=1.2pt,rounded corners=1pt,
+      font=\sffamily\scriptsize}},
+  timing title/.style={font=\sffamily\bfseries\normalsize,text=timing@ink,
+    align=center}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment: \texttt{timingdiagram}}
+%
+% \cs{timing@begin@diagram} opens a local TeX group, parses diagram-level geometry options
+% (\texttt{ticks=8}, \texttt{unit=1.0cm}, \texttt{row sep=1.25cm},
+% \texttt{wave height=0.62cm}, \texttt{slope=0.12cm}, \texttt{guides=true},
+% \texttt{tick labels=false}, \texttt{title=}), opens \texttt{modeltexdiagram} with kind
+% \texttt{timing/digital}, and schedules Phase~6 diagram chrome (automatic integer guides,
+% optional tick numbers, and diagram title).
+%
+%    \begin{modeltexmanualcode}
+\def\timing@dname{}\def\timing@drest{}
+\def\timing@ticks{8}\def\timing@unit{1.0cm}\def\timing@rowsep{1.25cm}
+\def\timing@waveheight{0.62cm}\def\timing@slope{0.12cm}
+\def\timing@guides{1}\def\timing@ticklbls{0}\def\timing@title{}
+\def\timing@bool@true{1}\def\timing@bool@false{0}
+\def\timing@tlbl@false{0}\def\timing@tlbl@top{1}\def\timing@tlbl@bottom{2}
+\pgfqkeys{/timing/diagram}{
+  name/.store in=\timing@dname,
+  ticks/.store in=\timing@ticks,
+  unit/.store in=\timing@unit,
+  row sep/.store in=\timing@rowsep,
+  wave height/.store in=\timing@waveheight,
+  slope/.store in=\timing@slope,
+  title/.store in=\timing@title,
+  guides/.default=true,
+  guides/.code={%
+    \@ifundefined{timing@bool@#1}%
+      {\PackageError{modeltex-timing}{Unknown guides value `#1' (use true, false)}{}}%
+      {\edef\timing@guides{\csname timing@bool@#1\endcsname}}},
+  tick labels/.default=bottom,
+  tick labels/.code={%
+    \@ifundefined{timing@tlbl@#1}%
+      {\PackageError{modeltex-timing}{Unknown tick labels value `#1' (use false, top, bottom)}{}}%
+      {\edef\timing@ticklbls{\csname timing@tlbl@#1\endcsname}}},
+  monochrome/.code={\timing@apply@mono},
+  .unknown/.code={\modeltex@appendopt\timing@drest{#1}}}
+\ExplSyntaxOn
+\tl_new:N \l__timing_tmpa_tl
+\tl_new:N \l__timing_tmpb_tl
+\tl_new:N \l__timing_tmpc_tl
+\tl_new:N \l__timing_dim_tl
+\tl_new:N \l__timing_style_tl
+\tl_new:N \l__timing_shared_tl
+\tl_new:N \l__timing_y_tl
+\tl_new:N \l__timing_x_tl
+\cs_new_protected:Npn \timing_dim_to_cm:Nn #1#2
+  {
+    \tl_set:Nx \l__timing_dim_tl {#2}
+    \regex_match:nVT {[A-Za-z]} \l__timing_dim_tl
+      {\tl_set:Nx \l__timing_dim_tl {\fp_eval:n { \dim_to_fp:n {#2} / \dim_to_fp:n {1cm} }}}
+    \tl_set:Nx #1 {\fp_eval:n {\l__timing_dim_tl}}
+  }
+\cs_new_protected:Npn \timing_extract_xy:NNn #1#2#3
+  {
+    \tl_set:Nx \l__timing_tmpb_tl {#3}
+    \regex_replace_once:nnN {\A \s* \( \s*} {} \l__timing_tmpb_tl
+    \regex_replace_once:nnN {\s* \) \s* \Z} {} \l__timing_tmpb_tl
+    \seq_set_split:NnV \l_tmpa_seq {,} \l__timing_tmpb_tl
+    \timing_dim_to_cm:Nn #1 {\seq_item:Nn \l_tmpa_seq {1}}
+    \timing_dim_to_cm:Nn #2 {\seq_item:Nn \l_tmpa_seq {2}}
+  }
+\cs_new_protected:Npn \timing_render_diagram_chrome:
+  {
+    \group_begin:
+      \timing@sync@mono
+      \int_compare:nNnT {\timing@hasbounds} = {1}
+        {
+          \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+          \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@waveheight}
+          \edef\timing@hh{\fp_eval:n { 0.5 * (\l__timing_tmpb_tl) }}
+          \edef\timing@ytop{\fp_eval:n { \timing@maxy + \timing@hh + 0.24 }}
+          \edef\timing@ybot{\fp_eval:n { \timing@miny - \timing@hh - 0.24 }}
+          \int_compare:nNnT {\timing@guides} = {1}
+            {
+              \tl_set:Nn \l__timing_shared_tl {timing/guide}
+              \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+              \edef\timing@gbase{\int_compare:nNnTF {\timing@dmono} = {1} {timing~guide~mono} {timing~guide}}
+              \edef\timing@gopts{\timing@gbase%
+                \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi}
+              \edef\timing@nticks{\int_eval:n {\timing@maxtick}}
+              \begin{scope}[on~background~layer]
+                \int_step_inline:nnnn {0} {1} {\timing@nticks}
+                  {
+                    \edef\timing@xg{\fp_eval:n { ##1 * (\l__timing_tmpa_tl) }}
+                    \edef\timing@dog{\noexpand\draw[\unexpanded\expandafter{\timing@gopts}] (\timing@xg,\timing@ytop) -- (\timing@xg,\timing@ybot);}
+                    \timing@dog
+                  }
+              \end{scope}
+              \int_compare:nNnF {\timing@ticklbls} = {0}
+                {
+                  \int_step_inline:nnnn {0} {1} {\timing@nticks}
+                    {
+                      \edef\timing@xg{\fp_eval:n { ##1 * (\l__timing_tmpa_tl) }}
+                      \int_compare:nNnTF {\timing@ticklbls} = {1}
+                        {\edef\timing@dotl{\noexpand\node[timing~tick~label,anchor=south] at (\timing@xg,\timing@ytop) {##1};}}
+                        {\edef\timing@dotl{\noexpand\node[timing~tick~label,anchor=north] at (\timing@xg,\timing@ybot) {##1};}}
+                      \timing@dotl
+                    }
+                }
+            }
+          \ifx\timing@title\@empty\else
+            \tl_set:Nn \l__timing_shared_tl {timing/title}
+            \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+            \edef\timing@xmid{\fp_eval:n { 0.5 * (\timing@maxtick) * (\l__timing_tmpa_tl) }}
+            \edef\timing@ytit{\fp_eval:n { \timing@maxy + \timing@hh + \int_compare:nNnTF {\timing@hastopmeas} = {1} {1.08} {0.48} }}
+            \edef\timing@topts{timing~title%
+              \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+              \ifnum\timing@dmono=1 ,text=black\fi}
+            \edef\timing@dotit{\noexpand\node[\unexpanded\expandafter{\timing@topts},anchor=south] at (\timing@xmid,\timing@ytit) {\unexpanded\expandafter{\timing@title}};}
+            \timing@dotit
+          \fi
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \timing@render@diagram@chrome \timing_render_diagram_chrome:
+\ExplSyntaxOff
+\def\timing@begin@diagram#1{%
+  \begingroup
+  \def\timing@dname{}\def\timing@dmono{0}\def\timing@drest{}%
+  \def\timing@ticks{8}\def\timing@unit{1.0cm}\def\timing@rowsep{1.25cm}%
+  \def\timing@waveheight{0.62cm}\def\timing@slope{0.12cm}%
+  \def\timing@guides{1}\def\timing@ticklbls{0}\def\timing@title{}%
+  \def\timing@nextrow{0}\def\timing@hasbounds{0}%
+  \def\timing@miny{0}\def\timing@maxy{0}%
+  \def\timing@hastopmeas{0}\def\timing@hasbotmeas{0}%
+  \pgfqkeys{/timing/diagram}{#1}%
+  \edef\timing@maxtick{\timing@ticks}%
+  \edef\timing@mtargs{kind=timing/digital%
+    \ifx\timing@dname\@empty\else,name=\timing@dname\fi
+    \ifnum\timing@dmono=1 ,monochrome\fi
+    \ifx\timing@drest\@empty\else\unexpanded\expandafter{\timing@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\timing@mtargs]%
+  \ModelTeXViewAnnotation{\timing@render@diagram@chrome}}
+\NewDocumentEnvironment{timingdiagram}{O{}}
+  {\timing@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Lane Geometry, Sub-Anchors, and Cross-Hatch Helper}
+%
+% \cs{timing\_record\_lane:nnn} records each lane's vertical centerline $y$, updates
+% diagram vertical bounds and maximum tick extent, and marks the identifier as a valid
+% lane. \cs{timing\_render\_lane\_label:nnnn} draws the left signal name box and creates
+% tick sub-anchors \texttt{(\meta{id}-t0)}, \texttt{(\meta{id}-t1)}, \dots,
+% \texttt{(\meta{id}-t\meta{N})} along the lane centerline.
+% \cs{timing\_draw\_crosshatch:nnnnn} clips diagonal cross-hatch lines cleanly inside any
+% closed unknown polygon.
+%
+%    \begin{modeltexmanualcode}
+\def\timing@lane@row{}\def\timing@lane@y{}\def\timing@lane@at{}\def\timing@lane@bdims{}
+\def\timing@lane@shared{}\def\timing@lane@col{}\def\timing@lane@slope{}
+\def\timing@lane@edge{none}\def\timing@lane@start{}\def\timing@lane@rest{}
+\def\timing@lane@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\timing@lane@at{(#1,#2)}%
+  \def\timing@lane@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/timing/lane}{
+  row/.store in=\timing@lane@row,
+  y/.store in=\timing@lane@y,
+  at/.store in=\timing@lane@at,
+  bounds/.code={\timing@lane@parse@bounds#1\@nil},
+  shared style/.store in=\timing@lane@shared,
+  model/.code={},
+  color/.store in=\timing@lane@col,
+  slope/.store in=\timing@lane@slope,
+  edge/.store in=\timing@lane@edge,
+  start/.store in=\timing@lane@start,
+  .unknown/.code={\modeltex@appendopt\timing@lane@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \timing_reset_lane_keys:
+  {
+    \def\timing@lane@row{}\def\timing@lane@y{}\def\timing@lane@at{}\def\timing@lane@bdims{}
+    \def\timing@lane@shared{}\def\timing@lane@col{}\def\timing@lane@slope{}
+    \def\timing@lane@edge{none}\def\timing@lane@start{}\def\timing@lane@rest{}
+  }
+\cs_new_protected:Npn \timing_record_lane:nnn #1#2#3
+  % #1=opts, #2=id, #3=spanTicks
+  {
+    \timing_reset_lane_keys:
+    \pgfqkeys{/timing/lane}{#1}
+    \ifx\timing@lane@y\@empty
+      \ifx\timing@lane@at\@empty
+        \ifx\timing@lane@row\@empty
+          \let\timing@lane@row\timing@nextrow
+        \fi
+        \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@rowsep}
+        \tl_set:Nx \l__timing_tmpb_tl {\fp_eval:n { -(\timing@lane@row) * (\l__timing_tmpa_tl) }}
+        \edef\timing@nextrow{\int_eval:n {\timing@lane@row + 1}}
+      \else
+        \timing_extract_xy:NNn \l__timing_tmpa_tl \l__timing_tmpb_tl {\timing@lane@at}
+      \fi
+    \else
+      \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@lane@y}
+    \fi
+    \cs_set:cpn {timing@islane@#2} {1}
+    \cs_set:cpx {timing@lane@y@#2} {\l__timing_tmpb_tl}
+    \edef\timing@spanticks{\fp_eval:n {#3}}
+    \int_compare:nNnTF {\timing@hasbounds} = {0}
+      {
+        \def\timing@hasbounds{1}
+        \edef\timing@miny{\l__timing_tmpb_tl}
+        \edef\timing@maxy{\l__timing_tmpb_tl}
+        \edef\timing@maxtick{\fp_eval:n {max(\timing@ticks, \timing@spanticks)}}
+      }
+      {
+        \edef\timing@miny{\fp_eval:n {min(\timing@miny, \l__timing_tmpb_tl)}}
+        \edef\timing@maxy{\fp_eval:n {max(\timing@maxy, \l__timing_tmpb_tl)}}
+        \edef\timing@maxtick{\fp_eval:n {max(\timing@maxtick, \timing@spanticks)}}
+      }
+  }
+\cs_new_protected:Npn \timing_ensure_lane_y:nnnN #1#2#3#4
+  {
+    \cs_if_exist:cTF {timing@lane@y@#2}
+      {\tl_set:Nx #4 {\cs:w timing@lane@y@#2 \cs_end:}}
+      {
+        \timing_record_lane:nnn {#1} {#2} {#3}
+        \tl_set:Nx #4 {\cs:w timing@lane@y@#2 \cs_end:}
+      }
+  }
+\cs_new_protected:Npn \timing_render_lane_label:nnnn #1#2#3#4
+  % #1=id, #2=name, #3=y_cm, #4=spanTicks
+  {
+    \tl_set:Nn \l__timing_shared_tl {timing/label}
+    \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+    \edef\timing@lopts{timing~label,anchor=east%
+      \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+      \timing@lane@bdims
+      \ifnum\timing@dmono=1 ,fill=white,draw=black,text=black\fi}
+    \ifx\timing@lane@at\@empty
+      \edef\timing@lat{(-0.35,#3)}
+    \else
+      \edef\timing@lat{\timing@lane@at}
+    \fi
+    \edef\timing@dol{\noexpand\node[\unexpanded\expandafter{\timing@lopts}] (#1) at \timing@lat {\unexpanded{#2}};}
+    \timing@dol
+    \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+    \edef\timing@nticks{\fp_eval:n { ceil(max(\timing@maxtick, #4)) }}
+    \int_step_inline:nnnn {0} {1} {\timing@nticks}
+      {
+        \edef\timing@xt{\fp_eval:n { ##1 * (\l__timing_tmpa_tl) }}
+        \edef\timing@dot{\noexpand\coordinate (#1-t##1) at (\timing@xt,#3);}
+        \timing@dot
+      }
+  }
+\cs_new_protected:Npn \timing_draw_crosshatch:nnnnn #1#2#3#4#5
+  % #1=poly path, #2=xMin, #3=xMax, #4=yBot, #5=yTop
+  {
+    \edef\timing@hcol{\ifnum\timing@dmono=1 black\else\ifx\timing@lane@col\@empty timing@xhatch\else\timing@lane@col\fi\fi}
+    \edef\timing@hx{\fp_eval:n { (#5) - (#4) }}
+    \edef\timing@hn{\fp_eval:n { floor(((#3) - (#2) + (\timing@hx)) / 0.14) }}
+    \begin{scope}
+      \edef\timing@doclip{\noexpand\clip #1;}
+      \timing@doclip
+      \int_step_inline:nnnn {0} {1} {\timing@hn}
+        {
+          \edef\timing@hs{\fp_eval:n { (#2) - (\timing@hx) + ##1 * 0.14 }}
+          \edef\timing@he{\fp_eval:n { (\timing@hs) + (\timing@hx) }}
+          \edef\timing@dohl{\noexpand\draw[timing~hatch,draw=\timing@hcol]
+            (\timing@hs,#4) -- (\timing@he,#5)
+            (\timing@hs,#5) -- (\timing@he,#4);}
+          \timing@dohl
+        }
+    \end{scope}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Periodic Clock Lanes (\cs{TimingClock})}
+%
+% \cs{TimingClock} draws a periodic square wave of \meta{cycles} full cycles (each
+% half-cycle spanning $0.5 \times \texttt{unit}$). When \texttt{start=} is omitted,
+% \texttt{edge=down} selects \texttt{start=0} (active falling edges on integer ticks) and
+% \texttt{edge=up} or \texttt{edge=none} selects \texttt{start=1} (active rising edges on
+% integer ticks).
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__timing_clk_path_tl
+\cs_new_protected:Npn \timing_render_clock:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=name, #4=cycles
+  {
+    \group_begin:
+      \timing@sync@mono
+      \timing_reset_lane_keys:
+      \pgfqkeys{/timing/lane}{#1}
+      \edef\timing@cyc{\int_eval:n {#4}}
+      \int_compare:nNnT {\timing@cyc} < {1}
+        {\PackageError{modeltex-timing}{Clock~cycles~must~be~positive~in~\string\TimingClock}{}}
+      \timing_ensure_lane_y:nnnN {#1} {#2} {\timing@cyc} \l__timing_y_tl
+      \timing_render_lane_label:nnnn {#2} {#3} {\l__timing_y_tl} {\timing@cyc}
+      \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+      \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@waveheight}
+      \edef\timing@u{\l__timing_tmpa_tl}
+      \edef\timing@hh{\fp_eval:n { 0.5 * (\l__timing_tmpb_tl) }}
+      \edef\timing@ymid{\l__timing_y_tl}
+      \edef\timing@yhi{\fp_eval:n { \timing@ymid + \timing@hh }}
+      \edef\timing@ylo{\fp_eval:n { \timing@ymid - \timing@hh }}
+      \ifx\timing@lane@start\@empty
+        \str_if_eq:VnTF \timing@lane@edge {down}
+          {\def\timing@cstart{0}}
+          {\def\timing@cstart{1}}
+      \else
+        \edef\timing@cstart{\timing@lane@start}
+      \fi
+      \int_compare:nNnTF {\timing@cstart} = {1}
+        {\tl_set:Nx \l__timing_clk_path_tl {(0,\timing@ylo)}}
+        {\tl_set:Nx \l__timing_clk_path_tl {(0,\timing@yhi)}}
+      \int_step_inline:nnnn {0} {1} {\timing@cyc - 1}
+        {
+          \edef\timing@xzero{\fp_eval:n { ##1 * (\timing@u) }}
+          \edef\timing@xhalf{\fp_eval:n { (##1 + 0.5) * (\timing@u) }}
+          \edef\timing@xone{\fp_eval:n { (##1 + 1) * (\timing@u) }}
+          \int_compare:nNnTF {\timing@cstart} = {1}
+            {
+              \tl_put_right:Nx \l__timing_clk_path_tl
+                { -- (\timing@xzero,\timing@yhi) -- (\timing@xhalf,\timing@yhi) -- (\timing@xhalf,\timing@ylo) -- (\timing@xone,\timing@ylo)}
+            }
+            {
+              \tl_put_right:Nx \l__timing_clk_path_tl
+                { -- (\timing@xzero,\timing@ylo) -- (\timing@xhalf,\timing@ylo) -- (\timing@xhalf,\timing@yhi) -- (\timing@xone,\timing@yhi)}
+            }
+        }
+      \tl_set:Nn \l__timing_shared_tl {timing/clock}
+      \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+      \modeltex@resolve@shared \timing@lane@shared \l_tmpa_tl
+      \edef\timing@copts{timing~clock%
+        \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col\fi
+        \fi
+        \unexpanded\expandafter{\timing@lane@rest}}
+      \edef\timing@doclk{\noexpand\draw[\unexpanded\expandafter{\timing@copts}] \exp_not:V \l__timing_clk_path_tl;}
+      \timing@doclk
+      \str_if_eq:VnF \timing@lane@edge {none}
+        {
+          \edef\timing@eopts{timing~clock~edge%
+            \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+            \ifnum\timing@dmono=1 ,draw=black\else
+              \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col\fi
+            \fi}
+          \edef\timing@dy{\fp_eval:n { 0.24 * (\timing@hh) }}
+          \int_step_inline:nnnn {0} {1} {\timing@cyc - 1}
+            {
+              \str_if_eq:VnTF \timing@lane@edge {up}
+                {
+                  \edef\timing@xe{\fp_eval:n { \int_compare:nNnTF {\timing@cstart} = {1} {##1} {##1 + 0.5} * (\timing@u) }}
+                  \edef\timing@ya{\fp_eval:n { \timing@ymid - \timing@dy }}
+                  \edef\timing@yb{\fp_eval:n { \timing@ymid + \timing@dy }}
+                }
+                {
+                  \edef\timing@xe{\fp_eval:n { \int_compare:nNnTF {\timing@cstart} = {1} {##1 + 0.5} {##1} * (\timing@u) }}
+                  \edef\timing@ya{\fp_eval:n { \timing@ymid + \timing@dy }}
+                  \edef\timing@yb{\fp_eval:n { \timing@ymid - \timing@dy }}
+                }
+              \edef\timing@doe{\noexpand\draw[\unexpanded\expandafter{\timing@eopts}] (\timing@xe,\timing@ya) -- (\timing@xe,\timing@yb);}
+              \timing@doe
+            }
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \timing_render_clock_shape:nnn #1#2#3
+  {\timing_render_clock_unpack:nnn {#1} {#2} #3}
+\cs_new_protected:Npn \timing_render_clock_unpack:nnn #1#2#3#4
+  {\timing_render_clock:nnnn {#1} {#2} {#3} {#4}}
+\cs_new_eq:NN \timing@record@lane \timing_record_lane:nnn
+\cs_new_eq:NN \timing@render@clock@shape \timing_render_clock_shape:nnn
+\cs_new_eq:NN \timing@render@clock@direct \timing_render_clock:nnnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{timing/clock}{\timing@render@clock@shape}
+\NewDocumentCommand\TimingClock{O{} m +m m}{%
+  \ModelTeXIfCollectingTF
+    {\timing@record@lane{#1}{#2}{#4}\ModelTeXViewShape[#1]{timing/clock}{#2}{{#3}{#4}}}
+    {\timing@render@clock@direct{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Multivalue Logic Lanes (\cs{TimingSignal})}
+%
+% \cs{TimingSignal} parses comma-separated \texttt{0}, \texttt{1}, \texttt{z}/\texttt{Z},
+% and \texttt{x}/\texttt{X} entries (each with optional \texttt{/dur}), coalesces
+% consecutive identical states, clamps transition slopes against adjacent segment widths,
+% draws cross-hatched \texttt{x} polygons first, and renders \texttt{0}/\texttt{1} and
+% mid-rail \texttt{z} traces on top.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\seq_new:N \l__timing_sig_raw_seq
+\seq_new:N \l__timing_sig_merged_seq
+\seq_new:N \l__timing_sig_out_seq
+\cs_new_protected:Npn \timing_parse_signal_span:nN #1#2
+  {
+    \tl_set:Nn #2 {0}
+    \clist_map_inline:nn {#1}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {/} {##1}
+        \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} > {1}
+          {\tl_set:Nx #2 {\fp_eval:n { (#2) + (\seq_item:Nn \l_tmpa_seq {2}) }}}
+          {\tl_set:Nx #2 {\fp_eval:n { (#2) + 1 }}}
+      }
+  }
+\cs_new_protected:Npn \timing_parse_signal_list:nN #1#2
+  {
+    \seq_clear:N \l__timing_sig_raw_seq
+    \clist_map_inline:nn {#1}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {/} {##1}
+        \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l_tmpa_seq {1}}
+        \tl_trim_spaces:N \l_tmpa_tl
+        \tl_set:Nx \l_tmpa_tl {\str_lowercase:f {\l_tmpa_tl}}
+        \str_case:VnF \l_tmpa_tl
+          {
+            {0} {}
+            {1} {}
+            {z} {}
+            {x} {}
+          }
+          {\PackageError{modeltex-timing}{Unknown~signal~state~`\l_tmpa_tl'~(use~0,~1,~x,~z)}{}}
+        \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} > {1}
+          {\tl_set:Nx \l_tmpb_tl {\fp_eval:n {\seq_item:Nn \l_tmpa_seq {2}}}}
+          {\tl_set:Nn \l_tmpb_tl {1}}
+        \seq_put_right:Nx \l__timing_sig_raw_seq {{\l_tmpa_tl}{\l_tmpb_tl}}
+      }
+    \seq_clear:N \l__timing_sig_merged_seq
+    \tl_clear:N \l_tmpa_tl
+    \tl_set:Nn \l_tmpb_tl {0}
+    \seq_map_inline:Nn \l__timing_sig_raw_seq
+      {
+        \tl_set:Nx \l__timing_tmpa_tl {\use_i:nn ##1}
+        \tl_set:Nx \l__timing_tmpb_tl {\use_ii:nn ##1}
+        \tl_if_empty:NTF \l_tmpa_tl
+          {
+            \tl_set_eq:NN \l_tmpa_tl \l__timing_tmpa_tl
+            \tl_set_eq:NN \l_tmpb_tl \l__timing_tmpb_tl
+          }
+          {
+            \str_if_eq:VVTF \l_tmpa_tl \l__timing_tmpa_tl
+              {\tl_set:Nx \l_tmpb_tl {\fp_eval:n { \l_tmpb_tl + \l__timing_tmpb_tl }}}
+              {
+                \seq_put_right:Nx \l__timing_sig_merged_seq {{\l_tmpa_tl}{\l_tmpb_tl}}
+                \tl_set_eq:NN \l_tmpa_tl \l__timing_tmpa_tl
+                \tl_set_eq:NN \l_tmpb_tl \l__timing_tmpb_tl
+              }
+          }
+      }
+    \tl_if_empty:NF \l_tmpa_tl
+      {\seq_put_right:Nx \l__timing_sig_merged_seq {{\l_tmpa_tl}{\l_tmpb_tl}}}
+    \seq_clear:N #2
+    \tl_set:Nn \l_tmpa_tl {0}
+    \seq_map_inline:Nn \l__timing_sig_merged_seq
+      {
+        \tl_set:Nx \l_tmpb_tl {\fp_eval:n { \l_tmpa_tl + (\use_ii:nn ##1) }}
+        \seq_put_right:Nx #2 {{\use_i:nn ##1}{\l_tmpa_tl}{\l_tmpb_tl}}
+        \tl_set_eq:NN \l_tmpa_tl \l_tmpb_tl
+      }
+  }
+\cs_new:Npn \timing_state_y:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {0} {\timing@ylo}
+        {1} {\timing@yhi}
+        {z} {\timing@ymid}
+      }
+      {\timing@ymid}
+  }
+\cs_generate_variant:Nn \timing_state_y:n { V }
+\cs_new_protected:Npn \timing_render_signal:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=name, #4=states
+  {
+    \group_begin:
+      \timing@sync@mono
+      \timing_reset_lane_keys:
+      \pgfqkeys{/timing/lane}{#1}
+      \timing_parse_signal_list:nN {#4} \l__timing_sig_out_seq
+      \int_compare:nNnTF {\seq_count:N \l__timing_sig_out_seq} > {0}
+        {
+          \tl_set:Nx \l__timing_tmpc_tl {\seq_item:Nn \l__timing_sig_out_seq {\seq_count:N \l__timing_sig_out_seq}}
+          \edef\timing@tot{\exp_after:wN \use_iii:nnn \l__timing_tmpc_tl}
+        }
+        {\def\timing@tot{0}}
+      \timing_ensure_lane_y:nnnN {#1} {#2} {\timing@tot} \l__timing_y_tl
+      \timing_render_lane_label:nnnn {#2} {#3} {\l__timing_y_tl} {\timing@tot}
+      \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+      \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@waveheight}
+      \ifx\timing@lane@slope\@empty
+        \timing_dim_to_cm:Nn \l__timing_tmpc_tl {\timing@slope}
+      \else
+        \timing_dim_to_cm:Nn \l__timing_tmpc_tl {\timing@lane@slope}
+      \fi
+      \edef\timing@u{\l__timing_tmpa_tl}
+      \edef\timing@hh{\fp_eval:n { 0.5 * (\l__timing_tmpb_tl) }}
+      \edef\timing@hslope{\fp_eval:n { 0.5 * (\l__timing_tmpc_tl) }}
+      \edef\timing@ymid{\l__timing_y_tl}
+      \edef\timing@yhi{\fp_eval:n { \timing@ymid + \timing@hh }}
+      \edef\timing@ylo{\fp_eval:n { \timing@ymid - \timing@hh }}
+      \tl_set:Nn \l__timing_shared_tl {timing/signal}
+      \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+      \modeltex@resolve@shared \timing@lane@shared \l_tmpa_tl
+      \edef\timing@sopts{timing~signal%
+        \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col\fi
+        \fi
+        \unexpanded\expandafter{\timing@lane@rest}}
+      \tl_set:Nn \l__timing_shared_tl {timing/highz}
+      \modeltex@resolve@shared \l__timing_shared_tl \l_tmpb_tl
+      \edef\timing@zopts{timing~highz%
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col\fi
+        \fi}
+      \tl_set:Nn \l__timing_shared_tl {timing/unknown}
+      \modeltex@resolve@shared \l__timing_shared_tl \l_tmpb_tl
+      \edef\timing@xopts{timing~unknown%
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black,fill=white\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col,fill=\timing@lane@col!10\fi
+        \fi}
+      \edef\timing@nseg{\seq_count:N \l__timing_sig_out_seq}
+      \int_step_inline:nnnn {1} {1} {\timing@nseg}
+        {
+          \tl_set:Nx \l__timing_tmpa_tl {\seq_item:Nn \l__timing_sig_out_seq {##1}}
+          \edef\timing@st{\exp_after:wN \use_i:nnn \l__timing_tmpa_tl}
+          \edef\timing@xL{\fp_eval:n { (\exp_after:wN \use_ii:nnn \l__timing_tmpa_tl) * (\timing@u) }}
+          \edef\timing@xR{\fp_eval:n { (\exp_after:wN \use_iii:nnn \l__timing_tmpa_tl) * (\timing@u) }}
+          \edef\timing@w{\fp_eval:n { \timing@xR - \timing@xL }}
+          \int_compare:nNnTF {##1} = {1}
+            {\def\timing@prev{none}\def\timing@hsL{0}}
+            {
+              \tl_set:Nx \l__timing_tmpb_tl {\seq_item:Nn \l__timing_sig_out_seq {##1 - 1}}
+              \edef\timing@prev{\exp_after:wN \use_i:nnn \l__timing_tmpb_tl}
+              \edef\timing@pw{\fp_eval:n { ((\exp_after:wN \use_iii:nnn \l__timing_tmpb_tl) - (\exp_after:wN \use_ii:nnn \l__timing_tmpb_tl)) * (\timing@u) }}
+              \edef\timing@hsL{\fp_eval:n { min(\timing@hslope, 0.35 * min(\timing@pw, \timing@w)) }}
+            }
+          \int_compare:nNnTF {##1} = {\timing@nseg}
+            {\def\timing@next{none}\def\timing@hsR{0}}
+            {
+              \tl_set:Nx \l__timing_tmpb_tl {\seq_item:Nn \l__timing_sig_out_seq {##1 + 1}}
+              \edef\timing@next{\exp_after:wN \use_i:nnn \l__timing_tmpb_tl}
+              \edef\timing@nw{\fp_eval:n { ((\exp_after:wN \use_iii:nnn \l__timing_tmpb_tl) - (\exp_after:wN \use_ii:nnn \l__timing_tmpb_tl)) * (\timing@u) }}
+              \edef\timing@hsR{\fp_eval:n { min(\timing@hslope, 0.35 * min(\timing@nw, \timing@w)) }}
+            }
+          \str_if_eq:VnTF \timing@st {x}
+            {
+              \edef\timing@xLin{\fp_eval:n { \timing@xL + \timing@hsL }}
+              \edef\timing@xLout{\fp_eval:n { \timing@xL - \timing@hsL }}
+              \edef\timing@xRin{\fp_eval:n { \timing@xR - \timing@hsR }}
+              \edef\timing@xRout{\fp_eval:n { \timing@xR + \timing@hsR }}
+              \str_case:VnF \timing@prev
+                {
+                  {none} {\edef\timing@poly{(\timing@xL,\timing@ylo) -- (\timing@xL,\timing@yhi)}}
+                  {0} {\edef\timing@poly{(\timing@xLout,\timing@ylo) -- (\timing@xLin,\timing@yhi)}}
+                  {1} {\edef\timing@poly{(\timing@xLout,\timing@yhi)}}
+                  {z} {\edef\timing@poly{(\timing@xLout,\timing@ymid) -- (\timing@xLin,\timing@yhi)}}
+                }
+                {\edef\timing@poly{(\timing@xL,\timing@ylo) -- (\timing@xL,\timing@yhi)}}
+              \str_case:VnF \timing@next
+                {
+                  {none} {\edef\timing@poly{\timing@poly -- (\timing@xR,\timing@yhi) -- (\timing@xR,\timing@ylo)}}
+                  {0} {\edef\timing@poly{\timing@poly -- (\timing@xRin,\timing@yhi) -- (\timing@xRout,\timing@ylo)}}
+                  {1} {\edef\timing@poly{\timing@poly -- (\timing@xRout,\timing@yhi) -- (\timing@xRin,\timing@ylo)}}
+                  {z} {\edef\timing@poly{\timing@poly -- (\timing@xRin,\timing@yhi) -- (\timing@xRout,\timing@ymid) -- (\timing@xRin,\timing@ylo)}}
+                }
+                {\edef\timing@poly{\timing@poly -- (\timing@xR,\timing@yhi) -- (\timing@xR,\timing@ylo)}}
+              \str_case:Vn \timing@prev
+                {
+                  {1} {\edef\timing@poly{\timing@poly -- (\timing@xLin,\timing@ylo)}}
+                  {z} {\edef\timing@poly{\timing@poly -- (\timing@xLin,\timing@ylo)}}
+                }
+              \edef\timing@poly{\timing@poly -- cycle}
+              \edef\timing@dox{\noexpand\path[\unexpanded\expandafter{\timing@xopts}] \timing@poly;}
+              \timing@dox
+              \timing_draw_crosshatch:nnnnn {\timing@poly} {\timing@xLout} {\timing@xRout} {\timing@ylo} {\timing@yhi}
+            }
+            {
+              \edef\timing@yc{\timing_state_y:V \timing@st}
+              \edef\timing@xa{\fp_eval:n { \timing@xL + \timing@hsL }}
+              \edef\timing@xb{\fp_eval:n { \timing@xR - \timing@hsR }}
+              \bool_lazy_and:nnT
+                {!\str_if_eq_p:Vn \timing@prev {none}}
+                {!\str_if_eq_p:Vn \timing@prev {x}}
+                {
+                  \edef\timing@yp{\timing_state_y:V \timing@prev}
+                  \edef\timing@xLout{\fp_eval:n { \timing@xL - \timing@hsL }}
+                  \edef\timing@dotr{\noexpand\draw[\unexpanded\expandafter{\timing@sopts}] (\timing@xLout,\timing@yp) -- (\timing@xa,\timing@yc);}
+                  \timing@dotr
+                }
+              \str_if_eq:VnTF \timing@st {z}
+                {\edef\timing@dost{\noexpand\draw[\unexpanded\expandafter{\timing@zopts}] (\timing@xa,\timing@yc) -- (\timing@xb,\timing@yc);}}
+                {\edef\timing@dost{\noexpand\draw[\unexpanded\expandafter{\timing@sopts}] (\timing@xa,\timing@yc) -- (\timing@xb,\timing@yc);}}
+              \timing@dost
+            }
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \timing_render_signal_shape:nnn #1#2#3
+  {\timing_render_signal_unpack:nnn {#1} {#2} #3}
+\cs_new_protected:Npn \timing_render_signal_unpack:nnn #1#2#3#4
+  {\timing_render_signal:nnnn {#1} {#2} {#3} {#4}}
+\cs_new_eq:NN \timing@parse@sigspan \timing_parse_signal_span:nN
+\cs_new_eq:NN \timing@render@signal@shape \timing_render_signal_shape:nnn
+\cs_new_eq:NN \timing@render@signal@direct \timing_render_signal:nnnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{timing/signal}{\timing@render@signal@shape}
+\NewDocumentCommand\TimingSignal{O{} m +m m}{%
+  \ModelTeXIfCollectingTF
+    {\timing@parse@sigspan{#4}\timing@tmpspan\timing@record@lane{#1}{#2}{\timing@tmpspan}\ModelTeXViewShape[#1]{timing/signal}{#2}{{#3}{#4}}}
+    {\timing@render@signal@direct{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Multi-Bit Hexagonal Data Buses (\cs{TimingBus})}
+%
+% \cs{TimingBus} parses comma-separated \texttt{val/dur} segments, coalesces adjacent
+% \texttt{x}/\texttt{X} and \texttt{z}/\texttt{Z} spans, draws clean X-crossings at every
+% capsule boundary, cross-hatches \texttt{x} regions, draws mid-rail \texttt{z} lines, and
+% centers data labels inside tinted hexagonal capsules.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\seq_new:N \l__timing_bus_raw_seq
+\seq_new:N \l__timing_bus_merged_seq
+\seq_new:N \l__timing_bus_out_seq
+\cs_new:Npn \timing_use_ii_safe:nnnn #1#2#3#4 {\exp_not:n {#2}}
+\cs_new_protected:Npn \timing_parse_bus_list:nN #1#2
+  {
+    \seq_clear:N \l__timing_bus_raw_seq
+    \clist_map_inline:nn {#1}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {/} {##1}
+        \seq_pop_left:NN \l_tmpa_seq \l_tmpa_tl
+        \tl_trim_spaces:N \l_tmpa_tl
+        \tl_set:Nx \l__timing_tmpa_tl {\str_lowercase:f {\tl_to_str:V \l_tmpa_tl}}
+        \str_case:VnTF \l__timing_tmpa_tl
+          {
+            {x} {\tl_set:Nn \l__timing_tmpb_tl {x}}
+            {z} {\tl_set:Nn \l__timing_tmpb_tl {z}}
+          }
+          {}
+          {\tl_set:Nn \l__timing_tmpb_tl {d}}
+        \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} > {0}
+          {\tl_set:Nx \l_tmpb_tl {\fp_eval:n {\seq_item:Nn \l_tmpa_seq {1}}}}
+          {\tl_set:Nn \l_tmpb_tl {1}}
+        \seq_put_right:Nx \l__timing_bus_raw_seq {{\l__timing_tmpb_tl}{\exp_not:V \l_tmpa_tl}{\l_tmpb_tl}}
+      }
+    \seq_clear:N \l__timing_bus_merged_seq
+    \tl_clear:N \l_tmpa_tl
+    \tl_clear:N \l_tmpb_tl
+    \tl_set:Nn \l__timing_tmpc_tl {0}
+    \seq_map_inline:Nn \l__timing_bus_raw_seq
+      {
+        \tl_set:Nx \l__timing_tmpa_tl {\use_i:nnn ##1}
+        \tl_set:Nx \l__timing_tmpb_tl {\use_iii:nnn ##1}
+        \bool_lazy_and:nnTF
+          {\str_if_eq_p:VV \l_tmpa_tl \l__timing_tmpa_tl}
+          {!\str_if_eq_p:Vn \l__timing_tmpa_tl {d}}
+          {\tl_set:Nx \l__timing_tmpc_tl {\fp_eval:n { \l__timing_tmpc_tl + \l__timing_tmpb_tl }}}
+          {
+            \tl_if_empty:NF \l_tmpa_tl
+              {\seq_put_right:Nx \l__timing_bus_merged_seq {{\l_tmpa_tl}{\exp_not:V \l_tmpb_tl}{\l__timing_tmpc_tl}}}
+            \tl_set_eq:NN \l_tmpa_tl \l__timing_tmpa_tl
+            \tl_set:Nx \l_tmpb_tl {\exp_not:n {\use_ii:nnn ##1}}
+            \tl_set_eq:NN \l__timing_tmpc_tl \l__timing_tmpb_tl
+          }
+      }
+    \tl_if_empty:NF \l_tmpa_tl
+      {\seq_put_right:Nx \l__timing_bus_merged_seq {{\l_tmpa_tl}{\exp_not:V \l_tmpb_tl}{\l__timing_tmpc_tl}}}
+    \seq_clear:N #2
+    \tl_set:Nn \l_tmpa_tl {0}
+    \seq_map_inline:Nn \l__timing_bus_merged_seq
+      {
+        \tl_set:Nx \l_tmpb_tl {\fp_eval:n { \l_tmpa_tl + (\use_iii:nnn ##1) }}
+        \seq_put_right:Nx #2 {{\use_i:nnn ##1}{\exp_not:n {\use_ii:nnn ##1}}{\l_tmpa_tl}{\l_tmpb_tl}}
+        \tl_set_eq:NN \l_tmpa_tl \l_tmpb_tl
+      }
+  }
+\cs_new_protected:Npn \timing_render_bus:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=name, #4=segments
+  {
+    \group_begin:
+      \timing@sync@mono
+      \timing_reset_lane_keys:
+      \pgfqkeys{/timing/lane}{#1}
+      \timing_parse_bus_list:nN {#4} \l__timing_bus_out_seq
+      \int_compare:nNnTF {\seq_count:N \l__timing_bus_out_seq} > {0}
+        {
+          \tl_set:Nx \l__timing_tmpc_tl {\seq_item:Nn \l__timing_bus_out_seq {\seq_count:N \l__timing_bus_out_seq}}
+          \edef\timing@tot{\exp_after:wN \use_iv:nnnn \l__timing_tmpc_tl}
+        }
+        {\def\timing@tot{0}}
+      \timing_ensure_lane_y:nnnN {#1} {#2} {\timing@tot} \l__timing_y_tl
+      \timing_render_lane_label:nnnn {#2} {#3} {\l__timing_y_tl} {\timing@tot}
+      \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+      \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@waveheight}
+      \ifx\timing@lane@slope\@empty
+        \timing_dim_to_cm:Nn \l__timing_tmpc_tl {\timing@slope}
+      \else
+        \timing_dim_to_cm:Nn \l__timing_tmpc_tl {\timing@lane@slope}
+      \fi
+      \edef\timing@u{\l__timing_tmpa_tl}
+      \edef\timing@hh{\fp_eval:n { 0.5 * (\l__timing_tmpb_tl) }}
+      \edef\timing@hslope{\fp_eval:n { 0.5 * (\l__timing_tmpc_tl) }}
+      \edef\timing@ymid{\l__timing_y_tl}
+      \edef\timing@yhi{\fp_eval:n { \timing@ymid + \timing@hh }}
+      \edef\timing@ylo{\fp_eval:n { \timing@ymid - \timing@hh }}
+      \tl_set:Nn \l__timing_shared_tl {timing/bus}
+      \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+      \modeltex@resolve@shared \timing@lane@shared \l_tmpa_tl
+      \edef\timing@bopts{timing~bus%
+        \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black,fill=white\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col,fill=\timing@lane@col!12\fi
+        \fi
+        \unexpanded\expandafter{\timing@lane@rest}}
+      \tl_set:Nn \l__timing_shared_tl {timing/highz}
+      \modeltex@resolve@shared \l__timing_shared_tl \l_tmpb_tl
+      \edef\timing@zopts{timing~highz%
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col\fi
+        \fi}
+      \tl_set:Nn \l__timing_shared_tl {timing/unknown}
+      \modeltex@resolve@shared \l__timing_shared_tl \l_tmpb_tl
+      \edef\timing@xopts{timing~unknown%
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black,fill=white\else
+          \ifx\timing@lane@col\@empty\else,draw=\timing@lane@col,fill=\timing@lane@col!10\fi
+        \fi}
+      \edef\timing@nseg{\seq_count:N \l__timing_bus_out_seq}
+      \int_step_inline:nnnn {1} {1} {\timing@nseg}
+        {
+          \tl_set:Nx \l__timing_tmpa_tl {\seq_item:Nn \l__timing_bus_out_seq {##1}}
+          \edef\timing@kind{\exp_after:wN \use_i:nnnn \l__timing_tmpa_tl}
+          \tl_set:Nx \l__timing_tmpb_tl {\exp_after:wN \timing_use_ii_safe:nnnn \l__timing_tmpa_tl}
+          \edef\timing@xL{\fp_eval:n { (\exp_after:wN \use_iii:nnnn \l__timing_tmpa_tl) * (\timing@u) }}
+          \edef\timing@xR{\fp_eval:n { (\exp_after:wN \use_iv:nnnn \l__timing_tmpa_tl) * (\timing@u) }}
+          \edef\timing@w{\fp_eval:n { \timing@xR - \timing@xL }}
+          \edef\timing@hsL{\fp_eval:n { min(\timing@hslope, 0.35 * \timing@w) }}
+          \edef\timing@hsR{\fp_eval:n { min(\timing@hslope, 0.35 * \timing@w) }}
+          \edef\timing@xLin{\fp_eval:n { \timing@xL + \timing@hsL }}
+          \edef\timing@xRin{\fp_eval:n { \timing@xR - \timing@hsR }}
+          \str_case:Vn \timing@kind
+            {
+              {z}
+                {
+                  \edef\timing@doz{\noexpand\draw[\unexpanded\expandafter{\timing@zopts}] (\timing@xL,\timing@ymid) -- (\timing@xR,\timing@ymid);}
+                  \timing@doz
+                }
+              {x}
+                {
+                  \edef\timing@poly{(\timing@xL,\timing@ymid) -- (\timing@xLin,\timing@yhi) -- (\timing@xRin,\timing@yhi) -- (\timing@xR,\timing@ymid) -- (\timing@xRin,\timing@ylo) -- (\timing@xLin,\timing@ylo) -- cycle}
+                  \edef\timing@dox{\noexpand\path[\unexpanded\expandafter{\timing@xopts}] \timing@poly;}
+                  \timing@dox
+                  \timing_draw_crosshatch:nnnnn {\timing@poly} {\timing@xL} {\timing@xR} {\timing@ylo} {\timing@yhi}
+                }
+              {d}
+                {
+                  \edef\timing@poly{(\timing@xL,\timing@ymid) -- (\timing@xLin,\timing@yhi) -- (\timing@xRin,\timing@yhi) -- (\timing@xR,\timing@ymid) -- (\timing@xRin,\timing@ylo) -- (\timing@xLin,\timing@ylo) -- cycle}
+                  \edef\timing@dob{\noexpand\path[\unexpanded\expandafter{\timing@bopts}] \timing@poly;}
+                  \timing@dob
+                  \edef\timing@xmid{\fp_eval:n { 0.5 * (\timing@xL + \timing@xR) }}
+                  \edef\timing@dobt{\noexpand\node[timing~bus~text\ifnum\timing@dmono=1 ,text=black\fi] at (\timing@xmid,\timing@ymid) {\exp_not:V \l__timing_tmpb_tl};}
+                  \timing@dobt
+                }
+            }
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \timing_render_bus_shape:nnn #1#2#3
+  {\timing_render_bus_unpack:nnn {#1} {#2} #3}
+\cs_new_protected:Npn \timing_render_bus_unpack:nnn #1#2#3#4
+  {\timing_render_bus:nnnn {#1} {#2} {#3} {#4}}
+\cs_new_eq:NN \timing@render@bus@shape \timing_render_bus_shape:nnn
+\cs_new_eq:NN \timing@render@bus@direct \timing_render_bus:nnnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{timing/bus}{\timing@render@bus@shape}
+\NewDocumentCommand\TimingBus{O{} m +m m}{%
+  \ModelTeXIfCollectingTF
+    {\timing@parse@sigspan{#4}\timing@tmpspan\timing@record@lane{#1}{#2}{\timing@tmpspan}\ModelTeXViewShape[#1]{timing/bus}{#2}{{#3}{#4}}}
+    {\timing@render@bus@direct{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Vertical Tick Guides (\cs{TimingGuide}) and Measurements (\cs{TimingMeasure})}
+%
+% \cs{TimingGuide} draws a vertical dashed reference line at \meta{tick} on the
+% \texttt{background} layer and places an optional label pill. \cs{TimingMeasure}
+% supports explicit \texttt{y=}, \texttt{lane=}, \texttt{pos=above\textbar{}below}, and
+% optional \texttt{from=}/\texttt{to=} lane bindings validated in Phase~1.
+%
+%    \begin{modeltexmanualcode}
+\def\timing@gd@lbl{}\def\timing@gd@lpos{top}\def\timing@gd@shared{}\def\timing@gd@col{}\def\timing@gd@rest{}
+\def\timing@gpos@top{1}\def\timing@gpos@bottom{2}
+\pgfqkeys{/timing/guide}{
+  label/.store in=\timing@gd@lbl,
+  label pos/.store in=\timing@gd@lpos,
+  shared style/.store in=\timing@gd@shared,
+  color/.store in=\timing@gd@col,
+  .unknown/.code={\modeltex@appendopt\timing@gd@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \timing_render_guide:nn #1#2
+  % #1=opts, #2=tick
+  {
+    \group_begin:
+      \timing@sync@mono
+      \def\timing@gd@lbl{}\def\timing@gd@lpos{top}\def\timing@gd@shared{}\def\timing@gd@col{}\def\timing@gd@rest{}
+      \pgfqkeys{/timing/guide}{#1}
+      \@ifundefined{timing@gpos@\timing@gd@lpos}
+        {\PackageError{modeltex-timing}{Unknown~guide~label~pos~`\timing@gd@lpos'~(use~top,~bottom)}{}}
+        {}
+      \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+      \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@waveheight}
+      \edef\timing@hh{\fp_eval:n { 0.5 * (\l__timing_tmpb_tl) }}
+      \edef\timing@xg{\fp_eval:n { (#2) * (\l__timing_tmpa_tl) }}
+      \edef\timing@ytop{\fp_eval:n { \timing@maxy + \timing@hh + 0.24 }}
+      \edef\timing@ybot{\fp_eval:n { \timing@miny - \timing@hh - 0.24 }}
+      \tl_set:Nn \l__timing_shared_tl {timing/guide}
+      \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+      \modeltex@resolve@shared \timing@gd@shared \l_tmpa_tl
+      \edef\timing@gbase{\ifnum\timing@dmono=1 timing~guide~mono\else timing~guide\fi}
+      \edef\timing@gopts{\timing@gbase%
+        \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@gd@col\@empty\else,draw=\timing@gd@col\fi
+        \fi
+        \unexpanded\expandafter{\timing@gd@rest}}
+      \begin{scope}[on~background~layer]
+        \edef\timing@dog{\noexpand\draw[\unexpanded\expandafter{\timing@gopts}] (\timing@xg,\timing@ytop) -- (\timing@xg,\timing@ybot);}
+        \timing@dog
+      \end{scope}
+      \ifx\timing@gd@lbl\@empty\else
+        \edef\timing@glopts{timing~guide~label%
+          \ifnum\timing@dmono=1 ,text=black\else
+            \ifx\timing@gd@col\@empty\else,text=\timing@gd@col\fi
+          \fi}
+        \int_compare:nNnTF {\csname timing@gpos@\timing@gd@lpos\endcsname} = {1}
+          {\edef\timing@dogl{\noexpand\node[\unexpanded\expandafter{\timing@glopts},above=1.5pt] at (\timing@xg,\timing@ytop) {\unexpanded\expandafter{\timing@gd@lbl}};}}
+          {\edef\timing@dogl{\noexpand\node[\unexpanded\expandafter{\timing@glopts},below=1.5pt] at (\timing@xg,\timing@ybot) {\unexpanded\expandafter{\timing@gd@lbl}};}}
+        \timing@dogl
+      \fi
+    \group_end:
+  }
+\cs_new_eq:NN \timing@render@guide \timing_render_guide:nn
+\ExplSyntaxOff
+\NewDocumentCommand\TimingGuide{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\timing@render@guide{#1}{#2}}}
+    {\timing@render@guide{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{TimingMeasure} parses \texttt{pos=}, \texttt{y=}, \texttt{lane=}, \texttt{from=},
+% \texttt{to=}, \texttt{offset=}, \texttt{raise=}, and \texttt{label pos=}. When
+% \texttt{from=} or \texttt{to=} is given, \cs{ModelTeXStageConnection} validates those
+% lanes in Phase~1 and extends dashed witness lines directly to the corresponding lane
+% centerlines.
+%
+%    \begin{modeltexmanualcode}
+\def\timing@ms@pos{above}\def\timing@ms@y{}\def\timing@ms@lane{}
+\def\timing@ms@from{}\def\timing@ms@to{}
+\def\timing@ms@off{0.44cm}\def\timing@ms@raise{0pt}
+\def\timing@ms@lpos{auto}\def\timing@ms@shared{}\def\timing@ms@col{}\def\timing@ms@rest{}
+\def\timing@mpos@above{1}\def\timing@mpos@below{2}
+\def\timing@mlpos@auto{0}\def\timing@mlpos@above{1}\def\timing@mlpos@below{2}\def\timing@mlpos@center{3}
+\pgfqkeys{/timing/measure}{
+  pos/.store in=\timing@ms@pos,
+  y/.store in=\timing@ms@y,
+  lane/.store in=\timing@ms@lane,
+  from/.store in=\timing@ms@from,
+  to/.store in=\timing@ms@to,
+  offset/.store in=\timing@ms@off,
+  raise/.store in=\timing@ms@raise,
+  label pos/.store in=\timing@ms@lpos,
+  shared style/.store in=\timing@ms@shared,
+  color/.store in=\timing@ms@col,
+  .unknown/.code={\modeltex@appendopt\timing@ms@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \timing_reset_measure_keys:
+  {
+    \def\timing@ms@pos{above}\def\timing@ms@y{}\def\timing@ms@lane{}
+    \def\timing@ms@from{}\def\timing@ms@to{}
+    \def\timing@ms@off{0.44cm}\def\timing@ms@raise{0pt}
+    \def\timing@ms@lpos{auto}\def\timing@ms@shared{}\def\timing@ms@col{}\def\timing@ms@rest{}
+  }
+\cs_new_protected:Npn \timing_stage_measure:nnnn #1#2#3#4
+  {
+    \timing_reset_measure_keys:
+    \pgfqkeys{/timing/measure}{#1}
+    \ifx\timing@ms@y\@empty
+      \ifx\timing@ms@lane\@empty
+        \str_if_eq:VnTF \timing@ms@pos {below}
+          {\def\timing@hasbotmeas{1}}
+          {\def\timing@hastopmeas{1}}
+      \fi
+    \fi
+    \tl_clear:N \l_tmpa_tl
+    \ifx\timing@ms@from\@empty\else \tl_set:Nx \l_tmpa_tl {\timing@ms@from} \fi
+    \ifx\timing@ms@to\@empty\else
+      \tl_if_empty:NTF \l_tmpa_tl
+        {\tl_set:Nx \l_tmpa_tl {\timing@ms@to}}
+        {\tl_put_right:Nx \l_tmpa_tl {,\timing@ms@to}}
+    \fi
+    \ifx\timing@ms@lane\@empty\else
+      \tl_if_empty:NTF \l_tmpa_tl
+        {\tl_set:Nx \l_tmpa_tl {\timing@ms@lane}}
+        {\tl_put_right:Nx \l_tmpa_tl {,\timing@ms@lane}}
+    \fi
+    \tl_if_empty:NTF \l_tmpa_tl
+      {\ModelTeXViewAnnotation{\timing@render@measure{#1}{#2}{#3}{#4}}}
+      {\exp_args:Nx \ModelTeXStageConnection {\l_tmpa_tl} {\timing@render@measure{#1}{#2}{#3}{#4}}}
+  }
+\cs_new_protected:Npn \timing_render_measure:nnnn #1#2#3#4
+  % #1=opts, #2=t1, #3=t2, #4=label
+  {
+    \group_begin:
+      \timing@sync@mono
+      \timing_reset_measure_keys:
+      \pgfqkeys{/timing/measure}{#1}
+      \@ifundefined{timing@mpos@\timing@ms@pos}
+        {\PackageError{modeltex-timing}{Unknown~measure~pos~`\timing@ms@pos'~(use~above,~below)}{}}
+        {}
+      \@ifundefined{timing@mlpos@\timing@ms@lpos}
+        {\PackageError{modeltex-timing}{Unknown~measure~label~pos~`\timing@ms@lpos'~(use~auto,~above,~below,~center)}{}}
+        {}
+      \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+      \timing_dim_to_cm:Nn \l__timing_tmpb_tl {\timing@waveheight}
+      \timing_dim_to_cm:Nn \l__timing_tmpc_tl {\timing@ms@off}
+      \timing_dim_to_cm:Nn \l_tmpa_tl {\timing@ms@raise}
+      \edef\timing@hh{\fp_eval:n { 0.5 * (\l__timing_tmpb_tl) }}
+      \edef\timing@xone{\fp_eval:n { (#2) * (\l__timing_tmpa_tl) }}
+      \edef\timing@xtwo{\fp_eval:n { (#3) * (\l__timing_tmpa_tl) }}
+      \edef\timing@xmid{\fp_eval:n { 0.5 * (\timing@xone + \timing@xtwo) }}
+      \ifx\timing@ms@y\@empty
+        \ifx\timing@ms@lane\@empty
+          \int_compare:nNnTF {\csname timing@mpos@\timing@ms@pos\endcsname} = {1}
+            {\edef\timing@ym{\fp_eval:n { \timing@maxy + \timing@hh + (\l__timing_tmpc_tl) + (\l_tmpa_tl) }}}
+            {\edef\timing@ym{\fp_eval:n { \timing@miny - \timing@hh - (\l__timing_tmpc_tl) - (\l_tmpa_tl) }}}
+        \else
+          \cs_if_exist:cTF {timing@lane@y@\timing@ms@lane}
+            {\tl_set:Nx \l__timing_y_tl {\cs:w timing@lane@y@\timing@ms@lane \cs_end:}}
+            {\PackageError{modeltex-timing}{Unknown~lane~`\timing@ms@lane'~in~\string\TimingMeasure}{}}
+          \int_compare:nNnTF {\csname timing@mpos@\timing@ms@pos\endcsname} = {1}
+            {\edef\timing@ym{\fp_eval:n { \l__timing_y_tl + \timing@hh + (\l__timing_tmpc_tl) + (\l_tmpa_tl) }}}
+            {\edef\timing@ym{\fp_eval:n { \l__timing_y_tl - \timing@hh - (\l__timing_tmpc_tl) - (\l_tmpa_tl) }}}
+        \fi
+      \else
+        \timing_dim_to_cm:Nn \l__timing_y_tl {\timing@ms@y}
+        \edef\timing@ym{\fp_eval:n { \l__timing_y_tl + (\l_tmpa_tl) }}
+      \fi
+      \ifx\timing@ms@from\@empty
+        \ifx\timing@ms@lane\@empty
+          \int_compare:nNnTF {\csname timing@mpos@\timing@ms@pos\endcsname} = {1}
+            {\edef\timing@ywone{\fp_eval:n { \timing@miny - \timing@hh }}}
+            {\edef\timing@ywone{\fp_eval:n { \timing@maxy + \timing@hh }}}
+        \else
+          \edef\timing@ywone{\cs:w timing@lane@y@\timing@ms@lane \cs_end:}
+        \fi
+      \else
+        \cs_if_exist:cTF {timing@lane@y@\timing@ms@from}
+          {\edef\timing@ywone{\cs:w timing@lane@y@\timing@ms@from \cs_end:}}
+          {\PackageError{modeltex-timing}{Unknown~lane~`\timing@ms@from'~in~\string\TimingMeasure}{}}
+      \fi
+      \ifx\timing@ms@to\@empty
+        \ifx\timing@ms@lane\@empty
+          \int_compare:nNnTF {\csname timing@mpos@\timing@ms@pos\endcsname} = {1}
+            {\edef\timing@ywtwo{\fp_eval:n { \timing@miny - \timing@hh }}}
+            {\edef\timing@ywtwo{\fp_eval:n { \timing@maxy + \timing@hh }}}
+        \else
+          \edef\timing@ywtwo{\cs:w timing@lane@y@\timing@ms@lane \cs_end:}
+        \fi
+      \else
+        \cs_if_exist:cTF {timing@lane@y@\timing@ms@to}
+          {\edef\timing@ywtwo{\cs:w timing@lane@y@\timing@ms@to \cs_end:}}
+          {\PackageError{modeltex-timing}{Unknown~lane~`\timing@ms@to'~in~\string\TimingMeasure}{}}
+      \fi
+      \tl_set:Nn \l__timing_shared_tl {timing/measure}
+      \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+      \modeltex@resolve@shared \timing@ms@shared \l_tmpa_tl
+      \edef\timing@mopts{timing~measure~arrow%
+        \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@ms@col\@empty\else,draw=\timing@ms@col\fi
+        \fi
+        \unexpanded\expandafter{\timing@ms@rest}}
+      \edef\timing@wopts{timing~witness%
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@ms@col\@empty\else,draw=\timing@ms@col\fi
+        \fi}
+      \edef\timing@weopts{timing~witness~ext%
+        \ifnum\timing@dmono=1 ,draw=black\else
+          \ifx\timing@ms@col\@empty\else,draw=\timing@ms@col\fi
+        \fi}
+      \edef\timing@ymhi{\fp_eval:n { \timing@ym + 0.11 }}
+      \edef\timing@ymlo{\fp_eval:n { \timing@ym - 0.11 }}
+      \begin{scope}[on~background~layer]
+        \edef\timing@dowe{\noexpand\draw[\unexpanded\expandafter{\timing@weopts}]
+          (\timing@xone,\timing@ywone) -- (\timing@xone,\timing@ym)
+          (\timing@xtwo,\timing@ywtwo) -- (\timing@xtwo,\timing@ym);}
+        \timing@dowe
+      \end{scope}
+      \edef\timing@dow{\noexpand\draw[\unexpanded\expandafter{\timing@wopts}]
+        (\timing@xone,\timing@ymlo) -- (\timing@xone,\timing@ymhi)
+        (\timing@xtwo,\timing@ymlo) -- (\timing@xtwo,\timing@ymhi);}
+      \timing@dow
+      \edef\timing@dom{\noexpand\draw[\unexpanded\expandafter{\timing@mopts}] (\timing@xone,\timing@ym) -- (\timing@xtwo,\timing@ym);}
+      \timing@dom
+      \tl_if_blank:nF {#4}
+        {
+          \edef\timing@mlopts{timing~measure~label%
+            \ifnum\timing@dmono=1 ,text=black\else
+              \ifx\timing@ms@col\@empty\else,text=\timing@ms@col\fi
+            \fi}
+          \int_compare:nNnTF {\csname timing@mlpos@\timing@ms@lpos\endcsname} = {0}
+            {
+              \int_compare:nNnTF {\csname timing@mpos@\timing@ms@pos\endcsname} = {1}
+                {\def\timing@mlside{above=1.5pt}}
+                {\def\timing@mlside{below=1.5pt}}
+            }
+            {
+              \int_compare:nNnTF {\csname timing@mlpos@\timing@ms@lpos\endcsname} = {1}
+                {\def\timing@mlside{above=1.5pt}}
+                {
+                  \int_compare:nNnTF {\csname timing@mlpos@\timing@ms@lpos\endcsname} = {2}
+                    {\def\timing@mlside{below=1.5pt}}
+                    {\def\timing@mlside{anchor=center}}
+                }
+            }
+          \edef\timing@doml{\noexpand\node[\unexpanded\expandafter{\timing@mlopts},\timing@mlside] at (\timing@xmid,\timing@ym) {\unexpanded{#4}};}
+          \timing@doml
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \timing@stage@measure \timing_stage_measure:nnnn
+\cs_new_eq:NN \timing@render@measure \timing_render_measure:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\TimingMeasure{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\timing@stage@measure{#1}{#2}{#3}{#4}}
+    {\timing@render@measure{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Causal Trigger Arrows (\cs{TimingTrigger})}
+%
+% \cs{TimingTrigger} connects two lane tick coordinates via a curved or straight arrow,
+% validating both endpoint lanes in Phase~1 through \cs{ModelTeXStageConnection} and
+% honoring \texttt{bend left=}, \texttt{bend right=}, \texttt{bend=}, \texttt{straight},
+% and all \textsf{modeltex-base} label keys.
+%
+%    \begin{modeltexmanualcode}
+\def\timing@tr@bendL{}\def\timing@tr@bendR{}\def\timing@tr@straight{0}
+\def\timing@tr@shared{}\def\timing@tr@col{}\def\timing@tr@rest{}
+\pgfqkeys{/timing/trigger}{
+  bend left/.store in=\timing@tr@bendL,
+  bend right/.store in=\timing@tr@bendR,
+  bend/.store in=\timing@tr@bendL,
+  straight/.code={\def\timing@tr@straight{1}},
+  shared style/.store in=\timing@tr@shared,
+  color/.store in=\timing@tr@col,
+  .unknown/.code={\modeltex@appendopt\timing@tr@rest{#1}}}
+\modeltexLabelInstall{/timing/trigger}
+\ExplSyntaxOn
+\cs_new_protected:Npn \timing_render_trigger:nnnnnn #1#2#3#4#5#6
+  % #1=opts, #2=fromLane, #3=tFrom, #4=toLane, #5=tTo, #6=label
+  {
+    \group_begin:
+      \timing@sync@mono
+      \modeltexLabelReset
+      \def\timing@tr@bendL{}\def\timing@tr@bendR{}\def\timing@tr@straight{0}
+      \def\timing@tr@shared{}\def\timing@tr@col{}\def\timing@tr@rest{}
+      \pgfqkeys{/timing/trigger}{#1}
+      \cs_if_exist:cTF {timing@lane@y@#2}
+        {\tl_set:Nx \l__timing_y_tl {\cs:w timing@lane@y@#2 \cs_end:}}
+        {\PackageError{modeltex-timing}{Unknown~lane~`#2'~in~\string\TimingTrigger}{}}
+      \cs_if_exist:cTF {timing@lane@y@#4}
+        {\tl_set:Nx \l_tmpa_tl {\cs:w timing@lane@y@#4 \cs_end:}}
+        {\PackageError{modeltex-timing}{Unknown~lane~`#4'~in~\string\TimingTrigger}{}}
+      \timing_dim_to_cm:Nn \l__timing_tmpa_tl {\timing@unit}
+      \edef\timing@xf{\fp_eval:n { (#3) * (\l__timing_tmpa_tl) }}
+      \edef\timing@yf{\l__timing_y_tl}
+      \edef\timing@xt{\fp_eval:n { (#5) * (\l__timing_tmpa_tl) }}
+      \edef\timing@yt{\l_tmpa_tl}
+      \tl_set:Nn \l__timing_shared_tl {timing/trigger}
+      \modeltex@resolve@shared \l__timing_shared_tl \l__timing_style_tl
+      \modeltex@resolve@shared \timing@tr@shared \l_tmpb_tl
+      \edef\timing@tropts{timing~trigger%
+        \ifx\l__timing_style_tl\@empty\else,\unexpanded\expandafter{\l__timing_style_tl}\fi
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifnum\timing@dmono=1 ,draw=black,text=black\else
+          \ifx\timing@tr@col\@empty\else,draw=\timing@tr@col,text=\timing@tr@col\fi
+        \fi
+        \unexpanded\expandafter{\timing@tr@rest}}
+      \int_compare:nNnTF {\timing@tr@straight} = {1}
+        {\def\timing@trpath{--}}
+        {
+          \ifx\timing@tr@bendL\@empty
+            \ifx\timing@tr@bendR\@empty
+              \fp_compare:nNnTF {\timing@yt} < {\timing@yf}
+                {\def\timing@trpath{to[out=-22,in=158]}}
+                {\def\timing@trpath{to[out=22,in=-158]}}
+            \else
+              \edef\timing@trpath{to[bend~right=\timing@tr@bendR]}
+            \fi
+          \else
+            \edef\timing@trpath{to[bend~left=\timing@tr@bendL]}
+          \fi
+        }
+      \tl_if_blank:nTF {#6}
+        {\edef\timing@dotr{\noexpand\draw[\unexpanded\expandafter{\timing@tropts}] (\timing@xf,\timing@yf) \timing@trpath\space (\timing@xt,\timing@yt);}}
+        {\edef\timing@dotr{\noexpand\draw[\unexpanded\expandafter{\timing@tropts}] (\timing@xf,\timing@yf) \timing@trpath\space node[modeltex~label,above,\modeltexLabelKeys]{\unexpanded{#6}} (\timing@xt,\timing@yt);}}
+      \timing@dotr
+    \group_end:
+  }
+\cs_new_eq:NN \timing@render@trigger \timing_render_trigger:nnnnnn
+\ExplSyntaxOff
+\NewDocumentCommand\TimingTrigger{O{} m m m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#4}{\timing@render@trigger{#1}{#2}{#3}{#4}{#5}{#6}}}
+    {\timing@render@trigger{#1}{#2}{#3}{#4}{#5}{#6}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-timing}
+\begin{document}
+% Test 1: Clock (edge=up), Binary Signal (0/1 and val/dur), Multi-bit Bus, guides=true, and (id-tk) sub-anchors
+\begin{timingdiagram}[name=timing-basic-bus,ticks=8,title={Basic Bus \& Sub-Anchor Check}]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{8}
+  \TimingSignal[row=1]{req}{REQ}{0,0,1,1,1,0,0,0}
+  \TimingSignal[row=2]{ack}{ACK}{0/3, 1/3, 0/2}
+  \TimingBus[row=3]{data}{DATA[7:0]}{x/2, 0xA4/3, 0x5F/2, z/1}
+  \ModelTeXViewAnnotation{%
+    \draw[opacity=0] (clk-t2) -- (req-t3) -- (data-t4);%
+  }
+\end{timingdiagram}
+\typeout{TIMING TEST basic-bus passed}
+
+% Test 2: High-Z (z/Z) and Hatched Unknown (x/X), explicit TimingGuide, guides=false, custom dimensions
+\begin{timingdiagram}[name=timing-hz-x,ticks=6,unit=1.1cm,row sep=1.35cm,wave height=0.66cm,slope=0.14cm,guides=false,tick labels=bottom]
+  \TimingClock[row=0,edge=down]{clk}{CLK}{6}
+  \TimingSignal[row=1]{sig}{SIG}{0, z, Z, x, X, 1}
+  \TimingBus[row=2]{bus}{BUS[15:0]}{Z/1, X/1, ADDR0/2, x/1, z/1}
+  \TimingGuide[label={$t_{\text{sample}}$},label pos=top]{3.5}
+\end{timingdiagram}
+\typeout{TIMING TEST hz-x passed}
+
+% Test 3: Setup/Hold/Propagation TimingMeasure + Curved/Straight TimingTrigger
+\begin{timingdiagram}[name=timing-measure-trigger,ticks=6,unit=1.15cm,row sep=1.35cm]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{6}
+  \TimingSignal[row=1]{d}{D}{0/2.2, 1/1.5, x/0.8, 0/1.5}
+  \TimingSignal[row=2]{q}{Q}{x/1.0, 0/2.4, 1/2.6}
+  \TimingMeasure[pos=above,from=d,to=clk]{2.2}{3.0}{$t_{\text{su}}$}
+  \TimingMeasure[pos=above,from=clk,to=d]{3.0}{3.7}{$t_{\text{h}}$}
+  \TimingMeasure[pos=below,from=clk,to=q]{3.0}{3.4}{$t_{\text{cq}}$}
+  \TimingMeasure[y=-1.95]{1.0}{2.2}{$t_{\text{idle}}$}
+  \TimingTrigger[bend left=22]{clk}{3.0}{q}{3.4}{}
+  \TimingTrigger[bend right=18]{d}{2.2}{q}{3.4}{prop}
+  \TimingTrigger[straight]{clk}{1.0}{q}{1.0}{}
+\end{timingdiagram}
+\typeout{TIMING TEST measure-trigger passed}
+
+% Test 4: Pure black-and-white monochrome mode + scoped ModelTeXSetStyle + isolation
+\begin{timingdiagram}[monochrome,name=timing-mono,ticks=7]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{7}
+  \TimingSignal[row=1]{req}{REQ}{0/1, 1/3, x/1, z/2}
+  \TimingBus[row=2]{dat}{DATA}{z/1, x/1.4, 0x3C/2.6, z/2}
+  \TimingGuide[label={edge}]{1}
+  \TimingTrigger[bend left=18]{clk}{1.0}{dat}{2.4}{launch}
+  \TimingMeasure[pos=below,from=clk,to=dat]{1.0}{2.4}{$t_{\text{pd}}$}
+\end{timingdiagram}
+\begingroup
+\ModelTeXSetStyle{timing/bus}{fill=yellow!15,draw=orange!80!black}
+\ModelTeXSetStyle{timing/trigger}{draw=purple,thick}
+\begin{timingdiagram}[name=timing-restyle,ticks=4]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{4}
+  \TimingBus[row=1]{b}{B}{x/1, D0/2, z/1}
+  \TimingTrigger{clk}{1}{b}{1}{go}
+\end{timingdiagram}
+\endgroup
+\begin{timingdiagram}[name=timing-default-after,ticks=4]
+  \TimingClock[row=0]{clk}{CLK}{4}
+  \TimingBus[row=1]{b}{B}{D0/2, D1/2}
+\end{timingdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{TIMING TEST mono-iso passed}
+
+% Test 5: Phase 1 validation (duplicate ID, invalid ID, unknown trigger/measure lanes, unknown model) + OMG DD 1.1 model=/ports
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{timingdiagram}[name=timing-invalid,ticks=4]
+  \TimingClock[row=0]{clk}{CLK}{4}
+  \TimingSignal[row=1]{clk}{DupLane}{0,1,0,1}
+  \TimingSignal[row=2]{bad!id}{BadID}{0,1,0,1}
+  \TimingSignal[row=3,model=missing_dom]{s1}{S1}{0,1,0,1}
+  \TimingTrigger{clk}{1}{missing_lane}{2}{bad}
+  \TimingMeasure[from=missing_lane,to=clk]{1}{2}{$t$}
+\end{timingdiagram}
+\endgroup
+\begin{timingdiagram}[name=timing-omgdd,ticks=5]
+  \ModelTeXModelElement{dom-clk}{ClockSource}{SystemClock}
+  \ModelTeXModelElement{dom-bus}{DataBus}{MemData}
+  \TimingClock[model=dom-clk,row=0,edge=up]{clk}{CLK}{5}
+  \TimingBus[model=dom-bus,row=1]{dbus}{DBUS}{z/1, 0xFF/3, z/1}
+  \ModelTeXViewPort{clk}{out}{east}
+  \ModelTeXViewPort{dbus}{in}{west}
+  \TimingTrigger[bend left=18]{clk}{1.0}{dbus}{1.0}{latch}
+\end{timingdiagram}
+\typeout{TIMING TEST validation-omgdd passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

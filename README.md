@@ -1,21 +1,29 @@
 <p align="center"><img src="logo.svg" alt="ModelTeX-timing logo" width="440"></p>
 
-# ModelTeX-timing
-
-**Status:** In development (`v0.1.0-dev`)
+# ModelTeX-timing (`v0.1.0`)
 
 `modeltex-timing` is a LaTeX/TikZ package in the [ModelTeX](https://xexeo.github.io/ModelTeX/) family for **Digital Timing Diagrams** (IEEE 1164 / IEEE 1800 / WaveDrom), built over `modeltex-base` (OMG Diagram Definition 1.1).
 
-## Planned Scope
+## Features
 
-1. **Waveforms & Logic States**: Periodic Clock waves (`p`/`n`), Binary `0`/`1` signals with sloped transitions, High-Impedance (`z`), Unknown/Don't-Care hatched regions (`x`), and Multi-bit Hexagonal Data Buses (`=`).
-2. **Timing Constraints & Causality**: Vertical tick guides, Setup/Hold/Propagation (`t_su`, `t_h`, `t_pd`) double-headed measurement arrows, and curved/straight causal trigger arrows between signal edges.
-3. **Academic Print Support**: Strict `[monochrome]` pure black-and-white mode and dual-engine compatibility (`pdfLaTeX` & `LuaLaTeX`).
+1. **Waveforms & Logic States**: Periodic clocks (`\TimingClock`) with rising/falling edge arrowheads, multivalue logic signals (`\TimingSignal`) with sloped transitions, mid-rail High-Z (`z`), cross-hatched Unknown (`x`), compact `val/dur` spans, and labeled hexagonal multi-bit data buses (`\TimingBus`).
+2. **Timing Constraints & Causality**: Vertical tick guides (`\TimingGuide`), setup/hold/propagation (`t_su`, `t_h`, `t_pd`) witness brackets (`\TimingMeasure`), and curved or straight causal trigger arrows (`\TimingTrigger`).
+3. **OMG DD 1.1 & Print-Ready Monochrome**: Phase-1 validation, domain binding (`model=`), semantic ports (`\ModelTeXViewPort`), scoped `\ModelTeXSetStyle`, strict `[monochrome]` pure black-and-white output, and dual-engine compatibility (`pdfLaTeX` & `LuaLaTeX`).
+
+## Build & Verify
+
+```bash
+latex -interaction=nonstopmode -halt-on-error modeltex-timing.ins
+pdflatex -interaction=nonstopmode -halt-on-error modeltex-timing-tests.tex
+lualatex -interaction=nonstopmode -halt-on-error modeltex-timing-tests.tex
+lualatex -interaction=nonstopmode -halt-on-error modeltex-timing.dtx
+```
 
 ## Documentation
 
 - Website (EN): https://xexeo.github.io/ModelTeX-timing/
 - Website (PT-BR): https://xexeo.github.io/ModelTeX-timing/pt/
+- Manual (PDF): [docs/manual.pdf](docs/manual.pdf)
 
 ## Author & License
 
