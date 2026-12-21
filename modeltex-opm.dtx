@@ -1,0 +1,1689 @@
+% \iffalse meta-comment
+%
+% modeltex-opm.dtx -- Object-Process Methodology (ISO 19450 / OPM) Diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-opm.ins
+%      to generate modeltex-opm.sty and modeltex-opm-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-opm.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-opm}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-opm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-opm.sty}
+% \title{The \textsf{modeltex-opm} package\\\large Object-Process Methodology (ISO 19450 / Dov Dori) Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-opm} typesets Object-Process Diagrams (OPDs) following
+% \textbf{ISO~19450} and Dov Dori's \textbf{Object-Process Methodology (OPM)} over the
+% OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}. It provides the \texttt{opmdiagram} environment for System
+% Diagrams (\texttt{sd}), In-Zoomed Diagrams (\texttt{sd1}), and Unfolded Diagrams
+% (\texttt{unfold}); sharp \cs{OPMObject} boxes and elliptical \cs{OPMProcess} ovals with
+% essence (\texttt{physical} drop-shadow vs.\ \texttt{informatical} flat) and affiliation
+% (\texttt{systemic} solid vs.\ \texttt{environmental} dashed); \cs{OPMState} boxes
+% (\texttt{initial}, \texttt{final}, \texttt{default}) with \cs{OPMObjectWithStates} and
+% \cs{OPMStateGroup} nesting; \cs{OPMInZoom} background refinement containers; all
+% fundamental structural links (\cs{OPMAggregate}, \cs{OPMExhibit}, \cs{OPMGeneralize},
+% \cs{OPMInstantiate}, and harpoon \cs{OPMTaggedLink}); procedural links (\cs{OPMConsume},
+% \cs{OPMResult}, \cs{OPMEffect}, \cs{OPMAgent}, \cs{OPMInstrument}, and lightning-bolt
+% \cs{OPMInvoke}) with \texttt{event}/\texttt{condition} (\texttt{e}/\texttt{c}) modifiers;
+% \cs{OPMOPL} Object-Process Language callout blocks; pure black-and-white
+% \texttt{monochrome} rendering; and dual-engine execution in \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and OPM Notation}
+%
+% Object-Process Methodology (OPM), standardized as ISO~19450 and formulated by Dov Dori
+% (2002, 2016), models a system's structure and behavior inside a single bimodal
+% representation: graphical Object-Process Diagrams (OPDs) paired with structured
+% natural-language Object-Process Language (OPL) sentences. \textsf{modeltex-opm} builds
+% OPM notation directly on top of \textsf{modeltex-base} so every diagram inherits OMG
+% Diagram Definition~1.1 separation between domain meaning, view interchange, and TikZ
+% graphics.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-opm} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, containment-group verification, style registries, and
+% edge routing to \textsf{modeltex-base}, while owning OPM entity geometry, physical drop
+% shadows, state markers, structural triangle hubs, procedural lollipops, lightning-bolt
+% invocation paths, and OPL callout boxes.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-opm}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-opm}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & OPM Objects, Processes, States, and relationships\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Shadow offsets, state padding, structural hub spacing\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and group checks & \texttt{opmdiagram} (\texttt{sd}, \texttt{sd1}, \texttt{unfold}), staging\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Triangle hubs, lollipops, harpoons, lightning bolts\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Notation Summary}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Core ISO~19450 constructs provided by \textsf{modeltex-opm}.}
+% \begin{tabular}{@{}p{3.0cm}p{4.6cm}p{4.4cm}@{}}
+% \toprule
+% \textbf{Category} & \textbf{Commands} & \textbf{Visual Representation}\\
+% \midrule
+% Things \& States & \cs{OPMObject}, \cs{OPMProcess}, \cs{OPMState}, \cs{OPMObjectWithStates}, \cs{OPMStateGroup} & Green sharp box, blue oval, ochre rounded state (\texttt{initial}, \texttt{final}, \texttt{default})\\
+% Refinement & \cs{OPMInZoom} & Enlarged ellipse or rectangle enclosing subprocesses/parts\\
+% Structural Links & \cs{OPMAggregate}, \cs{OPMExhibit}, \cs{OPMGeneralize}, \cs{OPMInstantiate}, \cs{OPMTaggedLink} & Solid/nested/hollow triangle hubs and harpoon arrows\\
+% Procedural Links & \cs{OPMConsume}, \cs{OPMResult}, \cs{OPMEffect}, \cs{OPMAgent}, \cs{OPMInstrument}, \cs{OPMInvoke} & Solid triangles, filled/hollow lollipops, lightning bolt, \texttt{e}/\texttt{c} badges\\
+% OPL Annotation & \cs{OPMOPL} & Monospace/sans OPL sentence block below the OPD\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, Layering, and Diagnostics}
+%
+% Every \texttt{opmdiagram} environment executes inside a local TeX group. Diagram options
+% (\texttt{kind=}, \texttt{title=}, \texttt{monochrome}, \texttt{name=}, and TikZ picture
+% keys) never leak into subsequent diagrams or plain \texttt{tikzpicture} environments.
+%
+% \begin{itemize}
+%   \item \textbf{PGF layer ordering:} \textsf{modeltex-opm} declares
+%     \texttt{background}, \texttt{opmback}, \texttt{opmgroup}, and \texttt{main} layers so
+%     \cs{OPMInZoom} containers (\texttt{opmback}) always sit behind \cs{OPMStateGroup}
+%     containers (\texttt{opmgroup}), which sit behind Things, States, and Links
+%     (\texttt{main}).
+%   \item \textbf{Style precedence:} package TikZ base style, then \cs{ModelTeXSetStyle}
+%     registry entry, then per-element \texttt{shared style=}, then \texttt{monochrome}
+%     pure black-and-white override (when active), and finally explicit TikZ options.
+%   \item \textbf{Monochrome purity:} passing \texttt{monochrome} (or calling
+%     \cs{ModelTeXMonochrome}) forces every border, fill, physical shadow, triangle hub,
+%     lollipop, badge, and OPL block to pure \texttt{black} and \texttt{white} with zero
+%     gray or color tint.
+%   \item \textbf{Phase~1 validation:} duplicate IDs, invalid IDs, undeclared link endpoints,
+%     undeclared \cs{OPMState} parents, and empty or invalid \cs{OPMInZoom} /
+%     \cs{OPMStateGroup} members fail during phase~1 validation and suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal System Diagram (\texttt{SD}): Water Boiling}
+%
+% A minimal System Diagram combines a \texttt{physical} \texttt{environmental}
+% \cs{OPMObject} agent, a stateful \cs{OPMObjectWithStates} object (\texttt{cold} initial
+% state, \texttt{hot} final state), a \texttt{physical} instrument, a \texttt{physical}
+% \cs{OPMProcess}, and an \cs{OPMOPL} sentence block.
+%
+% \begin{modeltexmanualexample}
+% \begin{opmdiagram}[kind=sd,title={SD: Water Boiling}]
+%   \OPMObject[physical,environmental,at={(-4.3,1.3)}]{person}{Person}
+%   \OPMObject[physical,at={(-4.3,-1.2)}]{kettle}{Kettle}
+%   \OPMProcess[physical,at={(0,0)}]{heating}{Water Heating}
+%   \OPMObjectWithStates[physical,at={(4.8,0)}]{water}{Water}{cold/cold/initial,hot/hot/final}
+%   \OPMAgent{person}{heating}
+%   \OPMInstrument{kettle}{heating}
+%   \OPMConsume[label pos=n]{cold}{heating}
+%   \OPMResult[label pos=s]{heating}{hot}
+%   \OPMOPL{Person handles Water Heating.\\Water Heating requires Kettle.\\Water Heating changes Water from cold to hot.}
+% \end{opmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{opmdiagram}[kind=sd,title={SD: Water Boiling}]
+%   \OPMObject[physical,environmental,at={(-4.3,1.3)}]{person}{Person}
+%   \OPMObject[physical,at={(-4.3,-1.2)}]{kettle}{Kettle}
+%   \OPMProcess[physical,at={(0,0)}]{heating}{Water Heating}
+%   \OPMObjectWithStates[physical,at={(4.8,0)}]{water}{Water}{cold/cold/initial,hot/hot/final}
+%   \OPMAgent{person}{heating}
+%   \OPMInstrument{kettle}{heating}
+%   \OPMConsume{cold}{heating}
+%   \OPMResult{heating}{hot}
+%   \OPMOPL{Person handles Water Heating.\\Water Heating requires Kettle.\\Water Heating changes Water from cold to hot.}
+% \end{opmdiagram}}
+% \end{center}
+%
+% \subsection{Structural Links: Aggregation, Exhibition, Generalization, Instantiation, and Tagged Harpoons}
+%
+% \textsf{modeltex-opm} draws all four ISO~19450 fundamental structural triangle hubs with
+% apexes pointing toward the whole, exhibitor, general, or class entity, alongside
+% unidirectional and bidirectional harpoon \cs{OPMTaggedLink} edges.
+%
+% \begin{modeltexmanualexample}
+% \begin{opmdiagram}[kind=unfold,title={Unfolded: Vehicle Structure}]
+%   \OPMObject[physical,at={(-3.8,2.2)}]{veh}{Vehicle}
+%   \OPMObject[physical,at={(-5.4,0)}]{chassis}{Chassis}
+%   \OPMObject[physical,at={(-2.2,0)}]{engine}{Engine}
+%   \OPMObject[at={(2.6,2.2)}]{sensor}{Sensor}
+%   \OPMObject[at={(1.1,0)}]{radar}{Radar}
+%   \OPMObject[at={(4.1,0)}]{lidar}{LiDAR}
+%   \OPMObject[at={(4.1,-2.2)}]{l1}{LiDAR Unit \#1}
+%   \OPMAggregate{veh}{chassis,engine}
+%   \OPMGeneralize{sensor}{radar,lidar}
+%   \OPMInstantiate{lidar}{l1}
+%   \OPMTaggedLink[uni,label pos=n]{radar}{veh}{mounts on}
+% \end{opmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{opmdiagram}[kind=unfold,title={Unfolded: Vehicle Structure}]
+%   \OPMObject[physical,at={(-3.8,2.2)}]{veh}{Vehicle}
+%   \OPMObject[physical,at={(-5.4,0)}]{chassis}{Chassis}
+%   \OPMObject[physical,at={(-2.2,0)}]{engine}{Engine}
+%   \OPMObject[at={(2.6,2.2)}]{sensor}{Sensor}
+%   \OPMObject[at={(1.1,0)}]{radar}{Radar}
+%   \OPMObject[at={(4.1,0)}]{lidar}{LiDAR}
+%   \OPMObject[at={(4.1,-2.2)}]{l1}{LiDAR Unit \#1}
+%   \OPMAggregate{veh}{chassis,engine}
+%   \OPMGeneralize{sensor}{radar,lidar}
+%   \OPMInstantiate{lidar}{l1}
+%   \OPMTaggedLink[uni,label pos=n]{radar}{veh}{mounts on}
+% \end{opmdiagram}}
+% \end{center}
+%
+% \subsection{SD1 In-Zooming, Invocation, and Event/Condition Modifiers}
+%
+% \cs{OPMInZoom} wraps refined subprocesses inside an enlarged process ellipse via
+% \cs{ModelTeXViewGroup}, while \cs{OPMInvoke} connects sequential subprocesses with a
+% lightning-bolt arrow and \texttt{event}/\texttt{condition} modifiers annotate triggering
+% links.
+%
+% \begin{modeltexmanualexample}
+% \begin{opmdiagram}[kind=sd1,title={SD1: Automated Braking in-zoomed}]
+%   \OPMObject[physical,at={(-5.3,1.5)}]{vehicle}{Vehicle}
+%   \OPMObject[physical,at={(-6.4,-0.8)}]{radar}{Radar}
+%   \OPMObject[physical,at={(-4.2,-0.8)}]{caliper}{Caliper}
+%   \OPMProcess[at={(0,1.4)}]{sense}{Obstacle Sensing}
+%   \OPMProcess[at={(0,-0.2)}]{compute}{Force Computing}
+%   \OPMProcess[at={(0,-1.8)}]{actuate}{Brake Applying}
+%   \OPMObject[at={(5.2,0)}]{speed}{Vehicle Speed}
+%   \OPMInZoom[process]{braking}{sense,compute,actuate}{Automated Braking}
+%   \OPMAggregate{vehicle}{radar,caliper}
+%   \OPMInstrument[event]{radar}{sense}
+%   \OPMInstrument[condition]{caliper}{actuate}
+%   \OPMInvoke{sense}{compute}
+%   \OPMInvoke{compute}{actuate}
+%   \OPMEffect{actuate}{speed}
+% \end{opmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{opmdiagram}[kind=sd1,title={SD1: Automated Braking in-zoomed}]
+%   \OPMObject[physical,at={(-5.3,1.5)}]{vehicle}{Vehicle}
+%   \OPMObject[physical,at={(-6.4,-0.8)}]{radar}{Radar}
+%   \OPMObject[physical,at={(-4.2,-0.8)}]{caliper}{Caliper}
+%   \OPMProcess[at={(0,1.4)}]{sense}{Obstacle Sensing}
+%   \OPMProcess[at={(0,-0.2)}]{compute}{Force Computing}
+%   \OPMProcess[at={(0,-1.8)}]{actuate}{Brake Applying}
+%   \OPMObject[at={(5.2,0)}]{speed}{Vehicle Speed}
+%   \OPMInZoom[process]{braking}{sense,compute,actuate}{Automated Braking}
+%   \OPMAggregate{vehicle}{radar,caliper}
+%   \OPMInstrument[event]{radar}{sense}
+%   \OPMInstrument[condition]{caliper}{actuate}
+%   \OPMInvoke{sense}{compute}
+%   \OPMInvoke{compute}{actuate}
+%   \OPMEffect{actuate}{speed}
+% \end{opmdiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} renders every object, process, state, drop shadow, structural
+% triangle, lollipop, and OPL block in pure black ink on white paper with zero color.
+%
+% \begin{modeltexmanualexample}
+% \begin{opmdiagram}[kind=sd,monochrome,title={SD: Order Fulfillment (Monochrome)}]
+%   \OPMObject[physical,environmental,at={(-4.4,1.2)}]{clerk}{Clerk}
+%   \OPMObject[at={(-4.4,-1.2)}]{erp}{ERP System}
+%   \OPMProcess[at={(0,0)}]{fulfill}{Order Fulfilling}
+%   \OPMObject[physical,at={(4.4,0)}]{parcel}{Parcel}
+%   \OPMAgent{clerk}{fulfill}
+%   \OPMInstrument{erp}{fulfill}
+%   \OPMResult{fulfill}{parcel}
+% \end{opmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{opmdiagram}[kind=sd,monochrome,title={SD: Order Fulfillment (Monochrome)}]
+%   \OPMObject[physical,environmental,at={(-4.4,1.2)}]{clerk}{Clerk}
+%   \OPMObject[at={(-4.4,-1.2)}]{erp}{ERP System}
+%   \OPMProcess[at={(0,0)}]{fulfill}{Order Fulfilling}
+%   \OPMObject[physical,at={(4.4,0)}]{parcel}{Parcel}
+%   \OPMAgent{clerk}{fulfill}
+%   \OPMInstrument{erp}{fulfill}
+%   \OPMResult{fulfill}{parcel}
+% \end{opmdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{opmdiagram}\texttt{\textbackslash begin\{opmdiagram\}[opts]...\textbackslash end\{opmdiagram\}}
+%     opens an OMG~DD diagram whose \texttt{kind=} option selects \texttt{sd}
+%     (\texttt{opm/sd}, default), \texttt{sd1} (\texttt{opm/sd1}), or \texttt{unfold}
+%     (\texttt{opm/unfold}). Accepts \texttt{title=<text>} (renders an optional OPD header
+%     title badge), \texttt{name=<id>}, \texttt{monochrome}, and arbitrary TikZ
+%     \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Things, States, and In-Zooming}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\OPMObject}\cs{OPMObject}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders an OPM Object as a sharp rectangle (green border, soft green fill).
+%     Supports \texttt{physical} (crisp offset drop shadow), \texttt{informatical} (flat,
+%     default), \texttt{systemic} (solid border, default), \texttt{environmental} (dashed
+%     border), \texttt{at=}, \texttt{bounds=}, \texttt{model=}, \texttt{shared style=},
+%     \texttt{color=}, and arbitrary TikZ keys.
+%   \item[] \DescribeMacro{\OPMProcess}\cs{OPMProcess}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders an OPM Process as an ellipse (blue border, soft blue fill) with the same
+%     essence, affiliation, and OMG~DD keys as \cs{OPMObject}.
+%   \item[] \DescribeMacro{\OPMState}\cs{OPMState}\oarg{opts}\marg{id}\marg{parentObjId}\marg{label}
+%     --- Renders a rounded rectangle state (ochre/brown border, warm tint fill) inside or
+%     attached to \meta{parentObjId}. Options \texttt{initial} (thick \texttt{1.4pt}
+%     border), \texttt{final} (double border), and \texttt{default} (small diagonal open
+%     arrow pointing into the top-left corner) may be combined freely.
+%   \item[] \DescribeMacro{\OPMObjectWithStates}\cs{OPMObjectWithStates}\oarg{opts}\marg{id}\marg{label}\marg{state-specs}
+%     --- Convenience declaration creating an enlarged \cs{OPMObject} \meta{id} containing
+%     comma-separated states of the form \texttt{stateId/Label} or
+%     \texttt{stateId/Label/flags} (where \texttt{flags} may include \texttt{initial},
+%     \texttt{final}, \texttt{default}). Supports \texttt{states layout=horizontal} or
+%     \texttt{vertical} and \texttt{state sep=<dim>}.
+%   \item[] \DescribeMacro{\OPMStateGroup}\cs{OPMStateGroup}\oarg{opts}\marg{id}\marg{label}\marg{stateIds}
+%     --- Draws an enlarged \cs{OPMObject} container on the \texttt{opmgroup} layer
+%     fitting already-declared \meta{stateIds} with \meta{label} at the top inside.
+%   \item[] \DescribeMacro{\OPMInZoom}\cs{OPMInZoom}\oarg{opts}\marg{containerId}\marg{memberIds}\marg{label}
+%     --- Uses \cs{ModelTeXViewGroup} to draw an enlarged \texttt{process} ellipse
+%     (default) or \texttt{object} rectangle enclosing \meta{memberIds}, placing \meta{label}
+%     at the top inside the container. Supports \texttt{physical}, \texttt{environmental},
+%     \texttt{padding=}, \texttt{shared style=}, and \texttt{color=}.
+% \end{itemize}
+%
+% \subsection{Structural Links}
+%
+% For all triangle structural links, the triangle apex points toward the parent, whole,
+% exhibitor, general, or class Thing. Orientation (\texttt{vertical} or
+% \texttt{horizontal}) is inferred automatically from node positions or controlled via
+% \texttt{side=down}, \texttt{up}, \texttt{right}, \texttt{left} and \texttt{hub pos=<frac>}.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\OPMAggregate}\cs{OPMAggregate}\oarg{opts}\marg{wholeId}\marg{part1,part2,...}
+%     --- Aggregation--participation link with a solid black triangle (\(\blacktriangle\)) hub.
+%   \item[] \DescribeMacro{\OPMExhibit}\cs{OPMExhibit}\oarg{opts}\marg{exhibitorId}\marg{attr1,attr2,...}
+%     --- Exhibition--characterization link with a small solid triangle nested inside a
+%     hollow white triangle.
+%   \item[] \DescribeMacro{\OPMGeneralize}\cs{OPMGeneralize}\oarg{opts}\marg{generalId}\marg{spec1,spec2,...}
+%     --- Generalization--specialization link with a hollow white triangle (\(\triangle\)) hub.
+%   \item[] \DescribeMacro{\OPMInstantiate}\cs{OPMInstantiate}\oarg{opts}\marg{classId}\marg{inst1,inst2,...}
+%     --- Classification--instantiation link with a solid black circle nested inside a
+%     hollow white triangle.
+%   \item[] \DescribeMacro{\OPMTaggedLink}\cs{OPMTaggedLink}\oarg{opts}\marg{fromId}\marg{toId}\marg{tag}
+%     --- Tagged structural link with harpoon/half-arrowhead tips (\texttt{uni} default,
+%     \texttt{bi}, or \texttt{reciprocal}) and tag label \meta{tag}.
+% \end{itemize}
+%
+% \subsection{Procedural Links and OPL Annotations}
+%
+% Procedural links accept \texttt{event} (adds an \texttt{e} badge near the process
+% boundary), \texttt{condition} (adds a \texttt{c} badge), \texttt{mod pos=}
+% (\texttt{n}, \texttt{s}, \texttt{e}, \texttt{w}, etc.), \texttt{route=},
+% \texttt{bend=}, \texttt{waypoints=}, \texttt{shared style=}, and \texttt{model=}.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\OPMConsume}\cs{OPMConsume}\oarg{opts}\marg{objOrStateId}\marg{procId}
+%     --- Consumption link (solid arrowhead from Object/State to Process).
+%   \item[] \DescribeMacro{\OPMResult}\cs{OPMResult}\oarg{opts}\marg{procId}\marg{objOrStateId}
+%     --- Result link (solid arrowhead from Process to Object/State).
+%   \item[] \DescribeMacro{\OPMEffect}\cs{OPMEffect}\oarg{opts}\marg{procId}\marg{objId}
+%     --- Bidirectional solid-arrowhead Effect link.
+%   \item[] \DescribeMacro{\OPMAgent}\cs{OPMAgent}\oarg{opts}\marg{agentObjId}\marg{procId}
+%     --- Agent link ending in a filled black circle (lollipop) at the Process boundary.
+%   \item[] \DescribeMacro{\OPMInstrument}\cs{OPMInstrument}\oarg{opts}\marg{instrObjId}\marg{procId}
+%     --- Instrument link ending in a hollow white circle at the Process boundary.
+%   \item[] \DescribeMacro{\OPMInvoke}\cs{OPMInvoke}\oarg{opts}\marg{srcProcId}\marg{dstProcId}
+%     --- Invocation link drawn as a zig-zag lightning-bolt path with a closed arrowhead.
+%   \item[] \DescribeMacro{\OPMOPL}\cs{OPMOPL}\oarg{opts}\marg{text}
+%     --- Renders a clean OPL sentence callout box below the OPD (or at explicit \texttt{at=}).
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local
+% group to restyle any element: \texttt{opm/object}, \texttt{opm/process},
+% \texttt{opm/state}, \texttt{opm/inzoom}, \texttt{opm/opl}, \texttt{opm/title},
+% \texttt{opm/aggregate}, \texttt{opm/exhibit}, \texttt{opm/generalize},
+% \texttt{opm/instantiate}, \texttt{opm/tagged}, \texttt{opm/consume},
+% \texttt{opm/result}, \texttt{opm/effect}, \texttt{opm/agent}, \texttt{opm/instrument},
+% and \texttt{opm/invoke}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-opm.ins} extracts
+% \texttt{modeltex-opm-tests.tex}, an executable 5-test suite validated on both
+% \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{opm-sd-basic}):} Exercises \texttt{opmdiagram} with
+%     \texttt{kind=sd}, \texttt{title=}, \cs{OPMObject} (\texttt{physical},
+%     \texttt{environmental}), \cs{OPMProcess}, \cs{OPMObjectWithStates}, explicit
+%     \cs{OPMState} (\texttt{initial}, \texttt{final}, \texttt{default}), \cs{OPMAgent},
+%     \cs{OPMInstrument}, \cs{OPMConsume}, \cs{OPMResult}, \cs{OPMEffect}, and \cs{OPMOPL}.
+%   \item \textbf{Test~2 (\texttt{opm-structural}):} Exercises \cs{OPMAggregate},
+%     \cs{OPMExhibit}, \cs{OPMGeneralize}, \cs{OPMInstantiate} (vertical and horizontal),
+%     and \cs{OPMTaggedLink} (\texttt{uni}, \texttt{bi}, \texttt{reciprocal}).
+%   \item \textbf{Test~3 (\texttt{opm-sd1-inzoom}):} Exercises \texttt{kind=sd1} and
+%     \texttt{kind=unfold}, \cs{OPMInZoom} (\texttt{process} and \texttt{object}),
+%     \cs{OPMStateGroup}, \cs{OPMInvoke} lightning links, and \texttt{event}/\texttt{condition}
+%     modifiers.
+%   \item \textbf{Test~4 (\texttt{opm-monochrome-iso}):} Exercises \texttt{monochrome} across
+%     Things, States, Structural hubs, Procedural links, In-Zooming, and OPL, scoped
+%     \cs{ModelTeXSetStyle}, and isolation into subsequent default diagrams and plain
+%     \texttt{tikzpicture}.
+%   \item \textbf{Test~5 (\texttt{opm-omgdd-invalid}):} Exercises OMG~DD~1.1
+%     \cs{ModelTeXModelElement}, \texttt{model=}, \texttt{bounds=}, semantic
+%     \cs{ModelTeXViewPort}, \texttt{waypoints=}, and Phase~1 validation suppressing invalid
+%     duplicate IDs, unknown endpoints, invalid \cs{OPMState} parents, and invalid
+%     \cs{OPMInZoom} members.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item D.~Dori, \emph{Object-Process Methodology: A Holistic Systems Paradigm}.
+%     Springer Berlin Heidelberg, 2002.
+%     DOI: \href{https://doi.org/10.1007/978-3-642-56209-9}{\texttt{10.1007/978-3-642-56209-9}}
+%     (verified via \texttt{doi.org}).
+%   \item D.~Dori, \emph{Model-Based Systems Engineering with OPM and SysML}.
+%     Springer New York, 2016.
+%     DOI: \href{https://doi.org/10.1007/978-1-4939-3295-5}{\texttt{10.1007/978-1-4939-3295-5}}
+%     (verified via \texttt{doi.org}).
+%   \item ISO/PAS~19450:2015 and ISO~19450:2024, \emph{Automation systems and integration ---
+%     Object-Process Methodology}. International Organization for Standardization.
+%   \item OPCloud, \emph{Collaborative OPM Modeling Environment}, Technion ESML
+%     (\url{https://www.opcloud.tech/}).
+%   \item OMG, \emph{Diagram Definition (DD) Specification, Version~1.1},
+%     formal/2015-06-01 (\url{https://www.omg.org/spec/DD/1.1/}).
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, PGF Layers, Color Palette, and OMG DD Registrations}
+%
+% The package requires \textsf{modeltex-base} and loads TikZ libraries \texttt{arrows.meta},
+% \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, \texttt{positioning}, and
+% \texttt{shapes.geometric}. Declaring dedicated \texttt{opmback} and \texttt{opmgroup}
+% PGF layers ensures that \cs{OPMInZoom} containers never paint over \cs{OPMStateGroup}
+% boxes, and neither covers Things, States, or Links on \texttt{main}.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-opm}[2026/12/21 v0.1.0 Object-Process Methodology (ISO 19450) Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric}
+\pgfdeclarelayer{opmback}
+\pgfdeclarelayer{opmgroup}
+\pgfsetlayers{background,opmback,opmgroup,main}
+\definecolor{opmink}{HTML}{1B2540}
+\definecolor{opmobjdraw}{HTML}{1F7A3E}
+\definecolor{opmobjfill}{HTML}{EBF7EF}
+\definecolor{opmobjshadow}{HTML}{C6E7D1}
+\definecolor{opmprocdraw}{HTML}{1B4F9C}
+\definecolor{opmprocfill}{HTML}{EDF3FC}
+\definecolor{opmprocshadow}{HTML}{C8D9F4}
+\definecolor{opmstatedraw}{HTML}{8C5A1E}
+\definecolor{opmstatefill}{HTML}{FDF6EB}
+\definecolor{opmopldraw}{HTML}{CBD5E1}
+\definecolor{opmoplfill}{HTML}{F8FAFC}
+\definecolor{opmtitlefill}{HTML}{F1F5F9}
+\colorlet{opm@ink}{opmink}
+\colorlet{opm@objdraw}{opmobjdraw}
+\colorlet{opm@objfill}{opmobjfill}
+\colorlet{opm@objshadow}{opmobjshadow}
+\colorlet{opm@procdraw}{opmprocdraw}
+\colorlet{opm@procfill}{opmprocfill}
+\colorlet{opm@procshadow}{opmprocshadow}
+\colorlet{opm@statedraw}{opmstatedraw}
+\colorlet{opm@statefill}{opmstatefill}
+\colorlet{opm@opldraw}{opmopldraw}
+\colorlet{opm@oplfill}{opmoplfill}
+\colorlet{opm@titlefill}{opmtitlefill}
+%    \end{modeltexmanualcode}
+%
+% \cs{opm@apply@mono} overrides every semantic color alias to pure \texttt{black} or
+% \texttt{white} inside the active TeX group, and \cs{opm@sync@mono} synchronizes with
+% \textsf{modeltex-base}'s \cs{ModelTeXMonochrome} flag. Three OMG~DD diagram kinds
+% (\texttt{opm/sd}, \texttt{opm/sd1}, \texttt{opm/unfold}) and seventeen
+% \cs{ModelTeXDeclareStyle} keys are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@dmono{0}
+\def\opm@apply@mono{%
+  \def\opm@dmono{1}%
+  \colorlet{opm@ink}{black}%
+  \colorlet{opm@objdraw}{black}%
+  \colorlet{opm@objfill}{white}%
+  \colorlet{opm@objshadow}{white}%
+  \colorlet{opm@procdraw}{black}%
+  \colorlet{opm@procfill}{white}%
+  \colorlet{opm@procshadow}{white}%
+  \colorlet{opm@statedraw}{black}%
+  \colorlet{opm@statefill}{white}%
+  \colorlet{opm@opldraw}{black}%
+  \colorlet{opm@oplfill}{white}%
+  \colorlet{opm@titlefill}{white}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \opm_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\opm@apply@mono} }
+\cs_new_eq:NN \opm@sync@mono \opm_sync_mono:
+\ModelTeXDeclareDiagramKind{opm/sd}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\opm@apply@mono}}
+\ModelTeXDeclareDiagramKind{opm/sd1}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\opm@apply@mono}}
+\ModelTeXDeclareDiagramKind{opm/unfold}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\opm@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{opm/object}{}
+\ModelTeXDeclareStyle{opm/process}{}
+\ModelTeXDeclareStyle{opm/state}{}
+\ModelTeXDeclareStyle{opm/inzoom}{}
+\ModelTeXDeclareStyle{opm/opl}{}
+\ModelTeXDeclareStyle{opm/title}{}
+\ModelTeXDeclareStyle{opm/aggregate}{}
+\ModelTeXDeclareStyle{opm/exhibit}{}
+\ModelTeXDeclareStyle{opm/generalize}{}
+\ModelTeXDeclareStyle{opm/instantiate}{}
+\ModelTeXDeclareStyle{opm/tagged}{}
+\ModelTeXDeclareStyle{opm/consume}{}
+\ModelTeXDeclareStyle{opm/result}{}
+\ModelTeXDeclareStyle{opm/effect}{}
+\ModelTeXDeclareStyle{opm/agent}{}
+\ModelTeXDeclareStyle{opm/instrument}{}
+\ModelTeXDeclareStyle{opm/invoke}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for OPM Things, States, Containers, Links, and OPL}
+%
+% Physical essence adds a crisp \texttt{preaction} offset box or ellipse behind the main
+% shape without relying on translucent gray shadows, ensuring clean monochrome output.
+% Environmental affiliation applies a uniform dashed border.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  opm object/.style={modeltex node,rectangle,rounded corners=0pt,line width=0.95pt,
+    align=center,minimum width=24mm,minimum height=10mm,inner xsep=3.2mm,inner ysep=2.2mm,
+    font=\sffamily\bfseries\footnotesize,draw=opm@objdraw,fill=opm@objfill,text=opm@ink},
+  opm object physical/.style={
+    preaction={solid,fill=opm@objshadow,draw=opm@objdraw,line width=0.75pt,
+      transform canvas={xshift=2.8pt,yshift=-2.8pt}}},
+  opm process/.style={modeltex node,ellipse,line width=0.95pt,align=center,
+    minimum width=26mm,minimum height=12mm,inner xsep=2.8mm,inner ysep=2.2mm,
+    font=\sffamily\bfseries\footnotesize,draw=opm@procdraw,fill=opm@procfill,text=opm@ink},
+  opm process physical/.style={
+    preaction={solid,fill=opm@procshadow,draw=opm@procdraw,line width=0.75pt,
+      transform canvas={xshift=2.8pt,yshift=-2.8pt}}},
+  opm environmental/.style={dashed,dash pattern=on 4.2pt off 2.4pt},
+  opm state/.style={modeltex node,rectangle,rounded corners=4.5pt,line width=0.85pt,
+    align=center,minimum width=12mm,minimum height=6.2mm,inner xsep=2.4mm,inner ysep=1.3mm,
+    font=\sffamily\scriptsize,draw=opm@statedraw,fill=opm@statefill,text=opm@ink},
+  opm state initial/.style={line width=1.4pt},
+  opm state final/.style={double,double distance=1.3pt,line width=0.75pt},
+  opm state default arrow/.style={draw=opm@statedraw,line width=0.8pt,
+    -{Straight Barb[length=1.7mm,width=1.6mm]}},
+  opm inzoom process/.style={ellipse,line width=1.05pt,solid,
+    draw=opm@procdraw,fill=opm@procfill,inner xsep=13pt,inner ysep=18pt},
+  opm inzoom object/.style={rectangle,rounded corners=0pt,line width=1.05pt,solid,
+    draw=opm@objdraw,fill=opm@objfill,inner xsep=13pt,inner ysep=19pt},
+  opm inzoom label/.style={font=\sffamily\bfseries\footnotesize,text=opm@ink,align=center},
+  opm title badge/.style={draw=opm@ink,fill=opm@titlefill,text=opm@ink,
+    rounded corners=2.5pt,line width=0.7pt,inner xsep=4pt,inner ysep=2pt,
+    font=\sffamily\bfseries\scriptsize},
+  opm opl/.style={draw=opm@opldraw,fill=opm@oplfill,text=opm@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5pt,inner ysep=3.5pt,
+    font=\ttfamily\scriptsize,align=left},
+  opm structural/.style={modeltex link,arrows={-},draw=opm@ink,line width=0.85pt},
+  opm tagged/.style={modeltex link,draw=opm@ink,text=opm@ink,line width=0.85pt,
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize}},
+  opm procedural/.style={modeltex link,draw=opm@ink,text=opm@ink,line width=0.9pt},
+  opm consume/.style={opm procedural,-{Triangle[length=2.3mm,width=1.9mm,fill=opm@ink]}},
+  opm result/.style={opm procedural,-{Triangle[length=2.3mm,width=1.9mm,fill=opm@ink]}},
+  opm effect/.style={opm procedural,{Triangle[length=2.3mm,width=1.9mm,fill=opm@ink]}-{Triangle[length=2.3mm,width=1.9mm,fill=opm@ink]}},
+  opm agent/.style={opm procedural,-{Circle[length=2.5mm,fill=opm@ink]}},
+  opm instrument/.style={opm procedural,-{Circle[length=2.5mm,fill=white]}},
+  opm invoke/.style={opm procedural,-{Triangle[length=2.3mm,width=1.9mm,fill=opm@ink]}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment: \texttt{opmdiagram}}
+%
+% \cs{opm@begin@diagram} initializes a local TeX group, normalizes \texttt{kind=}
+% (\texttt{sd}, \texttt{sd1}, or \texttt{unfold} onto \texttt{opm/...}), parses
+% \texttt{title=} and \texttt{monochrome}, opens \texttt{modeltexdiagram}, and stages
+% an optional OPD header title badge in phase~6 via \cs{ModelTeXViewAnnotation}.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@dkind{sd}\def\opm@dname{}\def\opm@dtitle{}\def\opm@drest{}
+\def\opm@kind@sd{opm/sd}\def\opm@kind@sdone{opm/sd1}\def\opm@kind@unfold{opm/unfold}
+\pgfqkeys{/opm/diagram}{
+  kind/.store in=\opm@dkind,
+  name/.store in=\opm@dname,
+  title/.store in=\opm@dtitle,
+  monochrome/.code={\opm@apply@mono},
+  .unknown/.code={\modeltex@appendopt\opm@drest{#1}}}
+\def\opm@resolve@kind#1#2{%
+  \edef\opm@tmpk{#1}%
+  \def\opm@ksd{sd}\def\opm@ksdone{sd1}\def\opm@kunf{unfold}%
+  \ifx\opm@tmpk\opm@ksd\def#2{opm/sd}\else
+  \ifx\opm@tmpk\opm@ksdone\def#2{opm/sd1}\else
+  \ifx\opm@tmpk\opm@kunf\def#2{opm/unfold}\else
+  \edef#2{\opm@tmpk}\fi\fi\fi}
+\def\opm@draw@title#1{%
+  \begingroup
+  \opm@sync@mono
+  \def\opm@st{opm/title}\modeltex@resolve@shared\opm@st\opm@sh
+  \edef\opm@topts{opm title badge%
+    \ifx\opm@sh\@empty\else,\unexpanded\expandafter{\opm@sh}\fi
+    \ifnum\opm@dmono=1 ,draw=black,fill=white,text=black\fi}%
+  \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@topts},anchor=south west,yshift=5pt]
+    (opm@diagram@title) at (current bounding box.north west) {\unexpanded{#1}};}%
+  \opm@do
+  \endgroup}
+\def\opm@begin@diagram#1{%
+  \begingroup
+  \def\opm@dkind{sd}\def\opm@dname{}\def\opm@dtitle{}\def\opm@dmono{0}\def\opm@drest{}%
+  \pgfqkeys{/opm/diagram}{#1}%
+  \opm@resolve@kind{\opm@dkind}{\opm@rkind}%
+  \edef\opm@mtargs{kind=\opm@rkind%
+    \ifx\opm@dname\@empty\else,name=\opm@dname\fi
+    \ifnum\opm@dmono=1 ,monochrome\fi
+    \ifx\opm@drest\@empty\else\unexpanded\expandafter{\opm@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\opm@mtargs]%
+  \ifx\opm@dtitle\@empty\else
+    \edef\opm@doann{\noexpand\ModelTeXViewAnnotation{\noexpand\opm@draw@title{\unexpanded\expandafter{\opm@dtitle}}}}%
+    \opm@doann
+  \fi}
+\NewDocumentEnvironment{opmdiagram}{O{}}
+  {\opm@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OPM Things: \cs{OPMObject} and \cs{OPMProcess}}
+%
+% \cs{opm@render@thing} renders \cs{OPMObject} and \cs{OPMProcess} uniformly, handling
+% \texttt{physical}/\texttt{informatical}, \texttt{systemic}/\texttt{environmental},
+% \texttt{at=}, \texttt{bounds=}, \cs{ModelTeXSetStyle}, \texttt{shared style=}, and
+% \texttt{monochrome}.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@at{(0,0)}\def\opm@col{}\def\opm@shared{}\def\opm@bdims{}\def\opm@rest{}
+\def\opm@phys{0}\def\opm@env{0}
+\def\opm@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\opm@at{(#1,#2)}%
+  \def\opm@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/opm/thing}{
+  at/.store in=\opm@at,
+  bounds/.code={\opm@parse@bounds#1\@nil},
+  shared style/.store in=\opm@shared,
+  model/.code={},
+  color/.store in=\opm@col,
+  physical/.code={\def\opm@phys{1}},
+  informatical/.code={\def\opm@phys{0}},
+  environmental/.code={\def\opm@env{1}},
+  systemic/.code={\def\opm@env{0}},
+  .unknown/.code={\modeltex@appendopt\opm@rest{#1}}}
+\def\opm@render@thing#1#2#3#4#5#6{% #1=style-id, #2=tikz-base, #3=phys-style, #4=opts, #5=id, #6=label
+  \begingroup
+  \opm@sync@mono
+  \def\opm@at{(0,0)}\def\opm@col{}\def\opm@shared{}\def\opm@bdims{}\def\opm@rest{}%
+  \def\opm@phys{0}\def\opm@env{0}%
+  \pgfqkeys{/opm/thing}{#4}%
+  \def\opm@st{#1}\modeltex@resolve@shared\opm@st\opm@sh
+  \modeltex@resolve@shared\opm@shared\opm@ush
+  \edef\opm@opts{#2%
+    \ifnum\opm@phys=1 ,#3\fi
+    \ifnum\opm@env=1 ,opm environmental\fi
+    \ifx\opm@sh\@empty\else,\unexpanded\expandafter{\opm@sh}\fi
+    \ifx\opm@ush\@empty\else,\unexpanded\expandafter{\opm@ush}\fi
+    \opm@bdims
+    \ifnum\opm@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\opm@col\@empty\else,fill=\opm@col\fi
+    \fi
+    \unexpanded\expandafter{\opm@rest}}%
+  \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@opts}] (#5) at \opm@at {\unexpanded{#6}};}%
+  \opm@do
+  \endgroup}
+\def\opm@render@object#1#2#3{\opm@render@thing{opm/object}{opm object}{opm object physical}{#1}{#2}{#3}}
+\def\opm@render@process#1#2#3{\opm@render@thing{opm/process}{opm process}{opm process physical}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{opm/object}{\opm@render@object}
+\ModelTeXDeclareShapeMapping{opm/process}{\opm@render@process}
+\NewDocumentCommand\OPMObject{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{opm/object}{#2}{#3}}
+    {\opm@render@object{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMProcess{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{opm/process}{#2}{#3}}
+    {\opm@render@process{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{States, Stateful Objects, and In-Zooming Containers}
+%
+% \cs{OPMState} renders rounded state boxes with \texttt{initial}, \texttt{final}, and
+% \texttt{default} markers. When \texttt{parentObjId} is supplied inside a view, phase~1
+% checks that the parent exists. \cs{OPMObjectWithStates} measures the object title and all
+% nested states in TeX boxes, draws the sized \cs{OPMObject} container first, and places
+% each nested \cs{OPMState} node cleanly inside it. \cs{OPMStateGroup} wraps existing state
+% nodes on the \texttt{opmgroup} layer, while \cs{OPMInZoom} uses \cs{ModelTeXViewGroup} on
+% the \texttt{opmback} layer for canonical SD\(\to\)SD1 refinement.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@st@init{0}\def\opm@st@final{0}\def\opm@st@def{0}\def\opm@st@hasat{0}
+\pgfqkeys{/opm/state}{
+  at/.code={\def\opm@at{#1}\def\opm@st@hasat{1}},
+  bounds/.code={\opm@parse@bounds#1\@nil\def\opm@st@hasat{1}},
+  shared style/.store in=\opm@shared,
+  model/.code={},
+  color/.store in=\opm@col,
+  initial/.code={\def\opm@st@init{1}},
+  final/.code={\def\opm@st@final{1}},
+  default/.code={\def\opm@st@def{1}},
+  .unknown/.code={\modeltex@appendopt\opm@rest{#1}}}
+\def\opm@render@state@core#1#2#3#4{% #1=opts, #2=id, #3=parentObjId, #4=label
+  \begingroup
+  \opm@sync@mono
+  \def\opm@at{(0,0)}\def\opm@col{}\def\opm@shared{}\def\opm@bdims{}\def\opm@rest{}%
+  \def\opm@st@init{0}\def\opm@st@final{0}\def\opm@st@def{0}\def\opm@st@hasat{0}%
+  \pgfqkeys{/opm/state}{#1}%
+  \ifnum\opm@st@hasat=0
+    \@ifundefined{opm@st@at@#2}%
+      {\def\opm@tmp@par{#3}%
+       \ifx\opm@tmp@par\@empty\else\def\opm@at{([yshift=-1.8mm]#3.center)}\fi}%
+      {\edef\opm@at{\csname opm@st@at@#2\endcsname}}%
+  \fi
+  \def\opm@st{opm/state}\modeltex@resolve@shared\opm@st\opm@sh
+  \modeltex@resolve@shared\opm@shared\opm@ush
+  \edef\opm@opts{opm state%
+    \ifnum\opm@st@init=1 ,opm state initial\fi
+    \ifnum\opm@st@final=1 ,opm state final\fi
+    \ifx\opm@sh\@empty\else,\unexpanded\expandafter{\opm@sh}\fi
+    \ifx\opm@ush\@empty\else,\unexpanded\expandafter{\opm@ush}\fi
+    \opm@bdims
+    \ifnum\opm@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\opm@col\@empty\else,fill=\opm@col\fi
+    \fi
+    \unexpanded\expandafter{\opm@rest}}%
+  \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@opts}] (#2) at \opm@at {\unexpanded{#4}};}%
+  \opm@do
+  \ifnum\opm@st@def=1
+    \edef\opm@arr@opts{opm state default arrow\ifnum\opm@dmono=1 ,draw=black\fi}%
+    \edef\opm@dod{\noexpand\draw[\unexpanded\expandafter{\opm@arr@opts}]
+      ([xshift=-4.2pt,yshift=4.2pt]#2.north west) -- (#2.north west);}%
+    \opm@dod
+  \fi
+  \endgroup}
+\ExplSyntaxOn
+\cs_new_protected:Npn \opm_stage_state:nnnn #1#2#3#4
+  {
+    \__modeltex_bind_model:nn {#2} {#1}
+    \tl_if_blank:nF {#3}
+      { \seq_put_right:Nn \l__modeltex_view_checks_seq { \__modeltex_view_check:nn {#2} {#3} } }
+    \ModelTeXStageNode {#2} {\opm@render@state@core{#1}{#2}{#3}{#4}}
+  }
+\cs_new_eq:NN \opm@stage@state \opm_stage_state:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\OPMState{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\opm@stage@state{#1}{#2}{#3}{#4}}
+    {\opm@render@state@core{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{OPMObjectWithStates} parses comma-separated state specifications
+% (\texttt{id/label} or \texttt{id/label/flags}), measures widths and heights of the
+% object label and every state box, renders the sized parent \cs{OPMObject} and internal
+% top title, records exact coordinates for each state in \cs{opm@st@at@<id>}, and renders
+% (or stages) each state right afterward so nested states always lie above the parent fill.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@ows@layout{horizontal}\def\opm@ows@sep{3.5mm}\def\opm@ows@pad{3.5mm}
+\def\opm@ows@tgap{2.5mm}\def\opm@ows@minw{}\def\opm@ows@minh{}
+\def\opm@ows@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\opm@at{(#1,#2)}\def\opm@ows@minw{#3}\def\opm@ows@minh{#4}}
+\pgfqkeys{/opm/ows}{
+  at/.store in=\opm@at,
+  bounds/.code={\opm@ows@parse@bounds#1\@nil},
+  shared style/.store in=\opm@shared,
+  model/.code={},
+  color/.store in=\opm@col,
+  physical/.code={\def\opm@phys{1}},
+  informatical/.code={\def\opm@phys{0}},
+  environmental/.code={\def\opm@env{1}},
+  systemic/.code={\def\opm@env{0}},
+  states layout/.store in=\opm@ows@layout,
+  state sep/.store in=\opm@ows@sep,
+  padding/.store in=\opm@ows@pad,
+  .unknown/.code={\modeltex@appendopt\opm@rest{#1}}}
+\newsavebox\opm@measbox
+\ExplSyntaxOn
+\seq_new:N \l__opm_ows_items_seq
+\seq_new:N \l__opm_ows_dims_seq
+\dim_new:N \l__opm_ows_tw_dim
+\dim_new:N \l__opm_ows_th_dim
+\dim_new:N \l__opm_ows_sw_dim
+\dim_new:N \l__opm_ows_sh_dim
+\dim_new:N \l__opm_ows_w_dim
+\dim_new:N \l__opm_ows_h_dim
+\dim_new:N \l__opm_ows_cur_dim
+\dim_new:N \l__opm_ows_cx_dim
+\dim_new:N \l__opm_ows_cy_dim
+\dim_new:N \l__opm_ows_defpad_dim
+\cs_new_protected:Npn \opm_parse_state_spec:nN #1#2
+  {
+    \seq_set_split:Nnn \l_tmpa_seq {/} {#1}
+    \int_case:nnF { \seq_count:N \l_tmpa_seq }
+      {
+        {2} { \tl_set:Nx #2 { {\seq_item:Nn \l_tmpa_seq {1}} {\seq_item:Nn \l_tmpa_seq {2}} {} } }
+        {3} { \tl_set:Nx #2 { {\seq_item:Nn \l_tmpa_seq {1}} {\seq_item:Nn \l_tmpa_seq {2}} {\seq_item:Nn \l_tmpa_seq {3}} } }
+      }
+      { \PackageError{modeltex-opm}{Invalid~state~spec~`#1'~(use~id/label~or~id/label/flags)}{} }
+  }
+\cs_new_protected:Npn \opm_flags_to_opts:nN #1#2
+  {
+    \tl_clear:N #2
+    \tl_if_in:nnT {#1} {initial} {\tl_put_right:Nn #2 {,initial}}
+    \tl_if_in:nnT {#1} {final}   {\tl_put_right:Nn #2 {,final}}
+    \tl_if_in:nnT {#1} {default} {\tl_put_right:Nn #2 {,default}}
+  }
+\cs_new_protected:Npn \opm_render_ows_parent:nnnn #1#2#3#4
+  % #1=opts, #2=objId, #3=objLabel, #4=stateSpecs
+  {
+    \group_begin:
+      \opm@sync@mono
+      \def\opm@at{(0,0)}\def\opm@col{}\def\opm@shared{}\def\opm@bdims{}\def\opm@rest{}
+      \def\opm@phys{0}\def\opm@env{0}
+      \def\opm@ows@layout{horizontal}\def\opm@ows@sep{3.5mm}\def\opm@ows@pad{3.5mm}
+      \def\opm@ows@minw{}\def\opm@ows@minh{}
+      \pgfqkeys{/opm/ows}{#1}
+      \group_begin:
+        \cs_if_exist:NT \pgf@selectfontorig { \cs_set_eq:NN \selectfont \pgf@selectfontorig }
+        \normalfont\sffamily\bfseries\footnotesize
+        \global\setbox\opm@measbox=\hbox{\begin{tabular}{@{}c@{}}#3\end{tabular}}
+      \group_end:
+      \dim_set:Nn \l__opm_ows_tw_dim { \wd\opm@measbox + 6mm }
+      \dim_set:Nn \l__opm_ows_th_dim { \ht\opm@measbox + \dp\opm@measbox + 2mm }
+      \seq_clear:N \l__opm_ows_items_seq
+      \seq_clear:N \l__opm_ows_dims_seq
+      \dim_zero:N \l__opm_ows_sw_dim
+      \dim_zero:N \l__opm_ows_sh_dim
+      \dim_zero:N \l__opm_ows_defpad_dim
+      \clist_map_inline:nn {#4}
+        {
+          \opm_parse_state_spec:nN {##1} \l_tmpa_tl
+          \seq_put_right:NV \l__opm_ows_items_seq \l_tmpa_tl
+          \group_begin:
+            \cs_if_exist:NT \pgf@selectfontorig { \cs_set_eq:NN \selectfont \pgf@selectfontorig }
+            \normalfont\sffamily\scriptsize
+            \use:e
+              {
+                \global\setbox\opm@measbox=\noexpand\hbox
+                  {\noexpand\begin{tabular}{@{}c@{}}\exp_after:wN \use_ii:nnn \l_tmpa_tl\noexpand\end{tabular}}
+              }
+          \group_end:
+          \dim_set:Nn \l__opm_ows_w_dim { \dim_max:nn { 12mm } { \wd\opm@measbox + 4.8mm } }
+          \dim_set:Nn \l__opm_ows_h_dim { \dim_max:nn { 6.2mm } { \ht\opm@measbox + \dp\opm@measbox + 2.6mm } }
+          \tl_set:Nx \l_tmpb_tl { \exp_after:wN \use_iii:nnn \l_tmpa_tl }
+          \tl_if_in:NnT \l_tmpb_tl {final}
+            {
+              \dim_add:Nn \l__opm_ows_w_dim { 1.4mm }
+              \dim_add:Nn \l__opm_ows_h_dim { 1.4mm }
+            }
+          \tl_if_in:NnT \l_tmpb_tl {default}
+            { \dim_set:Nn \l__opm_ows_defpad_dim { 3.5pt } }
+          \seq_put_right:Nx \l__opm_ows_dims_seq { {\dim_use:N \l__opm_ows_w_dim}{\dim_use:N \l__opm_ows_h_dim} }
+          \str_if_eq:VnTF \opm@ows@layout {vertical}
+            {
+              \dim_set:Nn \l__opm_ows_sw_dim { \dim_max:nn { \l__opm_ows_sw_dim } { \l__opm_ows_w_dim } }
+              \dim_add:Nn \l__opm_ows_sh_dim { \l__opm_ows_h_dim }
+            }
+            {
+              \dim_add:Nn \l__opm_ows_sw_dim { \l__opm_ows_w_dim }
+              \dim_set:Nn \l__opm_ows_sh_dim { \dim_max:nn { \l__opm_ows_sh_dim } { \l__opm_ows_h_dim } }
+            }
+        }
+      \int_compare:nNnT { \seq_count:N \l__opm_ows_items_seq } > { 1 }
+        {
+          \str_if_eq:VnTF \opm@ows@layout {vertical}
+            { \dim_add:Nn \l__opm_ows_sh_dim { \dim_eval:n {\opm@ows@sep} * (\seq_count:N \l__opm_ows_items_seq - 1) } }
+            { \dim_add:Nn \l__opm_ows_sw_dim { \dim_eval:n {\opm@ows@sep} * (\seq_count:N \l__opm_ows_items_seq - 1) } }
+        }
+      \dim_set:Nn \l__opm_ows_w_dim
+        { \dim_max:nn { 24mm } { \dim_max:nn { \l__opm_ows_tw_dim } { \l__opm_ows_sw_dim } + \dim_eval:n {\opm@ows@pad} * 2 } }
+      \dim_set:Nn \l__opm_ows_h_dim
+        { \l__opm_ows_th_dim + \l__opm_ows_sh_dim + \dim_eval:n {\opm@ows@pad} * 2 + \dim_eval:n {\opm@ows@tgap} + \l__opm_ows_defpad_dim }
+      \ifx\opm@ows@minw\@empty\else
+        \dim_set:Nn \l__opm_ows_w_dim { \dim_max:nn { \l__opm_ows_w_dim } { \opm@ows@minw } }
+      \fi
+      \ifx\opm@ows@minh\@empty\else
+        \dim_set:Nn \l__opm_ows_h_dim { \dim_max:nn { \l__opm_ows_h_dim } { \opm@ows@minh } }
+      \fi
+      \edef\opm@parent@opts{at={\opm@at},
+        minimum~width=\dim_use:N \l__opm_ows_w_dim,
+        minimum~height=\dim_use:N \l__opm_ows_h_dim
+        \int_compare:nNnT {\opm@phys} = {1} {,physical}
+        \int_compare:nNnT {\opm@env} = {1} {,environmental}
+        \ifx\opm@shared\@empty\else,shared~style={\opm@shared}\fi
+        \ifx\opm@col\@empty\else,color={\opm@col}\fi
+        \unexpanded\expandafter{\opm@rest}}
+      \use:e { \exp_not:N \opm@render@object {\exp_not:V \opm@parent@opts} {\exp_not:n {#2}} {} }
+      \edef\opm@tlbl@opts{font=\noexpand\sffamily\noexpand\bfseries\noexpand\footnotesize,
+        text=\int_compare:nNnTF {\opm@dmono} = {1} {black} {opm@ink},align=center,inner~sep=1pt}
+      \use:e
+        {
+          \noexpand\node[\exp_not:V \opm@tlbl@opts,anchor=north,yshift=-2.5pt]
+            (\exp_not:n {#2}-title) at (\exp_not:n {#2}.north) {\exp_not:n {#3}};
+        }
+      \path (#2.center);
+      \pgfgetlastxy{\opm@ox}{\opm@oy}
+      \path (#2.south);
+      \pgfgetlastxy{\opm@osx}{\opm@osy}
+      \str_if_eq:VnTF \opm@ows@layout {vertical}
+        {
+          \dim_set:Nn \l__opm_ows_cur_dim { \opm@osy + \dim_eval:n {\opm@ows@pad} + \l__opm_ows_sh_dim }
+          \int_step_inline:nn { \seq_count:N \l__opm_ows_items_seq }
+            {
+              \tl_set:Nx \l_tmpa_tl { \seq_item:Nn \l__opm_ows_items_seq {##1} }
+              \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l__opm_ows_dims_seq {##1} }
+              \dim_set:Nn \l__opm_ows_h_dim { \exp_after:wN \use_ii:nn \l_tmpb_tl }
+              \dim_set:Nn \l__opm_ows_cy_dim { \l__opm_ows_cur_dim - 0.5\l__opm_ows_h_dim }
+              \cs_gset:cpx {opm@st@at@\exp_after:wN \use_i:nnn \l_tmpa_tl}
+                { (\opm@ox, \dim_use:N \l__opm_ows_cy_dim) }
+              \dim_sub:Nn \l__opm_ows_cur_dim { \l__opm_ows_h_dim + \dim_eval:n {\opm@ows@sep} }
+            }
+        }
+        {
+          \dim_set:Nn \l__opm_ows_cur_dim { \opm@ox - 0.5\l__opm_ows_sw_dim }
+          \dim_set:Nn \l__opm_ows_cy_dim { \opm@osy + \dim_eval:n {\opm@ows@pad} + 0.5\l__opm_ows_sh_dim }
+          \int_step_inline:nn { \seq_count:N \l__opm_ows_items_seq }
+            {
+              \tl_set:Nx \l_tmpa_tl { \seq_item:Nn \l__opm_ows_items_seq {##1} }
+              \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l__opm_ows_dims_seq {##1} }
+              \dim_set:Nn \l__opm_ows_w_dim { \exp_after:wN \use_i:nn \l_tmpb_tl }
+              \dim_set:Nn \l__opm_ows_cx_dim { \l__opm_ows_cur_dim + 0.5\l__opm_ows_w_dim }
+              \cs_gset:cpx {opm@st@at@\exp_after:wN \use_i:nnn \l_tmpa_tl}
+                { (\dim_use:N \l__opm_ows_cx_dim, \dim_use:N \l__opm_ows_cy_dim) }
+              \dim_add:Nn \l__opm_ows_cur_dim { \l__opm_ows_w_dim + \dim_eval:n {\opm@ows@sep} }
+            }
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \opm_stage_ows:nnnn #1#2#3#4
+  {
+    \__modeltex_bind_model:nn {#2} {#1}
+    \ModelTeXStageNode {#2} {\opm_render_ows_parent:nnnn {#1}{#2}{#3}{#4}}
+    \clist_map_inline:nn {#4}
+      {
+        \opm_parse_state_spec:nN {##1} \l_tmpa_tl
+        \exp_args:Nx \opm_flags_to_opts:nN { \exp_after:wN \use_iii:nnn \l_tmpa_tl } \l_tmpb_tl
+        \use:e
+          {
+            \exp_not:N \ModelTeXStageNode
+              { \exp_after:wN \use_i:nnn \l_tmpa_tl }
+              { \exp_not:N \opm@render@state@core
+                  { \exp_not:V \l_tmpb_tl }
+                  { \exp_after:wN \use_i:nnn \l_tmpa_tl }
+                  { \exp_not:n {#2} }
+                  { \exp_after:wN \use_ii:nnn \l_tmpa_tl } }
+          }
+      }
+  }
+\cs_new_protected:Npn \opm_immediate_ows:nnnn #1#2#3#4
+  {
+    \opm_render_ows_parent:nnnn {#1}{#2}{#3}{#4}
+    \clist_map_inline:nn {#4}
+      {
+        \opm_parse_state_spec:nN {##1} \l_tmpa_tl
+        \exp_args:Nx \opm_flags_to_opts:nN { \exp_after:wN \use_iii:nnn \l_tmpa_tl } \l_tmpb_tl
+        \use:e
+          {
+            \exp_not:N \opm@render@state@core
+              { \exp_not:V \l_tmpb_tl }
+              { \exp_after:wN \use_i:nnn \l_tmpa_tl }
+              { \exp_not:n {#2} }
+              { \exp_after:wN \use_ii:nnn \l_tmpa_tl }
+          }
+      }
+  }
+\cs_new_eq:NN \opm@stage@ows \opm_stage_ows:nnnn
+\cs_new_eq:NN \opm@immediate@ows \opm_immediate_ows:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\OPMObjectWithStates{O{} m +m m}{%
+  \ModelTeXIfCollectingTF
+    {\opm@stage@ows{#1}{#2}{#3}{#4}}
+    {\opm@immediate@ows{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{OPMStateGroup} fits an enlarged \cs{OPMObject} container around already-declared
+% states on the \texttt{opmgroup} layer. \cs{OPMInZoom} uses \cs{ModelTeXViewGroup} on
+% the \texttt{opmback} layer for canonical SD\(\to\)SD1 refinement containers.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@grp@kind{process}\def\opm@grp@pad{12pt}\def\opm@grp@shared{}\def\opm@grp@col{}\def\opm@grp@rest{}
+\def\opm@grp@phys{0}\def\opm@grp@env{0}
+\pgfqkeys{/opm/inzoom}{
+  process/.code={\def\opm@grp@kind{process}},
+  object/.code={\def\opm@grp@kind{object}},
+  physical/.code={\def\opm@grp@phys{1}},
+  informatical/.code={\def\opm@grp@phys{0}},
+  environmental/.code={\def\opm@grp@env{1}},
+  systemic/.code={\def\opm@grp@env{0}},
+  padding/.store in=\opm@grp@pad,
+  shared style/.store in=\opm@grp@shared,
+  color/.store in=\opm@grp@col,
+  .unknown/.code={\modeltex@appendopt\opm@grp@rest{#1}}}
+\ExplSyntaxOn
+\tl_new:N \l__opm_fit_tl
+\cs_new_protected:Npn \opm_render_stategroup:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \opm@sync@mono
+      \def\opm@grp@pad{10pt}\def\opm@grp@shared{}\def\opm@grp@col{}\def\opm@grp@rest{}
+      \def\opm@grp@phys{0}\def\opm@grp@env{0}
+      \pgfqkeys{/opm/inzoom}{#1}
+      \tl_set:Nn \l_tmpa_tl {opm/object}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \opm@grp@shared \l_tmpa_tl
+      \tl_clear:N \l__opm_fit_tl
+      \clist_map_inline:nn {#4} {\tl_put_right:Nn \l__opm_fit_tl {(##1)}}
+      \edef\opm@sg@opts{opm~object,inner~xsep=\opm@grp@pad,inner~ysep=17pt,
+        fit/.expanded={\l__opm_fit_tl}
+        \int_compare:nNnT {\opm@grp@phys} = {1} {,opm~object~physical}
+        \int_compare:nNnT {\opm@grp@env} = {1} {,opm~environmental}
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \int_compare:nNnTF {\opm@dmono} = {1} {,draw=black,fill=white,text=black}
+          { \ifx\opm@grp@col\@empty\else,fill=\opm@grp@col\fi }
+        \unexpanded\expandafter{\opm@grp@rest}}
+      \begin{pgfonlayer}{opmgroup}
+        \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@sg@opts}] (#2) {};}
+        \opm@do
+        \tl_if_blank:nF {#3}
+          {
+            \edef\opm@lblopts{opm~inzoom~label\int_compare:nNnT {\opm@dmono} = {1} {,text=black}}
+            \edef\opm@dol{\noexpand\node[\unexpanded\expandafter{\opm@lblopts},anchor=north,yshift=-3pt] (#2-title) at (#2.north) {\unexpanded{#3}};}
+            \opm@dol
+          }
+      \end{pgfonlayer}
+    \group_end:
+  }
+\cs_new_eq:NN \opm@render@stategroup \opm_render_stategroup:nnnn
+\cs_new_protected:Npn \opm_stage_inzoom:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \def\opm@grp@kind{process}\def\opm@grp@pad{}\def\opm@grp@shared{}\def\opm@grp@col{}\def\opm@grp@rest{}
+      \def\opm@grp@phys{0}\def\opm@grp@env{0}
+      \pgfqkeys{/opm/inzoom}{#1}
+      \tl_set:Nn \l_tmpa_tl {opm/inzoom}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \opm@grp@shared \l_tmpa_tl
+      \str_if_eq:VnTF \opm@grp@kind {object}
+        { \def\opm@izbase{opm~inzoom~object} \def\opm@izphys{opm~object~physical} }
+        { \def\opm@izbase{opm~inzoom~process} \def\opm@izphys{opm~process~physical} }
+      \edef\opm@izopts{\opm@izbase,solid
+        \ifx\opm@grp@pad\@empty\else,inner~sep=\opm@grp@pad\fi
+        \int_compare:nNnT {\opm@grp@phys} = {1} {,\opm@izphys}
+        \int_compare:nNnT {\opm@grp@env} = {1} {,opm~environmental}
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \int_compare:nNnTF {\opm@dmono} = {1} {,draw=black,fill=white}
+          { \ifx\opm@grp@col\@empty\else,fill=\opm@grp@col\fi }
+        \unexpanded\expandafter{\opm@grp@rest}}
+      \use:e
+        {
+          \exp_not:N \group_end:
+          \exp_not:N \ModelTeXViewGroup [\exp_not:V \opm@izopts] {\exp_not:n {#2}} {\exp_not:n {#3}} {}
+          \tl_if_blank:nF {#4}
+            {
+              \exp_not:N \ModelTeXViewAnnotation
+                { \exp_not:N \opm@draw@inzoom@title {\exp_not:n {#2}} {\exp_not:n {#4}} }
+            }
+        }
+  }
+\cs_new_protected:Npn \opm_immediate_inzoom:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \opm@sync@mono
+      \def\opm@grp@kind{process}\def\opm@grp@pad{}\def\opm@grp@shared{}\def\opm@grp@col{}\def\opm@grp@rest{}
+      \def\opm@grp@phys{0}\def\opm@grp@env{0}
+      \pgfqkeys{/opm/inzoom}{#1}
+      \tl_set:Nn \l_tmpa_tl {opm/inzoom}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \opm@grp@shared \l_tmpa_tl
+      \str_if_eq:VnTF \opm@grp@kind {object}
+        { \def\opm@izbase{opm~inzoom~object} \def\opm@izphys{opm~object~physical} }
+        { \def\opm@izbase{opm~inzoom~process} \def\opm@izphys{opm~process~physical} }
+      \tl_clear:N \l__opm_fit_tl
+      \clist_map_inline:nn {#3} {\tl_put_right:Nn \l__opm_fit_tl {(##1)}}
+      \edef\opm@izopts{\opm@izbase,solid,fit/.expanded={\l__opm_fit_tl}
+        \ifx\opm@grp@pad\@empty\else,inner~sep=\opm@grp@pad\fi
+        \int_compare:nNnT {\opm@grp@phys} = {1} {,\opm@izphys}
+        \int_compare:nNnT {\opm@grp@env} = {1} {,opm~environmental}
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \int_compare:nNnTF {\opm@dmono} = {1} {,draw=black,fill=white}
+          { \ifx\opm@grp@col\@empty\else,fill=\opm@grp@col\fi }
+        \unexpanded\expandafter{\opm@grp@rest}}
+      \begin{pgfonlayer}{opmback}
+        \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@izopts}] (#2) {};}
+        \opm@do
+      \end{pgfonlayer}
+      \tl_if_blank:nF {#4} { \opm@draw@inzoom@title{#2}{#4} }
+    \group_end:
+  }
+\cs_new_eq:NN \opm@stage@inzoom \opm_stage_inzoom:nnnn
+\cs_new_eq:NN \opm@immediate@inzoom \opm_immediate_inzoom:nnnn
+\ExplSyntaxOff
+\def\opm@draw@inzoom@title#1#2{%
+  \begingroup
+  \opm@sync@mono
+  \edef\opm@lblopts{opm inzoom label\ifnum\opm@dmono=1 ,text=black\fi}%
+  \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@lblopts},anchor=north,yshift=-8pt] (#1-title) at (#1.north) {\unexpanded{#2}};}%
+  \opm@do
+  \endgroup}
+\NewDocumentCommand\OPMStateGroup{O{} m +m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageGroup{#2}{#4}{\opm@render@stategroup{#1}{#2}{#3}{#4}}}
+    {\opm@render@stategroup{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\OPMInZoom{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\opm@stage@inzoom{#1}{#2}{#3}{#4}}
+    {\opm@immediate@inzoom{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Structural Links: Triangle Hubs and Tagged Harpoons}
+%
+% \cs{opm\_draw\_struct\_hub:nnnn} implements \cs{OPMAggregate}, \cs{OPMExhibit},
+% \cs{OPMGeneralize}, and \cs{OPMInstantiate} uniformly. It computes parent and child
+% centers to select vertical or horizontal orientation (overridable with \texttt{side=}),
+% delegates triangle geometry outside \cs{ExplSyntaxOn} to \cs{opm@draw@trihub}, and draws
+% orthogonal trunk-and-bus branches from the triangle base to every child.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@str@side{auto}\def\opm@str@hubpos{0.42}\def\opm@str@shared{}\def\opm@str@rest{}
+\pgfqkeys{/opm/struct}{
+  side/.store in=\opm@str@side,
+  hub pos/.store in=\opm@str@hubpos,
+  shared style/.store in=\opm@str@shared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\opm@str@rest{#1}}}
+\def\opm@draw@trihub#1#2#3#4#5{% #1=kind, #2=opts, #3=rot, #4=hx, #5=hy
+  \begin{scope}[shift={(#4,#5)},rotate=#3]
+    \coordinate (opm@hub@apex) at (0,1.9mm);
+    \coordinate (opm@hub@base) at (0,-1.5mm);
+    \def\opm@hk{#1}%
+    \def\opm@kagg{aggregate}\def\opm@kexh{exhibit}\def\opm@kgen{generalize}%
+    \ifx\opm@hk\opm@kagg
+      \filldraw[#2,fill=opm@ink,draw=opm@ink] (0,1.9mm) -- (-1.9mm,-1.5mm) -- (1.9mm,-1.5mm) -- cycle;
+    \else\ifx\opm@hk\opm@kgen
+      \filldraw[#2,fill=white,draw=opm@ink] (0,1.9mm) -- (-1.9mm,-1.5mm) -- (1.9mm,-1.5mm) -- cycle;
+    \else\ifx\opm@hk\opm@kexh
+      \filldraw[#2,fill=white,draw=opm@ink] (0,1.9mm) -- (-1.9mm,-1.5mm) -- (1.9mm,-1.5mm) -- cycle;
+      \fill[opm@ink] (0,0.95mm) -- (-1.05mm,-0.95mm) -- (1.05mm,-0.95mm) -- cycle;
+    \else
+      \filldraw[#2,fill=white,draw=opm@ink] (0,1.9mm) -- (-1.9mm,-1.5mm) -- (1.9mm,-1.5mm) -- cycle;
+      \fill[opm@ink] (0,-0.25mm) circle[radius=0.72mm];
+    \fi\fi\fi
+  \end{scope}}
+\ExplSyntaxOn
+\tl_new:N \l__opm_src_tl
+\tl_new:N \l__opm_dst_tl
+\tl_new:N \l__opm_style_tl
+\tl_new:N \l__opm_dir_tl
+\dim_new:N \l__opm_px_dim
+\dim_new:N \l__opm_py_dim
+\dim_new:N \l__opm_sumx_dim
+\dim_new:N \l__opm_sumy_dim
+\dim_new:N \l__opm_ext_dim
+\dim_new:N \l__opm_hx_dim
+\dim_new:N \l__opm_hy_dim
+\dim_new:N \l__opm_bus_dim
+\cs_new_protected:Npn \opm_draw_struct_hub:nnnn #1#2#3#4
+  % #1=kind, #2=opts, #3=parent, #4=children
+  {
+    \group_begin:
+      \opm@sync@mono
+      \def\opm@str@side{auto}\def\opm@str@hubpos{0.42}\def\opm@str@shared{}\def\opm@str@rest{}
+      \pgfqkeys{/opm/struct}{#2}
+      \ModelTeXResolveEndpoint \l__opm_src_tl {#3}
+      \modeltexAnchorName \opm@pbase {\l__opm_src_tl}
+      \path (\opm@pbase.center);
+      \pgfgetlastxy{\opm@pcx}{\opm@pcy}
+      \dim_zero:N \l__opm_sumx_dim
+      \dim_zero:N \l__opm_sumy_dim
+      \clist_set:Nn \l_tmpa_clist {#4}
+      \clist_map_inline:Nn \l_tmpa_clist
+        {
+          \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+          \modeltexAnchorName \opm@cbase {\l__opm_dst_tl}
+          \path (\opm@cbase.center);
+          \pgfgetlastxy{\opm@ccx}{\opm@ccy}
+          \dim_add:Nn \l__opm_sumx_dim {\opm@ccx}
+          \dim_add:Nn \l__opm_sumy_dim {\opm@ccy}
+        }
+      \dim_set:Nn \l__opm_sumx_dim { \dim_eval:n { \l__opm_sumx_dim / \clist_count:N \l_tmpa_clist } }
+      \dim_set:Nn \l__opm_sumy_dim { \dim_eval:n { \l__opm_sumy_dim / \clist_count:N \l_tmpa_clist } }
+      \str_if_eq:VnTF \opm@str@side {auto}
+        {
+          \fp_compare:nTF { abs(\dim_to_fp:n {\l__opm_sumy_dim} - \dim_to_fp:n {\opm@pcy})
+                           >= abs(\dim_to_fp:n {\l__opm_sumx_dim} - \dim_to_fp:n {\opm@pcx}) }
+            {
+              \dim_compare:nTF {\l__opm_sumy_dim <= \opm@pcy}
+                {\tl_set:Nn \l__opm_dir_tl {down}}
+                {\tl_set:Nn \l__opm_dir_tl {up}}
+            }
+            {
+              \dim_compare:nTF {\l__opm_sumx_dim >= \opm@pcx}
+                {\tl_set:Nn \l__opm_dir_tl {right}}
+                {\tl_set:Nn \l__opm_dir_tl {left}}
+            }
+        }
+        { \tl_set:Nx \l__opm_dir_tl {\opm@str@side} }
+      \tl_set:Nn \l_tmpa_tl {opm/#1}
+      \modeltex@resolve@shared \l_tmpa_tl \l__opm_style_tl
+      \modeltex@resolve@shared \opm@str@shared \l_tmpb_tl
+      \edef\opm@lineopts{opm~structural
+        \ifx\l__opm_style_tl\@empty\else,\unexpanded\expandafter{\l__opm_style_tl}\fi
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \int_compare:nNnT {\opm@dmono} = {1} {,draw=black}
+        \unexpanded\expandafter{\opm@str@rest}}
+      \str_case:VnF \l__opm_dir_tl
+        {
+          {down}
+            {
+              \tl_if_in:NnF \l__opm_src_tl {.} {\tl_put_right:Nn \l__opm_src_tl {.south}}
+              \modeltexAnchor\opm@panchor{\l__opm_src_tl}
+              \path (\opm@panchor); \pgfgetlastxy{\opm@px}{\opm@py}
+              \dim_set:Nn \l__opm_ext_dim {-9999pt}
+              \clist_map_inline:Nn \l_tmpa_clist
+                {
+                  \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+                  \tl_if_in:NnF \l__opm_dst_tl {.} {\tl_put_right:Nn \l__opm_dst_tl {.north}}
+                  \modeltexAnchor\opm@canchor{\l__opm_dst_tl}
+                  \path (\opm@canchor); \pgfgetlastxy{\opm@cx}{\opm@cy}
+                  \dim_set:Nn \l__opm_ext_dim { \dim_max:nn {\l__opm_ext_dim} {\opm@cy} }
+                }
+              \dim_set:Nn \l__opm_hx_dim {\opm@px}
+              \dim_set:Nn \l__opm_hy_dim { \opm@py + \fp_to_dim:n { \opm@str@hubpos * (\dim_to_fp:n {\l__opm_ext_dim} - \dim_to_fp:n {\opm@py}) } }
+              \def\opm@rot{0}
+            }
+          {up}
+            {
+              \tl_if_in:NnF \l__opm_src_tl {.} {\tl_put_right:Nn \l__opm_src_tl {.north}}
+              \modeltexAnchor\opm@panchor{\l__opm_src_tl}
+              \path (\opm@panchor); \pgfgetlastxy{\opm@px}{\opm@py}
+              \dim_set:Nn \l__opm_ext_dim {9999pt}
+              \clist_map_inline:Nn \l_tmpa_clist
+                {
+                  \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+                  \tl_if_in:NnF \l__opm_dst_tl {.} {\tl_put_right:Nn \l__opm_dst_tl {.south}}
+                  \modeltexAnchor\opm@canchor{\l__opm_dst_tl}
+                  \path (\opm@canchor); \pgfgetlastxy{\opm@cx}{\opm@cy}
+                  \dim_set:Nn \l__opm_ext_dim { \dim_min:nn {\l__opm_ext_dim} {\opm@cy} }
+                }
+              \dim_set:Nn \l__opm_hx_dim {\opm@px}
+              \dim_set:Nn \l__opm_hy_dim { \opm@py + \fp_to_dim:n { \opm@str@hubpos * (\dim_to_fp:n {\l__opm_ext_dim} - \dim_to_fp:n {\opm@py}) } }
+              \def\opm@rot{180}
+            }
+          {right}
+            {
+              \tl_if_in:NnF \l__opm_src_tl {.} {\tl_put_right:Nn \l__opm_src_tl {.east}}
+              \modeltexAnchor\opm@panchor{\l__opm_src_tl}
+              \path (\opm@panchor); \pgfgetlastxy{\opm@px}{\opm@py}
+              \dim_set:Nn \l__opm_ext_dim {9999pt}
+              \clist_map_inline:Nn \l_tmpa_clist
+                {
+                  \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+                  \tl_if_in:NnF \l__opm_dst_tl {.} {\tl_put_right:Nn \l__opm_dst_tl {.west}}
+                  \modeltexAnchor\opm@canchor{\l__opm_dst_tl}
+                  \path (\opm@canchor); \pgfgetlastxy{\opm@cx}{\opm@cy}
+                  \dim_set:Nn \l__opm_ext_dim { \dim_min:nn {\l__opm_ext_dim} {\opm@cx} }
+                }
+              \dim_set:Nn \l__opm_hx_dim { \opm@px + \fp_to_dim:n { \opm@str@hubpos * (\dim_to_fp:n {\l__opm_ext_dim} - \dim_to_fp:n {\opm@px}) } }
+              \dim_set:Nn \l__opm_hy_dim {\opm@py}
+              \def\opm@rot{90}
+            }
+          {left}
+            {
+              \tl_if_in:NnF \l__opm_src_tl {.} {\tl_put_right:Nn \l__opm_src_tl {.west}}
+              \modeltexAnchor\opm@panchor{\l__opm_src_tl}
+              \path (\opm@panchor); \pgfgetlastxy{\opm@px}{\opm@py}
+              \dim_set:Nn \l__opm_ext_dim {-9999pt}
+              \clist_map_inline:Nn \l_tmpa_clist
+                {
+                  \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+                  \tl_if_in:NnF \l__opm_dst_tl {.} {\tl_put_right:Nn \l__opm_dst_tl {.east}}
+                  \modeltexAnchor\opm@canchor{\l__opm_dst_tl}
+                  \path (\opm@canchor); \pgfgetlastxy{\opm@cx}{\opm@cy}
+                  \dim_set:Nn \l__opm_ext_dim { \dim_max:nn {\l__opm_ext_dim} {\opm@cx} }
+                }
+              \dim_set:Nn \l__opm_hx_dim { \opm@px + \fp_to_dim:n { \opm@str@hubpos * (\dim_to_fp:n {\l__opm_ext_dim} - \dim_to_fp:n {\opm@px}) } }
+              \dim_set:Nn \l__opm_hy_dim {\opm@py}
+              \def\opm@rot{-90}
+            }
+        }
+        {\PackageError{modeltex-opm}{Unknown~structural~side~`\l__opm_dir_tl'~(use~auto,~down,~up,~right,~left)}{}}
+      \use:e
+        {
+          \exp_not:N \opm@draw@trihub {#1} {\exp_not:V \opm@lineopts} {\opm@rot}
+            {\dim_use:N \l__opm_hx_dim} {\dim_use:N \l__opm_hy_dim}
+        }
+      \use:e { \noexpand\draw[\exp_not:V \opm@lineopts] (\exp_not:V \opm@panchor) -- (opm@hub@apex); }
+      \path (opm@hub@base); \pgfgetlastxy{\opm@bx}{\opm@by}
+      \bool_lazy_or:nnTF { \str_if_eq_p:Vn \l__opm_dir_tl {down} } { \str_if_eq_p:Vn \l__opm_dir_tl {up} }
+        {
+          \dim_set:Nn \l__opm_bus_dim { (\opm@by + \l__opm_ext_dim) / 2 }
+          \use:e { \noexpand\draw[\exp_not:V \opm@lineopts] (opm@hub@base) -- (\opm@bx, \dim_use:N \l__opm_bus_dim); }
+          \clist_map_inline:Nn \l_tmpa_clist
+            {
+              \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+              \tl_if_in:NnF \l__opm_dst_tl {.}
+                {
+                  \str_if_eq:VnTF \l__opm_dir_tl {down}
+                    {\tl_put_right:Nn \l__opm_dst_tl {.north}}
+                    {\tl_put_right:Nn \l__opm_dst_tl {.south}}
+                }
+              \modeltexAnchor\opm@canchor{\l__opm_dst_tl}
+              \path (\opm@canchor); \pgfgetlastxy{\opm@cx}{\opm@cy}
+              \use:e
+                {
+                  \noexpand\draw[\exp_not:V \opm@lineopts]
+                    (\opm@bx, \dim_use:N \l__opm_bus_dim) -- (\opm@cx, \dim_use:N \l__opm_bus_dim) -- (\exp_not:V \opm@canchor);
+                }
+            }
+        }
+        {
+          \dim_set:Nn \l__opm_bus_dim { (\opm@bx + \l__opm_ext_dim) / 2 }
+          \use:e { \noexpand\draw[\exp_not:V \opm@lineopts] (opm@hub@base) -- (\dim_use:N \l__opm_bus_dim, \opm@by); }
+          \clist_map_inline:Nn \l_tmpa_clist
+            {
+              \ModelTeXResolveEndpoint \l__opm_dst_tl {##1}
+              \tl_if_in:NnF \l__opm_dst_tl {.}
+                {
+                  \str_if_eq:VnTF \l__opm_dir_tl {right}
+                    {\tl_put_right:Nn \l__opm_dst_tl {.west}}
+                    {\tl_put_right:Nn \l__opm_dst_tl {.east}}
+                }
+              \modeltexAnchor\opm@canchor{\l__opm_dst_tl}
+              \path (\opm@canchor); \pgfgetlastxy{\opm@cx}{\opm@cy}
+              \use:e
+                {
+                  \noexpand\draw[\exp_not:V \opm@lineopts]
+                    (\dim_use:N \l__opm_bus_dim, \opm@by) -- (\dim_use:N \l__opm_bus_dim, \opm@cy) -- (\exp_not:V \opm@canchor);
+                }
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \opm@draw@struct \opm_draw_struct_hub:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\OPMAggregate{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@struct{aggregate}{#1}{#2}{#3}}}
+    {\opm@draw@struct{aggregate}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMExhibit{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@struct{exhibit}{#1}{#2}{#3}}}
+    {\opm@draw@struct{exhibit}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMGeneralize{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@struct{generalize}{#1}{#2}{#3}}}
+    {\opm@draw@struct{generalize}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMInstantiate{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@struct{instantiate}{#1}{#2}{#3}}}
+    {\opm@draw@struct{instantiate}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{OPMTaggedLink} uses \cs{ModelTeXDefineConnectorCommand} and selects harpoon
+% (\texttt{Straight Barb[left]}) markers for \texttt{uni} (default), \texttt{bi}, or
+% \texttt{reciprocal}.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\mtopm@tagged}{opm/tagged}{style={opm tagged}}
+\def\opm@tag@mode{uni}\def\opm@tag@rest{}
+\def\opm@tmode@uni{1}\def\opm@tmode@bi{2}\def\opm@tmode@reciprocal{3}
+\pgfqkeys{/opm/tagged}{
+  uni/.code={\def\opm@tag@mode{uni}},
+  bi/.code={\def\opm@tag@mode{bi}},
+  reciprocal/.code={\def\opm@tag@mode{reciprocal}},
+  .unknown/.code={\modeltex@appendopt\opm@tag@rest{#1}}}
+\def\opm@draw@tagged#1#2#3#4{%
+  \begingroup
+  \opm@sync@mono
+  \def\opm@tag@mode{uni}\def\opm@tag@rest{}%
+  \pgfqkeys{/opm/tagged}{#1}%
+  \ifnum\csname opm@tmode@\opm@tag@mode\endcsname=1
+    \def\opm@tag@arr{arrows={-{Straight Barb[left,length=2.7mm,width=1.7mm]}}}%
+  \else
+    \def\opm@tag@arr{arrows={{Straight Barb[left,length=2.7mm,width=1.7mm]}-{Straight Barb[left,length=2.7mm,width=1.7mm]}}}%
+  \fi
+  \edef\opm@do{\noexpand\endgroup
+    \noexpand\mtopm@tagged[\opm@tag@arr\unexpanded\expandafter{\opm@tag@rest}]{\unexpanded{#2}}{\unexpanded{#3}}{\unexpanded{#4}}}%
+  \opm@do}
+\NewDocumentCommand\OPMTaggedLink{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@tagged{#1}{#2}{#3}{#4}}}
+    {\opm@draw@tagged{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Procedural Links, Event/Condition Modifiers, Lightning Invocation, and OPL}
+%
+% \cs{OPMConsume}, \cs{OPMResult}, \cs{OPMEffect}, \cs{OPMAgent}, and \cs{OPMInstrument}
+% delegate routing, semantic ports, and style resolution to
+% \cs{ModelTeXDefineConnectorCommand}. Passing \texttt{event} or \texttt{condition} places
+% a compact \texttt{e} or \texttt{c} badge near the process endpoint (at \texttt{0.82}
+% when the process is the target, or \texttt{0.18} on \cs{OPMEffect}). \cs{OPMInvoke}
+% computes a crisp three-segment Z-jog lightning bolt via TikZ \texttt{calc} outside
+% \cs{ExplSyntaxOn}.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\mtopm@consume}{opm/consume}{style={opm consume}}
+\ModelTeXDefineConnectorCommand{\mtopm@result}{opm/result}{style={opm result}}
+\ModelTeXDefineConnectorCommand{\mtopm@effect}{opm/effect}{style={opm effect}}
+\ModelTeXDefineConnectorCommand{\mtopm@agent}{opm/agent}{style={opm agent}}
+\ModelTeXDefineConnectorCommand{\mtopm@instrument}{opm/instrument}{style={opm instrument}}
+\ModelTeXDefineConnectorCommand{\mtopm@invoke@raw}{opm/invoke}{style={opm invoke}}
+\newcommand\opm@mod@badge[1]{%
+  {\setlength{\fboxsep}{1.1pt}\setlength{\fboxrule}{0.55pt}%
+   \fcolorbox{opm@ink}{white}{%
+     \normalfont\sffamily\bfseries\tiny\textcolor{opm@ink}{#1}}}}
+\def\opm@proc@mod{}\def\opm@proc@mpos{n}\def\opm@proc@mat{}\def\opm@proc@rest{}
+\pgfqkeys{/opm/proc}{
+  event/.code={\def\opm@proc@mod{e}},
+  condition/.code={\def\opm@proc@mod{c}},
+  mod pos/.store in=\opm@proc@mpos,
+  mod at/.store in=\opm@proc@mat,
+  .unknown/.code={\modeltex@appendopt\opm@proc@rest{#1}}}
+\def\opm@draw@proclink#1#2#3#4#5{% #1=cmd, #2=default-mat, #3=opts, #4=src, #5=dst
+  \begingroup
+  \opm@sync@mono
+  \def\opm@proc@mod{}\def\opm@proc@mpos{n}\def\opm@proc@mat{#2}\def\opm@proc@rest{}%
+  \pgfqkeys{/opm/proc}{#3}%
+  \ifx\opm@proc@mod\@empty
+    \edef\opm@do{\noexpand\endgroup
+      \noexpand#1[\unexpanded\expandafter{\opm@proc@rest}]{\unexpanded{#4}}{\unexpanded{#5}}{}}%
+  \else
+    \edef\opm@do{\noexpand\endgroup
+      \noexpand#1[label at=\opm@proc@mat,label pos=\opm@proc@mpos\unexpanded\expandafter{\opm@proc@rest}]{\unexpanded{#4}}{\unexpanded{#5}}{\noexpand\opm@mod@badge{\opm@proc@mod}}}%
+  \fi
+  \opm@do}
+\NewDocumentCommand\OPMConsume{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@proclink{\mtopm@consume}{0.82}{#1}{#2}{#3}}}
+    {\opm@draw@proclink{\mtopm@consume}{0.82}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMResult{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@proclink{\mtopm@result}{0.82}{#1}{#2}{#3}}}
+    {\opm@draw@proclink{\mtopm@result}{0.82}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMEffect{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@proclink{\mtopm@effect}{0.18}{#1}{#2}{#3}}}
+    {\opm@draw@proclink{\mtopm@effect}{0.18}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMAgent{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@proclink{\mtopm@agent}{0.82}{#1}{#2}{#3}}}
+    {\opm@draw@proclink{\mtopm@agent}{0.82}{#1}{#2}{#3}}}
+\NewDocumentCommand\OPMInstrument{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@proclink{\mtopm@instrument}{0.82}{#1}{#2}{#3}}}
+    {\opm@draw@proclink{\mtopm@instrument}{0.82}{#1}{#2}{#3}}}
+\def\opm@inv@shared{}\def\opm@inv@wp{}\def\opm@inv@rest{}
+\pgfqkeys{/opm/invoke}{
+  shared style/.store in=\opm@inv@shared,
+  waypoints/.store in=\opm@inv@wp,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\opm@inv@rest{#1}}}
+\def\opm@draw@invoke@bolt#1#2#3{% #1=opts, #2=src, #3=dst
+  \coordinate (opm@inv@a) at ($(#2)!0.42!(#3)!2.2mm!90:(#3)$);
+  \coordinate (opm@inv@b) at ($(#2)!0.58!(#3)!-2.2mm!90:(#3)$);
+  \draw[#1] (#2) -- (opm@inv@a) -- (opm@inv@b) -- (#3);}
+\ExplSyntaxOn
+\cs_new_protected:Npn \opm_draw_invoke:nnn #1#2#3
+  {
+    \group_begin:
+      \opm@sync@mono
+      \def\opm@inv@shared{}\def\opm@inv@wp{}\def\opm@inv@rest{}
+      \pgfqkeys{/opm/invoke}{#1}
+      \ifx\opm@inv@wp\@empty
+        \ModelTeXResolveEndpoint \l__opm_src_tl {#2}
+        \ModelTeXResolveEndpoint \l__opm_dst_tl {#3}
+        \modeltexAnchor \opm@fa {\l__opm_src_tl}
+        \modeltexAnchor \opm@fb {\l__opm_dst_tl}
+        \tl_set:Nn \l_tmpa_tl {opm/invoke}
+        \modeltex@resolve@shared \l_tmpa_tl \l__opm_style_tl
+        \modeltex@resolve@shared \opm@inv@shared \l_tmpb_tl
+        \edef\opm@inv@opts{opm~invoke
+          \ifx\l__opm_style_tl\@empty\else,\unexpanded\expandafter{\l__opm_style_tl}\fi
+          \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+          \int_compare:nNnT {\opm@dmono} = {1} {,draw=black,text=black}
+          \unexpanded\expandafter{\opm@inv@rest}}
+        \use:e
+          {
+            \exp_not:N \opm@draw@invoke@bolt
+              {\exp_not:V \opm@inv@opts}
+              {\exp_not:V \opm@fa}
+              {\exp_not:V \opm@fb}
+          }
+      \else
+        \use:e { \exp_not:N \mtopm@invoke@raw [\exp_not:n {#1}] {\exp_not:n {#2}} {\exp_not:n {#3}} {} }
+      \fi
+    \group_end:
+  }
+\cs_new_eq:NN \opm@draw@invoke \opm_draw_invoke:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\OPMInvoke{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\opm@draw@invoke{#1}{#2}{#3}}}
+    {\opm@draw@invoke{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{OPMOPL} places a clean OPL callout block below \texttt{current bounding box.south}
+% during phase~6 (\cs{ModelTeXViewAnnotation}), or at an explicit \texttt{at=} coordinate.
+%
+%    \begin{modeltexmanualcode}
+\def\opm@opl@at{}\def\opm@opl@shared{}\def\opm@opl@col{}\def\opm@opl@rest{}
+\pgfqkeys{/opm/opl}{
+  at/.store in=\opm@opl@at,
+  shared style/.store in=\opm@opl@shared,
+  color/.store in=\opm@opl@col,
+  .unknown/.code={\modeltex@appendopt\opm@opl@rest{#1}}}
+\def\opm@draw@opl#1#2{% #1=opts, #2=text
+  \begingroup
+  \opm@sync@mono
+  \def\opm@opl@at{}\def\opm@opl@shared{}\def\opm@opl@col{}\def\opm@opl@rest{}%
+  \pgfqkeys{/opm/opl}{#1}%
+  \def\opm@st{opm/opl}\modeltex@resolve@shared\opm@st\opm@sh
+  \modeltex@resolve@shared\opm@opl@shared\opm@ush
+  \edef\opm@opts{opm opl%
+    \ifx\opm@sh\@empty\else,\unexpanded\expandafter{\opm@sh}\fi
+    \ifx\opm@ush\@empty\else,\unexpanded\expandafter{\opm@ush}\fi
+    \ifnum\opm@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\opm@opl@col\@empty\else,fill=\opm@opl@col\fi
+    \fi
+    \unexpanded\expandafter{\opm@opl@rest}}%
+  \ifx\opm@opl@at\@empty
+    \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@opts},anchor=north,yshift=-6pt]
+      (opm@opl@box) at (current bounding box.south) {\unexpanded{#2}};}%
+  \else
+    \edef\opm@do{\noexpand\node[\unexpanded\expandafter{\opm@opts}]
+      (opm@opl@box) at \opm@opl@at {\unexpanded{#2}};}%
+  \fi
+  \opm@do
+  \endgroup}
+\NewDocumentCommand\OPMOPL{O{} +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\opm@draw@opl{#1}{#2}}}
+    {\opm@draw@opl{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-opm}
+\begin{document}
+% Test 1: SD basic procedural links, Things, essence/affiliation, and States
+\begin{opmdiagram}[kind=sd,name=opm-sd-basic,title={SD: Water Boiling}]
+  \OPMObject[physical,environmental,at={(-4.3,1.4)}]{person}{Person}
+  \OPMObject[physical,at={(-4.3,-1.2)}]{kettle}{Kettle}
+  \OPMProcess[physical,at={(0,0)}]{heating}{Water Heating}
+  \OPMObjectWithStates[physical,at={(4.8,0.4)}]{water}{Water}{cold/cold/initial,hot/hot/final}
+  \OPMObject[at={(0,-2.6)},minimum width=3.4cm,minimum height=1.5cm]{mode}{Kettle Mode}
+  \OPMState[default]{off}{mode}{off}
+  \OPMAgent{person}{heating}
+  \OPMInstrument{kettle}{heating}
+  \OPMConsume{cold}{heating}
+  \OPMResult{heating}{hot}
+  \OPMEffect{heating}{off}
+  \OPMOPL{Person handles Water Heating.\\Water Heating changes Water from cold to hot.}
+\end{opmdiagram}
+\typeout{OPM TEST sd-basic passed}
+
+% Test 2: All 4 structural triangle hubs (vertical and horizontal) + tagged harpoons
+\begin{opmdiagram}[kind=unfold,name=opm-structural,title={Unfolded: Structural Links}]
+  \OPMObject[at={(-5.0,2.2)}]{sys}{System}
+  \OPMObject[at={(-6.4,0)}]{modA}{Module A}
+  \OPMObject[at={(-3.6,0)}]{modB}{Module B}
+  \OPMObject[at={(-0.2,2.2)}]{sensor}{Sensor}
+  \OPMObject[at={(-1.5,0)}]{range}{Range}
+  \OPMObject[at={(1.1,0)}]{temp}{Temp}
+  \OPMObject[at={(4.4,2.2)}]{base}{Protocol}
+  \OPMObject[at={(3.1,0)}]{http}{HTTP}
+  \OPMObject[at={(5.7,0)}]{mqtt}{MQTT}
+  \OPMObject[at={(5.7,-2.2)}]{inst1}{MQTT \#1}
+  \OPMAggregate{sys}{modA,modB}
+  \OPMExhibit{sensor}{range,temp}
+  \OPMGeneralize{base}{http,mqtt}
+  \OPMInstantiate{mqtt}{inst1}
+  \OPMTaggedLink[uni,label pos=n]{modB}{sensor}{reads}
+  \OPMTaggedLink[bi,label pos=s]{temp}{http}{publishes}
+  \OPMTaggedLink[reciprocal,label pos=s]{modA}{modB}{syncs}
+\end{opmdiagram}
+\typeout{OPM TEST structural passed}
+
+% Test 3: SD1 In-Zooming (process + object), OPMStateGroup, OPMInvoke, and e/c modifiers
+\begin{opmdiagram}[kind=sd1,name=opm-sd1-inzoom,title={SD1: Automated Braking}]
+  \OPMObject[physical,at={(-5.2,1.5)}]{car}{Vehicle}
+  \OPMObject[physical,at={(-6.3,-0.8)}]{radar}{Radar}
+  \OPMObject[physical,at={(-4.1,-0.8)}]{brake}{Caliper}
+  \OPMProcess[at={(0,1.4)}]{sense}{Sensing}
+  \OPMProcess[at={(0,-0.2)}]{decide}{Deciding}
+  \OPMProcess[at={(0,-1.8)}]{act}{Braking}
+  \OPMState[initial,at={(4.3,0.2)}]{moving}{grp_speed}{moving}
+  \OPMState[final,at={(6.2,0.2)}]{stopped}{grp_speed}{stopped}
+  \OPMStateGroup{grp_speed}{Speed}{moving,stopped}
+  \OPMInZoom[process]{braking}{sense,decide,act}{Automated Braking}
+  \OPMAggregate{car}{radar,brake}
+  \OPMInstrument[event]{radar}{sense}
+  \OPMInstrument[condition]{brake}{act}
+  \OPMInvoke{sense}{decide}
+  \OPMInvoke{decide}{act}
+  \OPMEffect{act}{grp_speed}
+\end{opmdiagram}
+\typeout{OPM TEST sd1-inzoom passed}
+
+% Test 4: Pure B&W monochrome + scoped \ModelTeXSetStyle + isolation into plain TikZ
+\begin{opmdiagram}[kind=sd,monochrome,name=opm-mono,title={Monochrome Check}]
+  \OPMObject[physical,environmental,at={(-4,1)}]{op}{Operator}
+  \OPMObject[at={(-4,-1)}]{db}{Database}
+  \OPMProcess[physical,at={(0,0)}]{run}{Backup}
+  \OPMObjectWithStates[at={(4.5,0)}]{arch}{Archive}{empty/empty/initial,full/full/final}
+  \OPMAgent{op}{run}
+  \OPMInstrument{db}{run}
+  \OPMConsume{empty}{run}
+  \OPMResult{run}{full}
+  \OPMOPL{Operator handles Backup.}
+\end{opmdiagram}
+\begingroup
+\ModelTeXSetStyle{opm/process}{fill=yellow!20,draw=orange!80!black}
+\begin{opmdiagram}[kind=sd,name=opm-restyle]
+  \OPMProcess[at={(0,0)}]{p_styled}{Styled Process}
+\end{opmdiagram}
+\endgroup
+\begin{opmdiagram}[kind=sd,name=opm-default-after]
+  \OPMProcess[at={(0,0)}]{p_default}{Default Process}
+\end{opmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{OPM TEST monochrome-iso passed}
+
+% Test 5: OMG DD 1.1 model=/bounds=/ports=/waypoints= and Phase 1 validation suppression
+\begin{opmdiagram}[kind=sd,name=opm-omgdd]
+  \ModelTeXModelElement{dom-u}{OPMObject}{User}
+  \ModelTeXModelElement{dom-p}{OPMProcess}{Authenticate}
+  \OPMObject[model=dom-u,bounds={-3.5,0,2.6cm,1.1cm}]{u1}{User}
+  \OPMProcess[model=dom-p,bounds={2.0,0,3.0cm,1.3cm}]{p1}{Authenticate}
+  \ModelTeXViewPort{u1}{out}{east}
+  \ModelTeXViewPort{p1}{in}{west}
+  \OPMAgent[waypoints={(-0.7,0.8)}]{u1.out}{p1.in}
+\end{opmdiagram}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{opmdiagram}[kind=sd,name=opm-invalid]
+  \OPMObject[at={(0,0)}]{dup}{Obj}
+  \OPMProcess[at={(2,0)}]{dup}{DupProc}
+  \OPMState{badst}{missing_parent}{bad}
+  \OPMAgent{dup}{missing_proc}
+  \OPMInZoom{badiz}{dup,missing_member}{Broken}
+\end{opmdiagram}
+\endgroup
+\typeout{OPM TEST omgdd-invalid passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

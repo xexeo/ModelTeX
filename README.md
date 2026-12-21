@@ -2,23 +2,53 @@
 
 # ModelTeX-opm
 
-**Status:** In development (`v0.1.0-dev`)
+> **Status:** `v0.1.0` (OMG Diagram Definition 1.1) — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family.
 
-`modeltex-opm` is a LaTeX/TikZ package in the [ModelTeX](https://xexeo.github.io/ModelTeX/) family for **Object-Process Methodology (OPM / ISO 19450)** diagrams, built over `modeltex-base` (OMG Diagram Definition 1.1).
+LaTeX / TikZ package for **Object-Process Methodology (OPM / ISO 19450)** diagrams (Dori 2002, 2016), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-## Planned Scope
+- **Web page (EN):** https://xexeo.github.io/ModelTeX-opm/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-opm/pt/
+- **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
+- **Standalone examples:** [`examples/`](examples/)
+- **Repository:** https://github.com/xexeo/ModelTeX-opm
 
-1. **Things & States**: Objects (rectangles), Processes (ellipses), Essence (`physical` shaded / `informatical` flat), Affiliation (`systemic` solid / `environmental` dashed), and nested States (`normal`, `initial`, `final`, `default`).
-2. **Structural Links**: Aggregation–Participation, Exhibition–Characterization, Generalization–Specialization, Classification–Instantiation, and Tagged Structural Links (unidirectional/bidirectional harpoons).
-3. **Procedural Links**: Consumption, Result, Effect, Agent (filled lollipop), Instrument (hollow lollipop), Event/Condition (`e`/`c`) modifiers, and Invocation (lightning-bolt).
-4. **Refinement & OPL**: Process/Object In-Zooming (`SD` → `SD1`) and strict `[monochrome]` print mode.
+## Features
 
-## Documentation
+- **Diagram Environment (`opmdiagram`):**
+  - Registers `opm/sd` (`kind=sd`, default), `opm/sd1` (`kind=sd1`), and `opm/unfold` (`kind=unfold`), with optional `title=` OPD header badge and `[monochrome]` print mode.
+- **Things, States, and In-Zooming:**
+  - `\OPMObject` (green sharp box) and `\OPMProcess` (blue ellipse) with `physical` (crisp offset drop shadow) vs. `informatical` (flat) essence and `systemic` (solid) vs. `environmental` (dashed) affiliation.
+  - `\OPMState` (`initial`, `final`, `default`), `\OPMObjectWithStates`, and `\OPMStateGroup` (ochre/warm-tint rounded states nested inside objects).
+  - `\OPMInZoom` using `\ModelTeXViewGroup` for canonical SD→SD1 process and object in-zooming.
+- **Structural & Procedural Links + OPL:**
+  - Structural hubs with apexes pointing toward the parent: `\OPMAggregate` (solid triangle), `\OPMExhibit` (solid-in-hollow triangle), `\OPMGeneralize` (hollow triangle), `\OPMInstantiate` (dot-in-hollow triangle), and `\OPMTaggedLink` (`uni`/`bi`/`reciprocal` harpoons).
+  - Procedural links: `\OPMConsume`, `\OPMResult`, `\OPMEffect`, `\OPMAgent` (filled lollipop), `\OPMInstrument` (hollow lollipop), `event`/`condition` (`e`/`c`) modifiers, and lightning-bolt `\OPMInvoke`.
+  - `\OPMOPL` Object-Process Language callout blocks and strict pure black-and-white `[monochrome]` mode.
 
-- Website (EN): https://xexeo.github.io/ModelTeX-opm/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-opm/pt/
+## Build & Verify
+
+Requires `modeltex-base` (`v0.6.5+`) on `TEXINPUTS`:
+
+```sh
+latex -interaction=nonstopmode -halt-on-error modeltex-opm.ins
+pdflatex -interaction=nonstopmode -halt-on-error modeltex-opm-tests.tex
+lualatex -interaction=nonstopmode -halt-on-error modeltex-opm-tests.tex
+lualatex -interaction=nonstopmode -halt-on-error modeltex-opm.dtx
+lualatex -interaction=nonstopmode -halt-on-error modeltex-opm.dtx
+```
+
+## References
+
+- D. Dori, *Object-Process Methodology: A Holistic Systems Paradigm*, Springer Berlin Heidelberg, 2002. DOI: [`10.1007/978-3-642-56209-9`](https://doi.org/10.1007/978-3-642-56209-9).
+- D. Dori, *Model-Based Systems Engineering with OPM and SysML*, Springer New York, 2016. DOI: [`10.1007/978-1-4939-3295-5`](https://doi.org/10.1007/978-1-4939-3295-5).
+- ISO/PAS 19450:2015 and ISO 19450:2024 — *Automation systems and integration — Object-Process Methodology*.
+- OPCloud — Collaborative OPM Modeling Environment (https://www.opcloud.tech/).
+- OMG Diagram Definition (DD) 1.1 Specification (https://www.omg.org/spec/DD/1.1/).
 
 ## Author & License
 
-Geraldo Xexéo — Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro.
+**Geraldo Xexéo**  
+Programa de Engenharia de Sistemas e Computação, COPPE  
+Universidade Federal do Rio de Janeiro
+
 Distributed under the LaTeX Project Public License (LPPL) 1.3c.
