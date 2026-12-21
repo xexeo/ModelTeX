@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-eventtree` — Event Tree Analysis (IEC 62502:2010): Initiating Events, sequential mitigating barrier columns, binary & multi-state branching with probabilities, pass-throughs, outcomes, and sequence frequencies.
+- Nenhum.
 
 ## Notas do ModelTeX-dimensional
 
@@ -154,7 +154,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 | Feynman (alternativas antigas) | `axodraw2`, `feynmf` | Conferido | Não refazer: preferir `tikz-feynman` |
 | EXPRESS-G | `expressg` | Conferido | Cobertura da ISO 10303-11 não confirmada; `modeltex-expressg` segue no backlog |
 
-## Publicados (62, conforme o catálogo)
+## Publicados (63, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
 - modeltex-argument v0.1.0 — Diagramas de Argumentação — Modelo de Toulmin, Frameworks de Argumentação Abstrata e Bipolar de Dung e Mapas Estruturados de Argumentos sobre OMG DD 1.1.
@@ -176,6 +176,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-dmn v0.2.0 — Diagramas de Requisitos de Decisão (DRD) OMG DMN 1.6, dependências tipadas (informação, conhecimento, autoridade) e tabelas de decisão em LaTeX/TikZ.
 - modeltex-er v0.3.0 — Diagramas entidade-relacionamento nas notações Chen, pé-de-galinha (crow's foot), UML e IDEF1X a partir de uma única descrição, com pontas de cardinalidade em TikZ.
 - modeltex-essence v0.3.0 — Diagramas e cartões de estado imprimíveis OMG Essence 1.2 (SEMAT): alfas, grafos de estados, produtos de trabalho, atividades e práticas em LaTeX/TikZ.
+- modeltex-eventtree v0.1.0 — Árvores de eventos (IEC 62502): evento iniciador, barreiras binárias ou com vários estados, probabilidades condicionais, sequências e frequências calculadas.
 - modeltex-faulttree v0.1.0 — Análise por Árvore de Falhas (IEC 61025:2006 e NASA FTA) — eventos Topo/Básico/Não Desenvolvido/Casa/Transferência e portas AND, OR, PAND, XOR, Votação e Inibição sobre OMG DD 1.1.
 - modeltex-feature v0.1.0 — Modelos de características FODA (Kang et al. 1990 / FeatureIDE) para Linhas de Produtos de Software com relações obrigatórias, opcionais, XOR/OR e restrições transversais.
 - modeltex-flowchart v0.2.0 — Fluxogramas tradicionais ISO 5807:1985 de dados, programas e sistemas construídos nativamente sobre OMG DD 1.1 (modeltex-base): todos os 23 símbolos normativos, links zigue-zague e waypoints.
