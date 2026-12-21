@@ -1,0 +1,192 @@
+%%
+%% This is file `modeltex-sankey-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-sankey.dtx  (with options: `test')
+%%
+%% IMPORTANT NOTICE:
+%%
+%% For the copyright see the source file.
+%%
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-sankey-tests.tex.
+%%
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-sankey.dtx.
+%%
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-sankey}
+\ExplSyntaxOn
+\msg_new:nnn {sankey-test} {failed} {#1}
+\NewDocumentCommand \SankeyTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {sankey-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \SankeyTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.1pt}
+      {\msg_fatal:nnn {sankey-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \SankeyTestAssertHeight {m m}
+  {
+    \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#1}{north}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{south}}
+    \dim_set:Nn \l_tmpa_dim {\l_tmpa_dim - \l_tmpb_dim}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.15pt}
+      {\msg_fatal:nnn {sankey-test} {failed} {Unexpected~height~for~'#1':~got~\dim_use:N\l_tmpa_dim,~expected~#2.}}
+  }
+\NewDocumentCommand \SankeyTestAssertOutgoingHeight {m m}
+  {
+    \prop_get:NnNTF \l__sk_node_out_cursor_prop {#1} \l_tmpa_tl
+      {
+        \fp_compare:nNnF {abs(\l_tmpa_tl - (#2))} < {0.00001}
+          {\msg_fatal:nnn {sankey-test} {failed} {Unexpected~outgoing~slice~height~for~'#1'.}}
+      }
+      {\msg_fatal:nnn {sankey-test} {failed} {Missing~outgoing~slices~for~'#1'.}}
+  }
+\NewDocumentCommand \SankeyTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {sankey-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{sankeydiagram}[name=sankey-two-stage,scale=0.04,unit=MW,title={Two-Stage Split and Loss}]
+  \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
+  \SankeyNode[at={(4,0)}]{boiler}{Boiler}
+  \SankeyNode[at={(8,0.6)}]{useful}{Useful Steam}
+  \SankeyFlow{fuel}{boiler}{100}
+  \SankeyFlow[label={Steam}]{boiler}{useful}{70}
+  \SankeyLoss[drop=1.5cm,reach=1.3cm,label={Flue Loss}]{boiler}{flue}{30}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertExists{fuel}%
+    \SankeyTestAssertExists{boiler}%
+    \SankeyTestAssertExists{useful}%
+    \SankeyTestAssertExists{flue}%
+    \SankeyTestAssertX{fuel}{0cm}%
+    \SankeyTestAssertX{boiler}{4cm}%
+    \SankeyTestAssertX{useful}{8cm}%
+    \SankeyTestAssertHeight{fuel}{4.0cm}%
+    \SankeyTestAssertHeight{boiler}{4.0cm}%
+    \SankeyTestAssertHeight{useful}{2.8cm}%
+    \SankeyTestAssertOutgoingHeight{boiler}{4.0}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST two-stage passed}
+
+\begin{sankeydiagram}[name=sankey-three-stage,scale=0.035,unit=MW]
+  \SankeyNode[at={(0,1.2)}]{coal}{Coal}
+  \SankeyNode[at={(0,-1.2)}]{gas}{Natural Gas}
+  \SankeyNode[at={(4,0)}]{plant}{Power Plant}
+  \SankeyNode[at={(8,1.5)}]{elec}{Electricity}
+  \SankeyNode[at={(8,-0.2)}]{heat}{District Heat}
+  \SankeyFlow{coal}{plant}{60}
+  \SankeyFlow{gas}{plant}{40}
+  \SankeyFlow[label={Power}]{plant}{elec}{38}
+  \SankeyFlow[label={Heat}]{plant}{heat}{18}
+  \SankeyLoss[drop=1.4cm,reach=1.2cm,label={Flue}]{plant}{flue}{12}
+  \SankeyLoss[drop=1.8cm,reach=2.4cm,label={Condenser}]{plant}{cond}{32}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertExists{coal}%
+    \SankeyTestAssertExists{gas}%
+    \SankeyTestAssertExists{plant}%
+    \SankeyTestAssertExists{elec}%
+    \SankeyTestAssertExists{heat}%
+    \SankeyTestAssertHeight{coal}{2.1cm}%
+    \SankeyTestAssertHeight{gas}{1.4cm}%
+    \SankeyTestAssertHeight{plant}{3.5cm}%
+    \SankeyTestAssertHeight{elec}{1.33cm}%
+    \SankeyTestAssertHeight{heat}{0.63cm}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST three-stage passed}
+
+\begin{sankeydiagram}[name=sankey-conserve-warn,scale=0.04,conserve=warn]
+  \SankeyNode[at={(0,0)}]{a}{Source}
+  \SankeyNode[at={(3.5,0)}]{b}{Intermediate}
+  \SankeyNode[at={(7,0)}]{c}{Sink}
+  \SankeyFlow{a}{b}{100}
+  \SankeyFlow{b}{c}{85}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertHeight{b}{4.0cm}%
+  }
+\end{sankeydiagram}
+\begin{sankeydiagram}[name=sankey-conserve-off,scale=0.04,conserve=off]
+  \SankeyNode[at={(0,0)}]{a2}{Source}
+  \SankeyNode[at={(3.5,0)}]{b2}{Intermediate}
+  \SankeyNode[at={(7,0)}]{c2}{Sink}
+  \SankeyFlow{a2}{b2}{100}
+  \SankeyFlow{b2}{c2}{85}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertHeight{b2}{4.0cm}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST conserve passed}
+
+\begin{sankeydiagram}[monochrome,name=sankey-mono-opt,scale=0.035,unit=t]
+  \SankeyNode[at={(0,0)}]{in}{Input}
+  \SankeyNode[at={(4,0.8)}]{p1}{Product A}
+  \SankeyNode[at={(4,-0.8)}]{p2}{Product B}
+  \SankeyFlow{in}{p1}{55}
+  \SankeyFlow{in}{p2}{25}
+  \SankeyLoss[drop=1.3cm,reach=1.2cm,label={Waste}]{in}{w}{20}
+\end{sankeydiagram}
+\begingroup
+\ModelTeXSetStyle{sankey/node}{draw=blue,line width=1pt}
+\ModelTeXSetStyle{sankey/flow}{draw=black!40,line width=0.3pt}
+\begin{sankeydiagram}[name=sankey-restyle,scale=0.03]
+  \SankeyNode[at={(0,0)}]{r1}{R1}
+  \SankeyNode[at={(3.5,0)}]{r2}{R2}
+  \SankeyFlow{r1}{r2}{50}
+\end{sankeydiagram}
+\endgroup
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ Isolated};
+\end{tikzpicture}
+\typeout{SANKEY TEST monochrome-iso passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{sankeydiagram}[name=sankey-invalid]
+  \SankeyNode[at={(0,0)},model=missing_model]{n1}{A}
+  \SankeyNode[at={(3,0)}]{n1}{Duplicate}
+  \SankeyFlow{n1}{missing_dst}{50}
+  \SankeyFlow{n1}{n1}{0}
+  \SankeyLoss{n1}{loss1}{-10}
+\end{sankeydiagram}
+\endgroup
+\begin{sankeydiagram}[name=sankey-omgdd,scale=0.035,unit={\%},curviness=0.5]
+  \ModelTeXModelElement{dom-src}{EnergySource}{Primary Input}
+  \ModelTeXModelElement{dom-dst}{EnergySink}{Final Output}
+  \SankeyNode[model=dom-src,bounds={0,0,0.42cm,1cm}]{o0}{Input}
+  \SankeyNode[model=dom-dst,bounds={5,0.4,0.42cm,1cm}]{o1}{Output}
+  \SankeyFlow[label={Delivered}]{o0}{o1}{80}
+  \SankeyLoss[drop=1.3cm,reach=1.2cm,label={Loss}]{o0}{oloss}{20}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertModel{o0}{dom-src}%
+    \SankeyTestAssertModel{o1}{dom-dst}%
+    \SankeyTestAssertX{o0}{0cm}%
+    \SankeyTestAssertX{o1}{5cm}%
+    \SankeyTestAssertHeight{o0}{3.5cm}%
+    \SankeyTestAssertHeight{o1}{2.8cm}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST validation-omgdd passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-sankey-tests.tex'.
