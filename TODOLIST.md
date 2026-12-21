@@ -183,7 +183,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-machinations v0.1.0 — Diagramas Machinations de economia interna de jogos (Dormans 2010) com Fontes, Poços, Drenos, Conversores, Traders, Portões, Atrasos e fluxos de recursos/estado.
 - modeltex-msc v0.1.0 — Message Sequence Charts (ITU-T Z.120) — linhas de vida, barras de término, mensagens, gates de moldura, condições hexagonais, timers ampulheta, corregions e expressões inline sobre OMG DD 1.1.
 - modeltex-nassi v0.1.0 — Diagramas Nassi–Shneiderman (estrutogramas / DIN 66261) para algoritmos estruturados — sequências, seleções, casos, laços e paralelismo — em LaTeX/TikZ.
-- modeltex-neural v0.1.0 — Redes neurais: camadas com formas e parâmetros calculados, validação, neurônio, células RNN/LSTM/GRU e rede desenrolada. Faltam as vistas de neurônios, volumétrica e de grafo (ver `ESPECIFICACAO.md` do pacote).
+- modeltex-neural v0.2.0 — Redes neurais: camadas com formas e parâmetros calculados, vistas por neurônios, volumes e grafo, células RNN/LSTM/GRU, dilatações, RNN dobrada e transformer. Faltam blocos reutilizáveis e zoom de camada (ver `ESPECIFICACAO.md` do pacote).
 - modeltex-ontology v0.1.0 — Diagramas de ontologias W3C OWL 2 na notação VOWL 2.0 — círculos de classes, datatypes, caixas de propriedades azuis/verdes, operadores e cardinalidades sobre OMG DD 1.1.
 - modeltex-opm v0.1.0 — Metodologia Objeto-Processo (ISO 19450 / Dov Dori) — Objetos, Processos, Estados, Enlaces Estruturais e Procedurais e In-Zooming SD→SD1 sobre OMG DD 1.1.
 - modeltex-organogram v0.2.0 — Organogramas, árvores EAP/WBS e hierarquias organizacionais gerados a partir de descrições concisas, com conexões ortogonais e papéis de assessoria.
