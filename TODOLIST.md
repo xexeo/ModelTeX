@@ -45,11 +45,10 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
-## Em seguida (itens 3 a 14)
+## Em seguida (itens 4 a 14)
 
 Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` foi reservado primeiro por escolha expressa do autor. Itens marcados "a conferir" não tiveram a referência verificada na web.
 
-3. Ampliação do `modeltex-block` (pacote existente) — Blocos no estilo Simulink e Xcos: fontes de sinal, integrador, atraso, multiplexador e demultiplexador, scope e tabela de consulta. Confirmar no `.dtx` o que já existe antes de especificar.
 4. `modeltex-skillatoms` — Cadeias de habilidades (*skill atoms* e *skill chains*). Referência a conferir: Cook, D. (2007), *The Chemistry of Game Design*.
 5. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
 6. Perfil de `modeltex-automata` — Máquinas de estados com fluxo, no estilo Stateflow (referência a conferir). Comparar com o perfil de Statecharts e com `modeltex-flowchart`.
@@ -162,7 +161,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-automata v0.1.0 — Autômatos finitos e Statecharts de Harel em LaTeX/TikZ, com perfis distintos.
 - modeltex-base v0.6.1 — Base compartilhada do ecossistema ModelTeX: inclusão proporcional de figuras (\diagram, \diagramfit), nós/ligações base, rotas retas/curvas/ortogonais e chaves de rótulo.
 - modeltex-bayes v0.1.0 — Modelos Gráficos Probabilísticos — Redes Bayesianas (DAGs), Campos Aleatórios de Markov, Grafos de Fatores e Notação de Placas Aninhadas sobre OMG DD 1.1.
-- modeltex-block v0.1.0 — Diagramas de Blocos de Sistemas de Controle (Ogata / Åström & Murray / Simulink) — Funções de Transferência, Somadores, Ganhos, blocos Não Lineares e Realimentação sobre OMG DD 1.1.
+- modeltex-block v0.2.0 — Diagramas de Blocos de Sistemas de Controle (Ogata / Åström & Murray / Simulink) — Funções de Transferência, Somadores, Ganhos, blocos Não Lineares e Realimentação sobre OMG DD 1.1. Desde a 0.2.0, blocos de simulação no estilo Simulink/Xcos (fontes, integrador, atraso, mux/demux, scope e tabela de consulta).
 - modeltex-bmm v0.2.0 — Diagramas OMG BMM 1.3 (Business Motivation Model): fins (visão, metas, objetivos), meios (missão, estratégias, táticas), influenciadores, avaliações e relações.
 - modeltex-bondgraph v0.1.0 — Bond Graphs para Sistemas Físicos e Mecatrônicos Multidomínio (Paynter; Karnopp et al.) — Fontes, R/C/I, Junções 0/1, TF/GY, Meias-Setas e Traços Causais.
 - modeltex-bpmn — Diagramas de processos e colaboração OMG BPMN 2.0 em LaTeX/TikZ, com raias, pools, gateways, eventos de borda, importação LuaLaTeX (.bpmn/.bpm) e conversor Python.
