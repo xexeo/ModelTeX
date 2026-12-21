@@ -116,6 +116,14 @@ Ideias anotadas a pedido do autor. Não estão na fila nem no backlog, e não au
 - Perfil de busca no `modeltex-trees` — Árvores de busca, minimax, poda alfa-beta e A* com custos. Especificar junto com `modeltex-gametree` para não duplicar minimax.
 - `modeltex-semnet` — Redes semânticas, *frames* e grafos conceituais de Sowa.
 - `modeltex-agents` — Fluxos de LLM, RAG, ferramentas e sistemas multiagente; não se achou notação estável.
+- Diagramas de requisitos ainda não explorados (levantados em 2026-12-21; referências de memória, a conferir; falta pesquisar se já há pacotes LaTeX):
+  - *Problem Frames* (M. Jackson, 2001): máquina, domínios do mundo e requisito. Seria o primeiro a considerar.
+  - Mapa de histórias, *user story mapping* (Patton, 2014): atividades, tarefas e fatias de entrega; pacote ou canvaskit.
+  - *Event Storming* (Brandolini): eventos, comandos, atores e políticas em linha do tempo.
+  - *Impact Mapping* (Adzic, 2012): objetivo, atores, impactos e entregas; talvez perfil de `modeltex-goals`.
+  - Modelos RML (Beatty e Chen, 2012, *Visual Models for Software Requirements*): conferir antes a sobreposição com pacotes existentes.
+  - *Service Blueprint* (Shostack, 1984): jornada ligada aos processos internos; canvaskit ou pacote.
+  - *Example Mapping* (Wynne): cartões de regra, exemplo e dúvida; canvaskit.
 
 ## Não fazer: já há bons pacotes LaTeX
 
