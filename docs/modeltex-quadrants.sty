@@ -5,11 +5,13 @@
 %% The original source files were:
 %%
 %% modeltex-quadrants.dtx  (with options: `package')
-%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o. LPPL 1.3c or later.
 %% Generated file. Edit the dtx source.
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
-\ProvidesPackage{modeltex-quadrants}[2026/12/20 v0.2.0 Quadrant charts and analysis cubes]
+\ProvidesPackage{modeltex-quadrants}[2026/12/20 v0.3.0 Quadrant charts and analysis cubes]
 \RequirePackage{modeltex-basic}[2026/12/20]
+\usetikzlibrary{calc}
+\usetikzlibrary{arrows.meta}
 \definecolor{mtQuadrantInk}{HTML}{274269}
 \definecolor{mtQuadrantOne}{HTML}{E4F1F6}
 \definecolor{mtQuadrantTwo}{HTML}{E8EDF9}
@@ -21,10 +23,21 @@
   analysis title/.style={font=\small\bfseries,text=mtQuadrantInk,align=center},
   analysis mark/.style={circle,fill=mtQuadrantInk,inner sep=1.9pt},
   analysis label/.style={font=\small,text=mtQuadrantInk,align=center,inner sep=2pt},
-  analysis cube back/.style={analysis axes,densely dotted,draw=mtQuadrantInk!55}
+  analysis cube back/.style={analysis axes,densely dotted,draw=mtQuadrantInk!55},
+  analysis chart title/.style={font=\large\bfseries,text=mtQuadrantInk,align=center,inner sep=4pt},
+  analysis tick/.style={font=\footnotesize,text=mtQuadrantInk,inner sep=3pt},
+  analysis grid/.style={draw=mtQuadrantInk!12,line width=.3pt},
+  analysis center/.style={font=\large\bfseries,text=mtQuadrantInk,align=center},
+  analysis band/.style={draw=mtQuadrantInk!70,line width=.4pt},
+  analysis band label/.style={font=\footnotesize,text=mtQuadrantInk,align=center},
+  analysis arrow/.style={draw=mtQuadrantInk},
+  analysis arrow axis/.style={draw=mtQuadrantInk!45,line width=1.2pt,-{Stealth[length=3mm]}}
 }
 \newif\ifmtanalysis@collect
 \newif\ifmtanalysis@mono
+\newif\ifmtanalysis@grid
+\newif\ifmtanalysis@frame
+\newif\ifmtanalysis@arrows
 \newcount\mtanalysis@point
 \newcommand\mtanalysis@palette{%
   \ifmtanalysis@mono
@@ -36,7 +49,8 @@
     \colorlet{mtQuadrantFour}{white}%
     \def\mtquadrantcolorll{white}\def\mtquadrantcolorlr{white}%
     \def\mtquadrantcolorul{white}\def\mtquadrantcolorur{white}%
-    \tikzset{analysis split/.append style={draw=black},
+    \tikzset{analysis split/.append style={draw=black},analysis grid/.append style={draw=black!35},
+      analysis arrow axis/.append style={draw=black},analysis arrow/.append style={draw=black},
       analysis cube back/.append style={draw=black}}%
   \fi}
 \long\def\mtanalysis@shape#1#2{%
@@ -65,7 +79,22 @@
   lower right color/.store in=\mtquadrantcolorlr,
   upper left color/.store in=\mtquadrantcolorul,
   upper right color/.store in=\mtquadrantcolorur,
+  title/.store in=\mtquadranttitle,
+  region opacity/.store in=\mtquadrantopacity,
+  arrow width/.store in=\mtquadrantarrowwidth,arrow length/.store in=\mtquadrantarrowlength,
+  x step/.store in=\mtquadrantxstep,y step/.store in=\mtquadrantystep,
+  grid/.is if=mtanalysis@grid,frame/.is if=mtanalysis@frame,arrow axes/.is if=mtanalysis@arrows,
+  decimal separator/.store in=\mtquadrantdecsep,
+  upper left center/.store in=\mtquadrantcenterul,upper right center/.store in=\mtquadrantcenterur,
+  lower left center/.store in=\mtquadrantcenterll,lower right center/.store in=\mtquadrantcenterlr,
+  x bands/.store in=\mtquadrantxbands,y bands/.store in=\mtquadrantybands,
+  x band colors/.store in=\mtquadrantxbandcolors,y band colors/.store in=\mtquadrantybandcolors,
+  band size/.store in=\mtquadrantbandsize,x label position/.store in=\mtquadrantxlabelpos,
   defaults/.style={collect=false,monochrome=false,width=100mm,height=64mm,x min=0,x max=1,y min=0,y max=1,
+    title={},region opacity=1,arrow width=1.6pt,arrow length=10mm,x step=0,y step=0,grid=false,frame=true,arrow axes=false,decimal separator={.},
+    upper left center={},upper right center={},lower left center={},lower right center={},
+    x bands={},y bands={},x band colors={mtQuadrantTwo,mtQuadrantOne},
+    y band colors={mtQuadrantTwo,mtQuadrantThree},band size=5mm,x label position=below,
     x split=auto,y split=auto,x label={},y label={},upper left={},upper right={},
     lower left={},lower right={},lower left color=mtQuadrantThree,
     lower right color=mtQuadrantFour,upper left color=mtQuadrantTwo,
@@ -88,27 +117,110 @@
     \pgfkeys{/modeltex quadrants,x min=0,x max=1,y min=0,y max=1,x split=.5,y split=.5}%
   \fi
 }
+\def\mtq@pair#1#2#3,#4\relax{\def#1{#3}\def#2{#4}}
+\def\mtq@above{above}
+\newcommand{\mtq@center}[4]{%
+  \ifx#2\@empty\else\node[analysis center,name=analysis-center-#1] at (#3,#4) {#2};\fi}
+\newcommand{\mtq@ticks}{%
+  \pgfmathparse{\mtquadrantxstep>0}%
+  \ifdim\pgfmathresult pt>0pt
+    \pgfmathtruncatemacro{\mtq@nx}{(\mtquadrantxmax-\mtquadrantxmin)/\mtquadrantxstep+0.001}%
+    \foreach \mtk in {0,...,\mtq@nx}{%
+      \pgfmathsetmacro{\mtv}{\mtquadrantxmin+\mtk*\mtquadrantxstep}%
+      \pgfmathtruncatemacro{\mtn}{\mtk+1}%
+      \pgfmathsetmacro{\mtq@tx}{(\mtv-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}%
+      \ifmtanalysis@grid\draw[analysis grid] (\mtq@tx,0)--(\mtq@tx,1);\fi
+      \node[analysis tick,below,name=analysis-xtick-\mtn] at (\mtq@tx,0)
+        {\pgfmathprintnumber[fixed,precision=3,set decimal separator={{\mtquadrantdecsep}}]{\mtv}};}%
+  \fi
+  \pgfmathparse{\mtquadrantystep>0}%
+  \ifdim\pgfmathresult pt>0pt
+    \pgfmathtruncatemacro{\mtq@ny}{(\mtquadrantymax-\mtquadrantymin)/\mtquadrantystep+0.001}%
+    \foreach \mtk in {0,...,\mtq@ny}{%
+      \pgfmathsetmacro{\mtv}{\mtquadrantymin+\mtk*\mtquadrantystep}%
+      \pgfmathtruncatemacro{\mtn}{\mtk+1}%
+      \pgfmathsetmacro{\mtq@ty}{(\mtv-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}%
+      \ifmtanalysis@grid\draw[analysis grid] (0,\mtq@ty)--(1,\mtq@ty);\fi
+      \node[analysis tick,left,name=analysis-ytick-\mtn] at (0,\mtq@ty)
+        {\pgfmathprintnumber[fixed,precision=3,set decimal separator={{\mtquadrantdecsep}}]{\mtv}};}%
+  \fi}
+\newcommand{\mtq@bands}{%
+  \ifx\mtquadrantxbands\@empty\else
+    \expandafter\mtq@pair\expandafter\mtq@xta\expandafter\mtq@xtb\mtquadrantxbands\relax
+    \expandafter\mtq@pair\expandafter\mtq@xca\expandafter\mtq@xcb\mtquadrantxbandcolors\relax
+    \ifmtanalysis@mono\def\mtq@xca{white}\def\mtq@xcb{white}\fi
+    \pgfmathsetlengthmacro\mtq@bh{\mtquadrantbandsize/2}%
+    \pgfmathsetmacro\mtq@m@a{\mtquadrantxs/2}\pgfmathsetmacro\mtq@m@b{(1+\mtquadrantxs)/2}%
+    \path[analysis band,fill=\mtq@xca] (0,1)--(\mtquadrantxs,1)--([yshift=\mtquadrantbandsize]\mtquadrantxs,1)--([yshift=\mtquadrantbandsize]0,1)--cycle;
+    \path[analysis band,fill=\mtq@xcb] (\mtquadrantxs,1)--(1,1)--([yshift=\mtquadrantbandsize]1,1)--([yshift=\mtquadrantbandsize]\mtquadrantxs,1)--cycle;
+    \node[analysis band label,name=analysis-xband-1] at ([yshift=\mtq@bh]\mtq@m@a,1) {\mtq@xta};
+    \node[analysis band label,name=analysis-xband-2] at ([yshift=\mtq@bh]\mtq@m@b,1) {\mtq@xtb};
+  \fi
+  \ifx\mtquadrantybands\@empty\else
+    \expandafter\mtq@pair\expandafter\mtq@yta\expandafter\mtq@ytb\mtquadrantybands\relax
+    \expandafter\mtq@pair\expandafter\mtq@yca\expandafter\mtq@ycb\mtquadrantybandcolors\relax
+    \ifmtanalysis@mono\def\mtq@yca{white}\def\mtq@ycb{white}\fi
+    \pgfmathsetlengthmacro\mtq@bh{\mtquadrantbandsize/2}%
+    \pgfmathsetmacro\mtq@m@a{(1+\mtquadrantys)/2}\pgfmathsetmacro\mtq@m@b{\mtquadrantys/2}%
+    \path[analysis band,fill=\mtq@yca] (0,\mtquadrantys)--(0,1)--([xshift=-\mtquadrantbandsize]0,1)--([xshift=-\mtquadrantbandsize]0,\mtquadrantys)--cycle;
+    \path[analysis band,fill=\mtq@ycb] (0,0)--(0,\mtquadrantys)--([xshift=-\mtquadrantbandsize]0,\mtquadrantys)--([xshift=-\mtquadrantbandsize]0,0)--cycle;
+    \node[analysis band label,rotate=90,name=analysis-yband-1] at ([xshift=-\mtq@bh]0,\mtq@m@a) {\mtq@yta};
+    \node[analysis band label,rotate=90,name=analysis-yband-2] at ([xshift=-\mtq@bh]0,\mtq@m@b) {\mtq@ytb};
+  \fi}
 \newcommand{\mtquadrantdraw}{%
-  \fill[\mtquadrantcolorll] (0,0) rectangle (\mtquadrantxs,\mtquadrantys);
-  \fill[\mtquadrantcolorlr] (\mtquadrantxs,0) rectangle (1,\mtquadrantys);
-  \fill[\mtquadrantcolorul] (0,\mtquadrantys) rectangle (\mtquadrantxs,1);
-  \fill[\mtquadrantcolorur] (\mtquadrantxs,\mtquadrantys) rectangle (1,1);
-  \draw[analysis axes] (0,0) rectangle (1,1);
-  \draw[analysis split] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
-  \draw[analysis split] (0,\mtquadrantys) -- (1,\mtquadrantys);
+  \fill[\mtquadrantcolorll,fill opacity=\mtquadrantopacity] (0,0) rectangle (\mtquadrantxs,\mtquadrantys);
+  \fill[\mtquadrantcolorlr,fill opacity=\mtquadrantopacity] (\mtquadrantxs,0) rectangle (1,\mtquadrantys);
+  \fill[\mtquadrantcolorul,fill opacity=\mtquadrantopacity] (0,\mtquadrantys) rectangle (\mtquadrantxs,1);
+  \fill[\mtquadrantcolorur,fill opacity=\mtquadrantopacity] (\mtquadrantxs,\mtquadrantys) rectangle (1,1);
+  \mtq@ticks
+  \ifmtanalysis@frame\draw[analysis axes] (0,0) rectangle (1,1);\fi
+  \ifmtanalysis@arrows
+    \draw[analysis arrow axis] (0,\mtquadrantys) -- (1,\mtquadrantys);
+    \draw[analysis arrow axis] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
+  \else
+    \draw[analysis split] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
+    \draw[analysis split] (0,\mtquadrantys) -- (1,\mtquadrantys);
+  \fi
   \node[analysis title,below right] at (0,1) {\mtquadrantul};
   \node[analysis title,below right] at (\mtquadrantxs,1) {\mtquadrantur};
   \node[analysis title,below right] at (0,\mtquadrantys) {\mtquadrantll};
   \node[analysis title,below right] at (\mtquadrantxs,\mtquadrantys) {\mtquadrantlr};
-  \node[analysis label,below] at (.5,0) {\mtquadrantxlabel};
-  \node[analysis label,above,rotate=90] at (0,.5) {\mtquadrantylabel};
+  \pgfmathsetmacro\mtq@cxl{\mtquadrantxs/2}\pgfmathsetmacro\mtq@cxr{(1+\mtquadrantxs)/2}%
+  \pgfmathsetmacro\mtq@cyl{\mtquadrantys/2}\pgfmathsetmacro\mtq@cyu{(1+\mtquadrantys)/2}%
+  \mtq@center{ul}{\mtquadrantcenterul}{\mtq@cxl}{\mtq@cyu}
+  \mtq@center{ur}{\mtquadrantcenterur}{\mtq@cxr}{\mtq@cyu}
+  \mtq@center{ll}{\mtquadrantcenterll}{\mtq@cxl}{\mtq@cyl}
+  \mtq@center{lr}{\mtquadrantcenterlr}{\mtq@cxr}{\mtq@cyl}
+  \mtq@bands
+  \pgfmathparse{\mtquadrantxstep>0}\ifdim\pgfmathresult pt>0pt\def\mtq@xshift{-1.2em}\else\def\mtq@xshift{0pt}\fi
+  \pgfmathparse{\mtquadrantystep>0}\ifdim\pgfmathresult pt>0pt\def\mtq@yshift{-1.6em}\else\def\mtq@yshift{0pt}\fi
+  \ifx\mtquadrantxbands\@empty\def\mtq@bandx{0pt}\else\def\mtq@bandx{\mtquadrantbandsize}\fi
+  \ifx\mtquadrantybands\@empty\def\mtq@bandy{0pt}\else\def\mtq@bandy{\mtquadrantbandsize}\fi
+  \pgfmathsetlengthmacro\mtq@ylsh{\mtq@yshift-\mtq@bandy}%
+  \def\mtq@tshift{0pt}%
+  \ifmtanalysis@arrows
+    \node[analysis label,above left] at (1,\mtquadrantys) {\mtquadrantxlabel};
+    \node[analysis label,xshift=-3pt,above,rotate=90] at (\mtquadrantxs,.8) {\mtquadrantylabel};
+  \else
+  \ifx\mtquadrantxlabelpos\mtq@above
+    \node[analysis label,above,yshift=\mtq@bandx] at (.5,1) {\mtquadrantxlabel};
+    \pgfmathsetlengthmacro\mtq@tshift{\mtq@bandx+1.8em}%
+  \else
+    \node[analysis label,below,yshift=\mtq@xshift] at (.5,0) {\mtquadrantxlabel};
+    \pgfmathsetlengthmacro\mtq@tshift{\mtq@bandx}%
+  \fi
+  \node[analysis label,xshift=\mtq@ylsh,above,rotate=90] at (0,.5) {\mtquadrantylabel};
+  \fi
+  \ifx\mtquadranttitle\@empty\else
+    \node[analysis chart title,above,yshift=\mtq@tshift,name=analysis-title] at (.5,1) {\mtquadranttitle};
+  \fi
 }
 \NewDocumentEnvironment{analysisquadrants}{O{}}
   {%
     \pgfkeys{/modeltex quadrants,defaults,#1}\mtquadrantvalidate
     \pgfmathsetmacro{\mtquadrantxs}{(\mtquadrantxsplit-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}
     \pgfmathsetmacro{\mtquadrantys}{(\mtquadrantysplit-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}
-    \mtanalysis@point=0
+    \mtanalysis@point=0\global\mtanalysis@arrow=0
     \mtanalysis@palette
     \begin{basicdiagram}[x=\mtquadrantwidth,y=\mtquadrantheight]
       \mtanalysis@shape{analysis-frame}{\mtquadrantdraw\coordinate (analysis-frame) at (0,0);}
@@ -116,13 +228,39 @@
   {\end{basicdiagram}}
 \NewDocumentCommand\QuadrantPoint{O{above right} m m m}
   {\mtanalysis@anonymous{\mtanalysis@quadrantpoint{#1}{#2}{#3}{#4}}}
+\newcount\mtanalysis@arrow
+\pgfkeys{/modeltex quadrants arrow/.is family,/modeltex quadrants arrow,
+  weight/.store in=\mtq@weight,.unknown/.code={}}
+\tikzset{weight/.code={}}
+\newcommand\mtq@drawarrow[5]{%
+  \pgfmathsetlengthmacro\mtq@half{\mtquadrantarrowlength/2}%
+  \draw[analysis arrow,line width=#3,-{Stealth[length=#4,width=#4*.9]},#5]
+    let \p1=(#1.center),\p2=(#2.center),\n1={atan2(\y2-\y1,\x2-\x1)} in
+    ($(#1.center)!.5!(#2.center)$) ++(\n1+180:\mtq@half) -- ++(\n1:\mtquadrantarrowlength);}
+\NewDocumentCommand\QuadrantArrow{O{} m m}{%
+  \def\mtq@weight{1}%
+  \pgfkeys{/modeltex quadrants arrow,#1}%
+  \pgfmathsetlengthmacro\mtq@lw{\mtq@weight*\mtquadrantarrowwidth}%
+  \pgfmathsetlengthmacro\mtq@hl{2.2mm+2.2*\mtq@lw}%
+  \global\advance\mtanalysis@arrow by 1
+  \xdef\mtquadrantlastarrow{\mtq@lw}%
+  \edef\mtq@code{\noexpand\mtq@drawarrow{#2}{#3}{\mtq@lw}{\mtq@hl}{\unexpanded{#1}}}%
+  \ifmtanalysis@collect
+    \expandafter\ModelTeXViewAnnotation\expandafter{\mtq@code}%
+  \else
+    \mtq@code
+  \fi}
+\NewDocumentCommand\QuadrantPointStyle{m m}
+  {\expandafter\def\csname mtquadrantstyle@#1\endcsname{#2}}
 \NewDocumentCommand\QuadrantViewPoint{O{above right} m m m m}
   {\mtanalysis@quadrantpoint{#1}{#3}{#4}{#5}{#2}}
 \long\def\mtanalysis@quadrantpoint#1#2#3#4#5{%
   \mtanalysis@shape{#5}{%
     \pgfmathsetmacro{\mtquadrantpx}{(#2-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}%
     \pgfmathsetmacro{\mtquadrantpy}{(#3-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}%
-    \node[analysis mark] (#5) at (\mtquadrantpx,\mtquadrantpy) {};
+    \ifcsname mtquadrantstyle@#5\endcsname\expandafter\let\expandafter\mtq@pt\csname mtquadrantstyle@#5\endcsname\else\let\mtq@pt\@empty\fi
+    \edef\mtq@opts{analysis mark,\unexpanded\expandafter{\mtq@pt}}%
+    \expandafter\node\expandafter[\mtq@opts] (#5) at (\mtquadrantpx,\mtquadrantpy) {};
     \node[analysis label,#1] at (#5.center) {#4};}}
 
 \pgfkeys{

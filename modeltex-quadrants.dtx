@@ -7,6 +7,7 @@
 \usepackage{modeltex-quadrants}
 \usepackage[hyperindex=false]{hyperref}
 \usepackage{fvextra}
+\usepackage{graphicx}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
   {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
 \begin{document}
@@ -16,7 +17,7 @@
 % \fi
 % \title{\textsf{modeltex-quadrants}\\\large Quadrant charts and analysis cubes}
 % \author{Geraldo Xexéo}
-% \date{Version 0.2.0}
+% \date{Version 0.3.0}
 % \maketitle
 % Four-quadrant charts with numeric axes and projected cubes with three criteria.
 % \tableofcontents
@@ -41,6 +42,22 @@
 % \VerbatimInput[fontsize=\footnotesize]{examples/demo-body.tex}
 % \input{examples/demo-body.tex}
 %
+% \section{Annotated charts}
+% These four charts reproduce, in redesigned form, figures of a book on value. The
+% first sets a scale, a grid and a title; its arrows share one length and, here, one weight
+% (\texttt{weight=1.4}; vary it per arrow to encode strength), and the discarded items C and D
+% are muted with \cs{QuadrantPointStyle}.
+% \VerbatimInput[fontsize=\footnotesize]{examples/ex-priorities.tex}
+% \begin{center}\includegraphics[width=.62\linewidth]{docs/ex-priorities.png}\end{center}
+% The same chart in strict black and white uses \texttt{monochrome}; nothing else changes.
+% \begin{center}\includegraphics[width=.5\linewidth]{docs/ex-priorities-mono.png}\end{center}
+% The Volere matrix uses header bands, centered texts and the axis title above the chart.
+% \VerbatimInput[fontsize=\footnotesize]{examples/ex-volere.tex}
+% \begin{center}\includegraphics[width=.6\linewidth]{docs/ex-volere.png}\end{center}
+% Arrow axes and plain quadrant labels (\texttt{upper left center} and the other three) need no scale; the labels follow the style of the Volere chart.
+% \VerbatimInput[fontsize=\footnotesize]{examples/ex-benefitcost.tex}
+% \begin{center}\includegraphics[width=.6\linewidth]{docs/ex-benefitcost.png}\end{center}
+%
 % \part{Reference and verification}
 % \section{Quadrant charts}
 % \texttt{analysisquadrants} accepts titles for the four regions, axis labels
@@ -54,6 +71,52 @@
 % \verb!\QuadrantPoint[placement]{x}{y}{label}! uses data coordinates.
 % Its optional argument accepts TikZ node options such as \verb!below left!.
 % For TikZ overlays the drawing coordinates are normalized to the unit square.
+%
+% \section{Annotated quadrant charts}
+% Version 0.3.0 adds optional decoration keys to \texttt{analysisquadrants}. Every key
+% has a neutral default, so a chart written for version 0.2 renders as before.
+% The keys are local to the figure; the next figure starts again from the defaults.
+%
+% \begin{description}
+%   \item[\texttt{title}] Text centered above the frame (default: empty). The node is \texttt{analysis-title}.
+%   \item[\texttt{x step}, \texttt{y step}] A positive number draws numeric tick labels
+%     from the minimum to the maximum of that axis (default \(0\): no scale). The nodes are
+%     \texttt{analysis-xtick-}\meta{n} and \texttt{analysis-ytick-}\meta{n}, counted from 1.
+%   \item[\texttt{grid}] Draws grid lines at the ticks (default: off). It needs a step.
+%   \item[\texttt{decimal separator}] Character of the tick numbers (default \texttt{.}; use \texttt{,} for Portuguese).
+%   \item[\texttt{upper left center}, \dots] Text centered in a quadrant, styled by
+%     \texttt{analysis center} (default: empty). Nodes \texttt{analysis-center-ul}, \texttt{-ur}, \texttt{-ll}, \texttt{-lr}.
+%   \item[\texttt{x bands}, \texttt{y bands}] Two comma-separated texts that head the two columns
+%     (left to right) or the two rows (top to bottom), in a strip of width \texttt{band size}
+%     (default \(5\)mm). Colors come from \texttt{x band colors} and \texttt{y band colors},
+%     also two items. Nodes \texttt{analysis-xband-1/2} and \texttt{analysis-yband-1/2}.
+%   \item[\texttt{x label position}] \texttt{below} (default) or \texttt{above}. Above, the label
+%     clears the band and the title moves up by the same amount.
+%   \item[\texttt{frame}] Boolean (default true). \texttt{frame=false} omits the outer rectangle.
+%   \item[\texttt{arrow axes}] Boolean (default false). Replaces the dashed dividers by two arrows
+%     that cross at the split point, styled by \texttt{analysis arrow axis}.
+% \end{description}
+% \DescribeMacro{\QuadrantPointStyle}\cs{QuadrantPointStyle}\marg{id}\marg{tikz keys} restyles
+% the mark of the point called \meta{id} (a \cs{QuadrantViewPoint} identifier) and must come
+% before that point. It is local to the figure. Together with \texttt{analysis mark} and
+% \texttt{analysis label} (for example \verb!anchor=center! as the label option) it draws numbered
+% circles, and one point can be muted, such as a discarded item. Arrows between items are ordinary
+% \cs{BasicEdge} edges in a \texttt{collect} chart.
+%
+% \DescribeMacro{\QuadrantArrow}\cs{QuadrantArrow}\oarg{keys}\marg{from}\marg{to} draws an arrow between two
+% named points. All arrows have the same length, \texttt{arrow length} (default \(10\)mm); it is centered on the
+% segment joining the two points and points from \meta{from} to \meta{to}, so the pair must be farther apart
+% than that length. The arrow is drawn in the annotation phase, above the marks, and uses the style \texttt{analysis arrow}.
+% The key \texttt{weight} (default \(1\)) multiplies the chart key \texttt{arrow width}
+% (default \texttt{1.6pt}), so a weight of \(3\) draws a stroke three times thicker. Any other key
+% (\texttt{dashed}, \texttt{draw=red}, \dots) is passed to the edge. Identifiers are
+% \texttt{analysis-arrow-}\meta{n}, counted from 1 in each chart. The macro \cs{mtquadrantlastarrow}
+% holds the stroke width of the last arrow.
+%
+% \paragraph{Edge cases.} A step that is not positive draws no scale. The scale uses the
+% axis range, not the splits. With \texttt{monochrome} all fills, band colors and the grid
+% become white, black or gray. Empty \texttt{x bands} or \texttt{y bands} draw nothing.
+% The lists must have exactly two items.
 %
 % \section{Three-criterion analysis}
 % \texttt{analysiscube} projects a unit cube with divisions at \(0.5\).
@@ -105,8 +168,10 @@
 %    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
-\ProvidesPackage{modeltex-quadrants}[2026/12/20 v0.2.0 Quadrant charts and analysis cubes]
+\ProvidesPackage{modeltex-quadrants}[2026/12/20 v0.3.0 Quadrant charts and analysis cubes]
 \RequirePackage{modeltex-basic}[2026/12/20]
+\usetikzlibrary{calc}
+\usetikzlibrary{arrows.meta}
 %    \end{modeltexmanualcode}
 % The palette supplies the two chart types with styles for the visible
 % frame, dividers, titles, marks and hidden cube edges. Printing mode
@@ -123,7 +188,15 @@
   analysis title/.style={font=\small\bfseries,text=mtQuadrantInk,align=center},
   analysis mark/.style={circle,fill=mtQuadrantInk,inner sep=1.9pt},
   analysis label/.style={font=\small,text=mtQuadrantInk,align=center,inner sep=2pt},
-  analysis cube back/.style={analysis axes,densely dotted,draw=mtQuadrantInk!55}
+  analysis cube back/.style={analysis axes,densely dotted,draw=mtQuadrantInk!55},
+  analysis chart title/.style={font=\large\bfseries,text=mtQuadrantInk,align=center,inner sep=4pt},
+  analysis tick/.style={font=\footnotesize,text=mtQuadrantInk,inner sep=3pt},
+  analysis grid/.style={draw=mtQuadrantInk!12,line width=.3pt},
+  analysis center/.style={font=\large\bfseries,text=mtQuadrantInk,align=center},
+  analysis band/.style={draw=mtQuadrantInk!70,line width=.4pt},
+  analysis band label/.style={font=\footnotesize,text=mtQuadrantInk,align=center},
+  analysis arrow/.style={draw=mtQuadrantInk},
+  analysis arrow axis/.style={draw=mtQuadrantInk!45,line width=1.2pt,-{Stealth[length=3mm]}}
 }
 %    \end{modeltexmanualcode}
 % The renderer adapter records a callback and a stable view identifier
@@ -135,6 +208,9 @@
 %    \begin{modeltexmanualcode}
 \newif\ifmtanalysis@collect
 \newif\ifmtanalysis@mono
+\newif\ifmtanalysis@grid
+\newif\ifmtanalysis@frame
+\newif\ifmtanalysis@arrows
 \newcount\mtanalysis@point
 \newcommand\mtanalysis@palette{%
   \ifmtanalysis@mono
@@ -146,7 +222,8 @@
     \colorlet{mtQuadrantFour}{white}%
     \def\mtquadrantcolorll{white}\def\mtquadrantcolorlr{white}%
     \def\mtquadrantcolorul{white}\def\mtquadrantcolorur{white}%
-    \tikzset{analysis split/.append style={draw=black},
+    \tikzset{analysis split/.append style={draw=black},analysis grid/.append style={draw=black!35},
+      analysis arrow axis/.append style={draw=black},analysis arrow/.append style={draw=black},
       analysis cube back/.append style={draw=black}}%
   \fi}
 \long\def\mtanalysis@shape#1#2{%
@@ -175,7 +252,22 @@
   lower right color/.store in=\mtquadrantcolorlr,
   upper left color/.store in=\mtquadrantcolorul,
   upper right color/.store in=\mtquadrantcolorur,
+  title/.store in=\mtquadranttitle,
+  region opacity/.store in=\mtquadrantopacity,
+  arrow width/.store in=\mtquadrantarrowwidth,arrow length/.store in=\mtquadrantarrowlength,
+  x step/.store in=\mtquadrantxstep,y step/.store in=\mtquadrantystep,
+  grid/.is if=mtanalysis@grid,frame/.is if=mtanalysis@frame,arrow axes/.is if=mtanalysis@arrows,
+  decimal separator/.store in=\mtquadrantdecsep,
+  upper left center/.store in=\mtquadrantcenterul,upper right center/.store in=\mtquadrantcenterur,
+  lower left center/.store in=\mtquadrantcenterll,lower right center/.store in=\mtquadrantcenterlr,
+  x bands/.store in=\mtquadrantxbands,y bands/.store in=\mtquadrantybands,
+  x band colors/.store in=\mtquadrantxbandcolors,y band colors/.store in=\mtquadrantybandcolors,
+  band size/.store in=\mtquadrantbandsize,x label position/.store in=\mtquadrantxlabelpos,
   defaults/.style={collect=false,monochrome=false,width=100mm,height=64mm,x min=0,x max=1,y min=0,y max=1,
+    title={},region opacity=1,arrow width=1.6pt,arrow length=10mm,x step=0,y step=0,grid=false,frame=true,arrow axes=false,decimal separator={.},
+    upper left center={},upper right center={},lower left center={},lower right center={},
+    x bands={},y bands={},x band colors={mtQuadrantTwo,mtQuadrantOne},
+    y band colors={mtQuadrantTwo,mtQuadrantThree},band size=5mm,x label position=below,
     x split=auto,y split=auto,x label={},y label={},upper left={},upper right={},
     lower left={},lower right={},lower left color=mtQuadrantThree,
     lower right color=mtQuadrantFour,upper left color=mtQuadrantTwo,
@@ -205,27 +297,110 @@
     \pgfkeys{/modeltex quadrants,x min=0,x max=1,y min=0,y max=1,x split=.5,y split=.5}%
   \fi
 }
+\def\mtq@pair#1#2#3,#4\relax{\def#1{#3}\def#2{#4}}
+\def\mtq@above{above}
+\newcommand{\mtq@center}[4]{%
+  \ifx#2\@empty\else\node[analysis center,name=analysis-center-#1] at (#3,#4) {#2};\fi}
+\newcommand{\mtq@ticks}{%
+  \pgfmathparse{\mtquadrantxstep>0}%
+  \ifdim\pgfmathresult pt>0pt
+    \pgfmathtruncatemacro{\mtq@nx}{(\mtquadrantxmax-\mtquadrantxmin)/\mtquadrantxstep+0.001}%
+    \foreach \mtk in {0,...,\mtq@nx}{%
+      \pgfmathsetmacro{\mtv}{\mtquadrantxmin+\mtk*\mtquadrantxstep}%
+      \pgfmathtruncatemacro{\mtn}{\mtk+1}%
+      \pgfmathsetmacro{\mtq@tx}{(\mtv-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}%
+      \ifmtanalysis@grid\draw[analysis grid] (\mtq@tx,0)--(\mtq@tx,1);\fi
+      \node[analysis tick,below,name=analysis-xtick-\mtn] at (\mtq@tx,0)
+        {\pgfmathprintnumber[fixed,precision=3,set decimal separator={{\mtquadrantdecsep}}]{\mtv}};}%
+  \fi
+  \pgfmathparse{\mtquadrantystep>0}%
+  \ifdim\pgfmathresult pt>0pt
+    \pgfmathtruncatemacro{\mtq@ny}{(\mtquadrantymax-\mtquadrantymin)/\mtquadrantystep+0.001}%
+    \foreach \mtk in {0,...,\mtq@ny}{%
+      \pgfmathsetmacro{\mtv}{\mtquadrantymin+\mtk*\mtquadrantystep}%
+      \pgfmathtruncatemacro{\mtn}{\mtk+1}%
+      \pgfmathsetmacro{\mtq@ty}{(\mtv-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}%
+      \ifmtanalysis@grid\draw[analysis grid] (0,\mtq@ty)--(1,\mtq@ty);\fi
+      \node[analysis tick,left,name=analysis-ytick-\mtn] at (0,\mtq@ty)
+        {\pgfmathprintnumber[fixed,precision=3,set decimal separator={{\mtquadrantdecsep}}]{\mtv}};}%
+  \fi}
+\newcommand{\mtq@bands}{%
+  \ifx\mtquadrantxbands\@empty\else
+    \expandafter\mtq@pair\expandafter\mtq@xta\expandafter\mtq@xtb\mtquadrantxbands\relax
+    \expandafter\mtq@pair\expandafter\mtq@xca\expandafter\mtq@xcb\mtquadrantxbandcolors\relax
+    \ifmtanalysis@mono\def\mtq@xca{white}\def\mtq@xcb{white}\fi
+    \pgfmathsetlengthmacro\mtq@bh{\mtquadrantbandsize/2}%
+    \pgfmathsetmacro\mtq@m@a{\mtquadrantxs/2}\pgfmathsetmacro\mtq@m@b{(1+\mtquadrantxs)/2}%
+    \path[analysis band,fill=\mtq@xca] (0,1)--(\mtquadrantxs,1)--([yshift=\mtquadrantbandsize]\mtquadrantxs,1)--([yshift=\mtquadrantbandsize]0,1)--cycle;
+    \path[analysis band,fill=\mtq@xcb] (\mtquadrantxs,1)--(1,1)--([yshift=\mtquadrantbandsize]1,1)--([yshift=\mtquadrantbandsize]\mtquadrantxs,1)--cycle;
+    \node[analysis band label,name=analysis-xband-1] at ([yshift=\mtq@bh]\mtq@m@a,1) {\mtq@xta};
+    \node[analysis band label,name=analysis-xband-2] at ([yshift=\mtq@bh]\mtq@m@b,1) {\mtq@xtb};
+  \fi
+  \ifx\mtquadrantybands\@empty\else
+    \expandafter\mtq@pair\expandafter\mtq@yta\expandafter\mtq@ytb\mtquadrantybands\relax
+    \expandafter\mtq@pair\expandafter\mtq@yca\expandafter\mtq@ycb\mtquadrantybandcolors\relax
+    \ifmtanalysis@mono\def\mtq@yca{white}\def\mtq@ycb{white}\fi
+    \pgfmathsetlengthmacro\mtq@bh{\mtquadrantbandsize/2}%
+    \pgfmathsetmacro\mtq@m@a{(1+\mtquadrantys)/2}\pgfmathsetmacro\mtq@m@b{\mtquadrantys/2}%
+    \path[analysis band,fill=\mtq@yca] (0,\mtquadrantys)--(0,1)--([xshift=-\mtquadrantbandsize]0,1)--([xshift=-\mtquadrantbandsize]0,\mtquadrantys)--cycle;
+    \path[analysis band,fill=\mtq@ycb] (0,0)--(0,\mtquadrantys)--([xshift=-\mtquadrantbandsize]0,\mtquadrantys)--([xshift=-\mtquadrantbandsize]0,0)--cycle;
+    \node[analysis band label,rotate=90,name=analysis-yband-1] at ([xshift=-\mtq@bh]0,\mtq@m@a) {\mtq@yta};
+    \node[analysis band label,rotate=90,name=analysis-yband-2] at ([xshift=-\mtq@bh]0,\mtq@m@b) {\mtq@ytb};
+  \fi}
 \newcommand{\mtquadrantdraw}{%
-  \fill[\mtquadrantcolorll] (0,0) rectangle (\mtquadrantxs,\mtquadrantys);
-  \fill[\mtquadrantcolorlr] (\mtquadrantxs,0) rectangle (1,\mtquadrantys);
-  \fill[\mtquadrantcolorul] (0,\mtquadrantys) rectangle (\mtquadrantxs,1);
-  \fill[\mtquadrantcolorur] (\mtquadrantxs,\mtquadrantys) rectangle (1,1);
-  \draw[analysis axes] (0,0) rectangle (1,1);
-  \draw[analysis split] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
-  \draw[analysis split] (0,\mtquadrantys) -- (1,\mtquadrantys);
+  \fill[\mtquadrantcolorll,fill opacity=\mtquadrantopacity] (0,0) rectangle (\mtquadrantxs,\mtquadrantys);
+  \fill[\mtquadrantcolorlr,fill opacity=\mtquadrantopacity] (\mtquadrantxs,0) rectangle (1,\mtquadrantys);
+  \fill[\mtquadrantcolorul,fill opacity=\mtquadrantopacity] (0,\mtquadrantys) rectangle (\mtquadrantxs,1);
+  \fill[\mtquadrantcolorur,fill opacity=\mtquadrantopacity] (\mtquadrantxs,\mtquadrantys) rectangle (1,1);
+  \mtq@ticks
+  \ifmtanalysis@frame\draw[analysis axes] (0,0) rectangle (1,1);\fi
+  \ifmtanalysis@arrows
+    \draw[analysis arrow axis] (0,\mtquadrantys) -- (1,\mtquadrantys);
+    \draw[analysis arrow axis] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
+  \else
+    \draw[analysis split] (\mtquadrantxs,0) -- (\mtquadrantxs,1);
+    \draw[analysis split] (0,\mtquadrantys) -- (1,\mtquadrantys);
+  \fi
   \node[analysis title,below right] at (0,1) {\mtquadrantul};
   \node[analysis title,below right] at (\mtquadrantxs,1) {\mtquadrantur};
   \node[analysis title,below right] at (0,\mtquadrantys) {\mtquadrantll};
   \node[analysis title,below right] at (\mtquadrantxs,\mtquadrantys) {\mtquadrantlr};
-  \node[analysis label,below] at (.5,0) {\mtquadrantxlabel};
-  \node[analysis label,above,rotate=90] at (0,.5) {\mtquadrantylabel};
+  \pgfmathsetmacro\mtq@cxl{\mtquadrantxs/2}\pgfmathsetmacro\mtq@cxr{(1+\mtquadrantxs)/2}%
+  \pgfmathsetmacro\mtq@cyl{\mtquadrantys/2}\pgfmathsetmacro\mtq@cyu{(1+\mtquadrantys)/2}%
+  \mtq@center{ul}{\mtquadrantcenterul}{\mtq@cxl}{\mtq@cyu}
+  \mtq@center{ur}{\mtquadrantcenterur}{\mtq@cxr}{\mtq@cyu}
+  \mtq@center{ll}{\mtquadrantcenterll}{\mtq@cxl}{\mtq@cyl}
+  \mtq@center{lr}{\mtquadrantcenterlr}{\mtq@cxr}{\mtq@cyl}
+  \mtq@bands
+  \pgfmathparse{\mtquadrantxstep>0}\ifdim\pgfmathresult pt>0pt\def\mtq@xshift{-1.2em}\else\def\mtq@xshift{0pt}\fi
+  \pgfmathparse{\mtquadrantystep>0}\ifdim\pgfmathresult pt>0pt\def\mtq@yshift{-1.6em}\else\def\mtq@yshift{0pt}\fi
+  \ifx\mtquadrantxbands\@empty\def\mtq@bandx{0pt}\else\def\mtq@bandx{\mtquadrantbandsize}\fi
+  \ifx\mtquadrantybands\@empty\def\mtq@bandy{0pt}\else\def\mtq@bandy{\mtquadrantbandsize}\fi
+  \pgfmathsetlengthmacro\mtq@ylsh{\mtq@yshift-\mtq@bandy}%
+  \def\mtq@tshift{0pt}%
+  \ifmtanalysis@arrows
+    \node[analysis label,above left] at (1,\mtquadrantys) {\mtquadrantxlabel};
+    \node[analysis label,xshift=-3pt,above,rotate=90] at (\mtquadrantxs,.8) {\mtquadrantylabel};
+  \else
+  \ifx\mtquadrantxlabelpos\mtq@above
+    \node[analysis label,above,yshift=\mtq@bandx] at (.5,1) {\mtquadrantxlabel};
+    \pgfmathsetlengthmacro\mtq@tshift{\mtq@bandx+1.8em}%
+  \else
+    \node[analysis label,below,yshift=\mtq@xshift] at (.5,0) {\mtquadrantxlabel};
+    \pgfmathsetlengthmacro\mtq@tshift{\mtq@bandx}%
+  \fi
+  \node[analysis label,xshift=\mtq@ylsh,above,rotate=90] at (0,.5) {\mtquadrantylabel};
+  \fi
+  \ifx\mtquadranttitle\@empty\else
+    \node[analysis chart title,above,yshift=\mtq@tshift,name=analysis-title] at (.5,1) {\mtquadranttitle};
+  \fi
 }
 \NewDocumentEnvironment{analysisquadrants}{O{}}
   {%
     \pgfkeys{/modeltex quadrants,defaults,#1}\mtquadrantvalidate
     \pgfmathsetmacro{\mtquadrantxs}{(\mtquadrantxsplit-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}
     \pgfmathsetmacro{\mtquadrantys}{(\mtquadrantysplit-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}
-    \mtanalysis@point=0
+    \mtanalysis@point=0\global\mtanalysis@arrow=0
     \mtanalysis@palette
     \begin{basicdiagram}[x=\mtquadrantwidth,y=\mtquadrantheight]
       \mtanalysis@shape{analysis-frame}{\mtquadrantdraw\coordinate (analysis-frame) at (0,0);}
@@ -233,13 +408,39 @@
   {\end{basicdiagram}}
 \NewDocumentCommand\QuadrantPoint{O{above right} m m m}
   {\mtanalysis@anonymous{\mtanalysis@quadrantpoint{#1}{#2}{#3}{#4}}}
+\newcount\mtanalysis@arrow
+\pgfkeys{/modeltex quadrants arrow/.is family,/modeltex quadrants arrow,
+  weight/.store in=\mtq@weight,.unknown/.code={}}
+\tikzset{weight/.code={}}
+\newcommand\mtq@drawarrow[5]{%
+  \pgfmathsetlengthmacro\mtq@half{\mtquadrantarrowlength/2}%
+  \draw[analysis arrow,line width=#3,-{Stealth[length=#4,width=#4*.9]},#5]
+    let \p1=(#1.center),\p2=(#2.center),\n1={atan2(\y2-\y1,\x2-\x1)} in
+    ($(#1.center)!.5!(#2.center)$) ++(\n1+180:\mtq@half) -- ++(\n1:\mtquadrantarrowlength);}
+\NewDocumentCommand\QuadrantArrow{O{} m m}{%
+  \def\mtq@weight{1}%
+  \pgfkeys{/modeltex quadrants arrow,#1}%
+  \pgfmathsetlengthmacro\mtq@lw{\mtq@weight*\mtquadrantarrowwidth}%
+  \pgfmathsetlengthmacro\mtq@hl{2.2mm+2.2*\mtq@lw}%
+  \global\advance\mtanalysis@arrow by 1
+  \xdef\mtquadrantlastarrow{\mtq@lw}%
+  \edef\mtq@code{\noexpand\mtq@drawarrow{#2}{#3}{\mtq@lw}{\mtq@hl}{\unexpanded{#1}}}%
+  \ifmtanalysis@collect
+    \expandafter\ModelTeXViewAnnotation\expandafter{\mtq@code}%
+  \else
+    \mtq@code
+  \fi}
+\NewDocumentCommand\QuadrantPointStyle{m m}
+  {\expandafter\def\csname mtquadrantstyle@#1\endcsname{#2}}
 \NewDocumentCommand\QuadrantViewPoint{O{above right} m m m m}
   {\mtanalysis@quadrantpoint{#1}{#3}{#4}{#5}{#2}}
 \long\def\mtanalysis@quadrantpoint#1#2#3#4#5{%
   \mtanalysis@shape{#5}{%
     \pgfmathsetmacro{\mtquadrantpx}{(#2-\mtquadrantxmin)/(\mtquadrantxmax-\mtquadrantxmin)}%
     \pgfmathsetmacro{\mtquadrantpy}{(#3-\mtquadrantymin)/(\mtquadrantymax-\mtquadrantymin)}%
-    \node[analysis mark] (#5) at (\mtquadrantpx,\mtquadrantpy) {};
+    \ifcsname mtquadrantstyle@#5\endcsname\expandafter\let\expandafter\mtq@pt\csname mtquadrantstyle@#5\endcsname\else\let\mtq@pt\@empty\fi
+    \edef\mtq@opts{analysis mark,\unexpanded\expandafter{\mtq@pt}}%
+    \expandafter\node\expandafter[\mtq@opts] (#5) at (\mtquadrantpx,\mtquadrantpy) {};
     \node[analysis label,#1] at (#5.center) {#4};}}
 
 \pgfkeys{
@@ -349,8 +550,56 @@
   \AssertAnalysisNode{visible}
   \draw (visible) -- (1,1);
 \end{analysisquadrants}\par
-\ifnum\AnalysisViews=3\else
-  \PackageError{modeltex-quadrants-tests}{Expected three independent views}{}\fi
+% --- v0.3.0: title, numeric scale, grid, centered texts, bands, point style ---
+\newcommand\AssertNoAnalysisNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname
+    \PackageError{modeltex-quadrants-tests}{Unexpected node #1}{}\fi}
+\begin{analysisquadrants}[width=80pt,height=60pt,x min=0,x max=10,y min=0,y max=6,
+  x step=5,y step=3,grid,title={Priorities},decimal separator={,},
+  upper left center=1,lower right center=4,
+  x bands={Low,High},y bands={Top,Bottom},x label position=above,
+  x label=Effort,y label=Benefit]
+  \QuadrantPointStyle{muted}{fill=gray}
+  \QuadrantViewPoint{muted}{2}{2}{M}
+  \QuadrantViewPoint{plain}{3}{3}{P}
+  \AssertAnalysisNode{analysis-title}
+  \AssertAnalysisNode{analysis-xtick-1}\AssertAnalysisNode{analysis-xtick-3}
+  \AssertNoAnalysisNode{analysis-xtick-4}
+  \AssertAnalysisNode{analysis-ytick-3}\AssertNoAnalysisNode{analysis-ytick-4}
+  \AssertAnalysisNode{analysis-center-ul}\AssertAnalysisNode{analysis-center-lr}
+  \AssertNoAnalysisNode{analysis-center-ur}
+  \AssertAnalysisNode{analysis-xband-1}\AssertAnalysisNode{analysis-xband-2}
+  \AssertAnalysisNode{analysis-yband-1}\AssertAnalysisNode{analysis-yband-2}
+  \path let \p1=(analysis-xtick-2.center) in \pgfextra{%
+    \ifdim\x1=40pt\else\PackageError{modeltex-quadrants-tests}{Bad tick position}{}\fi};
+  \ifcsname mtquadrantstyle@muted\endcsname\else
+    \PackageError{modeltex-quadrants-tests}{Point style not stored}{}\fi
+  \ifcsname mtquadrantstyle@plain\endcsname
+    \PackageError{modeltex-quadrants-tests}{Point style leaked}{}\fi
+\end{analysisquadrants}\par
+\makeatletter
+\begin{analysisquadrants}[collect,width=60pt,height=40pt,arrow width=2pt,arrow length=7mm]
+  \QuadrantViewPoint{p}{.2}{.2}{P}\QuadrantViewPoint{q}{.8}{.8}{Q}
+  \QuadrantArrow[weight=3]{p}{q}
+  \ifdim\mtquadrantlastarrow=6pt\else\PackageError{modeltex-quadrants-tests}{Arrow weight not applied}{}\fi
+  \QuadrantArrow[dashed]{q}{p}
+  \ifdim\mtquadrantlastarrow=2pt\else\PackageError{modeltex-quadrants-tests}{Default weight lost}{}\fi
+  \ifdim\mtquadrantarrowlength=7mm\else\PackageError{modeltex-quadrants-tests}{Arrow length key}{}\fi
+  \ifnum\mtanalysis@arrow=2\else\PackageError{modeltex-quadrants-tests}{Arrow count}{}\fi
+  \ModelTeXViewAnnotation{\AssertAnalysisNode{p}}
+\end{analysisquadrants}\par
+\makeatother
+\begin{analysisquadrants}[width=60pt,height=40pt,arrow axes,frame=false]
+  \QuadrantPoint{.5}{.5}{x}
+\end{analysisquadrants}\par
+\begin{analysisquadrants}[width=60pt,height=40pt]
+  \ifx\mtquadranttitle\empty\else\PackageError{modeltex-quadrants-tests}{Title leaked}{}\fi
+  \ifnum\numexpr\mtquadrantxstep*1000\relax=0\else\PackageError{modeltex-quadrants-tests}{Step leaked}{}\fi
+  \ifcsname mtquadrantstyle@muted\endcsname
+    \PackageError{modeltex-quadrants-tests}{Point style leaked across figures}{}\fi
+\end{analysisquadrants}\par
+\ifnum\AnalysisViews=7\else
+  \PackageError{modeltex-quadrants-tests}{Expected seven independent views}{}\fi
 \begin{tikzpicture}\node[draw=red]{Plain TikZ};\end{tikzpicture}
 \end{document}
 %</test>
@@ -497,4 +746,123 @@
 \end{analysisquadrants}
 \end{document}
 %</ex-ex-stakeholders>
+% \fi
+% \iffalse
+%<*ex-ex-priorities>
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[collect,width=95mm,height=95mm,
+  x min=0,x max=4.5,y min=0,y max=6,x split=2.5,y split=2.5,
+  x step=.5,y step=1,grid,decimal separator={,},
+  title={Prioridades: esforço $\times$ benefício},
+  x label={\normalsize Esforço (pessoas/mês)},y label={\normalsize Benefício (escala abstrata)},
+  arrow width=1.6pt,
+  upper left color=cyan!22,upper right color=green!28,
+  lower left color=yellow!35,lower right color=red!22]
+  % itens descartados (C e D): marca cinza, sem seta
+  \QuadrantPointStyle{C}{fill=black!45}
+  \QuadrantPointStyle{D}{fill=black!45}
+  \tikzset{analysis mark/.style={circle,fill=red!65!black,minimum size=7.5mm,inner sep=0pt},
+    item label/.style={font=\bfseries,text=white,inner sep=0pt,anchor=center}}
+  \QuadrantViewPoint[item label]{A}{1}{5}{A}
+  \QuadrantViewPoint[item label]{F}{2}{5}{F}
+  \QuadrantViewPoint[item label]{H}{3}{5}{H}
+  \QuadrantViewPoint[item label]{I}{4}{5}{I}
+  \QuadrantViewPoint[item label]{E}{3}{4}{E}
+  \QuadrantViewPoint[item label]{B}{2}{3}{B}
+  \QuadrantViewPoint[item label]{J}{1}{1}{J}
+  \QuadrantViewPoint[item label]{G}{2}{1}{G}
+  \QuadrantViewPoint[item label]{C}{3}{1}{C}
+  \QuadrantViewPoint[item label]{D}{4}{2}{D}
+  % peso da seta = importância da transição na sequência de priorização
+  \QuadrantArrow[weight=1.4]{A}{F}
+  \QuadrantArrow[weight=1.4]{F}{H}
+  \QuadrantArrow[weight=1.4]{H}{I}
+  \QuadrantArrow[weight=1.4]{I}{E}
+  \QuadrantArrow[weight=1.4]{E}{B}
+  \QuadrantArrow[weight=1.4]{B}{J}
+  \QuadrantArrow[weight=1.4]{J}{G}
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-priorities>
+% \fi
+% \iffalse
+%<*ex-ex-priorities-mono>
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[collect,monochrome,width=95mm,height=95mm,
+  x min=0,x max=4.5,y min=0,y max=6,x split=2.5,y split=2.5,
+  x step=.5,y step=1,grid,decimal separator={,},
+  title={Prioridades: esforço $\times$ benefício},
+  x label={\normalsize Esforço (pessoas/mês)},y label={\normalsize Benefício (escala abstrata)},
+  arrow width=1.6pt]
+  % itens descartados (C e D): marca cinza, sem seta
+  \QuadrantPointStyle{C}{fill=black!45}
+  \QuadrantPointStyle{D}{fill=black!45}
+  \tikzset{analysis mark/.style={circle,fill=black,minimum size=7.5mm,inner sep=0pt},
+    item label/.style={font=\bfseries,text=white,inner sep=0pt,anchor=center}}
+  \QuadrantViewPoint[item label]{A}{1}{5}{A}
+  \QuadrantViewPoint[item label]{F}{2}{5}{F}
+  \QuadrantViewPoint[item label]{H}{3}{5}{H}
+  \QuadrantViewPoint[item label]{I}{4}{5}{I}
+  \QuadrantViewPoint[item label]{E}{3}{4}{E}
+  \QuadrantViewPoint[item label]{B}{2}{3}{B}
+  \QuadrantViewPoint[item label]{J}{1}{1}{J}
+  \QuadrantViewPoint[item label]{G}{2}{1}{G}
+  \QuadrantViewPoint[item label]{C}{3}{1}{C}
+  \QuadrantViewPoint[item label]{D}{4}{2}{D}
+  % peso da seta = importância da transição na sequência de priorização
+  \QuadrantArrow[weight=1.4]{A}{F}
+  \QuadrantArrow[weight=1.4]{F}{H}
+  \QuadrantArrow[weight=1.4]{H}{I}
+  \QuadrantArrow[weight=1.4]{I}{E}
+  \QuadrantArrow[weight=1.4]{E}{B}
+  \QuadrantArrow[weight=1.4]{B}{J}
+  \QuadrantArrow[weight=1.4]{J}{G}
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-priorities-mono>
+% \fi
+% \iffalse
+%<*ex-ex-volere>
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[width=85mm,height=55mm,
+  upper left center={Eliminar\\conflito},upper right center={Requisito\\crítico},
+  lower left center={Não\\fazer},lower right center={Decoração},
+  upper left color=cyan!20,upper right color=red!25,
+  lower left color=green!22,lower right color=yellow!35,
+  x bands={Insatisfeito,Satisfeito},x band colors={red!20,green!25},
+  y bands={Insatisfeito,Satisfeito},y band colors={red!20,green!25},
+  x label position=above,x label={\large\bfseries Implementado},
+  y label={\large\bfseries Não implementado}]
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-volere>
+% \fi
+% \iffalse
+%<*ex-ex-benefitcost>
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\begin{analysisquadrants}[width=80mm,height=62mm,arrow axes,frame=false,
+  x label={Esforço},y label={Benefício},
+  upper left center={Vitórias\\rápidas},upper right center={Longo\\prazo},
+  lower left center={Fáceis\\de fazer},lower right center={Sem\\valor},
+  upper left color=cyan!22,upper right color=green!28,
+  lower left color=yellow!35,lower right color=red!22]
+\end{analysisquadrants}
+\end{document}
+%</ex-ex-benefitcost>
 % \fi
