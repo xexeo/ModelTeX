@@ -80,6 +80,7 @@
     { slug: 'modeltex-sd',         short: 'System Dynamics', full: 'modeltex-sd',         url: 'https://xexeo.github.io/ModelTeX-sd/',         hasPt: true },
     { slug: 'modeltex-sdl',        short: 'SDL/GR',          full: 'modeltex-sdl',        url: 'https://xexeo.github.io/ModelTeX-sdl/',        hasPt: true },
     { slug: 'modeltex-sdmn',       short: 'SDMN',            full: 'modeltex-sdmn',       url: 'https://xexeo.github.io/ModelTeX-sdmn/',       hasPt: true },
+    { slug: 'modeltex-serviceblueprint', short: 'Service Blueprint', full: 'modeltex-serviceblueprint', url: 'https://xexeo.github.io/ModelTeX-serviceblueprint/', hasPt: true },
     { slug: 'modeltex-spem',       short: 'SPEM',            full: 'modeltex-spem',       url: 'https://xexeo.github.io/ModelTeX-spem/',       hasPt: true },
     { slug: 'modeltex-ssm',        short: 'SSM',             full: 'modeltex-ssm',        url: 'https://xexeo.github.io/ModelTeX-ssm/',        hasPt: true },
     { slug: 'modeltex-story',      short: 'Story',           full: 'modeltex-story',      url: 'https://xexeo.github.io/ModelTeX-story/',      hasPt: true },
