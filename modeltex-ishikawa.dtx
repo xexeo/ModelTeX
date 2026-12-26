@@ -1,0 +1,308 @@
+% \iffalse meta-comment
+%<*internal>
+\iffalse
+%</internal>
+%<*readme>
+ModelTeX-ishikawa: Ishikawa (Fishbone / Cause-and-Effect) Diagrams in LaTeX/TikZ
+Copyright (C) 2026 Geraldo Xexéo
+Programa de Engenharia de Sistemas e Computação, COPPE
+Universidade Federal do Rio de Janeiro
+License: LPPL 1.3c
+%</readme>
+%<*internal>
+\fi
+%</internal>
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-ishikawa}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{modeltex-ishikawa.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-ishikawa} package\thanks{Version 0.1.0 (2026/12/26). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-ishikawa} draws \textbf{Ishikawa} (Fishbone /
+% Cause-and-Effect) quality diagrams in \LaTeX/TikZ on top of
+% \textsf{modeltex-base}. It computes diagonal category ribs, horizontal
+% primary causes, and angled tertiary sub-causes automatically from declarative
+% parameters, supporting classic 6M manufacturing, 8P service, 4S, and software
+% root-cause layouts, root-cause highlighting, optional tail fins, and a pure
+% black-and-white \texttt{[monochrome]} print mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{User Interface}
+%
+% \subsection{Environment}
+% \verb|\begin{ishikawadiagram}[title=..., effect=..., spine length=13, bone height=3.3, slant=1.7, tail, scale=..., monochrome] ... \end{ishikawadiagram}|
+%
+% \subsection{Commands}
+% \begin{itemize}
+%   \item \verb|\IshikawaBone[side=top, bottom, pos=0..1]{id}{Category}| — diagonal rib and category header box.
+%   \item \verb|\IshikawaCause[bone=<id>, level=0..1, length=2.2, dir=left, right, root]{cid}{Cause}| — horizontal primary cause attached to a category rib.
+%   \item \verb|\IshikawaSubCause[cause=<cid>, pos=0.5, side=up, down, root]{Sub-cause}| — tertiary angled twig for 5-Whys breakdown.
+% \end{itemize}
+%
+% \section{Quick Example}
+% \begin{center}
+% \begin{ishikawadiagram}[title={Software Outage Root-Cause Analysis}, effect={API\\Outage}, spine length=11.5, bone height=2.9, scale=0.82]
+%   \IshikawaBone[side=top, pos=0.28]{bCode}{Code}
+%   \IshikawaBone[side=top, pos=0.72]{bInfra}{Infrastructure}
+%   \IshikawaBone[side=bottom, pos=0.28]{bProc}{Process}
+%   \IshikawaBone[side=bottom, pos=0.72]{bData}{Data}
+%   \IshikawaCause[bone=bCode, level=0.72]{c1}{Memory leak}
+%   \IshikawaCause[bone=bCode, level=0.35, root]{c2}{Missing timeout}
+%   \IshikawaCause[bone=bInfra, level=0.65]{c3}{Pool exhaustion}
+%   \IshikawaCause[bone=bProc, level=0.60]{c4}{No load test}
+%   \IshikawaCause[bone=bData, level=0.55]{c5}{Unindexed query}
+% \end{ishikawadiagram}
+% \end{center}
+%
+% \section{Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-ishikawa}[2026/12/26 v0.1.0 Ishikawa Fishbone Cause-and-Effect Diagrams for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+% ============================================================================
+% 1. Package Options & Color Palette
+% ============================================================================
+\newif\if@ish@mono
+\@ish@monofalse
+\DeclareOption{monochrome}{\@ish@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\ish@set@colors{%
+  \if@ish@mono
+    \definecolor{ishInk}{HTML}{000000}%
+    \definecolor{ishMuted}{HTML}{333333}%
+    \definecolor{ishSpine}{HTML}{000000}%
+    \definecolor{ishBone}{HTML}{222222}%
+    \definecolor{ishCatDraw}{HTML}{000000}\definecolor{ishCatFill}{HTML}{F2F2F2}%
+    \definecolor{ishEffDraw}{HTML}{000000}\definecolor{ishEffFill}{HTML}{EAEAEA}%
+    \definecolor{ishRootDraw}{HTML}{000000}\definecolor{ishRootFill}{HTML}{E5E5E5}%
+    \definecolor{ishTitleBg}{HTML}{FFFFFF}\definecolor{ishTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{ishInk}{HTML}{0F172A}%
+    \definecolor{ishMuted}{HTML}{475569}%
+    \definecolor{ishSpine}{HTML}{1E3A8A}%
+    \definecolor{ishBone}{HTML}{0F766E}%
+    \definecolor{ishCatDraw}{HTML}{0F766E}\definecolor{ishCatFill}{HTML}{F0FDFA}%
+    \definecolor{ishEffDraw}{HTML}{1E3A8A}\definecolor{ishEffFill}{HTML}{DBEAFE}%
+    \definecolor{ishRootDraw}{HTML}{B91C1C}\definecolor{ishRootFill}{HTML}{FEE2E2}%
+    \definecolor{ishTitleBg}{HTML}{F1F5F9}\definecolor{ishTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\ish@set@colors
+
+% ============================================================================
+% 2. Environment
+% ============================================================================
+\def\ish@title{}
+\def\ish@effect{Effect}
+\def\ish@len{13}
+\def\ish@bh{3.3}
+\def\ish@slant{1.6}
+\def\ish@scale{1}
+\newif\ifish@tail
+\newif\ifish@localmono
+
+\pgfkeys{
+  /ish/diagram/.is family, /ish/diagram,
+  title/.store in=\ish@title,
+  effect/.store in=\ish@effect,
+  spine length/.store in=\ish@len,
+  bone height/.store in=\ish@bh,
+  slant/.store in=\ish@slant,
+  scale/.store in=\ish@scale,
+  tail/.is if=ish@tail, tail/.default=true,
+  monochrome/.is if=ish@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{ishikawadiagram}{O{}}{%
+  \begingroup
+  \def\ish@title{}%
+  \def\ish@effect{Effect}%
+  \def\ish@len{13}%
+  \def\ish@bh{3.3}%
+  \def\ish@slant{1.6}%
+  \def\ish@scale{1}%
+  \ish@tailfalse\ish@localmonofalse
+  \pgfkeys{/ish/diagram, #1}%
+  \ifish@localmono\@ish@monotrue\fi
+  \ish@set@colors
+  \begin{tikzpicture}[scale=\ish@scale, transform shape, >=Stealth]%
+    % Effect head box
+    \node[
+      rectangle, rounded corners=5pt,
+      draw=ishEffDraw, fill=ishEffFill, line width=1.25pt,
+      minimum width=2.5cm, minimum height=1.35cm,
+      inner xsep=8pt, inner ysep=6pt, align=center,
+      font=\sffamily\bfseries\footnotesize, text=ishInk, anchor=west
+    ] (ish@effect@node) at (\ish@len, 0) {\ish@effect};
+    % Main horizontal spine
+    \draw[ishSpine, line width=2pt, -{Stealth[length=8pt,width=6pt]}]
+      (0, 0) -- (ish@effect@node.west);
+    % Optional fish tail
+    \ifish@tail
+      \draw[ishSpine, fill=ishEffFill, line width=1pt]
+        (0,0) -- (-0.9, 0.85) -- (-0.55, 0) -- (-0.9, -0.85) -- cycle;
+    \fi
+}{%
+    \ifx\ish@title\@empty\else
+      \node[
+        above=7mm of current bounding box.north,
+        rectangle, rounded corners=4pt,
+        draw=ishTitleDraw, fill=ishTitleBg, line width=0.75pt,
+        inner xsep=10pt, inner ysep=4pt,
+        font=\sffamily\bfseries\small, text=ishInk
+      ] {\ish@title};
+    \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% ============================================================================
+% 3. Category Bones, Primary Causes & Tertiary Sub-Causes
+% ============================================================================
+\def\ish@b@side{top}
+\def\ish@b@pos{0.5}
+\def\ish@b@h{}
+
+\pgfkeys{
+  /ish/bone/.is family, /ish/bone,
+  side/.store in=\ish@b@side,
+  pos/.store in=\ish@b@pos,
+  height/.store in=\ish@b@h,
+}
+
+\NewDocumentCommand{\IshikawaBone}{O{} m m}{%
+  \begingroup
+  \def\ish@b@side{top}\def\ish@b@pos{0.5}\def\ish@b@h{\ish@bh}%
+  \pgfkeys{/ish/bone, #1}%
+  \def\ish@kbot{bottom}%
+  \coordinate (#2@spine) at ({\ish@b@pos*\ish@len}, 0);
+  \ifx\ish@b@side\ish@kbot
+    \coordinate (#2@tip) at ({\ish@b@pos*\ish@len - \ish@slant}, {-\ish@b@h});
+    \def\ish@anc{north}%
+  \else
+    \coordinate (#2@tip) at ({\ish@b@pos*\ish@len - \ish@slant}, {\ish@b@h});
+    \def\ish@anc{south}%
+  \fi
+  \draw[ishBone, line width=1.25pt, -{Stealth[length=5.5pt,width=4pt]}] (#2@tip) -- (#2@spine);
+  \node[
+    rectangle, rounded corners=3.5pt,
+    draw=ishCatDraw, fill=ishCatFill, line width=1pt,
+    minimum width=2.2cm, inner xsep=7pt, inner ysep=4.5pt,
+    align=center, font=\sffamily\bfseries\scriptsize, text=ishInk,
+    anchor=\ish@anc
+  ] (#2) at (#2@tip) {#3};
+  \endgroup
+}
+
+\def\ish@c@bone{}
+\def\ish@c@lvl{0.5}
+\def\ish@c@len{1.7}
+\def\ish@c@dir{left}
+\newif\ifish@c@root
+
+\pgfkeys{
+  /ish/cause/.is family, /ish/cause,
+  bone/.store in=\ish@c@bone,
+  level/.store in=\ish@c@lvl,
+  length/.store in=\ish@c@len,
+  dir/.store in=\ish@c@dir,
+  root/.is if=ish@c@root, root/.default=true,
+}
+
+\NewDocumentCommand{\IshikawaCause}{O{} m m}{%
+  \begingroup
+  \def\ish@c@bone{}\def\ish@c@lvl{0.5}\def\ish@c@len{1.7}\def\ish@c@dir{left}\ish@c@rootfalse
+  \pgfkeys{/ish/cause, #1}%
+  \coordinate (#2@join) at ($(\ish@c@bone @spine)!\ish@c@lvl!(\ish@c@bone @tip)$);
+  \def\ish@kr{right}%
+  \ifx\ish@c@dir\ish@kr
+    \coordinate (#2@tip) at ($(#2@join)+(\ish@c@len,0)$);
+    \def\ish@canc{west}%
+  \else
+    \coordinate (#2@tip) at ($(#2@join)+(-\ish@c@len,0)$);
+    \def\ish@canc{east}%
+  \fi
+  \ifish@c@root
+    \draw[ishRootDraw, line width=1.15pt, -{Stealth[length=4.5pt,width=3.5pt]}] (#2@tip) -- (#2@join);
+    \node[
+      rectangle, rounded corners=2.5pt,
+      draw=ishRootDraw, fill=ishRootFill, line width=0.85pt,
+      inner xsep=4pt, inner ysep=2pt, anchor=\ish@canc,
+      font=\sffamily\bfseries\scriptsize, text=ishRootDraw, align=center
+    ] (#2) at (#2@tip) {#3};
+  \else
+    \draw[ishMuted, line width=0.8pt, -{Stealth[length=4pt,width=3pt]}] (#2@tip) -- (#2@join);
+    \node[
+      anchor=\ish@canc, inner xsep=3pt, inner ysep=1.5pt,
+      font=\sffamily\scriptsize, text=ishInk, align=center
+    ] (#2) at (#2@tip) {#3};
+  \fi
+  \endgroup
+}
+
+\def\ish@s@cause{}
+\def\ish@s@pos{0.5}
+\def\ish@s@side{up}
+\newif\ifish@s@root
+
+\pgfkeys{
+  /ish/sub/.is family, /ish/sub,
+  cause/.store in=\ish@s@cause,
+  pos/.store in=\ish@s@pos,
+  side/.store in=\ish@s@side,
+  root/.is if=ish@s@root, root/.default=true,
+}
+
+\NewDocumentCommand{\IshikawaSubCause}{O{} m}{%
+  \begingroup
+  \def\ish@s@cause{}\def\ish@s@pos{0.5}\def\ish@s@side{up}\ish@s@rootfalse
+  \pgfkeys{/ish/sub, #1}%
+  \coordinate (ish@sj) at ($(\ish@s@cause @tip)!\ish@s@pos!(\ish@s@cause @join)$);
+  \def\ish@kdn{down}%
+  \ifx\ish@s@side\ish@kdn
+    \coordinate (ish@st) at ($(ish@sj)+(-0.35,-0.55)$);
+    \def\ish@sanc{north}%
+  \else
+    \coordinate (ish@st) at ($(ish@sj)+(-0.35,0.55)$);
+    \def\ish@sanc{south}%
+  \fi
+  \ifish@s@root
+    \draw[ishRootDraw, line width=0.9pt] (ish@st) -- (ish@sj);
+    \node[anchor=\ish@sanc, font=\sffamily\bfseries\tiny, text=ishRootDraw, inner sep=1.5pt] at (ish@st) {#2};
+  \else
+    \draw[ishMuted, line width=0.65pt] (ish@st) -- (ish@sj);
+    \node[anchor=\ish@sanc, font=\sffamily\tiny, text=ishMuted, inner sep=1.5pt] at (ish@st) {#2};
+  \fi
+  \endgroup
+}
+
+%</package>
+%    \end{macrocode}
+% \Finale
+\endinput
