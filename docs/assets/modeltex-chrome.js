@@ -65,6 +65,7 @@
     { slug: 'modeltex-jackson',      short: 'Jackson',         full: 'modeltex-jackson',      url: 'https://xexeo.github.io/ModelTeX-jackson/',      hasPt: true },
     { slug: 'modeltex-kg',           short: 'Knowledge Graph', full: 'modeltex-kg',           url: 'https://xexeo.github.io/ModelTeX-kg/',           hasPt: true },
     { slug: 'modeltex-machinations', short: 'Machinations',    full: 'modeltex-machinations', url: 'https://xexeo.github.io/ModelTeX-machinations/', hasPt: true },
+    { slug: 'modeltex-mission',      short: 'Mission',         full: 'modeltex-mission',      url: 'https://xexeo.github.io/ModelTeX-mission/',      hasPt: true },
     { slug: 'modeltex-msc',          short: 'MSC',             full: 'modeltex-msc',          url: 'https://xexeo.github.io/ModelTeX-msc/',          hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
     { slug: 'modeltex-neural',       short: 'Neural',          full: 'modeltex-neural',       url: 'https://xexeo.github.io/ModelTeX-neural/',       hasPt: true },
