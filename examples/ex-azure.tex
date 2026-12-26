@@ -1,0 +1,36 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{cloudarch}[profile=azure,name=azure-reference]
+  % Edge & Identity
+  \CloudClient[at={(0,3.2)}]{usr}{Users}
+  \AzureFrontDoor[at={(3.2,3.2)}]{fd}{Front Door}
+  \AzureEntraID[at={(3.2,0.2)}]{id}{Entra ID}
+
+  % VNet Subnets
+  \AzureAppGW[at={(7.0,3.2)}]{gw}{App Gateway}
+  \AzureAppService[at={(10.8,3.6)},sub={P1v3}]{app}{Web App}
+  \AzureFunctions[at={(10.8,0.4)},sub={Flex}]{fn}{Worker Fn}
+  \AzureCosmos[at={(14.8,3.6)},sub={NoSQL}]{cos}{Cosmos DB}
+  \AzureKeyVault[at={(14.8,0.4)}]{kv}{Key Vault}
+
+  % Nested Azure Hierarchy: outermost FIRST (Subscription -> VNet -> Subnets)
+  \CloudZone[kind=subscription,provider=azure,level=3,label={Azure Subscription · rg-enterprise-prod},members={fd,id,gw,app,fn,cos,kv}]{zsub}
+  \CloudZone[kind=vnet,provider=azure,level=2,label={Virtual Network · vnet-prod (10.2.0.0/16)},members={gw,app,fn,cos,kv}]{zvnet}
+  \CloudZone[kind=subnet,provider=azure,level=1,label={snet-ingress},members={gw}]{zs1}
+  \CloudZone[kind=subnet,provider=azure,level=1,label={snet-workload},members={app,fn}]{zs2}
+  \CloudZone[kind=subnet,provider=azure,level=1,label={snet-data · Private Link},members={cos,kv}]{zs3}
+
+  % Numbered Flows
+  \CloudLink[step=1,encrypted]{usr}{fd}{}
+  \CloudLink[dashed,pos=0.62]{fd}{id}{OIDC}
+  \CloudLink[step=2]{fd}{gw}{}
+  \CloudLink[step=3,route=hvh]{gw}{app}{}
+  \CloudLink[step=4,encrypted]{app}{cos}{}
+  \CloudLink[step=5,pos=0.65]{app}{fn}{async}
+  \CloudLink[dashed]{fn}{kv}{secrets}
+\end{cloudarch}
+\end{document}

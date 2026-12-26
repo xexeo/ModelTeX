@@ -1,0 +1,43 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{cloudarch}[profile=aws,name=aws-reference]
+  % Edge Services
+  \CloudClient[at={(0,3.0)}]{usr}{Users}
+  \AWSRoute[at={(2.7,3.0)}]{r53}{Route 53}
+  \AWSWAF[at={(5.4,3.0)}]{waf}{AWS WAF}
+
+  % Public Subnet
+  \AWSALB[at={(8.8,3.0)}]{alb}{Application\\LB}
+  \AWSNAT[at={(8.8,0.4)}]{nat}{NAT Gateway}
+
+  % Private Subnet + Auto Scaling Group
+  \AWSCompute[at={(12.8,4.0)},sub={m7g.large}]{ec2a}{Web / API 1}
+  \AWSCompute[at={(12.8,1.5)},sub={m7g.large}]{ec2b}{Web / API 2}
+  \AWSRDS[at={(16.6,2.7)},sub={Multi-AZ}]{rds}{Amazon RDS}
+
+  % Regional Managed Services (outside VPC, right side)
+  \AWSStorage[at={(20.4,4.0)}]{s3}{Amazon S3}
+  \AWSCloudWatch[at={(20.4,1.5)}]{cw}{CloudWatch}
+
+  % Nested AWS Zones: outermost FIRST, innermost LAST
+  \CloudZone[kind=vpc,provider=aws,level=3,label={AWS VPC · 10.0.0.0/16 (us-east-1)},members={alb,nat,ec2a,ec2b,rds}]{zvpc}
+  \CloudZone[kind=publicsubnet,provider=aws,level=1,label={Public Subnet · 10.0.1.0/24},members={alb,nat}]{zpub}
+  \CloudZone[kind=privatesubnet,provider=aws,level=2,label={Private Subnet · 10.0.2.0/24},members={ec2a,ec2b,rds}]{zpriv}
+  \CloudZone[kind=asg,provider=aws,level=1,label={Auto Scaling Group},members={ec2a,ec2b}]{zasg}
+
+  % Numbered Flows
+  \CloudLink[step=1]{usr}{r53}{}
+  \CloudLink[step=2]{r53}{waf}{}
+  \CloudLink[step=3,encrypted]{waf}{alb}{}
+  \CloudLink[step=4,route=hvh]{alb}{ec2a}{}
+  \CloudLink[route=hvh]{alb}{ec2b}{}
+  \CloudLink[step=5,route=hvh,encrypted]{ec2a}{rds}{}
+  \CloudLink[route=hvh,encrypted]{ec2b}{rds}{}
+  \CloudLink[dashed,pos=0.62]{ec2a}{s3}{assets}
+  \CloudLink[dashed,pos=0.62]{ec2b}{cw}{metrics}
+\end{cloudarch}
+\end{document}

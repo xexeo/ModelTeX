@@ -2,35 +2,26 @@
   <img src="logo.svg" alt="ModelTeX-cloud logo" width="320">
 </p>
 
-# ModelTeX-cloud
+# ModelTeX-cloud (`v0.2.0`)
 
-**Network Topology & Cloud Architecture Diagrams (Generic, AWS, Google Cloud, Microsoft Azure, Kubernetes)** in LaTeX/TikZ, built on top of **ModelTeX-base** (OMG Diagram Definition 1.1).
+**Network Topology & Cloud Architecture Diagrams (Cisco/Network, AWS, Google Cloud, Microsoft Azure, Kubernetes)** in LaTeX/TikZ, built on top of **ModelTeX-base** (OMG Diagram Definition 1.1).
 
 - **Documentation & Live Gallery (EN):** https://xexeo.github.io/ModelTeX-cloud/
 - **Documentação e Galeria (PT-BR):** https://xexeo.github.io/ModelTeX-cloud/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Family Hub:** https://xexeo.github.io/ModelTeX/
 
-## Highlights
+## Highlights (`v0.2.0`)
 
-- **Self-contained vector icons:** Crisp geometric TikZ icons for routers, switches, firewalls, load balancers, servers, serverless functions, databases, object storage, queues, CDNs, analytics, API gateways, and Kubernetes clusters — zero external image dependencies, identical output on `pdfLaTeX` and `LuaLaTeX`.
-- **Major cloud providers out of the box:** Dedicated shorthand commands and official-inspired palettes for **Amazon Web Services (AWS)**, **Google Cloud (GCP)**, and **Microsoft Azure**, plus an extensible `\CloudService` macro for custom services.
-- **Auto-fitted containment zones:** `\CloudZone` draws labeled VPCs, Subnets, Availability Zones, Regions, VNets, Resource Groups, DMZs, and On-Premises boundaries around validated member nodes.
-- **Print-ready `[monochrome]` mode:** Pure black-and-white vector output with explicit provider/service tags for academic papers and theses.
-- **OMG DD 1.1 validation:** Built directly on `modeltex-base`, validating link endpoints and zone memberships.
-
-## Quick Example
-
-```latex
-\begin{cloudarch}[name=simple-aws]
-  \CloudClient[at={(0,1.6)}]{usr}{Browser}
-  \AWSAPIGateway[at={(4.1,1.6)}]{api}{Public API}
-  \AWSLambda[at={(8.2,1.6)}]{fn}{Handler}
-  \CloudZone[kind=vpc,provider=aws,label={AWS VPC},members={api,fn}]{z1}
-  \CloudLink[encrypted]{usr}{api}{HTTPS}
-  \CloudLink{api}{fn}{invoke}
-\end{cloudarch}
-```
+- **Five visual profiles (`profile=`):**
+  - `card` *(default)* — unified horizontal cards for multi-cloud comparisons;
+  - `aws` — **AWS Architecture Icons** square category-colored tiles with centered labels below;
+  - `gcp` — **Google Cloud Product Cards** with blue hexagonal icon badges;
+  - `azure` — **Microsoft Azure Architecture Center** flat standalone icons with centered labels below;
+  - `cisco` *(alias `network`)* — **Cisco / Enterprise Network Topology** unboxed equipment symbols (Router, Switch, Spine/Leaf, Firewall, Wi-Fi AP) with interface port labels (`src port=`, `dst port=`).
+- **Numbered flow steps & orthogonal routing:** `\CloudLink[step=1,route=hvh,encrypted]{a}{b}{HTTPS}` draws circular flow-step callout badges (`1`, `2`, `3`…) matching AWS, GCP, and Azure reference architecture conventions.
+- **Multi-level nested zones (`level=1|2|3`):** `\CloudZone` auto-fits around validated member nodes for `AWS Cloud > VPC > AZ > Public/Private Subnet > ASG`, `Azure Subscription > Resource Group > VNet > Subnet`, `GCP Project > Region > Zone`, and `Data Center Spine-Leaf Fabric` / `DMZ`.
+- **Self-contained vector icons & `[monochrome]` print mode:** Zero external SVG/PNG dependencies; identical vector output on `pdfLaTeX` and `LuaLaTeX`.
 
 ## Building from Source
 
