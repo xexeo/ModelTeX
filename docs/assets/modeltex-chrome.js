@@ -27,6 +27,7 @@
 
   var hubHref = pt ? 'https://xexeo.github.io/ModelTeX/pt/' : 'https://xexeo.github.io/ModelTeX/';
   var packages = [
+    { slug: 'modeltex-aadl',       short: 'AADL',            full: 'modeltex-aadl',       url: 'https://xexeo.github.io/ModelTeX-aadl/',       hasPt: true },
     { slug: 'modeltex-archimate',  short: 'ArchiMate',       full: 'modeltex-archimate',  url: 'https://xexeo.github.io/ModelTeX-archimate/',  hasPt: true },
     { slug: 'modeltex-argument',   short: 'Argument',        full: 'modeltex-argument',   url: 'https://xexeo.github.io/ModelTeX-argument/',   hasPt: true },
     { slug: 'modeltex-aris',       short: 'ARIS',            full: 'modeltex-aris',       url: 'https://xexeo.github.io/ModelTeX-aris/',       hasPt: true },
