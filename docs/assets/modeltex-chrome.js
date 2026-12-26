@@ -41,6 +41,7 @@
     { slug: 'modeltex-bowtie',     short: 'Bowtie',          full: 'modeltex-bowtie',     url: 'https://xexeo.github.io/ModelTeX-bowtie/',     hasPt: true },
     { slug: 'modeltex-bpmn',       short: 'BPMN',            full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
     { slug: 'modeltex-c4',         short: 'C4',              full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
+    { slug: 'modeltex-cgt',        short: 'CGT',             full: 'modeltex-cgt',        url: 'https://xexeo.github.io/ModelTeX-cgt/',        hasPt: true },
     { slug: 'modeltex-cloud',      short: 'Cloud',           full: 'modeltex-cloud',      url: 'https://xexeo.github.io/ModelTeX-cloud/',      hasPt: true },
     { slug: 'modeltex-cmmn', short: 'CMMN', full: 'modeltex-cmmn', url: 'https://xexeo.github.io/ModelTeX-cmmn/', hasPt: true },
     { slug: 'modeltex-concept',    short: 'Concept',         full: 'modeltex-concept',    url: 'https://xexeo.github.io/ModelTeX-concept/',    hasPt: true },
