@@ -90,6 +90,7 @@ The catalog currently lists 61 packages.
 | **ModelTeX-trees** | Data structure and algorithm trees (BST, AVL with balance factors, Red-Black trees, multi-key B-Trees, Binary Heaps, and Tries) on OMG DD 1.1. | v0.1.0 · Released | https://xexeo.github.io/ModelTeX-trees/ |
 | **ModelTeX-uml** | All 14 UML 2.5.1 diagram types from the OMG specification, Jacobson stereotypes, UML in Color, user-defined stereotypes, plus Lua and Python XMI readers. | v1.1.0 · Complete | https://xexeo.github.io/ModelTeX-uml/ |
 | **ModelTeX-vsm** | Lean Value Stream Mapping (Rother & Shook, Learning to See) — Process & Data Boxes, Inventories, Supermarkets, Push/Pull/Kanban, Heijunka, Kaizen Bursts, and Timeline Ladder. | v0.1.0 · Released | https://xexeo.github.io/ModelTeX-vsm/ |
+| **ModelTeX-wardley** | Wardley Maps (Simon Wardley / E. Alex Hudson) — Value Chain × Evolution canvas, Anchors, Components, Build/Buy/Outsource rings, Inertia, Evolution arrows, Obsolete markers, and Pipelines on OMG DD 1.1. | v0.1.0 · Released | https://xexeo.github.io/ModelTeX-wardley/ |
 
 ## Author
 

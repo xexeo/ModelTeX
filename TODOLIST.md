@@ -10,12 +10,12 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-wardley` — Wardley Maps (Simon Wardley: Value Chain × Evolution, Inertia, Movement, Build/Buy/Outsource, Pipelines) sobre OMG DD 1.1.
+- `modeltex-serviceblueprint` — Service Blueprint & Customer Journey Map (Shostack / Design de Serviços) sobre OMG DD 1.1.
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
 
-- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.1.0)~~ → `modeltex-wardley` (em andamento) → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
+- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.2.0)~~ → ~~`modeltex-wardley` (v0.1.0)~~ → `modeltex-serviceblueprint` (em andamento) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
 - **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
 
 ## Notas do ModelTeX-dimensional
@@ -157,7 +157,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 | Feynman (alternativas antigas) | `axodraw2`, `feynmf` | Conferido | Não refazer: preferir `tikz-feynman` |
 | EXPRESS-G | `expressg` | Conferido | Cobertura da ISO 10303-11 não confirmada; `modeltex-expressg` segue no backlog |
 
-## Publicados (65, conforme o catálogo)
+## Publicados (66, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
 - modeltex-argument v0.1.0 — Diagramas de Argumentação — Modelo de Toulmin, Frameworks de Argumentação Abstrata e Bipolar de Dung e Mapas Estruturados de Argumentos sobre OMG DD 1.1.
@@ -224,3 +224,4 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-trees v0.1.0 — Árvores de estruturas de dados e algoritmos (BST, AVL com fatores de balanceamento, Rubro-Negras, Árvores B multi-chave, Heaps Binários e Tries) sobre OMG DD 1.1.
 - modeltex-uml v1.1.0 — Todos os 14 tipos de diagrama UML 2.5.1 da especificação OMG, estereótipos de Jacobson, UML in Color, estereótipos customizados e leitores XMI em Lua e Python.
 - modeltex-vsm v0.1.0 — Mapeamento de Fluxo de Valor Lean (Rother & Shook, Learning to See) — Caixas de Processo e Dados, Estoques, Supermercados, Push/Pull/Kanban, Heijunka, Kaizen e Escada de Tempo.
+- modeltex-wardley v0.1.0 — Mapas de Wardley (Simon Wardley / E. Alex Hudson) — Cadeia de Valor × Evolução, Âncoras, Componentes, Build/Buy/Outsource, Inércia, Evolução, Obsoletos e Pipelines sobre OMG DD 1.1.
