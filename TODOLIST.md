@@ -10,7 +10,13 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- Nenhum.
+- `modeltex-bowtie` — Diagramas Bowtie (Gravata Borboleta) para gestão de riscos e segurança de processos (IEC 31010 / CCPS), sobre OMG DD 1.1.
+- `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
+
+### Fila expressa do autor (2026-12-25)
+
+- **Derivados de OMG DD (um a um):** `modeltex-bowtie` (em andamento) → `modeltex-eventstorming` → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
+- **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
 
 ## Notas do ModelTeX-dimensional
 
@@ -68,7 +74,6 @@ Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog pri
 | Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
 |---:|---|:---:|:---:|:---:|---|---|
 | 16 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
-| 17 | `modeltex-bowtie` | B | M | ? | IEC 31010 (risk assessment techniques) | Bowtie tools |
 | 18 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
 
 ### Candidatos levantados em 2026-12-21 (itens 19 a 35)
