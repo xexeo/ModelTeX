@@ -57,6 +57,7 @@
     { slug: 'modeltex-feature',      short: 'Feature',         full: 'modeltex-feature',      url: 'https://xexeo.github.io/ModelTeX-feature/',      hasPt: true },
     { slug: 'modeltex-flowchart',    short: 'Flowchart',       full: 'modeltex-flowchart',    url: 'https://xexeo.github.io/ModelTeX-flowchart/',    hasPt: true },
     { slug: 'modeltex-gameflow',     short: 'Gameflow',        full: 'modeltex-gameflow',     url: 'https://xexeo.github.io/ModelTeX-gameflow/',     hasPt: true },
+    { slug: 'modeltex-gametree',     short: 'GameTree',        full: 'modeltex-gametree',     url: 'https://xexeo.github.io/ModelTeX-gametree/',     hasPt: true },
     { slug: 'modeltex-goals',        short: 'Goals',           full: 'modeltex-goals',        url: 'https://xexeo.github.io/ModelTeX-goals/',        hasPt: true },
     { slug: 'modeltex-grafcet',      short: 'GRAFCET',         full: 'modeltex-grafcet',      url: 'https://xexeo.github.io/ModelTeX-grafcet/',      hasPt: true },
     { slug: 'modeltex-grammar',      short: 'Grammar',         full: 'modeltex-grammar',      url: 'https://xexeo.github.io/ModelTeX-grammar/',      hasPt: true },
