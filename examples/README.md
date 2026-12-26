@@ -1,0 +1,3 @@
+# Examples — `ModelTeX-cgt`
+
+Standalone TikZ examples compiled with `pdflatex` and rasterized to `../docs/*.png` at 180 DPI.
