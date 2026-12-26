@@ -86,6 +86,7 @@
     { slug: 'modeltex-ovm',        short: 'OVM',             full: 'modeltex-ovm',        url: 'https://xexeo.github.io/ModelTeX-ovm/',        hasPt: true },
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',        full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
     { slug: 'modeltex-petri',      short: 'Petri/CPN',       full: 'modeltex-petri',      url: 'https://xexeo.github.io/ModelTeX-petri/',      hasPt: true },
+    { slug: 'modeltex-pipeline',   short: 'Pipeline',        full: 'modeltex-pipeline',   url: 'https://xexeo.github.io/ModelTeX-pipeline/',   hasPt: true },
     { slug: 'modeltex-ppmn',         short: 'PPMN',            full: 'modeltex-ppmn',         url: 'https://xexeo.github.io/ModelTeX-ppmn/',         hasPt: true },
     { slug: 'modeltex-provenance',   short: 'Provenance',      full: 'modeltex-provenance',   url: 'https://xexeo.github.io/ModelTeX-provenance/',   hasPt: true },
     { slug: 'modeltex-quadrants',    short: 'Quadrants',       full: 'modeltex-quadrants',    url: 'https://xexeo.github.io/ModelTeX-quadrants/',    hasPt: true },
