@@ -10,12 +10,12 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
+- ~~`table-basic` (concluída)~~ — Camada base declarativa (`modeltex-table-basic` v0.2.0), migração de `modeltex-tables` v0.4.0, `bmm` v0.3.1, `dmn` v0.3.1, `sysml` v0.3.1 e `dimensional` v0.2.2, e os três novos pacotes `modeltex-gantt` v0.1.0, `modeltex-dsm` v0.1.0 e `modeltex-storymap` v0.1.0.
 
 ### Fila expressa do autor (2026-12-25)
 
 - **Derivados de OMG DD (concluída):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.2.0)~~ → ~~`modeltex-wardley` (v0.1.0)~~ → ~~`modeltex-serviceblueprint` (v0.1.0)~~ → ~~`modeltex-cloud` (v0.1.0)~~.
-- **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
+- **Família de grades (concluída):** ~~`table-basic` (v0.2.0) + `modeltex-tables` (v0.4.0)~~ → ~~`modeltex-gantt` (v0.1.0)~~ → ~~`modeltex-dsm` (v0.1.0)~~ → ~~`modeltex-storymap` (v0.1.0)~~.
 
 ## Notas do ModelTeX-dimensional
 
