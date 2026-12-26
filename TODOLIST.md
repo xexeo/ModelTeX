@@ -10,11 +10,12 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
+- `modeltex-wardley` — Wardley Maps (Simon Wardley: Value Chain × Evolution, Inertia, Movement, Build/Buy/Outsource, Pipelines) sobre OMG DD 1.1.
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
 
-- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.1.0)~~ → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
+- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.1.0)~~ → `modeltex-wardley` (em andamento) → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
 - **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
 
 ## Notas do ModelTeX-dimensional
@@ -93,7 +94,6 @@ Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em li
 | 28 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
 | 29 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
 | 30 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
-| 31 | `modeltex-wardley` | ? | ? | ? | Wardley, *Wardley Maps* | Mapas estratégicos |
 | 32 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
 | 33 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
 | 34 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
