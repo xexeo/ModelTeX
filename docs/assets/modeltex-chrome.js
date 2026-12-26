@@ -74,6 +74,7 @@
     { slug: 'modeltex-mission',      short: 'Mission',         full: 'modeltex-mission',      url: 'https://xexeo.github.io/ModelTeX-mission/',      hasPt: true },
     { slug: 'modeltex-msc',          short: 'MSC',             full: 'modeltex-msc',          url: 'https://xexeo.github.io/ModelTeX-msc/',          hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
+    { slug: 'modeltex-navigation',   short: 'Navigation',      full: 'modeltex-navigation',   url: 'https://xexeo.github.io/ModelTeX-navigation/',   hasPt: true },
     { slug: 'modeltex-neural',       short: 'Neural',          full: 'modeltex-neural',       url: 'https://xexeo.github.io/ModelTeX-neural/',       hasPt: true },
     { slug: 'modeltex-ontology',     short: 'Ontology',        full: 'modeltex-ontology',     url: 'https://xexeo.github.io/ModelTeX-ontology/',     hasPt: true },
     { slug: 'modeltex-opdesign',     short: 'OpDesign',        full: 'modeltex-opdesign',     url: 'https://xexeo.github.io/ModelTeX-opdesign/',     hasPt: true },
