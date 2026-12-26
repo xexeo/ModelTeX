@@ -1,0 +1,721 @@
+% \iffalse meta-comment
+% Copyright (C) 2026 Geraldo Xexeo
+%
+% This work may be distributed and/or modified under the
+% conditions of the LaTeX Project Public License, either version 1.3c
+% of this license or (at your option) any later version.
+%
+%<*driver>
+\documentclass[11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{modeltex-cloud}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+\DocInput{modeltex-cloud.dtx}
+\end{document}
+%</driver>
+%<*test>
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{modeltex-cloud}
+\begin{document}
+
+\section*{Test 1: Generic Network Topology}
+\begin{nettopology}[name=net-test]
+  \CloudInternet[at={(0,2)}]{inet}{Internet}
+  \CloudFirewall[at={(3.6,2)},sub={NGFW}]{fw}{Perimeter FW}
+  \CloudRouter[at={(7.2,2)},sub={BGP / OSPF}]{rtr}{Core Router}
+  \CloudSwitch[at={(10.8,3)},sub={VLAN 10}]{sw1}{DMZ Switch}
+  \CloudSwitch[at={(10.8,1)},sub={VLAN 20}]{sw2}{Corp Switch}
+  \CloudZone[kind=dmz,label={DMZ · 192.168.10.0/24},members={sw1}]{zdmz}
+  \CloudLink[bidirectional]{inet}{fw}{HTTPS}
+  \CloudLink{fw}{rtr}{10 Gbps}
+  \CloudLink[redundant]{rtr}{sw1}{}
+  \CloudLink{rtr}{sw2}{}
+\end{nettopology}
+
+\section*{Test 2: Multi-Cloud Architecture (AWS + GCP + Azure)}
+\begin{cloudarch}[name=multicloud-test]
+  \AWSCloudFront[at={(0,3.2)}]{cf}{Edge CDN}
+  \AWSALB[at={(3.8,3.2)}]{alb}{Ingress ALB}
+  \AWSEKS[at={(7.6,3.8)},sub={3 nodes}]{eks}{Order API}
+  \AWSRDS[at={(7.6,2.2)},sub={PostgreSQL}]{rds}{Orders DB}
+  \AWSStorage[at={(11.4,3.8)}]{s3}{Audit Lake}
+  \GCPPubSub[at={(3.8,0.2)}]{ps}{Event Bus}
+  \GCPCloudRun[at={(7.6,0.2)}]{cr}{ML Scorer}
+  \GCPBigQuery[at={(11.4,0.2)}]{bq}{Analytics DW}
+  \AzureFunctions[at={(7.6,-2.2)}]{fn}{Invoice Worker}
+  \AzureCosmos[at={(11.4,-2.2)}]{cos}{Billing Store}
+  \CloudZone[kind=vpc,provider=aws,label={AWS VPC · us-east-1},members={alb,eks,rds,s3}]{zaws}
+  \CloudZone[kind=region,provider=gcp,label={GCP · us-central1},members={ps,cr,bq}]{zgcp}
+  \CloudZone[kind=vnet,provider=azure,label={Azure VNet · brazilsouth},members={fn,cos}]{zaz}
+  \CloudLink{cf}{alb}{TLS}
+  \CloudLink{alb}{eks}{}
+  \CloudLink{eks}{rds}{SQL}
+  \CloudLink[dashed]{eks}{s3}{logs}
+  \CloudLink[encrypted]{eks}{ps}{events}
+  \CloudLink{ps}{cr}{}
+  \CloudLink{cr}{bq}{stream}
+  \CloudLink[encrypted]{ps}{fn}{webhook}
+  \CloudLink{fn}{cos}{}
+\end{cloudarch}
+
+\section*{Test 3: Monochrome Print Mode}
+\begin{cloudarch}[monochrome,name=mono-test]
+  \CloudClient[at={(0,1.6)}]{usr}{Browser}
+  \AWSAPIGateway[at={(3.8,1.6)}]{api}{REST API}
+  \AWSLambda[at={(7.6,2.4)}]{fn}{Checkout Fn}
+  \AWSDynamoDB[at={(7.6,0.8)}]{ddb}{Cart Table}
+  \CloudZone[kind=vpc,provider=aws,label={AWS Account · Prod},members={api,fn,ddb}]{zprod}
+  \CloudLink{usr}{api}{HTTPS}
+  \CloudLink{api}{fn}{}
+  \CloudLink{fn}{ddb}{}
+\end{cloudarch}
+
+\section*{Test 4: Extensible Custom Service}
+\begin{cloudarch}[name=custom-test]
+  \CloudService[provider=gcp,icon=k8s,service={GKE Autopilot},at={(0,0)},sub={v1.31}]{gke}{Inference Pool}
+  \CloudService[provider=azure,icon=queue,service={Service Bus},at={(4.4,0)}]{sb}{Jobs Queue}
+  \CloudLink[bidirectional,dashed]{gke}{sb}{AMQP}
+\end{cloudarch}
+
+\section*{Test 5: Validation Guard (Unknown Link Endpoint)}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{cloudarch}[name=val-test]
+  \CloudServer[at={(0,0)}]{srv1}{App Server}
+  \CloudLink{srv1}{missing_node}{broken}
+\end{cloudarch}
+\endgroup
+
+\end{document}
+%</test>
+% \fi
+%
+% \title{The \textsf{modeltex-cloud} package\\[4pt]
+%   \large Network Topology \& Cloud Architecture Diagrams (Generic, AWS, Google Cloud, Microsoft Azure) on OMG DD 1.1}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{v0.1.0 — 2026-12-26}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-cloud} provides declarative LaTeX/TikZ notation for network topology
+% and cloud architecture diagrams on top of \textsf{modeltex-base} (OMG Diagram Definition
+% 1.1). Every node renders a self-contained geometric vector icon, provider/service badge,
+% primary label, and optional technical sublabel (such as CIDR block, instance size, or
+% runtime). Dedicated shorthand macros cover generic network equipment (routers, switches,
+% firewalls, load balancers, servers, databases, object storage, queues, CDNs, Kubernetes)
+% alongside provider-styled services for Amazon Web Services (AWS), Google Cloud (GCP),
+% and Microsoft Azure. Containment zones (VPC, Subnet, Availability Zone, Region, VNet,
+% Resource Group, Kubernetes Cluster, DMZ, and On-Premises) auto-fit around validated
+% member nodes. A strict \texttt{monochrome} mode preserves full legibility for black-and-white
+% academic publishing.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Architecture and OMG DD 1.1 Alignment}
+% \textsf{modeltex-cloud} follows the four-phase \textsf{modeltex-base} pipeline:
+% \begin{enumerate}
+% \item \textbf{Phase 1 (Abstract Syntax \& Validation):} Every service node registers an
+%   element identifier via \verb|\ModelTeXViewShape|. Links and containment zones stage
+%   their referenced endpoints through \verb|\ModelTeXStageConnection|, raising a
+%   \textsf{modeltex-base} validation error if an endpoint is undefined.
+% \item \textbf{Phase 2 (Shared Styles \& Provider Palettes):} Color palettes distinguish
+%   generic networking (steel blue), AWS (amber/navy with service-category accents),
+%   Google Cloud (Google blue), Microsoft Azure (Azure blue), and Kubernetes (CNCF blue).
+%   The \texttt{monochrome} option switches all fills to white and strokes/text to black.
+% \item \textbf{Phase 3 (Concrete Vector Rendering):} Custom TikZ vector glyphs draw
+%   directly inside each node's icon badge without external raster or SVG dependencies,
+%   ensuring identical output under both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \item \textbf{Phase 4 (Examples \& Tests):} Standalone examples cover campus/DMZ
+%   networking, multi-cloud (AWS + GCP + Azure) event architectures, and print-ready
+%   monochrome rendering.
+% \end{enumerate}
+%
+% \section{User Commands}
+% \subsection{Environments}
+% \begin{itemize}
+% \item \verb|\begin{cloudarch}[<options>] ... \end{cloudarch}| — primary cloud and network
+%   diagram environment. Accepts \texttt{monochrome}, \texttt{name=<id>}, and any TikZ
+%   picture option (such as \texttt{scale=0.9}).
+% \item \verb|\begin{nettopology}[<options>] ... \end{nettopology}| — alias for
+%   \texttt{cloudarch} for network topology diagrams.
+% \end{itemize}
+%
+% \subsection{Generic Network Nodes}
+% All node macros share the signature \verb|\Macro[<opts>]{<id>}{<label>}|, where
+% \texttt{<opts>} accepts \texttt{at=\{(x,y)\}}, \texttt{sub=\{<detail>\}},
+% \texttt{service=\{<tag>\}}, \texttt{provider=<generic/aws/gcp/azure/k8s>},
+% \texttt{icon=<glyph>}, \texttt{shared style=<id>}, and arbitrary TikZ node options:
+% \begin{itemize}
+% \item \verb|\CloudClient|, \verb|\CloudInternet|, \verb|\CloudRouter|,
+%   \verb|\CloudSwitch|, \verb|\CloudFirewall|, \verb|\CloudLB|, \verb|\CloudServer|,
+%   \verb|\CloudDB|, \verb|\CloudStorage|, \verb|\CloudQueue|, \verb|\CloudCDN|,
+%   \verb|\CloudKube|.
+% \item \verb|\CloudService| — fully configurable node for any custom cloud service.
+% \end{itemize}
+%
+% \subsection{Provider Shorthand Nodes}
+% \begin{itemize}
+% \item \textbf{AWS:} \verb|\AWSCompute| (EC2), \verb|\AWSLambda|, \verb|\AWSStorage| (S3), \verb|\AWSRDS|,
+%   \verb|\AWSDynamoDB|, \verb|\AWSALB|, \verb|\AWSCloudFront|, \verb|\AWSAPIGateway|,
+%   \verb|\AWSSQS|, \verb|\AWSEKS|.
+% \item \textbf{Google Cloud (GCP):} \verb|\GCPCompute|, \verb|\GCPCloudRun|,
+%   \verb|\GCPStorage|, \verb|\GCPCloudSQL|, \verb|\GCPBigQuery|, \verb|\GCPPubSub|,
+%   \verb|\GCPGKE|, \verb|\GCPLB|.
+% \item \textbf{Microsoft Azure:} \verb|\AzureVM|, \verb|\AzureFunctions|,
+%   \verb|\AzureBlob|, \verb|\AzureSQL|, \verb|\AzureCosmos|, \verb|\AzureAKS|,
+%   \verb|\AzureAppGW|, \verb|\AzureServiceBus|.
+% \end{itemize}
+%
+% \subsection{Zones and Links}
+% \begin{itemize}
+% \item \verb|\CloudZone[kind=<type>,provider=<p>,label={<text>},members={<id1,id2,...>}]{<id>}|
+%   draws an auto-fitted containment box on the background layer with a header pill.
+%   Supported \texttt{kind} values: \texttt{vpc}, \texttt{subnet}, \texttt{az},
+%   \texttt{region}, \texttt{vnet}, \texttt{rg}, \texttt{k8s}, \texttt{dmz}, \texttt{onprem}.
+% \item \verb|\CloudLink[<opts>]{<from>}{<to>}{<label>}| connects two registered nodes.
+%   Supports \texttt{bidirectional}, \texttt{dashed}, \texttt{encrypted}, \texttt{redundant},
+%   \texttt{above}, \texttt{below}, \texttt{left}, \texttt{right}, and TikZ edge options.
+% \end{itemize}
+%
+% \section{Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{modeltex-cloud}[2026/12/26 v0.1.0 Network Topology and Cloud Architecture on OMG DD 1.1]
+
+\RequirePackage{modeltex-base}
+
+% ---- Color Palette ----
+\definecolor{cl@ink}{HTML}{0F172A}
+\definecolor{cl@muted}{HTML}{475569}
+\definecolor{cl@gen}{HTML}{1E3A5F}
+\definecolor{cl@genbg}{HTML}{F0F7FF}
+\definecolor{cl@aws}{HTML}{D97706}
+\definecolor{cl@awsbg}{HTML}{FFFBEB}
+\definecolor{cl@awsnavy}{HTML}{232F3E}
+\definecolor{cl@awsdb}{HTML}{1D4ED8}
+\definecolor{cl@awsst}{HTML}{15803D}
+\definecolor{cl@awsnet}{HTML}{7C3AED}
+\definecolor{cl@awsmsg}{HTML}{BE185D}
+\definecolor{cl@gcp}{HTML}{1A73E8}
+\definecolor{cl@gcpbg}{HTML}{EEF5FF}
+\definecolor{cl@azure}{HTML}{0078D4}
+\definecolor{cl@azurebg}{HTML}{EFF8FF}
+\definecolor{cl@k8s}{HTML}{326CE5}
+\definecolor{cl@k8sbg}{HTML}{EEF2FF}
+\definecolor{cl@sec}{HTML}{B91C1C}
+\definecolor{cl@secbg}{HTML}{FEF2F2}
+\definecolor{cl@enc}{HTML}{0F766E}
+
+\newif\ifcl@monochrome
+\cl@monochromefalse
+\def\cl@dmono{0}
+\def\cl@sync@mono{\ifcl@monochrome\def\cl@dmono{1}\else\def\cl@dmono{0}\fi}
+
+% ---- Shared Styles (OMG DD Phase 2) ----
+\ModelTeXDeclareDiagramKind{cloud/architecture}{}
+\ModelTeXDeclareStyle{cloud/link}{line width=0.85pt,draw=cl@ink,text=cl@ink}
+\ModelTeXDeclareStyle{cloud/zone}{line width=0.8pt,rounded corners=3pt}
+
+\tikzset{
+  cl card/.style={
+    draw,rounded corners=2.4pt,line width=0.85pt,
+    minimum width=30mm,minimum height=11.5mm,
+    inner xsep=2mm,inner ysep=1.5mm,
+    align=left,font=\sffamily\scriptsize,text=cl@ink
+  },
+  cl link label/.style={
+    font=\sffamily\tiny,fill=white,inner sep=1.2pt,rounded corners=1pt
+  },
+  cl zone pill/.style={
+    rounded corners=1.5pt,font=\sffamily\bfseries\tiny,
+    inner xsep=3pt,inner ysep=1.3pt,anchor=north west
+  },
+}
+
+% ---- Phase 3: Self-Contained Vector Icon Library ----
+% Drawn around center (#1) with stroke/accent color #2
+\def\cl@draw@icon#1#2#3{% #1=icon-name, #2=center-coord, #3=fg-color
+  \begin{scope}[shift={(#2)},color=#3,line width=0.65pt,line cap=round,line join=round]
+    \edef\cl@ic{#1}%
+    \def\cl@k{router}\ifx\cl@ic\cl@k
+      \draw (0,0) circle (2.4mm);
+      \draw[-{Stealth[length=1.1mm,width=0.9mm]}] (-1.6mm,0.7mm) -- (1.6mm,0.7mm);
+      \draw[-{Stealth[length=1.1mm,width=0.9mm]}] (1.6mm,-0.7mm) -- (-1.6mm,-0.7mm);
+      \draw[-{Stealth[length=1.1mm,width=0.9mm]}] (0,-1.8mm) -- (0,-0.2mm);
+      \draw[-{Stealth[length=1.1mm,width=0.9mm]}] (0,1.8mm) -- (0,0.2mm);
+    \else\def\cl@k{switch}\ifx\cl@ic\cl@k
+      \draw[rounded corners=0.8pt] (-2.4mm,-1.9mm) rectangle (2.4mm,1.9mm);
+      \draw[-{Stealth[length=1.0mm,width=0.8mm]}] (-1.7mm,0.9mm) -- (1.7mm,0.9mm);
+      \draw[-{Stealth[length=1.0mm,width=0.8mm]}] (1.7mm,0mm) -- (-1.7mm,0mm);
+      \draw[-{Stealth[length=1.0mm,width=0.8mm]}] (-1.7mm,-0.9mm) -- (1.7mm,-0.9mm);
+    \else\def\cl@k{firewall}\ifx\cl@ic\cl@k
+      \draw[rounded corners=0.6pt] (-2.3mm,-1.9mm) rectangle (2.3mm,1.9mm);
+      \draw (-2.3mm,-0.65mm) -- (2.3mm,-0.65mm);
+      \draw (-2.3mm,0.65mm) -- (2.3mm,0.65mm);
+      \draw (0,0.65mm) -- (0,1.9mm);
+      \draw (-1.1mm,-0.65mm) -- (-1.1mm,0.65mm);
+      \draw (1.1mm,-0.65mm) -- (1.1mm,0.65mm);
+      \draw (0,-1.9mm) -- (0,-0.65mm);
+    \else\def\cl@k{lb}\ifx\cl@ic\cl@k
+      \fill (-2.1mm,0) circle (0.6mm);
+      \draw[-{Stealth[length=1.0mm,width=0.8mm]}] (-1.5mm,0) -- (2.2mm,1.6mm);
+      \draw[-{Stealth[length=1.0mm,width=0.8mm]}] (-1.5mm,0) -- (2.2mm,0mm);
+      \draw[-{Stealth[length=1.0mm,width=0.8mm]}] (-1.5mm,0) -- (2.2mm,-1.6mm);
+    \else\def\cl@k{server}\ifx\cl@ic\cl@k
+      \draw[rounded corners=0.4pt] (-2.2mm,0.8mm) rectangle (2.2mm,2.0mm);
+      \draw[rounded corners=0.4pt] (-2.2mm,-0.6mm) rectangle (2.2mm,0.6mm);
+      \draw[rounded corners=0.4pt] (-2.2mm,-2.0mm) rectangle (2.2mm,-0.8mm);
+      \fill (-1.5mm,1.4mm) circle (0.32mm);
+      \fill (-1.5mm,0mm) circle (0.32mm);
+      \fill (-1.5mm,-1.4mm) circle (0.32mm);
+    \else\def\cl@k{lambda}\ifx\cl@ic\cl@k
+      \draw[line width=0.95pt] (-1.5mm,2.0mm) -- (-0.4mm,2.0mm) -- (1.6mm,-2.0mm);
+      \draw[line width=0.95pt] (0.1mm,0.2mm) -- (-1.5mm,-2.0mm);
+    \else\def\cl@k{db}\ifx\cl@ic\cl@k
+      \draw (0,1.6mm) ellipse (2.0mm and 0.75mm);
+      \draw (-2.0mm,1.6mm) -- (-2.0mm,-1.5mm) arc (180:360:2.0mm and 0.75mm) -- (2.0mm,1.6mm);
+      \draw (-2.0mm,0.1mm) arc (180:360:2.0mm and 0.75mm);
+    \else\def\cl@k{storage}\ifx\cl@ic\cl@k
+      \draw (-2.0mm,1.5mm) -- (-1.5mm,-1.8mm) -- (1.5mm,-1.8mm) -- (2.0mm,1.5mm) -- cycle;
+      \draw (-1.4mm,1.5mm) arc (180:0:1.4mm and 0.8mm);
+      \draw (-1.3mm,0mm) -- (1.3mm,0mm);
+    \else\def\cl@k{queue}\ifx\cl@ic\cl@k
+      \draw (-2.3mm,1.5mm) -- (2.3mm,1.5mm);
+      \draw (-2.3mm,-1.5mm) -- (2.3mm,-1.5mm);
+      \draw (-1.7mm,-1.0mm) rectangle (-0.8mm,1.0mm);
+      \draw (-0.4mm,-1.0mm) rectangle (0.5mm,1.0mm);
+      \draw[-{Stealth[length=1.0mm,width=0.85mm]}] (0.9mm,0) -- (2.4mm,0);
+    \else\def\cl@k{cdn}\ifx\cl@ic\cl@k
+      \draw (0,0) circle (2.2mm);
+      \draw (0,0) ellipse (1.0mm and 2.2mm);
+      \draw (-2.2mm,0) -- (2.2mm,0);
+    \else\def\cl@k{client}\ifx\cl@ic\cl@k
+      \draw[rounded corners=0.5pt] (-2.3mm,-0.7mm) rectangle (2.3mm,2.0mm);
+      \draw (0,-0.7mm) -- (0,-1.8mm);
+      \draw (-1.3mm,-1.8mm) -- (1.3mm,-1.8mm);
+    \else\def\cl@k{internet}\ifx\cl@ic\cl@k
+      \draw (-1.6mm,-1.2mm) .. controls (-2.8mm,-1.2mm) and (-2.8mm,0.6mm) .. (-1.6mm,0.7mm)
+            .. controls (-1.4mm,2.1mm) and (0.9mm,2.2mm) .. (1.2mm,0.9mm)
+            .. controls (2.6mm,0.9mm) and (2.7mm,-1.2mm) .. (1.4mm,-1.2mm) -- cycle;
+    \else\def\cl@k{k8s}\ifx\cl@ic\cl@k
+      \draw (0,0) circle (1.7mm);
+      \foreach \ang in {90,141,193,244,296,347,39} {\draw (\ang:0.5mm) -- (\ang:2.4mm);}
+      \fill (0,0) circle (0.55mm);
+    \else\def\cl@k{analytics}\ifx\cl@ic\cl@k
+      \draw (-2.0mm,-1.8mm) rectangle (-1.0mm,-0.2mm);
+      \draw (-0.5mm,-1.8mm) rectangle (0.5mm,0.9mm);
+      \draw (1.0mm,-1.8mm) rectangle (2.0mm,1.9mm);
+    \else\def\cl@k{apigw}\ifx\cl@ic\cl@k
+      \draw (-2.1mm,1.8mm) -- (-2.1mm,-1.8mm);
+      \draw (2.1mm,1.8mm) -- (2.1mm,-1.8mm);
+      \draw[-{Stealth[length=1.1mm,width=0.9mm]}] (-1.4mm,0.6mm) -- (1.5mm,0.6mm);
+      \draw[-{Stealth[length=1.1mm,width=0.9mm]}] (1.4mm,-0.6mm) -- (-1.5mm,-0.6mm);
+    \else
+      \draw (0,0) circle (2.0mm);
+    \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
+  \end{scope}%
+}
+
+% ---- Provider / Category Color Resolver ----
+\def\cl@resolve@colors#1#2{% #1=provider, #2=accent-override
+  \ifnum\cl@dmono=1
+    \def\cl@fg{black}\def\cl@bg{white}\def\cl@ib{white}\def\cl@if{black}%
+  \else
+    \edef\cl@p{#1}%
+    \def\cl@t{aws}\ifx\cl@p\cl@t
+      \def\cl@fg{cl@aws}\def\cl@bg{cl@awsbg}\def\cl@ib{cl@aws}\def\cl@if{white}%
+    \else\def\cl@t{gcp}\ifx\cl@p\cl@t
+      \def\cl@fg{cl@gcp}\def\cl@bg{cl@gcpbg}\def\cl@ib{cl@gcp}\def\cl@if{white}%
+    \else\def\cl@t{azure}\ifx\cl@p\cl@t
+      \def\cl@fg{cl@azure}\def\cl@bg{cl@azurebg}\def\cl@ib{cl@azure}\def\cl@if{white}%
+    \else\def\cl@t{k8s}\ifx\cl@p\cl@t
+      \def\cl@fg{cl@k8s}\def\cl@bg{cl@k8sbg}\def\cl@ib{cl@k8s}\def\cl@if{white}%
+    \else\def\cl@t{security}\ifx\cl@p\cl@t
+      \def\cl@fg{cl@sec}\def\cl@bg{cl@secbg}\def\cl@ib{cl@sec}\def\cl@if{white}%
+    \else
+      \def\cl@fg{cl@gen}\def\cl@bg{cl@genbg}\def\cl@ib{cl@gen}\def\cl@if{white}%
+    \fi\fi\fi\fi\fi
+    \edef\cl@a{#2}%
+    \ifx\cl@a\@empty\else
+      \edef\cl@fg{\cl@a}\edef\cl@ib{\cl@a}%
+    \fi
+  \fi
+}
+
+% ---- Node Keys & Renderer ----
+\pgfqkeys{/cloud/node}{
+  at/.store in=\cl@at,
+  provider/.store in=\cl@prov,
+  icon/.store in=\cl@icon,
+  service/.store in=\cl@svc,
+  sub/.store in=\cl@sub,
+  accent/.store in=\cl@acc,
+  shared style/.store in=\cl@shared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\cl@rest{#1}},
+}
+
+\def\cl@render@node#1#2#3#4#5#6#7{%
+  % #1=def-provider, #2=def-icon, #3=def-service, #4=def-accent, #5=opts, #6=id, #7=label
+  \begingroup
+  \cl@sync@mono
+  \def\cl@at{(0,0)}\def\cl@prov{#1}\def\cl@icon{#2}\def\cl@svc{#3}\def\cl@acc{#4}%
+  \def\cl@sub{}\def\cl@shared{}\def\cl@rest{}%
+  \pgfqkeys{/cloud/node}{#5}%
+  \cl@resolve@colors{\cl@prov}{\cl@acc}%
+  \modeltex@resolve@shared\cl@shared\cl@ush
+  \edef\cl@nopts{cl card,draw=\cl@fg,fill=\cl@bg%
+    \ifx\cl@ush\@empty\else,\unexpanded\expandafter{\cl@ush}\fi
+    \unexpanded\expandafter{\cl@rest}}%
+  \ifnum\cl@dmono=1 \def\cl@tagcol{black}\else \def\cl@tagcol{\cl@fg}\fi
+  \ifnum\cl@dmono=1 \def\cl@subcol{black}\else \def\cl@subcol{cl@muted}\fi
+  \edef\cl@do{%
+    \noexpand\node[\unexpanded\expandafter{\cl@nopts}] (#6) at \cl@at {%
+      \noexpand\hspace*{8.4mm}%
+      \noexpand\begin{tabular}{@{}l@{}}%
+        {\noexpand\tiny\noexpand\bfseries\noexpand\color{\cl@tagcol}\unexpanded\expandafter{\cl@svc}}\\[0.3pt]%
+        {\noexpand\scriptsize\noexpand\bfseries\unexpanded{#7}}%
+        \ifx\cl@sub\@empty\else\\[0.3pt]{\noexpand\tiny\noexpand\color{\cl@subcol}\unexpanded\expandafter{\cl@sub}}\fi
+      \noexpand\end{tabular}%
+    };}%
+  \cl@do
+  % Draw left icon tile inside node
+  \coordinate (cl@ic@#6) at ([xshift=5.1mm]#6.west);
+  \ifnum\cl@dmono=1
+    \draw[rounded corners=1.5pt,line width=0.65pt,draw=black,fill=white]
+      ([xshift=-3.6mm,yshift=-3.6mm]cl@ic@#6) rectangle ([xshift=3.6mm,yshift=3.6mm]cl@ic@#6);
+  \else
+    \fill[rounded corners=1.5pt,fill=\cl@ib]
+      ([xshift=-3.6mm,yshift=-3.6mm]cl@ic@#6) rectangle ([xshift=3.6mm,yshift=3.6mm]cl@ic@#6);
+  \fi
+  \cl@draw@icon{\cl@icon}{cl@ic@#6}{\cl@if}%
+  \endgroup
+}
+
+% Generic Shape Mapping
+\def\cl@r@service#1#2#3{\cl@render@node{generic}{server}{Service}{}{#1}{#2}{#3}}
+\def\cl@r@client#1#2#3{\cl@render@node{generic}{client}{Client}{}{#1}{#2}{#3}}
+\def\cl@r@internet#1#2#3{\cl@render@node{generic}{internet}{Internet}{}{#1}{#2}{#3}}
+\def\cl@r@router#1#2#3{\cl@render@node{generic}{router}{Router}{}{#1}{#2}{#3}}
+\def\cl@r@switch#1#2#3{\cl@render@node{generic}{switch}{Switch}{}{#1}{#2}{#3}}
+\def\cl@r@firewall#1#2#3{\cl@render@node{security}{firewall}{Firewall}{}{#1}{#2}{#3}}
+\def\cl@r@lb#1#2#3{\cl@render@node{generic}{lb}{Load Balancer}{}{#1}{#2}{#3}}
+\def\cl@r@server#1#2#3{\cl@render@node{generic}{server}{Server}{}{#1}{#2}{#3}}
+\def\cl@r@db#1#2#3{\cl@render@node{generic}{db}{Database}{}{#1}{#2}{#3}}
+\def\cl@r@storage#1#2#3{\cl@render@node{generic}{storage}{Storage}{}{#1}{#2}{#3}}
+\def\cl@r@queue#1#2#3{\cl@render@node{generic}{queue}{Queue}{}{#1}{#2}{#3}}
+\def\cl@r@cdn#1#2#3{\cl@render@node{generic}{cdn}{CDN}{}{#1}{#2}{#3}}
+\def\cl@r@k8s#1#2#3{\cl@render@node{k8s}{k8s}{Kubernetes}{}{#1}{#2}{#3}}
+
+% AWS Shape Mappings
+\def\cl@r@awsec#1#2#3{\cl@render@node{aws}{server}{AWS · EC2}{}{#1}{#2}{#3}}
+\def\cl@r@awslam#1#2#3{\cl@render@node{aws}{lambda}{AWS · Lambda}{}{#1}{#2}{#3}}
+\def\cl@r@awss3#1#2#3{\cl@render@node{aws}{storage}{AWS · S3}{cl@awsst}{#1}{#2}{#3}}
+\def\cl@r@awsrds#1#2#3{\cl@render@node{aws}{db}{AWS · RDS}{cl@awsdb}{#1}{#2}{#3}}
+\def\cl@r@awsddb#1#2#3{\cl@render@node{aws}{db}{AWS · DynamoDB}{cl@awsdb}{#1}{#2}{#3}}
+\def\cl@r@awsalb#1#2#3{\cl@render@node{aws}{lb}{AWS · ALB}{cl@awsnet}{#1}{#2}{#3}}
+\def\cl@r@awscf#1#2#3{\cl@render@node{aws}{cdn}{AWS · CloudFront}{cl@awsnet}{#1}{#2}{#3}}
+\def\cl@r@awsapi#1#2#3{\cl@render@node{aws}{apigw}{AWS · API Gateway}{cl@awsmsg}{#1}{#2}{#3}}
+\def\cl@r@awssqs#1#2#3{\cl@render@node{aws}{queue}{AWS · SQS}{cl@awsmsg}{#1}{#2}{#3}}
+\def\cl@r@awseks#1#2#3{\cl@render@node{aws}{k8s}{AWS · EKS}{}{#1}{#2}{#3}}
+
+% GCP Shape Mappings
+\def\cl@r@gcpce#1#2#3{\cl@render@node{gcp}{server}{GCP · Compute Engine}{}{#1}{#2}{#3}}
+\def\cl@r@gcpcr#1#2#3{\cl@render@node{gcp}{lambda}{GCP · Cloud Run}{}{#1}{#2}{#3}}
+\def\cl@r@gcpst#1#2#3{\cl@render@node{gcp}{storage}{GCP · Cloud Storage}{}{#1}{#2}{#3}}
+\def\cl@r@gcpsql#1#2#3{\cl@render@node{gcp}{db}{GCP · Cloud SQL}{}{#1}{#2}{#3}}
+\def\cl@r@gcpbq#1#2#3{\cl@render@node{gcp}{analytics}{GCP · BigQuery}{}{#1}{#2}{#3}}
+\def\cl@r@gcpps#1#2#3{\cl@render@node{gcp}{queue}{GCP · Pub/Sub}{}{#1}{#2}{#3}}
+\def\cl@r@gcpgke#1#2#3{\cl@render@node{gcp}{k8s}{GCP · GKE}{}{#1}{#2}{#3}}
+\def\cl@r@gcplb#1#2#3{\cl@render@node{gcp}{lb}{GCP · Cloud LB}{}{#1}{#2}{#3}}
+
+% Azure Shape Mappings
+\def\cl@r@azvm#1#2#3{\cl@render@node{azure}{server}{Azure · VM}{}{#1}{#2}{#3}}
+\def\cl@r@azfn#1#2#3{\cl@render@node{azure}{lambda}{Azure · Functions}{}{#1}{#2}{#3}}
+\def\cl@r@azbl#1#2#3{\cl@render@node{azure}{storage}{Azure · Blob Storage}{}{#1}{#2}{#3}}
+\def\cl@r@azsql#1#2#3{\cl@render@node{azure}{db}{Azure · SQL DB}{}{#1}{#2}{#3}}
+\def\cl@r@azcos#1#2#3{\cl@render@node{azure}{db}{Azure · Cosmos DB}{}{#1}{#2}{#3}}
+\def\cl@r@azaks#1#2#3{\cl@render@node{azure}{k8s}{Azure · AKS}{}{#1}{#2}{#3}}
+\def\cl@r@azgw#1#2#3{\cl@render@node{azure}{lb}{Azure · App Gateway}{}{#1}{#2}{#3}}
+\def\cl@r@azsb#1#2#3{\cl@render@node{azure}{queue}{Azure · Service Bus}{}{#1}{#2}{#3}}
+
+% Register OMG DD Shape Mappings
+\ModelTeXDeclareShapeMapping{cloud/service}{\cl@r@service}
+\ModelTeXDeclareShapeMapping{cloud/client}{\cl@r@client}
+\ModelTeXDeclareShapeMapping{cloud/internet}{\cl@r@internet}
+\ModelTeXDeclareShapeMapping{cloud/router}{\cl@r@router}
+\ModelTeXDeclareShapeMapping{cloud/switch}{\cl@r@switch}
+\ModelTeXDeclareShapeMapping{cloud/firewall}{\cl@r@firewall}
+\ModelTeXDeclareShapeMapping{cloud/lb}{\cl@r@lb}
+\ModelTeXDeclareShapeMapping{cloud/server}{\cl@r@server}
+\ModelTeXDeclareShapeMapping{cloud/db}{\cl@r@db}
+\ModelTeXDeclareShapeMapping{cloud/storage}{\cl@r@storage}
+\ModelTeXDeclareShapeMapping{cloud/queue}{\cl@r@queue}
+\ModelTeXDeclareShapeMapping{cloud/cdn}{\cl@r@cdn}
+\ModelTeXDeclareShapeMapping{cloud/k8s}{\cl@r@k8s}
+
+\ModelTeXDeclareShapeMapping{cloud/aws/ec2}{\cl@r@awsec}
+\ModelTeXDeclareShapeMapping{cloud/aws/lambda}{\cl@r@awslam}
+\ModelTeXDeclareShapeMapping{cloud/aws/s3}{\cl@r@awss3}
+\ModelTeXDeclareShapeMapping{cloud/aws/rds}{\cl@r@awsrds}
+\ModelTeXDeclareShapeMapping{cloud/aws/dynamodb}{\cl@r@awsddb}
+\ModelTeXDeclareShapeMapping{cloud/aws/alb}{\cl@r@awsalb}
+\ModelTeXDeclareShapeMapping{cloud/aws/cloudfront}{\cl@r@awscf}
+\ModelTeXDeclareShapeMapping{cloud/aws/apigw}{\cl@r@awsapi}
+\ModelTeXDeclareShapeMapping{cloud/aws/sqs}{\cl@r@awssqs}
+\ModelTeXDeclareShapeMapping{cloud/aws/eks}{\cl@r@awseks}
+
+\ModelTeXDeclareShapeMapping{cloud/gcp/compute}{\cl@r@gcpce}
+\ModelTeXDeclareShapeMapping{cloud/gcp/cloudrun}{\cl@r@gcpcr}
+\ModelTeXDeclareShapeMapping{cloud/gcp/storage}{\cl@r@gcpst}
+\ModelTeXDeclareShapeMapping{cloud/gcp/cloudsql}{\cl@r@gcpsql}
+\ModelTeXDeclareShapeMapping{cloud/gcp/bigquery}{\cl@r@gcpbq}
+\ModelTeXDeclareShapeMapping{cloud/gcp/pubsub}{\cl@r@gcpps}
+\ModelTeXDeclareShapeMapping{cloud/gcp/gke}{\cl@r@gcpgke}
+\ModelTeXDeclareShapeMapping{cloud/gcp/lb}{\cl@r@gcplb}
+
+\ModelTeXDeclareShapeMapping{cloud/azure/vm}{\cl@r@azvm}
+\ModelTeXDeclareShapeMapping{cloud/azure/functions}{\cl@r@azfn}
+\ModelTeXDeclareShapeMapping{cloud/azure/blob}{\cl@r@azbl}
+\ModelTeXDeclareShapeMapping{cloud/azure/sql}{\cl@r@azsql}
+\ModelTeXDeclareShapeMapping{cloud/azure/cosmos}{\cl@r@azcos}
+\ModelTeXDeclareShapeMapping{cloud/azure/aks}{\cl@r@azaks}
+\ModelTeXDeclareShapeMapping{cloud/azure/appgw}{\cl@r@azgw}
+\ModelTeXDeclareShapeMapping{cloud/azure/servicebus}{\cl@r@azsb}
+
+% Public Node Commands
+\NewDocumentCommand\CloudService{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/service}{#2}{#3}}{\cl@r@service{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudClient{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/client}{#2}{#3}}{\cl@r@client{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudInternet{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/internet}{#2}{#3}}{\cl@r@internet{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudRouter{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/router}{#2}{#3}}{\cl@r@router{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudSwitch{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/switch}{#2}{#3}}{\cl@r@switch{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudFirewall{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/firewall}{#2}{#3}}{\cl@r@firewall{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudLB{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/lb}{#2}{#3}}{\cl@r@lb{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudServer{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/server}{#2}{#3}}{\cl@r@server{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudDB{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/db}{#2}{#3}}{\cl@r@db{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudStorage{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/storage}{#2}{#3}}{\cl@r@storage{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudQueue{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/queue}{#2}{#3}}{\cl@r@queue{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudCDN{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/cdn}{#2}{#3}}{\cl@r@cdn{#1}{#2}{#3}}}
+\NewDocumentCommand\CloudKube{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/k8s}{#2}{#3}}{\cl@r@k8s{#1}{#2}{#3}}}
+
+\NewDocumentCommand\AWSCompute{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/ec2}{#2}{#3}}{\cl@r@awsec{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSLambda{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/lambda}{#2}{#3}}{\cl@r@awslam{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSStorage{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/s3}{#2}{#3}}{\cl@r@awss3{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSRDS{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/rds}{#2}{#3}}{\cl@r@awsrds{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSDynamoDB{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/dynamodb}{#2}{#3}}{\cl@r@awsddb{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSALB{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/alb}{#2}{#3}}{\cl@r@awsalb{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSCloudFront{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/cloudfront}{#2}{#3}}{\cl@r@awscf{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSAPIGateway{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/apigw}{#2}{#3}}{\cl@r@awsapi{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSSQS{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/sqs}{#2}{#3}}{\cl@r@awssqs{#1}{#2}{#3}}}
+\NewDocumentCommand\AWSEKS{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/aws/eks}{#2}{#3}}{\cl@r@awseks{#1}{#2}{#3}}}
+
+\NewDocumentCommand\GCPCompute{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/compute}{#2}{#3}}{\cl@r@gcpce{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPCloudRun{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/cloudrun}{#2}{#3}}{\cl@r@gcpcr{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPStorage{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/storage}{#2}{#3}}{\cl@r@gcpst{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPCloudSQL{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/cloudsql}{#2}{#3}}{\cl@r@gcpsql{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPBigQuery{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/bigquery}{#2}{#3}}{\cl@r@gcpbq{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPPubSub{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/pubsub}{#2}{#3}}{\cl@r@gcpps{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPGKE{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/gke}{#2}{#3}}{\cl@r@gcpgke{#1}{#2}{#3}}}
+\NewDocumentCommand\GCPLB{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/gcp/lb}{#2}{#3}}{\cl@r@gcplb{#1}{#2}{#3}}}
+
+\NewDocumentCommand\AzureVM{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/vm}{#2}{#3}}{\cl@r@azvm{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureFunctions{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/functions}{#2}{#3}}{\cl@r@azfn{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureBlob{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/blob}{#2}{#3}}{\cl@r@azbl{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureSQL{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/sql}{#2}{#3}}{\cl@r@azsql{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureCosmos{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/cosmos}{#2}{#3}}{\cl@r@azcos{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureAKS{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/aks}{#2}{#3}}{\cl@r@azaks{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureAppGW{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/appgw}{#2}{#3}}{\cl@r@azgw{#1}{#2}{#3}}}
+\NewDocumentCommand\AzureServiceBus{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cloud/azure/servicebus}{#2}{#3}}{\cl@r@azsb{#1}{#2}{#3}}}
+
+% ---- Containment Zones (VPC, Subnet, Region, VNet, DMZ, Cluster) ----
+\pgfqkeys{/cloud/zone}{
+  kind/.store in=\cl@zkind,
+  provider/.store in=\cl@zprov,
+  label/.store in=\cl@zlabel,
+  members/.store in=\cl@zmem,
+  pad/.store in=\cl@zpad,
+  .unknown/.code={\modeltex@appendopt\cl@zrest{#1}},
+}
+
+\def\cl@render@zone#1#2{% #1=opts, #2=id
+  \begingroup
+  \cl@sync@mono
+  \def\cl@zkind{vpc}\def\cl@zprov{generic}\def\cl@zlabel{Zone}\def\cl@zmem{}%
+  \def\cl@zpad{5.5mm}\def\cl@zrest{}%
+  \pgfqkeys{/cloud/zone}{#1}%
+  % Resolve border color & tint
+  \ifnum\cl@dmono=1
+    \def\cl@zcol{black}\def\cl@zfill{white}\def\cl@zpillbg{white}\def\cl@zpillfg{black}%
+  \else
+    \edef\cl@zp{\cl@zprov}%
+    \def\cl@t{aws}\ifx\cl@zp\cl@t
+      \def\cl@zcol{cl@awsnavy}\def\cl@zfill{cl@awsbg!45}\def\cl@zpillbg{cl@awsnavy}\def\cl@zpillfg{white}%
+    \else\def\cl@t{gcp}\ifx\cl@zp\cl@t
+      \def\cl@zcol{cl@gcp}\def\cl@zfill{cl@gcpbg!45}\def\cl@zpillbg{cl@gcp}\def\cl@zpillfg{white}%
+    \else\def\cl@t{azure}\ifx\cl@zp\cl@t
+      \def\cl@zcol{cl@azure}\def\cl@zfill{cl@azurebg!45}\def\cl@zpillbg{cl@azure}\def\cl@zpillfg{white}%
+    \else\def\cl@t{k8s}\ifx\cl@zp\cl@t
+      \def\cl@zcol{cl@k8s}\def\cl@zfill{cl@k8sbg!45}\def\cl@zpillbg{cl@k8s}\def\cl@zpillfg{white}%
+    \else
+      \edef\cl@zk{\cl@zkind}%
+      \def\cl@t{dmz}\ifx\cl@zk\cl@t
+        \def\cl@zcol{cl@sec}\def\cl@zfill{cl@secbg!45}\def\cl@zpillbg{cl@sec}\def\cl@zpillfg{white}%
+      \else
+        \def\cl@zcol{cl@gen}\def\cl@zfill{cl@genbg!45}\def\cl@zpillbg{cl@gen}\def\cl@zpillfg{white}%
+      \fi
+    \fi\fi\fi\fi
+  \fi
+  % Line style by zone kind
+  \def\cl@zdash{dashed}%
+  \def\cl@t{vpc}\ifx\cl@zkind\cl@t \def\cl@zdash{solid}\fi
+  \def\cl@t{vnet}\ifx\cl@zkind\cl@t \def\cl@zdash{solid}\fi
+  \def\cl@t{onprem}\ifx\cl@zkind\cl@t \def\cl@zdash{solid}\fi
+  \def\cl@t{az}\ifx\cl@zkind\cl@t \def\cl@zdash{densely dotted}\fi
+  % Build TikZ fit list from comma-separated members
+  \def\cl@fitlist{}%
+  \@for\cl@m:=\cl@zmem\do{%
+    \ifx\cl@m\@empty\else
+      \edef\cl@fitlist{\cl@fitlist (\cl@m)}%
+    \fi}%
+  \begin{pgfonlayer}{background}
+    \edef\cl@do{%
+      \noexpand\node[draw=\cl@zcol,fill=\cl@zfill,\cl@zdash,line width=0.8pt,rounded corners=3pt,
+        inner xsep=\cl@zpad,inner ysep=6.2mm,yshift=1.5mm,fit={\cl@fitlist}%
+        \unexpanded\expandafter{\cl@zrest}] (#2) {};}%
+    \cl@do
+    \ifnum\cl@dmono=1
+      \node[cl zone pill,draw=black,fill=white,text=black]
+        at ([xshift=2.2mm,yshift=-1.6mm]#2.north west) {\cl@zlabel};
+    \else
+      \node[cl zone pill,fill=\cl@zpillbg,text=\cl@zpillfg]
+        at ([xshift=2.2mm,yshift=-1.6mm]#2.north west) {\cl@zlabel};
+    \fi
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\NewDocumentCommand\CloudZone{O{} m}{%
+  \begingroup
+  \def\cl@zmem{}%
+  \pgfqkeys{/cloud/zone}{#1}%
+  \edef\cl@tmp{\cl@zmem}%
+  \expandafter\endgroup
+  \expandafter\def\expandafter\cl@lastzmem\expandafter{\cl@tmp}%
+  \ModelTeXIfCollectingTF
+    {\expandafter\ModelTeXStageConnection\expandafter{\cl@lastzmem}{\cl@render@zone{#1}{#2}}}
+    {\cl@render@zone{#1}{#2}}}
+
+% ---- Connections (\CloudLink) ----
+\newif\ifcl@bidir
+\newif\ifcl@dashed
+\newif\ifcl@enc
+\newif\ifcl@redun
+\pgfqkeys{/cloud/link}{
+  bidirectional/.is if=cl@bidir,
+  bidirectional/.default=true,
+  dashed/.is if=cl@dashed,
+  dashed/.default=true,
+  encrypted/.is if=cl@enc,
+  encrypted/.default=true,
+  redundant/.is if=cl@redun,
+  redundant/.default=true,
+  pos/.store in=\cl@lpos,
+  .unknown/.code={\modeltex@appendopt\cl@lrest{#1}},
+}
+
+\def\cl@render@link#1#2#3#4{% #1=opts, #2=from, #3=to, #4=label
+  \begingroup
+  \cl@sync@mono
+  \cl@bidirfalse\cl@dashedfalse\cl@encfalse\cl@redunfalse
+  \def\cl@lpos{0.5}\def\cl@lrest{}%
+  \pgfqkeys{/cloud/link}{#1}%
+  \def\cl@arr{-{Stealth[length=2.1mm,width=1.5mm]}}%
+  \ifcl@bidir \def\cl@arr{{Stealth[length=2.1mm,width=1.5mm]}-{Stealth[length=2.1mm,width=1.5mm]}}\fi
+  \ifnum\cl@dmono=1
+    \def\cl@lcol{black}%
+  \else
+    \ifcl@enc \def\cl@lcol{cl@enc}\else \def\cl@lcol{cl@ink}\fi
+  \fi
+  \edef\cl@lopts{line width=0.85pt,draw=\cl@lcol,\cl@arr%
+    \ifcl@dashed ,dashed\fi
+    \ifcl@redun ,double,double distance=1.3pt\fi
+    \unexpanded\expandafter{\cl@lrest}}%
+  \if\relax\detokenize{#4}\relax
+    \edef\cl@do{\noexpand\draw[\unexpanded\expandafter{\cl@lopts}] (#2) to (#3);}%
+  \else
+    \edef\cl@do{\noexpand\draw[\unexpanded\expandafter{\cl@lopts}] (#2) to
+      node[cl link label,pos=\cl@lpos,text=\cl@lcol]{\ifcl@enc\noexpand\textbf{[TLS] }\fi\unexpanded{#4}} (#3);}%
+  \fi
+  \cl@do
+  \endgroup
+}
+
+\NewDocumentCommand\CloudLink{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\cl@render@link{#1}{#2}{#3}{#4}}}
+    {\cl@render@link{#1}{#2}{#3}{#4}}}
+
+% ---- Environments ----
+\pgfqkeys{/cloud/env}{
+  monochrome/.is if=cl@monochrome,
+  monochrome/.default=true,
+  name/.store in=\cl@envname,
+  .unknown/.code={\modeltex@appendopt\cl@envrest{#1}},
+}
+
+\NewDocumentEnvironment{cloudarch}{O{}}{%
+  \cl@monochromefalse
+  \def\cl@envname{}\def\cl@envrest{}%
+  \pgfqkeys{/cloud/env}{#1}%
+  \cl@sync@mono
+  \edef\cl@begin{\noexpand\begin{modeltexdiagram}[kind=cloud/architecture%
+    \ifx\cl@envname\@empty\else,name=\unexpanded\expandafter{\cl@envname}\fi
+    \unexpanded\expandafter{\cl@envrest}]}%
+  \cl@begin
+}{%
+  \end{modeltexdiagram}%
+}
+
+\NewDocumentEnvironment{nettopology}{O{}}{%
+  \begin{cloudarch}[#1]%
+}{%
+  \end{cloudarch}%
+}
+%</package>
+%    \end{macrocode}
+%
+% \section*{References}
+% \begin{itemize}
+% \item Mell, P.~M., \& Grance, T. (2011). \emph{The NIST definition of cloud computing}.
+%   National Institute of Standards and Technology, Gaithersburg, MD.
+%   \url{https://doi.org/10.6028/NIST.SP.800-145}.
+% \item Object Management Group (OMG). (2015). \emph{Diagram Definition (DD)}, Version~1.1,
+%   \texttt{formal/2015-06-01} (no DOI). \url{https://www.omg.org/spec/DD/1.1/}.
+% \item Amazon Web Services. \emph{AWS Architecture Icons} (no DOI).
+%   \url{https://aws.amazon.com/architecture/icons/}.
+% \item Google Cloud. \emph{Google Cloud Architecture Diagramming Tool \& Icons} (no DOI).
+%   \url{https://cloud.google.com/icons}.
+% \item Microsoft Azure. \emph{Azure Architecture Icons} (no DOI).
+%   \url{https://learn.microsoft.com/en-us/azure/architecture/icons/}.
+% \end{itemize}
+% \Finale
+\endinput

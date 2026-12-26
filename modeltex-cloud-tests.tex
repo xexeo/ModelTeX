@@ -1,0 +1,92 @@
+%%
+%% This is file `modeltex-cloud-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-cloud.dtx  (with options: `test')
+%% This is a generated file from modeltex-cloud.dtx.
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License (LPPL) 1.3c.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{modeltex-cloud}
+\begin{document}
+
+\section*{Test 1: Generic Network Topology}
+\begin{nettopology}[name=net-test]
+  \CloudInternet[at={(0,2)}]{inet}{Internet}
+  \CloudFirewall[at={(3.6,2)},sub={NGFW}]{fw}{Perimeter FW}
+  \CloudRouter[at={(7.2,2)},sub={BGP / OSPF}]{rtr}{Core Router}
+  \CloudSwitch[at={(10.8,3)},sub={VLAN 10}]{sw1}{DMZ Switch}
+  \CloudSwitch[at={(10.8,1)},sub={VLAN 20}]{sw2}{Corp Switch}
+  \CloudZone[kind=dmz,label={DMZ · 192.168.10.0/24},members={sw1}]{zdmz}
+  \CloudLink[bidirectional]{inet}{fw}{HTTPS}
+  \CloudLink{fw}{rtr}{10 Gbps}
+  \CloudLink[redundant]{rtr}{sw1}{}
+  \CloudLink{rtr}{sw2}{}
+\end{nettopology}
+
+\section*{Test 2: Multi-Cloud Architecture (AWS + GCP + Azure)}
+\begin{cloudarch}[name=multicloud-test]
+  \AWSCloudFront[at={(0,3.2)}]{cf}{Edge CDN}
+  \AWSALB[at={(3.8,3.2)}]{alb}{Ingress ALB}
+  \AWSEKS[at={(7.6,3.8)},sub={3 nodes}]{eks}{Order API}
+  \AWSRDS[at={(7.6,2.2)},sub={PostgreSQL}]{rds}{Orders DB}
+  \AWSStorage[at={(11.4,3.8)}]{s3}{Audit Lake}
+  \GCPPubSub[at={(3.8,0.2)}]{ps}{Event Bus}
+  \GCPCloudRun[at={(7.6,0.2)}]{cr}{ML Scorer}
+  \GCPBigQuery[at={(11.4,0.2)}]{bq}{Analytics DW}
+  \AzureFunctions[at={(7.6,-2.2)}]{fn}{Invoice Worker}
+  \AzureCosmos[at={(11.4,-2.2)}]{cos}{Billing Store}
+  \CloudZone[kind=vpc,provider=aws,label={AWS VPC · us-east-1},members={alb,eks,rds,s3}]{zaws}
+  \CloudZone[kind=region,provider=gcp,label={GCP · us-central1},members={ps,cr,bq}]{zgcp}
+  \CloudZone[kind=vnet,provider=azure,label={Azure VNet · brazilsouth},members={fn,cos}]{zaz}
+  \CloudLink{cf}{alb}{TLS}
+  \CloudLink{alb}{eks}{}
+  \CloudLink{eks}{rds}{SQL}
+  \CloudLink[dashed]{eks}{s3}{logs}
+  \CloudLink[encrypted]{eks}{ps}{events}
+  \CloudLink{ps}{cr}{}
+  \CloudLink{cr}{bq}{stream}
+  \CloudLink[encrypted]{ps}{fn}{webhook}
+  \CloudLink{fn}{cos}{}
+\end{cloudarch}
+
+\section*{Test 3: Monochrome Print Mode}
+\begin{cloudarch}[monochrome,name=mono-test]
+  \CloudClient[at={(0,1.6)}]{usr}{Browser}
+  \AWSAPIGateway[at={(3.8,1.6)}]{api}{REST API}
+  \AWSLambda[at={(7.6,2.4)}]{fn}{Checkout Fn}
+  \AWSDynamoDB[at={(7.6,0.8)}]{ddb}{Cart Table}
+  \CloudZone[kind=vpc,provider=aws,label={AWS Account · Prod},members={api,fn,ddb}]{zprod}
+  \CloudLink{usr}{api}{HTTPS}
+  \CloudLink{api}{fn}{}
+  \CloudLink{fn}{ddb}{}
+\end{cloudarch}
+
+\section*{Test 4: Extensible Custom Service}
+\begin{cloudarch}[name=custom-test]
+  \CloudService[provider=gcp,icon=k8s,service={GKE Autopilot},at={(0,0)},sub={v1.31}]{gke}{Inference Pool}
+  \CloudService[provider=azure,icon=queue,service={Service Bus},at={(4.4,0)}]{sb}{Jobs Queue}
+  \CloudLink[bidirectional,dashed]{gke}{sb}{AMQP}
+\end{cloudarch}
+
+\section*{Test 5: Validation Guard (Unknown Link Endpoint)}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{cloudarch}[name=val-test]
+  \CloudServer[at={(0,0)}]{srv1}{App Server}
+  \CloudLink{srv1}{missing_node}{broken}
+\end{cloudarch}
+\endgroup
+
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-cloud-tests.tex'.
