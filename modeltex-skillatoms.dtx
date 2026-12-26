@@ -1,0 +1,905 @@
+% \iffalse meta-comment
+%
+% modeltex-skillatoms.dtx -- Skill Atoms & Skill Chains (Cook 2007) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-skillatoms.ins
+%      to generate modeltex-skillatoms.sty and modeltex-skillatoms-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-skillatoms.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-skillatoms}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-skillatoms.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-skillatoms.sty}
+% \title{The \textsf{modeltex-skillatoms} package\\\large Skill Atoms and Skill Chains for Game Design with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-skillatoms} typesets \textbf{Skill Atoms} and \textbf{Skill
+% Chains} (Daniel Cook, \emph{The Chemistry of Game Design}, 2007; Raph Koster,
+% \emph{A Theory of Fun for Game Design}, 2004) on top of the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}. It provides two dedicated diagram environments:
+% \texttt{skillatom} for the four-stage player learning loop (\cs{SkillAction},
+% \cs{SkillSimulation}, \cs{SkillFeedback}, \cs{SkillModeling}, \cs{SkillCue},
+% \cs{SkillFlow}, and the one-macro \cs{SkillCycle} shorthand), and
+% \texttt{skillchain} for progression graphs of interconnected atoms
+% (\cs{SkillAtom} with \texttt{unlearned}, \texttt{practicing},
+% \texttt{mastered}, and \texttt{burnout} states; \cs{SkillMastery};
+% \cs{SkillLeadsTo}; \cs{SkillCombines}; and \cs{SkillDomain} grouping bands).
+% Scoped \cs{ModelTeXSetStyle}, strict pure black-and-white \texttt{monochrome}
+% output, and dual-engine verification (\texttt{pdfLaTeX} and \texttt{LuaLaTeX})
+% are built in.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Skill Atom Theory}
+%
+% Daniel Cook introduced \textbf{Skill Atoms} and \textbf{Skill Chains} in
+% \emph{The Chemistry of Game Design} (2007) as a formal vocabulary for
+% analyzing how players learn game mechanics. Each Skill Atom models a single
+% self-contained feedback loop: the player performs an \emph{Action}, the game
+% updates its \emph{Simulation}, the system emits observable \emph{Feedback},
+% and the player updates a mental \emph{Model} of the rules. Linking multiple
+% atoms produces a \textbf{Skill Chain} showing how elementary skills unlock,
+% combine into, and sustain mastery across an entire game.
+%
+% \textsf{modeltex-skillatoms} implements both profiles inside the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) pipeline provided by
+% \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-skillatoms} delegates two-phase view collection, identifier
+% and endpoint validation, domain-element binding, group layering, and scoped
+% style registries to \textsf{modeltex-base}, while owning the four-stage atom
+% node semantics, state-coded skill chain nodes, progression/combination edges,
+% and pure black-and-white print differentiation.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-skillatoms}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-skillatoms}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Actions, Simulations, Feedback, Models, Cues, Skill Atoms, Mastery nodes, Chains\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Cycle radius, badge headers, domain band padding\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{skillatom} (\texttt{skillatoms/atom}), \texttt{skillchain} (\texttt{skillatoms/chain})\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, \cs{ModelTeXViewGroup} & Stage color/border coding, state line-styles, monochrome badges\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of Skill Atom and Skill Chain Macros}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Core macros in \textsf{modeltex-skillatoms}.}
+% \begin{tabular}{@{}p{3.4cm}p{3.4cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Profile} & \textbf{Role}\\
+% \midrule
+% \cs{SkillAction} & \texttt{skillatom} & Player input or deliberate action\\
+% \cs{SkillSimulation} & \texttt{skillatom} & Internal game rules and state update\\
+% \cs{SkillFeedback} & \texttt{skillatom} & Visual, audio, or haptic system signifier\\
+% \cs{SkillModeling} & \texttt{skillatom} & Updated player mental model and prediction\\
+% \cs{SkillCue} & \texttt{skillatom} & External cue, reward, or burnout exit\\
+% \cs{SkillFlow} & \texttt{skillatom} & Directed loop edge with optional label and bend\\
+% \cs{SkillCycle} & \texttt{skillatom} & Shorthand for a 4-stage clockwise Skill Atom\\
+% \cs{SkillAtom} & \texttt{skillchain} & Atomic skill node (\texttt{unlearned}, \texttt{practicing}, \texttt{mastered}, \texttt{burnout})\\
+% \cs{SkillMastery} & \texttt{skillchain} & Capstone mastery milestone or core loop\\
+% \cs{SkillLeadsTo} & \texttt{skillchain} & Prerequisite / unlock progression arrow\\
+% \cs{SkillCombines} & \texttt{skillchain} & Dashed synthesis arrow into a composite skill\\
+% \cs{SkillDomain} & \texttt{skillchain} & Background grouping band around related atoms\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: States, Monochrome Semantics, and Validation}
+%
+% \begin{itemize}
+%   \item \textbf{Four learning states:} \cs{SkillAtom} accepts
+%     \texttt{state=unlearned} (dashed border, \texttt{UNLEARNED}),
+%     \texttt{state=practicing} (solid border, \texttt{PRACTICING}, default),
+%     \texttt{state=mastered} (double border, \texttt{MASTERED}), and
+%     \texttt{state=burnout} (densely dotted border, \texttt{BURNOUT}).
+%   \item \textbf{Strict monochrome legibility:} Enabling \texttt{monochrome} on
+%     either \texttt{skillatom} or \texttt{skillchain} removes all chromatic fills
+%     and strokes (pure white background, pure black ink), while preserving stage
+%     headers and state border patterns so every distinction remains unambiguous
+%     in black-and-white print.
+%   \item \textbf{Scoped styling:} Both environments execute inside a local
+%     \TeX{} group; \cs{ModelTeXSetStyle}, \texttt{shared style=}, and per-node
+%     \texttt{color=} overrides compose predictably without leaking across
+%     diagrams.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers,
+%     unknown \texttt{state=} or \texttt{kind=} values, missing endpoints in
+%     \cs{SkillFlow}, \cs{SkillLeadsTo}, and \cs{SkillCombines}, and undeclared
+%     \texttt{model=} bindings fail in Phase~1 before rendering.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal: Jump Skill Atom (Four-Stage Learning Loop)}
+%
+% A classic platformer Jump Skill Atom shows how pressing the jump button enters
+% the physics simulation, triggers arc and landing audio/visual feedback, and
+% updates the player's mental model of jump height and timing.
+%
+% \begin{modeltexmanualexample}
+% \begin{skillatom}[title={Platformer Jump --- Skill Atom}]
+%   \SkillAction[at={(0,2.3)}]{act}{Press Jump\\Button}
+%   \SkillSimulation[at={(4.4,0)}]{sim}{Gravity \& Arc\\Physics Update}
+%   \SkillFeedback[at={(0,-2.3)}]{fb}{Jump Animation\\\& Landing Sound}
+%   \SkillModeling[at={(-4.4,0)}]{mod}{Predict Jump\\Height \& Timing}
+%   \SkillFlow[bend left=22,label={input}]{act}{sim}
+%   \SkillFlow[bend left=22,label={signifiers}]{sim}{fb}
+%   \SkillFlow[bend left=22,label={perception}]{fb}{mod}
+%   \SkillFlow[bend left=22,label={next try}]{mod}{act}
+% \end{skillatom}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[0.88\linewidth]{%
+% \begin{skillatom}[title={Platformer Jump --- Skill Atom}]
+%   \SkillAction[at={(0,2.3)}]{act}{Press Jump\\Button}
+%   \SkillSimulation[at={(4.4,0)}]{sim}{Gravity \& Arc\\Physics Update}
+%   \SkillFeedback[at={(0,-2.3)}]{fb}{Jump Animation\\\& Landing Sound}
+%   \SkillModeling[at={(-4.4,0)}]{mod}{Predict Jump\\Height \& Timing}
+%   \SkillFlow[bend left=22,label={input}]{act}{sim}
+%   \SkillFlow[bend left=22,label={signifiers}]{sim}{fb}
+%   \SkillFlow[bend left=22,label={perception}]{fb}{mod}
+%   \SkillFlow[bend left=22,label={next try}]{mod}{act}
+% \end{skillatom}}
+% \end{center}
+%
+% \subsection{Intermediate: Platformer Skill Chain with Domains and States}
+%
+% Multiple Skill Atoms compose into a Skill Chain spanning movement
+% fundamentals, enemy interaction, and boss mastery. \cs{SkillDomain} bands
+% group related stages behind the nodes, while \texttt{state=} tracks player
+% progression from \texttt{mastered} through \texttt{practicing} and
+% \texttt{unlearned}, plus a \texttt{burnout} dead-end branch.
+%
+% \begin{modeltexmanualexample}
+% \begin{skillchain}[title={2D Platformer --- Skill Chain}]
+%   \SkillAtom[at={(0,1.25)},state=mastered,code={S1}]{walk}{Run \&\\Accelerate}
+%   \SkillAtom[at={(0,-1.25)},state=mastered,code={S2}]{jump}{Basic\\Jump}
+%   \SkillAtom[at={(3.7,1.25)},state=mastered,code={S3}]{gap}{Gap\\Clearing}
+%   \SkillAtom[at={(7.6,-1.25)},state=practicing,code={S4}]{stomp}{Enemy\\Stomp}
+%   \SkillAtom[at={(7.6,1.25)},state=practicing,code={S5}]{chain}{Air Stomp\\Chain}
+%   \SkillAtom[at={(11.5,-1.25)},state=burnout,code={S6}]{grind}{Coin\\Grinding}
+%   \SkillMastery[at={(11.5,1.25)}]{boss}{Boss Arena\\Mastery}
+%   \SkillDomain[fit=(walk)(jump)(gap),label={Movement Fundamentals}]{dom1}
+%   \SkillDomain[fit=(stomp)(chain),label={Combat Timing}]{dom2}
+%   \SkillLeadsTo{walk}{gap}
+%   \SkillLeadsTo{jump}{gap}
+%   \SkillLeadsTo{jump}{stomp}
+%   \SkillCombines{gap}{chain}
+%   \SkillCombines{stomp}{chain}
+%   \SkillLeadsTo[label={unlocks}]{chain}{boss}
+%   \SkillLeadsTo[label={repetition}]{stomp}{grind}
+% \end{skillchain}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{skillchain}[title={2D Platformer --- Skill Chain}]
+%   \SkillAtom[at={(0,1.25)},state=mastered,code={S1}]{walk}{Run \&\\Accelerate}
+%   \SkillAtom[at={(0,-1.25)},state=mastered,code={S2}]{jump}{Basic\\Jump}
+%   \SkillAtom[at={(3.7,1.25)},state=mastered,code={S3}]{gap}{Gap\\Clearing}
+%   \SkillAtom[at={(7.6,-1.25)},state=practicing,code={S4}]{stomp}{Enemy\\Stomp}
+%   \SkillAtom[at={(7.6,1.25)},state=practicing,code={S5}]{chain}{Air Stomp\\Chain}
+%   \SkillAtom[at={(11.5,-1.25)},state=burnout,code={S6}]{grind}{Coin\\Grinding}
+%   \SkillMastery[at={(11.5,1.25)}]{boss}{Boss Arena\\Mastery}
+%   \SkillDomain[fit=(walk)(jump)(gap),label={Movement Fundamentals}]{dom1}
+%   \SkillDomain[fit=(stomp)(chain),label={Combat Timing}]{dom2}
+%   \SkillLeadsTo{walk}{gap}
+%   \SkillLeadsTo{jump}{gap}
+%   \SkillLeadsTo{jump}{stomp}
+%   \SkillCombines{gap}{chain}
+%   \SkillCombines{stomp}{chain}
+%   \SkillLeadsTo[label={unlocks}]{chain}{boss}
+%   \SkillLeadsTo[label={repetition}]{stomp}{grind}
+% \end{skillchain}}
+% \end{center}
+%
+% \subsection{Monochrome: Print-Ready Skill Chain (Pure Black and White)}
+%
+% Passing \texttt{monochrome} renders every node and edge in strict black ink on
+% a white background. Border styles (double for \texttt{mastered}, solid for
+% \texttt{practicing}, dashed for \texttt{unlearned}, dotted for
+% \texttt{burnout}) and text badges preserve full semantics without color.
+%
+% \begin{modeltexmanualexample}
+% \begin{skillchain}[monochrome,title={Monochrome Skill Chain (Print Edition)}]
+%   \SkillAtom[at={(0,0)},state=mastered,code={A1}]{a1}{Aim\\Reticle}
+%   \SkillAtom[at={(3.8,1.1)},state=practicing,code={A2}]{a2}{Lead\\Target}
+%   \SkillAtom[at={(3.8,-1.1)},state=unlearned,code={A3}]{a3}{Recoil\\Control}
+%   \SkillMastery[at={(7.8,0)}]{m1}{Precision\\Shooting}
+%   \SkillLeadsTo{a1}{a2}
+%   \SkillLeadsTo{a1}{a3}
+%   \SkillCombines{a2}{m1}
+%   \SkillCombines{a3}{m1}
+% \end{skillchain}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[0.90\linewidth]{%
+% \begin{skillchain}[monochrome,title={Monochrome Skill Chain (Print Edition)}]
+%   \SkillAtom[at={(0,0)},state=mastered,code={A1}]{a1}{Aim\\Reticle}
+%   \SkillAtom[at={(3.8,1.1)},state=practicing,code={A2}]{a2}{Lead\\Target}
+%   \SkillAtom[at={(3.8,-1.1)},state=unlearned,code={A3}]{a3}{Recoil\\Control}
+%   \SkillMastery[at={(7.8,0)}]{m1}{Precision\\Shooting}
+%   \SkillLeadsTo{a1}{a2}
+%   \SkillLeadsTo{a1}{a3}
+%   \SkillCombines{a2}{m1}
+%   \SkillCombines{a3}{m1}
+% \end{skillchain}}
+% \end{center}
+%
+% \section{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header and Dependencies}
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-skillatoms}[2026/12/26 v0.1.0 Skill Atoms & Skill Chains (Cook 2007) for ModelTeX]
+\RequirePackage{modeltex-base}
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Color Palette and Monochrome Engine}
+%
+% Semantic colors distinguish the four Skill Atom stages (amber Action, blue
+% Simulation, emerald Feedback, violet Modeling) and the four Skill Chain
+% learning states. Calling \cs{sa@apply@mono} activates strict black-and-white
+% rendering for print publication.
+%
+%    \begin{modeltexmanualcode}
+\definecolor{sa@ink}{HTML}{1E293B}
+\definecolor{sa@muted}{HTML}{64748B}
+\definecolor{sa@edge}{HTML}{334155}
+\definecolor{sa@comb}{HTML}{4F46E5}
+\definecolor{sa@titledraw}{HTML}{CBD5E1}
+\definecolor{sa@titlefill}{HTML}{F8FAFC}
+
+% Skill Atom stages
+\definecolor{sa@actdraw}{HTML}{B45309}
+\definecolor{sa@actfill}{HTML}{FEF3C7}
+\definecolor{sa@simdraw}{HTML}{1D4ED8}
+\definecolor{sa@simfill}{HTML}{DBEAFE}
+\definecolor{sa@fbdraw}{HTML}{047857}
+\definecolor{sa@fbfill}{HTML}{D1FAE5}
+\definecolor{sa@moddraw}{HTML}{6D28D9}
+\definecolor{sa@modfill}{HTML}{EDE9FE}
+
+% Cues & external nodes
+\definecolor{sa@cuedraw}{HTML}{475569}
+\definecolor{sa@cuefill}{HTML}{F1F5F9}
+\definecolor{sa@rewdraw}{HTML}{0F766E}
+\definecolor{sa@rewfill}{HTML}{CCFBF1}
+\definecolor{sa@burndraw}{HTML}{BE123C}
+\definecolor{sa@burnfill}{HTML}{FFE4E6}
+
+% Skill Chain states
+\definecolor{sa@unldraw}{HTML}{64748B}
+\definecolor{sa@unlfill}{HTML}{F8FAFC}
+\definecolor{sa@prcdraw}{HTML}{D97706}
+\definecolor{sa@prcfill}{HTML}{FFFBEB}
+\definecolor{sa@mstdraw}{HTML}{059669}
+\definecolor{sa@mstfill}{HTML}{ECFDF5}
+\definecolor{sa@capdraw}{HTML}{4338CA}
+\definecolor{sa@capfill}{HTML}{EEF2FF}
+\definecolor{sa@domdraw}{HTML}{94A3B8}
+\definecolor{sa@domfill}{HTML}{F1F5F9}
+
+\def\sa@dmono{0}
+\def\sa@apply@mono{\def\sa@dmono{1}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sa_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\sa@apply@mono} }
+\cs_new_eq:NN \sa@sync@mono \sa_sync_mono:
+\ModelTeXDeclareDiagramKind{skillatoms/atom}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\sa@apply@mono}}
+\ModelTeXDeclareDiagramKind{skillatoms/chain}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\sa@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{skillatoms/action}{}
+\ModelTeXDeclareStyle{skillatoms/simulation}{}
+\ModelTeXDeclareStyle{skillatoms/feedback}{}
+\ModelTeXDeclareStyle{skillatoms/modeling}{}
+\ModelTeXDeclareStyle{skillatoms/cue}{}
+\ModelTeXDeclareStyle{skillatoms/atomnode}{}
+\ModelTeXDeclareStyle{skillatoms/mastery}{}
+\ModelTeXDeclareStyle{skillatoms/domain}{}
+\ModelTeXDeclareStyle{skillatoms/flow}{}
+\ModelTeXDeclareStyle{skillatoms/leads}{}
+\ModelTeXDeclareStyle{skillatoms/combines}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Base TikZ Styles}
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  sa stage base/.style={
+    rounded corners=5pt,
+    minimum width=3.1cm,
+    minimum height=1.35cm,
+    inner xsep=6pt,
+    inner ysep=5pt,
+    line width=0.95pt,
+    align=center,
+    font=\sffamily\footnotesize,
+    text=sa@ink
+  },
+  sa action/.style={sa stage base,draw=sa@actdraw,fill=sa@actfill},
+  sa simulation/.style={sa stage base,rounded corners=2pt,draw=sa@simdraw,fill=sa@simfill},
+  sa feedback/.style={sa stage base,draw=sa@fbdraw,fill=sa@fbfill},
+  sa modeling/.style={sa stage base,rounded corners=10pt,draw=sa@moddraw,fill=sa@modfill},
+  sa cue/.style={
+    rounded corners=3pt,
+    minimum width=2.4cm,
+    minimum height=0.95cm,
+    inner xsep=5pt,
+    inner ysep=4pt,
+    line width=0.8pt,
+    densely dashed,
+    align=center,
+    font=\sffamily\scriptsize,
+    text=sa@ink,
+    draw=sa@cuedraw,
+    fill=sa@cuefill
+  },
+  sa atom base/.style={
+    rounded corners=4pt,
+    minimum width=2.55cm,
+    minimum height=1.25cm,
+    inner xsep=5pt,
+    inner ysep=4pt,
+    line width=0.9pt,
+    align=center,
+    font=\sffamily\footnotesize,
+    text=sa@ink
+  },
+  sa atom unlearned/.style={sa atom base,dashed,draw=sa@unldraw,fill=sa@unlfill},
+  sa atom practicing/.style={sa atom base,solid,draw=sa@prcdraw,fill=sa@prcfill},
+  sa atom mastered/.style={sa atom base,double,double distance=1.1pt,draw=sa@mstdraw,fill=sa@mstfill},
+  sa atom burnout/.style={sa atom base,densely dotted,line width=1.05pt,draw=sa@burndraw,fill=sa@burnfill},
+  sa mastery/.style={
+    rounded corners=11pt,
+    minimum width=2.9cm,
+    minimum height=1.35cm,
+    inner xsep=6pt,
+    inner ysep=5pt,
+    double,
+    double distance=1.3pt,
+    line width=0.95pt,
+    align=center,
+    font=\sffamily\bfseries\footnotesize,
+    text=sa@ink,
+    draw=sa@capdraw,
+    fill=sa@capfill
+  },
+  sa flow/.style={
+    draw=sa@edge,
+    line width=0.95pt,
+    -{Stealth[length=2.6mm,width=1.9mm]},
+    line cap=round,
+    line join=round
+  },
+  sa leads/.style={
+    draw=sa@edge,
+    line width=0.9pt,
+    -{Stealth[length=2.5mm,width=1.8mm]},
+    line cap=round,
+    line join=round
+  },
+  sa combines/.style={
+    draw=sa@comb,
+    line width=0.9pt,
+    densely dashed,
+    -{Stealth[length=2.5mm,width=1.8mm]},
+    line cap=round,
+    line join=round
+  },
+  sa edge label/.style={
+    font=\sffamily\scriptsize,
+    text=sa@ink,
+    fill=white,
+    fill opacity=0.92,
+    text opacity=1,
+    inner sep=1.8pt,
+    rounded corners=2pt
+  },
+  sa domain/.style={
+    rounded corners=7pt,
+    draw=sa@domdraw,
+    fill=sa@domfill,
+    fill opacity=0.65,
+    line width=0.8pt,
+    dashed,
+    inner sep=10pt
+  },
+  sa domain label/.style={
+    font=\sffamily\bfseries\scriptsize,
+    text=sa@muted,
+    inner sep=2pt
+  },
+  sa title/.style={
+    draw=sa@titledraw,
+    fill=sa@titlefill,
+    text=sa@ink,
+    rounded corners=3pt,
+    line width=0.75pt,
+    inner xsep=6pt,
+    inner ysep=2.5pt,
+    font=\sffamily\bfseries\footnotesize
+  }
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environments (\texttt{skillatom} and \texttt{skillchain})}
+%
+% Both environments open a local \TeX{} group, parse \texttt{name=},
+% \texttt{title=}, \texttt{monochrome}, and arbitrary \textsf{TikZ} keys, and
+% delegate to \texttt{modeltexdiagram}.
+%
+%    \begin{modeltexmanualcode}
+\def\sa@dname{}\def\sa@dtitle{}\def\sa@drest{}
+\pgfqkeys{/sa/diagram}{
+  name/.store in=\sa@dname,
+  title/.store in=\sa@dtitle,
+  monochrome/.code={\sa@apply@mono},
+  .unknown/.code={\modeltex@appendopt\sa@drest{#1}}}
+\def\sa@begin@diagram#1#2{% #1=kind, #2=opts
+  \begingroup
+  \def\sa@dname{}\def\sa@dtitle{}\def\sa@dmono{0}\def\sa@drest{}%
+  \pgfqkeys{/sa/diagram}{#2}%
+  \edef\sa@mtargs{kind=#1%
+    \ifx\sa@dname\@empty\else,name=\sa@dname\fi
+    \ifnum\sa@dmono=1 ,monochrome\fi
+    \ifx\sa@drest\@empty\else\unexpanded\expandafter{\sa@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\sa@mtargs]}
+\def\sa@end@diagram{%
+  \ifx\sa@dtitle\@empty\else
+    \edef\sa@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\sa@draw@title{\unexpanded\expandafter{\sa@dtitle}}}}%
+    \sa@mktitle
+  \fi
+  \endmodeltexdiagram\endgroup}
+\def\sa@draw@title#1{%
+  \sa@sync@mono
+  \ifnum\sa@dmono=1\relax
+    \node[sa title,anchor=south,yshift=8pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[sa title,anchor=south,yshift=8pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{skillatom}{O{}}
+  {\sa@begin@diagram{skillatoms/atom}{#1}}
+  {\sa@end@diagram}
+\NewDocumentEnvironment{skillchain}{O{}}
+  {\sa@begin@diagram{skillatoms/chain}{#1}}
+  {\sa@end@diagram}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Skill Atom Stage Renderers}
+%
+%    \begin{modeltexmanualcode}
+\def\sa@at{(0,0)}\def\sa@col{}\def\sa@shared{}\def\sa@bdims{}\def\sa@rest{}
+\def\sa@badge{}\def\sa@kind{}\def\sa@state{}\def\sa@code{}
+\def\sa@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\sa@at{(#1,#2)}%
+  \def\sa@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/sa/node}{
+  at/.store in=\sa@at,
+  bounds/.code={\sa@parse@bounds#1\@nil},
+  badge/.store in=\sa@badge,
+  kind/.store in=\sa@kind,
+  state/.store in=\sa@state,
+  code/.store in=\sa@code,
+  shared style/.store in=\sa@shared,
+  model/.code={},
+  color/.store in=\sa@col,
+  .unknown/.code={\modeltex@appendopt\sa@rest{#1}}}
+
+\def\sa@render@stage#1#2#3#4#5#6{% #1=style, #2=mapping, #3=default badge, #4=opts, #5=id, #6=label
+  \begingroup
+  \sa@sync@mono
+  \def\sa@at{(0,0)}\def\sa@col{}\def\sa@shared{}\def\sa@bdims{}\def\sa@rest{}%
+  \def\sa@badge{#3}\def\sa@kind{}\def\sa@state{}\def\sa@code{}%
+  \pgfqkeys{/sa/node}{#4}%
+  \def\sa@st{#2}\modeltex@resolve@shared\sa@st\sa@sh
+  \modeltex@resolve@shared\sa@shared\sa@ush
+  \edef\sa@opts{#1%
+    \ifx\sa@sh\@empty\else,\unexpanded\expandafter{\sa@sh}\fi
+    \ifx\sa@ush\@empty\else,\unexpanded\expandafter{\sa@ush}\fi
+    \sa@bdims
+    \ifnum\sa@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\sa@col\@empty\else,fill=\sa@col\fi
+    \fi
+    \unexpanded\expandafter{\sa@rest}}%
+  \edef\sa@do{\noexpand\node[\unexpanded\expandafter{\sa@opts}] (#5) at \sa@at {%
+    {\noexpand\scriptsize\noexpand\bfseries \unexpanded\expandafter{\sa@badge}}\noexpand\\[2pt]%
+    \unexpanded{#6}};}%
+  \sa@do
+  \endgroup}
+
+\def\sa@render@action#1#2#3{\sa@render@stage{sa action}{skillatoms/action}{ACTION}{#1}{#2}{#3}}
+\def\sa@render@simulation#1#2#3{\sa@render@stage{sa simulation}{skillatoms/simulation}{SIMULATION}{#1}{#2}{#3}}
+\def\sa@render@feedback#1#2#3{\sa@render@stage{sa feedback}{skillatoms/feedback}{FEEDBACK}{#1}{#2}{#3}}
+\def\sa@render@modeling#1#2#3{\sa@render@stage{sa modeling}{skillatoms/modeling}{MODELING}{#1}{#2}{#3}}
+
+\ModelTeXDeclareShapeMapping{skillatoms/action}{\sa@render@action}
+\ModelTeXDeclareShapeMapping{skillatoms/simulation}{\sa@render@simulation}
+\ModelTeXDeclareShapeMapping{skillatoms/feedback}{\sa@render@feedback}
+\ModelTeXDeclareShapeMapping{skillatoms/modeling}{\sa@render@modeling}
+
+\NewDocumentCommand\SkillAction{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/action}{#2}{#3}}
+    {\sa@render@action{#1}{#2}{#3}}}
+\NewDocumentCommand\SkillSimulation{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/simulation}{#2}{#3}}
+    {\sa@render@simulation{#1}{#2}{#3}}}
+\NewDocumentCommand\SkillFeedback{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/feedback}{#2}{#3}}
+    {\sa@render@feedback{#1}{#2}{#3}}}
+\NewDocumentCommand\SkillModeling{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/modeling}{#2}{#3}}
+    {\sa@render@modeling{#1}{#2}{#3}}}
+
+\def\sa@cuek@input{draw=sa@cuedraw,fill=sa@cuefill}
+\def\sa@cuek@reward{draw=sa@rewdraw,fill=sa@rewfill}
+\def\sa@cuek@burnout{draw=sa@burndraw,fill=sa@burnfill}
+\def\sa@cueb@input{CUE}
+\def\sa@cueb@reward{REWARD}
+\def\sa@cueb@burnout{BURNOUT}
+\def\sa@render@cue#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \sa@sync@mono
+  \def\sa@at{(0,0)}\def\sa@col{}\def\sa@shared{}\def\sa@bdims{}\def\sa@rest{}%
+  \def\sa@badge{}\def\sa@kind{input}\def\sa@state{}\def\sa@code{}%
+  \pgfqkeys{/sa/node}{#1}%
+  \@ifundefined{sa@cuek@\sa@kind}%
+    {\PackageError{modeltex-skillatoms}{Unknown cue kind `\sa@kind' (use input, reward, or burnout)}{}}{}%
+  \ifx\sa@badge\@empty
+    \edef\sa@badge{\csname sa@cueb@\sa@kind\endcsname}%
+  \fi
+  \edef\sa@kcol{\csname sa@cuek@\sa@kind\endcsname}%
+  \def\sa@st{skillatoms/cue}\modeltex@resolve@shared\sa@st\sa@sh
+  \modeltex@resolve@shared\sa@shared\sa@ush
+  \edef\sa@opts{sa cue,\sa@kcol%
+    \ifx\sa@sh\@empty\else,\unexpanded\expandafter{\sa@sh}\fi
+    \ifx\sa@ush\@empty\else,\unexpanded\expandafter{\sa@ush}\fi
+    \sa@bdims
+    \ifnum\sa@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\sa@col\@empty\else,fill=\sa@col\fi
+    \fi
+    \unexpanded\expandafter{\sa@rest}}%
+  \edef\sa@do{\noexpand\node[\unexpanded\expandafter{\sa@opts}] (#2) at \sa@at {%
+    {\noexpand\tiny\noexpand\bfseries \unexpanded\expandafter{\sa@badge}}\noexpand\\[1pt]%
+    \unexpanded{#3}};}%
+  \sa@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{skillatoms/cue}{\sa@render@cue}
+\NewDocumentCommand\SkillCue{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/cue}{#2}{#3}}
+    {\sa@render@cue{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Skill Chain Node Renderers (\cs{SkillAtom} and \cs{SkillMastery})}
+%
+%    \begin{modeltexmanualcode}
+\def\sa@ststyle@unlearned{sa atom unlearned}
+\def\sa@ststyle@practicing{sa atom practicing}
+\def\sa@ststyle@mastered{sa atom mastered}
+\def\sa@ststyle@burnout{sa atom burnout}
+\def\sa@stlbl@unlearned{UNLEARNED}
+\def\sa@stlbl@practicing{PRACTICING}
+\def\sa@stlbl@mastered{MASTERED}
+\def\sa@stlbl@burnout{BURNOUT}
+
+\def\sa@render@atom#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \sa@sync@mono
+  \def\sa@at{(0,0)}\def\sa@col{}\def\sa@shared{}\def\sa@bdims{}\def\sa@rest{}%
+  \def\sa@badge{}\def\sa@kind{}\def\sa@state{practicing}\def\sa@code{}%
+  \pgfqkeys{/sa/node}{#1}%
+  \@ifundefined{sa@ststyle@\sa@state}%
+    {\PackageError{modeltex-skillatoms}{Unknown atom state `\sa@state' (use unlearned, practicing, mastered, or burnout)}{}}{}%
+  \edef\sa@sstyle{\csname sa@ststyle@\sa@state\endcsname}%
+  \edef\sa@sbadge{\csname sa@stlbl@\sa@state\endcsname}%
+  \def\sa@st{skillatoms/atomnode}\modeltex@resolve@shared\sa@st\sa@sh
+  \modeltex@resolve@shared\sa@shared\sa@ush
+  \edef\sa@opts{\sa@sstyle%
+    \ifx\sa@sh\@empty\else,\unexpanded\expandafter{\sa@sh}\fi
+    \ifx\sa@ush\@empty\else,\unexpanded\expandafter{\sa@ush}\fi
+    \sa@bdims
+    \ifnum\sa@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\sa@col\@empty\else,fill=\sa@col\fi
+    \fi
+    \unexpanded\expandafter{\sa@rest}}%
+  \edef\sa@hdr{%
+    \ifx\sa@code\@empty\else\unexpanded\expandafter{\sa@code}\ \noexpand\textbullet\ \fi
+    \sa@sbadge}%
+  \edef\sa@do{\noexpand\node[\unexpanded\expandafter{\sa@opts}] (#2) at \sa@at {%
+    {\noexpand\tiny\noexpand\bfseries \unexpanded\expandafter{\sa@hdr}}\noexpand\\[2pt]%
+    \unexpanded{#3}};}%
+  \sa@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{skillatoms/atomnode}{\sa@render@atom}
+\NewDocumentCommand\SkillAtom{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/atomnode}{#2}{#3}}
+    {\sa@render@atom{#1}{#2}{#3}}}
+
+\def\sa@render@mastery#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \sa@sync@mono
+  \def\sa@at{(0,0)}\def\sa@col{}\def\sa@shared{}\def\sa@bdims{}\def\sa@rest{}%
+  \def\sa@badge{MASTERY}\def\sa@kind{}\def\sa@state{}\def\sa@code{}%
+  \pgfqkeys{/sa/node}{#1}%
+  \def\sa@st{skillatoms/mastery}\modeltex@resolve@shared\sa@st\sa@sh
+  \modeltex@resolve@shared\sa@shared\sa@ush
+  \edef\sa@opts{sa mastery%
+    \ifx\sa@sh\@empty\else,\unexpanded\expandafter{\sa@sh}\fi
+    \ifx\sa@ush\@empty\else,\unexpanded\expandafter{\sa@ush}\fi
+    \sa@bdims
+    \ifnum\sa@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\sa@col\@empty\else,fill=\sa@col\fi
+    \fi
+    \unexpanded\expandafter{\sa@rest}}%
+  \edef\sa@do{\noexpand\node[\unexpanded\expandafter{\sa@opts}] (#2) at \sa@at {%
+    {\noexpand\tiny\noexpand\bfseries \unexpanded\expandafter{\sa@badge}}\noexpand\\[2pt]%
+    \unexpanded{#3}};}%
+  \sa@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{skillatoms/mastery}{\sa@render@mastery}
+\NewDocumentCommand\SkillMastery{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{skillatoms/mastery}{#2}{#3}}
+    {\sa@render@mastery{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Domain Grouping Bands (\cs{SkillDomain})}
+%
+%    \begin{modeltexmanualcode}
+\def\sa@gfit{}\def\sa@glbl{}\def\sa@gcol{}\def\sa@gshared{}\def\sa@grest{}
+\pgfqkeys{/sa/group}{
+  fit/.store in=\sa@gfit,
+  label/.store in=\sa@glbl,
+  color/.store in=\sa@gcol,
+  shared style/.store in=\sa@gshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sa@grest{#1}}}
+\def\sa@render@domain#1#2#3{% #1=opts, #2=id, #3=unused
+  \begingroup
+  \sa@sync@mono
+  \def\sa@gfit{}\def\sa@glbl{}\def\sa@gcol{}\def\sa@gshared{}\def\sa@grest{}%
+  \pgfqkeys{/sa/group}{#1}%
+  \def\sa@st{skillatoms/domain}\modeltex@resolve@shared\sa@st\sa@sh
+  \modeltex@resolve@shared\sa@gshared\sa@ush
+  \edef\sa@opts{sa domain%
+    \ifx\sa@sh\@empty\else,\unexpanded\expandafter{\sa@sh}\fi
+    \ifx\sa@ush\@empty\else,\unexpanded\expandafter{\sa@ush}\fi
+    \ifnum\sa@dmono=1 ,draw=black,fill=white,fill opacity=1\else
+      \ifx\sa@gcol\@empty\else,fill=\sa@gcol\fi
+    \fi
+    \unexpanded\expandafter{\sa@grest}}%
+  \begin{pgfonlayer}{background}
+    \edef\sa@do{\noexpand\node[\unexpanded\expandafter{\sa@opts},fit=\sa@gfit] (#2) {};}%
+    \sa@do
+    \ifx\sa@glbl\@empty\else
+      \edef\sa@dl{\noexpand\node[sa domain label\ifnum\sa@dmono=1 ,text=black\fi,anchor=south west,xshift=4pt,yshift=2pt] (#2-lbl) at (#2.north west) {\unexpanded\expandafter{\sa@glbl}};}%
+      \sa@dl
+    \fi
+  \end{pgfonlayer}
+  \endgroup}
+\NewDocumentCommand\SkillDomain{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\sa@render@domain{#1}{#2}{}}}
+    {\sa@render@domain{#1}{#2}{}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Directed Edges (\cs{SkillFlow}, \cs{SkillLeadsTo}, \cs{SkillCombines}) and \cs{SkillCycle}}
+%
+%    \begin{modeltexmanualcode}
+\def\sa@elbl{}\def\sa@epos{0.5}\def\sa@ecol{}\def\sa@eshared{}\def\sa@erest{}
+\def\sa@ewp{}
+\pgfqkeys{/sa/edge}{
+  label/.store in=\sa@elbl,
+  pos/.store in=\sa@epos,
+  waypoints/.store in=\sa@ewp,
+  color/.store in=\sa@ecol,
+  shared style/.store in=\sa@eshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sa@erest{#1}}}
+
+\def\sa@render@edge#1#2#3#4#5#6{% #1=style, #2=mapping, #3=opts, #4=src, #5=dst, #6=lblarg
+  \begingroup
+  \sa@sync@mono
+  \def\sa@elbl{}\def\sa@epos{0.5}\def\sa@ecol{}\def\sa@eshared{}\def\sa@erest{}\def\sa@ewp{}%
+  \pgfqkeys{/sa/edge}{#3}%
+  \ifx\sa@elbl\@empty\def\sa@elbl{#6}\fi
+  \def\sa@st{#2}\modeltex@resolve@shared\sa@st\sa@sh
+  \modeltex@resolve@shared\sa@eshared\sa@ush
+  \edef\sa@opts{#1%
+    \ifx\sa@sh\@empty\else,\unexpanded\expandafter{\sa@sh}\fi
+    \ifx\sa@ush\@empty\else,\unexpanded\expandafter{\sa@ush}\fi
+    \ifnum\sa@dmono=1 ,draw=black\else
+      \ifx\sa@ecol\@empty\else,draw=\sa@ecol\fi
+    \fi
+    \unexpanded\expandafter{\sa@erest}}%
+  \ifx\sa@elbl\@empty
+    \edef\sa@do{\noexpand\draw[\unexpanded\expandafter{\sa@opts}] (#4) to (#5);}%
+  \else
+    \edef\sa@do{\noexpand\draw[\unexpanded\expandafter{\sa@opts}] (#4) to
+      node[sa edge label\ifnum\sa@dmono=1 ,text=black\fi,pos=\sa@epos] {\unexpanded\expandafter{\sa@elbl}} (#5);}%
+  \fi
+  \sa@do
+  \endgroup}
+
+\def\sa@render@flow#1#2#3#4{\sa@render@edge{sa flow}{skillatoms/flow}{#1}{#2}{#3}{#4}}
+\def\sa@render@leads#1#2#3#4{\sa@render@edge{sa leads}{skillatoms/leads}{#1}{#2}{#3}{#4}}
+\def\sa@render@combines#1#2#3#4{\sa@render@edge{sa combines}{skillatoms/combines}{#1}{#2}{#3}{#4}}
+
+\ModelTeXDeclareEdgeMapping{skillatoms/flow}{\sa@render@flow}
+\ModelTeXDeclareEdgeMapping{skillatoms/leads}{\sa@render@leads}
+\ModelTeXDeclareEdgeMapping{skillatoms/combines}{\sa@render@combines}
+
+\NewDocumentCommand\SkillFlow{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sa@render@flow{#1}{#2}{#3}{}}}
+    {\sa@render@flow{#1}{#2}{#3}{}}}
+\NewDocumentCommand\SkillLeadsTo{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sa@render@leads{#1}{#2}{#3}{}}}
+    {\sa@render@leads{#1}{#2}{#3}{}}}
+\NewDocumentCommand\SkillCombines{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sa@render@combines{#1}{#2}{#3}{}}}
+    {\sa@render@combines{#1}{#2}{#3}{}}}
+
+% Convenience 4-stage clockwise Skill Atom shorthand
+\def\sa@cycx{4.2}\def\sa@cycy{2.2}\def\sa@cycprefix{cycle}
+\pgfqkeys{/sa/cycle}{
+  rx/.store in=\sa@cycx,
+  ry/.store in=\sa@cycy,
+  prefix/.store in=\sa@cycprefix}
+\NewDocumentCommand\SkillCycle{O{} +m +m +m +m}{%
+  \begingroup
+  \def\sa@cycx{4.2}\def\sa@cycy{2.2}\def\sa@cycprefix{cycle}%
+  \pgfqkeys{/sa/cycle}{#1}%
+  \edef\sa@do{%
+    \noexpand\SkillAction[at={(0,\sa@cycy)}]{\sa@cycprefix-act}{\unexpanded{#2}}%
+    \noexpand\SkillSimulation[at={(\sa@cycx,0)}]{\sa@cycprefix-sim}{\unexpanded{#3}}%
+    \noexpand\SkillFeedback[at={(0,-\sa@cycy)}]{\sa@cycprefix-fb}{\unexpanded{#4}}%
+    \noexpand\SkillModeling[at={(-\sa@cycx,0)}]{\sa@cycprefix-mod}{\unexpanded{#5}}%
+    \noexpand\SkillFlow[bend left=22,label={input}]{\sa@cycprefix-act}{\sa@cycprefix-sim}%
+    \noexpand\SkillFlow[bend left=22,label={signifiers}]{\sa@cycprefix-sim}{\sa@cycprefix-fb}%
+    \noexpand\SkillFlow[bend left=22,label={perception}]{\sa@cycprefix-fb}{\sa@cycprefix-mod}%
+    \noexpand\SkillFlow[bend left=22,label={next try}]{\sa@cycprefix-mod}{\sa@cycprefix-act}}%
+  \sa@do
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+% \fi
+%
+% \section{Regression Test Suite}
+%
+% The extracted file \texttt{modeltex-skillatoms-tests.tex} verifies five
+% scenarios on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}: (1)~a four-stage
+% \texttt{skillatom} with \cs{SkillCue}, (2)~the \cs{SkillCycle} shorthand,
+% (3)~a multi-state \texttt{skillchain} with \cs{SkillDomain},
+% \cs{SkillLeadsTo}, and \cs{SkillCombines}, (4)~strict \texttt{monochrome}
+% rendering, and (5)~scoped \cs{ModelTeXSetStyle} and \texttt{model=} binding.
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{modeltex-skillatoms}
+\begin{document}
+
+\section*{Test 1: Skill Atom with Cues}
+\begin{skillatom}[title={Test 1: Parry Skill Atom}]
+  \SkillCue[at={(-4.4,2.3)},kind=input]{cue}{Enemy Wind-Up\\Flash}
+  \SkillAction[at={(0,2.3)}]{act}{Tap Parry\\Within 200\,ms}
+  \SkillSimulation[at={(4.4,0)}]{sim}{Check Timing\\Window}
+  \SkillFeedback[at={(0,-2.3)}]{fb}{Spark VFX \&\\Metallic Clang}
+  \SkillModeling[at={(-4.4,0)}]{mod}{Internalize\\Enemy Rhythm}
+  \SkillCue[at={(4.4,-2.3)},kind=reward]{rew}{Counter-Attack\\Opening}
+  \SkillFlow{cue}{act}
+  \SkillFlow[bend left=20,label={input}]{act}{sim}
+  \SkillFlow[bend left=20,label={result}]{sim}{fb}
+  \SkillFlow[bend left=20,label={learning}]{fb}{mod}
+  \SkillFlow[bend left=20,label={retry}]{mod}{act}
+  \SkillFlow{fb}{rew}
+\end{skillatom}
+
+\section*{Test 2: \texttt{\string\SkillCycle} Shorthand}
+\begin{skillatom}[title={Test 2: SkillCycle Shorthand}]
+  \SkillCycle[rx=3.8,ry=2.0,prefix=c1]{Cast Spell}{Consume Mana}{Projectile Hit}{Estimate Range}
+\end{skillatom}
+
+\section*{Test 3: Skill Chain with All 4 States and Domains}
+\begin{skillchain}[title={Test 3: Skill Chain}]
+  \SkillAtom[at={(0,1.1)},state=mastered,code={A1}]{a1}{Move}
+  \SkillAtom[at={(0,-1.1)},state=practicing,code={A2}]{a2}{Dodge}
+  \SkillAtom[at={(3.8,1.1)},state=unlearned,code={A3}]{a3}{Air Dash}
+  \SkillAtom[at={(3.8,-1.1)},state=burnout,code={A4}]{a4}{Button Mash}
+  \SkillMastery[at={(7.6,0)}]{m1}{Fluid Traversal}
+  \SkillDomain[fit=(a1)(a2),label={Basics}]{d1}
+  \SkillLeadsTo{a1}{a3}
+  \SkillCombines{a2}{m1}
+  \SkillCombines{a3}{m1}
+  \SkillLeadsTo{a2}{a4}
+\end{skillchain}
+
+\section*{Test 4: Pure Monochrome}
+\begin{skillchain}[monochrome,title={Test 4: Pure Monochrome}]
+  \SkillAtom[at={(0,0)},state=mastered,code={M1}]{x1}{Gather}
+  \SkillAtom[at={(3.8,0)},state=practicing,code={M2}]{x2}{Craft}
+  \SkillMastery[at={(7.6,0)}]{x3}{Automate}
+  \SkillLeadsTo{x1}{x2}
+  \SkillCombines{x2}{x3}
+\end{skillchain}
+
+\section*{Test 5: Scoped Style and Model Binding}
+\ModelTeXModelElement{sk-jump}{skill}{Jump}
+\ModelTeXModelElement{sk-double}{skill}{Double Jump}
+{\ModelTeXSetStyle{skillatoms/atomnode}{rounded corners=1pt}
+\begin{skillchain}[title={Test 5: Scoped Style \& Model Binding}]
+  \SkillAtom[at={(0,0)},state=mastered,model=sk-jump]{s1}{Jump}
+  \SkillAtom[at={(4.0,0)},state=practicing,model=sk-double]{s2}{Double Jump}
+  \SkillLeadsTo{s1}{s2}
+\end{skillchain}}
+
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput
