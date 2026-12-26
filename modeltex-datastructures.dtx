@@ -1,0 +1,411 @@
+% \iffalse meta-comment
+%<*internal>
+\iffalse
+%</internal>
+%<*readme>
+ModelTeX-datastructures: Classic Data Structure Diagrams in LaTeX/TikZ
+Copyright (C) 2026 Geraldo Xexéo
+Programa de Engenharia de Sistemas e Computação, COPPE
+Universidade Federal do Rio de Janeiro
+License: LPPL 1.3c
+%</readme>
+%<*internal>
+\fi
+%</internal>
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-datastructures}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{modeltex-datastructures.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-datastructures} package\thanks{Version 0.1.0 (2026/12/26). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-datastructures} draws classic computer-science data
+% structure diagrams in \LaTeX/TikZ on top of \textsf{modeltex-base}
+% (complementing \textsf{modeltex-trees}), following Cormen, Leiserson, Rivest,
+% and Stein (\emph{Introduction to Algorithms}). It supports horizontal and
+% vertical indexed arrays, singly and doubly linked lists with pointer-origin
+% dots and \texttt{NIL} slashes, hash tables with chaining, stacks with
+% \texttt{top} markers, queues with \texttt{head}/\texttt{tail} pointers,
+% adjacency lists, and a pure black-and-white \texttt{[monochrome]} print mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{User Interface}
+%
+% \subsection{Environment}
+% \verb|\begin{dsdiagram}[title=..., scale=..., monochrome] ... \end{dsdiagram}|
+%
+% \subsection{Commands}
+% \begin{itemize}
+%   \item \verb|\DSArray[at=..., start=0, cell width=1.1cm, cell height=0.8cm, vertical, label=..., highlight={...}]{id}{v0,v1,...}| — indexed array (cells named \texttt{id@0}, \texttt{id@1}, \dots).
+%   \item \verb|\DSNode[at=..., doubly, null next, null prev, highlight]{id}{key}| — linked-list node (\texttt{id@prev}, \texttt{id@val}, \texttt{id@next}).
+%   \item \verb|\DSPtrVar[at=..., label pos=...]{id}{name}| — pointer variable box.
+%   \item \verb|\DSPtr[bend=..., route=..., label=..., swap]{from}{to}| — pointer arrow with filled origin dot.
+%   \item \verb|\DSStack[at=..., capacity=5, label=...]{id}{v0,v1,...}| — open-top stack with \texttt{top} arrow.
+%   \item \verb|\DSIndexPtr[side=above, below, left, right]{cell}{label}| — index/cursor pointer arrow onto an array cell.
+% \end{itemize}
+%
+% \section{Quick Example}
+% \begin{center}
+% \begin{dsdiagram}[title={Singly Linked List (CLRS)}, scale=0.9]
+%   \DSPtrVar[at={(0,0)}]{hd}{head}
+%   \DSNode[at={(2.6,0)}]{n1}{12}
+%   \DSNode[at={(5.4,0)}, highlight]{n2}{99}
+%   \DSNode[at={(8.2,0)}, null next]{n3}{37}
+%   \DSPtr{hd}{n1.west}
+%   \DSPtr{n1@next}{n2.west}
+%   \DSPtr{n2@next}{n3.west}
+% \end{dsdiagram}
+% \end{center}
+%
+% \section{Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-datastructures}[2026/12/26 v0.1.0 Classic Data Structure Diagrams for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\ExplSyntaxOn
+\cs_generate_variant:Nn \clist_if_in:nnTF { ooTF }
+\cs_new_protected:Npn \ds@if@in #1#2#3#4
+  { \clist_if_in:ooTF {#1} {#2} {#3} {#4} }
+\ExplSyntaxOff
+
+% ============================================================================
+% 1. Package Options & Color Palette
+% ============================================================================
+\newif\if@ds@mono
+\@ds@monofalse
+\DeclareOption{monochrome}{\@ds@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\ds@set@colors{%
+  \if@ds@mono
+    \definecolor{dsInk}{HTML}{000000}%
+    \definecolor{dsMuted}{HTML}{333333}%
+    \definecolor{dsDraw}{HTML}{000000}\definecolor{dsFill}{HTML}{FFFFFF}%
+    \definecolor{dsCellFill}{HTML}{FAFAFA}\definecolor{dsPtrCell}{HTML}{EAEAEA}%
+    \definecolor{dsHiDraw}{HTML}{000000}\definecolor{dsHiFill}{HTML}{E0E0E0}%
+    \definecolor{dsPtr}{HTML}{000000}%
+    \definecolor{dsTitleBg}{HTML}{FFFFFF}\definecolor{dsTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{dsInk}{HTML}{0F172A}%
+    \definecolor{dsMuted}{HTML}{475569}%
+    \definecolor{dsDraw}{HTML}{1D4ED8}\definecolor{dsFill}{HTML}{EFF6FF}%
+    \definecolor{dsCellFill}{HTML}{FFFFFF}\definecolor{dsPtrCell}{HTML}{DBEAFE}%
+    \definecolor{dsHiDraw}{HTML}{B45309}\definecolor{dsHiFill}{HTML}{FEF3C7}%
+    \definecolor{dsPtr}{HTML}{0E7490}%
+    \definecolor{dsTitleBg}{HTML}{F1F5F9}\definecolor{dsTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\ds@set@colors
+
+% ============================================================================
+% 2. TikZ Styles & Environment
+% ============================================================================
+\tikzset{
+  ds/ptr/.style={draw=dsPtr, line width=1pt, {Circle[length=3.4pt]}-{Stealth[length=5.5pt,width=4pt]}},
+  ds/idx/.style={draw=dsHiDraw, line width=0.9pt, -{Stealth[length=5pt,width=3.6pt]}},
+  ds/edge label/.style={
+    font=\sffamily\scriptsize, text=dsInk, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.5pt
+  }
+}
+
+\def\ds@title{}
+\def\ds@scale{1}
+\def\ds@edge@list{}
+\newif\ifds@localmono
+
+\pgfkeys{
+  /ds/diagram/.is family, /ds/diagram,
+  title/.store in=\ds@title,
+  scale/.store in=\ds@scale,
+  monochrome/.is if=ds@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{dsdiagram}{O{}}{%
+  \begingroup
+  \def\ds@title{}%
+  \def\ds@scale{1}%
+  \ds@localmonofalse
+  \gdef\ds@edge@list{}%
+  \pgfkeys{/ds/diagram, #1}%
+  \ifds@localmono\@ds@monotrue\fi
+  \ds@set@colors
+  \begin{tikzpicture}[scale=\ds@scale, transform shape, >=Stealth]%
+}{%
+  \ds@edge@list
+  \ifx\ds@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=dsTitleDraw, fill=dsTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=dsInk
+    ] {\ds@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% ============================================================================
+% 3. Arrays (Horizontal & Vertical)
+% ============================================================================
+\def\ds@a@at{(0,0)}
+\def\ds@a@start{0}
+\def\ds@a@cw{1.15cm}
+\def\ds@a@ch{0.82cm}
+\def\ds@a@lbl{}
+\def\ds@a@hi{}
+\newif\ifds@a@vert
+\newif\ifds@a@noidx
+
+\pgfkeys{
+  /ds/array/.is family, /ds/array,
+  at/.store in=\ds@a@at,
+  start/.store in=\ds@a@start,
+  cell width/.store in=\ds@a@cw,
+  cell height/.store in=\ds@a@ch,
+  label/.store in=\ds@a@lbl,
+  highlight/.store in=\ds@a@hi,
+  vertical/.is if=ds@a@vert, vertical/.default=true,
+  no index/.is if=ds@a@noidx, no index/.default=true,
+}
+
+\newcount\ds@idx
+
+\NewDocumentCommand{\DSArray}{O{} m m}{%
+  \begingroup
+  \def\ds@a@at{(0,0)}\def\ds@a@start{0}\def\ds@a@cw{1.15cm}\def\ds@a@ch{0.82cm}%
+  \def\ds@a@lbl{}\def\ds@a@hi{}\ds@a@vertfalse\ds@a@noidxfalse
+  \pgfkeys{/ds/array, #1}%
+  \ModelTeXPlaceCoordinate{\ds@a@at}{ds@a@orig}%
+  \ds@idx=\ds@a@start\relax
+  \newcount\ds@step\ds@step=0\relax
+  \foreach \ds@val in {#3}{%
+    \edef\ds@cur{\the\ds@idx}%
+    \ds@if@in{\ds@a@hi}{\ds@cur}{%
+      \def\ds@cf{dsHiFill}\def\ds@cd{dsHiDraw}%
+    }{%
+      \def\ds@cf{dsCellFill}\def\ds@cd{dsDraw}%
+    }%
+    \ifds@a@vert
+      \node[rectangle, draw=\ds@cd, fill=\ds@cf, line width=0.9pt,
+        minimum width=\ds@a@cw, minimum height=\ds@a@ch, inner sep=0pt,
+        font=\ttfamily\bfseries\footnotesize, text=dsInk]
+        (#2@\ds@cur) at ([yshift=-\the\ds@step*\ds@a@ch]ds@a@orig) {\ds@val};
+      \ifds@a@noidx\else
+        \node[left=3pt of #2@\ds@cur, font=\ttfamily\tiny, text=dsMuted] {\ds@cur};
+      \fi
+    \else
+      \node[rectangle, draw=\ds@cd, fill=\ds@cf, line width=0.9pt,
+        minimum width=\ds@a@cw, minimum height=\ds@a@ch, inner sep=0pt,
+        font=\ttfamily\bfseries\footnotesize, text=dsInk]
+        (#2@\ds@cur) at ([xshift=\the\ds@step*\ds@a@cw]ds@a@orig) {\ds@val};
+      \ifds@a@noidx\else
+        \node[above=2pt of #2@\ds@cur, font=\ttfamily\tiny, text=dsMuted] {\ds@cur};
+      \fi
+    \fi
+    \global\advance\ds@idx by 1\relax
+    \global\advance\ds@step by 1\relax
+  }%
+  \ifx\ds@a@lbl\@empty\else
+    \ifds@a@vert
+      \node[above=4pt of #2@\ds@a@start, font=\sffamily\bfseries\scriptsize, text=dsDraw] {\ds@a@lbl};
+    \else
+      \node[left=6pt of #2@\ds@a@start, font=\sffamily\bfseries\scriptsize, text=dsDraw] {\ds@a@lbl};
+    \fi
+  \fi
+  \endgroup
+}
+
+% ============================================================================
+% 4. Linked List Nodes & Pointer Variables
+% ============================================================================
+\def\ds@n@at{(0,0)}
+\def\ds@n@vw{1.15cm}
+\def\ds@n@h{0.82cm}
+\def\ds@n@lpos{above}
+\newif\ifds@n@dbl
+\newif\ifds@n@nn
+\newif\ifds@n@np
+\newif\ifds@n@hi
+
+\pgfkeys{
+  /ds/node/.is family, /ds/node,
+  at/.store in=\ds@n@at,
+  width/.store in=\ds@n@vw,
+  height/.store in=\ds@n@h,
+  label pos/.store in=\ds@n@lpos,
+  doubly/.is if=ds@n@dbl, doubly/.default=true,
+  null next/.is if=ds@n@nn, null next/.default=true,
+  null prev/.is if=ds@n@np, null prev/.default=true,
+  highlight/.is if=ds@n@hi, highlight/.default=true,
+}
+
+\NewDocumentCommand{\DSNode}{O{} m m}{%
+  \begingroup
+  \def\ds@n@at{(0,0)}\def\ds@n@vw{1.15cm}\def\ds@n@h{0.82cm}%
+  \ds@n@dblfalse\ds@n@nnfalse\ds@n@npfalse\ds@n@hifalse
+  \pgfkeys{/ds/node, #1}%
+  \ifds@n@hi\def\ds@nd{dsHiDraw}\def\ds@nf{dsHiFill}\else\def\ds@nd{dsDraw}\def\ds@nf{dsCellFill}\fi
+  \ModelTeXPlaceCoordinate{\ds@n@at}{ds@n@pt}%
+  \node[rectangle, draw=\ds@nd, fill=\ds@nf, line width=0.95pt,
+    minimum width=\ds@n@vw, minimum height=\ds@n@h, inner xsep=4pt,
+    font=\ttfamily\bfseries\footnotesize, text=dsInk] (#2@val) at (ds@n@pt) {#3};
+  \node[rectangle, draw=\ds@nd, fill=dsPtrCell, line width=0.95pt,
+    minimum width=0.52cm, minimum height=\ds@n@h, inner sep=0pt, anchor=west]
+    (#2@next) at (#2@val.east) {};
+  \ifds@n@nn
+    \draw[\ds@nd, line width=0.85pt] (#2@next.south west) -- (#2@next.north east);
+  \fi
+  \ifds@n@dbl
+    \node[rectangle, draw=\ds@nd, fill=dsPtrCell, line width=0.95pt,
+      minimum width=0.52cm, minimum height=\ds@n@h, inner sep=0pt, anchor=east]
+      (#2@prev) at (#2@val.west) {};
+    \ifds@n@np
+      \draw[\ds@nd, line width=0.85pt] (#2@prev.south west) -- (#2@prev.north east);
+    \fi
+    \node[rectangle, draw=none, fill=none, fit=(#2@prev)(#2@val)(#2@next), inner sep=0pt] (#2) {};
+  \else
+    \node[rectangle, draw=none, fill=none, fit=(#2@val)(#2@next), inner sep=0pt] (#2) {};
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\DSPtrVar}{O{} m m}{%
+  \begingroup
+  \def\ds@n@at{(0,0)}\def\ds@n@lpos{above}%
+  \pgfkeys{/ds/node, #1}%
+  \ModelTeXPlaceCoordinate{\ds@n@at}{ds@n@pt}%
+  \node[rectangle, rounded corners=2pt, draw=dsPtr, fill=dsPtrCell, line width=0.95pt,
+    minimum width=0.72cm, minimum height=0.72cm, inner sep=0pt] (#2) at (ds@n@pt) {};
+  \tikzset{ds@pvl/.style/.expanded={\ds@n@lpos=2.5pt of #2}}%
+  \node[ds@pvl, font=\ttfamily\bfseries\scriptsize, text=dsPtr] {#3};
+  \endgroup
+}
+
+% ============================================================================
+% 5. Stack
+% ============================================================================
+\def\ds@st@cap{5}
+\pgfkeys{
+  /ds/stack/.is family, /ds/stack,
+  at/.store in=\ds@a@at,
+  capacity/.store in=\ds@st@cap,
+  label/.store in=\ds@a@lbl,
+}
+
+\NewDocumentCommand{\DSStack}{O{} m m}{%
+  \begingroup
+  \def\ds@a@at{(0,0)}\def\ds@st@cap{5}\def\ds@a@lbl{Stack}%
+  \pgfkeys{/ds/stack, #1}%
+  \ModelTeXPlaceCoordinate{\ds@a@at}{ds@st@orig}%
+  \newcount\ds@k\ds@k=0\relax
+  % Draw empty capacity frame
+  \foreach \ds@i in {0,...,\the\numexpr\ds@st@cap-1\relax}{%
+    \node[rectangle, draw=dsMuted!45, dashed, fill=white, line width=0.65pt,
+      minimum width=1.8cm, minimum height=0.72cm, inner sep=0pt]
+      (#2@slot\ds@i) at ([yshift=\ds@i*0.72cm]ds@st@orig) {};
+  }%
+  \foreach \ds@v in {#3}{%
+    \edef\ds@ki{\the\ds@k}%
+    \node[rectangle, draw=dsDraw, fill=dsFill, line width=0.95pt,
+      minimum width=1.8cm, minimum height=0.72cm, inner sep=0pt,
+      font=\ttfamily\bfseries\footnotesize, text=dsInk]
+      (#2@\ds@ki) at ([yshift=\ds@ki*0.72cm]ds@st@orig) {\ds@v};
+    \global\advance\ds@k by 1\relax
+  }%
+  % Open-top U-bracket border
+  \draw[dsInk, line width=1.35pt]
+    (#2@slot\the\numexpr\ds@st@cap-1\relax.north west) -- (#2@slot0.south west) --
+    (#2@slot0.south east) -- (#2@slot\the\numexpr\ds@st@cap-1\relax.north east);
+  % Top pointer
+  \ifnum\ds@k>0\relax
+    \edef\ds@topidx{\the\numexpr\ds@k-1\relax}%
+    \draw[ds/idx] ([xshift=1.15cm]#2@\ds@topidx.east) -- (#2@\ds@topidx.east);
+    \node[right=1.18cm of #2@\ds@topidx.east, font=\ttfamily\bfseries\scriptsize, text=dsHiDraw] {top};
+  \fi
+  \node[below=4pt of #2@slot0, font=\sffamily\bfseries\scriptsize, text=dsDraw] {\ds@a@lbl};
+  \endgroup
+}
+
+% ============================================================================
+% 6. Pointers & Index Cursors (Staged)
+% ============================================================================
+\def\ds@e@label{}
+\def\ds@e@bend{0}
+\def\ds@e@route{straight}
+\def\ds@e@pos{0.5}
+\def\ds@e@side{below}
+\newif\ifds@e@swap
+
+\pgfkeys{
+  /ds/edge/.is family, /ds/edge,
+  label/.store in=\ds@e@label,
+  bend/.store in=\ds@e@bend,
+  route/.store in=\ds@e@route,
+  pos/.store in=\ds@e@pos,
+  side/.store in=\ds@e@side,
+  swap/.is if=ds@e@swap, swap/.default=true,
+}
+
+\NewDocumentCommand{\DSPtr}{O{} m m}{%
+  \def\ds@e@label{}\def\ds@e@bend{0}\def\ds@e@route{straight}\def\ds@e@pos{0.5}\ds@e@swapfalse
+  \pgfkeys{/ds/edge, #1}%
+  \def\ds@rhv{hv}\def\ds@rvh{vh}%
+  \ifx\ds@e@route\ds@rhv\def\ds@op{-|}%
+  \else\ifx\ds@e@route\ds@rvh\def\ds@op{|-}%
+  \else
+    \ifnum\ds@e@bend=0\relax\def\ds@op{--}%
+    \else\ifnum\ds@e@bend>0\relax\edef\ds@op{to[bend left=\ds@e@bend]}%
+    \else\edef\ds@op{to[bend right=\the\numexpr-\ds@e@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifds@e@swap\def\ds@sd{below}\else\def\ds@sd{above}\fi
+  \ifx\ds@e@label\@empty
+    \edef\ds@cmd{\noexpand\draw[ds/ptr] (#2.center) \ds@op\space (#3);}%
+  \else
+    \edef\ds@cmd{\noexpand\draw[ds/ptr] (#2.center) \ds@op\space node[pos=\ds@e@pos,\ds@sd=2pt,ds/edge label]{\unexpanded\expandafter{\ds@e@label}} (#3);}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\ds@edge@list\expandafter{\ds@cmd}%
+}
+
+\NewDocumentCommand{\DSIndexPtr}{O{} m m}{%
+  \def\ds@e@side{below}%
+  \pgfkeys{/ds/edge, #1}%
+  \def\ds@ka{above}%
+  \ifx\ds@e@side\ds@ka
+    \edef\ds@cmd{\noexpand\draw[ds/idx] ([yshift=8mm]#2.north) -- (#2.north); \noexpand\node[above=8.5mm of #2.north, font=\noexpand\ttfamily\noexpand\bfseries\noexpand\scriptsize, text=dsHiDraw] {\unexpanded{#3}};}%
+  \else
+    \edef\ds@cmd{\noexpand\draw[ds/idx] ([yshift=-8mm]#2.south) -- (#2.south); \noexpand\node[below=8.5mm of #2.south, font=\noexpand\ttfamily\noexpand\bfseries\noexpand\scriptsize, text=dsHiDraw] {\unexpanded{#3}};}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\ds@edge@list\expandafter{\ds@cmd}%
+}
+
+%</package>
+%    \end{macrocode}
+% \Finale
+\endinput
