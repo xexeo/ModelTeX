@@ -10,12 +10,11 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-eventstorming` — Event Storming (Alberto Brandolini: Big Picture & Process Modeling) sobre OMG DD 1.1.
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
 
-- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (publicado v0.1.0)~~ → `modeltex-eventstorming` (em andamento) → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
+- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.1.0)~~ → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
 - **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
 
 ## Notas do ModelTeX-dimensional
@@ -158,7 +157,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 | Feynman (alternativas antigas) | `axodraw2`, `feynmf` | Conferido | Não refazer: preferir `tikz-feynman` |
 | EXPRESS-G | `expressg` | Conferido | Cobertura da ISO 10303-11 não confirmada; `modeltex-expressg` segue no backlog |
 
-## Publicados (64, conforme o catálogo)
+## Publicados (65, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
 - modeltex-argument v0.1.0 — Diagramas de Argumentação — Modelo de Toulmin, Frameworks de Argumentação Abstrata e Bipolar de Dung e Mapas Estruturados de Argumentos sobre OMG DD 1.1.
@@ -181,6 +180,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-dmn v0.2.0 — Diagramas de Requisitos de Decisão (DRD) OMG DMN 1.6, dependências tipadas (informação, conhecimento, autoridade) e tabelas de decisão em LaTeX/TikZ.
 - modeltex-er v0.3.0 — Diagramas entidade-relacionamento nas notações Chen, pé-de-galinha (crow's foot), UML e IDEF1X a partir de uma única descrição, com pontas de cardinalidade em TikZ.
 - modeltex-essence v0.3.0 — Diagramas e cartões de estado imprimíveis OMG Essence 1.2 (SEMAT): alfas, grafos de estados, produtos de trabalho, atividades e práticas em LaTeX/TikZ.
+- modeltex-eventstorming v0.1.0 — Diagramas de Event Storming (Alberto Brandolini / DDD) — Eventos de Domínio e Pivotais, Comandos, Atores, Agregados, Políticas, Modelos de Leitura, Sistemas Externos, Hotspots, Contextos Delimitados e Linha do Tempo sobre OMG DD 1.1.
 - modeltex-eventtree v0.1.0 — Árvores de eventos (IEC 62502): evento iniciador, barreiras binárias ou com vários estados, probabilidades condicionais, sequências e frequências calculadas.
 - modeltex-faulttree v0.1.0 — Análise por Árvore de Falhas (IEC 61025:2006 e NASA FTA) — eventos Topo/Básico/Não Desenvolvido/Casa/Transferência e portas AND, OR, PAND, XOR, Votação e Inibição sobre OMG DD 1.1.
 - modeltex-feature v0.1.0 — Modelos de características FODA (Kang et al. 1990 / FeatureIDE) para Linhas de Produtos de Software com relações obrigatórias, opcionais, XOR/OR e restrições transversais.
