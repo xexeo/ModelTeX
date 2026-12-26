@@ -103,6 +103,7 @@
     { slug: 'modeltex-timing',     short: 'Timing',          full: 'modeltex-timing',     url: 'https://xexeo.github.io/ModelTeX-timing/',     hasPt: true },
     { slug: 'modeltex-trace',      short: 'Trace',           full: 'modeltex-trace',      url: 'https://xexeo.github.io/ModelTeX-trace/',      hasPt: true },
     { slug: 'modeltex-trees',      short: 'Trees',           full: 'modeltex-trees',      url: 'https://xexeo.github.io/ModelTeX-trees/',      hasPt: true },
+    { slug: 'modeltex-uaf',        short: 'UAF',             full: 'modeltex-uaf',        url: 'https://xexeo.github.io/ModelTeX-uaf/',        hasPt: true },
     { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true },
     { slug: 'modeltex-vsm',        short: 'VSM',             full: 'modeltex-vsm',        url: 'https://xexeo.github.io/ModelTeX-vsm/',        hasPt: true },
     { slug: 'modeltex-wardley',    short: 'Wardley',         full: 'modeltex-wardley',    url: 'https://xexeo.github.io/ModelTeX-wardley/',    hasPt: true }
