@@ -19,7 +19,7 @@ A family of open-source LaTeX/TikZ packages for software engineering, business p
 
 ## Packages in the Family
 
-The catalog currently lists 61 packages.
+The catalog currently lists 84 packages.
 
 [Coverage and validation of SPEM, PPMN and SDMN](COBERTURA-OMG.md)
 
