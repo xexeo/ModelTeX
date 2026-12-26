@@ -66,6 +66,7 @@
     { slug: 'modeltex-hasse',        short: 'Hasse',           full: 'modeltex-hasse',        url: 'https://xexeo.github.io/ModelTeX-hasse/',        hasPt: true },
     { slug: 'modeltex-ibis',         short: 'IBIS',            full: 'modeltex-ibis',         url: 'https://xexeo.github.io/ModelTeX-ibis/',         hasPt: true },
     { slug: 'modeltex-idef',         short: 'IDEF',            full: 'modeltex-idef',         url: 'https://xexeo.github.io/ModelTeX-idef/',         hasPt: true },
+    { slug: 'modeltex-ifml',         short: 'IFML',            full: 'modeltex-ifml',         url: 'https://xexeo.github.io/ModelTeX-ifml/',         hasPt: true },
     { slug: 'modeltex-jackson',      short: 'Jackson',         full: 'modeltex-jackson',      url: 'https://xexeo.github.io/ModelTeX-jackson/',      hasPt: true },
     { slug: 'modeltex-kg',           short: 'Knowledge Graph', full: 'modeltex-kg',           url: 'https://xexeo.github.io/ModelTeX-kg/',           hasPt: true },
     { slug: 'modeltex-machinations', short: 'Machinations',    full: 'modeltex-machinations', url: 'https://xexeo.github.io/ModelTeX-machinations/', hasPt: true },
