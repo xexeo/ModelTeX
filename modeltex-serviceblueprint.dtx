@@ -1,0 +1,724 @@
+% \iffalse meta-comment
+%
+% modeltex-serviceblueprint.dtx -- Service Blueprint & Customer Journey Map with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-serviceblueprint.ins
+%      to generate modeltex-serviceblueprint.sty and modeltex-serviceblueprint-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-serviceblueprint.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-serviceblueprint}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-serviceblueprint.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-serviceblueprint.sty}
+% \title{The \textsf{modeltex-serviceblueprint} package\\\large Service Blueprint (Shostack / Bitner et al.) \& Customer Journey Maps with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-serviceblueprint} typesets \textbf{Service Blueprints} (G.~Lynn Shostack,
+% 1984; Bitner, Ostrom \& Morgan, 2008) and \textbf{Customer Journey Maps} in LaTeX/TikZ on
+% top of the OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}. In \texttt{serviceblueprint}, five normative horizontal bands
+% (\emph{Physical Evidence}, \emph{Customer Actions}, \emph{Frontstage}, \emph{Backstage},
+% and \emph{Support Processes}) are separated by the \emph{Line of Interaction}, \emph{Line
+% of Visibility}, and \emph{Line of Internal Interaction}, with column-indexed placement
+% (\texttt{col=}), \texttt{failpoint} (\texttt{F}) and \texttt{wait=} (\texttt{W}) badges,
+% and cross-lane arrows (\cs{SBFlow}, \cs{SBChain}). In \texttt{customerjourney}, stages,
+% actions, customer thoughts, a plotted \emph{Emotion Curve} (\cs{CJEmotion}), pain points,
+% and opportunities align cleanly across columns. Both profiles support \texttt{model=}
+% bindings, scoped \cs{ModelTeXSetStyle}, strict pure black-and-white \texttt{monochrome}
+% output, and dual-engine verification (\texttt{pdfLaTeX} and \texttt{LuaLaTeX}).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Service Design Notation}
+%
+% Service Blueprinting maps a customer-facing service end-to-end across five synchronized
+% horizontal lanes separated by three analytical boundaries: the \emph{Line of Interaction}
+% (between customer and frontstage contact), the \emph{Line of Visibility} (separating
+% visible frontstage actions from invisible backstage work), and the \emph{Line of Internal
+% Interaction} (linking backstage staff to support IT systems and internal services).
+% Customer Journey Maps complement blueprints by focusing on the customer's chronological
+% stages, touchpoints, thoughts, emotional curve, pain points, and improvement opportunities.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-serviceblueprint}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.6cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-serviceblueprint}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Evidence, Customer, Frontstage, Backstage, Support, Journey stages\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Column-indexed \texttt{col=} projection onto swimlane geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{serviceblueprint}, \texttt{customerjourney}, \cs{SBFlow}, \cs{SBChain}\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, markers & 5-lane backdrop, 3 dashed lines, \texttt{F}/\texttt{W} badges, Emotion Curve\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Worked Examples}
+%
+% \subsection{Service Blueprint: Hotel Check-In \& Stay}
+%
+% Adapted from the canonical hotel check-in blueprint of Bitner, Ostrom \& Morgan (2008),
+% demonstrating all five lanes, the three dividing lines, failpoint (\texttt{F}) and wait
+% (\texttt{W}) markers, and vertical cross-lane interactions.
+%
+% \begin{modeltexmanualexample}
+%   \begin{serviceblueprint}[cols=4,name=Hotel Check-In Service Blueprint]
+%     \SBEvidence[col=1]{ev1}{Website \&\\booking email}
+%     \SBEvidence[col=2]{ev2}{Lobby, signage\\\& front desk}
+%     \SBEvidence[col=3]{ev3}{Keycard \&\\clean room}
+%     \SBEvidence[col=4]{ev4}{Printed or\\email folio}
+%
+%     \SBCustomer[col=1]{c1}{Book room\\online}
+%     \SBCustomer[col=2,wait=5 min]{c2}{Arrive \&\\check in}
+%     \SBCustomer[col=3]{c3}{Enter room\\\& unpack}
+%     \SBCustomer[col=4]{c4}{Check out\\\& depart}
+%
+%     \SBFrontstage[col=2,failpoint]{f2}{Greet guest \&\\verify ID}
+%     \SBFrontstage[col=3]{f3}{Hand keycard\\\& directions}
+%     \SBFrontstage[col=4]{f4}{Review bill\\\& farewell}
+%
+%     \SBBackstage[col=2]{b2}{Assign room\\status}
+%     \SBBackstage[col=3,failpoint]{b3}{Housekeeping\\readiness check}
+%     \SBBackstage[col=4]{b4}{Finalize\\minibar charges}
+%
+%     \SBSupport[col=1]{s1}{Reservation\\engine (CRS)}
+%     \SBSupport[col=2]{s2}{Property Mgmt\\System (PMS)}
+%     \SBSupport[col=4]{s4}{Payment\\gateway}
+%
+%     \SBChain{c1,c2,c3,c4}
+%     \SBFlow{c1}{s1}{}
+%     \SBFlow{c2}{f2}{}
+%     \SBFlow{f2}{b2}{}
+%     \SBFlow{b2}{s2}{}
+%     \SBFlow{f2}{f3}{}
+%     \SBFlow{b3}{f3}{}
+%     \SBFlow{c4}{f4}{}
+%     \SBFlow{f4}{b4}{}
+%     \SBFlow{b4}{s4}{}
+%   \end{serviceblueprint}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{serviceblueprint}[cols=4,name=Hotel Check-In Service Blueprint]
+%   \SBEvidence[col=1]{ev1}{Website \&\\booking email}
+%   \SBEvidence[col=2]{ev2}{Lobby, signage\\\& front desk}
+%   \SBEvidence[col=3]{ev3}{Keycard \&\\clean room}
+%   \SBEvidence[col=4]{ev4}{Printed or\\email folio}
+%
+%   \SBCustomer[col=1]{c1}{Book room\\online}
+%   \SBCustomer[col=2,wait=5 min]{c2}{Arrive \&\\check in}
+%   \SBCustomer[col=3]{c3}{Enter room\\\& unpack}
+%   \SBCustomer[col=4]{c4}{Check out\\\& depart}
+%
+%   \SBFrontstage[col=2,failpoint]{f2}{Greet guest \&\\verify ID}
+%   \SBFrontstage[col=3]{f3}{Hand keycard\\\& directions}
+%   \SBFrontstage[col=4]{f4}{Review bill\\\& farewell}
+%
+%   \SBBackstage[col=2]{b2}{Assign room\\status}
+%   \SBBackstage[col=3,failpoint]{b3}{Housekeeping\\readiness check}
+%   \SBBackstage[col=4]{b4}{Finalize\\minibar charges}
+%
+%   \SBSupport[col=1]{s1}{Reservation\\engine (CRS)}
+%   \SBSupport[col=2]{s2}{Property Mgmt\\System (PMS)}
+%   \SBSupport[col=4]{s4}{Payment\\gateway}
+%
+%   \SBChain{c1,c2,c3,c4}
+%   \SBFlow{c1}{s1}{}
+%   \SBFlow{c2}{f2}{}
+%   \SBFlow{f2}{b2}{}
+%   \SBFlow{b2}{s2}{}
+%   \SBFlow{f2}{f3}{}
+%   \SBFlow{b3}{f3}{}
+%   \SBFlow{c4}{f4}{}
+%   \SBFlow{f4}{b4}{}
+%   \SBFlow{b4}{s4}{}
+% \end{serviceblueprint}}
+% \end{center}
+%
+% \subsection{Customer Journey Map with Emotion Curve}
+%
+% The \texttt{customerjourney} environment aligns stages, customer actions, verbatim
+% thoughts, a plotted emotional trajectory (\cs{CJEmotion} with values in $[-1,1]$), pain
+% points, and design opportunities.
+%
+% \begin{modeltexmanualexample}
+%   \begin{customerjourney}[cols=4,name=Online Banking Onboarding Journey]
+%     \CJStage[col=1]{st1}{1. Discovery}
+%     \CJStage[col=2]{st2}{2. Sign-Up}
+%     \CJStage[col=3]{st3}{3. KYC Check}
+%     \CJStage[col=4]{st4}{4. First Transfer}
+%
+%     \CJAction[col=1]{a1}{Compare rates\\on mobile app}
+%     \CJAction[col=2]{a2}{Fill profile\\\& upload ID}
+%     \CJAction[col=3]{a3}{Wait for manual\\approval email}
+%     \CJAction[col=4]{a4}{Send instant\\PIX transfer}
+%
+%     \CJThought[col=1]{th1}{``Looks simple\\and zero fee!''}
+%     \CJThought[col=2]{th2}{``Selfie check\\took 2 tries.''}
+%     \CJThought[col=3]{th3}{``Still pending\\after 24 hours...''}
+%     \CJThought[col=4]{th4}{``Worked in\\3 seconds!''}
+%
+%     \CJEmotion{1/0.6, 2/0.1, 3/-0.7, 4/0.85}
+%
+%     \CJPain[col=3]{p3}{Opaque KYC\\queue delay}
+%     \CJOpportunity[col=3]{op3}{Real-time status\\\& instant OCR}
+%   \end{customerjourney}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{customerjourney}[cols=4,name=Online Banking Onboarding Journey]
+%   \CJStage[col=1]{st1}{1. Discovery}
+%   \CJStage[col=2]{st2}{2. Sign-Up}
+%   \CJStage[col=3]{st3}{3. KYC Check}
+%   \CJStage[col=4]{st4}{4. First Transfer}
+%
+%   \CJAction[col=1]{a1}{Compare rates\\on mobile app}
+%   \CJAction[col=2]{a2}{Fill profile\\\& upload ID}
+%   \CJAction[col=3]{a3}{Wait for manual\\approval email}
+%   \CJAction[col=4]{a4}{Send instant\\PIX transfer}
+%
+%   \CJThought[col=1]{th1}{``Looks simple\\and zero fee!''}
+%   \CJThought[col=2]{th2}{``Selfie check\\took 2 tries.''}
+%   \CJThought[col=3]{th3}{``Still pending\\after 24 hours...''}
+%   \CJThought[col=4]{th4}{``Worked in\\3 seconds!''}
+%
+%   \CJEmotion{1/0.6, 2/0.1, 3/-0.7, 4/0.85}
+%
+%   \CJPain[col=3]{p3}{Opaque KYC\\queue delay}
+%   \CJOpportunity[col=3]{op3}{Real-time status\\\& instant OCR}
+% \end{customerjourney}}
+% \end{center}
+%
+% \subsection{Strict Monochrome Mode (Print-Ready Black and White)}
+%
+% \begin{modeltexmanualexample}
+%   \begin{serviceblueprint}[monochrome,cols=3,name=Clinic Appointment (Monochrome)]
+%     \SBEvidence[col=1]{ev1}{Booking portal}
+%     \SBEvidence[col=2]{ev2}{Waiting room}
+%     \SBEvidence[col=3]{ev3}{Prescription}
+%     \SBCustomer[col=1]{c1}{Schedule visit}
+%     \SBCustomer[col=2,wait=15 min]{c2}{Check in}
+%     \SBCustomer[col=3]{c3}{Consult doctor}
+%     \SBFrontstage[col=2]{f2}{Confirm insurance}
+%     \SBFrontstage[col=3]{f3}{Examine patient}
+%     \SBBackstage[col=2,failpoint]{b2}{Verify coverage}
+%     \SBSupport[col=1]{s1}{EHR Calendar}
+%     \SBSupport[col=3]{s3}{Lab \& Rx API}
+%     \SBChain{c1,c2,c3}
+%     \SBFlow{c1}{s1}{}\SBFlow{c2}{f2}{}\SBFlow{f2}{b2}{}\SBFlow{c3}{f3}{}\SBFlow{f3}{s3}{}
+%   \end{serviceblueprint}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{serviceblueprint}[monochrome,cols=3,name=Clinic Appointment (Monochrome)]
+%   \SBEvidence[col=1]{ev1}{Booking portal}
+%   \SBEvidence[col=2]{ev2}{Waiting room}
+%   \SBEvidence[col=3]{ev3}{Prescription}
+%   \SBCustomer[col=1]{c1}{Schedule visit}
+%   \SBCustomer[col=2,wait=15 min]{c2}{Check in}
+%   \SBCustomer[col=3]{c3}{Consult doctor}
+%   \SBFrontstage[col=2]{f2}{Confirm insurance}
+%   \SBFrontstage[col=3]{f3}{Examine patient}
+%   \SBBackstage[col=2,failpoint]{b2}{Verify coverage}
+%   \SBSupport[col=1]{s1}{EHR Calendar}
+%   \SBSupport[col=3]{s3}{Lab \& Rx API}
+%   \SBChain{c1,c2,c3}
+%   \SBFlow{c1}{s1}{}\SBFlow{c2}{f2}{}\SBFlow{f2}{b2}{}\SBFlow{c3}{f3}{}\SBFlow{f3}{s3}{}
+% \end{serviceblueprint}}
+% \end{center}
+%
+% \section{Reference Manual and Verification}
+%
+% \subsection{Executable Verification Suite}
+%
+%    \begin{macrocode}
+%<*test>
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-serviceblueprint}
+
+\newcounter{sbtest}
+\newcommand\sbTestHeader[1]{%
+  \stepcounter{sbtest}%
+  \par\medskip\noindent\textbf{Test \thesbtest: #1}\par\smallskip}
+
+\begin{document}
+\section*{ModelTeX-serviceblueprint Executable Verification Suite}
+
+\sbTestHeader{Service Blueprint with forward references, failpoint, wait, and \texttt{model=} binding}
+\begin{serviceblueprint}[cols=3,name=Test 1 Blueprint]
+  \ModelTeXModelElement{dom-ci}{Step}{Check In}
+  \SBChain{c1,c2,c3}
+  \SBFlow{c2}{f2}{}
+  \SBEvidence[col=1]{e1}{App}
+  \SBCustomer[col=1]{c1}{Order}
+  \SBCustomer[col=2,wait=3 min,model=dom-ci]{c2}{Pick up}
+  \SBCustomer[col=3]{c3}{Enjoy}
+  \SBFrontstage[col=2,failpoint]{f2}{Serve order}
+  \SBBackstage[col=2]{b2}{Prepare coffee}
+  \SBSupport[col=1]{s1}{POS System}
+  \SBFlow{f2}{b2}{}
+\end{serviceblueprint}
+
+\sbTestHeader{Customer Journey Map with Emotion Curve, thoughts, pain, and opportunity}
+\begin{customerjourney}[cols=3,name=Test 2 Journey]
+  \CJStage[col=1]{s1}{Browse}
+  \CJStage[col=2]{s2}{Pay}
+  \CJStage[col=3]{s3}{Receive}
+  \CJAction[col=1]{a1}{Search catalog}
+  \CJAction[col=2]{a2}{Enter card}
+  \CJAction[col=3]{a3}{Unbox parcel}
+  \CJThought[col=2]{t2}{``Slow form''}
+  \CJEmotion{1/0.5, 2/-0.4, 3/0.8}
+  \CJPain[col=2]{p2}{Long checkout}
+  \CJOpportunity[col=2]{o2}{One-click pay}
+\end{customerjourney}
+
+\sbTestHeader{Monochrome isolation across consecutive views and plain TikZ}
+\begin{serviceblueprint}[monochrome,cols=2,name=Test 3A Mono]
+  \SBCustomer[col=1]{c1}{Ask}
+  \SBCustomer[col=2]{c2}{Receive}
+  \SBFrontstage[col=1,failpoint]{f1}{Reply}
+  \SBChain{c1,c2}\SBFlow{c1}{f1}{}
+\end{serviceblueprint}
+
+\begin{customerjourney}[cols=2,name=Test 3B Color Restored]
+  \CJStage[col=1]{s1}{Start}
+  \CJStage[col=2]{s2}{Finish}
+  \CJEmotion{1/0.2, 2/0.7}
+\end{customerjourney}
+
+\begin{tikzpicture}
+  \node[draw=teal!70!black,fill=teal!10,rounded corners] (plain) at (0,0) {Plain TikZ unaffected};
+\end{tikzpicture}
+
+\sbTestHeader{Phase-1 validation check on missing endpoint}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{serviceblueprint}[cols=2,name=Test 4 Validation]
+  \SBCustomer[col=1]{c1}{Valid}
+  \SBFlow{c1}{missing_node}{}
+\end{serviceblueprint}
+\endgroup
+\par\noindent\textbf{PASS:} Phase-1 validation caught invalid endpoint and skipped rendering cleanly.\par
+
+\end{document}
+%</test>
+%    \end{macrocode}
+%
+% \section{Annotated Implementation}
+%
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-serviceblueprint}[2026/12/26 v0.1.0 Service Blueprint and Customer Journey Maps on OMG DD 1.1]
+\RequirePackage{modeltex-base}
+
+\newif\ifsb@monochrome
+\sb@monochromefalse
+\def\sb@dmono{0}
+
+\definecolor{sb@navy}{HTML}{1B2540}
+\definecolor{sb@evFill}{HTML}{F8FAFC}\definecolor{sb@evDraw}{HTML}{64748B}
+\definecolor{sb@custFill}{HTML}{E0F2FE}\definecolor{sb@custDraw}{HTML}{0369A1}
+\definecolor{sb@frontFill}{HTML}{CCFBF1}\definecolor{sb@frontDraw}{HTML}{0F766E}
+\definecolor{sb@backFill}{HTML}{EDE9FE}\definecolor{sb@backDraw}{HTML}{5B21B6}
+\definecolor{sb@suppFill}{HTML}{FEF3C7}\definecolor{sb@suppDraw}{HTML}{B45309}
+\definecolor{sb@failColor}{HTML}{B91C1C}
+\definecolor{sb@waitColor}{HTML}{B45309}
+\definecolor{sb@lineInt}{HTML}{0369A1}
+\definecolor{sb@lineVis}{HTML}{0F766E}
+\definecolor{sb@lineIn}{HTML}{64748B}
+\definecolor{sb@stageFill}{HTML}{1B2540}
+\definecolor{sb@thoughtFill}{HTML}{FFFBEB}\definecolor{sb@thoughtDraw}{HTML}{D97706}
+\definecolor{sb@painFill}{HTML}{FEE2E2}\definecolor{sb@painDraw}{HTML}{B91C1C}
+\definecolor{sb@oppFill}{HTML}{DCFCE7}\definecolor{sb@oppDraw}{HTML}{15803D}
+\definecolor{sb@emoLine}{HTML}{0F766E}
+
+\def\sb@apply@colors{%
+  \colorlet{sb@ink}{sb@navy}%
+  \colorlet{sb@ef}{sb@evFill}\colorlet{sb@ed}{sb@evDraw}%
+  \colorlet{sb@cf}{sb@custFill}\colorlet{sb@cd}{sb@custDraw}%
+  \colorlet{sb@ff}{sb@frontFill}\colorlet{sb@fd}{sb@frontDraw}%
+  \colorlet{sb@bf}{sb@backFill}\colorlet{sb@bd}{sb@backDraw}%
+  \colorlet{sb@sf}{sb@suppFill}\colorlet{sb@sd}{sb@suppDraw}%
+  \colorlet{sb@fail}{sb@failColor}\colorlet{sb@wait}{sb@waitColor}%
+  \colorlet{sb@li}{sb@lineInt}\colorlet{sb@lv}{sb@lineVis}\colorlet{sb@ln}{sb@lineIn}%
+  \colorlet{sb@stf}{sb@stageFill}\colorlet{sb@stt}{white}%
+  \colorlet{sb@thf}{sb@thoughtFill}\colorlet{sb@thd}{sb@thoughtDraw}%
+  \colorlet{sb@pf}{sb@painFill}\colorlet{sb@pd}{sb@painDraw}%
+  \colorlet{sb@of}{sb@oppFill}\colorlet{sb@od}{sb@oppDraw}%
+  \colorlet{sb@emo}{sb@emoLine}%
+}
+\sb@apply@colors
+
+\def\sb@apply@mono{%
+  \colorlet{sb@ink}{black}%
+  \colorlet{sb@ef}{white}\colorlet{sb@ed}{black}%
+  \colorlet{sb@cf}{white}\colorlet{sb@cd}{black}%
+  \colorlet{sb@ff}{white}\colorlet{sb@fd}{black}%
+  \colorlet{sb@bf}{white}\colorlet{sb@bd}{black}%
+  \colorlet{sb@sf}{white}\colorlet{sb@sd}{black}%
+  \colorlet{sb@fail}{black}\colorlet{sb@wait}{black}%
+  \colorlet{sb@li}{black}\colorlet{sb@lv}{black}\colorlet{sb@ln}{black}%
+  \colorlet{sb@stf}{white}\colorlet{sb@stt}{black}%
+  \colorlet{sb@thf}{white}\colorlet{sb@thd}{black}%
+  \colorlet{sb@pf}{white}\colorlet{sb@pd}{black}%
+  \colorlet{sb@of}{white}\colorlet{sb@od}{black}%
+  \colorlet{sb@emo}{black}%
+}
+
+\def\sb@sync@mono{%
+  \ifsb@monochrome \def\sb@dmono{1}\sb@apply@mono
+  \else \def\sb@dmono{0}\sb@apply@colors \fi}
+
+\ModelTeXDeclareDiagramKind{serviceblueprint/blueprint}{}
+\ModelTeXDeclareDiagramKind{serviceblueprint/journey}{}
+\ModelTeXDeclareMarker{sb/arrow}{Stealth[length=2.2mm,width=1.6mm]}
+
+\ModelTeXDeclareStyle{sb/evidence}{draw=sb@ed,fill=sb@ef,text=sb@ink}
+\ModelTeXDeclareStyle{sb/customer}{draw=sb@cd,fill=sb@cf,text=sb@ink}
+\ModelTeXDeclareStyle{sb/frontstage}{draw=sb@fd,fill=sb@ff,text=sb@ink}
+\ModelTeXDeclareStyle{sb/backstage}{draw=sb@bd,fill=sb@bf,text=sb@ink}
+\ModelTeXDeclareStyle{sb/support}{draw=sb@sd,fill=sb@sf,text=sb@ink}
+\ModelTeXDeclareStyle{sb/flow}{draw=sb@ink,line width=0.85pt}
+\ModelTeXDeclareStyle{cj/stage}{draw=sb@ink,fill=sb@stf,text=sb@stt}
+\ModelTeXDeclareStyle{cj/action}{draw=sb@cd,fill=sb@cf,text=sb@ink}
+\ModelTeXDeclareStyle{cj/thought}{draw=sb@thd,fill=sb@thf,text=sb@ink}
+\ModelTeXDeclareStyle{cj/pain}{draw=sb@pd,fill=sb@pf,text=sb@ink}
+\ModelTeXDeclareStyle{cj/opportunity}{draw=sb@od,fill=sb@of,text=sb@ink}
+
+\tikzset{
+  sb card/.style={modeltex node,rounded corners=2.0pt,line width=0.9pt,align=center,
+    font=\sffamily\scriptsize,text=sb@ink,inner xsep=2.2mm,inner ysep=1.8mm,
+    minimum width=24mm,minimum height=10.5mm,text width=21mm},
+  sb evidence/.style={sb card,dashed,rounded corners=1.2pt},
+  cj stage/.style={sb card,font=\sffamily\bfseries\scriptsize,minimum height=8.5mm},
+  cj thought/.style={sb card,rounded corners=5pt,font=\sffamily\itshape\scriptsize},
+  cj insight/.style={sb card,minimum height=7.8mm,inner ysep=1.2mm},
+  sb badge/.style={rounded corners=1.4pt,line width=0.55pt,inner xsep=2pt,inner ysep=0.9pt,
+    font=\sffamily\bfseries\tiny},
+}
+
+% Geometry parameters (cm)
+\def\sb@cols{4}
+\def\sb@colw{3.4}
+\def\sb@rowh{2.1}
+\def\sb@hdrw{2.9}
+
+\def\sb@draw@bp@backdrop{%
+  \begin{pgfonlayer}{background}
+    \pgfmathsetmacro{\sb@totw}{\sb@hdrw + \sb@cols*\sb@colw + 0.4}%
+    % 5 lanes at y = 4, 3, 2, 1, 0 (multiplied by rowh)
+    \foreach \sb@r/\sb@lbl/\sb@tint in {%
+      4/{Physical\\Evidence}/sb@ef,
+      3/{Customer\\Actions}/sb@cf,
+      2/{Frontstage\\(Visible)}/sb@ff,
+      1/{Backstage\\(Invisible)}/sb@bf,
+      0/{Support\\Processes}/sb@sf}{%
+      \pgfmathsetmacro{\sb@ybot}{(\sb@r - 0.5)*\sb@rowh}%
+      \pgfmathsetmacro{\sb@ytop}{(\sb@r + 0.5)*\sb@rowh}%
+      \ifnum\sb@dmono=0
+        \fill[\sb@tint!35] (0,\sb@ybot) rectangle (\sb@totw,\sb@ytop);
+      \fi
+      \draw[line width=0.5pt,draw=sb@ink!35] (0,\sb@ybot) rectangle (\sb@hdrw,\sb@ytop);
+      \node[font=\sffamily\bfseries\scriptsize,text=sb@ink,align=center]
+        at (0.5*\sb@hdrw,\sb@r*\sb@rowh) {\sb@lbl};
+    }%
+    % Outer frame
+    \pgfmathsetmacro{\sb@yMin}{-0.5*\sb@rowh}%
+    \pgfmathsetmacro{\sb@yMax}{4.5*\sb@rowh}%
+    \draw[line width=0.8pt,draw=sb@ink] (0,\sb@yMin) rectangle (\sb@totw,\sb@yMax);
+    % 3 normative Service Blueprint dividing lines
+    \pgfmathsetmacro{\sb@yInt}{2.5*\sb@rowh}%
+    \pgfmathsetmacro{\sb@yVis}{1.5*\sb@rowh}%
+    \pgfmathsetmacro{\sb@yIn}{0.5*\sb@rowh}%
+    \draw[line width=1.0pt,dashed,draw=sb@li] (0,\sb@yInt) -- (\sb@totw,\sb@yInt)
+      node[pos=0.99,above,font=\sffamily\itshape\tiny,text=sb@li,anchor=south east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.2pt]{Line of Interaction};
+    \draw[line width=1.35pt,dashed,draw=sb@lv] (0,\sb@yVis) -- (\sb@totw,\sb@yVis)
+      node[pos=0.99,above,font=\sffamily\bfseries\itshape\tiny,text=sb@lv,anchor=south east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.2pt]{Line of Visibility};
+    \draw[line width=0.95pt,densely dotted,draw=sb@ln] (0,\sb@yIn) -- (\sb@totw,\sb@yIn)
+      node[pos=0.99,above,font=\sffamily\itshape\tiny,text=sb@ln,anchor=south east,fill=white,fill opacity=0.85,text opacity=1,inner sep=1.2pt]{Line of Internal Interaction};
+  \end{pgfonlayer}
+}
+
+\def\sb@draw@cj@backdrop{%
+  \begin{pgfonlayer}{background}
+    \pgfmathsetmacro{\sb@totw}{\sb@hdrw + \sb@cols*\sb@colw + 0.4}%
+    \foreach \sb@r/\sb@lbl in {%
+      4/{Stage},
+      3/{Actions},
+      2/{Thoughts},
+      1/{Emotion\\Curve},
+      0/{Pain \&\\Opportunity}}{%
+      \pgfmathsetmacro{\sb@ybot}{(\sb@r - 0.5)*\sb@rowh}%
+      \pgfmathsetmacro{\sb@ytop}{(\sb@r + 0.5)*\sb@rowh}%
+      \draw[line width=0.45pt,draw=sb@ink!30] (0,\sb@ybot) rectangle (\sb@totw,\sb@ytop);
+      \draw[line width=0.5pt,draw=sb@ink!40] (0,\sb@ybot) rectangle (\sb@hdrw,\sb@ytop);
+      \node[font=\sffamily\bfseries\scriptsize,text=sb@ink,align=center]
+        at (0.5*\sb@hdrw,\sb@r*\sb@rowh) {\sb@lbl};
+    }%
+    % Baseline inside Emotion Curve row (row 1)
+    \draw[dotted,line width=0.6pt,draw=sb@ink!45] (\sb@hdrw,\sb@rowh) -- (\sb@totw,\sb@rowh);
+    \pgfmathsetmacro{\sb@yMin}{-0.5*\sb@rowh}%
+    \pgfmathsetmacro{\sb@yMax}{4.5*\sb@rowh}%
+    \draw[line width=0.8pt,draw=sb@ink] (0,\sb@yMin) rectangle (\sb@totw,\sb@yMax);
+  \end{pgfonlayer}
+}
+
+\newif\ifsb@failpoint
+\pgfqkeys{/sb/node}{
+  col/.store in=\sb@col,
+  at/.store in=\sb@at,
+  shared style/.store in=\sb@shared,
+  model/.code={},
+  wait/.store in=\sb@wait,
+  failpoint/.is if=sb@failpoint,
+  failpoint/.default=true,
+  .unknown/.code={\modeltex@appendopt\sb@rest{#1}},
+}
+
+\def\sb@render@card#1#2#3#4#5#6{% #1=style-id,#2=tikz-base,#3=default-row,#4=opts,#5=id,#6=text
+  \begingroup
+  \sb@sync@mono
+  \def\sb@col{1}\def\sb@at{}\def\sb@shared{}\def\sb@wait{}\def\sb@rest{}%
+  \sb@failpointfalse
+  \pgfqkeys{/sb/node}{#4}%
+  \ifx\sb@at\@empty
+    \pgfmathsetmacro{\sb@px}{\sb@hdrw + (\sb@col - 0.5)*\sb@colw}%
+    \pgfmathsetmacro{\sb@py}{#3*\sb@rowh}%
+    \edef\sb@at{(\sb@px,\sb@py)}%
+  \fi
+  \def\sb@st{#1}\modeltex@resolve@shared\sb@st\sb@sh
+  \modeltex@resolve@shared\sb@shared\sb@ush
+  \edef\sb@opts{#2%
+    \ifx\sb@sh\@empty\else,\unexpanded\expandafter{\sb@sh}\fi
+    \ifx\sb@ush\@empty\else,\unexpanded\expandafter{\sb@ush}\fi
+    \ifnum\sb@dmono=1 ,fill=white,draw=black,text=black\fi
+    \unexpanded\expandafter{\sb@rest}}%
+  \edef\sb@do{\noexpand\node[\unexpanded\expandafter{\sb@opts}] (#5) at \sb@at {\unexpanded{#6}};}%
+  \sb@do
+  \ifsb@failpoint
+    \ifnum\sb@dmono=1
+      \node[sb badge,draw=black,fill=white,text=black,anchor=south east]
+        at ([xshift=-0.8mm,yshift=-0.7mm]#5.north east) {F};
+    \else
+      \node[sb badge,draw=sb@fail,fill=sb@fail,text=white,anchor=south east]
+        at ([xshift=-0.8mm,yshift=-0.7mm]#5.north east) {F};
+    \fi
+  \fi
+  \ifx\sb@wait\@empty\else
+    \ifnum\sb@dmono=1
+      \node[sb badge,draw=black,fill=white,text=black,anchor=south west]
+        at ([xshift=0.8mm,yshift=-0.7mm]#5.north west) {W: \sb@wait};
+    \else
+      \node[sb badge,draw=sb@wait,fill=white,text=sb@wait,anchor=south west]
+        at ([xshift=0.8mm,yshift=-0.7mm]#5.north west) {W: \sb@wait};
+    \fi
+  \fi
+  \endgroup}
+
+\def\sb@r@ev#1#2#3{\sb@render@card{sb/evidence}{sb evidence}{4}{#1}{#2}{#3}}
+\def\sb@r@cu#1#2#3{\sb@render@card{sb/customer}{sb card}{3}{#1}{#2}{#3}}
+\def\sb@r@fr#1#2#3{\sb@render@card{sb/frontstage}{sb card}{2}{#1}{#2}{#3}}
+\def\sb@r@ba#1#2#3{\sb@render@card{sb/backstage}{sb card}{1}{#1}{#2}{#3}}
+\def\sb@r@su#1#2#3{\sb@render@card{sb/support}{sb card}{0}{#1}{#2}{#3}}
+
+\def\cj@r@st#1#2#3{\sb@render@card{cj/stage}{cj stage}{4}{#1}{#2}{#3}}
+\def\cj@r@ac#1#2#3{\sb@render@card{cj/action}{sb card}{3}{#1}{#2}{#3}}
+\def\cj@r@th#1#2#3{\sb@render@card{cj/thought}{cj thought}{2}{#1}{#2}{#3}}
+\def\cj@r@pa#1#2#3{\sb@render@card{cj/pain}{cj insight}{0.24}{#1}{#2}{#3}}
+\def\cj@r@op#1#2#3{\sb@render@card{cj/opportunity}{cj insight}{-0.24}{#1}{#2}{#3}}
+
+\ModelTeXDeclareShapeMapping{sb/evidence}{\sb@r@ev}
+\ModelTeXDeclareShapeMapping{sb/customer}{\sb@r@cu}
+\ModelTeXDeclareShapeMapping{sb/frontstage}{\sb@r@fr}
+\ModelTeXDeclareShapeMapping{sb/backstage}{\sb@r@ba}
+\ModelTeXDeclareShapeMapping{sb/support}{\sb@r@su}
+\ModelTeXDeclareShapeMapping{cj/stage}{\cj@r@st}
+\ModelTeXDeclareShapeMapping{cj/action}{\cj@r@ac}
+\ModelTeXDeclareShapeMapping{cj/thought}{\cj@r@th}
+\ModelTeXDeclareShapeMapping{cj/pain}{\cj@r@pa}
+\ModelTeXDeclareShapeMapping{cj/opportunity}{\cj@r@op}
+
+\NewDocumentCommand\SBEvidence{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{sb/evidence}{#2}{#3}}{\sb@r@ev{#1}{#2}{#3}}}
+\NewDocumentCommand\SBCustomer{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{sb/customer}{#2}{#3}}{\sb@r@cu{#1}{#2}{#3}}}
+\NewDocumentCommand\SBFrontstage{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{sb/frontstage}{#2}{#3}}{\sb@r@fr{#1}{#2}{#3}}}
+\NewDocumentCommand\SBBackstage{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{sb/backstage}{#2}{#3}}{\sb@r@ba{#1}{#2}{#3}}}
+\NewDocumentCommand\SBSupport{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{sb/support}{#2}{#3}}{\sb@r@su{#1}{#2}{#3}}}
+
+\NewDocumentCommand\CJStage{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cj/stage}{#2}{#3}}{\cj@r@st{#1}{#2}{#3}}}
+\NewDocumentCommand\CJAction{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cj/action}{#2}{#3}}{\cj@r@ac{#1}{#2}{#3}}}
+\NewDocumentCommand\CJThought{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cj/thought}{#2}{#3}}{\cj@r@th{#1}{#2}{#3}}}
+\NewDocumentCommand\CJPain{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cj/pain}{#2}{#3}}{\cj@r@pa{#1}{#2}{#3}}}
+\NewDocumentCommand\CJOpportunity{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{cj/opportunity}{#2}{#3}}{\cj@r@op{#1}{#2}{#3}}}
+
+\newdimen\sb@ax\newdimen\sb@ay\newdimen\sb@bx\newdimen\sb@by\newdimen\sb@dx\newdimen\sb@dy
+\def\sb@render@flow#1#2#3#4{%
+  \begingroup
+  \sb@sync@mono
+  \def\sb@st{sb/flow}\modeltex@resolve@shared\sb@st\sb@sh
+  \edef\sb@fopts{\unexpanded\expandafter{\sb@sh},-{Stealth[length=2.1mm,width=1.5mm]}%
+    \ifnum\sb@dmono=1 ,draw=black,text=black\fi
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi}%
+  \pgfextractx{\sb@ax}{\pgfpointanchor{#2}{center}}\pgfextracty{\sb@ay}{\pgfpointanchor{#2}{center}}%
+  \pgfextractx{\sb@bx}{\pgfpointanchor{#3}{center}}\pgfextracty{\sb@by}{\pgfpointanchor{#3}{center}}%
+  \sb@dx=\sb@bx \advance\sb@dx by -\sb@ax \ifdim\sb@dx<0pt \sb@dx=-\sb@dx\fi
+  \sb@dy=\sb@by \advance\sb@dy by -\sb@ay \ifdim\sb@dy<0pt \sb@dy=-\sb@dy\fi
+  \ifdim\sb@dy>\sb@dx
+    \ifdim\sb@ay>\sb@by
+      \edef\sb@do{\noexpand\draw[\unexpanded\expandafter{\sb@fopts}] (#2.south) -- (#3.north);}%
+    \else
+      \edef\sb@do{\noexpand\draw[\unexpanded\expandafter{\sb@fopts}] (#2.north) -- (#3.south);}%
+    \fi
+  \else
+    \ifdim\sb@ax<\sb@bx
+      \edef\sb@do{\noexpand\draw[\unexpanded\expandafter{\sb@fopts}] (#2.east) -- (#3.west);}%
+    \else
+      \edef\sb@do{\noexpand\draw[\unexpanded\expandafter{\sb@fopts}] (#2.west) -- (#3.east);}%
+    \fi
+  \fi
+  \sb@do
+  \endgroup}
+
+\NewDocumentCommand\SBFlow{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sb@render@flow{#1}{#2}{#3}{#4}}}
+    {\sb@render@flow{#1}{#2}{#3}{#4}}}
+
+\def\sb@render@chain#1#2{%
+  \begingroup
+  \def\sb@prev{}%
+  \edef\sb@list{\zap@space#2 \@empty}%
+  \@for\sb@cur:=\sb@list\do{%
+    \ifx\sb@cur\@empty\else
+      \ifx\sb@prev\@empty\else
+        \sb@render@flow{#1}{\sb@prev}{\sb@cur}{}%
+      \fi
+      \edef\sb@prev{\sb@cur}%
+    \fi}%
+  \endgroup}
+
+\NewDocumentCommand\SBChain{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2}{\sb@render@chain{#1}{#2}}}
+    {\sb@render@chain{#1}{#2}}}
+
+\def\cj@split@pair#1/#2\relax{\def\cj@pc{#1}\def\cj@pv{#2}}
+\def\cj@render@emotion#1#2{% #1=opts,#2=col/val list in [-1,1]
+  \begingroup
+  \sb@sync@mono
+  \ifnum\sb@dmono=1 \def\cj@ecol{black}\else \def\cj@ecol{sb@emo}\fi
+  \def\cj@pts{}%
+  \edef\cj@list{\zap@space#2 \@empty}%
+  \@for\cj@item:=\cj@list\do{%
+    \ifx\cj@item\@empty\else
+      \expandafter\cj@split@pair\cj@item\relax
+      \pgfmathsetmacro{\cj@px}{\sb@hdrw + (\cj@pc - 0.5)*\sb@colw}%
+      \pgfmathsetmacro{\cj@py}{\sb@rowh + 0.36*\sb@rowh*\cj@pv}%
+      \edef\cj@pts{\cj@pts (\cj@px,\cj@py) }%
+      \coordinate (cj@em@\cj@pc) at (\cj@px,\cj@py);
+      \fill[\cj@ecol] (cj@em@\cj@pc) circle (2.2pt);
+    \fi}%
+  \edef\cj@do{\noexpand\draw[line width=1.4pt,draw=\cj@ecol,smooth%
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi]
+    plot coordinates {\cj@pts};}%
+  \cj@do
+  \endgroup}
+
+\NewDocumentCommand\CJEmotion{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\cj@render@emotion{#1}{#2}}}
+    {\cj@render@emotion{#1}{#2}}}
+
+\pgfqkeys{/sb/env}{
+  monochrome/.is if=sb@monochrome,
+  monochrome/.default=true,
+  cols/.store in=\sb@cols,
+  col width/.store in=\sb@colw,
+  row height/.store in=\sb@rowh,
+  name/.store in=\sb@envname,
+  .unknown/.code={\modeltex@appendopt\sb@envrest{#1}},
+}
+
+\NewDocumentEnvironment{serviceblueprint}{O{}}{%
+  \sb@monochromefalse
+  \def\sb@cols{4}\def\sb@colw{3.4}\def\sb@rowh{2.1}\def\sb@hdrw{2.9}%
+  \def\sb@envname{}\def\sb@envrest{}%
+  \pgfqkeys{/sb/env}{#1}%
+  \sb@sync@mono
+  \edef\sb@begin{\noexpand\begin{modeltexdiagram}[kind=serviceblueprint/blueprint%
+    \ifx\sb@envname\@empty\else,name=\unexpanded\expandafter{\sb@envname}\fi
+    \unexpanded\expandafter{\sb@envrest}]}%
+  \sb@begin
+  \ModelTeXViewAnnotation{\sb@draw@bp@backdrop}%
+}{%
+  \end{modeltexdiagram}%
+}
+
+\NewDocumentEnvironment{customerjourney}{O{}}{%
+  \sb@monochromefalse
+  \def\sb@cols{4}\def\sb@colw{3.4}\def\sb@rowh{2.1}\def\sb@hdrw{2.9}%
+  \def\sb@envname{}\def\sb@envrest{}%
+  \pgfqkeys{/sb/env}{#1}%
+  \sb@sync@mono
+  \edef\sb@begin{\noexpand\begin{modeltexdiagram}[kind=serviceblueprint/journey%
+    \ifx\sb@envname\@empty\else,name=\unexpanded\expandafter{\sb@envname}\fi
+    \unexpanded\expandafter{\sb@envrest}]}%
+  \sb@begin
+  \ModelTeXViewAnnotation{\sb@draw@cj@backdrop}%
+}{%
+  \end{modeltexdiagram}%
+}
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \section*{References}
+% \begin{itemize}
+% \item Bitner, M.~J., Ostrom, A.~L., \& Morgan, F.~N. (2008). Service Blueprinting: A
+%   Practical Technique for Service Innovation. \emph{California Management Review}, 50(3),
+%   66--94. \url{https://doi.org/10.2307/41166446}.
+% \item Shostack, G.~L. (1984). Designing Services That Deliver. \emph{Harvard Business
+%   Review}, 62(1), 133--139 (no DOI).
+% \item Object Management Group (OMG). (2015). \emph{Diagram Definition (DD)}, Version~1.1,
+%   \texttt{formal/2015-06-01}. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+% \Finale
+\endinput

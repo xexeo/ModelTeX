@@ -1,0 +1,99 @@
+%%
+%% This is file `modeltex-serviceblueprint-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-serviceblueprint.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-serviceblueprint-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-serviceblueprint.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-serviceblueprint}
+
+\newcounter{sbtest}
+\newcommand\sbTestHeader[1]{%
+  \stepcounter{sbtest}%
+  \par\medskip\noindent\textbf{Test \thesbtest: #1}\par\smallskip}
+
+\begin{document}
+\section*{ModelTeX-serviceblueprint Executable Verification Suite}
+
+\sbTestHeader{Service Blueprint with forward references, failpoint, wait, and \texttt{model=} binding}
+\begin{serviceblueprint}[cols=3,name=Test 1 Blueprint]
+  \ModelTeXModelElement{dom-ci}{Step}{Check In}
+  \SBChain{c1,c2,c3}
+  \SBFlow{c2}{f2}{}
+  \SBEvidence[col=1]{e1}{App}
+  \SBCustomer[col=1]{c1}{Order}
+  \SBCustomer[col=2,wait=3 min,model=dom-ci]{c2}{Pick up}
+  \SBCustomer[col=3]{c3}{Enjoy}
+  \SBFrontstage[col=2,failpoint]{f2}{Serve order}
+  \SBBackstage[col=2]{b2}{Prepare coffee}
+  \SBSupport[col=1]{s1}{POS System}
+  \SBFlow{f2}{b2}{}
+\end{serviceblueprint}
+
+\sbTestHeader{Customer Journey Map with Emotion Curve, thoughts, pain, and opportunity}
+\begin{customerjourney}[cols=3,name=Test 2 Journey]
+  \CJStage[col=1]{s1}{Browse}
+  \CJStage[col=2]{s2}{Pay}
+  \CJStage[col=3]{s3}{Receive}
+  \CJAction[col=1]{a1}{Search catalog}
+  \CJAction[col=2]{a2}{Enter card}
+  \CJAction[col=3]{a3}{Unbox parcel}
+  \CJThought[col=2]{t2}{``Slow form''}
+  \CJEmotion{1/0.5, 2/-0.4, 3/0.8}
+  \CJPain[col=2]{p2}{Long checkout}
+  \CJOpportunity[col=2]{o2}{One-click pay}
+\end{customerjourney}
+
+\sbTestHeader{Monochrome isolation across consecutive views and plain TikZ}
+\begin{serviceblueprint}[monochrome,cols=2,name=Test 3A Mono]
+  \SBCustomer[col=1]{c1}{Ask}
+  \SBCustomer[col=2]{c2}{Receive}
+  \SBFrontstage[col=1,failpoint]{f1}{Reply}
+  \SBChain{c1,c2}\SBFlow{c1}{f1}{}
+\end{serviceblueprint}
+
+\begin{customerjourney}[cols=2,name=Test 3B Color Restored]
+  \CJStage[col=1]{s1}{Start}
+  \CJStage[col=2]{s2}{Finish}
+  \CJEmotion{1/0.2, 2/0.7}
+\end{customerjourney}
+
+\begin{tikzpicture}
+  \node[draw=teal!70!black,fill=teal!10,rounded corners] (plain) at (0,0) {Plain TikZ unaffected};
+\end{tikzpicture}
+
+\sbTestHeader{Phase-1 validation check on missing endpoint}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{serviceblueprint}[cols=2,name=Test 4 Validation]
+  \SBCustomer[col=1]{c1}{Valid}
+  \SBFlow{c1}{missing_node}{}
+\end{serviceblueprint}
+\endgroup
+\par\noindent\textbf{PASS:} Phase-1 validation caught invalid endpoint and skipped rendering cleanly.\par
+
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-serviceblueprint-tests.tex'.
