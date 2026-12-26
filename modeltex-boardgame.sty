@@ -21,7 +21,7 @@
 %% same distribution. (The sources need not necessarily be
 %% in the same archive or directory.)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-boardgame}[2026/12/26 v0.2.0 Board Game Diagram Definition (BGDD) for ModelTeX]
+\ProvidesPackage{modeltex-boardgame}[2026/12/26 v0.2.1 Board Game Diagram Definition (BGDD) for ModelTeX]
 \RequirePackage{modeltex-base}
 \RequirePackage{xparse}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns}
@@ -392,12 +392,13 @@
   at/.store in=\bgd@sat,
   shape/.store in=\bgd@sshape,
   label/.store in=\bgd@slbl}
+\def\bgd@place@coord#1#2{\coordinate (#2) at #1;}
 \def\bgd@draw@site#1#2{% #1=opts, #2=id
   \begingroup
   \bgd@sync@mono
   \def\bgd@sat{(0,0)}\def\bgd@sshape{dot}\def\bgd@slbl{}%
   \pgfqkeys{/bgd/site}{#1}%
-  \coordinate (#2) at \bgd@sat;
+  \expandafter\bgd@place@coord\expandafter{\bgd@sat}{#2}%
   \fill[black] (#2) circle (2.6pt);
   \ifx\bgd@slbl\@empty\else
     \node[bgd coord,below=4pt] at (#2) {\bgd@slbl};
@@ -770,7 +771,7 @@
     \ifx\bgd@bgat\@empty
       \coordinate (bgd@bgpos) at (current bounding box.center);
     \else
-      \coordinate (bgd@bgpos) at \bgd@bgat;
+      \expandafter\bgd@place@coord\expandafter{\bgd@bgat}{bgd@bgpos}%
     \fi
     \edef\bgd@gopts{%
       \ifx\bgd@bgw\@empty\else width=\bgd@bgw,\fi
