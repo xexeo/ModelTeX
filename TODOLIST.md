@@ -10,11 +10,12 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
+- `modeltex-eventstorming` — Event Storming (Alberto Brandolini: Big Picture & Process Modeling) sobre OMG DD 1.1.
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
 
-- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (publicado v0.1.0)~~ → `modeltex-eventstorming` → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
+- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (publicado v0.1.0)~~ → `modeltex-eventstorming` (em andamento) → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
 - **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
 
 ## Notas do ModelTeX-dimensional
