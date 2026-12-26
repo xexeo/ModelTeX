@@ -1,0 +1,509 @@
+%%
+%% This is file `modeltex-dsm.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-dsm.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Generated file. Edit modeltex-dsm.dtx instead.
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-dsm}[2026/12/26 v0.1.0 Declarative Design Structure Matrices and N2 charts]
+\RequirePackage{modeltex-table-basic}[2026/12/26]
+
+\definecolor{mtDSMDiag}{HTML}{DCEBF2}
+\definecolor{mtDSMN2Diag}{HTML}{EBF3F5}
+\definecolor{mtDSMFeedback}{HTML}{FADBD8}
+\definecolor{mtDSMFeedbackText}{HTML}{9E2A2B}
+\definecolor{mtDSMCluster}{HTML}{1B2540}
+
+\TableBasicDeclareStyle{dsm/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{dsm/body}{fill=none,text=mttbText,edge=mttbEdge}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-dsm}{empty}
+  {A~DSM~requires~at~least~one~\token_to_str:N \DSMElement.}
+\msg_new:nnn {modeltex-dsm}{duplicate-id}
+  {DSM~element~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex-dsm}{unknown-id}
+  {DSM~reference~to~undeclared~element~'#1'.}
+\msg_new:nnn {modeltex-dsm}{self-dep}
+  {Self-dependency~on~element~'#1'~is~not~allowed.}
+\msg_new:nnn {modeltex-dsm}{invalid-cluster}
+  {Cluster~'#1..#2'~must~start~at~or~before~its~end~element.}
+\msg_new:nnn {modeltex-dsm}{outside-dsm}
+  {Use~DSM~declarations~inside~a~dsm~environment.}
+
+\bool_new:N \l__mtdsm_in_dsm_bool
+\bool_new:N \l__mtdsm_valid_bool
+\bool_new:N \l__mtdsm_mono_bool
+\bool_new:N \l__mtdsm_conv_set_bool
+\bool_new:N \l__mtdsm_cell_w_set_bool
+\bool_new:N \l__mtdsm_row_h_set_bool
+\bool_new:N \l__mtdsm_numbers_bool
+\bool_new:N \l__mtdsm_hi_fb_bool
+
+\tl_new:N \l__mtdsm_id_tl
+\tl_new:N \l__mtdsm_mode_tl
+\tl_new:N \l__mtdsm_conv_tl
+\tl_new:N \l__mtdsm_title_tl
+\tl_new:N \l__mtdsm_corner_tl
+\tl_new:N \l__mtdsm_font_tl
+\tl_new:N \l__mtdsm_footnote_tl
+\dim_new:N \l__mtdsm_label_w_dim
+\dim_new:N \l__mtdsm_cell_w_dim
+\dim_new:N \l__mtdsm_row_h_dim
+
+\int_new:N \l__mtdsm_n_int
+\seq_new:N \l__mtdsm_elems_seq
+\prop_new:N \l__mtdsm_idx_prop
+\prop_new:N \l__mtdsm_label_prop
+\prop_new:N \l__mtdsm_code_prop
+\seq_new:N \l__mtdsm_deps_seq
+\prop_new:N \l__mtdsm_cell_mark_prop
+\prop_new:N \l__mtdsm_cell_fill_prop
+\prop_new:N \l__mtdsm_cell_fb_prop
+\seq_new:N \l__mtdsm_clusters_seq
+
+\tl_new:N \l__mtdsm_el_code_tl
+\tl_new:N \l__mtdsm_el_model_tl
+\tl_new:N \l__mtdsm_dp_mark_tl
+\tl_new:N \l__mtdsm_dp_fill_tl
+\bool_new:N \l__mtdsm_dp_fb_bool
+\tl_new:N \l__mtdsm_cl_label_tl
+\tl_new:N \l__mtdsm_cl_color_tl
+\bool_new:N \l__mtdsm_cl_dashed_bool
+
+\NewDocumentCommand \DSMMonochrome {}
+  {
+    \bool_set_true:N \l__mtdsm_mono_bool
+    \TableBasicMonochrome
+    \colorlet{mtDSMDiag}{white}
+    \colorlet{mtDSMN2Diag}{white}
+    \colorlet{mtDSMFeedback}{white}
+    \colorlet{mtDSMFeedbackText}{black}
+    \colorlet{mtDSMCluster}{black}
+  }
+
+\keys_define:nn {modeltex-dsm/grid}
+  {
+    id .tl_set:N = \l__mtdsm_id_tl,
+    mode .tl_set:N = \l__mtdsm_mode_tl,
+    convention .code:n =
+      {
+        \bool_set_true:N \l__mtdsm_conv_set_bool
+        \tl_set:Nn \l__mtdsm_conv_tl {#1}
+      },
+    title .tl_set:N = \l__mtdsm_title_tl,
+    corner .tl_set:N = \l__mtdsm_corner_tl,
+    show~numbers .bool_set:N = \l__mtdsm_numbers_bool,
+    show~numbers .default:n = true,
+    highlight~feedback .bool_set:N = \l__mtdsm_hi_fb_bool,
+    highlight~feedback .default:n = true,
+    label~width .dim_set:N = \l__mtdsm_label_w_dim,
+    cell~width .code:n =
+      {
+        \bool_set_true:N \l__mtdsm_cell_w_set_bool
+        \dim_set:Nn \l__mtdsm_cell_w_dim {#1}
+      },
+    row~height .code:n =
+      {
+        \bool_set_true:N \l__mtdsm_row_h_set_bool
+        \dim_set:Nn \l__mtdsm_row_h_dim {#1}
+      },
+    font .tl_set:N = \l__mtdsm_font_tl,
+    footnote .tl_set:N = \l__mtdsm_footnote_tl,
+    monochrome .code:n = \DSMMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-dsm/elem}
+  {
+    code .tl_set:N = \l__mtdsm_el_code_tl,
+    model .tl_set:N = \l__mtdsm_el_model_tl
+  }
+\keys_define:nn {modeltex-dsm/dep}
+  {
+    mark .tl_set:N = \l__mtdsm_dp_mark_tl,
+    weight .tl_set:N = \l__mtdsm_dp_mark_tl,
+    fill .tl_set:N = \l__mtdsm_dp_fill_tl,
+    feedback .bool_set:N = \l__mtdsm_dp_fb_bool,
+    feedback .default:n = true
+  }
+\keys_define:nn {modeltex-dsm/cluster}
+  {
+    label .tl_set:N = \l__mtdsm_cl_label_tl,
+    color .tl_set:N = \l__mtdsm_cl_color_tl,
+    dashed .bool_set:N = \l__mtdsm_cl_dashed_bool,
+    dashed .default:n = true
+  }
+
+\cs_new_protected:Npn \__mtdsm_require_dsm:
+  {
+    \bool_if:NF \l__mtdsm_in_dsm_bool
+      {\msg_error:nn {modeltex-dsm}{outside-dsm}}
+  }
+
+\NewDocumentCommand \DSMElement {O{} m +m}
+  {
+    \__mtdsm_require_dsm:
+    \tl_clear:N \l__mtdsm_el_code_tl
+    \tl_clear:N \l__mtdsm_el_model_tl
+    \keys_set:nn {modeltex-dsm/elem} {#1}
+    \prop_if_in:NnTF \l__mtdsm_idx_prop {#2}
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \msg_error:nnn {modeltex-dsm}{duplicate-id}{#2}
+      }
+      {
+        \int_incr:N \l__mtdsm_n_int
+        \seq_put_right:Nn \l__mtdsm_elems_seq {#2}
+        \prop_put:Nnx \l__mtdsm_idx_prop {#2} {\int_use:N \l__mtdsm_n_int}
+        \prop_put:Nnn \l__mtdsm_label_prop {#2} {#3}
+        \prop_put:NnV \l__mtdsm_code_prop {#2} \l__mtdsm_el_code_tl
+      }
+  }
+\NewDocumentCommand \DSMDep {O{} m m}
+  {
+    \__mtdsm_require_dsm:
+    \tl_set:Nn \l__mtdsm_dp_mark_tl {\textbullet}
+    \tl_clear:N \l__mtdsm_dp_fill_tl
+    \bool_set_false:N \l__mtdsm_dp_fb_bool
+    \keys_set:nn {modeltex-dsm/dep} {#1}
+    \seq_put_right:Nx \l__mtdsm_deps_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\exp_not:V \l__mtdsm_dp_mark_tl}
+        {\exp_not:V \l__mtdsm_dp_fill_tl}
+        {\bool_if:NTF \l__mtdsm_dp_fb_bool {1}{0}}
+      }
+  }
+\NewDocumentCommand \DSMCluster {O{} m m}
+  {
+    \__mtdsm_require_dsm:
+    \tl_clear:N \l__mtdsm_cl_label_tl
+    \tl_set:Nn \l__mtdsm_cl_color_tl {mtDSMCluster}
+    \bool_set_false:N \l__mtdsm_cl_dashed_bool
+    \keys_set:nn {modeltex-dsm/cluster} {#1}
+    \seq_put_right:Nx \l__mtdsm_clusters_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\exp_not:V \l__mtdsm_cl_label_tl}
+        {\exp_not:V \l__mtdsm_cl_color_tl}
+        {\bool_if:NTF \l__mtdsm_cl_dashed_bool {1}{0}}
+      }
+  }
+
+\cs_new_protected:Npn \__mtdsm_resolve_dep:nnnnn #1#2#3#4#5
+  {
+    \bool_if:nTF
+      {\prop_if_in_p:Nn \l__mtdsm_idx_prop {#1} && \prop_if_in_p:Nn \l__mtdsm_idx_prop {#2}}
+      {
+        \str_if_eq:nnTF {#1}{#2}
+          {
+            \bool_set_false:N \l__mtdsm_valid_bool
+            \msg_error:nnn {modeltex-dsm}{self-dep}{#1}
+          }
+          {
+            \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtdsm_idx_prop {#1}}
+            \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtdsm_idx_prop {#2}}
+            \str_if_eq:VnTF \l__mtdsm_conv_tl {ic}
+              {
+                \tl_set:Nx \l_tmpa_tl {\int_use:N \l_tmpa_int/\int_use:N \l_tmpb_int}
+                \bool_set:Nn \l__mtdsm_dp_fb_bool
+                  {\int_compare_p:n {\l_tmpa_int > \l_tmpb_int} || \str_if_eq_p:nn {#5}{1}}
+              }
+              {
+                \tl_set:Nx \l_tmpa_tl {\int_use:N \l_tmpb_int/\int_use:N \l_tmpa_int}
+                \bool_set:Nn \l__mtdsm_dp_fb_bool
+                  {\int_compare_p:n {\l_tmpb_int < \l_tmpa_int} || \str_if_eq_p:nn {#5}{1}}
+              }
+            \prop_put:Nee \l__mtdsm_cell_mark_prop {\l_tmpa_tl} {\exp_not:n {#3}}
+            \prop_put:Nee \l__mtdsm_cell_fill_prop {\l_tmpa_tl} {\exp_not:n {#4}}
+            \prop_put:Nee \l__mtdsm_cell_fb_prop {\l_tmpa_tl} {\bool_if:NTF \l__mtdsm_dp_fb_bool {1}{0}}
+          }
+      }
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#1}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#1}}
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#2}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#2}}
+      }
+  }
+
+\tl_new:N \l__mtdsm_overlay_tl
+\cs_new_protected:Npn \__mtdsm_resolve_cluster:nnnnn #1#2#3#4#5
+  {
+    \bool_if:nTF
+      {\prop_if_in_p:Nn \l__mtdsm_idx_prop {#1} && \prop_if_in_p:Nn \l__mtdsm_idx_prop {#2}}
+      {
+        \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtdsm_idx_prop {#1}}
+        \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtdsm_idx_prop {#2}}
+        \int_compare:nNnTF {\l_tmpa_int} > {\l_tmpb_int}
+          {
+            \bool_set_false:N \l__mtdsm_valid_bool
+            \msg_error:nnnn {modeltex-dsm}{invalid-cluster}{#1}{#2}
+          }
+          {
+            \tl_set:Nx \l_tmpa_tl {\int_eval:n {\l_tmpa_int - 1}}
+            \tl_set:Nx \l_tmpb_tl {\int_use:N \l_tmpb_int}
+            \tl_put_right:Nx \l__mtdsm_overlay_tl
+              {
+                \exp_not:N \draw[
+                  draw=\bool_if:NTF \l__mtdsm_mono_bool {black}{#4},
+                  line~width=1.4pt,
+                  \str_if_eq:nnT {#5}{1}{dashed,}
+                ]
+                  ({\l_tmpa_tl+0.04},{\l_tmpa_tl+0.04}) rectangle ({\l_tmpb_tl-0.04},{\l_tmpb_tl-0.04});
+              }
+            \tl_if_blank:nF {#3}
+              {
+                \tl_put_right:Nx \l__mtdsm_overlay_tl
+                  {
+                    \exp_not:N \node[
+                      anchor=north~east,
+                      font=\exp_not:N \tiny\exp_not:N \bfseries,
+                      text=\bool_if:NTF \l__mtdsm_mono_bool {black}{#4},
+                      fill=white,
+                      inner~sep=1.2pt
+                    ]
+                      at ({\l_tmpb_tl-0.08},{\l_tmpa_tl+0.08}) {\exp_not:n {#3}};
+                  }
+              }
+          }
+      }
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#1}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#1}}
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#2}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#2}}
+      }
+  }
+
+\tl_new:N \l__mtdsm_row_tl
+\bool_new:N \l__mtdsm_first_cell_bool
+\cs_new_protected:Npn \__mtdsm_row_append:n #1
+  {
+    \bool_if:NTF \l__mtdsm_first_cell_bool
+      {\bool_set_false:N \l__mtdsm_first_cell_bool}
+      {\tl_put_right:Nn \l__mtdsm_row_tl {,}}
+    \tl_put_right:Nn \l__mtdsm_row_tl {{#1}}
+  }
+\cs_generate_variant:Nn \__mtdsm_row_append:n {x}
+
+\NewDocumentEnvironment{dsm}{O{}}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtdsm_in_dsm_bool
+    \bool_set_true:N \l__mtdsm_valid_bool
+    \bool_set_false:N \l__mtdsm_conv_set_bool
+    \bool_set_false:N \l__mtdsm_cell_w_set_bool
+    \bool_set_false:N \l__mtdsm_row_h_set_bool
+    \bool_set_true:N \l__mtdsm_numbers_bool
+    \bool_set_true:N \l__mtdsm_hi_fb_bool
+    \tl_set:Nn \l__mtdsm_id_tl {mt-dsm}
+    \tl_set:Nn \l__mtdsm_mode_tl {dsm}
+    \tl_set:Nn \l__mtdsm_conv_tl {ir}
+    \tl_clear:N \l__mtdsm_title_tl
+    \tl_set:Nn \l__mtdsm_corner_tl {Element}
+    \dim_set:Nn \l__mtdsm_label_w_dim {36mm}
+    \dim_set:Nn \l__mtdsm_cell_w_dim {9mm}
+    \dim_set:Nn \l__mtdsm_row_h_dim {7.5mm}
+    \tl_set:Nn \l__mtdsm_font_tl {\small}
+    \tl_clear:N \l__mtdsm_footnote_tl
+    \int_zero:N \l__mtdsm_n_int
+    \seq_clear:N \l__mtdsm_elems_seq
+    \prop_clear:N \l__mtdsm_idx_prop
+    \prop_clear:N \l__mtdsm_label_prop
+    \prop_clear:N \l__mtdsm_code_prop
+    \seq_clear:N \l__mtdsm_deps_seq
+    \prop_clear:N \l__mtdsm_cell_mark_prop
+    \prop_clear:N \l__mtdsm_cell_fill_prop
+    \prop_clear:N \l__mtdsm_cell_fb_prop
+    \seq_clear:N \l__mtdsm_clusters_seq
+    \keys_set:nn {modeltex-dsm/grid} {#1}
+    \str_if_eq:VnT \l__mtdsm_mode_tl {n2}
+      {
+        \bool_if:NF \l__mtdsm_conv_set_bool {\tl_set:Nn \l__mtdsm_conv_tl {ic}}
+        \bool_if:NF \l__mtdsm_cell_w_set_bool {\dim_set:Nn \l__mtdsm_cell_w_dim {22mm}}
+        \bool_if:NF \l__mtdsm_row_h_set_bool {\dim_set:Nn \l__mtdsm_row_h_dim {10mm}}
+      }
+  }
+  {
+    \bool_set_false:N \l__mtdsm_in_dsm_bool
+    \int_compare:nNnT {\l__mtdsm_n_int} = {0}
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \msg_error:nn {modeltex-dsm}{empty}
+      }
+    \bool_if:NT \l__mtdsm_valid_bool
+      {
+        \seq_map_inline:Nn \l__mtdsm_deps_seq {\__mtdsm_resolve_dep:nnnnn ##1}
+        \tl_clear:N \l__mtdsm_overlay_tl
+        \seq_if_empty:NF \l__mtdsm_clusters_seq
+          {
+            \tl_put_right:Nx \l__mtdsm_overlay_tl
+              {
+                \exp_not:N \begin{scope}
+                  [
+                    shift={([xshift=\exp_not:N \TableGridLabelPitch]\exp_not:N \TableGridID-grid.north~west)},
+                    x=\exp_not:N \TableGridXPitch,
+                    y=-\exp_not:N \TableGridYPitch
+                  ]
+                \exp_not:N \begin{scope}[shift={(0,\exp_not:N \TableGridHeaderRows)}]
+              }
+            \seq_map_inline:Nn \l__mtdsm_clusters_seq {\__mtdsm_resolve_cluster:nnnnn ##1}
+            \tl_put_right:Nn \l__mtdsm_overlay_tl {\end{scope}\end{scope}}
+            \tl_if_blank:VF \l__mtdsm_footnote_tl
+              {
+                \tl_put_right:Nx \l__mtdsm_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=north~west,font=\exp_not:N \footnotesize,
+                      text=mttbText,inner~sep=0pt]
+                      at ([yshift=-4pt]\exp_not:N \TableGridID-grid.south~west)
+                      {\exp_not:V \l__mtdsm_footnote_tl};
+                  }
+              }
+          }
+      }
+    \bool_if:NT \l__mtdsm_valid_bool
+      {
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                id=\exp_not:V \l__mtdsm_id_tl,
+                rules=grid,
+                \str_if_eq:VnF \l__mtdsm_mode_tl {n2}
+                  {
+                    stub,
+                    stub~align=l,
+                    stub~width=\dim_use:N \l__mtdsm_label_w_dim,
+                    corner={\exp_not:V \l__mtdsm_corner_tl},
+                  }
+                col~width=\dim_use:N \l__mtdsm_cell_w_dim,
+                row~height=\dim_use:N \l__mtdsm_row_h_dim,
+                tabcolsep=2pt,
+                arraystretch=1,
+                valign=m,
+                align=c,
+                font=\exp_not:V \l__mtdsm_font_tl,
+                head~style=dsm/head,
+                body~style=dsm/body,
+                \bool_if:NT \l__mtdsm_mono_bool {monochrome,}
+                \seq_if_empty:NTF \l__mtdsm_clusters_seq
+                  {
+                    \tl_if_blank:VF \l__mtdsm_footnote_tl
+                      {footnote={\exp_not:V \l__mtdsm_footnote_tl},}
+                  }
+                  {wrap~view,}
+                \tl_if_blank:VF \l__mtdsm_title_tl
+                  {
+                    title={
+                      \exp_not:N \rule[\dim_eval:n{-0.5\l__mtdsm_row_h_dim+0.33em}]{0pt}{\dim_use:N \l__mtdsm_row_h_dim}
+                      \exp_not:V \l__mtdsm_title_tl
+                    },
+                  }
+              ]
+          }
+        \int_step_inline:nn {\l__mtdsm_n_int}
+          {
+            \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdsm_elems_seq {##1}}
+            \prop_get:NVN \l__mtdsm_code_prop \l_tmpa_tl \l_tmpb_tl
+            \tl_if_blank:VTF \l_tmpb_tl
+              {\use:e {\exp_not:N \TableColumn{c##1}{##1}}}
+              {\use:e {\exp_not:N \TableColumn{c##1}{\exp_not:V \l_tmpb_tl}}}
+          }
+        \int_step_inline:nn {\l__mtdsm_n_int}
+          {
+            \tl_clear:N \l__mtdsm_row_tl
+            \bool_set_true:N \l__mtdsm_first_cell_bool
+            \int_step_inline:nn {\l__mtdsm_n_int}
+              {
+                \int_compare:nNnTF {##1} = {####1}
+                  {
+                    \str_if_eq:VnTF \l__mtdsm_mode_tl {n2}
+                      {
+                        \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdsm_elems_seq {##1}}
+                        \prop_get:NVN \l__mtdsm_label_prop \l_tmpa_tl \l_tmpb_tl
+                        \__mtdsm_row_append:x
+                          {
+                            \exp_not:N \TableCell[fill=mtDSMN2Diag,bold,align=c,valign=m]
+                              {\exp_not:N \shortstack{\exp_not:V \l_tmpb_tl}}
+                          }
+                      }
+                      {
+                        \bool_if:NTF \l__mtdsm_mono_bool
+                          {\__mtdsm_row_append:x {\exp_not:N \TableCell[bold]{\exp_not:N \textemdash}}}
+                          {\__mtdsm_row_append:x {\exp_not:N \TableCell[fill=mtDSMDiag]{}}}
+                      }
+                  }
+                  {
+                    \prop_get:NeNTF \l__mtdsm_cell_mark_prop {##1/####1} \l_tmpa_tl
+                      {
+                        \prop_get:NeN \l__mtdsm_cell_fill_prop {##1/####1} \l_tmpb_tl
+                        \prop_get:NeN \l__mtdsm_cell_fb_prop {##1/####1} \l__mttb_inspect_tl
+                        \bool_if:nTF
+                          {\l__mtdsm_hi_fb_bool && \str_if_eq_p:Vn \l__mttb_inspect_tl {1}}
+                          {
+                            \__mtdsm_row_append:x
+                              {
+                                \exp_not:N \TableCell
+                                  [
+                                    fill=\tl_if_blank:VTF \l_tmpb_tl {mtDSMFeedback}{\exp_not:V \l_tmpb_tl},
+                                    text=mtDSMFeedbackText,
+                                    bold
+                                  ]
+                                  {\exp_not:V \l_tmpa_tl}
+                              }
+                          }
+                          {
+                            \tl_if_blank:VTF \l_tmpb_tl
+                              {\__mtdsm_row_append:x {\exp_not:V \l_tmpa_tl}}
+                              {
+                                \__mtdsm_row_append:x
+                                  {
+                                    \exp_not:N \TableCell[fill=\exp_not:V \l_tmpb_tl]
+                                      {\exp_not:V \l_tmpa_tl}
+                                  }
+                              }
+                          }
+                      }
+                      {\__mtdsm_row_append:n {}}
+                  }
+              }
+            \str_if_eq:VnTF \l__mtdsm_mode_tl {n2}
+              {\use:e {\exp_not:N \TableRow {\exp_not:V \l__mtdsm_row_tl}}}
+              {
+                \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdsm_elems_seq {##1}}
+                \prop_get:NVN \l__mtdsm_label_prop \l_tmpa_tl \l_tmpb_tl
+                \prop_get:NVN \l__mtdsm_code_prop \l_tmpa_tl \l__mttb_inspect_tl
+                \use:e
+                  {
+                    \exp_not:N \TableMatrixRow
+                      {
+                        \bool_if:NT \l__mtdsm_numbers_bool
+                          {
+                            \tl_if_blank:VTF \l__mttb_inspect_tl
+                              {\exp_not:N \textbf{##1.}~}
+                              {\exp_not:N \textbf{\exp_not:V \l__mttb_inspect_tl.}~}
+                          }
+                        \exp_not:V \l_tmpb_tl
+                      }
+                      {\exp_not:V \l__mtdsm_row_tl}
+                  }
+              }
+          }
+        \seq_if_empty:NF \l__mtdsm_clusters_seq
+          {\use:e {\exp_not:N \TablePanel{overlay}{dsm-clusters}{\exp_not:V \l__mtdsm_overlay_tl}}}
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-dsm.sty'.
