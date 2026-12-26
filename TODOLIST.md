@@ -10,7 +10,6 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-mission` — Grafos de missão e *lock and key* para design de níveis (Dormans 2010, DOI `10.1145/1814256.1814257`; Adams & Dormans 2012, *Game Mechanics: Advanced Game Design*).
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
