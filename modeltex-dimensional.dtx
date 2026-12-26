@@ -397,9 +397,13 @@
 %<*package>
 %% LPPL 1.3c or later. Copyright 2026 Geraldo Xexéo.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-dimensional}[2026/12/22 v0.2.1 Dimensional models]
+\ProvidesPackage{modeltex-dimensional}[2026/12/26 v0.2.2 Dimensional models]
 \RequirePackage{modeltex-base}[2026/12/20]
+\RequirePackage{modeltex-table-basic}[2026/12/25]
 \RequirePackage{amssymb}
+\TableBasicDeclareStyle{dimensional/table-head}{fill=none,bold=true}
+\TableBasicDeclareStyle{dimensional/table-plain-head}{fill=none,bold=false}
+\TableBasicDeclareStyle{dimensional/table-body}{fill=none,bold=false}
 \ExplSyntaxOn
 %    \end{macrocode}
 %
@@ -1218,44 +1222,91 @@
 % data record, including a braced empty cell.
 %    \begin{macrocode}
 \int_new:N \l__dimensional_columns_int
+\int_new:N \l__dimensional_col_idx_int
 \tl_new:N \l__dimensional_story_tl
+\tl_new:N \l__dimensional_table_head_tl
+\tl_new:N \l__dimensional_row_tl
+\bool_new:N \l__dimensional_first_cell_bool
 \cs_new:Npn \__dimensional_localize:nn #1#2
   {\str_if_eq:VnTF \l__dimensional_language_tl {pt}{#2}{#1}}
+\cs_new_protected:Npn \__dimensional_row_append:n #1
+  {
+    \bool_if:NTF \l__dimensional_first_cell_bool
+      {\bool_set_false:N \l__dimensional_first_cell_bool}
+      {\tl_put_right:Nn \l__dimensional_row_tl {,}}
+    \tl_put_right:Nn \l__dimensional_row_tl {{#1}}
+  }
+\cs_generate_variant:Nn \__dimensional_row_append:n {V}
 \cs_new_protected:Npn \__dimensional_matrix_cell:nn #1#2
   {
-    \tl_put_right:Nn \l__dimensional_content_tl {&}
-    \prop_if_in:NnT \l__dimensional_selected_prop {#2}
+    \prop_if_in:NnTF \l__dimensional_selected_prop {#2}
       {
         \tl_clear:N \l__dimensional_cell_tl
         \__dimensional_profile:nT {events}
           {\prop_get:NnNF \l__dimensional_pair_prop {#1/#2} \l__dimensional_cell_tl
             {\tl_clear:N \l__dimensional_cell_tl}}
         \tl_if_blank:VTF \l__dimensional_cell_tl
-          {\tl_put_right:Nn \l__dimensional_content_tl {\textbullet}}
-          {\tl_put_right:NV \l__dimensional_content_tl \l__dimensional_cell_tl}
+          {\__dimensional_row_append:n {\textbullet}}
+          {\__dimensional_row_append:V \l__dimensional_cell_tl}
       }
+      {\__dimensional_row_append:n {}}
   }
 \cs_new_protected:Npn \__dimensional_matrix_row:n #1
   {
     \__dimensional_reachable:n {#1}
-    \tl_put_right:Nn \l__dimensional_content_tl {\__dimensional_label:n {#1}}
+    \tl_set:Nn \l_tmpa_tl {\__dimensional_label:n {#1}}
     \__dimensional_profile:nT {events}
-      {\tl_put_right:Nn \l__dimensional_content_tl
-        {\exp_args:Ne \__dimensional_tag:n {\prop_item:Nn \l__dimensional_code_prop {#1}}}}
+      {\tl_put_right:Ne \l_tmpa_tl
+        {\exp_not:N \__dimensional_tag:n {\prop_item:Nn \l__dimensional_code_prop {#1}}}}
+    \tl_clear:N \l__dimensional_row_tl
+    \bool_set_true:N \l__dimensional_first_cell_bool
     \seq_map_inline:Nn \l__dimensional_dims_seq {\__dimensional_matrix_cell:nn {#1}{##1}}
-    \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+    \use:e
+      {\exp_not:N \TableMatrixRow {\exp_not:V \l_tmpa_tl}{\exp_not:V \l__dimensional_row_tl}}
   }
 \cs_new_protected:Npn \__dimensional_matrix:
   {
     \int_set:Nn \l__dimensional_columns_int {1+\seq_count:N \l__dimensional_dims_seq}
+    \group_begin:
+    \bool_if:NTF \l__dimensional_mono_bool {\color{black}}{\color{dimensionalNavy}}
     \__dimensional_profile:nTF {events}
-      {\tl_set:Nn \l__dimensional_content_tl {\textbf{\__dimensional_localize:nn {Event}{Evento}}}}
-      {\tl_set:Nn \l__dimensional_content_tl {\textbf{\__dimensional_localize:nn {Fact}{Fato}}}}
+      {\tl_set:Nn \l_tmpb_tl {\__dimensional_localize:nn {Event}{Evento}}}
+      {\tl_set:Nn \l_tmpb_tl {\__dimensional_localize:nn {Fact}{Fato}}}
+    \use:e
+      {
+        \exp_not:N \begin{tablebasic}
+          [
+            rules=grid,
+            stub,
+            stub~align=l,
+            align=l,
+            allow~empty,
+            font=\exp_not:N \sffamily \exp_not:N \small,
+            arraystretch=1.35,
+            head~style=dimensional/table-head,
+            body~style=dimensional/table-body,
+            title~align=l,
+            \bool_if:NT \l__dimensional_mono_bool {monochrome,}
+            \tl_if_blank:VF \l__dimensional_title_tl
+              {title={\exp_not:V \l__dimensional_title_tl},}
+            corner={\exp_not:V \l_tmpb_tl},
+          ]
+      }
+    \int_zero:N \l__dimensional_col_idx_int
     \seq_map_inline:Nn \l__dimensional_dims_seq
-      {\tl_put_right:Nn \l__dimensional_content_tl {&\textbf{\__dimensional_label:n {##1}}}}
-    \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+      {
+        \int_incr:N \l__dimensional_col_idx_int
+        \bool_if:nTF
+          {
+            \l__dimensional_complete_bool
+            && \int_compare_p:n {\l__dimensional_col_idx_int = \seq_count:N \l__dimensional_dims_seq}
+          }
+          {\use:e {\exp_not:N \TableColumn[rule~right=double]{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \__dimensional_label:n {\exp_not:n {##1}}}}}
+          {\use:e {\exp_not:N \TableColumn{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \__dimensional_label:n {\exp_not:n {##1}}}}}
+      }
     \seq_map_inline:Nn \l__dimensional_facts_seq {\__dimensional_matrix_row:n {##1}}
-    \__dimensional_table:
+    \end{tablebasic}
+    \group_end:
   }
 %    \end{macrocode}
 %
@@ -1374,7 +1425,7 @@
 \cs_new_protected:Npn \__dimensional_event_matrix_heading:n #1
   {
     \prop_get:NnN \l__dimensional_event_columns_prop {#1}\l_tmpa_tl
-    \tl_put_right:Ne \l__dimensional_content_tl
+    \tl_put_right:Ne \l__dimensional_table_head_tl
       {&\exp_not:N \multicolumn {\exp_args:NV \clist_count:n \l_tmpa_tl}{c|}
         {\exp_not:N \textbf {\exp_not:N \__dimensional_event_group_label:n {\exp_not:n {#1}}}}}
   }
@@ -1392,25 +1443,25 @@
 \cs_new_protected:Npn \__dimensional_event_matrix_row:n #1
   {
     \tl_put_right:Nn \l__dimensional_content_tl
-      {\__dimensional_label:n {#1}
+      {\hline\__dimensional_label:n {#1}
        \exp_args:Ne \__dimensional_tag:n {\prop_item:Nn \l__dimensional_code_prop {#1}}}
     \seq_map_inline:Nn \l__dimensional_event_groups_seq
       {
         \prop_get:NnN \l__dimensional_event_columns_prop {##1}\l_tmpa_tl
         \clist_map_inline:Vn \l_tmpa_tl {\__dimensional_event_matrix_cell:nn {#1}{####1}}
       }
-    \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+    \tl_put_right:Nn \l__dimensional_content_tl {\\}
   }
 \cs_new_protected:Npn \__dimensional_event_matrix:
   {
     \__dimensional_event_matrix_collect:
     \int_set:Nn \l__dimensional_columns_int {1+\prop_count:N \l__dimensional_event_label_prop}
-    \tl_set:Nn \l__dimensional_content_tl
+    \tl_set:Nn \l__dimensional_table_head_tl
       {\textbf{\__dimensional_localize:nn {Business~events}{Eventos~de~negócio}}}
     \seq_map_inline:Nn \l__dimensional_event_groups_seq
       {\__dimensional_event_matrix_heading:n {##1}}
-    \tl_put_right:Nn \l__dimensional_content_tl
-      {\\\hline\textbf{\__dimensional_localize:nn {Who~does~what}{Quem~faz~o~quê}}}
+    \tl_set:Nn \l__dimensional_content_tl
+      {\textbf{\__dimensional_localize:nn {Who~does~what}{Quem~faz~o~quê}}}
     \seq_map_inline:Nn \l__dimensional_event_groups_seq
       {
         \prop_get:NnN \l__dimensional_event_columns_prop {##1}\l_tmpa_tl
@@ -1418,7 +1469,7 @@
           {\tl_put_right:Nn \l__dimensional_content_tl
             {&\textbf{\prop_item:Nn \l__dimensional_event_label_prop {####1}}}}
       }
-    \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+    \tl_put_right:Nn \l__dimensional_content_tl {\\}
     \seq_set_eq:NN \l__dimensional_event_rows_seq \l__dimensional_facts_seq
     \seq_sort:Nn \l__dimensional_event_rows_seq
       {
@@ -1439,22 +1490,30 @@
   {
     \str_if_eq:VnT \l__dimensional_story_tl {#1}
       {
-        \tl_put_right:Nn \l__dimensional_content_tl
-          {&\shortstack[l]{{\scriptsize\itshape\strut #5}\\\textbf{#4}}}
+        \int_incr:N \l__dimensional_col_idx_int
+        \bool_if:nTF
+          {
+            \l__dimensional_complete_bool
+            && \int_compare_p:n {\l__dimensional_col_idx_int = \l__dimensional_columns_int - 1}
+          }
+          {\use:e {\exp_not:N \TableColumn[rule~right=double]{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \shortstack[l]{{\exp_not:N \scriptsize \exp_not:N \itshape \exp_not:N \strut \exp_not:n {#5}}\exp_not:N \\\exp_not:N \textbf{\exp_not:n {#4}}}}}}
+          {\use:e {\exp_not:N \TableColumn{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \shortstack[l]{{\exp_not:N \scriptsize \exp_not:N \itshape \exp_not:N \strut \exp_not:n {#5}}\exp_not:N \\\exp_not:N \textbf{\exp_not:n {#4}}}}}}
       }
   }
 \cs_new_protected:Npn \__dimensional_detail_codes:nnnnn #1#2#3#4#5
   {
     \str_if_eq:VnT \l__dimensional_story_tl {#1}
-      {\tl_put_right:Nn \l__dimensional_content_tl {&{\scriptsize\itshape #2}\__dimensional_tag:n {#3}}}
+      {\__dimensional_row_append:n {{\scriptsize\itshape #2}\__dimensional_tag:n {#3}}}
   }
 \cs_new_protected:Npn \__dimensional_example_row:nnn #1#2#3
   {
     \str_if_eq:VnT \l__dimensional_story_tl {#1}
       {
-        \tl_put_right:Nn \l__dimensional_content_tl {\textit{#2}}
-        \clist_map_inline:nn {#3} {\tl_put_right:Nn \l__dimensional_content_tl {&##1}}
-        \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+        \tl_clear:N \l__dimensional_row_tl
+        \bool_set_true:N \l__dimensional_first_cell_bool
+        \clist_map_inline:nn {#3} {\__dimensional_row_append:n {##1}}
+        \use:e
+          {\exp_not:N \TableMatrixRow {\exp_not:N \textit{\exp_not:n {#2}}}{\exp_not:V \l__dimensional_row_tl}}
       }
   }
 \cs_new_protected:Npn \__dimensional_event_table:
@@ -1475,7 +1534,6 @@
       {\__dimensional_error:n {Story~'\l__dimensional_story_tl'~has~no~detail~columns.}}
     \bool_if:NT \l__dimensional_valid_bool
       {
-        \tl_set:Nn \l__dimensional_content_tl {\textbf{\__dimensional_localize:nn {Theme}{Tema}}}
         \tl_if_blank:VT \l__dimensional_title_tl
           {
             \prop_get:NVN \l__dimensional_label_prop \l__dimensional_story_tl \l__dimensional_title_tl
@@ -1483,29 +1541,68 @@
               {\tl_put_right:Ne \l__dimensional_title_tl
                 {\exp_not:N \__dimensional_tag:n {\exp_not:V \l_tmpa_tl}}}
           }
+        \group_begin:
+        \bool_if:NTF \l__dimensional_mono_bool {\color{black}}{\color{dimensionalNavy}}
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                rules=grid,
+                stub,
+                stub~align=l,
+                align=l,
+                allow~empty,
+                font=\exp_not:N \sffamily \exp_not:N \small,
+                arraystretch=1.35,
+                head~style=dimensional/table-plain-head,
+                body~style=dimensional/table-body,
+                title~align=l,
+                \bool_if:NT \l__dimensional_mono_bool {monochrome,}
+                title={\exp_not:V \l__dimensional_title_tl},
+                corner={\exp_not:N \textbf{\exp_not:N \__dimensional_localize:nn {Theme}{Tema}}},
+              ]
+          }
+        \int_zero:N \l__dimensional_col_idx_int
         \seq_map_inline:Nn \l__dimensional_details_seq {\__dimensional_detail_header:nnnnn ##1}
-        \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+        \tl_clear:N \l__dimensional_row_tl
+        \bool_set_true:N \l__dimensional_first_cell_bool
         \seq_map_inline:Nn \l__dimensional_details_seq {\__dimensional_detail_codes:nnnnn ##1}
-        \tl_put_right:Nn \l__dimensional_content_tl {\\\hline}
+        \use:e {\exp_not:N \TableMatrixRow {}{\exp_not:V \l__dimensional_row_tl}}
         \seq_map_inline:Nn \l__dimensional_examples_seq {\__dimensional_example_row:nnn ##1}
-        \__dimensional_table:
+        \end{tablebasic}
+        \group_end:
       }
   }
 \cs_new_protected:Npn \__dimensional_table:
   {
     \group_begin:
     \bool_if:NTF \l__dimensional_mono_bool {\color{black}}{\color{dimensionalNavy}}
-    \sffamily\small
-    \renewcommand\arraystretch{1.35}
-    \use:e
-      {\exp_not:N \begin{tabular}{|*{\int_use:N \l__dimensional_columns_int}{l|}
-        \bool_if:NT \l__dimensional_complete_bool {|}}}
-    \hline
     \tl_if_blank:VF \l__dimensional_title_tl
-      {\multicolumn{\int_use:N \l__dimensional_columns_int}{|l|}
-        {\textbf{\l__dimensional_title_tl}}\\\hline}
+      {
+        \tl_put_left:Ne \l__dimensional_table_head_tl
+          {
+            \exp_not:N \multicolumn{\int_use:N \l__dimensional_columns_int}{|l|}
+              {\exp_not:N \textbf{\exp_not:V \l__dimensional_title_tl}}
+            \exp_not:N \\
+            \exp_not:N \hline
+          }
+      }
+    \use:e
+      {
+        \exp_not:N \TableBasicBeginRaw
+          [
+            rules=grid,
+            font=\exp_not:N \sffamily \exp_not:N \small,
+            arraystretch=1.35,
+            head~style=dimensional/table-head,
+            body~style=dimensional/table-body,
+            \bool_if:NT \l__dimensional_mono_bool {monochrome,}
+            raw~colspec={|*{\int_use:N \l__dimensional_columns_int}{l|}\bool_if:NT \l__dimensional_complete_bool {|}},
+          ]
+          {\exp_not:V \l__dimensional_table_head_tl}
+      }
     \tl_use:N \l__dimensional_content_tl
-    \end{tabular}
+    \TableBasicEndRaw
     \group_end:
   }
 %    \end{macrocode}
