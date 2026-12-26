@@ -1,6 +1,9 @@
 % \iffalse
 %<*driver>
 \documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
 \usepackage{modeltex-automata}
 \usepackage{fvextra}
 \usepackage[hidelinks]{hyperref}
@@ -14,21 +17,27 @@
 \end{document}
 %</driver>
 % \fi
-% \title{ModelTeX-automata}
-% \author{Geraldo Xexéo}
-% \date{20 December 2026}
+% \title{ModelTeX-automata\\\large Finite Automata, Harel Statecharts, and Stateflow (v0.2.0)}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
 % \maketitle
 % \tableofcontents
 %
 % \section{Introduction}
 % Finite automata represent languages with states and symbol-labelled
 % transitions. Statecharts represent reactive behavior and add state
-% containment, orthogonal regions and history. Both profiles share the
-% ModelTeX OMG DD infrastructure for geometry (DC), deferred view declarations
-% and validation (DI), and shape/connector mappings (DG).
+% containment, orthogonal regions and history. The Stateflow profile
+% (\texttt{modeltexstateflow}) adds flow-chart connective junctions,
+% \texttt{en:}/\texttt{du:}/\texttt{ex:} state actions, priority-numbered
+% \texttt{event[cond]\{cond\_action\}/trans\_action} transitions, parallel
+% dashed AND states, and atomic subcharts following MathWorks Stateflow
+% conventions. All three profiles share the ModelTeX OMG DD infrastructure for
+% geometry (DC), deferred view declarations and validation (DI), and
+% shape/connector mappings (DG).
 % Their notation follows the finite-automaton diagrams of
-% \href{https://www.jflap.org/tutorial/fa/createfa/fa.html}{JFLAP} and
-% \href{https://doi.org/10.1016/0167-6423(87)90035-9}{Harel (1987)}.
+% \href{https://www.jflap.org/tutorial/fa/createfa/fa.html}{JFLAP},
+% \href{https://doi.org/10.1016/0167-6423(87)90035-9}{Harel (1987)}, and
+% \href{https://www.mathworks.com/help/stateflow/}{MathWorks Stateflow}.
 % The package draws authored diagrams. Transition labels do not imply
 % an inferred alphabet or simulator, and the Statechart profile has
 % no UML execution semantics.
@@ -63,6 +72,23 @@
 % shallow and deep history, and the outgoing arcs from them show fallbacks.
 % The pause transition leaves the whole composite.
 % \AutomataExample{sc-parallel}
+%
+% \subsection{Stateflow (State Machines with Flow Graphs)}
+% Connective junctions (\cs{SFJunction}) embed stateless flow-chart decisions
+% directly inside or between states. Outgoing transitions carry optional
+% execution-order priority badges (\texttt{priority=1}, \texttt{2}) and
+% Stateflow action syntax \texttt{event[cond]\{cond\_action\}/trans\_action}.
+% \AutomataExample{sf-flowchart}
+%
+% Exclusive-OR states (\cs{SFState}) display \texttt{en:}, \texttt{du:}, and
+% \texttt{ex:} action compartments, whereas parallel-AND states use dashed
+% borders with execution-order indices (\texttt{parallel,order=1}). Atomic
+% subcharts (\cs{SFSubchart}) encapsulate reusable charts.
+% \AutomataExample{sf-hierarchy}
+%
+% Passing \texttt{monochrome} renders a strict pure black-and-white Stateflow
+% chart preserving solid vs.\ dashed borders, junctions, and priority numbers.
+% \AutomataExample{sf-monochrome}
 %
 % \section{Reference}
 % \texttt{modeltexautomaton} and \texttt{modeltexstatechart} accept the
@@ -134,6 +160,9 @@
 % \iffalse
 %<*test>
 \documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
 \usepackage{modeltex-automata}
 \makeatletter
 \newcount\AutomataTestOrder
@@ -170,6 +199,9 @@
 \input{sc-minimal.tex}\par
 \input{sc-hierarchy.tex}\par
 \input{sc-parallel.tex}\par
+\input{sf-flowchart.tex}\par
+\input{sf-hierarchy.tex}\par
+\input{sf-monochrome.tex}\par
 \begin{modeltexautomaton}[monochrome]
   \ModelTeXModelElement{word}{State}{A word with a comma, and math}
   \ModelTeXDeclareStyle{automata/test}{automata test shape}
@@ -304,13 +336,61 @@
 \end{modeltexstatechart}
 %</sc-parallel>
 % \fi
+% \iffalse
+%<*sf-flowchart>
+\begin{modeltexstateflow}
+  \SFDefault[at={(-1.5,1.4)}]{d0}
+  \SFJunction[at={(0,1.4)}]{j1}
+  \SFJunction[at={(3.4,1.4)}]{j2}
+  \SFJunction[at={(3.4,-0.8)}]{j3}
+  \SFJunction[at={(0,-0.8)}]{j4}
+  \SFTransition{d0}{j1}{}
+  \SFTransition[priority=1,cond={$x > 0$},condact={$y = x$}]{j1}{j2}{}
+  \SFTransition[priority=2,condact={$y = -x$},label pos=w]{j1}{j4}{}
+  \SFTransition{j2}{j3}{}
+  \SFTransition{j4}{j3}{}
+\end{modeltexstateflow}
+%</sf-flowchart>
+% \fi
+% \iffalse
+%<*sf-hierarchy>
+\begin{modeltexstateflow}
+  \SFDefault[at={(-1.7,0.4)}]{d1}
+  \SFState[at={(0.6,0.4)},entry={pwm = 0;},during={check\_sensor();}]{idle}{Idle}
+  \SFState[at={(5.4,0.4)},entry={pwm = ref;},exit={pwm = 0;}]{run}{Running}
+  \SFSubchart[at={(10.0,0.4)}]{fault}{Fault\\Handler}
+  \SFState[at={(3.0,-2.2)},parallel,order=1,during={t = t + 1;}]{watch}{Watchdog}
+  \SFState[at={(7.6,-2.2)},parallel,order=2,during={log\_bus();}]{tel}{Telemetry}
+  \SFComposite{ctrl}{d1,idle,run}{Controller}
+  \SFTransition{d1}{idle}{}
+  \SFTransition[priority=1,event={start},cond={ok},transact={cnt=0}]{idle}{run}{}
+  \SFTransition[route=curved,label pos=s,event={stop}]{run}{idle}{}
+  \SFTransition[priority=1,event={err},cond={$\mathrm{cnt} > 3$}]{run}{fault}{}
+\end{modeltexstateflow}
+%</sf-hierarchy>
+% \fi
+% \iffalse
+%<*sf-monochrome>
+\begin{modeltexstateflow}[monochrome]
+  \SFDefault[at={(-1.5,0)}]{d0}
+  \SFState[at={(0.8,0)},entry={mode = 0;}]{off}{Off}
+  \SFJunction[at={(4.2,0)}]{j1}
+  \SFState[at={(8.1,1.3)},entry={mode = 1;}]{heat}{Heating}
+  \SFState[at={(8.1,-1.3)},entry={mode = 2;}]{cool}{Cooling}
+  \SFTransition{d0}{off}{}
+  \SFTransition[event={tick}]{off}{j1}{}
+  \SFTransition[priority=1,cond={$T < T_{\min}$}]{j1}{heat}{}
+  \SFTransition[priority=2,cond={$T > T_{\max}$},label pos=s]{j1}{cool}{}
+\end{modeltexstateflow}
+%</sf-monochrome>
+% \fi
 % \section{Annotated implementation}
 % \iffalse
 %<*package>
 % \fi
 %    \begin{AutomataCode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-automata}[2026/12/20 v0.1.0 Automata and Statecharts]
+\ProvidesPackage{modeltex-automata}[2026/12/26 v0.2.0 Automata, Statecharts, and Stateflow]
 \RequirePackage{modeltex-basic}[2026/12/20]
 %    \end{AutomataCode}
 %
@@ -483,6 +563,337 @@
       -- (mt-automata-divider-#1-\int_use:N \l__automata_divider_int -| #1.east);
   }
 \ExplSyntaxOff
+%    \end{AutomataCode}
+%
+% \subsection{Stateflow Profile (\texttt{modeltexstateflow})}
+%
+% The Stateflow profile adds \texttt{automata/stateflow} with MathWorks
+% Stateflow visual semantics: rounded exclusive-OR states with optional
+% \texttt{en:}/\texttt{du:}/\texttt{ex:} action lines, dashed parallel-AND
+% states with execution order badges, double-bordered atomic subcharts,
+% connective junctions, history junctions, default-transition origins, and
+% priority-numbered transitions formatting
+% \texttt{event[cond]\{cond\_action\}/trans\_action}.
+%
+%    \begin{AutomataCode}
+\definecolor{sf@draw}{HTML}{1E40AF}
+\definecolor{sf@fill}{HTML}{EFF6FF}
+\definecolor{sf@anddraw}{HTML}{0F766E}
+\definecolor{sf@andfill}{HTML}{F0FDFA}
+\definecolor{sf@subdraw}{HTML}{4338CA}
+\definecolor{sf@subfill}{HTML}{EEF2FF}
+\definecolor{sf@junc}{HTML}{92400E}
+\definecolor{sf@juncfill}{HTML}{FEF3C7}
+\definecolor{sf@prio}{HTML}{B91C1C}
+
+\tikzset{
+  sf state/.style={
+    modeltex node,
+    rounded corners=5pt,
+    draw=sf@draw,
+    fill=sf@fill,
+    line width=0.9pt,
+    minimum width=2.4cm,
+    minimum height=1.05cm,
+    inner xsep=6pt,
+    inner ysep=5pt,
+    align=left,
+    font=\sffamily\footnotesize,
+    text=black
+  },
+  sf parallel state/.style={
+    sf state,
+    dashed,
+    draw=sf@anddraw,
+    fill=sf@andfill
+  },
+  sf subchart/.style={
+    sf state,
+    double,
+    double distance=1.3pt,
+    draw=sf@subdraw,
+    fill=sf@subfill,
+    align=center
+  },
+  sf box/.style={
+    modeltex node,
+    rounded corners=1pt,
+    draw=sf@draw,
+    fill=white,
+    line width=0.85pt,
+    minimum width=2.4cm,
+    minimum height=1.0cm,
+    inner xsep=6pt,
+    inner ysep=5pt,
+    align=left,
+    font=\sffamily\footnotesize,
+    text=black
+  },
+  sf junction/.style={
+    circle,
+    draw=sf@junc,
+    fill=sf@juncfill,
+    line width=0.95pt,
+    minimum size=4.6mm,
+    inner sep=0pt
+  },
+  sf history/.style={
+    circle,
+    draw=sf@draw,
+    fill=white,
+    line width=0.85pt,
+    minimum size=5.2mm,
+    inner sep=1pt,
+    font=\sffamily\bfseries\scriptsize,
+    text=sf@draw
+  },
+  sf default dot/.style={
+    circle,
+    draw=black,
+    fill=black,
+    minimum size=4pt,
+    inner sep=0pt
+  },
+  sf order badge/.style={
+    circle,
+    draw=sf@anddraw,
+    fill=white,
+    line width=0.7pt,
+    minimum size=4.2mm,
+    inner sep=0.5pt,
+    font=\sffamily\bfseries\tiny,
+    text=sf@anddraw
+  },
+  sf prio badge/.style={
+    circle,
+    draw=sf@prio,
+    fill=white,
+    line width=0.65pt,
+    minimum size=3.8mm,
+    inner sep=0.4pt,
+    font=\sffamily\bfseries\tiny,
+    text=sf@prio
+  },
+  sf composite/.style={
+    solid,
+    rounded corners=6pt,
+    draw=sf@draw,
+    fill=sf@fill,
+    fill opacity=0.35,
+    inner sep=9pt
+  },
+  sf parallel group/.style={
+    dashed,
+    rounded corners=6pt,
+    draw=sf@anddraw,
+    fill=sf@andfill,
+    fill opacity=0.35,
+    inner sep=9pt
+  },
+  sf transition/.style={
+    draw=sf@draw,
+    line width=0.85pt,
+    -{Stealth[length=2.3mm,width=1.7mm]}
+  }
+}
+
+\def\sf@dmono{0}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sf_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\def\sf@dmono{1}} }
+\cs_new_eq:NN \sf@sync@mono \sf_sync_mono:
+\ModelTeXDeclareDiagramKind{automata/stateflow}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\def\sf@dmono{1}}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{automata/sf-state}{}
+\ModelTeXDeclareStyle{automata/sf-subchart}{}
+\ModelTeXDeclareStyle{automata/sf-box}{}
+\ModelTeXDeclareStyle{automata/sf-junction}{}
+\ModelTeXDeclareStyle{automata/sf-history}{}
+\ModelTeXDeclareStyle{automata/sf-default}{}
+\ModelTeXDeclareStyle{automata/sf-transition}{}
+
+\NewDocumentEnvironment{modeltexstateflow}{O{}}
+  {\begingroup\def\sf@dmono{0}\begin{modeltexdiagram}[#1,kind=automata/stateflow]}
+  {\end{modeltexdiagram}\endgroup}
+
+\def\sf@at{(0,0)}\def\sf@en{}\def\sf@du{}\def\sf@ex{}\def\sf@par{0}
+\def\sf@ord{}\def\sf@shared{}\def\sf@bdims{}\def\sf@rest{}
+\def\sf@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\sf@at{(#1,#2)}\def\sf@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/sf/state}{
+  at/.store in=\sf@at,
+  bounds/.code={\sf@parse@bounds#1\@nil},
+  entry/.store in=\sf@en,
+  during/.store in=\sf@du,
+  exit/.store in=\sf@ex,
+  parallel/.code={\def\sf@par{1}},
+  order/.store in=\sf@ord,
+  shared style/.store in=\sf@shared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sf@rest{#1}}}
+
+\def\sf@render@state#1#2#3{% #1=opts, #2=id, #3=name
+  \begingroup
+  \sf@sync@mono
+  \def\sf@at{(0,0)}\def\sf@en{}\def\sf@du{}\def\sf@ex{}\def\sf@par{0}%
+  \def\sf@ord{}\def\sf@shared{}\def\sf@bdims{}\def\sf@rest{}%
+  \pgfqkeys{/sf/state}{#1}%
+  \def\sf@st{automata/sf-state}\modeltex@resolve@shared\sf@st\sf@sh
+  \modeltex@resolve@shared\sf@shared\sf@ush
+  \edef\sf@base{\ifnum\sf@par=1 sf parallel state\else sf state\fi}%
+  \edef\sf@opts{\sf@base%
+    \ifx\sf@sh\@empty\else,\unexpanded\expandafter{\sf@sh}\fi
+    \ifx\sf@ush\@empty\else,\unexpanded\expandafter{\sf@ush}\fi
+    \sf@bdims
+    \ifnum\sf@dmono=1 ,draw=black,fill=white,text=black\fi
+    \unexpanded\expandafter{\sf@rest}}%
+  \def\sf@hasacts{0}%
+  \ifx\sf@en\@empty\else\def\sf@hasacts{1}\fi
+  \ifx\sf@du\@empty\else\def\sf@hasacts{1}\fi
+  \ifx\sf@ex\@empty\else\def\sf@hasacts{1}\fi
+  \edef\sf@body{%
+    {\noexpand\bfseries \unexpanded{#3}}%
+    \ifnum\sf@hasacts=1
+      \noexpand\\[2pt]%
+      \ifx\sf@en\@empty\else{\noexpand\scriptsize\noexpand\ttfamily en: \unexpanded\expandafter{\sf@en}}\ifx\sf@du\@empty\ifx\sf@ex\@empty\else\noexpand\\\fi\else\noexpand\\\fi\fi
+      \ifx\sf@du\@empty\else{\noexpand\scriptsize\noexpand\ttfamily du: \unexpanded\expandafter{\sf@du}}\ifx\sf@ex\@empty\else\noexpand\\\fi\fi
+      \ifx\sf@ex\@empty\else{\noexpand\scriptsize\noexpand\ttfamily ex: \unexpanded\expandafter{\sf@ex}}\fi
+    \fi}%
+  \edef\sf@do{\noexpand\node[\unexpanded\expandafter{\sf@opts}] (#2) at \sf@at {\unexpanded\expandafter{\sf@body}};}%
+  \sf@do
+  \ifx\sf@ord\@empty\else
+    \edef\sf@ocol{\ifnum\sf@dmono=1 black\else sf@anddraw\fi}%
+    \node[sf order badge,draw=\sf@ocol,text=\sf@ocol] at (#2.north east) {\sf@ord};
+  \fi
+  \endgroup}
+\ModelTeXDeclareShapeMapping{automata/sf-state}{\sf@render@state}
+\NewDocumentCommand\SFState{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{automata/sf-state}{#2}{#3}}
+    {\sf@render@state{#1}{#2}{#3}}}
+
+\def\sf@render@simple#1#2#3#4#5{% #1=style, #2=mapping, #3=opts, #4=id, #5=label
+  \begingroup
+  \sf@sync@mono
+  \def\sf@at{(0,0)}\def\sf@shared{}\def\sf@bdims{}\def\sf@rest{}%
+  \pgfqkeys{/sf/state}{#3}%
+  \def\sf@st{#2}\modeltex@resolve@shared\sf@st\sf@sh
+  \modeltex@resolve@shared\sf@shared\sf@ush
+  \edef\sf@opts{#1%
+    \ifx\sf@sh\@empty\else,\unexpanded\expandafter{\sf@sh}\fi
+    \ifx\sf@ush\@empty\else,\unexpanded\expandafter{\sf@ush}\fi
+    \sf@bdims
+    \ifnum\sf@dmono=1 ,draw=black,fill=white,text=black\fi
+    \unexpanded\expandafter{\sf@rest}}%
+  \edef\sf@do{\noexpand\node[\unexpanded\expandafter{\sf@opts}] (#4) at \sf@at {\unexpanded{#5}};}%
+  \sf@do
+  \endgroup}
+\def\sf@render@subchart#1#2#3{\sf@render@simple{sf subchart}{automata/sf-subchart}{#1}{#2}{#3}}
+\def\sf@render@box#1#2#3{\sf@render@simple{sf box}{automata/sf-box}{#1}{#2}{#3}}
+\def\sf@render@junc#1#2#3{\sf@render@simple{sf junction}{automata/sf-junction}{#1}{#2}{}}
+\def\sf@render@hist#1#2#3{\sf@render@simple{sf history}{automata/sf-history}{#1}{#2}{H}}
+\def\sf@render@def#1#2#3{%
+  \begingroup
+  \def\sf@at{(0,0)}\def\sf@rest{}%
+  \pgfqkeys{/sf/state}{#1}%
+  \edef\sf@do{\noexpand\node[sf default dot\unexpanded\expandafter{\sf@rest}] (#2) at \sf@at {};}%
+  \sf@do
+  \endgroup}
+
+\ModelTeXDeclareShapeMapping{automata/sf-subchart}{\sf@render@subchart}
+\ModelTeXDeclareShapeMapping{automata/sf-box}{\sf@render@box}
+\ModelTeXDeclareShapeMapping{automata/sf-junction}{\sf@render@junc}
+\ModelTeXDeclareShapeMapping{automata/sf-history}{\sf@render@hist}
+\ModelTeXDeclareShapeMapping{automata/sf-default}{\sf@render@def}
+
+\NewDocumentCommand\SFSubchart{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{automata/sf-subchart}{#2}{#3}}
+    {\sf@render@subchart{#1}{#2}{#3}}}
+\NewDocumentCommand\SFBox{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{automata/sf-box}{#2}{#3}}
+    {\sf@render@box{#1}{#2}{#3}}}
+\NewDocumentCommand\SFJunction{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{automata/sf-junction}{#2}{}}
+    {\sf@render@junc{#1}{#2}{}}}
+\NewDocumentCommand\SFHistory{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{automata/sf-history}{#2}{}}
+    {\sf@render@hist{#1}{#2}{}}}
+\NewDocumentCommand\SFDefault{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{automata/sf-default}{#2}{}}
+    {\sf@render@def{#1}{#2}{}}}
+
+\NewDocumentCommand\SFComposite{O{} m m +m}{%
+  \ModelTeXViewGroup[sf composite,#1]{#2}{#3}{#4}}
+\NewDocumentCommand\SFParallel{O{} m m +m}{%
+  \ModelTeXViewGroup[sf parallel group,#1]{#2}{#3}{#4}}
+
+\def\sf@ev{}\def\sf@cnd{}\def\sf@ca{}\def\sf@ta{}\def\sf@pr{}
+\def\sf@troute{straight}\def\sf@tlpos{n}\def\sf@tshared{}\def\sf@trest{}
+\pgfqkeys{/sf/trans}{
+  event/.store in=\sf@ev,
+  cond/.store in=\sf@cnd,
+  condact/.store in=\sf@ca,
+  transact/.store in=\sf@ta,
+  priority/.store in=\sf@pr,
+  route/.store in=\sf@troute,
+  label pos/.store in=\sf@tlpos,
+  shared style/.store in=\sf@tshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sf@trest{#1}}}
+\def\sf@rt@curved{curved}
+\def\sf@lp@s{s}\def\sf@lp@e{e}\def\sf@lp@w{w}
+\def\sf@render@trans#1#2#3#4{% #1=opts, #2=src, #3=dst, #4=explicit label
+  \begingroup
+  \sf@sync@mono
+  \def\sf@ev{}\def\sf@cnd{}\def\sf@ca{}\def\sf@ta{}\def\sf@pr{}%
+  \def\sf@troute{straight}\def\sf@tlpos{n}\def\sf@tshared{}\def\sf@trest{}%
+  \pgfqkeys{/sf/trans}{#1}%
+  \def\sf@st{automata/sf-transition}\modeltex@resolve@shared\sf@st\sf@sh
+  \modeltex@resolve@shared\sf@tshared\sf@ush
+  \edef\sf@opts{sf transition%
+    \ifx\sf@sh\@empty\else,\unexpanded\expandafter{\sf@sh}\fi
+    \ifx\sf@ush\@empty\else,\unexpanded\expandafter{\sf@ush}\fi
+    \ifnum\sf@dmono=1 ,draw=black\fi
+    \unexpanded\expandafter{\sf@trest}}%
+  \def\sf@lbltxt{#4}%
+  \ifx\sf@lbltxt\@empty
+    \edef\sf@lbltxt{%
+      \ifx\sf@ev\@empty\else\unexpanded\expandafter{\sf@ev}\fi
+      \ifx\sf@cnd\@empty\else[\unexpanded\expandafter{\sf@cnd}]\fi
+      \ifx\sf@ca\@empty\else\{\unexpanded\expandafter{\sf@ca}\}\fi
+      \ifx\sf@ta\@empty\else/\unexpanded\expandafter{\sf@ta}\fi}%
+  \fi
+  \def\sf@lside{above}%
+  \ifx\sf@tlpos\sf@lp@s\def\sf@lside{below}\fi
+  \ifx\sf@tlpos\sf@lp@e\def\sf@lside{right}\fi
+  \ifx\sf@tlpos\sf@lp@w\def\sf@lside{left}\fi
+  \def\sf@bendopt{}%
+  \ifx\sf@troute\sf@rt@curved\def\sf@bendopt{bend left=18}\fi
+  \edef\sf@pcol{\ifnum\sf@dmono=1 black\else sf@prio\fi}%
+  \ifx\sf@pr\@empty
+    \def\sf@pnode{}%
+  \else
+    \edef\sf@pnode{node[sf prio badge,draw=\sf@pcol,text=\sf@pcol,pos=0.14] {\unexpanded\expandafter{\sf@pr}}}%
+  \fi
+  \ifx\sf@lbltxt\@empty
+    \edef\sf@lnode{}%
+  \else
+    \edef\sf@lnode{node[font=\noexpand\sffamily\noexpand\scriptsize,text=black,\sf@lside,pos=0.52,inner sep=2pt] {\unexpanded\expandafter{\sf@lbltxt}}}%
+  \fi
+  \edef\sf@do{\noexpand\draw[\unexpanded\expandafter{\sf@opts}] (#2) to[\sf@bendopt] \unexpanded\expandafter{\sf@pnode} \unexpanded\expandafter{\sf@lnode} (#3);}%
+  \sf@do
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{automata/sf-transition}{\sf@render@trans}
+\NewDocumentCommand\SFTransition{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sf@render@trans{#1}{#2}{#3}{#4}}}
+    {\sf@render@trans{#1}{#2}{#3}{#4}}}
 %    \end{AutomataCode}
 % \iffalse
 %</package>
