@@ -1,0 +1,38 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pipeline}
+
+\begin{document}
+\begin{datapathdiagram}[title={5-Stage Pipelined RISC Datapath with Forwarding}]
+  \DPUnit[at={(0,0)}, type=pc, width=1.1cm]{pc}{PC}
+  \DPUnit[at={(2.1,0)}, type=mem, width=1.8cm]{imem}{Instr.\\Memory}
+  \DPReg[at={(3.7,0)}]{ifid}{IF/\\ID}
+
+  \DPUnit[at={(5.4,0)}, type=regfile, width=1.9cm]{rf}{Register\\File}
+  \DPReg[at={(7.1,0)}]{idex}{ID/\\EX}
+
+  \DPUnit[at={(8.8,0)}, type=alu, width=1.8cm]{alu}{ALU}
+  \DPReg[at={(10.4,0)}]{exmem}{EX/\\MEM}
+
+  \DPUnit[at={(12.1,0)}, type=mem, width=1.8cm]{dmem}{Data\\Memory}
+  \DPReg[at={(13.7,0)}]{memwb}{MEM/\\WB}
+
+  \DPUnit[at={(15.3,0)}, type=mux, width=1.0cm]{mux}{WB\\Mux}
+  \DPUnit[at={(8.8,-2.4)}, type=ctrl, width=2.8cm, height=0.95cm]{fwd}{Forwarding Unit}
+
+  \DPWire{pc}{imem}
+  \DPWire{imem}{ifid}
+  \DPWire{ifid}{rf}
+  \DPWire{rf}{idex}
+  \DPWire{idex}{alu}
+  \DPWire{alu}{exmem}
+  \DPWire{exmem}{dmem}
+  \DPWire{dmem}{memwb}
+  \DPWire{memwb}{mux}
+  \DPWire[type=fwd, label={EX/MEM Fwd}, bend=42, swap]{exmem.south}{alu.south}
+  \DPWire[type=ctrl, label={FwdA/B}]{fwd}{alu}
+  \draw[pipe/data] (mux.north) -- ++(0,1.5) -| node[pos=0.25, above=2pt, font=\sffamily\scriptsize, text=pipeInk] {WriteBack} (rf.north);
+\end{datapathdiagram}
+\end{document}
