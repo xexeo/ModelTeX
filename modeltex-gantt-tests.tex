@@ -1,0 +1,66 @@
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-gantt}
+\begin{document}
+\input{examples/gantt-minimal.tex}\par
+\typeout{GANTT TEST 1 minimal passed}
+
+\input{examples/gantt-complex.tex}\par
+\typeout{GANTT TEST 2 complex passed}
+
+\extractcolorspec{mtGanttBar}\GanttOrigBar
+\input{examples/gantt-mono.tex}\par
+\begingroup
+  \GanttMonochrome
+  \extractcolorspec{mtGanttBar}\GanttMonoBar
+  \extractcolorspec{white}\GanttWhite
+  \ifx\GanttMonoBar\GanttWhite\else
+    \PackageError{modeltex-gantt-tests}{Monochrome bar fill is not white}{}
+  \fi
+\endgroup
+\extractcolorspec{mtGanttBar}\GanttAfterBar
+\ifx\GanttAfterBar\GanttOrigBar\else
+  \PackageError{modeltex-gantt-tests}{Monochrome palette leaked}{}
+\fi
+\typeout{GANTT TEST 3 monochrome isolation passed}
+
+\begin{ganttchart}[corner=Step]{1}{4}
+  \GanttTimeLabels{D1,D2,D3,D4}
+  \GanttTask{t1}{Prepare}{1}{2}
+  \GanttTask{t2}{Execute}{2}{4}
+  \GanttLink[type=ss]{t1}{t2}
+  \GanttLink[type=ff]{t1}{t2}
+  \GanttLink[type=sf]{t1}{t2}
+\end{ganttchart}\par
+\typeout{GANTT TEST 4 link types passed}
+
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-gantt}{invalid-range}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{out-of-bounds}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{invalid-progress}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{duplicate-id}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{unknown-id}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{bad-labels}{warning}
+\ExplSyntaxOff
+\begin{ganttchart}{5}{2}\GanttTask{a}{Bad}{5}{5}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask{a}{Out}{1}{6}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask[progress=120]{a}{Over}{1}{2}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask{a}{One}{1}{2}\GanttTask{a}{Dup}{3}{4}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask{a}{One}{1}{2}\GanttLink{a}{missing}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTimeLabels{A,B}\GanttTask{a}{One}{1}{2}\end{ganttchart}
+\typeout{GANTT TEST 5 validation passed}
+
+\begin{ganttchart}[unit prefix=W]{1}{3}
+  \GanttTask{x}{Alpha}{1}{2}
+  \GanttMilestone{y}{Done}{3}
+  \GanttLink{x}{y}
+\end{ganttchart}\par
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{GANTT TEST 6 coexistence passed}
+\end{document}

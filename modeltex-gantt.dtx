@@ -1,0 +1,920 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyvrb}
+\usepackage{hyperref}
+\usepackage{modeltex-gantt}
+\DisableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{modeltex-gantt.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{\textsf{ModelTeX-gantt}\\Declarative Gantt Charts over \textsf{modeltex-table-basic} and \textsf{modeltex-base}}
+% \author{Geraldo Xexéo\\Programa de Engenharia de Sistemas e Computação, COPPE\\Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-gantt} renders project schedule Gantt charts in \LaTeX{} and TikZ by
+% composing the declarative grid layout of \textsf{modeltex-table-basic} with the OMG
+% Diagram Definition~1.1 view pipeline of \textsf{modeltex-base}. Authors declare a time
+% horizon, optional hierarchical time headers, summary groups, tasks with completion
+% progress and critical-path emphasis, milestones, status-date markers, and typed
+% dependencies (\texttt{fs}, \texttt{ss}, \texttt{ff}, \texttt{sf}) using concise
+% semantic commands with strict local scoping and \texttt{monochrome} print support.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \clearpage
+% \part{Introduction and Architecture}
+%
+% \section{Purpose and Layered Design}
+% A Gantt chart aligns a structured task list on the left against a discrete time grid
+% on the right, overlaying duration bars, summary brackets, milestone diamonds, status
+% lines, and dependency arrows. Rather than reimplementing tabular geometry in raw TikZ,
+% \textsf{modeltex-gantt} delegates the entire table skeleton---task stub column,
+% grouped time headers (\cs{TableHeaderGroup}), row heights, column pitches, titles,
+% footnotes, and monochrome palette scoping---to \textsf{modeltex-table-basic}. A single
+% coupled overlay panel (\cs{TablePanel}) then draws bars, progress fills, milestones,
+% today markers, and orthogonal dependency arrows inside the measured \texttt{modeltexview}
+% coordinate system.
+%
+% \section{References}
+% \begin{itemize}
+%   \item James M. Wilson, ``Gantt charts: A centenary appreciation,'' \emph{European
+%     Journal of Operational Research} 149, no.~2 (2003): 430--437,
+%     \url{https://doi.org/10.1016/S0377-2217(02)00769-5}.
+%   \item Henry L. Gantt, \emph{Organizing for Work} (New York: Harcourt, Brace and Howe,
+%     1919; no DOI).
+%   \item Wallace Clark, \emph{The Gantt Chart: A Working Tool of Management} (New York:
+%     Ronald Press, 1922; no DOI).
+%   \item Project Management Institute, \emph{A Guide to the Project Management Body of
+%     Knowledge (PMBOK Guide)}, 7th ed. (Newtown Square, PA: PMI, 2021; no DOI).
+% \end{itemize}
+%
+% \clearpage
+% \part{Models and Examples}
+%
+% \section{Minimal Gantt Chart}
+% Declares a six-week horizon with three tasks, one milestone, and finish-to-start links.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/gantt-minimal.tex}
+% \begin{center}\diagramfit{\input{examples/gantt-minimal.tex}}\end{center}
+%
+% \section{Complex Project Schedule}
+% Combines grouped time headers (\cs{GanttHeaderGroup}), custom time labels
+% (\cs{GanttTimeLabels}), summary groups (\cs{GanttGroup}), completion progress
+% (\texttt{progress=}), critical-path highlighting (\texttt{critical}), status-date line
+% (\cs{GanttToday}), inline notes (\texttt{note=}), and typed dependency links.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/gantt-complex.tex}
+% \begin{center}\diagramfit{\input{examples/gantt-complex.tex}}\end{center}
+%
+% \section{Strict Black-and-White Print Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} enforces pure white backgrounds and pure black strokes,
+% text, progress fills, critical accents, milestones, and arrows locally.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/gantt-mono.tex}
+% \begin{center}\diagramfit{\input{examples/gantt-mono.tex}}\end{center}
+%
+% \clearpage
+% \part{Reference and Verification}
+%
+% \section{Environment and Options}
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}llX@{}}
+%   \toprule
+%   \textbf{Option} & \textbf{Default} & \textbf{Meaning} \\
+%   \midrule
+%   \texttt{id=}\meta{id} & \texttt{mt-gantt} & Base view identifier passed to \textsf{modeltex-table-basic}. \\
+%   \texttt{title=} & empty & Optional spanning banner title above headers. \\
+%   \texttt{corner=} & \texttt{Task} & Stub column header label. \\
+%   \texttt{unit prefix=} & empty & Prefix prepended to auto-generated time slot labels (e.g., \texttt{W}). \\
+%   \texttt{label width=} & \texttt{36mm} & Fixed width of the task stub column. \\
+%   \texttt{slot width=} & \texttt{8.5mm} & Fixed width of each time-slot column. \\
+%   \texttt{row height=} & \texttt{7.5mm} & Fixed height of each schedule row. \\
+%   \texttt{font=} & \cs{small} & Local font inside the grid. \\
+%   \texttt{footnote=} & empty & Accessible note printed below the chart. \\
+%   \texttt{monochrome} & \texttt{false} & Enforces strict white background and black foreground locally. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{Commands}
+% \begin{description}
+%   \item[] \DescribeMacro{\GanttHeaderGroup}\cs{GanttHeaderGroup}\oarg{opts}\marg{label}\marg{span}\par
+%     Declares a grouped time header spanning \meta{span} time slots above the slot row.
+%   \item[] \DescribeMacro{\GanttTimeLabels}\cs{GanttTimeLabels}\marg{comma-list}\par
+%     Supplies explicit labels for each time slot in \meta{start}..\meta{end}.
+%   \item[] \DescribeMacro{\GanttGroup}\cs{GanttGroup}\oarg{opts}\marg{id}\marg{label}\marg{start}\marg{end}\par
+%     Declares a summary phase row with downward-pointing bracket ends.
+%   \item[] \DescribeMacro{\GanttTask}\cs{GanttTask}\oarg{opts}\marg{id}\marg{label}\marg{start}\marg{end}\par
+%     Declares a task bar spanning \meta{start}..\meta{end}. Options: \texttt{progress=}
+%     ($0$--$100$), \texttt{critical}, \texttt{note=}, \texttt{fill=}, \texttt{bar fill=},
+%     \texttt{model=}.
+%   \item[] \DescribeMacro{\GanttMilestone}\cs{GanttMilestone}\oarg{opts}\marg{id}\marg{label}\marg{at}\par
+%     Declares a diamond milestone at slot \meta{at}. Options: \texttt{critical},
+%     \texttt{note=}, \texttt{model=}.
+%   \item[] \DescribeMacro{\GanttLink}\cs{GanttLink}\oarg{opts}\marg{from}\marg{to}\par
+%     Draws an orthogonal dependency arrow between two declared items. Options:
+%     \texttt{type=} (\texttt{fs}, \texttt{ss}, \texttt{ff}, \texttt{sf}), \texttt{critical}.
+%   \item[] \DescribeMacro{\GanttToday}\cs{GanttToday}\oarg{opts}\marg{at}\par
+%     Draws a vertical dashed status line at slot \meta{at}. Option: \texttt{label=}.
+%   \item[] \DescribeMacro{\GanttMonochrome}\cs{GanttMonochrome}\par
+%     Scoped black-and-white palette switch.
+% \end{description}
+%
+% \section{Diagnostics}
+% Validation errors invalidate the active chart and suppress output:
+% \texttt{invalid-range} (\meta{start}$>$\meta{end}),
+% \texttt{out-of-bounds} (item or status date outside horizon),
+% \texttt{invalid-progress} (\texttt{progress} outside $0$--$100$),
+% \texttt{duplicate-id} (reused item identifier),
+% \texttt{unknown-id} (link referencing undeclared item),
+% \texttt{bad-labels} (\cs{GanttTimeLabels} count mismatch), and
+% \texttt{outside-chart} (declaration outside \texttt{ganttchart}).
+%
+% \StopEventually{}
+%
+% \clearpage
+% \part{Annotated Implementation}
+%
+% \section{Package Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-gantt}[2026/12/26 v0.1.0 Declarative Gantt charts over modeltex-table-basic]
+\RequirePackage{modeltex-table-basic}[2026/12/26]
+\usetikzlibrary{arrows.meta,calc}
+
+\definecolor{mtGanttBar}{HTML}{DCEBF2}
+\definecolor{mtGanttBarEdge}{HTML}{3B6B82}
+\definecolor{mtGanttProgress}{HTML}{3B6B82}
+\definecolor{mtGanttCritBar}{HTML}{FADBD8}
+\definecolor{mtGanttCritEdge}{HTML}{9E2A2B}
+\definecolor{mtGanttCritProgress}{HTML}{9E2A2B}
+\definecolor{mtGanttGroup}{HTML}{1B2540}
+\definecolor{mtGanttMilestone}{HTML}{E08A2E}
+\definecolor{mtGanttMilestoneEdge}{HTML}{1B2540}
+\definecolor{mtGanttToday}{HTML}{C0392B}
+\definecolor{mtGanttLink}{HTML}{4F5D75}
+\definecolor{mtGanttCritLink}{HTML}{9E2A2B}
+
+\TableBasicDeclareStyle{gantt/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{gantt/body}{fill=none,text=mttbText,edge=mttbEdge}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-gantt}{invalid-range}
+  {Invalid~Gantt~horizon:~start~(#1)~exceeds~end~(#2).}
+\msg_new:nnn {modeltex-gantt}{out-of-bounds}
+  {Gantt~item~'#1'~range~(#2)~falls~outside~horizon~#3..#4.}
+\msg_new:nnn {modeltex-gantt}{invalid-progress}
+  {Gantt~task~'#1'~progress~(#2)~must~be~between~0~and~100.}
+\msg_new:nnn {modeltex-gantt}{duplicate-id}
+  {Gantt~item~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex-gantt}{unknown-id}
+  {Gantt~link~references~unknown~item~'#1'.}
+\msg_new:nnn {modeltex-gantt}{bad-labels}
+  {Gantt~time~labels~count~(#1)~does~not~match~horizon~length~(#2).}
+\msg_new:nnn {modeltex-gantt}{outside-chart}
+  {Use~Gantt~declarations~inside~a~ganttchart~environment.}
+
+\bool_new:N \l__mtg_in_chart_bool
+\bool_new:N \l__mtg_valid_bool
+\bool_new:N \l__mtg_mono_bool
+\bool_new:N \l__mtg_has_groups_bool
+\bool_new:N \l__mtg_has_today_bool
+\int_new:N \l__mtg_start_int
+\int_new:N \l__mtg_end_int
+\int_new:N \l__mtg_slots_int
+\int_new:N \l__mtg_rows_int
+\int_new:N \l__mtg_today_int
+
+\tl_new:N \l__mtg_id_tl
+\tl_new:N \l__mtg_title_tl
+\tl_new:N \l__mtg_corner_tl
+\tl_new:N \l__mtg_prefix_tl
+\tl_new:N \l__mtg_font_tl
+\tl_new:N \l__mtg_footnote_tl
+\tl_new:N \l__mtg_today_label_tl
+\dim_new:N \l__mtg_label_w_dim
+\dim_new:N \l__mtg_slot_w_dim
+\dim_new:N \l__mtg_row_h_dim
+
+\seq_new:N \l__mtg_hgroups_seq
+\seq_new:N \l__mtg_tlabels_seq
+\seq_new:N \l__mtg_items_seq
+\seq_new:N \l__mtg_links_seq
+\prop_new:N \l__mtg_item_row_prop
+\prop_new:N \l__mtg_item_start_prop
+\prop_new:N \l__mtg_item_end_prop
+\prop_new:N \l__mtg_item_kind_prop
+
+\tl_new:N \l__mtg_it_progress_tl
+\bool_new:N \l__mtg_it_crit_bool
+\tl_new:N \l__mtg_it_note_tl
+\tl_new:N \l__mtg_it_fill_tl
+\tl_new:N \l__mtg_it_model_tl
+
+\tl_new:N \l__mtg_lk_type_tl
+\bool_new:N \l__mtg_lk_crit_bool
+
+\NewDocumentCommand \GanttMonochrome {}
+  {
+    \bool_set_true:N \l__mtg_mono_bool
+    \TableBasicMonochrome
+    \colorlet{mtGanttBar}{white}
+    \colorlet{mtGanttBarEdge}{black}
+    \colorlet{mtGanttProgress}{black}
+    \colorlet{mtGanttCritBar}{white}
+    \colorlet{mtGanttCritEdge}{black}
+    \colorlet{mtGanttCritProgress}{black}
+    \colorlet{mtGanttGroup}{black}
+    \colorlet{mtGanttMilestone}{black}
+    \colorlet{mtGanttMilestoneEdge}{black}
+    \colorlet{mtGanttToday}{black}
+    \colorlet{mtGanttLink}{black}
+    \colorlet{mtGanttCritLink}{black}
+  }
+
+\keys_define:nn {modeltex-gantt/chart}
+  {
+    id .tl_set:N = \l__mtg_id_tl,
+    title .tl_set:N = \l__mtg_title_tl,
+    corner .tl_set:N = \l__mtg_corner_tl,
+    unit~prefix .tl_set:N = \l__mtg_prefix_tl,
+    label~width .dim_set:N = \l__mtg_label_w_dim,
+    slot~width .dim_set:N = \l__mtg_slot_w_dim,
+    row~height .dim_set:N = \l__mtg_row_h_dim,
+    font .tl_set:N = \l__mtg_font_tl,
+    footnote .tl_set:N = \l__mtg_footnote_tl,
+    monochrome .code:n = \GanttMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-gantt/item}
+  {
+    progress .tl_set:N = \l__mtg_it_progress_tl,
+    critical .bool_set:N = \l__mtg_it_crit_bool,
+    critical .default:n = true,
+    note .tl_set:N = \l__mtg_it_note_tl,
+    fill .tl_set:N = \l__mtg_it_fill_tl,
+    bar~fill .tl_set:N = \l__mtg_it_fill_tl,
+    model .tl_set:N = \l__mtg_it_model_tl
+  }
+\keys_define:nn {modeltex-gantt/link}
+  {
+    type .tl_set:N = \l__mtg_lk_type_tl,
+    critical .bool_set:N = \l__mtg_lk_crit_bool,
+    critical .default:n = true
+  }
+\keys_define:nn {modeltex-gantt/today}
+  {
+    label .tl_set:N = \l__mtg_today_label_tl
+  }
+
+\cs_new_protected:Npn \__mtg_require_chart:
+  {
+    \bool_if:NF \l__mtg_in_chart_bool
+      {\msg_error:nn {modeltex-gantt}{outside-chart}}
+  }
+\cs_new_protected:Npn \__mtg_reset_item_keys:
+  {
+    \tl_set:Nn \l__mtg_it_progress_tl {0}
+    \bool_set_false:N \l__mtg_it_crit_bool
+    \tl_clear:N \l__mtg_it_note_tl
+    \tl_clear:N \l__mtg_it_fill_tl
+    \tl_clear:N \l__mtg_it_model_tl
+  }
+
+\NewDocumentCommand \GanttHeaderGroup {O{} +m m}
+  {
+    \__mtg_require_chart:
+    \seq_put_right:Nn \l__mtg_hgroups_seq {{#1}{#2}{#3}}
+  }
+\NewDocumentCommand \GanttTimeLabels {+m}
+  {
+    \__mtg_require_chart:
+    \seq_set_split:Nnn \l__mtg_tlabels_seq {,} {#1}
+  }
+\cs_new_protected:Npn \__mtg_register_item:nnnnnn #1#2#3#4#5#6
+  {
+    \__mtg_require_chart:
+    \__mtg_reset_item_keys:
+    \keys_set:nn {modeltex-gantt/item} {#2}
+    \prop_if_in:NnTF \l__mtg_item_row_prop {#3}
+      {
+        \bool_set_false:N \l__mtg_valid_bool
+        \msg_error:nnn {modeltex-gantt}{duplicate-id}{#3}
+      }
+      {
+        \bool_if:nTF
+          {
+            \int_compare_p:n {#5 < \l__mtg_start_int}
+            || \int_compare_p:n {#6 > \l__mtg_end_int}
+            || \int_compare_p:n {#5 > #6}
+          }
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnnnnn {modeltex-gantt}{out-of-bounds}{#3}{#5..#6}
+              {\int_use:N \l__mtg_start_int}{\int_use:N \l__mtg_end_int}
+          }
+          {
+            \bool_if:nT
+              {
+                \int_compare_p:n {\l__mtg_it_progress_tl < 0}
+                || \int_compare_p:n {\l__mtg_it_progress_tl > 100}
+              }
+              {
+                \bool_set_false:N \l__mtg_valid_bool
+                \msg_error:nnnn {modeltex-gantt}{invalid-progress}{#3}{\l__mtg_it_progress_tl}
+              }
+          }
+        \int_incr:N \l__mtg_rows_int
+        \prop_put:Nnx \l__mtg_item_row_prop {#3} {\int_use:N \l__mtg_rows_int}
+        \prop_put:Nnx \l__mtg_item_start_prop {#3} {\int_eval:n {#5}}
+        \prop_put:Nnx \l__mtg_item_end_prop {#3} {\int_eval:n {#6}}
+        \prop_put:Nnn \l__mtg_item_kind_prop {#3} {#1}
+        \str_if_eq:nnT {#1}{group} {\bool_set_true:N \l__mtg_has_groups_bool}
+        \seq_put_right:Nx \l__mtg_items_seq
+          {
+            {#1}
+            {\int_use:N \l__mtg_rows_int}
+            {\exp_not:n {#3}}
+            {\exp_not:n {#4}}
+            {\int_eval:n {#5}}
+            {\int_eval:n {#6}}
+            {\exp_not:V \l__mtg_it_progress_tl}
+            {\bool_if:NTF \l__mtg_it_crit_bool {1}{0}}
+            {\exp_not:V \l__mtg_it_note_tl}
+            {\exp_not:V \l__mtg_it_fill_tl}
+          }
+      }
+  }
+\NewDocumentCommand \GanttGroup {O{} m +m m m}
+  {\__mtg_register_item:nnnnnn {group}{#1}{#2}{#3}{#4}{#5}}
+\NewDocumentCommand \GanttTask {O{} m +m m m}
+  {\__mtg_register_item:nnnnnn {task}{#1}{#2}{#3}{#4}{#5}}
+\NewDocumentCommand \GanttMilestone {O{} m +m m}
+  {\__mtg_register_item:nnnnnn {milestone}{#1}{#2}{#3}{#4}{#4}}
+\NewDocumentCommand \GanttLink {O{} m m}
+  {
+    \__mtg_require_chart:
+    \tl_set:Nn \l__mtg_lk_type_tl {fs}
+    \bool_set_false:N \l__mtg_lk_crit_bool
+    \keys_set:nn {modeltex-gantt/link} {#1}
+    \seq_put_right:Nx \l__mtg_links_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\exp_not:V \l__mtg_lk_type_tl}
+        {\bool_if:NTF \l__mtg_lk_crit_bool {1}{0}}
+      }
+  }
+\NewDocumentCommand \GanttToday {O{} m}
+  {
+    \__mtg_require_chart:
+    \tl_clear:N \l__mtg_today_label_tl
+    \keys_set:nn {modeltex-gantt/today} {#1}
+    \bool_if:nTF
+      {\int_compare_p:n {#2 < \l__mtg_start_int} || \int_compare_p:n {#2 > \l__mtg_end_int}}
+      {
+        \bool_set_false:N \l__mtg_valid_bool
+        \msg_error:nnnnnn {modeltex-gantt}{out-of-bounds}{today}{#2}
+          {\int_use:N \l__mtg_start_int}{\int_use:N \l__mtg_end_int}
+      }
+      {
+        \bool_set_true:N \l__mtg_has_today_bool
+        \int_set:Nn \l__mtg_today_int {#2}
+      }
+  }
+
+\tl_new:N \l__mtg_empty_cells_tl
+\tl_new:N \l__mtg_overlay_tl
+
+\cs_new_protected:Npn \__mtg_build_empty_cells:
+  {
+    \tl_clear:N \l__mtg_empty_cells_tl
+    \int_step_inline:nn {\l__mtg_slots_int - 1}
+      {\tl_put_right:Nn \l__mtg_empty_cells_tl {,}}
+  }
+
+\cs_new_protected:Npn \__mtg_append_item_tikz:nnnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {\__mtg_append_item_tikz_aux:nnnnnnnnn {#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}{#9}}
+\cs_new_protected:Npn \__mtg_append_item_tikz_aux:nnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {
+    \tl_set:Nn \l__mtg_it_note_tl {#9}
+    \__mtg_append_item_tikz_body:nnnnnnnnn {#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}
+  }
+\cs_new_protected:Npn \__mtg_append_item_tikz_body:nnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {
+    \tl_set:Nx \l_tmpa_tl {\int_eval:n {#5 - \l__mtg_start_int}}
+    \tl_set:Nx \l_tmpb_tl {\int_eval:n {#6 - \l__mtg_start_int + 1}}
+    \str_case:nn {#1}
+      {
+        {group}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \path[fill=mtGanttGroup]
+                  ({\l_tmpa_tl+0.06},{#2-0.74}) -- ({\l_tmpb_tl-0.06},{#2-0.74})
+                  -- ({\l_tmpb_tl-0.06},{#2-0.24}) -- ({\l_tmpb_tl-0.24},{#2-0.46})
+                  -- ({\l_tmpa_tl+0.24},{#2-0.46}) -- ({\l_tmpa_tl+0.06},{#2-0.24}) -- cycle;
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-w) at ({\l_tmpa_tl+0.06},{#2-0.5}) {};
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-e) at ({\l_tmpb_tl-0.06},{#2-0.5}) {};
+              }
+          }
+        {task}
+          {
+            \tl_set:Nx \l__mttb_inspect_tl
+              {
+                \tl_if_blank:nTF {#9}
+                  {\str_if_eq:nnTF {#8}{1}{mtGanttCritBar}{mtGanttBar}}
+                  {#9}
+              }
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \path[
+                  draw=\str_if_eq:nnTF {#8}{1}{mtGanttCritEdge}{mtGanttBarEdge},
+                  fill=\exp_not:V \l__mttb_inspect_tl,
+                  line~width=\bool_if:nTF {\l__mtg_mono_bool && \str_if_eq_p:nn {#8}{1}}{1.35pt}{0.75pt},
+                  rounded~corners=1.6pt
+                ]
+                  ({\l_tmpa_tl+0.08},{#2-0.78}) rectangle ({\l_tmpb_tl-0.08},{#2-0.22});
+              }
+            \int_compare:nNnT {#7} > {0}
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \path[
+                      fill=\str_if_eq:nnTF {#8}{1}{mtGanttCritProgress}{mtGanttProgress},
+                      rounded~corners=1.2pt
+                    ]
+                      ({\l_tmpa_tl+0.08},{#2-0.78}) rectangle
+                      ({\fp_eval:n {\l_tmpa_tl + 0.08 + (#7/100)*(\l_tmpb_tl - \l_tmpa_tl - 0.16)}},{#2-0.22});
+                  }
+              }
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-w) at ({\l_tmpa_tl+0.08},{#2-0.5}) {};
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-e) at ({\l_tmpb_tl-0.08},{#2-0.5}) {};
+              }
+            \tl_if_blank:VF \l__mtg_it_note_tl
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=west,font=\exp_not:N \scriptsize\exp_not:N \itshape,
+                      text=mttbText,inner~sep=2pt]
+                      at ({\l_tmpb_tl-0.02},{#2-0.5}) {\exp_not:V \l__mtg_it_note_tl};
+                  }
+              }
+          }
+        {milestone}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \path[
+                  draw=\str_if_eq:nnTF {#8}{1}{mtGanttCritEdge}{mtGanttMilestoneEdge},
+                  fill=\str_if_eq:nnTF {#8}{1}{mtGanttCritProgress}{mtGanttMilestone},
+                  line~width=0.8pt
+                ]
+                  ({\l_tmpa_tl+0.5},{#2-0.80}) -- ({\l_tmpa_tl+0.78},{#2-0.50})
+                  -- ({\l_tmpa_tl+0.5},{#2-0.20}) -- ({\l_tmpa_tl+0.22},{#2-0.50}) -- cycle;
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-w) at ({\l_tmpa_tl+0.22},{#2-0.5}) {};
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-e) at ({\l_tmpa_tl+0.78},{#2-0.5}) {};
+              }
+            \tl_if_blank:VF \l__mtg_it_note_tl
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=west,font=\exp_not:N \scriptsize\exp_not:N \itshape,
+                      text=mttbText,inner~sep=2pt]
+                      at ({\l_tmpa_tl+0.84},{#2-0.5}) {\exp_not:V \l__mtg_it_note_tl};
+                  }
+              }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__mtg_append_link_tikz:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtg_item_row_prop {#1}}
+    \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtg_item_row_prop {#2}}
+    \tl_set:Nx \l_tmpa_tl {\int_eval:n {\prop_item:Nn \l__mtg_item_end_prop {#1} - \l__mtg_start_int + 1}}
+    \tl_set:Nx \l_tmpb_tl {\int_eval:n {\prop_item:Nn \l__mtg_item_start_prop {#2} - \l__mtg_start_int}}
+    \tl_set:Nx \l__mttb_inspect_tl
+      {
+        draw=\str_if_eq:nnTF {#4}{1}{mtGanttCritLink}{mtGanttLink},
+        line~width=\str_if_eq:nnTF {#4}{1}{0.95pt}{0.7pt},
+        -{Latex[length=4pt,width=3pt]}
+      }
+    \str_case:nn {#3}
+      {
+        {fs}
+          {
+            \int_compare:nTF {\l_tmpb_tl >= \l_tmpa_tl}
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                      (\exp_not:V \l__mtg_id_tl-t-#1-e) -- ++(0.14,0)
+                      |- (\exp_not:V \l__mtg_id_tl-t-#2-w);
+                  }
+              }
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                      (\exp_not:V \l__mtg_id_tl-t-#1-e) -- ++(0.16,0)
+                      -- ({\l_tmpa_tl+0.08},{\int_use:N \l_tmpa_int})
+                      -- ({\l_tmpb_tl-0.14},{\int_use:N \l_tmpa_int})
+                      |- (\exp_not:V \l__mtg_id_tl-t-#2-w);
+                  }
+              }
+          }
+        {ss}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                  (\exp_not:V \l__mtg_id_tl-t-#1-w) -- ++(-0.16,0)
+                  |- (\exp_not:V \l__mtg_id_tl-t-#2-w);
+              }
+          }
+        {ff}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                  (\exp_not:V \l__mtg_id_tl-t-#1-e) -- ++(0.16,0)
+                  |- (\exp_not:V \l__mtg_id_tl-t-#2-e);
+              }
+          }
+        {sf}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                  (\exp_not:V \l__mtg_id_tl-t-#1-w) -- ++(-0.16,0)
+                  -- ({\int_eval:n {\prop_item:Nn \l__mtg_item_start_prop {#1} - \l__mtg_start_int}-0.08},{\int_use:N \l_tmpa_int})
+                  -- ({\int_eval:n {\prop_item:Nn \l__mtg_item_end_prop {#2} - \l__mtg_start_int + 1}+0.16},{\int_use:N \l_tmpa_int})
+                  |- (\exp_not:V \l__mtg_id_tl-t-#2-e);
+              }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__mtg_emit_row_entry:nnnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {\__mtg_emit_row_entry_finish:nnn {#1}{#4}}
+\cs_new_protected:Npn \__mtg_emit_row_entry_finish:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1}{group}
+      {
+        \use:e
+          {
+            \exp_not:N \TableMatrixRow
+              {\exp_not:N \textbf{\exp_not:n {#2}}}
+              {\exp_not:V \l__mtg_empty_cells_tl}
+          }
+      }
+      {
+        \use:e
+          {
+            \exp_not:N \TableMatrixRow
+              {
+                \bool_if:NT \l__mtg_has_groups_bool {\exp_not:N \hspace{0.6em}}
+                \exp_not:n {#2}
+              }
+              {\exp_not:V \l__mtg_empty_cells_tl}
+          }
+      }
+  }
+
+\NewDocumentEnvironment{ganttchart}{O{} m m}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtg_in_chart_bool
+    \bool_set_true:N \l__mtg_valid_bool
+    \bool_set_false:N \l__mtg_has_groups_bool
+    \bool_set_false:N \l__mtg_has_today_bool
+    \tl_set:Nn \l__mtg_id_tl {mt-gantt}
+    \tl_clear:N \l__mtg_title_tl
+    \tl_set:Nn \l__mtg_corner_tl {Task}
+    \tl_clear:N \l__mtg_prefix_tl
+    \dim_set:Nn \l__mtg_label_w_dim {36mm}
+    \dim_set:Nn \l__mtg_slot_w_dim {8.5mm}
+    \dim_set:Nn \l__mtg_row_h_dim {7.5mm}
+    \tl_set:Nn \l__mtg_font_tl {\small}
+    \tl_clear:N \l__mtg_footnote_tl
+    \tl_clear:N \l__mtg_today_label_tl
+    \int_set:Nn \l__mtg_start_int {#2}
+    \int_set:Nn \l__mtg_end_int {#3}
+    \int_zero:N \l__mtg_rows_int
+    \seq_clear:N \l__mtg_hgroups_seq
+    \seq_clear:N \l__mtg_tlabels_seq
+    \seq_clear:N \l__mtg_items_seq
+    \seq_clear:N \l__mtg_links_seq
+    \prop_clear:N \l__mtg_item_row_prop
+    \prop_clear:N \l__mtg_item_start_prop
+    \prop_clear:N \l__mtg_item_end_prop
+    \prop_clear:N \l__mtg_item_kind_prop
+    \keys_set:nn {modeltex-gantt/chart} {#1}
+    \int_compare:nNnTF {\l__mtg_start_int} > {\l__mtg_end_int}
+      {
+        \bool_set_false:N \l__mtg_valid_bool
+        \msg_error:nnnn {modeltex-gantt}{invalid-range}
+          {\int_use:N \l__mtg_start_int}{\int_use:N \l__mtg_end_int}
+      }
+      {\int_set:Nn \l__mtg_slots_int {\l__mtg_end_int - \l__mtg_start_int + 1}}
+  }
+  {
+    \bool_set_false:N \l__mtg_in_chart_bool
+    \seq_if_empty:NF \l__mtg_tlabels_seq
+      {
+        \int_compare:nNnF {\seq_count:N \l__mtg_tlabels_seq} = {\l__mtg_slots_int}
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnnn {modeltex-gantt}{bad-labels}
+              {\int_eval:n {\seq_count:N \l__mtg_tlabels_seq}}
+              {\int_use:N \l__mtg_slots_int}
+          }
+      }
+    \seq_map_inline:Nn \l__mtg_links_seq
+      {
+        \prop_if_in:NeF \l__mtg_item_row_prop {\use_i:nnnn ##1}
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnn {modeltex-gantt}{unknown-id}{\use_i:nnnn ##1}
+          }
+        \prop_if_in:NeF \l__mtg_item_row_prop {\use_ii:nnnn ##1}
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnn {modeltex-gantt}{unknown-id}{\use_ii:nnnn ##1}
+          }
+      }
+    \bool_if:NT \l__mtg_valid_bool
+      {
+        \__mtg_build_empty_cells:
+        \tl_clear:N \l__mtg_overlay_tl
+        \tl_put_right:Nx \l__mtg_overlay_tl
+          {
+            \exp_not:N \begin{scope}
+              [
+                shift={([xshift=\exp_not:N \TableGridLabelPitch]\exp_not:N \TableGridID-grid.north~west)},
+                x=\exp_not:N \TableGridXPitch,
+                y=-\exp_not:N \TableGridYPitch
+              ]
+            \exp_not:N \begin{scope}[shift={(0,\exp_not:N \TableGridHeaderRows)}]
+          }
+        \bool_if:NT \l__mtg_has_today_bool
+          {
+            \tl_set:Nx \l_tmpa_tl {\int_eval:n {\l__mtg_today_int - \l__mtg_start_int}}
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[draw=mtGanttToday,dashed,line~width=0.9pt]
+                  ({\l_tmpa_tl+0.5},0) -- ({\l_tmpa_tl+0.5},\exp_not:N \TableGridRows);
+              }
+            \tl_if_blank:VF \l__mtg_today_label_tl
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=north,font=\exp_not:N \tiny\exp_not:N \bfseries,
+                      text=mtGanttToday,fill=white,inner~sep=1.2pt]
+                      at ({\l_tmpa_tl+0.5},{\exp_not:N \TableGridRows+0.06}) {\exp_not:V \l__mtg_today_label_tl};
+                  }
+              }
+          }
+        \seq_map_inline:Nn \l__mtg_items_seq {\__mtg_append_item_tikz:nnnnnnnnnn ##1}
+        \seq_map_inline:Nn \l__mtg_links_seq {\__mtg_append_link_tikz:nnnn ##1}
+        \tl_put_right:Nn \l__mtg_overlay_tl {\end{scope}\end{scope}}
+        \tl_if_blank:VF \l__mtg_footnote_tl
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \node[anchor=north~west,font=\exp_not:N \footnotesize,
+                  text=mttbText,inner~sep=0pt]
+                  at ([yshift=-4pt]\exp_not:N \TableGridID-grid.south~west)
+                  {\exp_not:V \l__mtg_footnote_tl};
+              }
+          }
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                id=\exp_not:V \l__mtg_id_tl,
+                rules=grid,
+                stub,
+                stub~align=l,
+                stub~width=\dim_use:N \l__mtg_label_w_dim,
+                col~width=\dim_use:N \l__mtg_slot_w_dim,
+                row~height=\dim_use:N \l__mtg_row_h_dim,
+                tabcolsep=2pt,
+                arraystretch=1,
+                valign=m,
+                align=c,
+                font=\exp_not:V \l__mtg_font_tl,
+                head~style=gantt/head,
+                body~style=gantt/body,
+                corner={\exp_not:V \l__mtg_corner_tl},
+                wrap~view,
+                \bool_if:NT \l__mtg_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtg_title_tl
+                  {
+                    title={
+                      \exp_not:N \rule[\dim_eval:n{-0.5\l__mtg_row_h_dim+0.33em}]{0pt}{\dim_use:N \l__mtg_row_h_dim}
+                      \exp_not:V \l__mtg_title_tl
+                    },
+                  }
+              ]
+          }
+        \seq_map_inline:Nn \l__mtg_hgroups_seq
+          {
+            \use:e
+              {
+                \exp_not:N \TableHeaderGroup[\use_i:nnn ##1]
+                  {
+                    \exp_not:N \rule[\dim_eval:n{-0.5\l__mtg_row_h_dim+0.33em}]{0pt}{\dim_use:N \l__mtg_row_h_dim}
+                    \exp_not:n {\use_ii:nnn ##1}
+                  }
+                  {\use_iii:nnn ##1}
+              }
+          }
+        \seq_if_empty:NTF \l__mtg_tlabels_seq
+          {
+            \int_step_inline:nnn {\l__mtg_start_int}{\l__mtg_end_int}
+              {
+                \use:e
+                  {
+                    \exp_not:N \TableColumn{t##1}
+                      {\exp_not:V \l__mtg_prefix_tl ##1}
+                  }
+              }
+          }
+          {
+            \int_zero:N \l_tmpa_int
+            \seq_map_inline:Nn \l__mtg_tlabels_seq
+              {
+                \int_incr:N \l_tmpa_int
+                \use:e
+                  {
+                    \exp_not:N \TableColumn{t\int_use:N \l_tmpa_int}
+                      {\exp_not:n {##1}}
+                  }
+              }
+          }
+        \seq_map_inline:Nn \l__mtg_items_seq {\__mtg_emit_row_entry:nnnnnnnnnn ##1}
+        \use:e {\exp_not:N \TablePanel{overlay}{gantt-bars}{\exp_not:V \l__mtg_overlay_tl}}
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+%</package>
+%    \end{macrocode}
+%
+% \iffalse
+%<*ex-minimal>
+\begin{ganttchart}[unit prefix=W,corner=Activity]{1}{6}
+  \GanttTask[progress=100]{spec}{Specification}{1}{2}
+  \GanttTask[progress=50]{impl}{Implementation}{2}{4}
+  \GanttTask{test}{Verification}{5}{6}
+  \GanttMilestone{rel}{Release v1.0}{6}
+  \GanttLink{spec}{impl}
+  \GanttLink{impl}{test}
+  \GanttLink{test}{rel}
+\end{ganttchart}
+%</ex-minimal>
+%<*ex-complex>
+\begin{ganttchart}[
+    title={Platform Release Schedule},
+    corner=Workstream,
+    label width=42mm,
+    slot width=8mm,
+    footnote={Red bars mark the critical path; dashed line marks status date (M4).}
+  ]{1}{9}
+  \GanttHeaderGroup{Q1}{3}
+  \GanttHeaderGroup{Q2}{3}
+  \GanttHeaderGroup{Q3}{3}
+  \GanttTimeLabels{M1,M2,M3,M4,M5,M6,M7,M8,M9}
+  \GanttGroup{p1}{Phase 1: Foundation}{1}{4}
+  \GanttTask[progress=100,critical]{arch}{Architecture}{1}{2}
+  \GanttTask[progress=75,critical]{core}{Core engine}{3}{4}
+  \GanttTask[progress=40,note=parallel]{docs}{Documentation}{2}{5}
+  \GanttMilestone[critical,note=Gate 1]{g1}{Design freeze}{4}
+  \GanttGroup{p2}{Phase 2: Delivery}{5}{9}
+  \GanttTask[progress=20,critical]{mig}{Migration}{5}{7}
+  \GanttTask[critical]{qa}{Acceptance QA}{8}{9}
+  \GanttMilestone[critical]{go}{Production launch}{9}
+  \GanttToday[label=Status]{4}
+  \GanttLink[critical]{arch}{core}
+  \GanttLink[critical]{core}{g1}
+  \GanttLink[critical]{g1}{mig}
+  \GanttLink[critical]{mig}{qa}
+  \GanttLink[critical]{qa}{go}
+  \GanttLink[type=ss]{arch}{docs}
+\end{ganttchart}
+%</ex-complex>
+%<*ex-mono>
+\begin{ganttchart}[monochrome,unit prefix=S,corner=Sprint Task,label width=36mm]{1}{6}
+  \GanttGroup{ph}{Release 1}{1}{6}
+  \GanttTask[progress=100,critical]{a}{Schema design}{1}{2}
+  \GanttTask[progress=60,critical]{b}{Grid core}{3}{5}
+  \GanttTask[progress=25]{c}{Examples}{4}{6}
+  \GanttMilestone[critical]{m}{Sign-off}{6}
+  \GanttToday[label=Today]{3}
+  \GanttLink[critical]{a}{b}
+  \GanttLink[critical]{b}{m}
+\end{ganttchart}
+%</ex-mono>
+%<*test>
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-gantt}
+\begin{document}
+% 1. Minimal Gantt chart.
+\input{examples/gantt-minimal.tex}\par
+\typeout{GANTT TEST 1 minimal passed}
+
+% 2. Complex Gantt chart with groups, progress, critical path, today, and links.
+\input{examples/gantt-complex.tex}\par
+\typeout{GANTT TEST 2 complex passed}
+
+% 3. Strict monochrome isolation and palette restoration.
+\extractcolorspec{mtGanttBar}\GanttOrigBar
+\input{examples/gantt-mono.tex}\par
+\begingroup
+  \GanttMonochrome
+  \extractcolorspec{mtGanttBar}\GanttMonoBar
+  \extractcolorspec{white}\GanttWhite
+  \ifx\GanttMonoBar\GanttWhite\else
+    \PackageError{modeltex-gantt-tests}{Monochrome bar fill is not white}{}
+  \fi
+\endgroup
+\extractcolorspec{mtGanttBar}\GanttAfterBar
+\ifx\GanttAfterBar\GanttOrigBar\else
+  \PackageError{modeltex-gantt-tests}{Monochrome palette leaked}{}
+\fi
+\typeout{GANTT TEST 3 monochrome isolation passed}
+
+% 4. Typed links (ss, ff, sf) and custom time labels.
+\begin{ganttchart}[corner=Step]{1}{4}
+  \GanttTimeLabels{D1,D2,D3,D4}
+  \GanttTask{t1}{Prepare}{1}{2}
+  \GanttTask{t2}{Execute}{2}{4}
+  \GanttLink[type=ss]{t1}{t2}
+  \GanttLink[type=ff]{t1}{t2}
+  \GanttLink[type=sf]{t1}{t2}
+\end{ganttchart}\par
+\typeout{GANTT TEST 4 link types passed}
+
+% 5. Validation errors suppress output cleanly.
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-gantt}{invalid-range}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{out-of-bounds}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{invalid-progress}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{duplicate-id}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{unknown-id}{warning}
+\msg_redirect_name:nnn {modeltex-gantt}{bad-labels}{warning}
+\ExplSyntaxOff
+\begin{ganttchart}{5}{2}\GanttTask{a}{Bad}{5}{5}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask{a}{Out}{1}{6}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask[progress=120]{a}{Over}{1}{2}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask{a}{One}{1}{2}\GanttTask{a}{Dup}{3}{4}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTask{a}{One}{1}{2}\GanttLink{a}{missing}\end{ganttchart}
+\begin{ganttchart}{1}{4}\GanttTimeLabels{A,B}\GanttTask{a}{One}{1}{2}\end{ganttchart}
+\typeout{GANTT TEST 5 validation passed}
+
+% 6. Consecutive charts and plain TikZ coexistence.
+\begin{ganttchart}[unit prefix=W]{1}{3}
+  \GanttTask{x}{Alpha}{1}{2}
+  \GanttMilestone{y}{Done}{3}
+  \GanttLink{x}{y}
+\end{ganttchart}\par
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{GANTT TEST 6 coexistence passed}
+\end{document}
+%</test>
+% \fi
