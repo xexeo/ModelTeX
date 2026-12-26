@@ -1,0 +1,24 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[monochrome]{modeltex-stpa}
+
+\begin{document}
+\begin{stpadiagram}[title={Monochrome Aircraft Braking Control Structure (Print Edition)}]
+  \STPAController[at={(0,5.2)}, type=human, width=4.6cm, model={Runway State, Autobrake Mode}]{crew}{Flight Crew}
+  \STPAController[at={(0,2.2)}, type=automated, width=4.6cm, algo={Autobrake \& Anti-Skid Law}, model={Wheel Speed, Weight-on-Wheels}]{bscu}{BSCU (Automated Controller)}
+  \STPAActuator[at={(-3.0,-0.4)}]{act}{Hydraulic Valve}
+  \STPASensor[at={(3.0,-0.4)}]{sen}{Wheel Speed Sensor}
+  \STPAProcess[at={(0,-2.4)}, width=4.6cm, state={Physical Deceleration}]{whl}{Aircraft Wheels \& Brakes}
+
+  \STPAUCA[at={(-6.4,0.9)}, code={UCA-1}, hazard={H-1}, attach=act]{u1}{BSCU does not provide braking command when aircraft lands on wet runway.}
+
+  \STPAControlAction[label={Arm / Pedal Cmd}, xshift=-14mm]{crew}{bscu}
+  \STPAFeedback[label={Cockpit Alerts}, xshift=14mm]{bscu}{crew}
+  \STPAControlAction[label={Valve Cmd}, uca, route=hv, pos=0.72]{bscu.west}{act.north}
+  \STPAControlAction[label={Hydraulic Pressure}, route=vh]{act.south}{whl.west}
+  \STPAFeedback[label={RPM Signal}, route=hv]{whl.east}{sen.south}
+  \STPAFeedback[label={Wheel Speed}, route=vh]{sen.north}{bscu.east}
+\end{stpadiagram}
+\end{document}
