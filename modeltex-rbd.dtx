@@ -1,0 +1,390 @@
+% \iffalse meta-comment
+%<*internal>
+\iffalse
+%</internal>
+%<*readme>
+ModelTeX-rbd: IEC 61078 Reliability Block Diagrams in LaTeX/TikZ
+Copyright (C) 2026 Geraldo Xexéo
+Programa de Engenharia de Sistemas e Computação, COPPE
+Universidade Federal do Rio de Janeiro
+License: LPPL 1.3c
+%</readme>
+%<*internal>
+\fi
+%</internal>
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{modeltex-rbd}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{modeltex-rbd.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-rbd} package\thanks{Version 0.1.0 (2026/12/26). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-rbd} draws \textbf{IEC 61078:2016 Reliability Block Diagrams
+% (RBDs)} in \LaTeX/TikZ on top of \textsf{modeltex-base}. It supports series,
+% parallel, $k$-out-of-$n$ voting junctions, standby redundancy with changeover
+% switches, non-series-parallel bridge networks, minimal cut-set and subsystem
+% grouping frames, per-block reliability ($R_i$), failure rate ($\lambda_i$),
+% and MTBF annotations, bottom system-reliability formula boxes, and a pure
+% black-and-white \texttt{[monochrome]} print mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{User Interface}
+%
+% \subsection{Environment}
+% \verb|\begin{rbddiagram}[title=..., formula=..., scale=..., monochrome] ... \end{rbddiagram}|
+%
+% \subsection{Commands}
+% \begin{itemize}
+%   \item \verb|\RBDStart[at=..., label=...]{id}| and \verb|\RBDEnd[at=..., label=...]{id}| — system input/output terminals.
+%   \item \verb|\RBDBlock[opts]{id}{label}| — reliability block (\texttt{at=}, \texttt{rel=}, \texttt{rate=}, \texttt{mtbf=}, \texttt{type=normal, standby, sub, critical, failed}, \texttt{width=}).
+%   \item \verb|\RBDJunction[at=..., kofn=...]{id}| — branch/merge node or $k/n$ voting circle.
+%   \item \verb|\RBDSwitch[at=..., rel=...]{id}{label}| — standby changeover switch symbol.
+%   \item \verb|\RBDGroup[fit=..., type=subsystem, cutset, pathset, formula=...]{id}{label}| — dashed grouping frame.
+%   \item \verb|\RBDWire[route=straight, hv, vh, type=normal, standby, bridge, critical, label=..., bend=..., swap]{from}{to}| — reliability wire.
+% \end{itemize}
+%
+% \section{Quick Example}
+% \begin{center}
+% \begin{rbddiagram}[title={Series--Parallel RBD (IEC 61078)}, formula={$R_{\text{sys}} = R_1 \cdot \bigl[1 - (1-R_2)(1-R_3)\bigr]$}, scale=0.88]
+%   \RBDStart[at={(0,0)}]{in}
+%   \RBDBlock[at={(2.6,0)}, rel={$R_1 = 0.99$}]{b1}{Power Supply}
+%   \RBDJunction[at={(4.8,0)}]{j1}
+%   \RBDBlock[at={(7.4,1.0)}, rel={$R_2 = 0.95$}]{b2}{Server A}
+%   \RBDBlock[at={(7.4,-1.0)}, rel={$R_3 = 0.95$}]{b3}{Server B}
+%   \RBDJunction[at={(10.0,0)}, kofn={1/2}]{j2}
+%   \RBDEnd[at={(11.6,0)}]{out}
+%   \RBDWire{in}{b1}\RBDWire{b1}{j1}
+%   \RBDWire[route=vh]{j1}{b2}\RBDWire[route=vh]{j1}{b3}
+%   \RBDWire[route=hv]{b2}{j2}\RBDWire[route=hv]{b3}{j2}
+%   \RBDWire{j2}{out}
+% \end{rbddiagram}
+% \end{center}
+%
+% \section{Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-rbd}[2026/12/26 v0.1.0 IEC 61078 Reliability Block Diagrams for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric}
+\pgfdeclarelayer{rbdouter}
+\pgfsetlayers{rbdouter,background,main}
+
+% ============================================================================
+% 1. Package Options & Color Palette
+% ============================================================================
+\newif\if@rbd@mono
+\@rbd@monofalse
+\DeclareOption{monochrome}{\@rbd@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\rbd@set@colors{%
+  \if@rbd@mono
+    \definecolor{rbdInk}{HTML}{000000}%
+    \definecolor{rbdMuted}{HTML}{333333}%
+    \definecolor{rbdBlkDraw}{HTML}{000000}\definecolor{rbdBlkFill}{HTML}{FFFFFF}%
+    \definecolor{rbdSbyDraw}{HTML}{000000}\definecolor{rbdSbyFill}{HTML}{F2F2F2}%
+    \definecolor{rbdSubDraw}{HTML}{000000}\definecolor{rbdSubFill}{HTML}{F7F7F7}%
+    \definecolor{rbdCritDraw}{HTML}{000000}\definecolor{rbdCritFill}{HTML}{E6E6E6}%
+    \definecolor{rbdKofnDraw}{HTML}{000000}\definecolor{rbdKofnFill}{HTML}{EFEFEF}%
+    \definecolor{rbdCutDraw}{HTML}{000000}\definecolor{rbdCutFill}{HTML}{F5F5F5}%
+    \definecolor{rbdWire}{HTML}{000000}%
+    \definecolor{rbdTitleBg}{HTML}{FFFFFF}\definecolor{rbdTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{rbdInk}{HTML}{0F172A}%
+    \definecolor{rbdMuted}{HTML}{475569}%
+    \definecolor{rbdBlkDraw}{HTML}{047857}\definecolor{rbdBlkFill}{HTML}{ECFDF5}%
+    \definecolor{rbdSbyDraw}{HTML}{0369A1}\definecolor{rbdSbyFill}{HTML}{F0F9FF}%
+    \definecolor{rbdSubDraw}{HTML}{4338CA}\definecolor{rbdSubFill}{HTML}{EEF2FF}%
+    \definecolor{rbdCritDraw}{HTML}{B91C1C}\definecolor{rbdCritFill}{HTML}{FEF2F2}%
+    \definecolor{rbdKofnDraw}{HTML}{B45309}\definecolor{rbdKofnFill}{HTML}{FEF3C7}%
+    \definecolor{rbdCutDraw}{HTML}{B91C1C}\definecolor{rbdCutFill}{HTML}{FEF2F2}%
+    \definecolor{rbdWire}{HTML}{1E293B}%
+    \definecolor{rbdTitleBg}{HTML}{F1F5F9}\definecolor{rbdTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\rbd@set@colors
+
+% ============================================================================
+% 2. TikZ Styles
+% ============================================================================
+\tikzset{
+  rbd/wire/.style={draw=rbdWire, line width=1pt},
+  rbd/wire standby/.style={draw=rbdSbyDraw, line width=0.95pt, dashed},
+  rbd/wire bridge/.style={draw=rbdKofnDraw, line width=1pt, {Stealth[length=5pt,width=3.8pt]}-{Stealth[length=5pt,width=3.8pt]}},
+  rbd/wire critical/.style={draw=rbdCritDraw, line width=1.35pt},
+  rbd/edge label/.style={
+    font=\sffamily\scriptsize, text=rbdInk, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.6pt, align=center
+  }
+}
+
+% ============================================================================
+% 3. Environment
+% ============================================================================
+\def\rbd@title{}
+\def\rbd@formula{}
+\def\rbd@scale{1}
+\def\rbd@xunit{1cm}
+\def\rbd@yunit{1cm}
+\def\rbd@wire@list{}
+\newif\ifrbd@localmono
+
+\pgfkeys{
+  /rbd/diagram/.is family, /rbd/diagram,
+  title/.store in=\rbd@title,
+  formula/.store in=\rbd@formula,
+  scale/.store in=\rbd@scale,
+  x/.store in=\rbd@xunit,
+  y/.store in=\rbd@yunit,
+  monochrome/.is if=rbd@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{rbddiagram}{O{}}{%
+  \begingroup
+  \def\rbd@title{}%
+  \def\rbd@formula{}%
+  \def\rbd@scale{1}%
+  \def\rbd@xunit{1cm}%
+  \def\rbd@yunit{1cm}%
+  \rbd@localmonofalse
+  \gdef\rbd@wire@list{}%
+  \pgfkeys{/rbd/diagram, #1}%
+  \ifrbd@localmono\@rbd@monotrue\fi
+  \rbd@set@colors
+  \begin{tikzpicture}[
+    scale=\rbd@scale, transform shape,
+    x=\rbd@xunit, y=\rbd@yunit,
+    >=Stealth
+  ]%
+}{%
+  \rbd@wire@list
+  \ifx\rbd@formula\@empty\else
+    \node[
+      below=6mm of current bounding box.south,
+      rectangle, rounded corners=3.5pt,
+      draw=rbdTitleDraw, fill=rbdTitleBg, line width=0.65pt,
+      inner xsep=9pt, inner ysep=4pt,
+      font=\sffamily\scriptsize, text=rbdInk
+    ] {\rbd@formula};
+  \fi
+  \ifx\rbd@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=rbdTitleDraw, fill=rbdTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=rbdInk
+    ] {\rbd@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% ============================================================================
+% 4. Terminals, Blocks, Junctions, Switches, Groups
+% ============================================================================
+\def\rbd@n@at{(0,0)}
+\def\rbd@n@label{}
+\def\rbd@n@rel{}
+\def\rbd@n@rate{}
+\def\rbd@n@mtbf{}
+\def\rbd@n@type{normal}
+\def\rbd@n@w{2.5cm}
+\def\rbd@n@kofn{}
+\def\rbd@n@fit{}
+\def\rbd@n@form{}
+\def\rbd@n@sep{11pt}
+
+\pgfkeys{
+  /rbd/node/.is family, /rbd/node,
+  at/.store in=\rbd@n@at,
+  label/.store in=\rbd@n@label,
+  rel/.store in=\rbd@n@rel,
+  rate/.store in=\rbd@n@rate,
+  mtbf/.store in=\rbd@n@mtbf,
+  type/.store in=\rbd@n@type,
+  width/.store in=\rbd@n@w,
+  kofn/.store in=\rbd@n@kofn,
+  fit/.store in=\rbd@n@fit,
+  formula/.store in=\rbd@n@form,
+  inner sep/.store in=\rbd@n@sep,
+}
+
+\NewDocumentCommand{\RBDStart}{O{} m}{%
+  \begingroup
+  \def\rbd@n@at{(0,0)}\def\rbd@n@label{Start}%
+  \pgfkeys{/rbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\rbd@n@at}{rbd@pt}%
+  \node[circle, minimum size=3.2mm, inner sep=0pt, draw=rbdWire, fill=rbdWire] (#2) at (rbd@pt) {};
+  \ifx\rbd@n@label\@empty\else
+    \node[below=2.5pt of #2, font=\sffamily\bfseries\tiny, text=rbdMuted] {\rbd@n@label};
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\RBDEnd}{O{} m}{%
+  \begingroup
+  \def\rbd@n@at{(0,0)}\def\rbd@n@label{End}%
+  \pgfkeys{/rbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\rbd@n@at}{rbd@pt}%
+  \node[circle, minimum size=3.4mm, inner sep=0pt, draw=rbdWire, fill=white, line width=1pt] (#2) at (rbd@pt) {};
+  \ifx\rbd@n@label\@empty\else
+    \node[below=2.5pt of #2, font=\sffamily\bfseries\tiny, text=rbdMuted] {\rbd@n@label};
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\RBDBlock}{O{} m m}{%
+  \begingroup
+  \def\rbd@n@at{(0,0)}\def\rbd@n@rel{}\def\rbd@n@rate{}\def\rbd@n@mtbf{}%
+  \def\rbd@n@type{normal}\def\rbd@n@w{2.6cm}%
+  \pgfkeys{/rbd/node, #1}%
+  \def\rbd@bd{rbdBlkDraw}\def\rbd@bf{rbdBlkFill}\def\rbd@bstyle{solid}%
+  \def\rbd@ksby{standby}\def\rbd@ksub{sub}\def\rbd@kcrit{critical}\def\rbd@kfail{failed}%
+  \ifx\rbd@n@type\rbd@ksby\def\rbd@bd{rbdSbyDraw}\def\rbd@bf{rbdSbyFill}\def\rbd@bstyle{dashed}\fi
+  \ifx\rbd@n@type\rbd@ksub\def\rbd@bd{rbdSubDraw}\def\rbd@bf{rbdSubFill}\fi
+  \ifx\rbd@n@type\rbd@kcrit\def\rbd@bd{rbdCritDraw}\def\rbd@bf{rbdCritFill}\fi
+  \ifx\rbd@n@type\rbd@kfail\def\rbd@bd{rbdCritDraw}\def\rbd@bf{rbdCritFill}\def\rbd@bstyle{dotted}\fi
+  \ModelTeXPlaceCoordinate{\rbd@n@at}{rbd@pt}%
+  \ifx\rbd@n@type\rbd@ksub
+    \node[rectangle, rounded corners=2pt, draw=\rbd@bd, fill=\rbd@bf, double, double distance=1.3pt,
+      line width=0.8pt, minimum width=\rbd@n@w, inner xsep=6pt, inner ysep=5pt,
+      align=center, font=\sffamily\scriptsize, text=rbdInk] (#2) at (rbd@pt) {%
+      \textbf{#3}%
+      \ifx\rbd@n@rel\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{rbdMuted}{\rbd@n@rel}}\fi
+      \ifx\rbd@n@rate\@empty\else\\[1pt]{\sffamily\tiny\textcolor{rbdMuted}{\rbd@n@rate}}\fi
+      \ifx\rbd@n@mtbf\@empty\else\\[1pt]{\sffamily\tiny\textcolor{rbdMuted}{\rbd@n@mtbf}}\fi
+    };
+  \else
+    \node[rectangle, rounded corners=2.5pt, draw=\rbd@bd, fill=\rbd@bf, \rbd@bstyle,
+      line width=1pt, minimum width=\rbd@n@w, inner xsep=6pt, inner ysep=5pt,
+      align=center, font=\sffamily\scriptsize, text=rbdInk] (#2) at (rbd@pt) {%
+      \textbf{#3}%
+      \ifx\rbd@n@rel\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{rbdMuted}{\rbd@n@rel}}\fi
+      \ifx\rbd@n@rate\@empty\else\\[1pt]{\sffamily\tiny\textcolor{rbdMuted}{\rbd@n@rate}}\fi
+      \ifx\rbd@n@mtbf\@empty\else\\[1pt]{\sffamily\tiny\textcolor{rbdMuted}{\rbd@n@mtbf}}\fi
+    };
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\RBDJunction}{O{} m}{%
+  \begingroup
+  \def\rbd@n@at{(0,0)}\def\rbd@n@kofn{}%
+  \pgfkeys{/rbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\rbd@n@at}{rbd@pt}%
+  \ifx\rbd@n@kofn\@empty
+    \node[circle, minimum size=2.2mm, inner sep=0pt, draw=rbdWire, fill=rbdWire] (#2) at (rbd@pt) {};
+  \else
+    \node[circle, minimum size=7.2mm, inner sep=1pt, draw=rbdKofnDraw, fill=rbdKofnFill,
+      line width=0.95pt, font=\sffamily\bfseries\tiny, text=rbdInk] (#2) at (rbd@pt) {\rbd@n@kofn};
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\RBDSwitch}{O{} m m}{%
+  \begingroup
+  \def\rbd@n@at{(0,0)}\def\rbd@n@rel{}%
+  \pgfkeys{/rbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\rbd@n@at}{rbd@pt}%
+  \node[diamond, aspect=1.5, draw=rbdSbyDraw, fill=rbdSbyFill, line width=0.95pt,
+    inner sep=2.5pt, align=center, font=\sffamily\bfseries\tiny, text=rbdInk] (#2) at (rbd@pt) {%
+    #3\ifx\rbd@n@rel\@empty\else\\\textcolor{rbdMuted}{\rbd@n@rel}\fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\RBDGroup}{O{} m m}{%
+  \begingroup
+  \def\rbd@n@fit{}\def\rbd@n@type{subsystem}\def\rbd@n@form{}\def\rbd@n@sep{12pt}%
+  \pgfkeys{/rbd/node, #1}%
+  \def\rbd@gd{rbdSubDraw}\def\rbd@gf{rbdSubFill}%
+  \def\rbd@kcut{cutset}\def\rbd@kpath{pathset}%
+  \ifx\rbd@n@type\rbd@kcut\def\rbd@gd{rbdCutDraw}\def\rbd@gf{rbdCutFill}\fi
+  \ifx\rbd@n@type\rbd@kpath\def\rbd@gd{rbdBlkDraw}\def\rbd@gf{rbdBlkFill}\fi
+  \begin{pgfonlayer}{background}
+    \node[rectangle, draw=none, fill=none, fit=\rbd@n@fit,
+      inner xsep=\rbd@n@sep, inner ysep=\rbd@n@sep, yshift=4mm] (#2@r) {};
+    \node[rectangle, rounded corners=4pt, draw=\rbd@gd, dashed, fill=\rbd@gf,
+      fill opacity=0.45, text opacity=1, line width=0.85pt,
+      fit=(#2@r) \rbd@n@fit, inner xsep=4pt, inner ysep=4pt] (#2) {};
+    \node[anchor=north west, font=\sffamily\bfseries\tiny, text=\rbd@gd, inner sep=4pt]
+      at (#2.north west) {#3\ifx\rbd@n@form\@empty\else\space(\rbd@n@form)\fi};
+  \end{pgfonlayer}
+  \endgroup
+}
+
+% ============================================================================
+% 5. Wires (Staged)
+% ============================================================================
+\def\rbd@w@route{straight}
+\def\rbd@w@type{normal}
+\def\rbd@w@label{}
+\def\rbd@w@bend{0}
+\def\rbd@w@pos{0.5}
+\newif\ifrbd@w@swap
+
+\pgfkeys{
+  /rbd/wire/.is family, /rbd/wire,
+  route/.store in=\rbd@w@route,
+  type/.store in=\rbd@w@type,
+  label/.store in=\rbd@w@label,
+  bend/.store in=\rbd@w@bend,
+  pos/.store in=\rbd@w@pos,
+  swap/.is if=rbd@w@swap, swap/.default=true,
+}
+
+\NewDocumentCommand{\RBDWire}{O{} m m}{%
+  \def\rbd@w@route{straight}\def\rbd@w@type{normal}\def\rbd@w@label{}\def\rbd@w@bend{0}\def\rbd@w@pos{0.5}%
+  \rbd@w@swapfalse
+  \pgfkeys{/rbd/wire, #1}%
+  \def\rbd@wst{rbd/wire}%
+  \def\rbd@wsby{standby}\def\rbd@wbr{bridge}\def\rbd@wcr{critical}%
+  \ifx\rbd@w@type\rbd@wsby\def\rbd@wst{rbd/wire standby}\fi
+  \ifx\rbd@w@type\rbd@wbr\def\rbd@wst{rbd/wire bridge}\fi
+  \ifx\rbd@w@type\rbd@wcr\def\rbd@wst{rbd/wire critical}\fi
+  \def\rbd@rhv{hv}\def\rbd@rvh{vh}%
+  \ifx\rbd@w@route\rbd@rhv\def\rbd@op{-|}%
+  \else\ifx\rbd@w@route\rbd@rvh\def\rbd@op{|-}%
+  \else
+    \ifnum\rbd@w@bend=0\relax\def\rbd@op{--}%
+    \else\ifnum\rbd@w@bend>0\relax\edef\rbd@op{to[bend left=\rbd@w@bend]}%
+    \else\edef\rbd@op{to[bend right=\the\numexpr-\rbd@w@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifrbd@w@swap\def\rbd@side{below}\else\def\rbd@side{above}\fi
+  \ifx\rbd@w@label\@empty
+    \edef\rbd@cmd{\noexpand\draw[\rbd@wst] (#2) \rbd@op\space (#3);}%
+  \else
+    \edef\rbd@cmd{\noexpand\draw[\rbd@wst] (#2) \rbd@op\space node[pos=\rbd@w@pos,\rbd@side=2pt,rbd/edge label]{\unexpanded\expandafter{\rbd@w@label}} (#3);}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\rbd@wire@list\expandafter{\rbd@cmd}%
+}
+
+%</package>
+%    \end{macrocode}
+% \Finale
+\endinput
