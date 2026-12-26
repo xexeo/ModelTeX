@@ -1,0 +1,48 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-bowtie}
+
+\begin{document}
+\begin{bowtiediagram}[name=Flammable Hydrocarbon Storage]
+  \ModelTeXModelElement{hz-hc}{Hazard}{Pressurized Flammable Hydrocarbons}
+  \ModelTeXModelElement{te-loc}{TopEvent}{Loss of Containment}
+
+  \BTTitle[at={(0,4.8)}]{Process Safety Bowtie: Pressurized Hydrocarbon Vessel}
+  \BTHazard[at={(0,3.4)},code=H-01,model=hz-hc]{haz}{Pressurized flammable\\hydrocarbons}
+  \BTTopEvent[at={(0,0)},code=TE-01,model=te-loc]{top}{Loss of primary\\containment}
+  \BTHazardLink{haz}{top}
+
+  \BTThreat[at={(-10.4,1.6)},code=T1,freq=1e-2/yr]{t1}{Vessel overpressure}
+  \BTPreventBarrier[at={(-6.8,1.6)},code=PB1,type=Active,eff=High,owner=Ops,critical]{pb1}{High-pressure\\alarm \& trip}
+  \BTPreventBarrier[at={(-3.4,1.6)},code=PB2,type=Passive,eff=High,owner=Maint,critical]{pb2}{Pressure relief\\valve (PSV)}
+
+  \BTThreat[at={(-10.4,-1.6)},code=T2,freq=5e-3/yr]{t2}{Internal corrosion}
+  \BTPreventBarrier[at={(-6.8,-1.6)},code=PB3,type=Active,eff=Med,owner=Insp]{pb3}{Wall-thickness\\UT inspection}
+  \BTPreventBarrier[at={(-3.4,-1.6)},code=PB4,type=Passive,eff=High,owner=Eng]{pb4}{Corrosion-resistant\\lining}
+
+  \BTDegradation[at={(-6.8,-4.1)},code=DF1]{df1}{Off-spec acidic\\feedstock}
+  \BTDegradationControl[at={(-3.4,-4.1)},code=DC1,type=Active,eff=High]{dc1}{Online pH monitor\\\& inhibitor dosing}
+  \BTDegradeLink{df1}{dc1}
+  \BTDegradeLink{dc1}{pb4}
+
+  \BTMitigateBarrier[at={(3.4,1.6)},code=MB1,type=Active,eff=High,owner=Safety,critical]{mb1}{Gas detection \&\\ESD isolation}
+  \BTMitigateBarrier[at={(6.8,1.6)},code=MB2,type=Active,eff=Med,owner=Fire]{mb2}{Deluge water\\spray system}
+  \BTConsequence[at={(10.4,1.6)},code=C1,severity=Catastrophic]{c1}{Pool fire or\\vapor explosion}
+
+  \BTMitigateBarrier[at={(3.4,-1.6)},code=MB3,type=Passive,eff=High,owner=Civil]{mb3}{Secondary bund\\containment}
+  \BTMitigateBarrier[at={(6.8,-1.6)},code=MB4,type=Human,eff=Med,owner=Env]{mb4}{Spill response\\team}
+  \BTConsequence[at={(10.4,-1.6)},code=C2,severity=Major]{c2}{Environmental\\contamination}
+
+  \BTDegradation[at={(6.8,-4.1)},code=DF2]{df2}{Bund drain valve\\left open}
+  \BTDegradationControl[at={(3.4,-4.1)},code=DC2,type=Human,eff=Med]{dc2}{Locked-closed\\valve audit}
+  \BTDegradeLink{df2}{dc2}
+  \BTDegradeLink{dc2}{mb3}
+
+  \BTChain{t1,pb1,pb2,top}
+  \BTChain{t2,pb3,pb4,top}
+  \BTChain{top,mb1,mb2,c1}
+  \BTChain{top,mb3,mb4,c2}
+\end{bowtiediagram}
+\end{document}

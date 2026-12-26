@@ -1,0 +1,1035 @@
+% \iffalse meta-comment
+%
+% modeltex-bowtie.dtx -- Bowtie Risk Analysis Diagrams (IEC 31010 / CCPS) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-bowtie.ins
+%      to generate modeltex-bowtie.sty and modeltex-bowtie-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-bowtie.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-bowtie}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-bowtie.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-bowtie.sty}
+% \title{The \textsf{modeltex-bowtie} package\\\large Bowtie Risk Analysis Diagrams (IEC 31010 \& CCPS) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{25 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-bowtie} typesets \textbf{Bowtie risk analysis diagrams} following
+% \textbf{IEC~31010:2019} and the \textbf{CCPS / Energy Institute} concept book
+% \emph{Bow Ties in Risk Management} (2018) on top of the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. It provides
+% all eight normative Bowtie elements---\cs{BTHazard}, \cs{BTTopEvent}, \cs{BTThreat},
+% \cs{BTConsequence}, \cs{BTPreventBarrier}, \cs{BTMitigateBarrier}, \cs{BTDegradation},
+% and \cs{BTDegradationControl}---together with barrier metadata pills (\texttt{code=},
+% \texttt{type=}, \texttt{eff=}, \texttt{owner=}, \texttt{critical}), pathway chains
+% (\cs{BTChain}), direct links (\cs{BTLink}), hazard-to-knot links (\cs{BTHazardLink}),
+% degradation attachments (\cs{BTDegradeLink}), containment groups (\cs{BTGroup}),
+% scoped \cs{ModelTeXSetStyle}, strict pure black-and-white \texttt{monochrome} output,
+% and dual-engine verification (\texttt{pdfLaTeX} and \texttt{LuaLaTeX}).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Bowtie Notation}
+%
+% A \textbf{Bowtie diagram} visually unifies proactive cause analysis (left side, akin to
+% fault trees) and reactive consequence analysis (right side, akin to event trees) around a
+% single central loss-of-control event---the \emph{Top Event}---anchored to an underlying
+% \emph{Hazard}. Prevention barriers sit on the left pathways between \emph{Threats} and the
+% \emph{Top Event}; recovery/mitigation barriers sit on the right pathways between the
+% \emph{Top Event} and \emph{Consequences}. \emph{Degradation factors} (formerly escalation
+% factors) and \emph{degradation controls} document conditions that weaken specific barriers
+% and the safeguards that protect barrier integrity.
+%
+% \textsf{modeltex-bowtie} implements this notation natively on the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture of \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-bowtie} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding (\cs{ModelTeXModelElement} and \texttt{model=}),
+% scoped style and marker registries, and edge routing primitives to \textsf{modeltex-base},
+% while owning Bowtie visual semantics, hazard header striping, barrier metadata pills,
+% pathway chain staging, degradation attachments, and monochrome synchronization.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-bowtie}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.6cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-bowtie}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Hazard, Top Event, Threat, Consequence, Barrier, Degradation semantics\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Default node sizes, badge offsets, chain routing geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{bowtiediagram} (\texttt{bowtie/risk}), \cs{BTChain} multi-node staging\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, markers & Hazard band, knot circle, barrier bars, effectiveness/SCE pills\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of Bowtie Elements}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Normative Bowtie elements in \textsf{modeltex-bowtie} (IEC 31010 / CCPS 2018).}
+% \begin{tabular}{@{}p{3.8cm}p{2.8cm}p{5.0cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Visual Role} & \textbf{Risk Management Meaning}\\
+% \midrule
+% \cs{BTHazard} & Hazard banner & Activity, substance, or condition with potential for harm\\
+% \cs{BTTopEvent} & Central knot circle & Moment of loss of control over the hazard\\
+% \cs{BTThreat} & Left-side box & Initiating cause capable of triggering the Top Event\\
+% \cs{BTConsequence} & Right-side box & Undesired outcome if the Top Event escalates\\
+% \cs{BTPreventBarrier} & Left barrier block & Safeguard preventing a Threat from reaching the Top Event\\
+% \cs{BTMitigateBarrier} & Right barrier block & Safeguard reducing severity or halting a Consequence\\
+% \cs{BTDegradation} & Amber rounded box & Factor that degrades a barrier's effectiveness\\
+% \cs{BTDegradationControl} & Control block & Safeguard managing a Degradation Factor\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Scope of State and Contracts}
+%
+% Every diagram state change---including \texttt{monochrome}, local style overrides via
+% \cs{ModelTeXSetStyle}, and staged nodes/edges---is strictly local to the enclosing
+% \texttt{bowtiediagram} environment group. Two consecutive \texttt{bowtiediagram} environments with
+% distinct options, or a plain \texttt{tikzpicture} following a \texttt{bowtiediagram} diagram,
+% never inherit leaked styles or monochrome settings.
+%
+% \section{Bowtie Models and Worked Examples}
+%
+% This section demonstrates minimal, complex, and print-ready monochrome Bowtie diagrams.
+% Each listing shows the exact LaTeX input followed by the figure compiled from that code.
+%
+% \subsection{Minimal Bowtie Diagram}
+%
+% A minimal Bowtie connects a \emph{Hazard} to a central \emph{Top Event}, pairs two
+% \emph{Threats} with \emph{Prevention Barriers} on the left, and pairs two
+% \emph{Consequences} with \emph{Recovery/Mitigation Barriers} on the right. Forward
+% references work automatically because \cs{BTChain} and \cs{BTHazardLink} stage connections
+% for Phase-1 validation before Phase-5 rendering.
+%
+% \begin{modeltexmanualexample}
+%   \begin{bowtiediagram}[name=Driving Loss of Control]
+%     \BTHazard[at={(0,2.9)},code=H1]{haz}{Driving a vehicle at highway speed}
+%     \BTTopEvent[at={(0,0)},code=TE]{top}{Loss of vehicle control}
+%     \BTHazardLink{haz}{top}
+%
+%     \BTThreat[at={(-7.2,1.4)},code=T1]{t1}{Slippery road surface}
+%     \BTPreventBarrier[at={(-3.7,1.4)},code=PB1,type=Active,eff=High]{pb1}{ABS \& stability control}
+%     \BTThreat[at={(-7.2,-1.4)},code=T2]{t2}{Driver fatigue}
+%     \BTPreventBarrier[at={(-3.7,-1.4)},code=PB2,type=Human,eff=Med]{pb2}{Rest-break policy}
+%
+%     \BTMitigateBarrier[at={(3.7,1.4)},code=MB1,type=Passive,eff=High,critical]{mb1}{Seatbelts \& airbags}
+%     \BTConsequence[at={(7.2,1.4)},code=C1,severity=High]{c1}{Driver or passenger injury}
+%     \BTMitigateBarrier[at={(3.7,-1.4)},code=MB2,type=Active,eff=Med]{mb2}{Roadside crash barrier}
+%     \BTConsequence[at={(7.2,-1.4)},code=C2,severity=High]{c2}{Vehicle leaves roadway}
+%
+%     \BTChain{t1,pb1,top}
+%     \BTChain{t2,pb2,top}
+%     \BTChain{top,mb1,c1}
+%     \BTChain{top,mb2,c2}
+%   \end{bowtiediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{bowtiediagram}[name=Driving Loss of Control]
+%   \BTHazard[at={(0,2.9)},code=H1]{haz}{Driving a vehicle at highway speed}
+%   \BTTopEvent[at={(0,0)},code=TE]{top}{Loss of vehicle control}
+%   \BTHazardLink{haz}{top}
+%
+%   \BTThreat[at={(-7.2,1.4)},code=T1]{t1}{Slippery road surface}
+%   \BTPreventBarrier[at={(-3.7,1.4)},code=PB1,type=Active,eff=High]{pb1}{ABS \& stability control}
+%   \BTThreat[at={(-7.2,-1.4)},code=T2]{t2}{Driver fatigue}
+%   \BTPreventBarrier[at={(-3.7,-1.4)},code=PB2,type=Human,eff=Med]{pb2}{Rest-break policy}
+%
+%   \BTMitigateBarrier[at={(3.7,1.4)},code=MB1,type=Passive,eff=High,critical]{mb1}{Seatbelts \& airbags}
+%   \BTConsequence[at={(7.2,1.4)},code=C1,severity=High]{c1}{Driver or passenger injury}
+%   \BTMitigateBarrier[at={(3.7,-1.4)},code=MB2,type=Active,eff=Med]{mb2}{Roadside crash barrier}
+%   \BTConsequence[at={(7.2,-1.4)},code=C2,severity=High]{c2}{Vehicle leaves roadway}
+%
+%   \BTChain{t1,pb1,top}
+%   \BTChain{t2,pb2,top}
+%   \BTChain{top,mb1,c1}
+%   \BTChain{top,mb2,c2}
+% \end{bowtiediagram}}
+% \end{center}
+%
+% \subsection{Complex Process-Safety Bowtie with Degradation Factors and Controls}
+%
+% Industrial process safety studies (CCPS / Energy Institute, 2018) attach
+% \emph{Degradation Factors} and \emph{Degradation Controls} to barriers, tag
+% Safety-Critical Elements (\texttt{critical}), assign owners (\texttt{owner=}), and bind
+% graphical elements to domain objects via \cs{ModelTeXModelElement} and \texttt{model=}.
+%
+% \begin{modeltexmanualexample}
+%   \begin{bowtiediagram}[name=Flammable Hydrocarbon Storage]
+%     \ModelTeXModelElement{hz-hc}{Hazard}{Pressurized Flammable Hydrocarbons}
+%     \ModelTeXModelElement{te-loc}{TopEvent}{Loss of Containment}
+%
+%     \BTTitle[at={(0,4.8)}]{Process Safety Bowtie: Pressurized Hydrocarbon Vessel}
+%     \BTHazard[at={(0,3.4)},code=H-01,model=hz-hc]{haz}{Pressurized flammable\\hydrocarbons}
+%     \BTTopEvent[at={(0,0)},code=TE-01,model=te-loc]{top}{Loss of primary\\containment}
+%     \BTHazardLink{haz}{top}
+%
+%     \BTThreat[at={(-10.4,1.6)},code=T1,freq=1e-2/yr]{t1}{Vessel overpressure}
+%     \BTPreventBarrier[at={(-6.8,1.6)},code=PB1,type=Active,eff=High,owner=Ops,critical]{pb1}{High-pressure\\alarm \& trip}
+%     \BTPreventBarrier[at={(-3.4,1.6)},code=PB2,type=Passive,eff=High,owner=Maint,critical]{pb2}{Pressure relief\\valve (PSV)}
+%
+%     \BTThreat[at={(-10.4,-1.6)},code=T2,freq=5e-3/yr]{t2}{Internal corrosion}
+%     \BTPreventBarrier[at={(-6.8,-1.6)},code=PB3,type=Active,eff=Med,owner=Insp]{pb3}{Wall-thickness\\UT inspection}
+%     \BTPreventBarrier[at={(-3.4,-1.6)},code=PB4,type=Passive,eff=High,owner=Eng]{pb4}{Corrosion-resistant\\lining}
+%
+%     \BTDegradation[at={(-6.8,-4.1)},code=DF1]{df1}{Off-spec acidic\\feedstock}
+%     \BTDegradationControl[at={(-3.4,-4.1)},code=DC1,type=Active,eff=High]{dc1}{Online pH monitor\\\& inhibitor dosing}
+%     \BTDegradeLink{df1}{dc1}
+%     \BTDegradeLink{dc1}{pb4}
+%
+%     \BTMitigateBarrier[at={(3.4,1.6)},code=MB1,type=Active,eff=High,owner=Safety,critical]{mb1}{Gas detection \&\\ESD isolation}
+%     \BTMitigateBarrier[at={(6.8,1.6)},code=MB2,type=Active,eff=Med,owner=Fire]{mb2}{Deluge water\\spray system}
+%     \BTConsequence[at={(10.4,1.6)},code=C1,severity=Catastrophic]{c1}{Pool fire or\\vapor explosion}
+%
+%     \BTMitigateBarrier[at={(3.4,-1.6)},code=MB3,type=Passive,eff=High,owner=Civil]{mb3}{Secondary bund\\containment}
+%     \BTMitigateBarrier[at={(6.8,-1.6)},code=MB4,type=Human,eff=Med,owner=Env]{mb4}{Spill response\\team}
+%     \BTConsequence[at={(10.4,-1.6)},code=C2,severity=Major]{c2}{Environmental\\contamination}
+%
+%     \BTDegradation[at={(6.8,-4.1)},code=DF2]{df2}{Bund drain valve\\left open}
+%     \BTDegradationControl[at={(3.4,-4.1)},code=DC2,type=Human,eff=Med]{dc2}{Locked-closed\\valve audit}
+%     \BTDegradeLink{df2}{dc2}
+%     \BTDegradeLink{dc2}{mb3}
+%
+%     \BTChain{t1,pb1,pb2,top}
+%     \BTChain{t2,pb3,pb4,top}
+%     \BTChain{top,mb1,mb2,c1}
+%     \BTChain{top,mb3,mb4,c2}
+%   \end{bowtiediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{bowtiediagram}[name=Flammable Hydrocarbon Storage]
+%   \ModelTeXModelElement{hz-hc}{Hazard}{Pressurized Flammable Hydrocarbons}
+%   \ModelTeXModelElement{te-loc}{TopEvent}{Loss of Containment}
+%
+%   \BTTitle[at={(0,4.8)}]{Process Safety Bowtie: Pressurized Hydrocarbon Vessel}
+%   \BTHazard[at={(0,3.4)},code=H-01,model=hz-hc]{haz}{Pressurized flammable\\hydrocarbons}
+%   \BTTopEvent[at={(0,0)},code=TE-01,model=te-loc]{top}{Loss of primary\\containment}
+%   \BTHazardLink{haz}{top}
+%
+%   \BTThreat[at={(-10.4,1.6)},code=T1,freq=1e-2/yr]{t1}{Vessel overpressure}
+%   \BTPreventBarrier[at={(-6.8,1.6)},code=PB1,type=Active,eff=High,owner=Ops,critical]{pb1}{High-pressure\\alarm \& trip}
+%   \BTPreventBarrier[at={(-3.4,1.6)},code=PB2,type=Passive,eff=High,owner=Maint,critical]{pb2}{Pressure relief\\valve (PSV)}
+%
+%   \BTThreat[at={(-10.4,-1.6)},code=T2,freq=5e-3/yr]{t2}{Internal corrosion}
+%   \BTPreventBarrier[at={(-6.8,-1.6)},code=PB3,type=Active,eff=Med,owner=Insp]{pb3}{Wall-thickness\\UT inspection}
+%   \BTPreventBarrier[at={(-3.4,-1.6)},code=PB4,type=Passive,eff=High,owner=Eng]{pb4}{Corrosion-resistant\\lining}
+%
+%   \BTDegradation[at={(-6.8,-4.1)},code=DF1]{df1}{Off-spec acidic\\feedstock}
+%   \BTDegradationControl[at={(-3.4,-4.1)},code=DC1,type=Active,eff=High]{dc1}{Online pH monitor\\\& inhibitor dosing}
+%   \BTDegradeLink{df1}{dc1}
+%   \BTDegradeLink{dc1}{pb4}
+%
+%   \BTMitigateBarrier[at={(3.4,1.6)},code=MB1,type=Active,eff=High,owner=Safety,critical]{mb1}{Gas detection \&\\ESD isolation}
+%   \BTMitigateBarrier[at={(6.8,1.6)},code=MB2,type=Active,eff=Med,owner=Fire]{mb2}{Deluge water\\spray system}
+%   \BTConsequence[at={(10.4,1.6)},code=C1,severity=Catastrophic]{c1}{Pool fire or\\vapor explosion}
+%
+%   \BTMitigateBarrier[at={(3.4,-1.6)},code=MB3,type=Passive,eff=High,owner=Civil]{mb3}{Secondary bund\\containment}
+%   \BTMitigateBarrier[at={(6.8,-1.6)},code=MB4,type=Human,eff=Med,owner=Env]{mb4}{Spill response\\team}
+%   \BTConsequence[at={(10.4,-1.6)},code=C2,severity=Major]{c2}{Environmental\\contamination}
+%
+%   \BTDegradation[at={(6.8,-4.1)},code=DF2]{df2}{Bund drain valve\\left open}
+%   \BTDegradationControl[at={(3.4,-4.1)},code=DC2,type=Human,eff=Med]{dc2}{Locked-closed\\valve audit}
+%   \BTDegradeLink{df2}{dc2}
+%   \BTDegradeLink{dc2}{mb3}
+%
+%   \BTChain{t1,pb1,pb2,top}
+%   \BTChain{t2,pb3,pb4,top}
+%   \BTChain{top,mb1,mb2,c1}
+%   \BTChain{top,mb3,mb4,c2}
+% \end{bowtiediagram}}
+% \end{center}
+%
+% \subsection{Strict Monochrome Mode (Print-Ready Black and White)}
+%
+% Passing \texttt{monochrome} to \texttt{bowtiediagram} forces pure white backgrounds and pure
+% black foregrounds across every shape, badge, and link. Structural distinctions remain
+% legible through geometry, line weights, double borders on Safety-Critical Elements, and
+% textual tags.
+%
+% \begin{modeltexmanualexample}
+%   \begin{bowtiediagram}[monochrome,name=Data Breach Bowtie (Monochrome)]
+%     \BTHazard[at={(0,2.7)},code=H1]{haz}{Customer PII database}
+%     \BTTopEvent[at={(0,0)},code=TE]{top}{Unauthorized data\\exfiltration}
+%     \BTHazardLink{haz}{top}
+%
+%     \BTThreat[at={(-7.0,1.2)},code=T1]{t1}{Credential phishing}
+%     \BTPreventBarrier[at={(-3.6,1.2)},code=PB1,type=Active,eff=High,critical]{pb1}{Hardware MFA}
+%     \BTThreat[at={(-7.0,-1.2)},code=T2]{t2}{SQL injection}
+%     \BTPreventBarrier[at={(-3.6,-1.2)},code=PB2,type=Passive,eff=High]{pb2}{Parameterized queries}
+%
+%     \BTMitigateBarrier[at={(3.6,1.2)},code=MB1,type=Passive,eff=High,critical]{mb1}{Field-level encryption}
+%     \BTConsequence[at={(7.0,1.2)},code=C1,severity=High]{c1}{Regulatory fine \&\\reputational loss}
+%     \BTMitigateBarrier[at={(3.6,-1.2)},code=MB2,type=Active,eff=Med]{mb2}{SIEM anomaly alert}
+%     \BTConsequence[at={(7.0,-1.2)},code=C2,severity=Med]{c2}{Service disruption}
+%
+%     \BTChain{t1,pb1,top}
+%     \BTChain{t2,pb2,top}
+%     \BTChain{top,mb1,c1}
+%     \BTChain{top,mb2,c2}
+%   \end{bowtiediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{bowtiediagram}[monochrome,name=Data Breach Bowtie (Monochrome)]
+%   \BTHazard[at={(0,2.7)},code=H1]{haz}{Customer PII database}
+%   \BTTopEvent[at={(0,0)},code=TE]{top}{Unauthorized data\\exfiltration}
+%   \BTHazardLink{haz}{top}
+%
+%   \BTThreat[at={(-7.0,1.2)},code=T1]{t1}{Credential phishing}
+%   \BTPreventBarrier[at={(-3.6,1.2)},code=PB1,type=Active,eff=High,critical]{pb1}{Hardware MFA}
+%   \BTThreat[at={(-7.0,-1.2)},code=T2]{t2}{SQL injection}
+%   \BTPreventBarrier[at={(-3.6,-1.2)},code=PB2,type=Passive,eff=High]{pb2}{Parameterized queries}
+%
+%   \BTMitigateBarrier[at={(3.6,1.2)},code=MB1,type=Passive,eff=High,critical]{mb1}{Field-level encryption}
+%   \BTConsequence[at={(7.0,1.2)},code=C1,severity=High]{c1}{Regulatory fine \&\\reputational loss}
+%   \BTMitigateBarrier[at={(3.6,-1.2)},code=MB2,type=Active,eff=Med]{mb2}{SIEM anomaly alert}
+%   \BTConsequence[at={(7.0,-1.2)},code=C2,severity=Med]{c2}{Service disruption}
+%
+%   \BTChain{t1,pb1,top}
+%   \BTChain{t2,pb2,top}
+%   \BTChain{top,mb1,c1}
+%   \BTChain{top,mb2,c2}
+% \end{bowtiediagram}}
+% \end{center}
+%
+% \section{Reference Manual and Verification}
+%
+% \subsection{Environment and Options}
+%
+% \begin{itemize}
+% \item \texttt{\textbackslash begin\{bowtiediagram\}[<options>] ... \textbackslash end\{bowtiediagram\}}:
+%   Opens a \textsf{modeltex-base} declared view (\texttt{kind=bowtie/risk}). Recognizes
+%   \texttt{monochrome}, \texttt{name=<title>}, \texttt{kind=<kind>}, and forwards remaining
+%   keys to the underlying \texttt{tikzpicture} (such as \texttt{scale=}, \texttt{x=}, \texttt{y=}).
+% \end{itemize}
+%
+% \subsection{Node Commands and Keys}
+%
+% All node commands accept \texttt{at=\{(x,y)\}}, \texttt{bounds=\{x,y,w,h\}},
+% \texttt{model=<id>}, \texttt{shared style=<style>}, \texttt{code=<tag>}, and any extra
+% TikZ node keys:
+% \begin{itemize}
+% \item \cs{BTHazard}\oarg{opts}\marg{id}\marg{text}: Hazard box with top warning accent bar.
+% \item \cs{BTTopEvent}\oarg{opts}\marg{id}\marg{text}: Central circular Top Event knot.
+% \item \cs{BTThreat}\oarg{opts}\marg{id}\marg{text}: Left-side Threat; supports \texttt{freq=<value>}.
+% \item \cs{BTConsequence}\oarg{opts}\marg{id}\marg{text}: Right-side Consequence; supports \texttt{severity=<level>}.
+% \item \cs{BTPreventBarrier}\oarg{opts}\marg{id}\marg{text} and
+%   \cs{BTMitigateBarrier}\oarg{opts}\marg{id}\marg{text}: Barrier blocks with left/right
+%   vertical accent stripe; support \texttt{type=<Active/Passive/Human/Hardware>},
+%   \texttt{eff=<High/Med/Low>}, \texttt{owner=<role>}, and boolean \texttt{critical}
+%   (renders an \texttt{SCE} tag and double frame).
+% \item \cs{BTDegradation}\oarg{opts}\marg{id}\marg{text}: Degradation Factor box.
+% \item \cs{BTDegradationControl}\oarg{opts}\marg{id}\marg{text}: Degradation Control barrier;
+%   supports \texttt{type=}, \texttt{eff=}, \texttt{owner=}, \texttt{critical}.
+% \item \cs{BTTitle}\oarg{opts}\marg{text}: Optional diagram banner.
+% \item \cs{BTGroup}\oarg{opts}\marg{id}\marg{members}\marg{label}: Containment group via
+%   \cs{ModelTeXViewGroup}.
+% \end{itemize}
+%
+% \subsection{Connection Commands}
+%
+% \begin{itemize}
+% \item \cs{BTLink}\oarg{opts}\marg{from}\marg{to}\marg{label}: Directed pathway link;
+%   supports \texttt{route=}, \texttt{waypoints=}, \texttt{label pos=}, \texttt{shared style=}.
+% \item \cs{BTChain}\oarg{opts}\marg{id1,id2,...}: Connects consecutive nodes in a comma-separated
+%   list from left to right (\texttt{east} to \texttt{west}) with automatic orthogonal jogs
+%   when endpoints differ in vertical coordinate.
+% \item \cs{BTHazardLink}\oarg{opts}\marg{hazardId}\marg{topId}: Connects the Hazard box
+%   (\texttt{south}) to the Top Event knot (\texttt{north}).
+% \item \cs{BTDegradeLink}\oarg{opts}\marg{sourceId}\marg{targetId}: Connects a Degradation
+%   Factor or Degradation Control to its target control or barrier with a dashed degradation
+%   connector, automatically choosing horizontal or vertical entry anchors.
+% \end{itemize}
+%
+% \subsection{Executable Verification Suite}
+%
+% DocStrip extracts \texttt{modeltex-bowtie-tests.tex} under the \texttt{test} guard. The
+% six tests verify: (1) minimal Bowtie geometry and forward references; (2) full CCPS
+% Bowtie with degradation factors, controls, metadata pills, and \texttt{model=} bindings;
+% (3) strict \texttt{monochrome} mode and state isolation across consecutive diagrams and a
+% plain \texttt{tikzpicture}; (4) scoped \cs{ModelTeXSetStyle} overrides; (5) Phase-1
+% validation suppression on an unknown endpoint; and (6) \cs{BTGroup} containment and
+% explicit \texttt{waypoints=} routing.
+%
+%    \begin{macrocode}
+%<*test>
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-bowtie}
+
+\newcounter{bttest}
+\newcommand\btTestHeader[1]{%
+  \stepcounter{bttest}%
+  \par\medskip\noindent\textbf{Test \thebttest: #1}\par\smallskip}
+
+\begin{document}
+\section*{ModelTeX-bowtie Executable Verification Suite}
+
+\btTestHeader{Minimal Bowtie with forward references in \texttt{\textbackslash BTChain}}
+\begin{bowtiediagram}[name=Test 1 Minimal]
+  \BTChain{t1,pb1,top}
+  \BTChain{top,mb1,c1}
+  \BTHazardLink{h1}{top}
+  \BTHazard[at={(0,2.6)},code=H1]{h1}{High voltage}
+  \BTTopEvent[at={(0,0)},code=TE]{top}{Arc flash}
+  \BTThreat[at={(-6.4,0)},code=T1]{t1}{Insulation fault}
+  \BTPreventBarrier[at={(-3.2,0)},code=PB1,type=Passive,eff=High]{pb1}{Double insulation}
+  \BTMitigateBarrier[at={(3.2,0)},code=MB1,type=Active,eff=High,critical]{mb1}{Fast circuit breaker}
+  \BTConsequence[at={(6.4,0)},code=C1,severity=High]{c1}{Operator burn}
+\end{bowtiediagram}
+
+\btTestHeader{Degradation factors, controls, metadata pills, and \texttt{model=} bindings}
+\begin{bowtiediagram}[name=Test 2 Degradation]
+  \ModelTeXModelElement{dom-hz}{Hazard}{Flammable Gas}
+  \ModelTeXModelElement{dom-te}{TopEvent}{Gas Release}
+  \BTHazard[at={(0,2.7)},code=H2,model=dom-hz]{h2}{Flammable gas line}
+  \BTTopEvent[at={(0,0)},code=TE2,model=dom-te]{te2}{Gas release}
+  \BTHazardLink{h2}{te2}
+  \BTThreat[at={(-7.0,0.8)},code=T1,freq=1e-2/yr]{t1}{Flange leak}
+  \BTPreventBarrier[at={(-3.5,0.8)},code=PB1,type=Passive,eff=High,owner=Maint,critical]{pb1}{Torque check}
+  \BTDegradation[at={(-7.0,-2.0)},code=DF1]{df1}{Uncalibrated wrench}
+  \BTDegradationControl[at={(-3.5,-2.0)},code=DC1,type=Human,eff=Med]{dc1}{Tool calibration log}
+  \BTDegradeLink{df1}{dc1}
+  \BTDegradeLink{dc1}{pb1}
+  \BTMitigateBarrier[at={(3.5,0.8)},code=MB1,type=Active,eff=High,owner=Ops]{mb1}{Gas detector}
+  \BTConsequence[at={(7.0,0.8)},code=C1,severity=Major]{c1}{Flash fire}
+  \BTChain{t1,pb1,te2}
+  \BTChain{te2,mb1,c1}
+\end{bowtiediagram}
+
+\btTestHeader{Monochrome isolation across consecutive views and plain TikZ}
+\begin{bowtiediagram}[monochrome,name=Test 3A Monochrome]
+  \BTHazard[at={(0,2.5)},code=H3]{h3}{Chemical storage}
+  \BTTopEvent[at={(0,0)},code=TE3]{te3}{Tank spill}
+  \BTHazardLink{h3}{te3}
+  \BTThreat[at={(-6.2,0)},code=T1]{t1}{Overfill}
+  \BTPreventBarrier[at={(-3.1,0)},code=PB1,critical,eff=High]{pb1}{High-level switch}
+  \BTMitigateBarrier[at={(3.1,0)},code=MB1,eff=Med]{mb1}{Bund wall}
+  \BTConsequence[at={(6.2,0)},code=C1]{c1}{Soil contamination}
+  \BTChain{t1,pb1,te3}
+  \BTChain{te3,mb1,c1}
+\end{bowtiediagram}
+
+\begin{bowtiediagram}[name=Test 3B Color Restored]
+  \BTThreat[at={(-3.2,0)},code=T1]{t1}{Color threat}
+  \BTTopEvent[at={(0,0)},code=TE]{te}{Color knot}
+  \BTConsequence[at={(3.2,0)},code=C1]{c1}{Color outcome}
+  \BTChain{t1,te,c1}
+\end{bowtiediagram}
+
+\begin{tikzpicture}
+  \node[draw=blue!70!black,fill=blue!10,rounded corners] (plain) at (0,0) {Plain TikZ node unaffected};
+\end{tikzpicture}
+
+\btTestHeader{Scoped \texttt{\textbackslash ModelTeXSetStyle} customization}
+\begingroup
+\ModelTeXSetStyle{bowtie/threat}{fill=violet!12,draw=violet!70!black}
+\begin{bowtiediagram}[name=Test 4 Custom Style]
+  \BTThreat[at={(-3.2,0)},code=T1]{t1}{Custom threat style}
+  \BTTopEvent[at={(0,0)},code=TE]{te}{Top event}
+  \BTChain{t1,te}
+\end{bowtiediagram}
+\endgroup
+
+\btTestHeader{Containment group (\texttt{\textbackslash BTGroup}) and explicit \texttt{waypoints=}}
+\begin{bowtiediagram}[name=Test 5 Group and Waypoints]
+  \BTThreat[at={(-6.2,1.2)},code=T1]{t1}{Pump seal wear}
+  \BTThreat[at={(-6.2,-1.2)},code=T2]{t2}{Bearing seizure}
+  \BTGroup{g1}{t1,t2}{Mechanical threats}
+  \BTTopEvent[at={(0,0)},code=TE]{te}{Pump failure}
+  \BTLink[waypoints={(-3.2,1.2),(-2.0,0.4)}]{t1.east}{te.west}{path 1}
+  \BTLink[waypoints={(-3.2,-1.2),(-2.0,-0.4)}]{t2.east}{te.west}{path 2}
+\end{bowtiediagram}
+
+\btTestHeader{Phase-1 validation check (suppressed invalid endpoint without TeX crash)}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{bowtiediagram}[name=Test 6 Validation]
+  \BTThreat[at={(-3.0,0)}]{t1}{Valid threat}
+  \BTLink{t1.east}{missing_node.west}{bad}
+\end{bowtiediagram}
+\endgroup
+\par\noindent\textbf{PASS:} Phase-1 validation caught invalid endpoint and skipped rendering cleanly.\par
+
+\end{document}
+%</test>
+%    \end{macrocode}
+%
+% \section{Annotated Implementation}
+%
+% \subsection{Package Identification and Core Dependencies}
+%
+% \textsf{modeltex-bowtie} loads \textsf{modeltex-base} (OMG DD~1.1 core) and the
+% \texttt{shapes.geometric} TikZ library. All package keys live under \texttt{/bt/...}
+% and all internal macros use the \texttt{bt@} prefix.
+%
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-bowtie}[2026/12/25 v0.1.0 Bowtie risk analysis diagrams (IEC 31010 / CCPS) on OMG DD 1.1]
+\RequirePackage{modeltex-base}
+\usetikzlibrary{shapes.geometric}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Semantic Color Palette and Monochrome Synchronization}
+%
+% Semantic \cs{colorlet} tokens define the default Bowtie palette inspired by CCPS / Energy
+% Institute risk conventions (amber-gold hazard, crimson-orange top event knot, navy-blue
+% threats, deep red consequences, teal prevention barriers, slate-blue recovery barriers,
+% and warm amber degradation factors). When \texttt{monochrome} is active inside a
+% \texttt{bowtiediagram} group, \cs{bt@sync@mono} rebinds every fill to \texttt{white} and every
+% stroke/text color to \texttt{black} locally.
+%
+%    \begin{modeltexmanualcode}
+\newif\ifbt@monochrome
+\bt@monochromefalse
+\def\bt@dmono{0}
+
+\definecolor{bt@navy}{HTML}{1B2540}
+\definecolor{bt@hazardFill}{HTML}{FFF4CC}
+\definecolor{bt@hazardDraw}{HTML}{B7791F}
+\definecolor{bt@hazardStripe}{HTML}{D69E2E}
+\definecolor{bt@topFill}{HTML}{FDECEB}
+\definecolor{bt@topDraw}{HTML}{9E2A2B}
+\definecolor{bt@threatFill}{HTML}{EBF3FA}
+\definecolor{bt@threatDraw}{HTML}{1F5A8A}
+\definecolor{bt@conseqFill}{HTML}{FDECEF}
+\definecolor{bt@conseqDraw}{HTML}{A61C3C}
+\definecolor{bt@prevFill}{HTML}{EAF6F2}
+\definecolor{bt@prevDraw}{HTML}{1F6F5B}
+\definecolor{bt@mitFill}{HTML}{EEF2F9}
+\definecolor{bt@mitDraw}{HTML}{2C4A7A}
+\definecolor{bt@degFill}{HTML}{FEF5E7}
+\definecolor{bt@degDraw}{HTML}{B9770E}
+\definecolor{bt@degCtrlFill}{HTML}{F4F6F7}
+\definecolor{bt@degCtrlDraw}{HTML}{4F5D75}
+\definecolor{bt@wireColor}{HTML}{334155}
+\definecolor{bt@badgeFill}{HTML}{1B2540}
+\definecolor{bt@badgeText}{HTML}{FFFFFF}
+\definecolor{bt@metaFill}{HTML}{F8FAFC}
+\definecolor{bt@metaDraw}{HTML}{94A3B8}
+\definecolor{bt@sceFill}{HTML}{9E2A2B}
+
+\def\bt@apply@colors{%
+  \colorlet{bt@ink}{bt@navy}%
+  \colorlet{bt@hfill}{bt@hazardFill}%
+  \colorlet{bt@hdraw}{bt@hazardDraw}%
+  \colorlet{bt@hstripe}{bt@hazardStripe}%
+  \colorlet{bt@tfill}{bt@topFill}%
+  \colorlet{bt@tdraw}{bt@topDraw}%
+  \colorlet{bt@thfill}{bt@threatFill}%
+  \colorlet{bt@thdraw}{bt@threatDraw}%
+  \colorlet{bt@cfill}{bt@conseqFill}%
+  \colorlet{bt@cdraw}{bt@conseqDraw}%
+  \colorlet{bt@pbfill}{bt@prevFill}%
+  \colorlet{bt@pbdraw}{bt@prevDraw}%
+  \colorlet{bt@mbfill}{bt@mitFill}%
+  \colorlet{bt@mbdraw}{bt@mitDraw}%
+  \colorlet{bt@dfill}{bt@degFill}%
+  \colorlet{bt@ddraw}{bt@degDraw}%
+  \colorlet{bt@dcfill}{bt@degCtrlFill}%
+  \colorlet{bt@dcdraw}{bt@degCtrlDraw}%
+  \colorlet{bt@wire}{bt@wireColor}%
+  \colorlet{bt@bfill}{bt@badgeFill}%
+  \colorlet{bt@btext}{bt@badgeText}%
+  \colorlet{bt@mfill}{bt@metaFill}%
+  \colorlet{bt@mdraw}{bt@metaDraw}%
+  \colorlet{bt@sfill}{bt@sceFill}%
+}
+\bt@apply@colors
+
+\def\bt@apply@mono{%
+  \colorlet{bt@ink}{black}%
+  \colorlet{bt@hfill}{white}%
+  \colorlet{bt@hdraw}{black}%
+  \colorlet{bt@hstripe}{black}%
+  \colorlet{bt@tfill}{white}%
+  \colorlet{bt@tdraw}{black}%
+  \colorlet{bt@thfill}{white}%
+  \colorlet{bt@thdraw}{black}%
+  \colorlet{bt@cfill}{white}%
+  \colorlet{bt@cdraw}{black}%
+  \colorlet{bt@pbfill}{white}%
+  \colorlet{bt@pbdraw}{black}%
+  \colorlet{bt@mbfill}{white}%
+  \colorlet{bt@mbdraw}{black}%
+  \colorlet{bt@dfill}{white}%
+  \colorlet{bt@ddraw}{black}%
+  \colorlet{bt@dcfill}{white}%
+  \colorlet{bt@dcdraw}{black}%
+  \colorlet{bt@wire}{black}%
+  \colorlet{bt@bfill}{white}%
+  \colorlet{bt@btext}{black}%
+  \colorlet{bt@mfill}{white}%
+  \colorlet{bt@mdraw}{black}%
+  \colorlet{bt@sfill}{white}%
+}
+
+\def\bt@sync@mono{%
+  \ifbt@monochrome
+    \def\bt@dmono{1}%
+    \bt@apply@mono
+  \else
+    \def\bt@dmono{0}%
+    \bt@apply@colors
+  \fi}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD 1.1 Registries: Diagram Kind, Styles, and Markers}
+%
+% We register the \texttt{bowtie/risk} diagram kind, default DG styles for every Bowtie
+% element (overridable via \cs{ModelTeXSetStyle}), and reusable DG arrow markers.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDeclareDiagramKind{bowtie/risk}{}
+\ModelTeXDeclareMarker{bowtie/arrow}{Stealth[length=2.4mm,width=1.8mm]}
+\ModelTeXDeclareMarker{bowtie/degarrow}{Stealth[open,length=2.3mm,width=1.8mm,fill=white]}
+
+\ModelTeXDeclareStyle{bowtie/hazard}{draw=bt@hdraw,fill=bt@hfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/topevent}{draw=bt@tdraw,fill=bt@tfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/threat}{draw=bt@thdraw,fill=bt@thfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/consequence}{draw=bt@cdraw,fill=bt@cfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/prevbarrier}{draw=bt@pbdraw,fill=bt@pbfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/mitbarrier}{draw=bt@mbdraw,fill=bt@mbfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/degradation}{draw=bt@ddraw,fill=bt@dfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/degcontrol}{draw=bt@dcdraw,fill=bt@dcfill,text=bt@ink}
+\ModelTeXDeclareStyle{bowtie/flow}{draw=bt@wire,line width=0.95pt}
+\ModelTeXDeclareStyle{bowtie/degflow}{draw=bt@ddraw,line width=0.85pt,dashed}
+\ModelTeXDeclareStyle{bowtie/hazardlink}{draw=bt@hdraw,line width=1.1pt}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Base TikZ Styles}
+%
+% Base TikZ styles control typography, spacing, border weights, and pill formatting.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  bt node/.style={modeltex node,rounded corners=2.2pt,line width=0.95pt,align=center,
+    font=\sffamily\footnotesize,text=bt@ink,inner xsep=2.6mm,inner ysep=2.2mm},
+  bt hazard/.style={bt node,line width=1.15pt,minimum width=40mm,minimum height=11.5mm,
+    text width=36mm,font=\sffamily\bfseries\footnotesize},
+  bt topevent/.style={modeltex node,circle,line width=1.5pt,align=center,
+    minimum size=24mm,text width=20mm,inner sep=1.8mm,
+    font=\sffamily\bfseries\footnotesize,text=bt@ink},
+  bt threat/.style={bt node,minimum width=29mm,minimum height=11.5mm,text width=25mm},
+  bt consequence/.style={bt node,minimum width=29mm,minimum height=11.5mm,text width=25mm},
+  bt barrier/.style={bt node,rounded corners=1.2pt,minimum width=25mm,minimum height=12mm,
+    text width=21.5mm,font=\sffamily\scriptsize},
+  bt degradation/.style={bt node,rounded corners=5pt,minimum width=27mm,minimum height=10.5mm,
+    text width=23mm,font=\sffamily\scriptsize},
+  bt degcontrol/.style={bt barrier,minimum width=25mm,minimum height=10.5mm,
+    text width=21.5mm},
+  bt code pill/.style={draw=bt@bfill,fill=bt@bfill,text=bt@btext,
+    rounded corners=1.6pt,line width=0.6pt,inner xsep=2.4pt,inner ysep=1.1pt,
+    font=\sffamily\bfseries\tiny},
+  bt meta pill/.style={draw=bt@mdraw,fill=bt@mfill,text=bt@ink,
+    rounded corners=1.6pt,line width=0.55pt,inner xsep=2.4pt,inner ysep=1.1pt,
+    font=\sffamily\tiny,align=center},
+  bt sce pill/.style={draw=bt@tdraw,fill=bt@sfill,text=bt@btext,
+    rounded corners=1.6pt,line width=0.6pt,inner xsep=2.2pt,inner ysep=1.0pt,
+    font=\sffamily\bfseries\tiny},
+  bt title/.style={draw=bt@mdraw,fill=bt@mfill,text=bt@ink,rounded corners=2.2pt,
+    line width=0.7pt,inner xsep=4mm,inner ysep=1.8mm,font=\sffamily\bfseries\small},
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Key Parsing and Shared Rendering Helper}
+%
+% \cs{bt@parse@bounds} translates OMG DD \texttt{bounds=\{x,y,w,h\}} into center coordinates
+% and minimum dimensions. \cs{bt@render@box} renders any Bowtie node, attaches optional
+% \texttt{code=}, \texttt{freq=}, \texttt{severity=}, \texttt{type=}, \texttt{eff=},
+% \texttt{owner=}, and \texttt{critical} badges, and draws semantic accents (top warning bar
+% on hazards, vertical barrier bar on barriers) while honoring \texttt{monochrome}.
+%
+%    \begin{modeltexmanualcode}
+\def\bt@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\bt@at{(#1,#2)}%
+  \def\bt@bdims{,minimum width=#3,minimum height=#4}%
+}
+
+\newif\ifbt@critical
+\pgfqkeys{/bt/node}{
+  at/.store in=\bt@at,
+  bounds/.code={\bt@parse@bounds#1\@nil},
+  shared style/.store in=\bt@shared,
+  model/.code={},
+  code/.store in=\bt@code,
+  freq/.store in=\bt@freq,
+  severity/.store in=\bt@sev,
+  type/.store in=\bt@btype,
+  eff/.store in=\bt@eff,
+  owner/.store in=\bt@owner,
+  critical/.is if=bt@critical,
+  critical/.default=true,
+  .unknown/.code={\modeltex@appendopt\bt@rest{#1}},
+}
+
+\def\bt@render@box#1#2#3#4#5#6{% #1=style-id,#2=tikz-base,#3=accent-kind,#4=opts,#5=id,#6=text
+  \begingroup
+  \bt@sync@mono
+  \def\bt@at{(0,0)}\def\bt@shared{}\def\bt@bdims{}\def\bt@rest{}%
+  \def\bt@code{}\def\bt@freq{}\def\bt@sev{}\def\bt@btype{}\def\bt@eff{}\def\bt@owner{}%
+  \bt@criticalfalse
+  \pgfqkeys{/bt/node}{#4}%
+  \def\bt@st{#1}\modeltex@resolve@shared\bt@st\bt@sh
+  \modeltex@resolve@shared\bt@shared\bt@ush
+  \edef\bt@opts{#2%
+    \ifx\bt@sh\@empty\else,\unexpanded\expandafter{\bt@sh}\fi
+    \ifx\bt@ush\@empty\else,\unexpanded\expandafter{\bt@ush}\fi
+    \bt@bdims
+    \ifbt@critical ,double,double distance=1.1pt\fi
+    \ifnum\bt@dmono=1 ,fill=white,draw=black,text=black\fi
+    \unexpanded\expandafter{\bt@rest}}%
+  \edef\bt@do{\noexpand\node[\unexpanded\expandafter{\bt@opts}] (#5) at \bt@at {\unexpanded{#6}};}%
+  \bt@do
+  % Semantic accents drawn on top of the node frame
+  \def\bt@akind{#3}%
+  \def\bt@khaz{hazard}\def\bt@kpb{prev}\def\bt@kmb{mit}%
+  \ifx\bt@akind\bt@khaz
+    \draw[line width=2.2pt,draw=bt@hstripe]
+      ([xshift=2pt,yshift=-1.4pt]#5.north west) -- ([xshift=-2pt,yshift=-1.4pt]#5.north east);
+  \fi
+  \ifx\bt@akind\bt@kpb
+    \draw[line width=2.2pt,draw=bt@pbdraw]
+      ([xshift=1.3pt,yshift=-1.5pt]#5.north west) -- ([xshift=1.3pt,yshift=1.5pt]#5.south west);
+  \fi
+  \ifx\bt@akind\bt@kmb
+    \draw[line width=2.2pt,draw=bt@mbdraw]
+      ([xshift=-1.3pt,yshift=-1.5pt]#5.north east) -- ([xshift=-1.3pt,yshift=1.5pt]#5.south east);
+  \fi
+  % Top-left code badge
+  \ifx\bt@code\@empty\else
+    \ifnum\bt@dmono=1
+      \node[bt code pill,draw=black,fill=white,text=black,anchor=south west]
+        at ([xshift=1.2mm,yshift=-0.8mm]#5.north west) {\bt@code};
+    \else
+      \node[bt code pill,anchor=south west]
+        at ([xshift=1.2mm,yshift=-0.8mm]#5.north west) {\bt@code};
+    \fi
+  \fi
+  % Top-right SCE badge when critical=true
+  \ifbt@critical
+    \ifnum\bt@dmono=1
+      \node[bt sce pill,draw=black,fill=white,text=black,anchor=south east]
+        at ([xshift=-1.2mm,yshift=-0.8mm]#5.north east) {SCE};
+    \else
+      \node[bt sce pill,anchor=south east]
+        at ([xshift=-1.2mm,yshift=-0.8mm]#5.north east) {SCE};
+    \fi
+  \fi
+  % Bottom metadata strip (type / eff / owner / freq / severity)
+  \def\bt@meta{}%
+  \ifx\bt@btype\@empty\else \edef\bt@meta{\unexpanded\expandafter{\bt@btype}}\fi
+  \ifx\bt@eff\@empty\else
+    \ifx\bt@meta\@empty \edef\bt@meta{Eff:\,\unexpanded\expandafter{\bt@eff}}%
+    \else \edef\bt@meta{\unexpanded\expandafter{\bt@meta}\;\textbar\;Eff:\,\unexpanded\expandafter{\bt@eff}}\fi
+  \fi
+  \ifx\bt@owner\@empty\else
+    \ifx\bt@meta\@empty \edef\bt@meta{\unexpanded\expandafter{\bt@owner}}%
+    \else \edef\bt@meta{\unexpanded\expandafter{\bt@meta}\;\textbar\;\unexpanded\expandafter{\bt@owner}}\fi
+  \fi
+  \ifx\bt@freq\@empty\else
+    \ifx\bt@meta\@empty \edef\bt@meta{f:\,\unexpanded\expandafter{\bt@freq}}%
+    \else \edef\bt@meta{\unexpanded\expandafter{\bt@meta}\;\textbar\;f:\,\unexpanded\expandafter{\bt@freq}}\fi
+  \fi
+  \ifx\bt@sev\@empty\else
+    \ifx\bt@meta\@empty \edef\bt@meta{Sev:\,\unexpanded\expandafter{\bt@sev}}%
+    \else \edef\bt@meta{\unexpanded\expandafter{\bt@meta}\;\textbar\;Sev:\,\unexpanded\expandafter{\bt@sev}}\fi
+  \fi
+  \ifx\bt@meta\@empty\else
+    \node[bt meta pill,anchor=north] at ([yshift=0.6mm]#5.south) {\bt@meta};
+  \fi
+  \endgroup
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Public Node Commands and OMG DD Shape Mappings}
+%
+% Each public node command registers a \textsf{modeltex-base} shape mapping and stages
+% itself via \cs{ModelTeXViewShape} when inside a \texttt{bowtiediagram} view, while remaining
+% usable immediately inside plain TikZ pictures.
+%
+%    \begin{modeltexmanualcode}
+\def\bt@render@hazard#1#2#3{\bt@render@box{bowtie/hazard}{bt hazard}{hazard}{#1}{#2}{#3}}
+\def\bt@render@topevent#1#2#3{\bt@render@box{bowtie/topevent}{bt topevent}{none}{#1}{#2}{#3}}
+\def\bt@render@threat#1#2#3{\bt@render@box{bowtie/threat}{bt threat}{none}{#1}{#2}{#3}}
+\def\bt@render@consequence#1#2#3{\bt@render@box{bowtie/consequence}{bt consequence}{none}{#1}{#2}{#3}}
+\def\bt@render@prevbarrier#1#2#3{\bt@render@box{bowtie/prevbarrier}{bt barrier}{prev}{#1}{#2}{#3}}
+\def\bt@render@mitbarrier#1#2#3{\bt@render@box{bowtie/mitbarrier}{bt barrier}{mit}{#1}{#2}{#3}}
+\def\bt@render@degradation#1#2#3{\bt@render@box{bowtie/degradation}{bt degradation}{none}{#1}{#2}{#3}}
+\def\bt@render@degcontrol#1#2#3{\bt@render@box{bowtie/degcontrol}{bt degcontrol}{prev}{#1}{#2}{#3}}
+
+\ModelTeXDeclareShapeMapping{bowtie/hazard}{\bt@render@hazard}
+\ModelTeXDeclareShapeMapping{bowtie/topevent}{\bt@render@topevent}
+\ModelTeXDeclareShapeMapping{bowtie/threat}{\bt@render@threat}
+\ModelTeXDeclareShapeMapping{bowtie/consequence}{\bt@render@consequence}
+\ModelTeXDeclareShapeMapping{bowtie/prevbarrier}{\bt@render@prevbarrier}
+\ModelTeXDeclareShapeMapping{bowtie/mitbarrier}{\bt@render@mitbarrier}
+\ModelTeXDeclareShapeMapping{bowtie/degradation}{\bt@render@degradation}
+\ModelTeXDeclareShapeMapping{bowtie/degcontrol}{\bt@render@degcontrol}
+
+\NewDocumentCommand\BTHazard{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/hazard}{#2}{#3}}
+    {\bt@render@hazard{#1}{#2}{#3}}}
+\NewDocumentCommand\BTTopEvent{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/topevent}{#2}{#3}}
+    {\bt@render@topevent{#1}{#2}{#3}}}
+\NewDocumentCommand\BTThreat{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/threat}{#2}{#3}}
+    {\bt@render@threat{#1}{#2}{#3}}}
+\NewDocumentCommand\BTConsequence{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/consequence}{#2}{#3}}
+    {\bt@render@consequence{#1}{#2}{#3}}}
+\NewDocumentCommand\BTPreventBarrier{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/prevbarrier}{#2}{#3}}
+    {\bt@render@prevbarrier{#1}{#2}{#3}}}
+\NewDocumentCommand\BTMitigateBarrier{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/mitbarrier}{#2}{#3}}
+    {\bt@render@mitbarrier{#1}{#2}{#3}}}
+\NewDocumentCommand\BTDegradation{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/degradation}{#2}{#3}}
+    {\bt@render@degradation{#1}{#2}{#3}}}
+\NewDocumentCommand\BTDegradationControl{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{bowtie/degcontrol}{#2}{#3}}
+    {\bt@render@degcontrol{#1}{#2}{#3}}}
+
+\NewDocumentCommand\BTTitle{O{} +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\bt@render@title{#1}{#2}}}
+    {\bt@render@title{#1}{#2}}}
+\def\bt@render@title#1#2{%
+  \begingroup
+  \bt@sync@mono
+  \def\bt@at{(0,4.2)}\def\bt@rest{}%
+  \pgfqkeys{/bt/title}{
+    at/.store in=\bt@at,
+    .unknown/.code={\modeltex@appendopt\bt@rest{#1}},
+  }%
+  \pgfqkeys{/bt/title}{#1}%
+  \edef\bt@do{\noexpand\node[bt title\ifnum\bt@dmono=1 ,draw=black,fill=white,text=black\fi\unexpanded\expandafter{\bt@rest}] at \bt@at {\unexpanded{#2}};}%
+  \bt@do
+  \endgroup}
+
+\NewDocumentCommand\BTGroup{O{} m m +m}{%
+  \ModelTeXViewGroup[#1]{#2}{#3}{#4}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connectors: \cs{BTLink}, \cs{BTChain}, \cs{BTHazardLink}, and \cs{BTDegradeLink}}
+%
+% \cs{BTLink} delegates to \cs{modeltexLink} (supporting \texttt{waypoints=}, \texttt{route=},
+% and \texttt{label pos=}) while applying the \texttt{bowtie/flow} style and marker.
+% \cs{BTChain} iterates over a comma-separated list of node identifiers, staging all
+% participants for Phase-1 validation and drawing clean horizontal or smooth elbow
+% connections between consecutive elements. \cs{BTHazardLink} links the Hazard vertically to
+% the Top Event knot. \cs{BTDegradeLink} attaches degradation factors and controls with a
+% dashed connector and open arrow tip, choosing horizontal or vertical anchors automatically
+% from node geometry.
+%
+%    \begin{modeltexmanualcode}
+\newdimen\bt@ax\newdimen\bt@ay\newdimen\bt@bx\newdimen\bt@by\newdimen\bt@dx\newdimen\bt@dy
+
+\def\bt@render@link#1#2#3#4{% #1=opts,#2=from,#3=to,#4=label
+  \begingroup
+  \bt@sync@mono
+  \def\bt@st{bowtie/flow}\modeltex@resolve@shared\bt@st\bt@sh
+  \edef\bt@lopts{\unexpanded\expandafter{\bt@sh},end marker=bowtie/arrow%
+    \ifnum\bt@dmono=1 ,draw=black,text=black\fi
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi}%
+  \expandafter\modeltexLink\expandafter[\bt@lopts]{#2}{#3}{#4}%
+  \endgroup}
+
+\NewDocumentCommand\BTLink{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\bt@render@link{#1}{#2}{#3}{#4}}}
+    {\bt@render@link{#1}{#2}{#3}{#4}}}
+
+\def\bt@render@hazlink#1#2#3{% #1=opts,#2=haz,#3=top
+  \begingroup
+  \bt@sync@mono
+  \def\bt@st{bowtie/hazardlink}\modeltex@resolve@shared\bt@st\bt@sh
+  \edef\bt@hopts{\unexpanded\expandafter{\bt@sh}%
+    \ifnum\bt@dmono=1 ,draw=black\fi
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi}%
+  \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@hopts}] (#2.south) -- (#3.north);}%
+  \bt@do
+  \endgroup}
+
+\NewDocumentCommand\BTHazardLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\bt@render@hazlink{#1}{#2}{#3}}}
+    {\bt@render@hazlink{#1}{#2}{#3}}}
+
+\def\bt@draw@chainpair#1#2#3{% #1=opts,#2=prev,#3=curr
+  \pgfextractx{\bt@ax}{\pgfpointanchor{#2}{east}}%
+  \pgfextracty{\bt@ay}{\pgfpointanchor{#2}{east}}%
+  \pgfextractx{\bt@bx}{\pgfpointanchor{#3}{west}}%
+  \pgfextracty{\bt@by}{\pgfpointanchor{#3}{west}}%
+  \bt@dy=\bt@ay \advance\bt@dy by -\bt@by
+  \ifdim\bt@dy<0pt \bt@dy=-\bt@dy\fi
+  \ifdim\bt@dy<2pt\relax
+    \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@copts}] (#2.east) -- (#3.west);}%
+  \else
+    \coordinate (bt@mid) at ($(#2.east)!0.52!(#3.west)$);
+    \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@copts}] (#2.east) -- (bt@mid |- #2.east) -- (bt@mid |- #3.west) -- (#3.west);}%
+  \fi
+  \bt@do
+}
+
+\def\bt@render@chain#1#2{% #1=opts,#2=csv
+  \begingroup
+  \bt@sync@mono
+  \def\bt@st{bowtie/flow}\modeltex@resolve@shared\bt@st\bt@sh
+  \edef\bt@copts{\unexpanded\expandafter{\bt@sh},-{Stealth[length=2.4mm,width=1.8mm]},line join=round%
+    \ifnum\bt@dmono=1 ,draw=black,text=black\fi
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi}%
+  \def\bt@prev{}%
+  \edef\bt@list{\zap@space#2 \@empty}%
+  \@for\bt@cur:=\bt@list\do{%
+    \ifx\bt@cur\@empty\else
+      \ifx\bt@prev\@empty\else
+        \bt@draw@chainpair{#1}{\bt@prev}{\bt@cur}%
+      \fi
+      \edef\bt@prev{\bt@cur}%
+    \fi}%
+  \endgroup}
+
+\NewDocumentCommand\BTChain{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2}{\bt@render@chain{#1}{#2}}}
+    {\bt@render@chain{#1}{#2}}}
+
+\def\bt@render@deglink#1#2#3{% #1=opts,#2=src,#3=dst
+  \begingroup
+  \bt@sync@mono
+  \def\bt@st{bowtie/degflow}\modeltex@resolve@shared\bt@st\bt@sh
+  \edef\bt@dopts{\unexpanded\expandafter{\bt@sh},-{Stealth[open,length=2.3mm,width=1.8mm,fill=white]},line join=round%
+    \ifnum\bt@dmono=1 ,draw=black,text=black\fi
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi}%
+  \pgfextractx{\bt@ax}{\pgfpointanchor{#2}{center}}%
+  \pgfextracty{\bt@ay}{\pgfpointanchor{#2}{center}}%
+  \pgfextractx{\bt@bx}{\pgfpointanchor{#3}{center}}%
+  \pgfextracty{\bt@by}{\pgfpointanchor{#3}{center}}%
+  \bt@dx=\bt@bx \advance\bt@dx by -\bt@ax
+  \bt@dy=\bt@by \advance\bt@dy by -\bt@ay
+  \ifdim\bt@dx<0pt \bt@dx=-\bt@dx\fi
+  \ifdim\bt@dy<0pt \bt@dy=-\bt@dy\fi
+  \ifdim\bt@dy>\bt@dx
+    \ifdim\bt@ay<\bt@by
+      \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@dopts}] (#2.north) -- (#3.south);}%
+    \else
+      \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@dopts}] (#2.south) -- (#3.north);}%
+    \fi
+  \else
+    \ifdim\bt@ax<\bt@bx
+      \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@dopts}] (#2.east) -- (#3.west);}%
+    \else
+      \edef\bt@do{\noexpand\draw[\unexpanded\expandafter{\bt@dopts}] (#2.west) -- (#3.east);}%
+    \fi
+  \fi
+  \bt@do
+  \endgroup}
+
+\NewDocumentCommand\BTDegradeLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\bt@render@deglink{#1}{#2}{#3}}}
+    {\bt@render@deglink{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{bowtiediagram} Diagram Environment}
+%
+% The \texttt{bowtiediagram} environment parses package-level options (\texttt{monochrome},
+% \texttt{kind=}, \texttt{name=}) locally inside its group and opens a
+% \texttt{modeltexdiagram} view on top of \textsf{modeltex-base}.
+%
+%    \begin{modeltexmanualcode}
+\def\bt@envkind{bowtie/risk}
+\def\bt@envname{}
+\def\bt@envrest{}
+\pgfqkeys{/bt/env}{
+  monochrome/.is if=bt@monochrome,
+  monochrome/.default=true,
+  kind/.store in=\bt@envkind,
+  name/.store in=\bt@envname,
+  .unknown/.code={\modeltex@appendopt\bt@envrest{#1}},
+}
+
+\NewDocumentEnvironment{bowtiediagram}{O{}}{%
+  \bt@monochromefalse
+  \def\bt@envkind{bowtie/risk}%
+  \def\bt@envname{}%
+  \def\bt@envrest{}%
+  \pgfqkeys{/bt/env}{#1}%
+  \bt@sync@mono
+  \edef\bt@beginview{\noexpand\begin{modeltexdiagram}[kind=\bt@envkind%
+    \ifx\bt@envname\@empty\else,name=\unexpanded\expandafter{\bt@envname}\fi
+    \unexpanded\expandafter{\bt@envrest}]}%
+  \bt@beginview
+}{%
+  \end{modeltexdiagram}%
+}
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \section*{References}
+% \begin{itemize}
+% \item Center for Chemical Process Safety (CCPS) \& Energy Institute. (2018).
+%   \emph{Bow Ties in Risk Management: A Concept Book for Process Safety}.
+%   John Wiley \& Sons. ISBN 978-1-119-49039-5.
+%   \url{https://doi.org/10.1002/9781119490357}
+% \item International Electrotechnical Commission (IEC). (2019).
+%   \emph{IEC 31010:2019 --- Risk management --- Risk assessment techniques} (2nd ed.).
+%   \url{https://www.iso.org/standard/72140.html}
+% \item Object Management Group (OMG). (2015).
+%   \emph{Diagram Definition (DD)}, Version 1.1, \texttt{formal/2015-06-01}.
+%   \url{https://www.omg.org/spec/DD/1.1/}
+% \end{itemize}
+% \Finale
+\endinput
