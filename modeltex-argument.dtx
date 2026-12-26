@@ -444,7 +444,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-argument}[2026/12/21 v0.1.0 Argumentation Diagrams with TikZ]
+\ProvidesPackage{modeltex-argument}[2026/12/26 v0.2.0 Argumentation Diagrams (Toulmin, Dung, Maps, AIF, Carneades) with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
 \definecolor{argink}{HTML}{1B2540}
@@ -565,6 +565,12 @@
   \modeltexDefaultRoute{straight}%
   \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
 \ModelTeXDeclareDiagramKind{argument/map}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ModelTeXDeclareDiagramKind{argument/aif}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ModelTeXDeclareDiagramKind{argument/carneades}{%
   \modeltexDefaultRoute{straight}%
   \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
 \ExplSyntaxOff
@@ -706,6 +712,12 @@
   {\endmodeltexdiagram\endgroup}
 \NewDocumentEnvironment{argumentmap}{O{}}
   {\arg@begin@diagram{argument/map}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{aifdiagram}{O{}}
+  {\arg@begin@diagram{argument/aif}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{carneadesdiagram}{O{}}
+  {\arg@begin@diagram{argument/carneades}{#1}}
   {\endmodeltexdiagram\endgroup}
 %    \end{modeltexmanualcode}
 %
@@ -1280,6 +1292,184 @@
     {\arg@draw@linked{#1}{#2}{#3}}}
 %    \end{modeltexmanualcode}
 %
+% \subsection{Profile 4: Argument Interchange Format (AIF, Ches\~nevar et al., 2006)}
+%
+% Implements I-nodes (\cs{AIFInfo}) and S-nodes (\cs{AIFRule} RA,
+% \cs{AIFConflict} CA, \cs{AIFPreference} PA, \cs{AIFTransition} TA) with
+% directed \cs{AIFEdge} connectors.
+%
+%    \begin{modeltexmanualcode}
+\usetikzlibrary{shapes.geometric}
+\ModelTeXDeclareStyle{argument/aif-info}{}
+\ModelTeXDeclareStyle{argument/aif-rule}{}
+\ModelTeXDeclareStyle{argument/aif-conflict}{}
+\ModelTeXDeclareStyle{argument/aif-pref}{}
+\ModelTeXDeclareStyle{argument/aif-trans}{}
+\ModelTeXDeclareStyle{argument/aif-edge}{}
+
+\tikzset{
+  arg aif info/.style={
+    rounded corners=4pt,draw=blue!70!black,fill=blue!8,line width=0.85pt,
+    minimum width=2.8cm,minimum height=1.0cm,inner xsep=5pt,inner ysep=4pt,
+    align=center,font=\sffamily\footnotesize,text=black
+  },
+  arg aif snode/.style={
+    diamond,aspect=1.65,line width=0.85pt,minimum width=1.8cm,minimum height=1.05cm,
+    inner sep=2pt,align=center,font=\sffamily\bfseries\scriptsize,text=black
+  },
+  arg aif ra/.style={arg aif snode,draw=green!55!black,fill=green!10},
+  arg aif ca/.style={arg aif snode,draw=red!70!black,fill=red!10},
+  arg aif pa/.style={arg aif snode,draw=orange!80!black,fill=orange!12},
+  arg aif ta/.style={arg aif snode,draw=violet!75!black,fill=violet!10},
+  arg aif edge/.style={draw=black!80,line width=0.85pt,-{Stealth[length=2.2mm,width=1.6mm]}}
+}
+\def\arg@render@aifnode#1#2#3#4#5#6{% #1=style, #2=stkey, #3=badge, #4=opts, #5=id, #6=text
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/shape}{#4}%
+  \def\arg@st{#2}\modeltex@resolve@shared\arg@st\arg@sh
+  \modeltex@resolve@shared\arg@shared\arg@ush
+  \edef\arg@opts{#1%
+    \ifx\arg@sh\@empty\else,\unexpanded\expandafter{\arg@sh}\fi
+    \ifx\arg@ush\@empty\else,\unexpanded\expandafter{\arg@ush}\fi
+    \arg@bdims
+    \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\arg@col\@empty\else,fill=\arg@col\fi
+    \fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#5) at \arg@at {%
+    {\noexpand\tiny\noexpand\bfseries #3}\noexpand\\[1pt]\unexpanded{#6}};}%
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\AIFInfo{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif info}{argument/aif-info}{I-node}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif info}{argument/aif-info}{I-node}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFRule{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif ra}{argument/aif-rule}{RA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif ra}{argument/aif-rule}{RA}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFConflict{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif ca}{argument/aif-conflict}{CA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif ca}{argument/aif-conflict}{CA}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFPreference{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif pa}{argument/aif-pref}{PA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif pa}{argument/aif-pref}{PA}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFTransition{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif ta}{argument/aif-trans}{TA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif ta}{argument/aif-trans}{TA}{#1}{#2}{#3}}}
+\def\arg@aif@lbl{}\def\arg@aif@rest{}
+\pgfqkeys{/arg/aifedge}{
+  label/.store in=\arg@aif@lbl,
+  .unknown/.code={\modeltex@appendopt\arg@aif@rest{#1}}}
+\def\arg@render@aifedge#1#2#3{%
+  \begingroup
+  \arg@sync@mono
+  \def\arg@aif@lbl{}\def\arg@aif@rest{}%
+  \pgfqkeys{/arg/aifedge}{#1}%
+  \edef\arg@opts{arg aif edge\ifnum\arg@dmono=1 ,draw=black\fi\unexpanded\expandafter{\arg@aif@rest}}%
+  \ifx\arg@aif@lbl\@empty
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#2) to (#3);}%
+  \else
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#2) to node[font=\noexpand\sffamily\noexpand\scriptsize,fill=white,inner sep=1.4pt] {\unexpanded\expandafter{\arg@aif@lbl}} (#3);}%
+  \fi
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\AIFEdge{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@aifedge{#1}{#2}{#3}}}{\arg@render@aifedge{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 5: Carneades Argumentation Model (Gordon, Prakken \& Walton, 2007)}
+%
+% Implements statements with dialectical status (\texttt{stated},
+% \texttt{questioned}, \texttt{accepted}, \texttt{rejected}) and proof
+% standards (\texttt{SE}, \texttt{PE}, \texttt{CCE}, \texttt{BRD}), pro/con
+% argument nodes, and typed premise, assumption, exception, and conclusion
+% edges.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDeclareStyle{argument/carn-stmt}{}
+\ModelTeXDeclareStyle{argument/carn-arg}{}
+\tikzset{
+  arg carn base/.style={
+    rounded corners=3pt,line width=0.9pt,minimum width=2.8cm,minimum height=1.05cm,
+    inner xsep=5pt,inner ysep=4pt,align=center,font=\sffamily\footnotesize,text=black
+  },
+  arg carn stated/.style={arg carn base,draw=black!65,fill=black!4},
+  arg carn questioned/.style={arg carn base,densely dotted,draw=orange!80!black,fill=orange!10},
+  arg carn accepted/.style={arg carn base,double,double distance=1.2pt,draw=green!55!black,fill=green!10},
+  arg carn rejected/.style={arg carn base,dashed,draw=red!70!black,fill=red!10},
+  arg carn pro/.style={circle,draw=green!55!black,fill=green!12,line width=0.9pt,minimum size=8.5mm,inner sep=1pt,font=\sffamily\bfseries\scriptsize,text=black},
+  arg carn con/.style={circle,draw=red!70!black,fill=red!12,line width=0.9pt,minimum size=8.5mm,inner sep=1pt,font=\sffamily\bfseries\scriptsize,text=black}
+}
+\def\arg@cstatus{stated}\def\arg@cstd{}\def\arg@ckind{pro}
+\pgfqkeys{/arg/carn}{
+  at/.store in=\arg@at,
+  bounds/.code={\arg@parse@bounds#1\@nil},
+  status/.store in=\arg@cstatus,
+  standard/.store in=\arg@cstd,
+  kind/.store in=\arg@ckind,
+  shared style/.store in=\arg@shared,
+  model/.code={},
+  color/.store in=\arg@col,
+  .unknown/.code={\modeltex@appendopt\arg@rest{#1}}}
+\def\arg@cst@stated{arg carn stated}\def\arg@cst@questioned{arg carn questioned}
+\def\arg@cst@accepted{arg carn accepted}\def\arg@cst@rejected{arg carn rejected}
+\def\arg@cslbl@stated{STATED}\def\arg@cslbl@questioned{QUESTIONED}
+\def\arg@cslbl@accepted{ACCEPTED}\def\arg@cslbl@rejected{REJECTED}
+\def\arg@render@carnstmt#1#2#3{%
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@cstatus{stated}\def\arg@cstd{}\def\arg@col{}%
+  \def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/carn}{#1}%
+  \@ifundefined{arg@cst@\arg@cstatus}{\PackageError{modeltex-argument}{Unknown Carneades status `\arg@cstatus'}{}}{}%
+  \edef\arg@cs{\csname arg@cst@\arg@cstatus\endcsname}%
+  \edef\arg@cl{\csname arg@cslbl@\arg@cstatus\endcsname}%
+  \edef\arg@opts{\arg@cs\arg@bdims
+    \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\else\ifx\arg@col\@empty\else,fill=\arg@col\fi\fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@hdr{\arg@cl\ifx\arg@cstd\@empty\else\ [\unexpanded\expandafter{\arg@cstd}]\fi}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#2) at \arg@at {%
+    {\noexpand\tiny\noexpand\bfseries \unexpanded\expandafter{\arg@hdr}}\noexpand\\[1.5pt]\unexpanded{#3}};}%
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\CarnStatement{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@carnstmt{#1}{#2}{#3}}}{\arg@render@carnstmt{#1}{#2}{#3}}}
+\def\arg@ck@pro{arg carn pro}\def\arg@ck@con{arg carn con}
+\def\arg@render@carnarg#1#2#3{%
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@ckind{pro}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/carn}{#1}%
+  \@ifundefined{arg@ck@\arg@ckind}{\PackageError{modeltex-argument}{Unknown Carneades argument kind `\arg@ckind'}{}}{}%
+  \edef\arg@cs{\csname arg@ck@\arg@ckind\endcsname}%
+  \edef\arg@opts{\arg@cs\arg@bdims
+    \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#2) at \arg@at {\unexpanded{#3}};}%
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\CarnArgument{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@carnarg{#1}{#2}{#3}}}{\arg@render@carnarg{#1}{#2}{#3}}}
+
+\def\arg@render@carnedge#1#2#3#4#5{% #1=style, #2=default lbl, #3=opts, #4=src, #5=dst
+  \begingroup
+  \arg@sync@mono
+  \def\arg@aif@lbl{#2}\def\arg@aif@rest{}%
+  \pgfqkeys{/arg/aifedge}{#3}%
+  \edef\arg@opts{#1\ifnum\arg@dmono=1 ,draw=black\fi\unexpanded\expandafter{\arg@aif@rest}}%
+  \ifx\arg@aif@lbl\@empty
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#4) to (#5);}%
+  \else
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#4) to node[font=\noexpand\sffamily\noexpand\scriptsize,fill=white,inner sep=1.4pt] {\unexpanded\expandafter{\arg@aif@lbl}} (#5);}%
+  \fi
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\CarnPremise{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge}{}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\CarnAssumption{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge,dashed}{assump.}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge,dashed}{assump.}{#1}{#2}{#3}}}
+\NewDocumentCommand\CarnException{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge,densely dotted,draw=red!70!black}{except.}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge,densely dotted,draw=red!70!black}{except.}{#1}{#2}{#3}}}
+\NewDocumentCommand\CarnConcludes{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge,line width=1.0pt}{}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge,line width=1.0pt}{}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
 % \iffalse
 %</package>
 %<*test>
@@ -1399,7 +1589,32 @@
 \begin{tikzpicture}
   \node[draw] (plain) at (0,0) {Plain TikZ};
 \end{tikzpicture}
-\typeout{ARGUMENT TEST omgdd-val passed}
+% Test 6: AIF and Carneades profiles (v0.2.0)
+\begin{aifdiagram}[name=arg-aif]
+  \AIFInfo[at={(0,1.2)}]{i1}{Expert testified\\$X$ is safe}
+  \AIFInfo[at={(0,-1.2)}]{i2}{Expert is in\\domain $D$}
+  \AIFRule[at={(4.4,0)}]{ra1}{Expert\\Opinion}
+  \AIFInfo[at={(8.8,0)}]{i3}{$X$ is safe}
+  \AIFConflict[at={(8.8,-2.4)}]{ca1}{Bias\\Conflict}
+  \AIFInfo[at={(4.4,-2.4)}]{i4}{Expert has\\financial tie}
+  \AIFEdge{i1}{ra1}
+  \AIFEdge{i2}{ra1}
+  \AIFEdge{ra1}{i3}
+  \AIFEdge{i4}{ca1}
+  \AIFEdge{ca1}{ra1}
+\end{aifdiagram}
+\begin{carneadesdiagram}[monochrome,name=arg-carn]
+  \CarnStatement[at={(0,1.6)},status=accepted]{p1}{Signed contract}
+  \CarnStatement[at={(0,0)},status=questioned]{p2}{Mental capacity}
+  \CarnStatement[at={(0,-1.6)},status=rejected]{p3}{Coercion present}
+  \CarnArgument[at={(4.6,0)},kind=pro]{a1}{$a_1$ (+)}
+  \CarnStatement[at={(8.8,0)},status=accepted,standard=PE]{c1}{Contract is\\valid}
+  \CarnPremise{p1}{a1}
+  \CarnAssumption{p2}{a1}
+  \CarnException{p3}{a1}
+  \CarnConcludes{a1}{c1}
+\end{carneadesdiagram}
+\typeout{ARGUMENT TEST aif-carneades passed}
 \end{document}
 %</test>
 % \fi
