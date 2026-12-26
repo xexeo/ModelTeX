@@ -98,6 +98,7 @@
     { slug: 'modeltex-spem',       short: 'SPEM',            full: 'modeltex-spem',       url: 'https://xexeo.github.io/ModelTeX-spem/',       hasPt: true },
     { slug: 'modeltex-ssm',        short: 'SSM',             full: 'modeltex-ssm',        url: 'https://xexeo.github.io/ModelTeX-ssm/',        hasPt: true },
     { slug: 'modeltex-story',      short: 'Story',           full: 'modeltex-story',      url: 'https://xexeo.github.io/ModelTeX-story/',      hasPt: true },
+    { slug: 'modeltex-stpa',       short: 'STPA',            full: 'modeltex-stpa',       url: 'https://xexeo.github.io/ModelTeX-stpa/',       hasPt: true },
     { slug: 'modeltex-structurechart', short: 'Structure Chart', full: 'modeltex-structurechart', url: 'https://xexeo.github.io/ModelTeX-structurechart/', hasPt: true },
     { slug: 'modeltex-sysml',      short: 'SysML',           full: 'modeltex-sysml',      url: 'https://xexeo.github.io/ModelTeX-sysml/',      hasPt: true },
     { slug: 'modeltex-tables',     short: 'Tables',          full: 'modeltex-tables',     url: 'https://xexeo.github.io/ModelTeX-tables/',     hasPt: true },
