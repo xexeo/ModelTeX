@@ -10,12 +10,11 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- `modeltex-bowtie` — Diagramas Bowtie (Gravata Borboleta) para gestão de riscos e segurança de processos (IEC 31010 / CCPS), sobre OMG DD 1.1.
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
 
-- **Derivados de OMG DD (um a um):** `modeltex-bowtie` (em andamento) → `modeltex-eventstorming` → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
+- **Derivados de OMG DD (um a um):** ~~`modeltex-bowtie` (publicado v0.1.0)~~ → `modeltex-eventstorming` → `modeltex-wardley` → `modeltex-serviceblueprint` (Service Blueprint & Customer Journey Map) → `modeltex-cloud` (Topologia de Redes & Arquitetura Cloud com perfis AWS, Google Cloud, Microsoft Azure).
 - **Família de grades (um a um na sessão paralela após `table-basic`):** revisão visual geral + `modeltex-tables` → `modeltex-gantt` → `modeltex-dsm` (DSM / N²) → `modeltex-storymap` (User Story Mapping / Kanban).
 
 ## Notas do ModelTeX-dimensional
@@ -158,7 +157,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 | Feynman (alternativas antigas) | `axodraw2`, `feynmf` | Conferido | Não refazer: preferir `tikz-feynman` |
 | EXPRESS-G | `expressg` | Conferido | Cobertura da ISO 10303-11 não confirmada; `modeltex-expressg` segue no backlog |
 
-## Publicados (63, conforme o catálogo)
+## Publicados (64, conforme o catálogo)
 
 - modeltex-archimate v1.0.0 — Especificação completa Open Group ArchiMate 3.2: todos os 60 elementos nas 7 camadas, ícones normativos de canto, nós e platôs 3D, faixas automáticas de camada e 11 relacionamentos.
 - modeltex-argument v0.1.0 — Diagramas de Argumentação — Modelo de Toulmin, Frameworks de Argumentação Abstrata e Bipolar de Dung e Mapas Estruturados de Argumentos sobre OMG DD 1.1.
@@ -169,6 +168,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-block v0.2.0 — Diagramas de Blocos de Sistemas de Controle (Ogata / Åström & Murray / Simulink) — Funções de Transferência, Somadores, Ganhos, blocos Não Lineares e Realimentação sobre OMG DD 1.1. Desde a 0.2.0, blocos de simulação no estilo Simulink/Xcos (fontes, integrador, atraso, mux/demux, scope e tabela de consulta).
 - modeltex-bmm v0.2.0 — Diagramas OMG BMM 1.3 (Business Motivation Model): fins (visão, metas, objetivos), meios (missão, estratégias, táticas), influenciadores, avaliações e relações.
 - modeltex-bondgraph v0.1.0 — Bond Graphs para Sistemas Físicos e Mecatrônicos Multidomínio (Paynter; Karnopp et al.) — Fontes, R/C/I, Junções 0/1, TF/GY, Meias-Setas e Traços Causais.
+- modeltex-bowtie v0.1.0 — Diagramas Bowtie de Análise de Riscos (IEC 31010 / CCPS) — Perigo, Evento de Topo, Ameaças, Barreiras Preventivas e Mitigadoras, Consequências, Fatores e Controles de Degradação sobre OMG DD 1.1.
 - modeltex-bpmn — Diagramas de processos e colaboração OMG BPMN 2.0 em LaTeX/TikZ, com raias, pools, gateways, eventos de borda, importação LuaLaTeX (.bpmn/.bpm) e conversor Python.
 - modeltex-c4 v0.1.0 — Diagramas de arquitetura de software do modelo C4 (Contexto, Contêineres, Componentes, Dinâmicos e Implantação) em LaTeX/TikZ sobre modeltex-base OMG DD 1.1.
 - modeltex-cmmn v0.1.0 — Diagramas de gestão de casos OMG CMMN 1.1, com estágios, marcos e critérios.
