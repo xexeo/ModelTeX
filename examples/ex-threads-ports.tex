@@ -1,0 +1,28 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-aadl}
+
+\begin{document}
+\begin{aadldiagram}[title={Periodic Threads, Shared Data, and Typed Ports (AADL)}]
+  \AADLThread[at={(0,1.4)}, props={Periodic, 10ms}]{tAcq}{Acquire Thread}
+  \AADLThread[at={(5.4,1.4)}, props={Sporadic}]{tFlt}{Kalman Filter}
+  \AADLThread[at={(10.8,1.4)}, props={Periodic, 20ms}]{tLog}{Telemetry Logger}
+  \AADLData[at={(5.4,-1.3)}, props={mutex}]{dState}{NavState Struct}
+  \AADLSubprogram[at={(0,-1.3)}]{sub}{Calibrate()}
+
+  \AADLPort[on=tAcq, side=east, type=data, dir=out]{q1}{raw}
+  \AADLPort[on=tFlt, side=west, type=data, dir=in]{q2}{in\_raw}
+  \AADLPort[on=tFlt, side=east, type=event, dir=out]{q3}{alert}
+  \AADLPort[on=tLog, side=west, type=event, dir=in]{q4}{ev\_log}
+
+  \AADLSystem[fit=(tAcq)(tFlt)(tLog)(dState)(sub), outer, inner sep=15pt]{sNav}{Navigation Partition}
+
+  \AADLConn[type=immediate]{q1}{q2}
+  \AADLConn[type=immediate, label={event}]{q3}{q4}
+  \AADLConn[type=binding, label={calls}]{tAcq}{sub}
+  \AADLConn[type=binding, label={access}]{tFlt}{dState}
+  \AADLConn[type=binding, label={read}, swap]{tLog}{dState}
+\end{aadldiagram}
+\end{document}
