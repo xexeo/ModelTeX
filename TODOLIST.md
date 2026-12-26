@@ -10,6 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
+- `modeltex-skillatoms` — Cadeias de Habilidades (*Skill Atoms* e *Skill Chains*, Cook 2007, *The Chemistry of Game Design*): átomos de habilidade (Ação, Simulação, Feedback, Modelagem), cadeias de pré-requisitos, domínios de maestria e loops de aprendizado.
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
@@ -50,11 +51,10 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
-## Em seguida (itens 4 a 14)
+## Em seguida (itens 5 a 14)
 
 Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` foi reservado primeiro por escolha expressa do autor. Itens marcados "a conferir" não tiveram a referência verificada na web.
 
-4. `modeltex-skillatoms` — Cadeias de habilidades (*skill atoms* e *skill chains*). Referência a conferir: Cook, D. (2007), *The Chemistry of Game Design*.
 5. `modeltex-behaviortree` — Árvores de comportamento (sequência, seletor, paralelo, decoradores, ações e condições), para jogos e robótica. Colledanchise, M.; Ögren, P. (2018), *Behavior Trees in Robotics and AI*, https://doi.org/10.1201/9780429489105 (preprint: https://arxiv.org/abs/1709.00084).
 6. Perfil de `modeltex-automata` — Máquinas de estados com fluxo, no estilo Stateflow (referência a conferir). Comparar com o perfil de Statecharts e com `modeltex-flowchart`.
 7. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
