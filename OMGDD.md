@@ -102,6 +102,8 @@ When migrating an existing package (`ModelTeX-uml`, `ModelTeX-er`, `ModelTeX-dfd
 
 During the render phase, collection is inactive (`\ModelTeXIfCollectingTF` takes the immediate branch), so the original renderer receives untouched option and content tokens.
 
+4. **Safe Coordinate Expansion (PGF Parser Rule):** Never pass a macro storing a parenthesized coordinate (e.g., `at/.store in=\pkg@at`) directly to `\coordinate (id) at \pkg@at;` or `\begin{scope}[shift={\pkg@at}]`, because PGF's coordinate parser scans for a literal `(` without expanding macros. Always use `\ModelTeXPlaceCoordinate{\pkg@at}{id}` and `\ModelTeXBeginShiftedScope{\pkg@at} ... \ModelTeXEndShiftedScope` from `modeltex-base` (v0.7.1+).
+
 ---
 
 ## 3. Six-Phase Execution and Validation Contract
