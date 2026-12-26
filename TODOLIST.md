@@ -10,7 +10,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 ## Em desenvolvimento
 
-- Perfil Stateflow em `modeltex-automata` — Máquinas de estados com fluxo (junções conectivas, estados com `en:`/`du:`/`ex:`, transições `event[cond]{cond_action}/trans_action`, histórico `H`, decomposição paralela `AND` e subcharts no estilo MathWorks Stateflow).
+- `modeltex-mission` — Grafos de missão e *lock and key* para design de níveis (Dormans 2010, DOI `10.1145/1814256.1814257`; Adams & Dormans 2012, *Game Mechanics: Advanced Game Design*).
 - `table-basic` (sessão paralela) — Camada base declarativa para grades/tabelas e revisão visual geral da família de grades (`modeltex-tables`, seguido um a um por `modeltex-gantt`, `modeltex-dsm`, `modeltex-storymap`).
 
 ### Fila expressa do autor (2026-12-25)
@@ -51,11 +51,10 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
-## Em seguida (itens 7 a 14)
+## Em seguida (itens 8 a 14)
 
 Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` foi reservado primeiro por escolha expressa do autor. Itens marcados "a conferir" não tiveram a referência verificada na web.
 
-7. `modeltex-mission` — Grafos de missão e *lock and key*. Referências a conferir: Dormans, J. (2010), *Adventures in level design*; Adams, E.; Dormans, J. (2012), *Game Mechanics: Advanced Game Design*. Comparar com `modeltex-machinations` e `modeltex-gameflow`.
 8. `modeltex-gametree` — Árvores de jogo em forma extensiva (nós de decisão e de acaso, conjuntos de informação, payoffs, subjogos). Já existe `istgame` no CTAN (TikZ, LPPL 1.3c, mantido): comparar antes de especificar. O autor mandou fazer: a existência do `istgame` não dispensa o pacote. Referência a conferir: Kuhn (1953), *Extensive games and the problem of information*.
 9. `modeltex-gpss` — Simulação de eventos discretos com diagramas de blocos GPSS (referência a conferir). Comparar com `modeltex-devs` e `modeltex-queueing`.
 10. `modeltex-markov` — Cadeias de Markov em tempo discreto e contínuo, nascimento e morte, HMM, MDP e POMDP. IEC 61165:2006, *Application of Markov techniques*. A conferir: Norris, *Markov Chains*; Puterman, *Markov Decision Processes*; Rabiner (1989), tutorial de HMM. Comparar com `modeltex-queueing`, `modeltex-bayes` e `modeltex-automata`.
