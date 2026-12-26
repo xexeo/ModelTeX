@@ -36,6 +36,7 @@
     { slug: 'modeltex-behaviortree', short: 'Behavior Tree', full: 'modeltex-behaviortree', url: 'https://xexeo.github.io/ModelTeX-behaviortree/', hasPt: true },
     { slug: 'modeltex-block',      short: 'Block',           full: 'modeltex-block',      url: 'https://xexeo.github.io/ModelTeX-block/',      hasPt: true },
     { slug: 'modeltex-bmm',        short: 'BMM',             full: 'modeltex-bmm',        url: 'https://xexeo.github.io/ModelTeX-bmm/',        hasPt: true },
+    { slug: 'modeltex-boardgame',  short: 'Board Game',      full: 'modeltex-boardgame',  url: 'https://xexeo.github.io/ModelTeX-boardgame/',  hasPt: true },
     { slug: 'modeltex-bondgraph',  short: 'Bond Graph',      full: 'modeltex-bondgraph',  url: 'https://xexeo.github.io/ModelTeX-bondgraph/',  hasPt: true },
     { slug: 'modeltex-bowtie',     short: 'Bowtie',          full: 'modeltex-bowtie',     url: 'https://xexeo.github.io/ModelTeX-bowtie/',     hasPt: true },
     { slug: 'modeltex-bpmn',       short: 'BPMN',            full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
