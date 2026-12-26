@@ -2,9 +2,9 @@
 
 # ModelTeX-eventstorming
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
-`modeltex-eventstorming` draws **Event Storming** diagrams (Alberto Brandolini — Big Picture & Process/Design-Level Modeling for Domain-Driven Design) in LaTeX/TikZ on top of the OMG Diagram Definition 1.1 core of `modeltex-base`. Model **Domain Events**, **Pivotal Events**, **Commands**, **Actors**, **Aggregates**, **Policies**, **Read Models**, **External Systems**, **Hotspots**, **Bounded Contexts**, and causal **Timelines** with full `[monochrome]` print-ready support.
+`modeltex-eventstorming` draws **Event Storming** diagrams (Alberto Brandolini — Big Picture & Process/Design-Level Modeling for Domain-Driven Design) in LaTeX/TikZ on top of the OMG Diagram Definition 1.1 core of `modeltex-base`. Supports both a clean **technical tagged profile** (default) and a **book-style Post-it sticky-note profile** (`[postit]` / `[profile=postit]`) with saturated paper fills, soft drop shadows, square cards, and tilted red Hotspots, plus strict `[monochrome]` print-ready output.
 
 ## Build & Verify
 

@@ -21,10 +21,12 @@
 %% same distribution. (The sources need not necessarily be
 %% in the same archive or directory.)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-eventstorming}[2026/12/25 v0.1.0 Event Storming diagrams (Brandolini / DDD) on OMG DD 1.1]
+\ProvidesPackage{modeltex-eventstorming}[2026/12/26 v0.2.0 Event Storming diagrams (Brandolini / DDD) on OMG DD 1.1]
 \RequirePackage{modeltex-base}
 \newif\ifes@monochrome
 \es@monochromefalse
+\newif\ifes@postit
+\es@postitfalse
 \def\es@dmono{0}
 
 \definecolor{es@navy}{HTML}{1B2540}
@@ -85,11 +87,51 @@
   \colorlet{es@ctxfill}{white}\colorlet{es@ctxdraw}{black}%
 }
 
+\definecolor{es@piEventFill}{HTML}{FFA726}
+\definecolor{es@piEventDraw}{HTML}{E65100}
+\definecolor{es@piCmdFill}{HTML}{4FC3F7}
+\definecolor{es@piCmdDraw}{HTML}{0277BD}
+\definecolor{es@piActorFill}{HTML}{FFF176}
+\definecolor{es@piActorDraw}{HTML}{F9A825}
+\definecolor{es@piAggFill}{HTML}{FFE082}
+\definecolor{es@piAggDraw}{HTML}{F57F17}
+\definecolor{es@piPolFill}{HTML}{CE93D8}
+\definecolor{es@piPolDraw}{HTML}{7B1FA2}
+\definecolor{es@piReadFill}{HTML}{A5D6A7}
+\definecolor{es@piReadDraw}{HTML}{2E7D32}
+\definecolor{es@piExtFill}{HTML}{F48FB1}
+\definecolor{es@piExtDraw}{HTML}{AD1457}
+\definecolor{es@piHotFill}{HTML}{E53935}
+\definecolor{es@piHotDraw}{HTML}{8E0000}
+\definecolor{es@piOppFill}{HTML}{80CBC4}
+\definecolor{es@piOppDraw}{HTML}{00695C}
+
+\def\es@apply@postit{%
+  \colorlet{es@ink}{es@navy}%
+  \colorlet{es@efill}{es@piEventFill}\colorlet{es@edraw}{es@piEventDraw}%
+  \colorlet{es@cfill}{es@piCmdFill}\colorlet{es@cdraw}{es@piCmdDraw}%
+  \colorlet{es@afill}{es@piActorFill}\colorlet{es@adraw}{es@piActorDraw}%
+  \colorlet{es@gfill}{es@piAggFill}\colorlet{es@gdraw}{es@piAggDraw}%
+  \colorlet{es@pfill}{es@piPolFill}\colorlet{es@pdraw}{es@piPolDraw}%
+  \colorlet{es@rfill}{es@piReadFill}\colorlet{es@rdraw}{es@piReadDraw}%
+  \colorlet{es@xfill}{es@piExtFill}\colorlet{es@xdraw}{es@piExtDraw}%
+  \colorlet{es@hfill}{es@piHotFill}\colorlet{es@hdraw}{es@piHotDraw}%
+  \colorlet{es@ofill}{es@piOppFill}\colorlet{es@odraw}{es@piOppDraw}%
+  \colorlet{es@wire}{es@wireColor}%
+  \colorlet{es@mfill}{es@metaFill}\colorlet{es@mdraw}{es@metaDraw}%
+  \colorlet{es@ctxfill}{es@ctxFill}\colorlet{es@ctxdraw}{es@ctxDraw}%
+}
+
 \def\es@sync@mono{%
   \ifes@monochrome
     \def\es@dmono{1}\es@apply@mono
   \else
-    \def\es@dmono{0}\es@apply@colors
+    \def\es@dmono{0}%
+    \ifes@postit
+      \es@apply@postit
+    \else
+      \es@apply@colors
+    \fi
   \fi}
 \ModelTeXDeclareDiagramKind{eventstorming/process}{}
 \ModelTeXDeclareMarker{es/arrow}{Stealth[length=2.3mm,width=1.7mm]}
@@ -116,6 +158,13 @@
     font=\sffamily\scriptsize},
   es hotspot/.style={es sticky,line width=1.2pt,dashed,minimum width=25mm,text width=21.5mm,
     font=\sffamily\bfseries\scriptsize},
+  es postit card/.style={modeltex node,rounded corners=0.6pt,line width=0.65pt,align=center,
+    font=\sffamily\bfseries\footnotesize,text=es@ink,inner xsep=2.2mm,inner ysep=2.2mm,
+    minimum width=22mm,minimum height=21mm,text width=18.5mm},
+  es postit actor/.style={es postit card,minimum width=15mm,minimum height=14mm,
+    text width=12.5mm,font=\sffamily\bfseries\scriptsize},
+  es postit hotspot/.style={es postit card,rotate=-4,text=white,line width=0.8pt,
+    minimum width=21mm,minimum height=20mm,text width=17.5mm,font=\sffamily\bfseries\scriptsize},
   es kind tag/.style={rounded corners=1.2pt,line width=0.55pt,inner xsep=2.2pt,inner ysep=0.9pt,
     font=\sffamily\bfseries\tiny},
   es note pill/.style={draw=es@mdraw,fill=es@mfill,text=es@ink,rounded corners=1.4pt,
@@ -150,22 +199,49 @@
   \pgfqkeys{/es/node}{#5}%
   \def\es@st{#1}\modeltex@resolve@shared\es@st\es@sh
   \modeltex@resolve@shared\es@shared\es@ush
-  \edef\es@opts{#2%
+  \def\es@base{#2}\def\es@hwhite{}%
+  \ifes@postit
+    \def\es@kact{es actor}\def\es@khot{es hotspot}%
+    \ifx\es@base\es@kact
+      \def\es@base{es postit actor}%
+    \else\ifx\es@base\es@khot
+      \def\es@base{es postit hotspot}%
+      \ifnum\es@dmono=0 \def\es@hwhite{,text=white}\fi
+    \else
+      \def\es@base{es postit card}%
+    \fi\fi
+  \fi
+  \edef\es@opts{\es@base%
     \ifx\es@sh\@empty\else,\unexpanded\expandafter{\es@sh}\fi
     \ifx\es@ush\@empty\else,\unexpanded\expandafter{\es@ush}\fi
     \es@bdims
     \ifes@pivotal ,double,double distance=1.1pt,line width=1.1pt\fi
+    \es@hwhite
     \ifnum\es@dmono=1 ,fill=white,draw=black,text=black\fi
     \unexpanded\expandafter{\es@rest}}%
   \edef\es@do{\noexpand\node[\unexpanded\expandafter{\es@opts}] (#6) at \es@at {\unexpanded{#7}};}%
   \es@do
-  % Semantic kind tag on top-left corner (ensures full monochrome legibility)
+  % Subtle drop shadow on background layer in Post-it book mode
+  \ifes@postit
+    \ifnum\es@dmono=0
+      \begin{pgfonlayer}{background}
+        \fill[black!18,rounded corners=0.6pt]
+          ([xshift=1.1mm,yshift=-1.1mm]#6.south west) --
+          ([xshift=1.1mm,yshift=-1.1mm]#6.south east) --
+          ([xshift=1.1mm,yshift=-1.1mm]#6.north east) --
+          ([xshift=1.1mm,yshift=-1.1mm]#6.north west) -- cycle;
+      \end{pgfonlayer}
+    \fi
+  \fi
+  % Semantic kind tag on top-left corner (omitted in color Post-it book mode; always shown in monochrome)
   \ifnum\es@dmono=1
     \node[es kind tag,draw=black,fill=white,text=black,anchor=south west]
       at ([xshift=1.0mm,yshift=-0.8mm]#6.north west) {#3};
   \else
-    \node[es kind tag,draw=#4,fill=#4,text=white,anchor=south west]
-      at ([xshift=1.0mm,yshift=-0.8mm]#6.north west) {#3};
+    \ifes@postit\else
+      \node[es kind tag,draw=#4,fill=#4,text=white,anchor=south west]
+        at ([xshift=1.0mm,yshift=-0.8mm]#6.north west) {#3};
+    \fi
   \fi
   % Optional code or PIVOTAL tag on top-right
   \ifes@pivotal
@@ -368,6 +444,9 @@
 \pgfqkeys{/es/env}{
   monochrome/.is if=es@monochrome,
   monochrome/.default=true,
+  postit/.is if=es@postit,
+  postit/.default=true,
+  profile/.code={\def\es@ptmp{#1}\def\es@ppi{postit}\ifx\es@ptmp\es@ppi\es@postittrue\else\es@postitfalse\fi},
   kind/.store in=\es@envkind,
   name/.store in=\es@envname,
   .unknown/.code={\modeltex@appendopt\es@envrest{#1}},
@@ -375,6 +454,7 @@
 
 \NewDocumentEnvironment{eventstorming}{O{}}{%
   \es@monochromefalse
+  \es@postitfalse
   \def\es@envkind{eventstorming/process}%
   \def\es@envname{}%
   \def\es@envrest{}%
