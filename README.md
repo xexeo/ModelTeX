@@ -8,6 +8,16 @@
 
 - **Web page (EN):** https://xexeo.github.io/ModelTeX-boardgame/
 - **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-boardgame/pt/
-- **Status:** In development (`v0.1.0-dev`)
+- **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
+- **Version:** `0.1.0` (Released, dual-engine verified on `pdfLaTeX` and `LuaLaTeX`)
 - **Author:** Geraldo Xexéo — Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro
 - **License:** LPPL 1.3c or later
+
+## Highlights
+
+- **5 Board Topologies:** `\BoardGrid` (Chess, Checkers, Shogi), `\BoardIntersections` (Go, Gomoku with *hoshi*), `\BoardHexGrid` (Hex, Hive), `\BoardSite`/`\BoardEdge` + `\BoardMorris` (Nine Men's Morris 24-node graph), and `\BoardMancala` (pits & stores).
+- **Multi-Player Palettes:** `\BoardDefinePlayer[bg=...,fg=...,draw=...]` with built-in `white`, `black` (black background + white symbol), `red`, `blue`, `green`, and `amber`.
+- **Custom Fonts & Auto-Macros:** `\BoardDefinePiece[player=...,shape=circle|box|simple|seeds,code=K,font=\myfont]{wK}{...}` automatically creates `\wK` (works both inside boards as `\wK{e1}` and inline in prose as `\wK`).
+- **Generalized FEN (`\BoardPosition`):** Supports Chess FEN, Go intersection FEN, braced multi-char IDs (`{wK}`), **Paco Sako two-color unions** (`{R+n}` and `\BoardUnion`), and Mancala counts (`mode=counts`).
+- **Ghost Pieces & Turned Move Arrows:** `ghost=dashed|dotted`, `\BoardMove[route=straight|curved|hv|vh|hvh|vhv,kind=move|capture|union|threat]`, and numbered `\BoardChain`.
+- **Strict `[monochrome]` print mode:** Pure black & white output preserving white-vs-black pieces, split unions, ghost borders, and turned arrows.
