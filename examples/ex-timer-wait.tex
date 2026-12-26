@@ -1,0 +1,27 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-usecasemap}
+
+\begin{document}
+\begin{ucmdiagram}[title={Waiting Place, Timer, and Timeout Path (ITU-T Z.151 UCM)}]
+  \UCMStart[at={(0,0)}]{s1}{request}
+  \UCMTimer[at={(3.6,0)}]{tm}{awaitAuth (30s)}
+  \UCMWait[at={(7.6,0)}]{wp}{readySlot}
+  \UCMEnd[at={(11.0,0)}]{e1}{granted}
+
+  \UCMStart[at={(3.6,2.5)}, label pos=above]{sTrig}{tokenArrives}
+  \UCMResp[at={(7.6,-2.0)}, label pos=below]{rTo}{logTimeout}
+  \UCMEnd[at={(11.0,-2.0)}]{e2}{aborted}
+
+  \UCMComponent[fit=(tm)(wp), type=process, inner sep=18pt]{cAuth}{Auth Broker}
+
+  \UCMPath[arrow]{s1}{tm}
+  \UCMPath[type=trigger, label={trigger}, pos=0.28]{sTrig}{tm}
+  \UCMPath[arrow, label={ok}]{tm}{wp}
+  \UCMPath{wp}{e1}
+  \UCMPath[type=timeout, label={timeout}, bend=-18, swap]{tm}{rTo}
+  \UCMPath[type=timeout]{rTo}{e2}
+\end{ucmdiagram}
+\end{document}
