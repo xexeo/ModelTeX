@@ -1,0 +1,26 @@
+name: Build integrated ModelTeX site (migration preview)
+on:
+  push:
+    branches: [migration/monorepo]
+    paths:
+      - '.github/workflows/site-check.yml'
+      - 'tools/build_site.py'
+      - 'packages.yml'
+      - 'docs/**'
+      - 'packages/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/migration/monorepo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/monorepo
+          fetch-depth: 0
+      - name: Verify exact source trees and Git history
+        run: python3 tools/import_packages.py --verify-only
+      - name: Build and validate 110 package websites
+        run: python3 tools/build_site.py --strict
