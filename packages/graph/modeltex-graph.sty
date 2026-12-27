@@ -1,0 +1,270 @@
+%%
+%% This is file `modeltex-graph.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-graph.dtx  (with options: `package')
+%% 
+%% modeltex-graph -- Directed/undirected graphs, multigraphs, hypergraphs,
+%% constructors, components, and adjacency/incidence matrices on OMG DD 1.1
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Programa de Engenharia de Sistemas e Computacao, COPPE, UFRJ
+%% Distributed under the MIT License.
+%% GENERATED FILE: do not edit; change modeltex-graph.dtx instead.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-graph}[2026/12/27 v0.1.0 ModelTeX Graph Theory, Multigraphs, Hypergraphs, and Matrices]
+
+\RequirePackage{modeltex-base}[2026/12/27]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\newif\ifgr@monochrome
+\gr@monochromefalse
+\newif\ifgr@defdir
+\gr@defdirfalse
+\DeclareOption{directed}{\gr@defdirtrue}
+\DeclareOption{undirected}{\gr@defdirfalse}
+\DeclareOption{monochrome}{\gr@monochrometrue}
+\ProcessOptions\relax
+
+\definecolor{grInk}{HTML}{0F172A}
+\definecolor{grNodeFill}{HTML}{FFFFFF}
+\definecolor{grBlue}{HTML}{0369A1}
+\definecolor{grTeal}{HTML}{0D9488}
+\definecolor{grAmber}{HTML}{D97706}
+\definecolor{grPurple}{HTML}{6D28D9}
+\definecolor{grPath}{HTML}{DC2626}
+\definecolor{grEdge}{HTML}{334155}
+\definecolor{grMuted}{HTML}{64748B}
+\definecolor{grSrcFill}{HTML}{DCFCE7}
+\definecolor{grSrcBorder}{HTML}{15803D}
+\definecolor{grTgtFill}{HTML}{FEE2E2}
+\definecolor{grTgtBorder}{HTML}{B91C1C}
+\definecolor{grHiFill}{HTML}{FEF3C7}
+
+\ifgr@monochrome
+  \definecolor{grInk}{HTML}{000000}
+  \definecolor{grNodeFill}{HTML}{FFFFFF}
+  \definecolor{grBlue}{HTML}{000000}
+  \definecolor{grTeal}{HTML}{333333}
+  \definecolor{grAmber}{HTML}{555555}
+  \definecolor{grPurple}{HTML}{222222}
+  \definecolor{grPath}{HTML}{000000}
+  \definecolor{grEdge}{HTML}{000000}
+  \definecolor{grMuted}{HTML}{333333}
+  \definecolor{grSrcFill}{HTML}{E5E7EB}
+  \definecolor{grSrcBorder}{HTML}{000000}
+  \definecolor{grTgtFill}{HTML}{D1D5DB}
+  \definecolor{grTgtBorder}{HTML}{000000}
+  \definecolor{grHiFill}{HTML}{E5E7EB}
+\fi
+\newif\ifgr@dir
+\newif\ifgr@hi
+\newif\ifgr@dash
+\newif\ifgr@swap
+\pgfkeys{
+  /gr/node/.is family, /gr/node,
+  at/.store in=\gr@at, at={(0,0)},
+  style/.store in=\gr@st, style=default,
+  color/.store in=\gr@col, color=grBlue,
+  size/.store in=\gr@sz, size=0.72cm,
+  label/.store in=\gr@lbl, label={},
+  pad/.store in=\gr@pad, pad=9pt,
+  step/.store in=\gr@step, step=1.8,
+  r/.store in=\gr@rad, r=1.8,
+  rows/.store in=\gr@rows, rows=3,
+  cols/.store in=\gr@cols, cols=4,
+  directed/.is if=gr@dir, directed=false,
+  title/.store in=\gr@title, title={}
+}
+\pgfkeys{
+  /gr/edge/.is family, /gr/edge,
+  directed/.is if=gr@dir, directed=false,
+  undirected/.code={\gr@dirfalse},
+  bend/.store in=\gr@bend, bend=0,
+  loop/.store in=\gr@loop, loop={},
+  weight/.store in=\gr@wt, weight={},
+  highlight/.is if=gr@hi, highlight=false,
+  dashed/.is if=gr@dash, dashed=false,
+  color/.store in=\gr@ecol, color=grEdge,
+  pos/.store in=\gr@pos, pos=0.5,
+  swap/.is if=gr@swap, swap=false
+}
+
+\newcommand{\GraphVertex}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/gr/node, at={(0,0)}, style=default, color=grBlue, size=0.72cm}%
+  \pgfkeys{/gr/node, #1}%
+  \ModelTeXPlaceCoordinate{\gr@at}{gr@pt@#2}%
+  \def\gr@s@src{source}\def\gr@s@tgt{target}\def\gr@s@hi{highlight}\def\gr@s@cut{cut}%
+  \edef\gr@s@cur{\gr@st}%
+  \def\gr@nf{grNodeFill}\def\gr@nb{\gr@col}\def\gr@nlw{1.1pt}%
+  \ifx\gr@s@cur\gr@s@src
+    \def\gr@nf{grSrcFill}\def\gr@nb{grSrcBorder}\def\gr@nlw{1.3pt}%
+  \else\ifx\gr@s@cur\gr@s@tgt
+    \def\gr@nf{grTgtFill}\def\gr@nb{grTgtBorder}\def\gr@nlw{1.3pt}%
+  \else\ifx\gr@s@cur\gr@s@hi
+    \def\gr@nf{grHiFill}\def\gr@nb{grPath}\def\gr@nlw{1.3pt}%
+  \else\ifx\gr@s@cur\gr@s@cut
+    \def\gr@nf{grHiFill}\def\gr@nb{grAmber}\def\gr@nlw{1.4pt}%
+  \fi\fi\fi\fi
+  \node[circle, draw=\gr@nb, fill=\gr@nf, line width=\gr@nlw,
+    minimum size=\gr@sz, inner sep=1pt, font=\sffamily\scriptsize\bfseries, text=grInk]
+    (#2) at (gr@pt@#2) {#3};
+}
+
+\newcommand{\GraphEdge}[3][]{% #1=opts, #2=u, #3=v
+  \ifgr@defdir\gr@dirtrue\else\gr@dirfalse\fi
+  \pgfkeys{/gr/edge, bend=0, loop={}, weight={}, highlight=false, dashed=false, color=grEdge, pos=0.5, swap=false}%
+  \pgfkeys{/gr/edge, #1}%
+  \ifgr@swap\def\gr@side{below}\else\def\gr@side{above}\fi
+  \ifgr@hi\def\gr@dc{grPath}\def\gr@dlw{1.6pt}\else\def\gr@dc{\gr@ecol}\def\gr@dlw{1.0pt}\fi
+  \ifgr@dash\def\gr@dd{dashed}\else\def\gr@dd{solid}\fi
+  \ifgr@dir\def\gr@da{-{Stealth[length=5pt]}}\else\def\gr@da{-}\fi
+  \ifx\gr@loop\@empty
+    \ifx\gr@wt\@empty
+      \draw[\gr@dc, \gr@dd, line width=\gr@dlw, \gr@da] (#2) to[bend left=\gr@bend] (#3);
+    \else
+      \draw[\gr@dc, \gr@dd, line width=\gr@dlw, \gr@da] (#2) to[bend left=\gr@bend]
+        node[pos=\gr@pos, \gr@side, sloped, font=\sffamily\tiny\bfseries, fill=white, inner sep=1pt, text=\gr@dc] {\gr@wt} (#3);
+    \fi
+  \else
+    \ifx\gr@wt\@empty
+      \draw[\gr@dc, \gr@dd, line width=\gr@dlw, \gr@da] (#2) edge[loop \gr@loop, looseness=8] (#2);
+    \else
+      \draw[\gr@dc, \gr@dd, line width=\gr@dlw, \gr@da] (#2) edge[loop \gr@loop, looseness=8]
+        node[font=\sffamily\tiny\bfseries, text=\gr@dc] {\gr@wt} (#2);
+    \fi
+  \fi
+}
+
+\newcommand{\GraphHyperedge}[3][]{% #1=opts, #2=id, #3=(v1)(v2)...
+  \pgfkeys{/gr/node, color=grBlue, label={}, pad=9pt}%
+  \pgfkeys{/gr/node, #1}%
+  \begin{scope}[on background layer]
+    \ifgr@monochrome
+      \node[rounded corners=14pt, draw=\gr@col, dashed, line width=1pt, fill=none, fit=#3, inner sep=\gr@pad] (#2) {};
+    \else
+      \node[rounded corners=14pt, draw=\gr@col, fill=\gr@col, fill opacity=0.14, draw opacity=0.85, line width=1pt, fit=#3, inner sep=\gr@pad] (#2) {};
+    \fi
+    \ifx\gr@lbl\@empty\else
+      \node[anchor=north east, font=\sffamily\tiny\bfseries, text=\gr@col, inner sep=3pt] at (#2.north east) {\gr@lbl};
+    \fi
+  \end{scope}
+}
+
+\newcommand{\GraphComponent}[3][]{% #1=opts, #2=id, #3=(v1)(v2)...
+  \pgfkeys{/gr/node, color=grPurple, label={}, pad=10pt}%
+  \pgfkeys{/gr/node, #1}%
+  \begin{scope}[on background layer]
+    \node[rectangle, rounded corners=6pt, draw=\gr@col, dashed, line width=0.95pt,
+      fill=\gr@col, fill opacity=0.05, draw opacity=0.85, fit=#3, inner sep=\gr@pad] (#2) {};
+    \ifx\gr@lbl\@empty\else
+      \node[anchor=north west, font=\sffamily\tiny\bfseries, text=\gr@col, inner sep=3pt] at (#2.north west) {\gr@lbl};
+    \fi
+  \end{scope}
+}
+\newcount\gr@cnt
+\newcommand{\GraphPath}[3][]{% #1=opts, #2=prefix, #3=csv labels
+  \pgfkeys{/gr/node, at={(0,0)}, step=1.8, directed=false}%
+  \pgfkeys{/gr/node, #1}%
+  \ModelTeXPlaceCoordinate{\gr@at}{gr@path@#2}%
+  \begin{scope}[shift={(gr@path@#2)}]
+    \gr@cnt=0\relax
+    \def\gr@prev{}%
+    \@for\gr@v:=#3\do{%
+      \advance\gr@cnt by 1\relax
+      \pgfmathsetmacro{\gr@px}{(\the\gr@cnt - 1)*\gr@step}%
+      \GraphVertex[at={(\gr@px,0)}]{#2-\the\gr@cnt}{\gr@v}%
+      \ifx\gr@prev\@empty\else
+        \ifgr@dir\GraphEdge[directed]{\gr@prev}{#2-\the\gr@cnt}\else\GraphEdge[undirected]{\gr@prev}{#2-\the\gr@cnt}\fi
+      \fi
+      \edef\gr@prev{#2-\the\gr@cnt}%
+    }%
+  \end{scope}
+}
+
+\newcommand{\GraphCycle}[3][]{% #1=opts, #2=prefix, #3=csv labels
+  \pgfkeys{/gr/node, at={(0,0)}, r=1.8, directed=false}%
+  \pgfkeys{/gr/node, #1}%
+  \ModelTeXPlaceCoordinate{\gr@at}{gr@cyc@#2}%
+  \gr@cnt=0\relax
+  \@for\gr@v:=#3\do{\advance\gr@cnt by 1\relax}%
+  \edef\gr@tot{\the\gr@cnt}%
+  \begin{scope}[shift={(gr@cyc@#2)}]
+    \gr@cnt=0\relax
+    \@for\gr@v:=#3\do{%
+      \advance\gr@cnt by 1\relax
+      \pgfmathsetmacro{\gr@ang}{90 - (\the\gr@cnt - 1)*(360/\gr@tot)}%
+      \GraphVertex[at={(\gr@ang:\gr@rad)}]{#2-\the\gr@cnt}{\gr@v}%
+    }%
+    \foreach \gr@i in {1,...,\gr@tot} {%
+      \pgfmathtruncatemacro{\gr@j}{mod(\gr@i,\gr@tot)+1}%
+      \ifgr@dir\GraphEdge[directed]{#2-\gr@i}{#2-\gr@j}\else\GraphEdge[undirected]{#2-\gr@i}{#2-\gr@j}\fi
+    }%
+  \end{scope}
+}
+
+\newcommand{\GraphGrid}[2][]{% #1=opts, #2=prefix
+  \pgfkeys{/gr/node, at={(0,0)}, rows=3, cols=4, step=1.3}%
+  \pgfkeys{/gr/node, #1}%
+  \ModelTeXPlaceCoordinate{\gr@at}{gr@grid@#2}%
+  \begin{scope}[shift={(gr@grid@#2)}]
+    \foreach \gr@r in {1,...,\gr@rows} {%
+      \foreach \gr@c in {1,...,\gr@cols} {%
+        \pgfmathsetmacro{\gr@gx}{(\gr@c - 1)*\gr@step}%
+        \pgfmathsetmacro{\gr@gy}{-(\gr@r - 1)*\gr@step}%
+        \GraphVertex[at={(\gr@gx,\gr@gy)}, size=0.52cm]{#2-\gr@r-\gr@c}{\tiny\gr@r,\gr@c}%
+      }%
+    }%
+    \foreach \gr@r in {1,...,\gr@rows} {%
+      \foreach \gr@c in {1,...,\gr@cols} {%
+        \ifnum\gr@c<\gr@cols
+          \pgfmathtruncatemacro{\gr@cn}{\gr@c+1}%
+          \GraphEdge[undirected]{#2-\gr@r-\gr@c}{#2-\gr@r-\gr@cn}%
+        \fi
+        \ifnum\gr@r<\gr@rows
+          \pgfmathtruncatemacro{\gr@rn}{\gr@r+1}%
+          \GraphEdge[undirected]{#2-\gr@r-\gr@c}{#2-\gr@rn-\gr@c}%
+        \fi
+      }%
+    }%
+  \end{scope}
+}
+
+\newcommand{\GraphHighlightPath}[2][]{% #1=opts, #2=csv vertex ids
+  \gr@dirfalse
+  \pgfkeys{/gr/edge, directed=false, color=grPath, #1}%
+  \def\gr@hp@prev{}%
+  \@for\gr@hp@cur:=#2\do{%
+    \ifx\gr@hp@prev\@empty\else
+      \ifgr@dir
+        \draw[\gr@ecol, line width=2pt, -{Stealth[length=6pt]}] (\gr@hp@prev) -- (\gr@hp@cur);
+      \else
+        \draw[\gr@ecol, line width=2pt] (\gr@hp@prev) -- (\gr@hp@cur);
+      \fi
+    \fi
+    \edef\gr@hp@prev{\gr@hp@cur}%
+  }%
+}
+
+\newcommand{\GraphMatrix}[2][]{% #1=opts (at=, title=), #2=tabular body
+  \pgfkeys{/gr/node, at={(0,0)}, title={}}%
+  \pgfkeys{/gr/node, #1}%
+  \ModelTeXPlaceCoordinate{\gr@at}{gr@mat@pt}%
+  \node[rectangle, rounded corners=4pt, draw=grMuted, fill=white, line width=0.8pt,
+    inner sep=6pt, font=\sffamily\scriptsize, text=grInk, align=center] at (gr@mat@pt) {%
+    \ifx\gr@title\@empty\else{\bfseries\gr@title}\\[4pt]\fi
+    #2%
+  };
+}
+
+\newenvironment{graphdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+\endinput
+%%
+%% End of file `modeltex-graph.sty'.
