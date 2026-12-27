@@ -10,6 +10,13 @@
   <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-vsm/pt/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -88,19 +95,117 @@
             <h3>VSM de Estado Atual Empurrado (<code>examples/ex-current.tex</code>)</h3>
             <p>Fornecedor, Controle de Produção, Cliente, fluxos EDI em raio, programações manuais, duas Caixas de Processo e Dados, Triângulos de Estoque, setas Push listradas, caminhões e Escada de Tempo inferior.</p>
             <div class="fig"><img src="../ex-current.png" alt="Diagrama VSM de Estado Atual Push gerado com modeltex-vsm"></div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=current,name=vsm-current-example]
+  \VSMSupplier[at={(0,3.0)}]{sup}{Midwest Steel}
+  \VSMControl[at={(6.6,3.2)}]{pc}{Production Control}
+  \VSMCustomer[at={(13.4,3.0)}]{cust}{State Motors}
+
+  \VSMInventory[at={(0.8,0)}]{inv1}{5 d}
+  \VSMProcess[operators=1,at={(4.0,0)}]{stamp}{Stamping}{C/T = 45 s \\ C/O = 15 min \\ Uptime = 85\%}
+  \VSMInventory[at={(7.2,0)}]{inv2}{7 d}
+  \VSMProcess[operators=2,at={(10.4,0)}]{weld}{Welding}{C/T = 60 s \\ C/O = 10 min \\ Uptime = 95\%}
+  \VSMInventory[at={(13.4,0)}]{inv3}{3.5 d}
+
+  \VSMElectronicInfo[label pos=n]{cust}{pc}{Daily Order}
+  \VSMElectronicInfo[label pos=n]{pc}{sup}{Weekly Forecast}
+  \VSMManualInfo[label pos=w,label at=0.55]{pc.south}{stamp.north}{Weekly Sched.}
+  \VSMManualInfo[label pos=e,label at=0.55]{pc.south}{weld.north}{Weekly Sched.}
+
+  \VSMTruck[freq={1x/wk}]{sup}{inv1}
+  \VSMPush{inv1}{stamp}
+  \VSMPush{stamp}{inv2}
+  \VSMPush{inv2}{weld}
+  \VSMPush{weld}{inv3}
+  \VSMFinishedGoods[freq={Daily}]{inv3}{cust}
+
+  \VSMTimeline[total={PLT=15.5 d, VA=105 s}]%
+    {inv1/high/5 d, stamp/low/45 s, inv2/high/7 d, weld/low/60 s, inv3/high/3.5 d}
+\end{vsmdiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="card wide">
             <span class="pill-tag">Estado Futuro · Pull</span>
             <h3>VSM de Estado Futuro Puxado (<code>examples/ex-future.tex</code>)</h3>
             <p>Milk-Run diário, Supermercados abertos, setas Pull curvadas, faixa FIFO, Kanbans de Sinal/Produção/Retirada, Posto Kanban, caixa Heijunka <code>OXOX</code>, explosão Kaizen SMED e Escada de Tempo reduzida.</p>
             <div class="fig"><img src="../ex-future.png" alt="Diagrama VSM de Estado Futuro Pull gerado com modeltex-vsm"></div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=future,name=vsm-future-example]
+  \VSMSupplier[at={(0,3.4)}]{sup}{Steel Co.}
+  \VSMControl[at={(7.4,3.6)}]{pc}{Production Control}
+  \VSMCustomer[at={(15.2,3.4)}]{cust}{Acme Auto}
+  \VSMHeijunka[at={(11.2,1.9)}]{heij}{Heijunka}
+  \VSMKanban[signal,at={(2.3,2.0)}]{ksig}{Signal}
+  \VSMKanbanPost[at={(3.5,2.0)}]{kpost}{Post}
+  \VSMKanban[production,at={(4.9,1.9)}]{kp}{Prod.}
+  \VSMKanban[withdrawal,at={(8.0,1.9)}]{kw}{Withdr.}
+  \VSMKaizen[at={(7.6,-1.75)}]{kz}{SMED\\C/O &lt; 5m}
+
+  \VSMSupermarket[open=right,at={(1.2,0)}]{sm1}{Coils}
+  \VSMProcess[operators=1,at={(4.9,0)}]{stamp}{Stamping}{C/T = 42 s \\ C/O = 4 min \\ Uptime = 96\%}
+  \VSMProcess[operators=2,at={(10.3,0)}]{cell}{Weld + Assy}{C/T = 58 s \\ C/O = 2 min \\ Uptime = 98\%}
+  \VSMSupermarket[open=left,at={(13.6,0)}]{sm2}{Finished}
+
+  \VSMElectronicInfo[label pos=n]{cust}{pc}{Daily Order}
+  \VSMElectronicInfo[label pos=n]{pc}{sup}{Daily EDI}
+  \VSMManualInfo[label pos=ne]{pc}{heij}{Pitch}
+  \VSMManualInfo{heij.west}{kw.east}{}
+  \VSMManualInfo{kw}{kp}{}
+  \VSMManualInfo{kp.south}{stamp.north}{}
+
+  \VSMTruck[milkrun,freq={Daily Milk Run}]{sup}{sm1}
+  \VSMPull[bend=32]{sm1}{stamp}
+  \VSMFifo[max=15]{stamp}{cell}
+  \VSMPull[bend=32]{cell}{sm2}
+  \VSMFinishedGoods[freq={Daily}]{sm2}{cust}
+
+  \VSMTimeline[total={PLT=3.5 d, VA=100 s}]%
+    {sm1/high/1.5 d, stamp/low/42 s, cell/low/58 s, sm2/high/2.0 d}
+\end{vsmdiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="card wide">
             <span class="pill-tag">Impressão P&amp;B</span>
             <h3>VSM Estritamente Preto e Branco (<code>examples/ex-monochrome.tex</code>)</h3>
             <p>Saída <code>[monochrome]</code> com óculos Go-See, Processo Compartilhado (quadro duplo), Estoques de Segurança (<code>S</code>) e Pulmão (<code>B</code>), setas Push listradas e Escada de Tempo.</p>
             <div class="fig"><img src="../ex-monochrome.png" alt="Diagrama VSM monocromático gerado com modeltex-vsm"></div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=current,monochrome,name=vsm-monochrome-example]
+  \VSMControl[at={(5.4,2.5)}]{pc}{Schedule}
+  \VSMGoSee[at={(2.2,2.5)}]{gs}{Go See}
+  \VSMSafetyStock[safety,at={(0,0)}]{ss}{2 d}
+  \VSMProcess[shared,operators=2,at={(3.6,0)}]{heat}{Heat Treat}{C/T = 90 s \\ Batch = 50 \\ Uptime = 92\%}
+  \VSMSafetyStock[buffer,at={(7.2,0)}]{buf}{1 d}
+  \VSMProcess[operators=1,at={(10.6,0)}]{pack}{Pack}{C/T = 30 s \\ C/O = 5 min \\ Uptime = 99\%}
+
+  \VSMManualInfo[label pos=n]{pc}{gs}{Check}
+  \VSMManualInfo[label pos=e]{pc.south}{heat.north}{Batch List}
+  \VSMPush{ss}{heat}
+  \VSMPush{heat}{buf}
+  \VSMPush{buf}{pack}
+
+  \VSMTimeline[total={PLT=3 d, VA=120 s}]{ss/high/2 d, heat/low/90 s, buf/high/1 d, pack/low/30 s}
+\end{vsmdiagram}
+\end{document}</code></pre></details>
+</article>
         </div>
       </div>
     </section>
