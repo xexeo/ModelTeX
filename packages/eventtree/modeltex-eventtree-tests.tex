@@ -1,0 +1,146 @@
+%%
+%% This is file `modeltex-eventtree-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-eventtree.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-eventtree-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-eventtree.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[landscape,margin=1cm]{geometry}
+\usepackage{modeltex-eventtree}
+\begin{document}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B}
+  \ETSequence{s,s}{1} \ETSequence{s,f}{2} \ETSequence{f,-}{3}
+\end{eventtree}
+\ETAssertSequences{3}
+\ETAssertFrequency{s,s}{0.009405}
+\ETAssertFrequency{s,f}{0.000495}
+\ETAssertFrequency{f,-}{0.0001}
+\ETAssertTotal{0.01}
+
+\begin{eventtree}[summary]
+  \ETInitiating[freq=2e-3,unit=/yr]{leak}{Coolant leak}
+  \ETBarrier[states={full=0.90,partial=0.08,none=0.02}]{inj}{Injection}
+  \ETBarrier[p=0.001]{cont}{Containment}
+  \ETSequence[class=safe]{full,-}{Cooled}
+  \ETSequence[class=degraded]{partial,s}{Core damage, contained}
+  \ETSequence[class=catastrophic]{partial,f}{Release}
+  \ETSequence[class=severe]{none,s}{Core melt, contained}
+  \ETSequence[class=catastrophic]{none,f}{Large release}
+\end{eventtree}
+\ETAssertSequences{5}
+\ETAssertFrequency{partial,f}{0.00000016}
+\ETAssertClass{catastrophic}{0.0000002}
+\ETAssertTotal{0.002}
+
+\begin{eventtree}[monochrome,summary,column width=2.3cm]
+  \ETInitiating[freq=0.1,unit=/yr]{fire}{Fire in the store}
+  \ETBarrier[p=0.05]{det}{Detection}
+  \ETBarrier[p=0.02]{spr}{Sprinklers}
+  \ETBarrier[p=0.1]{bri}{Fire brigade}
+  \ETProb{f}{s=0.2,f=0.8}
+  \ETSequence[class=safe]{s,s,-}{Minor damage}
+  \ETSequence[class=degraded]{s,f,s}{Room lost}
+  \ETSequence[class=severe]{s,f,f}{Building lost}
+  \ETSequence[class=degraded]{f,s,-}{Smoke damage}
+  \ETSequence[class=catastrophic]{f,f,-}{Building and people}
+\end{eventtree}
+\ETAssertFrequency{f,f,-}{0.004}
+\ETAssertFrequency{s,f,f}{0.00019}
+\ETAssertTotal{0.1}
+
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B}
+  \ETSequence{f,-}{3} \ETSequence{s,f}{2} \ETSequence{s,s}{1}
+\end{eventtree}
+\ETAssertOrder{s,s;s,f;f,-}
+
+\begin{eventtree}[language=pt,paths=false,guides=false]
+  \ETInitiating{ie}{Vazamento de g\'as}
+  \ETBarrier{ign}{N\~ao h\'a igni\c{c}\~ao}
+  \ETBarrier{alarme}{Alarme dispara}
+  \ETSequence[class=safe]{s,-}{Dispers\~ao}
+  \ETSequence[class=severe]{f,s}{Inc\^endio com evacua\c{c}\~ao}
+  \ETSequence[class=catastrophic]{f,f}{Inc\^endio com v\'itimas}
+\end{eventtree}
+\ETAssertSequences{3}
+
+\ETExpectError{ET-NOIE}
+\begin{eventtree}
+  \ETBarrier[p=0.01]{a}{A} \ETSequence{s}{1} \ETSequence{f}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-NOBARRIER}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-DUP}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.01]{a}{A}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-PATH}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B} \ETSequence{s}{1}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-STATE}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETSequence{x}{1}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-SEQDUP}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETSequence{s}{1} \ETSequence{s}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-INCOMPLETE}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B} \ETSequence{s,s}{1} \ETSequence{f,-}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-MIXED}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier[p=0.05]{b}{B} \ETSequence{s,s}{1} \ETSequence{s,f}{2} \ETSequence{f,-}{3} \ETSequence{f,s}{4}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-PROB}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[states={u=0.5,v=0.4}]{a}{A} \ETSequence{u}{1} \ETSequence{v}{2}
+\end{eventtree}
+\ETAssertDiagnosed
+\ETExpectError{ET-NOPROB}
+\begin{eventtree}
+  \ETInitiating[freq=1e-2]{ie}{IE} \ETBarrier[p=0.01]{a}{A} \ETBarrier{b}{B} \ETSequence{s,s}{1} \ETSequence{s,f}{2} \ETSequence{f,-}{3}
+\end{eventtree}
+\ETAssertDiagnosed
+
+\begin{eventtree}[monochrome]
+  \ETInitiating[freq=1]{ie}{IE} \ETBarrier[p=0.5]{a}{A}
+  \ETSequence{s}{1} \ETSequence{f}{2}
+\end{eventtree}
+\ETAssertSequences{2}
+\ETAssertTotal{1}
+\begin{tikzpicture}\node[draw]{plain};\end{tikzpicture}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-eventtree-tests.tex'.
