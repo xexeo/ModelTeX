@@ -31,12 +31,13 @@ ModelTeX maintains all packages as independent modules in [packages/](packages/)
 Clone the monorepository, switch to a short feature branch, and modify only the appropriate package directory. Run the shared verification tools; each module retains its own source, tests, examples and documentation. The migration branch is experimental; only merge after validation and review.
 
 ```sh
-python tools/build_site.py --output .build/site --preview --strict
+python tools/build_site.py --output .build/preview/ModelTeX --preview --strict
+python -m http.server 8765 --directory .build/preview
 python tools/verify_packages.py --engine pdflatex
 python tools/verify_packages.py --engine lualatex
 ```
 
-Build preview: serve the generated site at the prefix `/ModelTeX/` (see the migration document). The production website is deployed centrally from main after approval.
+Build preview: open `http://localhost:8765/ModelTeX/` after starting the local server (see the migration document). The production website is deployed centrally from main after approval.
 
 ## Author
 
