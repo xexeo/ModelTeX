@@ -1,7 +1,19 @@
 # Central tools
 
-- `import_packages.py`: one-time complete Git import; `--verify-only` checks trees and ancestry before changes to imported package contents.
-- `build_site.py`: builds integrated HTML output from the hub, package docs and `packages.yml`; `--strict` fails on missing links/resources; `--preview` makes the links local to the `/ModelTeX/` prefix.
-- `verify_packages.py`: isolated DocStrip/dual-engine compilation baseline; choose an engine and zero-based shard. Reports all detected failures; it does not regenerate tracked files.
+Run from the monorepository with Python 3 and Git.
+
+| Tool | Usage and scope |
+| --- | --- |
+| `import_packages.py` | One-time full-history migration; `--verify-only` checks exact import trees and ancestor commits, reporting later changes separately. |
+| `normalize_guidance.py` | Normalize Markdown links to the monorepo, local AGENTS precedence and legacy Windows-1252 Markdown to UTF-8. |
+| `audit_packages.py` | Inventories style ownership and literal runtime dependency candidates. Static scan requires manual review. |
+| `check_source_drift.py` | Read-only check of old default-branch heads against source lock before migration cutover. |
+| `affected_packages.py BASE HEAD` | Conservative affected module calculation including dependent modules; shared changes trigger all modules. |
+| `verify_packages.py --engine pdflatex --only petri multiview` | Isolated verification: DocStrip, root standalone documents/tests, manuals; supports LuaLaTeX, shards and explicit exclusions for unavailable external DFD fixtures. |
+| `build_site.py --output .build/preview/ModelTeX --preview --strict` | Build integrated HTML from the hub, package docs and manifest; use `python -m http.server 8765 --directory .build/preview`. |
+| `check_site_browser.cjs` | Chromium smoke tests on the generated preview with playwright-core. |
+| `package_release.py petri --version 0.1.0` | Export an independently versioned module source ZIP and SHA-256 provenance manifest; does not publish a tag or a CTAN release. |
+
+Future PR checks choose affected modules and both engines. The unified Pages workflow is manual-only on main until explicitly enabled in the repository settings. The source-lock and migration scripts should not be rerun to overwrite modules after normal development starts.
 
 See [migration specification](../migration/MIGRACAO_MONOREPO.md).
