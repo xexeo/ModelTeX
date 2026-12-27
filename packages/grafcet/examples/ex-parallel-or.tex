@@ -1,0 +1,53 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-grafcet}
+\begin{document}
+\begin{grafcet}[title={Automated Packaging Cell (AND Parallel + OR Selection + Macro-Step)}]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Part\_Ready}
+  \GrafcetAndSplit{t1}{s1,s2}
+
+  \GrafcetStep[at={(-2.7,-2.65)}]{s1}{1}
+  \GrafcetAction[id=a1,qualifier=N]{s1}{Fill Carton}
+  \GrafcetAction[chain=a1,qualifier=P]{s1}{Count}
+  \GrafcetTransition[at={(-2.7,-3.95)},num={2}]{t2}{Fill\_Done}
+  \GrafcetMacroStep[at={(-2.7,-5.25)}]{m1}{M1}
+
+  \GrafcetStep[at={(2.7,-2.65)}]{s2}{2}
+  \GrafcetAction[qualifier=N]{s2}{Print Label}
+  \GrafcetTransition[at={(2.7,-3.95)},num={3}]{t3}{Label\_OK}
+  \GrafcetStep[at={(2.7,-5.25)}]{s3}{3}
+  \GrafcetAction[qualifier=D]{s3}{Apply Seal}
+
+  \GrafcetLink{s0}{t1}
+  \GrafcetLink{s1}{t2}\GrafcetLink{t2}{m1}
+  \GrafcetLink{s2}{t3}\GrafcetLink{t3}{s3}
+  \GrafcetAndJoin{m1,s3}{t4}
+  \GrafcetTransition[at={(0,-6.7)},num={4}]{t4}{Sync\_Complete}
+
+  \GrafcetStep[at={(0,-7.95)}]{s4}{4}
+  \GrafcetOrSplit{s4}{t5,t6}
+  \GrafcetTransition[at={(-2.3,-9.4)},num={5}]{t5}{Pass}
+  \GrafcetTransition[at={(2.3,-9.4)},num={6}]{t6}{$\overline{\text{Pass}}$}
+
+  \GrafcetStep[at={(-2.3,-10.65)}]{s5}{5}
+  \GrafcetAction[qualifier=N]{s5}{Dispatch}
+  \GrafcetStep[at={(2.3,-10.65)}]{s6}{6}
+  \GrafcetAction[qualifier=N]{s6}{Reject Bin}
+
+  \GrafcetLink{t4}{s4}
+  \GrafcetLink{t5}{s5}\GrafcetLink{t6}{s6}
+  \GrafcetTransition[at={(-2.3,-11.9)},num={7}]{t7}{Cleared}
+  \GrafcetTransition[at={(2.3,-11.9)},num={8}]{t8}{Bin\_Ack}
+  \GrafcetLink{s5}{t7}\GrafcetLink{s6}{t8}
+  \GrafcetOrJoin{t7,t8}{s7}
+
+  \GrafcetStep[at={(0,-13.25)}]{s7}{7}
+  \GrafcetTransition[at={(0,-14.45)},num={9}]{t9}{Cycle\_Done}
+  \GrafcetLink{s7}{t9}
+  \GrafcetReturn[side=left,offset=4.4cm]{t9}{s0}
+\end{grafcet}
+\end{document}
