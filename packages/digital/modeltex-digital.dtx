@@ -1,0 +1,1281 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyvrb}
+\usepackage{hyperref}
+\usepackage{modeltex-digital}
+\DisableCrossrefs
+\CodelineIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-digital.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{\textsf{ModelTeX-digital}\\Digital Logic Design, Truth Tables, Karnaugh Maps, Quine--McCluskey, Logic Circuits, Configurable Chips, and BDDs}
+% \author{Geraldo Xexéo\\Programa de Engenharia de Sistemas e Computação, COPPE\\Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-digital} unifies the entire digital logic synthesis workflow in a
+% single \LaTeX{}/TikZ package built on \textsf{modeltex-table-basic} and
+% \textsf{modeltex-base} (OMG Diagram Definition~1.1): auto-generated truth tables
+% (\texttt{truthtable}), 2-, 3-, and 4-variable Gray-code Karnaugh maps with
+% wrap-around implicant loops (\texttt{karnaughmap}), Quine--McCluskey prime implicant
+% charts (\texttt{primeimplicants}), ANSI/IEC logic gate and flip-flop circuits with
+% pin-configurable IC chips (\texttt{logiccircuit} + \cs{LogicChip}), and Binary
+% Decision Diagrams (\texttt{bdd}).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \clearpage
+% \part{Introduction, Standards, and Architecture}
+%
+% \section{Layered Design and Comparison with Existing CTAN Packages}
+% Existing CTAN packages (\textsf{karnaugh-map}, \textsf{circuitikz}) address isolated
+% drawing primitives: \textsf{karnaugh-map} builds raw TikZ grids, while
+% \textsf{circuitikz}'s \texttt{dipchip} requires manual numeric pin indexing without
+% semantic pin anchors or per-pin active-low/clock decorators. \textsf{modeltex-digital}
+% improves on both by combining:
+% \begin{itemize}
+%   \item \textbf{Native tabular views on \textsf{modeltex-table-basic}:}
+%     \texttt{truthtable} and \texttt{primeimplicants} open zero TikZ views;
+%     \texttt{karnaughmap} overlays implicant loops (including horizontal, vertical, and
+%     4-corner wrap-around) via \cs{TablePanel} on the measured Gray-code grid.
+%   \item \textbf{Semantic pin-configurable chips (\cs{LogicChip}):} authors declare
+%     named pins per side (\texttt{left=}, \texttt{right=}, \texttt{top=},
+%     \texttt{bottom=}) with inline IEEE~91 / IEC~60617 decorators (\texttt{>} for
+%     dynamic clock triangle, \texttt{/} for active-low inversion bubble and overline,
+%     \texttt{/>} for falling-edge clock). Each pin automatically creates a named anchor
+%     \texttt{(chip.PIN)} and auto-sizes the IC body (rectangular block or DIP notch).
+%   \item \textbf{Strict local scoping and \texttt{monochrome}:} all styles, colors, and
+%     implicant line patterns (solid, dashed, dotted, dash-dot in monochrome) stay scoped
+%     to the figure.
+% \end{itemize}
+%
+% \section{Standards and References}
+% \begin{itemize}
+%   \item IEEE Std 91-1984 / IEEE Std 91a-1991, \emph{IEEE Standard Graphic Symbols for
+%     Logic Functions}, \url{https://doi.org/10.1109/IEEESTD.1984.7896954} and
+%     \url{https://doi.org/10.1109/IEEESTD.1991.81068}.
+%   \item IEC 60617 DB (incorporating IEC 60617-12:1997), \emph{Graphical Symbols for
+%     Diagrams --- Binary Logic Elements} (Geneva: IEC; no DOI).
+%   \item ANSI/IEEE Std 991-1986, \emph{IEEE Standard for Logic Circuit Diagrams} (New
+%     York: IEEE; no DOI).
+%   \item M. Karnaugh, ``The map method for synthesis of combinational logic circuits,''
+%     \emph{Transactions of the American Institute of Electrical Engineers, Part I:
+%     Communication and Electronics} 72, no.~5 (1953): 593--599,
+%     \url{https://doi.org/10.1109/TCE.1953.6371932}.
+%   \item E. J. McCluskey, ``Minimization of Boolean Functions,'' \emph{Bell System
+%     Technical Journal} 35, no.~6 (1956): 1417--1444,
+%     \url{https://doi.org/10.1002/j.1538-7305.1956.tb03835.x}.
+%   \item R. E. Bryant, ``Graph-Based Algorithms for Boolean Function Manipulation,''
+%     \emph{IEEE Transactions on Computers} C-35, no.~8 (1986): 677--691,
+%     \url{https://doi.org/10.1109/TC.1986.1676819}.
+% \end{itemize}
+%
+% \clearpage
+% \part{Models and Examples}
+%
+% \section{Auto-Generated Truth Table (\texttt{truthtable})}
+% Generates all $2^3 = 8$ binary rows automatically for a full adder (\texttt{Sum} and
+% \texttt{Cout}) using native \textsf{modeltex-table-basic} (zero TikZ views).
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{examples/dig-truth.tex}
+% \begin{center}\input{examples/dig-truth.tex}\end{center}
+%
+% \section{Karnaugh Map with Wrap-Around Implicants (\texttt{karnaughmap})}
+% A 4-variable Gray-code map with minterm indices, don't cares, a contiguous quad, a
+% horizontal wrap-around group, and a 4-corner wrap-around group.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{examples/dig-kmap.tex}
+% \begin{center}\diagramfit{\input{examples/dig-kmap.tex}}\end{center}
+%
+% \section{Quine--McCluskey Prime Implicant Chart (\texttt{primeimplicants})}
+% Native coverage matrix highlighting essential prime implicants.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{examples/dig-qm.tex}
+% \begin{center}\input{examples/dig-qm.tex}\end{center}
+%
+% \section{Logic Circuit with Gates, Flip-Flop, and Configurable DIP Chip (\texttt{logiccircuit})}
+% Combines ANSI logic gates (\cs{LogicGate}), a D flip-flop (\cs{LogicFF}), and a
+% pin-configurable IC (\cs{LogicChip}) with automatic active-low bubbles (\texttt{/}) and
+% dynamic clock triangle (\texttt{>}).
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{examples/dig-circuit.tex}
+% \begin{center}\diagramfit{\input{examples/dig-circuit.tex}}\end{center}
+%
+% \section{Reduced Ordered Binary Decision Diagram (\texttt{bdd})}
+% Decision nodes with solid 1-edges and dashed 0-edges terminating at \texttt{0} and
+% \texttt{1}.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{examples/dig-bdd.tex}
+% \begin{center}\diagramfit{\input{examples/dig-bdd.tex}}\end{center}
+%
+% \section{Strict Black-and-White Print Output (\texttt{monochrome})}
+% Monochrome Karnaugh map (using distinct dash patterns per implicant) and logic circuit.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{examples/dig-mono.tex}
+% \begin{center}\diagramfit{\input{examples/dig-mono.tex}}\end{center}
+%
+% \clearpage
+% \part{Reference and Verification}
+%
+% \section{Summary of Environments and Commands}
+% \begin{itemize}
+%   \item \texttt{truthtable}\oarg{opts}\marg{input-vars}: \cs{TTOutput}\oarg{ones=...,dc=...}\marg{label}.
+%   \item \texttt{karnaughmap}\oarg{opts}\marg{vars}: \cs{KMapOnes}\marg{minterms}, \cs{KMapDontCare}\marg{minterms}, \cs{KMapGroup}\oarg{opts}\marg{r1,c1}\marg{r2,c2}, \cs{KMapWrapH}\oarg{opts}\marg{r1}\marg{r2}, \cs{KMapWrapV}\oarg{opts}\marg{c1}\marg{c2}, \cs{KMapCorners}\oarg{opts}.
+%   \item \texttt{primeimplicants}\oarg{opts}\marg{minterms}: \cs{QMImplicant}\oarg{essential,expr=...}\marg{cube}\marg{covered-minterms}.
+%   \item \texttt{logiccircuit}\oarg{opts}: \cs{LogicInput}, \cs{LogicOutput}, \cs{LogicGate}\oarg{opts}\marg{type}\marg{id}\marg{x,y}, \cs{LogicFF}\oarg{opts}\marg{type}\marg{id}\marg{x,y}, \cs{LogicChip}\oarg{opts}\marg{id}\marg{label}\marg{x,y}, \cs{LogicWire}\oarg{opts}\marg{from}\marg{to}.
+%   \item \texttt{bdd}\oarg{opts}: \cs{BDDNode}\oarg{opts}\marg{id}\marg{var}\marg{x,y}, \cs{BDDTerminal}\marg{id}\marg{0\textbar 1}\marg{x,y}, \cs{BDDEdge}\oarg{opts}\marg{0\textbar 1}\marg{from}\marg{to}.
+%   \item \cs{DigitalMonochrome}: scoped black-and-white palette switch.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \clearpage
+% \part{Annotated Implementation}
+%
+% \section{Package Implementation}
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-digital}[2026/12/26 v0.1.0 Digital logic design, truth tables, Karnaugh maps, circuits, chips, and BDDs]
+\RequirePackage{amsmath}
+\RequirePackage{modeltex-table-basic}[2026/12/26]
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\definecolor{mtDigEdge}{HTML}{1B2540}
+\definecolor{mtDigFill}{HTML}{EBF3F5}
+\definecolor{mtDigChipFill}{HTML}{F5F9FA}
+\definecolor{mtDigEssFill}{HTML}{DFF1E8}
+\definecolor{mtDigEssText}{HTML}{1E6B47}
+\definecolor{mtDigGrpA}{HTML}{2B6CB0}
+\definecolor{mtDigGrpB}{HTML}{C0392B}
+\definecolor{mtDigGrpC}{HTML}{2E7D5B}
+\definecolor{mtDigGrpD}{HTML}{B7791F}
+\definecolor{mtDigBDDNode}{HTML}{EBF3F5}
+\definecolor{mtDigBDDZero}{HTML}{FADBD8}
+\definecolor{mtDigBDDOne}{HTML}{DFF1E8}
+
+\TableBasicDeclareStyle{digital/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{digital/body}{fill=none,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{digital/ess}{fill=mtDigEssFill,text=mtDigEssText,bold=true}
+
+\ExplSyntaxOn
+\cs_generate_variant:Nn \seq_set_from_clist:Nn {NV}
+\msg_new:nnn {modeltex-digital}{bad-vars}
+  {Unsupported~variable~count~'#1'~(supported:~#2).}
+\msg_new:nnn {modeltex-digital}{bad-minterm}
+  {Minterm~'#1'~is~outside~0..#2.}
+\msg_new:nnn {modeltex-digital}{empty}
+  {The~#1~requires~at~least~one~declared~element.}
+\msg_new:nnn {modeltex-digital}{outside-env}
+  {Use~this~command~inside~the~matching~modeltex-digital~environment.}
+
+\bool_new:N \l__mtdig_mono_bool
+\bool_new:N \l__mtdig_valid_bool
+
+\NewDocumentCommand \DigitalMonochrome {}
+  {
+    \bool_set_true:N \l__mtdig_mono_bool
+    \TableBasicMonochrome
+    \ModelTeXMonochrome
+    \colorlet{mtDigEdge}{black}
+    \colorlet{mtDigFill}{white}
+    \colorlet{mtDigChipFill}{white}
+    \colorlet{mtDigEssFill}{white}
+    \colorlet{mtDigEssText}{black}
+    \colorlet{mtDigGrpA}{black}
+    \colorlet{mtDigGrpB}{black}
+    \colorlet{mtDigGrpC}{black}
+    \colorlet{mtDigGrpD}{black}
+    \colorlet{mtDigBDDNode}{white}
+    \colorlet{mtDigBDDZero}{white}
+    \colorlet{mtDigBDDOne}{white}
+  }
+
+% --- 1. Truth Table (truthtable) ---
+\bool_new:N \l__mtdig_in_tt_bool
+\bool_new:N \l__mtdig_tt_tf_bool
+\bool_new:N \l__mtdig_tt_idx_bool
+\tl_new:N \l__mtdig_tt_title_tl
+\tl_new:N \l__mtdig_tt_foot_tl
+\tl_new:N \l__mtdig_tt_theme_tl
+\seq_new:N \l__mtdig_tt_vars_seq
+\seq_new:N \l__mtdig_tt_outs_seq
+\int_new:N \l__mtdig_tt_n_int
+\int_new:N \l__mtdig_tt_rows_int
+\tl_new:N \l__mtdig_tto_ones_tl
+\tl_new:N \l__mtdig_tto_dc_tl
+\tl_new:N \l__mtdig_row_tl
+\bool_new:N \l__mtdig_first_cell_bool
+
+\cs_new_protected:Npn \__mtdig_row_append:n #1
+  {
+    \bool_if:NTF \l__mtdig_first_cell_bool
+      {\bool_set_false:N \l__mtdig_first_cell_bool}
+      {\tl_put_right:Nn \l__mtdig_row_tl {,}}
+    \tl_put_right:Nn \l__mtdig_row_tl {{#1}}
+  }
+\cs_generate_variant:Nn \__mtdig_row_append:n {x}
+
+\keys_define:nn {modeltex-digital/tt}
+  {
+    title .tl_set:N = \l__mtdig_tt_title_tl,
+    footnote .tl_set:N = \l__mtdig_tt_foot_tl,
+    theme .tl_set:N = \l__mtdig_tt_theme_tl,
+    boolean .bool_set:N = \l__mtdig_tt_tf_bool,
+    boolean .default:n = true,
+    show~index .bool_set:N = \l__mtdig_tt_idx_bool,
+    show~index .default:n = true,
+    monochrome .code:n = \DigitalMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-digital/tto}
+  {
+    ones .tl_set:N = \l__mtdig_tto_ones_tl,
+    dc .tl_set:N = \l__mtdig_tto_dc_tl
+  }
+\NewDocumentCommand \TTOutput {O{} +m}
+  {
+    \bool_if:NF \l__mtdig_in_tt_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \tl_clear:N \l__mtdig_tto_ones_tl
+    \tl_clear:N \l__mtdig_tto_dc_tl
+    \keys_set:nn {modeltex-digital/tto} {#1}
+    \seq_put_right:Nx \l__mtdig_tt_outs_seq
+      {{\exp_not:n {#2}}{\exp_not:V \l__mtdig_tto_ones_tl}{\exp_not:V \l__mtdig_tto_dc_tl}}
+  }
+\cs_new:Npn \__mtdig_bit_str:n #1
+  {\bool_if:NTF \l__mtdig_tt_tf_bool {\int_compare:nNnTF {#1}={1}{T}{F}}{#1}}
+\cs_new:Npn \__mtdig_bit_at:nn #1#2
+  {\int_mod:nn {\int_div_truncate:nn {#1}{#2}}{2}}
+
+\NewDocumentEnvironment{truthtable}{O{} m}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtdig_in_tt_bool
+    \bool_set_true:N \l__mtdig_valid_bool
+    \bool_set_false:N \l__mtdig_tt_tf_bool
+    \bool_set_true:N \l__mtdig_tt_idx_bool
+    \tl_clear:N \l__mtdig_tt_title_tl
+    \tl_clear:N \l__mtdig_tt_foot_tl
+    \tl_set:Nn \l__mtdig_tt_theme_tl {publication}
+    \seq_set_split:Nnn \l__mtdig_tt_vars_seq {,} {#2}
+    \seq_clear:N \l__mtdig_tt_outs_seq
+    \int_set:Nn \l__mtdig_tt_n_int {\seq_count:N \l__mtdig_tt_vars_seq}
+    \keys_set:nn {modeltex-digital/tt} {#1}
+    \bool_if:nTF
+      {\int_compare_p:n {\l__mtdig_tt_n_int < 1} || \int_compare_p:n {\l__mtdig_tt_n_int > 5}}
+      {
+        \bool_set_false:N \l__mtdig_valid_bool
+        \msg_error:nnnn {modeltex-digital}{bad-vars}{\int_use:N \l__mtdig_tt_n_int}{1..5}
+      }
+      {\int_set:Nn \l__mtdig_tt_rows_int {\fp_to_int:n {2^\l__mtdig_tt_n_int}}}
+  }
+  {
+    \bool_set_false:N \l__mtdig_in_tt_bool
+    \seq_if_empty:NT \l__mtdig_tt_outs_seq
+      {\bool_set_false:N \l__mtdig_valid_bool \msg_error:nnn {modeltex-digital}{empty}{truthtable}}
+    \bool_if:NT \l__mtdig_valid_bool
+      {
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                theme=\exp_not:V \l__mtdig_tt_theme_tl,
+                align=c,
+                font=\exp_not:N \small,
+                \bool_if:NT \l__mtdig_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtdig_tt_title_tl {title={\exp_not:V \l__mtdig_tt_title_tl},}
+                \tl_if_blank:VF \l__mtdig_tt_foot_tl {footnote={\exp_not:V \l__mtdig_tt_foot_tl},}
+              ]
+          }
+        \bool_if:NT \l__mtdig_tt_idx_bool
+          {\TableColumn[type=code,rule~right=thin]{idx}{$m$}}
+        \int_zero:N \l_tmpa_int
+        \seq_map_inline:Nn \l__mtdig_tt_vars_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \int_compare:nNnTF {\l_tmpa_int} = {\l__mtdig_tt_n_int}
+              {\use:e {\exp_not:N \TableColumn[align=c,rule~right=double]{v\int_use:N \l_tmpa_int}{\exp_not:n {##1}}}}
+              {\use:e {\exp_not:N \TableColumn[align=c]{v\int_use:N \l_tmpa_int}{\exp_not:n {##1}}}}
+          }
+        \int_zero:N \l_tmpa_int
+        \seq_map_inline:Nn \l__mtdig_tt_outs_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \use:e {\exp_not:N \TableColumn[align=c]{o\int_use:N \l_tmpa_int}{\use_i:nnn ##1}}
+          }
+        \int_step_inline:nnn {0}{\l__mtdig_tt_rows_int - 1}
+          {
+            \tl_clear:N \l__mtdig_row_tl
+            \bool_set_true:N \l__mtdig_first_cell_bool
+            \bool_if:NT \l__mtdig_tt_idx_bool {\__mtdig_row_append:n {##1}}
+            \int_step_inline:nnn {1}{\l__mtdig_tt_n_int}
+              {
+                \int_set:Nn \l_tmpb_int {\fp_to_int:n {2^(\l__mtdig_tt_n_int - ####1)}}
+                \__mtdig_row_append:x {\__mtdig_bit_str:n {\__mtdig_bit_at:nn {##1}{\l_tmpb_int}}}
+              }
+            \seq_map_inline:Nn \l__mtdig_tt_outs_seq
+              {
+                \tl_set:Nx \l_tmpa_tl {\use_ii:nnn ####1}
+                \tl_set:Nx \l_tmpb_tl {\use_iii:nnn ####1}
+                \clist_if_in:NnTF \l_tmpa_tl {##1}
+                  {\__mtdig_row_append:x {\exp_not:N \textbf{\__mtdig_bit_str:n {1}}}}
+                  {
+                    \clist_if_in:NnTF \l_tmpb_tl {##1}
+                      {\__mtdig_row_append:n {$\times$}}
+                      {\__mtdig_row_append:x {\__mtdig_bit_str:n {0}}}
+                  }
+              }
+            \use:e {\exp_not:N \TableRow {\exp_not:V \l__mtdig_row_tl}}
+          }
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+
+% --- 2. Karnaugh Map (karnaughmap) ---
+\bool_new:N \l__mtdig_in_km_bool
+\bool_new:N \l__mtdig_km_idx_bool
+\tl_new:N \l__mtdig_km_id_tl
+\tl_new:N \l__mtdig_km_title_tl
+\tl_new:N \l__mtdig_km_foot_tl
+\dim_new:N \l__mtdig_km_cell_dim
+\seq_new:N \l__mtdig_km_vars_seq
+\int_new:N \l__mtdig_km_n_int
+\int_new:N \l__mtdig_km_rows_int
+\int_new:N \l__mtdig_km_cols_int
+\int_new:N \l__mtdig_km_grp_idx_int
+\tl_new:N \l__mtdig_km_ones_tl
+\tl_new:N \l__mtdig_km_dc_tl
+\tl_new:N \l__mtdig_km_overlay_tl
+\tl_new:N \l__mtdig_kmg_color_tl
+\tl_new:N \l__mtdig_kmg_label_tl
+\tl_new:N \l__mtdig_kmg_style_tl
+
+\keys_define:nn {modeltex-digital/km}
+  {
+    id .tl_set:N = \l__mtdig_km_id_tl,
+    title .tl_set:N = \l__mtdig_km_title_tl,
+    footnote .tl_set:N = \l__mtdig_km_foot_tl,
+    cell~size .dim_set:N = \l__mtdig_km_cell_dim,
+    show~indices .bool_set:N = \l__mtdig_km_idx_bool,
+    show~indices .default:n = true,
+    monochrome .code:n = \DigitalMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-digital/kmg}
+  {
+    color .tl_set:N = \l__mtdig_kmg_color_tl,
+    label .tl_set:N = \l__mtdig_kmg_label_tl,
+    style .tl_set:N = \l__mtdig_kmg_style_tl
+  }
+\cs_new:Npn \__mtdig_gray_val:n #1
+  {\int_case:nn {#1}{{1}{0}{2}{1}{3}{3}{4}{2}}}
+\cs_new:Npn \__mtdig_gray_str:nn #1#2
+  {
+    \int_compare:nNnTF {#1} = {2}
+      {\int_case:nn {#2}{{1}{0}{2}{1}}}
+      {\int_case:nn {#2}{{1}{00}{2}{01}{3}{11}{4}{10}}}
+  }
+\cs_new_protected:Npn \__mtdig_kmg_setup:n #1
+  {
+    \int_incr:N \l__mtdig_km_grp_idx_int
+    \tl_clear:N \l__mtdig_kmg_color_tl
+    \tl_clear:N \l__mtdig_kmg_label_tl
+    \tl_clear:N \l__mtdig_kmg_style_tl
+    \keys_set:nn {modeltex-digital/kmg} {#1}
+    \tl_if_blank:VT \l__mtdig_kmg_color_tl
+      {
+        \tl_set:Nx \l__mtdig_kmg_color_tl
+          {
+            \int_case:nn {\int_mod:nn {\l__mtdig_km_grp_idx_int - 1}{4}}
+              {{0}{mtDigGrpA}{1}{mtDigGrpB}{2}{mtDigGrpC}{3}{mtDigGrpD}}
+          }
+      }
+    \bool_if:NT \l__mtdig_mono_bool
+      {
+        \tl_set:Nn \l__mtdig_kmg_color_tl {black}
+        \tl_if_blank:VT \l__mtdig_kmg_style_tl
+          {
+            \tl_set:Nx \l__mtdig_kmg_style_tl
+              {
+                \int_case:nn {\int_mod:nn {\l__mtdig_km_grp_idx_int - 1}{4}}
+                  {{0}{solid}{1}{dashed}{2}{densely~dotted}{3}{dash~dot}}
+              }
+          }
+      }
+  }
+\NewDocumentCommand \KMapOnes {m}
+  {
+    \bool_if:NF \l__mtdig_in_km_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \tl_set:Nn \l__mtdig_km_ones_tl {#1}
+  }
+\NewDocumentCommand \KMapDontCare {m}
+  {
+    \bool_if:NF \l__mtdig_in_km_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \tl_set:Nn \l__mtdig_km_dc_tl {#1}
+  }
+\NewDocumentCommand \KMapGroup {O{} m m}
+  {
+    \bool_if:NF \l__mtdig_in_km_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \__mtdig_kmg_setup:n {#1}
+    \seq_set_split:Nnn \l_tmpa_seq {,} {#2}
+    \seq_set_split:Nnn \l_tmpb_seq {,} {#3}
+    \tl_set:Nx \l_tmpa_tl {\fp_eval:n {0.10 + 0.04*(\l__mtdig_km_grp_idx_int - 1)}}
+    \tl_put_right:Nx \l__mtdig_km_overlay_tl
+      {
+        \exp_not:N \draw[
+          draw=\exp_not:V \l__mtdig_kmg_color_tl,
+          \bool_if:NF \l__mtdig_mono_bool {fill=\exp_not:V \l__mtdig_kmg_color_tl,fill~opacity=0.10,}
+          line~width=1.15pt,
+          rounded~corners=4pt,
+          \exp_not:V \l__mtdig_kmg_style_tl
+        ]
+          ({\int_eval:n{\seq_item:Nn \l_tmpa_seq {2}-1}+\l_tmpa_tl},{\int_eval:n{\seq_item:Nn \l_tmpa_seq {1}-1}+\l_tmpa_tl})
+          rectangle
+          ({\seq_item:Nn \l_tmpb_seq {2}-\l_tmpa_tl},{\seq_item:Nn \l_tmpb_seq {1}-\l_tmpa_tl});
+      }
+  }
+\NewDocumentCommand \KMapWrapH {O{} m m}
+  {
+    \bool_if:NF \l__mtdig_in_km_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \__mtdig_kmg_setup:n {#1}
+    \tl_set:Nx \l_tmpa_tl {\fp_eval:n {0.12 + 0.03*(\l__mtdig_km_grp_idx_int - 1)}}
+    \tl_put_right:Nx \l__mtdig_km_overlay_tl
+      {
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          (0,{\int_eval:n{#2-1}+\l_tmpa_tl}) -- ({1-\l_tmpa_tl},{\int_eval:n{#2-1}+\l_tmpa_tl})
+          -- ({1-\l_tmpa_tl},{#3-\l_tmpa_tl}) -- (0,{#3-\l_tmpa_tl});
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          (\int_use:N \l__mtdig_km_cols_int,{\int_eval:n{#2-1}+\l_tmpa_tl})
+          -- ({\int_eval:n{\l__mtdig_km_cols_int-1}+\l_tmpa_tl},{\int_eval:n{#2-1}+\l_tmpa_tl})
+          -- ({\int_eval:n{\l__mtdig_km_cols_int-1}+\l_tmpa_tl},{#3-\l_tmpa_tl})
+          -- (\int_use:N \l__mtdig_km_cols_int,{#3-\l_tmpa_tl});
+      }
+  }
+\NewDocumentCommand \KMapWrapV {O{} m m}
+  {
+    \bool_if:NF \l__mtdig_in_km_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \__mtdig_kmg_setup:n {#1}
+    \tl_set:Nx \l_tmpa_tl {\fp_eval:n {0.12 + 0.03*(\l__mtdig_km_grp_idx_int - 1)}}
+    \tl_put_right:Nx \l__mtdig_km_overlay_tl
+      {
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          ({\int_eval:n{#2-1}+\l_tmpa_tl},0) -- ({\int_eval:n{#2-1}+\l_tmpa_tl},{1-\l_tmpa_tl})
+          -- ({#3-\l_tmpa_tl},{1-\l_tmpa_tl}) -- ({#3-\l_tmpa_tl},0);
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          ({\int_eval:n{#2-1}+\l_tmpa_tl},\int_use:N \l__mtdig_km_rows_int)
+          -- ({\int_eval:n{#2-1}+\l_tmpa_tl},{\int_eval:n{\l__mtdig_km_rows_int-1}+\l_tmpa_tl})
+          -- ({#3-\l_tmpa_tl},{\int_eval:n{\l__mtdig_km_rows_int-1}+\l_tmpa_tl})
+          -- ({#3-\l_tmpa_tl},\int_use:N \l__mtdig_km_rows_int);
+      }
+  }
+\NewDocumentCommand \KMapCorners {O{}}
+  {
+    \bool_if:NF \l__mtdig_in_km_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \__mtdig_kmg_setup:n {#1}
+    \tl_set:Nx \l_tmpa_tl {\fp_eval:n {0.16}}
+    \tl_put_right:Nx \l__mtdig_km_overlay_tl
+      {
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          (0,{1-\l_tmpa_tl}) -| ({1-\l_tmpa_tl},0);
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          (\int_use:N \l__mtdig_km_cols_int,{1-\l_tmpa_tl}) -| ({\int_eval:n{\l__mtdig_km_cols_int-1}+\l_tmpa_tl},0);
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          (0,{\int_eval:n{\l__mtdig_km_rows_int-1}+\l_tmpa_tl}) -| ({1-\l_tmpa_tl},\int_use:N \l__mtdig_km_rows_int);
+        \exp_not:N \draw[draw=\exp_not:V \l__mtdig_kmg_color_tl,line~width=1.15pt,rounded~corners=4pt,\exp_not:V \l__mtdig_kmg_style_tl]
+          (\int_use:N \l__mtdig_km_cols_int,{\int_eval:n{\l__mtdig_km_rows_int-1}+\l_tmpa_tl})
+          -| ({\int_eval:n{\l__mtdig_km_cols_int-1}+\l_tmpa_tl},\int_use:N \l__mtdig_km_rows_int);
+      }
+  }
+
+\NewDocumentEnvironment{karnaughmap}{O{} m}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtdig_in_km_bool
+    \bool_set_true:N \l__mtdig_valid_bool
+    \bool_set_true:N \l__mtdig_km_idx_bool
+    \tl_set:Nn \l__mtdig_km_id_tl {mt-kmap}
+    \tl_clear:N \l__mtdig_km_title_tl
+    \tl_clear:N \l__mtdig_km_foot_tl
+    \dim_set:Nn \l__mtdig_km_cell_dim {12mm}
+    \tl_clear:N \l__mtdig_km_ones_tl
+    \tl_clear:N \l__mtdig_km_dc_tl
+    \tl_clear:N \l__mtdig_km_overlay_tl
+    \int_zero:N \l__mtdig_km_grp_idx_int
+    \seq_set_split:Nnn \l__mtdig_km_vars_seq {,} {#2}
+    \int_set:Nn \l__mtdig_km_n_int {\seq_count:N \l__mtdig_km_vars_seq}
+    \keys_set:nn {modeltex-digital/km} {#1}
+    \int_case:nnF {\l__mtdig_km_n_int}
+      {
+        {2}{\int_set:Nn \l__mtdig_km_rows_int {2}\int_set:Nn \l__mtdig_km_cols_int {2}}
+        {3}{\int_set:Nn \l__mtdig_km_rows_int {2}\int_set:Nn \l__mtdig_km_cols_int {4}}
+        {4}{\int_set:Nn \l__mtdig_km_rows_int {4}\int_set:Nn \l__mtdig_km_cols_int {4}}
+      }
+      {
+        \bool_set_false:N \l__mtdig_valid_bool
+        \msg_error:nnnn {modeltex-digital}{bad-vars}{\int_use:N \l__mtdig_km_n_int}{2..4}
+      }
+  }
+  {
+    \bool_set_false:N \l__mtdig_in_km_bool
+    \bool_if:NT \l__mtdig_valid_bool
+      {
+        \int_case:nn {\l__mtdig_km_n_int}
+          {
+            {2}{\tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdig_km_vars_seq {1}\textbackslash\seq_item:Nn \l__mtdig_km_vars_seq {2}}}
+            {3}{\tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdig_km_vars_seq {1}\textbackslash\seq_item:Nn \l__mtdig_km_vars_seq {2}\seq_item:Nn \l__mtdig_km_vars_seq {3}}}
+            {4}{\tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdig_km_vars_seq {1}\seq_item:Nn \l__mtdig_km_vars_seq {2}\textbackslash\seq_item:Nn \l__mtdig_km_vars_seq {3}\seq_item:Nn \l__mtdig_km_vars_seq {4}}}
+          }
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                id=\exp_not:V \l__mtdig_km_id_tl,
+                rules=grid,
+                stub,
+                stub~align=c,
+                stub~width=\dim_use:N \l__mtdig_km_cell_dim,
+                col~width=\dim_use:N \l__mtdig_km_cell_dim,
+                row~height=\dim_use:N \l__mtdig_km_cell_dim,
+                tabcolsep=1pt,
+                arraystretch=1,
+                align=c,
+                valign=m,
+                font=\exp_not:N \small,
+                head~style=digital/head,
+                body~style=digital/body,
+                corner={\exp_not:N \scriptsize \exp_not:V \l_tmpa_tl},
+                wrap~view,
+                \bool_if:NT \l__mtdig_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtdig_km_title_tl
+                  {
+                    title={
+                      \exp_not:N \rule[\dim_eval:n{-0.5\l__mtdig_km_cell_dim+0.33em}]{0pt}{\dim_use:N \l__mtdig_km_cell_dim}
+                      \exp_not:V \l__mtdig_km_title_tl
+                    },
+                  }
+              ]
+          }
+        \int_step_inline:nn {\l__mtdig_km_cols_int}
+          {\use:e {\exp_not:N \TableColumn{kc##1}{\__mtdig_gray_str:nn {\l__mtdig_km_cols_int}{##1}}}}
+        \int_step_inline:nn {\l__mtdig_km_rows_int}
+          {
+            \tl_clear:N \l__mtdig_row_tl
+            \bool_set_true:N \l__mtdig_first_cell_bool
+            \int_step_inline:nn {\l__mtdig_km_cols_int}
+              {
+                \int_set:Nn \l_tmpa_int
+                  {\__mtdig_gray_val:n {##1} * \l__mtdig_km_cols_int + \__mtdig_gray_val:n {####1}}
+                \exp_args:NNx \clist_if_in:NnTF \l__mtdig_km_ones_tl {\int_use:N \l_tmpa_int}
+                  {\tl_set:Nn \l_tmpb_tl {\textbf{1}}}
+                  {
+                    \exp_args:NNx \clist_if_in:NnTF \l__mtdig_km_dc_tl {\int_use:N \l_tmpa_int}
+                      {\tl_set:Nn \l_tmpb_tl {\textbf{$\times$}}}
+                      {\tl_set:Nn \l_tmpb_tl {0}}
+                  }
+                \bool_if:NTF \l__mtdig_km_idx_bool
+                  {
+                    \__mtdig_row_append:x
+                      {
+                        \exp_not:V \l_tmpb_tl
+                        \exp_not:N \raisebox{-1.3ex}[0pt][0pt]{\exp_not:N \llap{\exp_not:N \tiny\exp_not:N \color{mttbEdge}\int_use:N \l_tmpa_int\exp_not:N \hspace{-0.8em}}}
+                      }
+                  }
+                  {\__mtdig_row_append:x {\exp_not:V \l_tmpb_tl}}
+              }
+            \use:e
+              {
+                \exp_not:N \TableMatrixRow
+                  {\exp_not:N \textbf{\__mtdig_gray_str:nn {\l__mtdig_km_rows_int}{##1}}}
+                  {\exp_not:V \l__mtdig_row_tl}
+              }
+          }
+        \tl_set:Nx \l_tmpa_tl
+          {
+            \exp_not:N \begin{scope}
+              [
+                shift={([xshift=\exp_not:N \TableGridLabelPitch]\exp_not:N \TableGridID-grid.north~west)},
+                x=\exp_not:N \TableGridXPitch,
+                y=-\exp_not:N \TableGridYPitch
+              ]
+            \exp_not:N \begin{scope}[shift={(0,\exp_not:N \TableGridHeaderRows)}]
+            \exp_not:V \l__mtdig_km_overlay_tl
+            \exp_not:N \end{scope}\exp_not:N \end{scope}
+            \tl_if_blank:VF \l__mtdig_km_foot_tl
+              {
+                \exp_not:N \node[anchor=north~west,font=\exp_not:N \footnotesize,
+                  text=mttbText,inner~sep=0pt]
+                  at ([yshift=-4pt]\exp_not:N \TableGridID-grid.south~west)
+                  {\exp_not:V \l__mtdig_km_foot_tl};
+              }
+          }
+        \use:e {\exp_not:N \TablePanel{overlay}{kmap-groups}{\exp_not:V \l_tmpa_tl}}
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+
+% --- 3. Quine-McCluskey Prime Implicant Chart (primeimplicants) ---
+\bool_new:N \l__mtdig_in_qm_bool
+\tl_new:N \l__mtdig_qm_title_tl
+\tl_new:N \l__mtdig_qm_foot_tl
+\seq_new:N \l__mtdig_qm_mins_seq
+\seq_new:N \l__mtdig_qm_imps_seq
+\bool_new:N \l__mtdig_qmi_ess_bool
+\tl_new:N \l__mtdig_qmi_expr_tl
+
+\keys_define:nn {modeltex-digital/qm}
+  {
+    title .tl_set:N = \l__mtdig_qm_title_tl,
+    footnote .tl_set:N = \l__mtdig_qm_foot_tl,
+    monochrome .code:n = \DigitalMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-digital/qmi}
+  {
+    essential .bool_set:N = \l__mtdig_qmi_ess_bool,
+    essential .default:n = true,
+    expr .tl_set:N = \l__mtdig_qmi_expr_tl
+  }
+\NewDocumentCommand \QMImplicant {O{} m m}
+  {
+    \bool_if:NF \l__mtdig_in_qm_bool {\msg_error:nn {modeltex-digital}{outside-env}}
+    \bool_set_false:N \l__mtdig_qmi_ess_bool
+    \tl_clear:N \l__mtdig_qmi_expr_tl
+    \keys_set:nn {modeltex-digital/qmi} {#1}
+    \seq_put_right:Nx \l__mtdig_qm_imps_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\bool_if:NTF \l__mtdig_qmi_ess_bool {1}{0}}
+        {\exp_not:V \l__mtdig_qmi_expr_tl}
+      }
+  }
+\cs_new_protected:Npn \__mtdig_qm_row:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l__mtdig_row_tl
+    \bool_set_true:N \l__mtdig_first_cell_bool
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \seq_map_inline:Nn \l__mtdig_qm_mins_seq
+      {
+        \clist_if_in:NnTF \l_tmpa_tl {##1}
+          {\__mtdig_row_append:n {$\times$}}
+          {\__mtdig_row_append:n {}}
+      }
+    \tl_set:Nn \l_tmpb_tl {}
+    \str_if_eq:nnT {#3}{1}{\tl_put_right:Nn \l_tmpb_tl {\textbf{*}~}}
+    \tl_put_right:Nn \l_tmpb_tl {\texttt{#1}}
+    \tl_if_blank:nF {#4}{\tl_put_right:Nn \l_tmpb_tl {~(#4)}}
+    \str_if_eq:nnTF {#3}{1}
+      {\use:e {\exp_not:N \TableMatrixRow[style=digital/ess]{\exp_not:V \l_tmpb_tl}{\exp_not:V \l__mtdig_row_tl}}}
+      {\use:e {\exp_not:N \TableMatrixRow{\exp_not:V \l_tmpb_tl}{\exp_not:V \l__mtdig_row_tl}}}
+  }
+\NewDocumentEnvironment{primeimplicants}{O{} m}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtdig_in_qm_bool
+    \bool_set_true:N \l__mtdig_valid_bool
+    \tl_clear:N \l__mtdig_qm_title_tl
+    \tl_clear:N \l__mtdig_qm_foot_tl
+    \seq_set_split:Nnn \l__mtdig_qm_mins_seq {,} {#2}
+    \seq_clear:N \l__mtdig_qm_imps_seq
+    \keys_set:nn {modeltex-digital/qm} {#1}
+  }
+  {
+    \bool_set_false:N \l__mtdig_in_qm_bool
+    \seq_if_empty:NT \l__mtdig_qm_imps_seq
+      {\bool_set_false:N \l__mtdig_valid_bool \msg_error:nnn {modeltex-digital}{empty}{primeimplicants}}
+    \bool_if:NT \l__mtdig_valid_bool
+      {
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                rules=grid,
+                stub,
+                stub~align=l,
+                align=c,
+                font=\exp_not:N \small,
+                arraystretch=1.22,
+                head~style=digital/head,
+                body~style=digital/body,
+                corner={Prime~Implicant},
+                \bool_if:NT \l__mtdig_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtdig_qm_title_tl {title={\exp_not:V \l__mtdig_qm_title_tl},}
+                \tl_if_blank:VF \l__mtdig_qm_foot_tl {footnote={\exp_not:V \l__mtdig_qm_foot_tl},}
+              ]
+          }
+        \seq_map_inline:Nn \l__mtdig_qm_mins_seq
+          {\use:e {\exp_not:N \TableColumn{m##1}{\exp_not:n {##1}}}}
+        \seq_map_inline:Nn \l__mtdig_qm_imps_seq {\__mtdig_qm_row:nnnn ##1}
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+
+% --- 4. Logic Circuits, Flip-Flops, and Pin-Configurable Chips (logiccircuit) ---
+\bool_new:N \l__mtdig_iec_bool
+\tl_new:N \l__mtdig_gt_label_tl
+\int_new:N \l__mtdig_gt_ins_int
+\tl_new:N \l__mtdig_ch_sub_tl
+\tl_new:N \l__mtdig_ch_pkg_tl
+\tl_new:N \l__mtdig_ch_left_tl
+\tl_new:N \l__mtdig_ch_right_tl
+\tl_new:N \l__mtdig_ch_top_tl
+\tl_new:N \l__mtdig_ch_bot_tl
+\dim_new:N \l__mtdig_ch_w_dim
+\dim_new:N \l__mtdig_ch_h_dim
+\tl_new:N \l__mtdig_cw_tl
+\tl_new:N \l__mtdig_ch_tl
+\tl_new:N \l__mtdig_wr_label_tl
+\bool_new:N \l__mtdig_wr_bus_bool
+
+\keys_define:nn {modeltex-digital/circuit}
+  {
+    iec .bool_set:N = \l__mtdig_iec_bool,
+    iec .default:n = true,
+    monochrome .code:n = \DigitalMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-digital/gate}
+  {
+    inputs .int_set:N = \l__mtdig_gt_ins_int,
+    label .tl_set:N = \l__mtdig_gt_label_tl
+  }
+\keys_define:nn {modeltex-digital/chip}
+  {
+    subtitle .tl_set:N = \l__mtdig_ch_sub_tl,
+    package .tl_set:N = \l__mtdig_ch_pkg_tl,
+    left .tl_set:N = \l__mtdig_ch_left_tl,
+    right .tl_set:N = \l__mtdig_ch_right_tl,
+    top .tl_set:N = \l__mtdig_ch_top_tl,
+    bottom .tl_set:N = \l__mtdig_ch_bot_tl,
+    width .dim_set:N = \l__mtdig_ch_w_dim,
+    height .dim_set:N = \l__mtdig_ch_h_dim
+  }
+\keys_define:nn {modeltex-digital/wire}
+  {
+    label .tl_set:N = \l__mtdig_wr_label_tl,
+    bus .bool_set:N = \l__mtdig_wr_bus_bool,
+    bus .default:n = true
+  }
+
+\NewDocumentEnvironment{logiccircuit}{O{}}
+  {
+    \group_begin:
+    \bool_set_false:N \l__mtdig_iec_bool
+    \keys_set:nn {modeltex-digital/circuit} {#1}
+    \begin{modeltexview}[x=1cm,y=1cm,line~cap=round,line~join=round]
+  }
+  {
+    \end{modeltexview}
+    \group_end:
+  }
+
+\NewDocumentCommand \LogicInput {m +m m}
+  {
+    \node[font=\small\bfseries,text=mttbText,inner~sep=2pt] (#1) at (#3) {#2};
+    \coordinate (#1-out) at (#1.east);
+  }
+\NewDocumentCommand \LogicOutput {m +m m}
+  {
+    \node[font=\small\bfseries,text=mttbText,inner~sep=2pt] (#1) at (#3) {#2};
+    \coordinate (#1-in) at (#1.west);
+  }
+
+\NewDocumentCommand \LogicGate {O{} m m m}
+  {
+    % #2=type (AND,OR,NOT,NAND,NOR,XOR,XNOR,BUF), #3=id, #4=x,y
+    \int_set:Nn \l__mtdig_gt_ins_int {2}
+    \tl_clear:N \l__mtdig_gt_label_tl
+    \keys_set:nn {modeltex-digital/gate} {#1}
+    \str_if_eq:nnT {#2}{NOT}{\int_set:Nn \l__mtdig_gt_ins_int {1}}
+    \str_if_eq:nnT {#2}{BUF}{\int_set:Nn \l__mtdig_gt_ins_int {1}}
+    \begin{scope}[shift={(#4)}]
+      \bool_if:NTF \l__mtdig_iec_bool
+        {
+          \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+            (-0.55,-0.42) rectangle (0.45,0.42);
+          \node[font=\footnotesize\bfseries,text=mttbText] at (-0.05,0)
+            {\str_case:nn {#2}{{AND}{\&}{NAND}{\&}{OR}{$\ge 1$}{NOR}{$\ge 1$}{XOR}{$=1$}{XNOR}{$=1$}{NOT}{1}{BUF}{1}}};
+          \coordinate (#3-out-base) at (0.45,0);
+          \coordinate (#3-in-x) at (-0.55,0);
+        }
+        {
+          \str_case:nn {#2}
+            {
+              {AND}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.55,-0.42) -- (0.03,-0.42) arc[start~angle=-90,end~angle=90,radius=0.42] -- (-0.55,0.42) -- cycle;
+                  \coordinate (#3-out-base) at (0.45,0);
+                }
+              {NAND}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.55,-0.42) -- (0.03,-0.42) arc[start~angle=-90,end~angle=90,radius=0.42] -- (-0.55,0.42) -- cycle;
+                  \coordinate (#3-out-base) at (0.45,0);
+                }
+              {OR}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.58,-0.42) .. controls (-0.36,-0.15) and (-0.36,0.15) .. (-0.58,0.42)
+                    -- (-0.10,0.42) .. controls (0.20,0.42) and (0.38,0.20) .. (0.48,0)
+                    .. controls (0.38,-0.20) and (0.20,-0.42) .. (-0.10,-0.42) -- cycle;
+                  \coordinate (#3-out-base) at (0.48,0);
+                }
+              {NOR}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.58,-0.42) .. controls (-0.36,-0.15) and (-0.36,0.15) .. (-0.58,0.42)
+                    -- (-0.10,0.42) .. controls (0.20,0.42) and (0.38,0.20) .. (0.48,0)
+                    .. controls (0.38,-0.20) and (0.20,-0.42) .. (-0.10,-0.42) -- cycle;
+                  \coordinate (#3-out-base) at (0.48,0);
+                }
+              {XOR}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.48,-0.42) .. controls (-0.28,-0.15) and (-0.28,0.15) .. (-0.48,0.42)
+                    -- (-0.05,0.42) .. controls (0.22,0.42) and (0.40,0.20) .. (0.50,0)
+                    .. controls (0.40,-0.20) and (0.22,-0.42) .. (-0.05,-0.42) -- cycle;
+                  \draw[draw=mtDigEdge,line~width=0.85pt]
+                    (-0.62,-0.42) .. controls (-0.42,-0.15) and (-0.42,0.15) .. (-0.62,0.42);
+                  \coordinate (#3-out-base) at (0.50,0);
+                }
+              {XNOR}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.48,-0.42) .. controls (-0.28,-0.15) and (-0.28,0.15) .. (-0.48,0.42)
+                    -- (-0.05,0.42) .. controls (0.22,0.42) and (0.40,0.20) .. (0.50,0)
+                    .. controls (0.40,-0.20) and (0.22,-0.42) .. (-0.05,-0.42) -- cycle;
+                  \draw[draw=mtDigEdge,line~width=0.85pt]
+                    (-0.62,-0.42) .. controls (-0.42,-0.15) and (-0.42,0.15) .. (-0.62,0.42);
+                  \coordinate (#3-out-base) at (0.50,0);
+                }
+              {NOT}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.45,-0.34) -- (0.30,0) -- (-0.45,0.34) -- cycle;
+                  \coordinate (#3-out-base) at (0.30,0);
+                }
+              {BUF}
+                {
+                  \path[draw=mtDigEdge,fill=mtDigFill,line~width=0.85pt]
+                    (-0.45,-0.34) -- (0.30,0) -- (-0.45,0.34) -- cycle;
+                  \coordinate (#3-out-base) at (0.30,0);
+                }
+            }
+        }
+      \bool_if:nTF
+        {
+          \str_if_eq_p:nn {#2}{NAND} || \str_if_eq_p:nn {#2}{NOR}
+          || \str_if_eq_p:nn {#2}{XNOR} || \str_if_eq_p:nn {#2}{NOT}
+        }
+        {
+          \draw[draw=mtDigEdge,fill=white,line~width=0.8pt]
+            ($(#3-out-base)+(0.09,0)$) circle (0.09);
+          \coordinate (#3-out) at ($(#3-out-base)+(0.18,0)$);
+        }
+        {\coordinate (#3-out) at (#3-out-base);}
+      \int_compare:nNnTF {\l__mtdig_gt_ins_int} = {1}
+        {
+          \coordinate (#3-in1) at (-0.45,0);
+          \coordinate (#3-in) at (-0.45,0);
+        }
+        {
+          \int_step_inline:nn {\l__mtdig_gt_ins_int}
+            {
+              \tl_set:Nx \l_tmpa_tl
+                {\fp_eval:n {0.26 - (##1-1)*(0.52/(\l__mtdig_gt_ins_int-1))}}
+              \coordinate (#3-in##1) at (-0.54,\l_tmpa_tl);
+            }
+        }
+      \tl_if_blank:VF \l__mtdig_gt_label_tl
+        {\node[anchor=south,font=\tiny\bfseries,text=mttbText] at (0,0.44) {\l__mtdig_gt_label_tl};}
+    \end{scope}
+  }
+
+% Pin parser for LogicChip & LogicFF: supports /, >, /> prefixes
+\bool_new:N \l__mtdig_pin_inv_bool
+\bool_new:N \l__mtdig_pin_clk_bool
+\tl_new:N \l__mtdig_pin_name_tl
+\cs_new_protected:Npn \__mtdig_parse_pin:n #1
+  {
+    \bool_set_false:N \l__mtdig_pin_inv_bool
+    \bool_set_false:N \l__mtdig_pin_clk_bool
+    \tl_set:Nn \l__mtdig_pin_name_tl {#1}
+    \regex_replace_once:nnNT {\A\s*/} {} \l__mtdig_pin_name_tl
+      {\bool_set_true:N \l__mtdig_pin_inv_bool}
+    \regex_replace_once:nnNT {\A>} {} \l__mtdig_pin_name_tl
+      {\bool_set_true:N \l__mtdig_pin_clk_bool}
+    \regex_replace_once:nnNT {\A/} {} \l__mtdig_pin_name_tl
+      {\bool_set_true:N \l__mtdig_pin_inv_bool}
+    \tl_trim_spaces:N \l__mtdig_pin_name_tl
+  }
+\cs_new_protected:Npn \__mtdig_draw_pin:nnnnn #1#2#3#4#5
+  {
+    % #1=chip-id, #2=side (L/R/T/B), #3=x, #4=y, #5=raw-spec
+    \__mtdig_parse_pin:n {#5}
+    \str_case:nn {#2}
+      {
+        {L}
+          {
+            \bool_if:NT \l__mtdig_pin_clk_bool
+              {\draw[draw=mtDigEdge,line~width=0.7pt] (#3,{#4+0.11}) -- ({#3+0.15},#4) -- (#3,{#4-0.11});}
+            \bool_if:NTF \l__mtdig_pin_inv_bool
+              {
+                \draw[draw=mtDigEdge,fill=white,line~width=0.75pt] ({#3-0.08},#4) circle (0.08);
+                \draw[draw=mtDigEdge,line~width=0.75pt] ({#3-0.30},#4) -- ({#3-0.16},#4);
+                \coordinate (#1-\l__mtdig_pin_name_tl) at ({#3-0.30},#4);
+              }
+              {
+                \draw[draw=mtDigEdge,line~width=0.75pt] ({#3-0.30},#4) -- (#3,#4);
+                \coordinate (#1-\l__mtdig_pin_name_tl) at ({#3-0.30},#4);
+              }
+            \tl_set:Nx \l_tmpa_tl {\bool_if:NTF \l__mtdig_pin_clk_bool {\fp_eval:n{#3+0.17}}{\fp_eval:n{#3+0.05}}}
+            \node[anchor=west,font=\tiny\sffamily,text=mttbText,inner~sep=1.5pt]
+              at (\l_tmpa_tl,#4)
+              {\bool_if:NTF \l__mtdig_pin_inv_bool {$\overline{\text{\l__mtdig_pin_name_tl}}$}{\l__mtdig_pin_name_tl}};
+          }
+        {R}
+          {
+            \bool_if:NTF \l__mtdig_pin_inv_bool
+              {
+                \draw[draw=mtDigEdge,fill=white,line~width=0.75pt] ({#3+0.08},#4) circle (0.08);
+                \draw[draw=mtDigEdge,line~width=0.75pt] ({#3+0.16},#4) -- ({#3+0.30},#4);
+                \coordinate (#1-\l__mtdig_pin_name_tl) at ({#3+0.30},#4);
+              }
+              {
+                \draw[draw=mtDigEdge,line~width=0.75pt] (#3,#4) -- ({#3+0.30},#4);
+                \coordinate (#1-\l__mtdig_pin_name_tl) at ({#3+0.30},#4);
+              }
+            \node[anchor=east,font=\tiny\sffamily,text=mttbText,inner~sep=1.5pt]
+              at ({#3-0.05},#4)
+              {\bool_if:NTF \l__mtdig_pin_inv_bool {$\overline{\text{\l__mtdig_pin_name_tl}}$}{\l__mtdig_pin_name_tl}};
+          }
+        {T}
+          {
+            \bool_if:NTF \l__mtdig_pin_inv_bool
+              {
+                \draw[draw=mtDigEdge,fill=white,line~width=0.75pt] (#3,{#4+0.08}) circle (0.08);
+                \draw[draw=mtDigEdge,line~width=0.75pt] (#3,{#4+0.16}) -- (#3,{#4+0.30});
+                \coordinate (#1-\l__mtdig_pin_name_tl) at (#3,{#4+0.30});
+              }
+              {
+                \draw[draw=mtDigEdge,line~width=0.75pt] (#3,#4) -- (#3,{#4+0.30});
+                \coordinate (#1-\l__mtdig_pin_name_tl) at (#3,{#4+0.30});
+              }
+            \node[anchor=north,font=\tiny\sffamily,text=mttbText,inner~sep=1.5pt]
+              at (#3,{#4-0.04})
+              {\bool_if:NTF \l__mtdig_pin_inv_bool {$\overline{\text{\l__mtdig_pin_name_tl}}$}{\l__mtdig_pin_name_tl}};
+          }
+        {B}
+          {
+            \bool_if:NTF \l__mtdig_pin_inv_bool
+              {
+                \draw[draw=mtDigEdge,fill=white,line~width=0.75pt] (#3,{#4-0.08}) circle (0.08);
+                \draw[draw=mtDigEdge,line~width=0.75pt] (#3,{#4-0.16}) -- (#3,{#4-0.30});
+                \coordinate (#1-\l__mtdig_pin_name_tl) at (#3,{#4-0.30});
+              }
+              {
+                \draw[draw=mtDigEdge,line~width=0.75pt] (#3,#4) -- (#3,{#4-0.30});
+                \coordinate (#1-\l__mtdig_pin_name_tl) at (#3,{#4-0.30});
+              }
+            \node[anchor=south,font=\tiny\sffamily,text=mttbText,inner~sep=1.5pt]
+              at (#3,{#4+0.04})
+              {\bool_if:NTF \l__mtdig_pin_inv_bool {$\overline{\text{\l__mtdig_pin_name_tl}}$}{\l__mtdig_pin_name_tl}};
+          }
+      }
+  }
+
+\NewDocumentCommand \LogicChip {O{} m +m m}
+  {
+    \tl_clear:N \l__mtdig_ch_sub_tl
+    \tl_set:Nn \l__mtdig_ch_pkg_tl {block}
+    \tl_clear:N \l__mtdig_ch_left_tl
+    \tl_clear:N \l__mtdig_ch_right_tl
+    \tl_clear:N \l__mtdig_ch_top_tl
+    \tl_clear:N \l__mtdig_ch_bot_tl
+    \dim_zero:N \l__mtdig_ch_w_dim
+    \dim_zero:N \l__mtdig_ch_h_dim
+    \keys_set:nn {modeltex-digital/chip} {#1}
+    \seq_set_from_clist:NV \l_tmpa_seq \l__mtdig_ch_left_tl
+    \seq_set_from_clist:NV \l_tmpb_seq \l__mtdig_ch_right_tl
+    \int_set:Nn \l_tmpa_int {\int_max:nn {\seq_count:N \l_tmpa_seq}{\seq_count:N \l_tmpb_seq}}
+    \int_compare:nNnT {\l_tmpa_int} < {2} {\int_set:Nn \l_tmpa_int {2}}
+    \tl_set:Nx \l__mtdig_cw_tl
+      {\dim_compare:nNnTF {\l__mtdig_ch_w_dim} > {0pt}{\fp_eval:n {\dim_to_fp:n{\l__mtdig_ch_w_dim}/28.45274}}{2.2}}
+    \tl_set:Nx \l__mtdig_ch_tl
+      {\dim_compare:nNnTF {\l__mtdig_ch_h_dim} > {0pt}{\fp_eval:n {\dim_to_fp:n{\l__mtdig_ch_h_dim}/28.45274}}{\fp_eval:n {0.62 * \l_tmpa_int + 0.50}}}
+    \begin{scope}[shift={(#4)}]
+      \path[draw=mtDigEdge,fill=mtDigChipFill,line~width=0.95pt]
+        ({-\l__mtdig_cw_tl/2},{-\l__mtdig_ch_tl/2}) rectangle ({\l__mtdig_cw_tl/2},{\l__mtdig_ch_tl/2});
+      \str_if_eq:VnT \l__mtdig_ch_pkg_tl {dip}
+        {
+          \draw[draw=mtDigEdge,fill=white,line~width=0.8pt]
+            (-0.16,{\l__mtdig_ch_tl/2}) arc[start~angle=180,end~angle=360,radius=0.16];
+        }
+      \node[align=center,font=\footnotesize\bfseries,text=mttbText] at (0,0)
+        {#3 \tl_if_blank:VF \l__mtdig_ch_sub_tl {\\{\tiny\normalfont\l__mtdig_ch_sub_tl}}};
+      \int_zero:N \l_tmpb_int
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \int_incr:N \l_tmpb_int
+          \tl_set:Nx \l__mttb_inspect_tl
+            {\fp_eval:n {\l__mtdig_ch_tl/2 - (\l_tmpb_int - 0.5)*(\l__mtdig_ch_tl / \seq_count:N \l_tmpa_seq)}}
+          \__mtdig_draw_pin:nnnnn {#2}{L}{\fp_eval:n{-\l__mtdig_cw_tl/2}}{\l__mttb_inspect_tl}{##1}
+        }
+      \int_zero:N \l_tmpb_int
+      \seq_map_inline:Nn \l_tmpb_seq
+        {
+          \int_incr:N \l_tmpb_int
+          \tl_set:Nx \l__mttb_inspect_tl
+            {\fp_eval:n {\l__mtdig_ch_tl/2 - (\l_tmpb_int - 0.5)*(\l__mtdig_ch_tl / \seq_count:N \l_tmpb_seq)}}
+          \__mtdig_draw_pin:nnnnn {#2}{R}{\fp_eval:n{\l__mtdig_cw_tl/2}}{\l__mttb_inspect_tl}{##1}
+        }
+      \seq_set_from_clist:NV \l_tmpa_seq \l__mtdig_ch_top_tl
+      \int_zero:N \l_tmpb_int
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \int_incr:N \l_tmpb_int
+          \tl_set:Nx \l__mttb_inspect_tl
+            {\fp_eval:n {-\l__mtdig_cw_tl/2 + \l_tmpb_int * (\l__mtdig_cw_tl / (\seq_count:N \l_tmpa_seq + 1))}}
+          \__mtdig_draw_pin:nnnnn {#2}{T}{\l__mttb_inspect_tl}{\fp_eval:n{\l__mtdig_ch_tl/2}}{##1}
+        }
+      \seq_set_from_clist:NV \l_tmpa_seq \l__mtdig_ch_bot_tl
+      \int_zero:N \l_tmpb_int
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \int_incr:N \l_tmpb_int
+          \tl_set:Nx \l__mttb_inspect_tl
+            {\fp_eval:n {-\l__mtdig_cw_tl/2 + \l_tmpb_int * (\l__mtdig_cw_tl / (\seq_count:N \l_tmpa_seq + 1))}}
+          \__mtdig_draw_pin:nnnnn {#2}{B}{\l__mttb_inspect_tl}{\fp_eval:n{-\l__mtdig_ch_tl/2}}{##1}
+        }
+    \end{scope}
+  }
+
+\NewDocumentCommand \LogicFF {O{} m m m}
+  {
+    % #2=D|JK|SR|T, #3=id, #4=x,y
+    \str_case:nn {#2}
+      {
+        {D}{\LogicChip[left={D,>CLK},right={Q,/Q},width=22mm,#1]{#3}{D-FF}{#4}}
+        {JK}{\LogicChip[left={J,>CLK,K},right={Q,/Q},width=22mm,#1]{#3}{JK-FF}{#4}}
+        {SR}{\LogicChip[left={S,>CLK,R},right={Q,/Q},width=22mm,#1]{#3}{SR-FF}{#4}}
+        {T}{\LogicChip[left={T,>CLK},right={Q,/Q},width=22mm,#1]{#3}{T-FF}{#4}}
+      }
+  }
+
+\NewDocumentCommand \LogicWire {O{} m m}
+  {
+    \tl_clear:N \l__mtdig_wr_label_tl
+    \bool_set_false:N \l__mtdig_wr_bus_bool
+    \keys_set:nn {modeltex-digital/wire} {#1}
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \tl_set:Nn \l_tmpb_tl {#3}
+    \regex_replace_all:nnN {\.} {-} \l_tmpa_tl
+    \regex_replace_all:nnN {\.} {-} \l_tmpb_tl
+    \tl_set:Nx \l__mttb_inspect_tl {\bool_if:NTF \l__mtdig_wr_bus_bool {1.6pt}{0.75pt}}
+    \coordinate (mtdig-mid) at ($0.5*(\l_tmpa_tl)+0.5*(\l_tmpb_tl)$);
+    \draw[draw=mtDigEdge,line~width=\l__mttb_inspect_tl]
+      (\l_tmpa_tl) -- (mtdig-mid |- \l_tmpa_tl)
+      -- (mtdig-mid |- \l_tmpb_tl) -- (\l_tmpb_tl);
+    \tl_if_blank:VF \l__mtdig_wr_label_tl
+      {\node[above,font=\tiny\sffamily,text=mttbText,inner~sep=1.5pt] at (mtdig-mid) {\l__mtdig_wr_label_tl};}
+  }
+
+% --- 5. Binary Decision Diagram (bdd) ---
+\keys_define:nn {modeltex-digital/bdd}
+  {
+    monochrome .code:n = \DigitalMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\NewDocumentEnvironment{bdd}{O{}}
+  {
+    \group_begin:
+    \keys_set:nn {modeltex-digital/bdd} {#1}
+    \begin{modeltexview}[x=1cm,y=1cm]
+  }
+  {
+    \end{modeltexview}
+    \group_end:
+  }
+\NewDocumentCommand \BDDNode {O{} m +m m}
+  {
+    \node[circle,draw=mtDigEdge,fill=mtDigBDDNode,line~width=0.85pt,
+      minimum~size=7.5mm,font=\small\bfseries,text=mttbText,#1] (#2) at (#4) {#3};
+  }
+\NewDocumentCommand \BDDTerminal {m m m}
+  {
+    \tl_set:Nx \l_tmpa_tl {\str_if_eq:nnTF {#2}{1}{mtDigBDDOne}{mtDigBDDZero}}
+    \node[rectangle,draw=mtDigEdge,fill=\l_tmpa_tl,
+      line~width=0.85pt,minimum~size=6.5mm,font=\small\bfseries,text=mttbText] (#1) at (#3) {#2};
+  }
+\NewDocumentCommand \BDDEdge {O{} m m m}
+  {
+    \str_if_eq:nnTF {#2}{0}
+      {\draw[draw=mtDigEdge,line~width=0.8pt,-{Latex[length=4pt,width=3pt]},dashed,#1] (#3) -- (#4);}
+      {\draw[draw=mtDigEdge,line~width=0.8pt,-{Latex[length=4pt,width=3pt]},#1] (#3) -- (#4);}
+  }
+\ExplSyntaxOff
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%<*ex-truth>
+\begin{truthtable}[title={Full Adder Truth Table},
+    footnote={Generated automatically from minterm lists; zero TikZ views.}]{$A$,$B$,$C_{\text{in}}$}
+  \TTOutput[ones={1,2,4,7}]{$S$}
+  \TTOutput[ones={3,5,6,7}]{$C_{\text{out}}$}
+\end{truthtable}
+%</ex-truth>
+%<*ex-kmap>
+\begin{karnaughmap}[title={4-Variable Karnaugh Map},
+    footnote={Blue: quad ($BD$); Red: horizontal wrap ($\bar{A}\bar{D}$); Green: 4 corners ($\bar{B}\bar{D}$).}]{A,B,C,D}
+  \KMapOnes{0,2,5,7,8,10,13,15}
+  \KMapDontCare{4,6}
+  \KMapGroup{2,2}{3,3}
+  \KMapWrapH{1}{2}
+  \KMapCorners
+\end{karnaughmap}
+%</ex-kmap>
+%<*ex-qm>
+\begin{primeimplicants}[title={Quine--McCluskey Prime Implicant Chart},
+    footnote={Asterisk (*) and shaded rows mark essential prime implicants.}]{0,2,5,7,8,10,13,15}
+  \QMImplicant[essential,expr=$\bar{B}\bar{D}$]{-0-0}{0,2,8,10}
+  \QMImplicant[essential,expr=$BD$]{-1-1}{5,7,13,15}
+  \QMImplicant[expr=$\bar{A}C$]{0-1-}{2,7}
+\end{primeimplicants}
+%</ex-qm>
+%<*ex-circuit>
+\begin{logiccircuit}
+  \LogicInput{a}{$A$}{0,1.6}
+  \LogicInput{b}{$B$}{0,0.4}
+  \LogicInput{clk}{CLK}{0,-0.8}
+  \LogicGate[label=G1]{XOR}{g1}{2.0,1.2}
+  \LogicGate[label=G2]{NAND}{g2}{2.0,-0.2}
+  \LogicChip[package=dip,subtitle=74LS74,left={D,>CLK,/EN},right={Q,/Q},top={/PRE},bottom={/CLR}]{u1}{Reg}{5.4,0.5}
+  \LogicOutput{q}{$Q$}{7.8,0.9}
+  \LogicWire{a.out}{g1.in1}
+  \LogicWire{b.out}{g1.in2}
+  \LogicWire{b.out}{g2.in1}
+  \LogicWire{clk.out}{g2.in2}
+  \LogicWire{g1.out}{u1.D}
+  \LogicWire{g2.out}{u1.CLK}
+  \LogicWire{u1.Q}{q.in}
+\end{logiccircuit}
+%</ex-circuit>
+%<*ex-bdd>
+\begin{bdd}
+  \BDDNode{x1}{$x_1$}{0,2.8}
+  \BDDNode{x2}{$x_2$}{-1.4,1.5}
+  \BDDNode{x3}{$x_3$}{1.4,1.5}
+  \BDDTerminal{t0}{0}{-1.4,0}
+  \BDDTerminal{t1}{1}{1.4,0}
+  \BDDEdge{0}{x1}{x2}
+  \BDDEdge{1}{x1}{x3}
+  \BDDEdge{0}{x2}{t0}
+  \BDDEdge{1}{x2}{t1}
+  \BDDEdge{0}{x3}{t1}
+  \BDDEdge{1}{x3}{t0}
+\end{bdd}
+%</ex-bdd>
+%<*ex-mono>
+\begin{karnaughmap}[monochrome,cell size=10mm]{A,B,C}
+  \KMapOnes{0,1,4,5,7}
+  \KMapGroup{1,1}{2,2}
+  \KMapGroup{2,2}{2,3}
+\end{karnaughmap}
+%</ex-mono>
+%<*test>
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-digital}
+\newcount\DigViewCount
+\AddToHook{env/modeltexview/begin}{\global\advance\DigViewCount by 1}
+\begin{document}
+% 1. Truth table opens zero TikZ views.
+\input{examples/dig-truth.tex}\par
+\ifnum\DigViewCount=0\else
+  \PackageError{modeltex-digital-tests}{Truth table opened a TikZ view}{}
+\fi
+\typeout{DIGITAL TEST 1 truthtable passed}
+
+% 2. Quine-McCluskey prime implicant chart opens zero TikZ views.
+\input{examples/dig-qm.tex}\par
+\ifnum\DigViewCount=0\else
+  \PackageError{modeltex-digital-tests}{Prime implicant chart opened a TikZ view}{}
+\fi
+\typeout{DIGITAL TEST 2 primeimplicants passed}
+
+% 3. Karnaugh map (4-var + wrap-around).
+\input{examples/dig-kmap.tex}\par
+\typeout{DIGITAL TEST 3 karnaughmap passed}
+
+% 4. Logic circuit with ANSI gates + configurable DIP chip.
+\input{examples/dig-circuit.tex}\par
+\typeout{DIGITAL TEST 4 logiccircuit passed}
+
+% 5. IEC gates + LogicFF shorthand.
+\begin{logiccircuit}[iec]
+  \LogicGate{AND}{ga}{0,0}
+  \LogicFF{JK}{ff1}{3.0,0}
+  \LogicWire{ga.out}{ff1.J}
+\end{logiccircuit}\par
+\typeout{DIGITAL TEST 5 iec and ff passed}
+
+% 6. BDD diagram.
+\input{examples/dig-bdd.tex}\par
+\typeout{DIGITAL TEST 6 bdd passed}
+
+% 7. Strict monochrome isolation + plain TikZ coexistence.
+\extractcolorspec{mtDigFill}\DigOrigFill
+\input{examples/dig-mono.tex}\par
+\begingroup
+  \DigitalMonochrome
+  \extractcolorspec{mtDigFill}\DigMonoFill
+  \extractcolorspec{white}\DigWhite
+  \ifx\DigMonoFill\DigWhite\else
+    \PackageError{modeltex-digital-tests}{Monochrome fill is not white}{}
+  \fi
+\endgroup
+\extractcolorspec{mtDigFill}\DigAfterFill
+\ifx\DigAfterFill\DigOrigFill\else
+  \PackageError{modeltex-digital-tests}{Monochrome palette leaked}{}
+\fi
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{DIGITAL TEST 7 monochrome and coexistence passed}
+\end{document}
+%</test>
+% \fi
