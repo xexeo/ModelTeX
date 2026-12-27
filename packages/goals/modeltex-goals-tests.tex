@@ -1,0 +1,124 @@
+%%
+%% This is file `modeltex-goals-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-goals.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-goals-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-goals.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-goals}
+\begin{document}
+\begin{goaldiagram}[name=goals-full]
+  \GoalActor[at={(-5.5,2.4)}]{a0}{User}
+  \GoalActor[agent,at={(-5.5,0.0)}]{a1}{Portal}
+  \GoalNode[at={(-1.2,2.4)}]{g1}{Enroll\\Student}
+  \SoftgoalNode[at={(3.2,2.4)}]{q1}{Fast\\Response}
+  \BeliefNode[at={(7.6,2.4)}]{b1}{Cache\\Helps}
+  \TaskNode[at={(-2.4,0.0)}]{t1}{Web Form}
+  \TaskNode[at={(1.4,0.0)}]{t2}{Auth API}
+  \ResourceNode[at={(-2.4,-2.2)}]{r1}{Catalog}
+  \GoalBoundary{bnd}{Portal Boundary}{(g1)(q1)(t1)(t2)(r1)}
+  \GoalNode[at={(6.2,0.0)}]{dg}{ID Valid}
+  \GoalActor[role,at={(10.0,0.0)}]{a2}{IdP Role}
+  \GoalRefine[and]{t1}{g1}{}
+  \GoalRefine[or]{t2}{g1}{}
+  \GoalNeededBy{r1}{t1}{}
+  \GoalContribute{t1}{q1}{Help}
+  \GoalContribute{t2}{q1}{Hurt}
+  \GoalQualify{b1}{q1}{}
+  \GoalDepend{t2}{dg}{}
+  \GoalDepend{dg}{a2}{}
+\end{goaldiagram}
+\typeout{GOALS TEST full passed}
+
+\begin{goaldiagram}[name=goals-kaos]
+  \KAOSGoal[at={(3.2,3.0)}]{kg0}{Safe Braking}
+  \KAOSJunction[at={(3.2,1.2)}]{kj1}{}
+  \KAOSJunction[filled,at={(6.4,1.2)}]{kj2}{}
+  \KAOSGoal[requirement,at={(0.0,-0.6)}]{kr1}{Limit Speed}
+  \KAOSGoal[requirement,at={(6.4,-0.6)}]{kr2}{Stop on Signal}
+  \KAOSObstacle[at={(10.6,-0.6)}]{ko1}{Sensor Fault}
+  \KAOSOperation[at={(0.0,-3.0)}]{kop1}{Brake Cmd}
+  \KAOSAgent[at={(6.4,-3.0)}]{kag1}{Controller}
+  \KAOSRefines{kj1}{kg0}{}
+  \KAOSRefines{kr1}{kj1}{}
+  \KAOSRefines{kr2}{kj1}{}
+  \KAOSRefines{kj2}{kg0}{}
+  \KAOSObstructs{ko1}{kr2}{obstructs}
+  \KAOSOperationalizes{kop1}{kr1}{op}
+  \KAOSAssigns{kag1}{kr2}{assigns}
+\end{goaldiagram}
+\typeout{GOALS TEST kaos passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{goaldiagram}[name=goals-invalid]
+  \GoalNode[at={(0,0)}]{x}{One}
+  \TaskNode[at={(3,0)}]{x}{Dup}
+  \GoalBoundary{outer}{Outer}{inner}
+  \GoalBoundary{inner}{Inner}{x}
+  \GoalRefine{x}{missing}{}
+\end{goaldiagram}
+\endgroup
+\typeout{GOALS TEST invalid passed}
+
+\begin{goaldiagram}[monochrome,name=goals-mono]
+  \GoalNode[at={(0,2.2)}]{mg}{Goal}
+  \SoftgoalNode[at={(4.4,2.2)}]{mq}{Quality}
+  \TaskNode[at={(0,0)}]{mt}{Task}
+  \GoalBoundary{mb}{Boundary}{mg,mq,mt}
+  \KAOSObstacle[at={(8.8,1.1)}]{mob}{Obstacle}
+  \GoalRefine[and]{mt}{mg}{}
+  \GoalContribute{mt}{mq}{Make}
+  \KAOSObstructs{mob}{mq}{hurts}
+\end{goaldiagram}
+\typeout{GOALS TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{goals/goal}{fill=teal!15,draw=teal!80!black}
+\ModelTeXSetStyle{goals/boundary}{draw=purple,thick}
+\ModelTeXSetStyle{goals/contribute}{draw=red,thick}
+\begin{goaldiagram}[name=goals-restyle]
+  \GoalNode[at={(0,0)}]{g}{Styled}
+  \SoftgoalNode[at={(4.2,0)}]{q}{Quality}
+  \GoalBoundary{b}{Styled Bnd}{g,q}
+  \GoalContribute{g}{q}{+}
+\end{goaldiagram}
+\endgroup
+\begin{goaldiagram}[name=goals-iso]
+  \ModelTeXModelElement{dom-g}{Goal}{Clean Goal}
+  \GoalNode[at={(0,0)},model=dom-g,shared style=goals/goal]{g}{Clean}
+  \SoftgoalNode[at={(4.2,0)}]{q}{Quality}
+  \GoalBoundary{b}{Clean Bnd}{g,q}
+  \GoalContribute{g}{q}{Help}
+\end{goaldiagram}
+\begin{tikzpicture}
+  \GoalActor[role,at={(0,0)}]{ia}{Role}
+  \KAOSGoal[requirement,at={(4,0)}]{ig}{Req}
+  \GoalDepend{ia}{ig}{}
+\end{tikzpicture}
+\typeout{GOALS TEST restyle-iso passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-goals-tests.tex'.

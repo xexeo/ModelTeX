@@ -1,0 +1,775 @@
+% \iffalse meta-comment
+%
+% modeltex-goals.dtx -- Goal-Oriented Requirements Engineering (iStar 2.0, GRL & KAOS) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-goals.ins  to generate modeltex-goals.sty and modeltex-goals-tests.tex.
+% Run  lualatex modeltex-goals.dtx  (twice) or  pdflatex modeltex-goals.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-goals}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-goals.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-goals.sty}
+% \title{The \textsf{modeltex-goals} package\\\large Goal-Oriented Requirements Engineering (iStar~2.0, ITU-T~Z.151~GRL \texorpdfstring{\&}{and} KAOS) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-goals} typesets Goal-Oriented Requirements Engineering (GORE) diagrams
+% covering two complementary modeling profiles: \textbf{iStar~2.0 / ITU-T~Z.151~GRL}
+% (actors, roles, agents, dashed actor boundaries, goals, cloud softgoals/qualities,
+% hexagon tasks, resources, beliefs, AND/OR refinements, weighted contributions, and
+% social dependencies) and \textbf{KAOS} (right-slanted parallelogram goals and
+% requirements, left-slanted obstacles, hexagon agents, oval operations, refinement
+% junctions, and obstruction/operationalization/assignment links). Built natively on the
+% OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}, the package supports global or scoped restyling via
+% \cs{ModelTeXSetStyle}, strict black-and-white \texttt{monochrome} output, and identical
+% compilation on \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Goal-Oriented Requirements Engineering (GORE) explains \emph{why} a system is needed,
+% \emph{who} depends on whom, and \emph{how} stakeholder intentions refine into concrete
+% tasks, operational requirements, and mitigated obstacles (Yu~1997; Dalpiaz, Franch, \&
+% Horkoff~2016; Dardenne, van~Lamsweerde, \& Fickas~1993). \textsf{modeltex-goals}
+% delivers dedicated TikZ primitives for iStar~2.0, ITU-T~Z.151~GRL, and KAOS inside a
+% single OMG~DD~1.1 architecture.
+%
+% \subsection{Distinction from \textsf{modeltex-bmm}, \textsf{modeltex-ibis}, and \textsf{modeltex-sacm}}
+% Each intentional or argumentation package in the ModelTeX family occupies a distinct
+% modeling scope:
+% \begin{itemize}
+%   \item \textbf{\textsf{modeltex-goals} (this package):} Software and systems
+%     requirements engineering using iStar~2.0, ITU-T~Z.151~GRL, and KAOS (intentional
+%     actors, boundaries, softgoals, tasks, resources, social dependencies, obstacles,
+%     and operationalizations).
+%   \item \textbf{\textsf{modeltex-bmm}:} Enterprise-level OMG Business Motivation Model
+%     diagrams (ends, means, directives, influencers, and assessments).
+%   \item \textbf{\textsf{modeltex-ibis}:} Design rationale and issue-based argumentation
+%     (questions, positions, pros, and cons).
+%   \item \textbf{\textsf{modeltex-sacm}:} Structured assurance cases (GSN / OMG SACM
+%     claims, strategies, contexts, and evidence).
+% \end{itemize}
+%
+% \subsection{Responsibility Split (OMG DD 1.1)}
+% Table~\ref{tab:goals-omgdd} summarizes how \textsf{modeltex-goals} delegates common
+% infrastructure to \textsf{modeltex-base} (\texttt{DC}/\texttt{DI}/\texttt{DG}) while
+% encapsulating GORE notation and validation contracts.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-goals}.}
+% \label{tab:goals-omgdd}
+% \begin{tabular}{@{}p{2.3cm}p{5.2cm}p{5.2cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-goals}}\\
+% \midrule
+% DC (Common) & Coordinates, \texttt{bounds=}, anchors, \cs{diagramfit} & Default pill, cloud, hexagon, ellipse, and parallelogram geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint/group checks & \texttt{goaldiagram}, 11 node types, \cs{GoalBoundary}, 9 typed connectors\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & GORE palette, role/agent arcs, \texttt{D}-badges, contribution pills, dashed monochrome obstacles\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% Every figure in this section wraps \texttt{goaldiagram} inside
+% \cs{diagramfit}[\cs{linewidth}]. All style and color state stays strictly local to the
+% diagram group.
+%
+% \subsection{iStar 2.0 / GRL Strategic Rationale with Social Dependency}
+%
+% Strategic Rationale (SR) models open an actor's boundary (\cs{GoalBoundary}) to expose
+% internal goals (\cs{GoalNode}), softgoals/qualities (\cs{SoftgoalNode}), tasks
+% (\cs{TaskNode}), and resources (\cs{ResourceNode}). Refinements (\cs{GoalRefine} with
+% \texttt{and} or \texttt{or}), contribution badges (\cs{GoalContribute}), needed-by links
+% (\cs{GoalNeededBy}), and social dependencies (\cs{GoalDepend} with centered \texttt{D}
+% badges) connect internal intentions to an external \texttt{role} actor
+% (\cs{GoalActor}[role]).
+%
+% \begin{modeltexmanualexample}
+% \begin{goaldiagram}
+%   \GoalActor[agent,at={(-5.8,2.6)}]{sys}{Campus\\Portal}
+%   \GoalNode[at={(-1.4,2.6)}]{g1}{Enroll\\Students}
+%   \SoftgoalNode[at={(3.4,2.6)}]{q1}{Fast\\Response}
+%   \TaskNode[at={(-3.0,0.0)}]{t1}{Online\\Form}
+%   \TaskNode[at={(0.6,0.0)}]{t2}{Verify\\Prereqs}
+%   \ResourceNode[at={(-3.0,-2.4)}]{r1}{Course\\Catalog}
+%   \GoalBoundary{b1}{Campus Portal Boundary}{(g1)(q1)(t1)(t2)(r1)}
+%   \GoalNode[at={(7.8,0.0)}]{depg}{Identity\\Verified}
+%   \GoalActor[role,at={(11.8,0.0)}]{idp}{Identity\\Provider}
+%   \GoalRefine[and]{t1}{g1}{}
+%   \GoalRefine[and]{t2}{g1}{}
+%   \GoalNeededBy{r1}{t1}{}
+%   \GoalContribute{t1}{q1}{Help}
+%   \GoalContribute{t2}{q1}{Hurt}
+%   \GoalDepend{t2}{depg}{}
+%   \GoalDepend{depg}{idp}{}
+% \end{goaldiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{goaldiagram}
+%   \GoalActor[agent,at={(-5.8,2.6)}]{sys}{Campus\\Portal}
+%   \GoalNode[at={(-1.4,2.6)}]{g1}{Enroll\\Students}
+%   \SoftgoalNode[at={(3.4,2.6)}]{q1}{Fast\\Response}
+%   \TaskNode[at={(-3.0,0.0)}]{t1}{Online\\Form}
+%   \TaskNode[at={(0.6,0.0)}]{t2}{Verify\\Prereqs}
+%   \ResourceNode[at={(-3.0,-2.4)}]{r1}{Course\\Catalog}
+%   \GoalBoundary{b1}{Campus Portal Boundary}{(g1)(q1)(t1)(t2)(r1)}
+%   \GoalNode[at={(7.8,0.0)}]{depg}{Identity\\Verified}
+%   \GoalActor[role,at={(11.8,0.0)}]{idp}{Identity\\Provider}
+%   \GoalRefine[and]{t1}{g1}{}
+%   \GoalRefine[and]{t2}{g1}{}
+%   \GoalNeededBy{r1}{t1}{}
+%   \GoalContribute{t1}{q1}{Help}
+%   \GoalContribute{t2}{q1}{Hurt}
+%   \GoalDepend{t2}{depg}{}
+%   \GoalDepend{depg}{idp}{}
+% \end{goaldiagram}}
+% \end{center}
+%
+% \subsection{KAOS Goal and Obstacle Refinement}
+%
+% KAOS models decompose high-level goals (\cs{KAOSGoal}) through AND/OR refinement
+% junctions (\cs{KAOSJunction}) into thick-bordered requirements
+% (\cs{KAOSGoal}[requirement]), assign requirements to agents (\cs{KAOSAgent} via
+% \cs{KAOSAssigns}), operationalize them into operations (\cs{KAOSOperation} via
+% \cs{KAOSOperationalizes}), and capture anti-goals or hazards as left-slanted obstacles
+% (\cs{KAOSObstacle} via \cs{KAOSObstructs}).
+%
+% \begin{modeltexmanualexample}
+% \begin{goaldiagram}
+%   \KAOSGoal[at={(3.4,3.2)}]{g0}{Achieve [Safe\\Train Braking]}
+%   \KAOSJunction[at={(3.4,1.3)}]{j1}{}
+%   \KAOSGoal[requirement,at={(0.0,-0.6)}]{r1}{Maintain [Speed\\Below Limit]}
+%   \KAOSGoal[requirement,at={(6.8,-0.6)}]{r2}{Achieve [Emergency\\Stop on Signal]}
+%   \KAOSObstacle[at={(11.2,-0.6)}]{ob1}{Sensor\\Timeout}
+%   \KAOSOperation[at={(0.0,-3.2)}]{op1}{Apply\\Brakes}
+%   \KAOSAgent[at={(6.8,-3.2)}]{ag1}{Onboard\\Controller}
+%   \KAOSRefines{j1}{g0}{}
+%   \KAOSRefines{r1}{j1}{}
+%   \KAOSRefines{r2}{j1}{}
+%   \KAOSObstructs{ob1}{r2}{obstructs}
+%   \KAOSOperationalizes{op1}{r1}{operationalizes}
+%   \KAOSAssigns{ag1}{r2}{responsible}
+% \end{goaldiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{goaldiagram}
+%   \KAOSGoal[at={(3.4,3.2)}]{g0}{Achieve [Safe\\Train Braking]}
+%   \KAOSJunction[at={(3.4,1.3)}]{j1}{}
+%   \KAOSGoal[requirement,at={(0.0,-0.6)}]{r1}{Maintain [Speed\\Below Limit]}
+%   \KAOSGoal[requirement,at={(6.8,-0.6)}]{r2}{Achieve [Emergency\\Stop on Signal]}
+%   \KAOSObstacle[at={(11.2,-0.6)}]{ob1}{Sensor\\Timeout}
+%   \KAOSOperation[at={(0.0,-3.2)}]{op1}{Apply\\Brakes}
+%   \KAOSAgent[at={(6.8,-3.2)}]{ag1}{Onboard\\Controller}
+%   \KAOSRefines{j1}{g0}{}
+%   \KAOSRefines{r1}{j1}{}
+%   \KAOSRefines{r2}{j1}{}
+%   \KAOSObstructs{ob1}{r2}{obstructs}
+%   \KAOSOperationalizes{op1}{r1}{operationalizes}
+%   \KAOSAssigns{ag1}{r2}{responsible}
+% \end{goaldiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White GRL / iStar Model (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{goaldiagram} forces every shape, boundary,
+% badge, connector, and label to strict black-and-white output
+% (\texttt{fill=white, draw=black, text=black}, zero color or gray tint) suitable for
+% monochrome academic journals and proceedings.
+%
+% \begin{modeltexmanualexample}
+% \begin{goaldiagram}[monochrome]
+%   \GoalNode[at={(0.0,2.5)}]{g1}{Deliver\\Telemetry}
+%   \SoftgoalNode[at={(5.0,2.5)}]{q1}{Low Battery\\Drain}
+%   \BeliefNode[at={(10.0,2.5)}]{bel1}{Radio Sleep\\Saves 40\%}
+%   \TaskNode[at={(-1.8,-0.2)}]{t1}{Batch\\Upload}
+%   \TaskNode[at={(2.6,-0.2)}]{t2}{Stream\\Live}
+%   \ResourceNode[at={(-1.8,-2.6)}]{r1}{Flash\\Buffer}
+%   \GoalBoundary{b1}{Sensor Node (GRL)}{(g1)(q1)(t1)(t2)(r1)}
+%   \GoalRefine[or]{t1}{g1}{}
+%   \GoalRefine[or]{t2}{g1}{}
+%   \GoalNeededBy{r1}{t1}{}
+%   \GoalContribute{t1}{q1}{Make}
+%   \GoalContribute{t2}{q1}{Break}
+%   \GoalQualify{bel1}{q1}{}
+% \end{goaldiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{goaldiagram}[monochrome]
+%   \GoalNode[at={(0.0,2.5)}]{g1}{Deliver\\Telemetry}
+%   \SoftgoalNode[at={(5.0,2.5)}]{q1}{Low Battery\\Drain}
+%   \BeliefNode[at={(10.0,2.5)}]{bel1}{Radio Sleep\\Saves 40\%}
+%   \TaskNode[at={(-1.8,-0.2)}]{t1}{Batch\\Upload}
+%   \TaskNode[at={(2.6,-0.2)}]{t2}{Stream\\Live}
+%   \ResourceNode[at={(-1.8,-2.6)}]{r1}{Flash\\Buffer}
+%   \GoalBoundary{b1}{Sensor Node (GRL)}{(g1)(q1)(t1)(t2)(r1)}
+%   \GoalRefine[or]{t1}{g1}{}
+%   \GoalRefine[or]{t2}{g1}{}
+%   \GoalNeededBy{r1}{t1}{}
+%   \GoalContribute{t1}{q1}{Make}
+%   \GoalContribute{t2}{q1}{Break}
+%   \GoalQualify{bel1}{q1}{}
+% \end{goaldiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment and Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{goaldiagram}\texttt{\textbackslash begin\{goaldiagram\}[opts]...\textbackslash end\{goaldiagram\}} opens an OMG~DD~1.1 view of kind \texttt{goals/diagram}. Supported options: \texttt{name=}\meta{title}, \texttt{monochrome} (forces \texttt{fill=white, draw=black, text=black} on all nodes, containers, badges, and edges, and switches \cs{KAOSObstacle} to a dashed black border), and standard TikZ picture options.
+% \end{itemize}
+%
+% \subsection{Profile 1: iStar 2.0 and ITU-T Z.151 GRL Commands}
+% All shape commands share the signature \oarg{opts}\marg{id}\marg{label} and support \texttt{at=}, \texttt{bounds=}, \texttt{shared style=}, \texttt{model=}, \texttt{color=}, and TikZ overrides.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GoalActor}\cs{GoalActor}\oarg{opts}\marg{id}\marg{text} --- Circular actor (style \texttt{goals/actor}). Pass \texttt{role} for a curved top arc (iStar~2.0 Role) or \texttt{agent} for a straight top chord (iStar~2.0 Agent).
+%   \item[] \DescribeMacro{\GoalBoundary}\cs{GoalBoundary}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Dashed rounded actor boundary container staged via \cs{ModelTeXStageGroup} (style \texttt{goals/boundary}). Accepts \texttt{(a)(b)} or \texttt{a,b} member lists.
+%   \item[] \DescribeMacro{\GoalNode}\cs{GoalNode}\oarg{opts}\marg{id}\marg{text} --- Stadium/pill Goal node (style \texttt{goals/goal}).
+%   \item[] \DescribeMacro{\SoftgoalNode}\cs{SoftgoalNode}\oarg{opts}\marg{id}\marg{text} --- Cloud Softgoal / Quality node using TikZ \texttt{cloud} (\texttt{cloud puffs=10, cloud puff arc=120, aspect=2.1}; style \texttt{goals/softgoal}).
+%   \item[] \DescribeMacro{\TaskNode}\cs{TaskNode}\oarg{opts}\marg{id}\marg{text} --- Horizontal hexagon Task node (style \texttt{goals/task}).
+%   \item[] \DescribeMacro{\ResourceNode}\cs{ResourceNode}\oarg{opts}\marg{id}\marg{text} --- Sharp rectangle Resource node (style \texttt{goals/resource}).
+%   \item[] \DescribeMacro{\BeliefNode}\cs{BeliefNode}\oarg{opts}\marg{id}\marg{text} --- Ellipse Belief node for ITU-T~Z.151~GRL (style \texttt{goals/belief}).
+%   \item[] \DescribeMacro{\GoalRefine}\cs{GoalRefine}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Refinement link (style \texttt{goals/refine}). Pass \texttt{and} for a perpendicular T-bar tip or \texttt{or} (default) for a filled triangle tip.
+%   \item[] \DescribeMacro{\GoalContribute}\cs{GoalContribute}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Contribution arrow with bordered white-pill badge (\texttt{Make}/\texttt{++}, \texttt{Help}/\texttt{+}, \texttt{Hurt}/\texttt{-}, \texttt{Break}/\texttt{--}, or custom text; style \texttt{goals/contribute}).
+%   \item[] \DescribeMacro{\GoalDepend}\cs{GoalDepend}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Social dependency arrow with centered \texttt{D} badge along the path (style \texttt{goals/depend}).
+%   \item[] \DescribeMacro{\GoalNeededBy}\cs{GoalNeededBy}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Solid line with filled circle tip from Resource to Task (style \texttt{goals/neededby}).
+%   \item[] \DescribeMacro{\GoalQualify}\cs{GoalQualify}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dotted qualification/belief link (style \texttt{goals/qualify}).
+% \end{itemize}
+%
+% \subsection{Profile 2: KAOS Commands}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\KAOSGoal}\cs{KAOSGoal}\oarg{opts}\marg{id}\marg{text} --- Right-slanted parallelogram Goal (style \texttt{goals/kaos-goal}). Pass \texttt{requirement} for a thick-bordered KAOS Requirement.
+%   \item[] \DescribeMacro{\KAOSObstacle}\cs{KAOSObstacle}\oarg{opts}\marg{id}\marg{text} --- Left-slanted parallelogram Obstacle in muted crimson, switching to dashed black in \texttt{monochrome} (style \texttt{goals/kaos-obstacle}).
+%   \item[] \DescribeMacro{\KAOSAgent}\cs{KAOSAgent}\oarg{opts}\marg{id}\marg{text} --- Hexagon KAOS Agent (style \texttt{goals/kaos-agent}).
+%   \item[] \DescribeMacro{\KAOSOperation}\cs{KAOSOperation}\oarg{opts}\marg{id}\marg{text} --- Oval KAOS Operation (style \texttt{goals/kaos-operation}).
+%   \item[] \DescribeMacro{\KAOSJunction}\cs{KAOSJunction}\oarg{opts}\marg{id}\marg{text} --- Small hollow (default) or \texttt{filled} circular refinement junction (style \texttt{goals/kaos-junction}).
+%   \item[] \DescribeMacro{\KAOSRefines}\cs{KAOSRefines}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- KAOS refinement arrow (style \texttt{goals/kaos-refines}).
+%   \item[] \DescribeMacro{\KAOSObstructs}\cs{KAOSObstructs}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed obstruction arrow from Obstacle to Goal (style \texttt{goals/kaos-obstructs}).
+%   \item[] \DescribeMacro{\KAOSOperationalizes}\cs{KAOSOperationalizes}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Open-tip operationalization arrow from Operation to Requirement (style \texttt{goals/kaos-operationalizes}).
+%   \item[] \DescribeMacro{\KAOSAssigns}\cs{KAOSAssigns}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Responsibility assignment link with filled circle tip from Agent to Requirement (style \texttt{goals/kaos-assigns}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-goals.ins} extracts \texttt{modeltex-goals-tests.tex},
+% an executable suite verified with \texttt{-halt-on-error} on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{Test 1 (\texttt{goals-full}):} Exercises all Profile~1 (iStar~2.0 / GRL)
+%     shapes, \texttt{role} and \texttt{agent} actor variants, \cs{GoalBoundary}, and all
+%     five Profile~1 connectors including \texttt{and}/\texttt{or} refinements,
+%     contribution pills, and \texttt{D}-badged social dependencies.
+%   \item \textbf{Test 2 (\texttt{goals-kaos}):} Exercises all Profile~2 (KAOS) shapes
+%     (\cs{KAOSGoal}, \texttt{requirement}, \cs{KAOSObstacle}, \cs{KAOSAgent},
+%     \cs{KAOSOperation}, hollow and \texttt{filled} \cs{KAOSJunction}) and all four KAOS
+%     connectors.
+%   \item \textbf{Test 3 (\texttt{goals-invalid}):} Declares a duplicate ID, an unknown
+%     endpoint, and an invalid forward group reference with \texttt{modeltex} errors
+%     redirected to warnings, confirming clean OMG~DD~1.1 deferred validation.
+%   \item \textbf{Test 4 (\texttt{goals-monochrome}):} Renders both iStar/GRL and KAOS
+%     elements (including \cs{KAOSObstacle}) under \texttt{[monochrome]} to confirm strict
+%     black-and-white output and dashed monochrome obstacle borders.
+%   \item \textbf{Test 5 (\texttt{goals-restyle-iso}):} Applies scoped
+%     \cs{ModelTeXSetStyle} overrides inside a \TeX{} group, followed by an isolated
+%     \texttt{goaldiagram}, immediate rendering inside a plain \texttt{tikzpicture}, and
+%     \cs{ModelTeXModelElement} / \texttt{model=} / \texttt{shared style=} bindings.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item F.~Dalpiaz, X.~Franch, and J.~Horkoff, \emph{iStar~2.0 Language Guide},
+%     arXiv:1605.07767, 2016. DOI:
+%     \href{https://doi.org/10.48550/arXiv.1605.07767}{\texttt{10.48550/arXiv.1605.07767}}.
+%   \item E.~S.~K.~Yu, ``Towards modelling and reasoning support for early-phase
+%     requirements engineering,'' in \emph{Proceedings of ISRE~'97: 3rd IEEE International
+%     Symposium on Requirements Engineering}, 1997, pp.~226--235. DOI:
+%     \href{https://doi.org/10.1109/ISRE.1997.566873}{\texttt{10.1109/ISRE.1997.566873}}.
+%   \item A.~Dardenne, A.~van~Lamsweerde, and S.~Fickas, ``Goal-directed requirements
+%     acquisition,'' \emph{Science of Computer Programming}, vol.~20, nos.~1--2,
+%     pp.~3--50, 1993. DOI:
+%     \href{https://doi.org/10.1016/0167-6423(93)90021-G}{\texttt{10.1016/0167-6423(93)90021-G}}.
+%   \item International Telecommunication Union, \emph{ITU-T Recommendation Z.151:
+%     User Requirements Notation (URN) --- Language definition}, 2018 (normative ITU-T
+%     recommendation; no DOI assigned).
+%   \item A.~van~Lamsweerde, \emph{Requirements Engineering: From System Goals to UML
+%     Models to Software Specifications}. Chichester: John Wiley \& Sons, 2009 (textbook;
+%     no DOI assigned).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and OMG DD Registries}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} and required TikZ libraries
+% (\texttt{shapes.geometric}, \texttt{shapes.misc}, \texttt{shapes.symbols},
+% \texttt{decorations.markings}), declares the semantic GORE palette with monochrome-safe
+% colorlets, registers diagram kind \texttt{goals/diagram}, and pre-registers all 21
+% \texttt{DG::Style} keys.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-goals}[2026/12/20 v0.1.0 Goal-Oriented Requirements Engineering (iStar 2.0, GRL & KAOS) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,shapes.geometric,shapes.misc,shapes.symbols,decorations.markings}
+\definecolor{glink}{HTML}{1B2540}
+\definecolor{glactorfill}{HTML}{EEF2FF}   \definecolor{glactordraw}{HTML}{3730A3}
+\definecolor{glbndfill}{HTML}{F8FAFC}     \definecolor{glbnddraw}{HTML}{475569}
+\definecolor{glgoalfill}{HTML}{FEF9C3}    \definecolor{glgoaldraw}{HTML}{A16207}
+\definecolor{glsoftfill}{HTML}{E0F2FE}    \definecolor{glsoftdraw}{HTML}{0369A1}
+\definecolor{gltaskfill}{HTML}{DCFCE7}    \definecolor{gltaskdraw}{HTML}{15803D}
+\definecolor{glresfill}{HTML}{F3E8FF}     \definecolor{glresdraw}{HTML}{6B21A8}
+\definecolor{glbelfill}{HTML}{FFEDD5}     \definecolor{glbeldraw}{HTML}{C2410C}
+\definecolor{glcontribdraw}{HTML}{0F766E}
+\definecolor{gldepdraw}{HTML}{1E3A8A}
+\definecolor{glkgoalfill}{HTML}{DBEAFE}   \definecolor{glkgoaldraw}{HTML}{1D4ED8}
+\definecolor{glkobsfill}{HTML}{FDECEC}    \definecolor{glkobsdraw}{HTML}{B03A2E}
+\definecolor{glkagfill}{HTML}{FEF3C7}     \definecolor{glkagdraw}{HTML}{B45309}
+\definecolor{glkopfill}{HTML}{CCFBF1}     \definecolor{glkopdraw}{HTML}{0F766E}
+\colorlet{gl@draw}{glink}
+\colorlet{gl@actorfill}{glactorfill}   \colorlet{gl@actordraw}{glactordraw}
+\colorlet{gl@bndfill}{glbndfill}       \colorlet{gl@bnddraw}{glbnddraw}
+\colorlet{gl@goalfill}{glgoalfill}     \colorlet{gl@goaldraw}{glgoaldraw}
+\colorlet{gl@softfill}{glsoftfill}     \colorlet{gl@softdraw}{glsoftdraw}
+\colorlet{gl@taskfill}{gltaskfill}     \colorlet{gl@taskdraw}{gltaskdraw}
+\colorlet{gl@resfill}{glresfill}       \colorlet{gl@resdraw}{glresdraw}
+\colorlet{gl@belfill}{glbelfill}       \colorlet{gl@beldraw}{glbeldraw}
+\colorlet{gl@contribdraw}{glcontribdraw}
+\colorlet{gl@depdraw}{gldepdraw}
+\colorlet{gl@kgoalfill}{glkgoalfill}   \colorlet{gl@kgoaldraw}{glkgoaldraw}
+\colorlet{gl@kobsfill}{glkobsfill}     \colorlet{gl@kobsdraw}{glkobsdraw}
+\colorlet{gl@kagfill}{glkagfill}       \colorlet{gl@kagdraw}{glkagdraw}
+\colorlet{gl@kopfill}{glkopfill}       \colorlet{gl@kopdraw}{glkopdraw}
+\colorlet{gl@kjuncdraw}{glink}
+\ModelTeXDeclareDiagramKind{goals/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{goals/actor}{}
+\ModelTeXDeclareStyle{goals/boundary}{}
+\ModelTeXDeclareStyle{goals/goal}{}
+\ModelTeXDeclareStyle{goals/softgoal}{}
+\ModelTeXDeclareStyle{goals/task}{}
+\ModelTeXDeclareStyle{goals/resource}{}
+\ModelTeXDeclareStyle{goals/belief}{}
+\ModelTeXDeclareStyle{goals/refine}{}
+\ModelTeXDeclareStyle{goals/contribute}{}
+\ModelTeXDeclareStyle{goals/depend}{}
+\ModelTeXDeclareStyle{goals/neededby}{}
+\ModelTeXDeclareStyle{goals/qualify}{}
+\ModelTeXDeclareStyle{goals/kaos-goal}{}
+\ModelTeXDeclareStyle{goals/kaos-obstacle}{}
+\ModelTeXDeclareStyle{goals/kaos-agent}{}
+\ModelTeXDeclareStyle{goals/kaos-operation}{}
+\ModelTeXDeclareStyle{goals/kaos-junction}{}
+\ModelTeXDeclareStyle{goals/kaos-refines}{}
+\ModelTeXDeclareStyle{goals/kaos-obstructs}{}
+\ModelTeXDeclareStyle{goals/kaos-operationalizes}{}
+\ModelTeXDeclareStyle{goals/kaos-assigns}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Geometry and Connector Styles}
+% \textbf{Purpose:} Defines visual styles for all iStar~2.0 / GRL and KAOS shapes and
+% connectors. Actor variants (\texttt{role}, \texttt{agent}), KAOS \texttt{requirement},
+% and junction \texttt{filled}/\texttt{hollow} keys are scoped inside their parent node
+% styles so they never pollute global TikZ keys. KAOS parallelograms use
+% \texttt{trapezium} with complementary $72^\circ/108^\circ$ side angles so borders slant
+% cleanly while interior text remains upright and unclipped.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  kaos obstacle mono/.style={},
+  goal base/.style={modeltex node,line width=0.85pt,align=center,
+    font=\sffamily\footnotesize,text=gl@draw},
+  goal actor role/.style={path picture={
+    \draw[gl@actordraw,line width=0.8pt]
+      ([yshift=-3.2mm]path picture bounding box.north west)
+      to[bend right=22]
+      ([yshift=-3.2mm]path picture bounding box.north east);}},
+  goal actor agent/.style={path picture={
+    \draw[gl@actordraw,line width=0.8pt]
+      ([yshift=-3.6mm]path picture bounding box.north west) --
+      ([yshift=-3.6mm]path picture bounding box.north east);}},
+  goal actor/.style={goal base,circle,minimum size=20mm,inner sep=2pt,
+    font=\sffamily\bfseries\scriptsize,draw=gl@actordraw,fill=gl@actorfill,
+    role/.style={goal actor role},agent/.style={goal actor agent}},
+  goal boundary/.style={draw=gl@bnddraw,dashed,dash pattern=on 4pt off 2.5pt,
+    line width=0.9pt,rounded corners=8pt,fill=gl@bndfill,
+    inner xsep=7mm,inner ysep=8mm},
+  goal node/.style={goal base,rounded rectangle,minimum width=26mm,minimum height=9.5mm,
+    inner xsep=3.5mm,inner ysep=2.2mm,draw=gl@goaldraw,fill=gl@goalfill},
+  goal softgoal/.style={goal base,cloud,cloud puffs=10,cloud puff arc=120,aspect=2.1,
+    minimum width=24mm,minimum height=11mm,inner xsep=1.5pt,inner ysep=1.5pt,
+    font=\sffamily\scriptsize,draw=gl@softdraw,fill=gl@softfill},
+  goal task/.style={goal base,signal,signal to=east and west,signal pointer angle=115,
+    minimum width=25mm,minimum height=9.5mm,inner xsep=3mm,inner ysep=2mm,
+    draw=gl@taskdraw,fill=gl@taskfill},
+  goal resource/.style={goal base,rectangle,rounded corners=0pt,minimum width=24mm,
+    minimum height=9mm,inner xsep=3.5mm,inner ysep=2.2mm,
+    draw=gl@resdraw,fill=gl@resfill},
+  goal belief/.style={goal base,ellipse,minimum width=25mm,minimum height=10mm,
+    inner xsep=2.2mm,inner ysep=1.8mm,font=\sffamily\scriptsize,
+    draw=gl@beldraw,fill=gl@belfill},
+  kaos goal req/.style={line width=1.75pt,font=\sffamily\bfseries\footnotesize},
+  kaos goal/.style={goal base,trapezium,trapezium left angle=72,trapezium right angle=108,
+    minimum width=27mm,minimum height=10mm,inner xsep=3.2mm,inner ysep=2.2mm,
+    draw=gl@kgoaldraw,fill=gl@kgoalfill,requirement/.style={kaos goal req}},
+  kaos obstacle/.style={goal base,trapezium,trapezium left angle=108,trapezium right angle=72,
+    minimum width=26mm,minimum height=10mm,inner xsep=3.2mm,inner ysep=2.2mm,
+    draw=gl@kobsdraw,fill=gl@kobsfill,kaos obstacle mono},
+  kaos agent/.style={goal base,signal,signal to=east and west,signal pointer angle=115,
+    minimum width=25mm,minimum height=9.5mm,inner xsep=3mm,inner ysep=2mm,
+    font=\sffamily\bfseries\footnotesize,draw=gl@kagdraw,fill=gl@kagfill},
+  kaos operation/.style={goal base,ellipse,minimum width=25mm,minimum height=9.5mm,
+    inner xsep=2.4mm,inner ysep=1.8mm,draw=gl@kopdraw,fill=gl@kopfill},
+  kaos junction filled/.style={fill=gl@kjuncdraw,text=white},
+  kaos junction hollow/.style={fill=white,text=gl@draw},
+  kaos junction/.style={goal base,circle,minimum size=4.6mm,inner sep=0.4pt,
+    line width=0.95pt,draw=gl@kjuncdraw,fill=white,font=\sffamily\bfseries\tiny,
+    filled/.style={kaos junction filled},and/.style={kaos junction filled},
+    hollow/.style={kaos junction hollow},or/.style={kaos junction hollow}},
+  goal linkbase/.style={modeltex link,line width=0.85pt,
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  goal refine/.style={goal linkbase,draw=gl@draw,text=gl@draw,
+    above/.style={anchor=center},-{Triangle[length=2.6mm,width=2.2mm]}},
+  goal refine or/.style={-{Triangle[length=2.6mm,width=2.2mm]}},
+  goal refine and/.style={-{Bar[width=3.6mm,line width=1.15pt]}},
+  goal contribute/.style={goal linkbase,draw=gl@contribdraw,text=gl@contribdraw,
+    above/.style={anchor=center},-{Stealth[length=2.3mm]},
+    modeltex label/.append style={draw=gl@contribdraw,fill=white,line width=0.55pt,
+      rounded corners=2.5pt,inner sep=1.6pt,font=\sffamily\bfseries\scriptsize}},
+  goal depend/.style={goal linkbase,draw=gl@depdraw,text=gl@depdraw,line width=0.9pt,
+    -{Stealth[length=2.3mm]},
+    postaction={decorate,decoration={markings,mark=at position 0.5 with {
+      \node[draw=gl@depdraw,fill=white,circle,inner sep=0.7pt,minimum size=4.2mm,
+        line width=0.75pt,font=\sffamily\bfseries\scriptsize,text=gl@depdraw,
+        transform shape=false] {D};}}}},
+  goal neededby/.style={goal linkbase,draw=gl@resdraw,text=gl@resdraw,
+    above/.style={anchor=center},-{Circle[length=2.2mm,width=2.2mm]}},
+  goal qualify/.style={goal linkbase,draw=gl@beldraw,text=gl@beldraw,
+    dotted,line width=1.0pt,above/.style={anchor=center},-},
+  kaos refines/.style={goal linkbase,draw=gl@kgoaldraw,text=gl@kgoaldraw,
+    above/.style={anchor=center},-{Stealth[length=2.3mm]}},
+  kaos obstructs/.style={goal linkbase,draw=gl@kobsdraw,text=gl@kobsdraw,
+    dashed,dash pattern=on 4pt off 2.4pt,above/.style={anchor=center},
+    -{Stealth[length=2.3mm]},
+    modeltex label/.append style={font=\sffamily\itshape\scriptsize}},
+  kaos operationalizes/.style={goal linkbase,draw=gl@kopdraw,text=gl@kopdraw,
+    above/.style={anchor=center},-{Stealth[length=2.3mm,open,fill=white]},
+    modeltex label/.append style={font=\sffamily\itshape\scriptsize}},
+  kaos assigns/.style={goal linkbase,draw=gl@kagdraw,text=gl@kagdraw,
+    above/.style={anchor=center},-{Circle[length=2.2mm,width=2.2mm]},
+    modeltex label/.append style={font=\sffamily\itshape\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{goaldiagram})}
+% \textbf{Purpose:} Wraps \texttt{modeltexdiagram} with \texttt{kind=goals/diagram}
+% inside a local \TeX{} group. When \texttt{monochrome} is active, all colorlets reset
+% locally to \texttt{white} or \texttt{black}, \texttt{kaos obstacle mono} enables a
+% dashed border, and \texttt{monochrome} forwards to \textsf{modeltex-base}.
+%    \begin{modeltexmanualcode}
+\def\gl@dname{}\def\gl@dmono{0}\def\gl@drest{}
+\pgfqkeys{/goals/diagram}{
+  name/.store in=\gl@dname,
+  monochrome/.code={\def\gl@dmono{1}%
+    \colorlet{gl@draw}{black}%
+    \colorlet{gl@actorfill}{white}\colorlet{gl@actordraw}{black}%
+    \colorlet{gl@bndfill}{white}\colorlet{gl@bnddraw}{black}%
+    \colorlet{gl@goalfill}{white}\colorlet{gl@goaldraw}{black}%
+    \colorlet{gl@softfill}{white}\colorlet{gl@softdraw}{black}%
+    \colorlet{gl@taskfill}{white}\colorlet{gl@taskdraw}{black}%
+    \colorlet{gl@resfill}{white}\colorlet{gl@resdraw}{black}%
+    \colorlet{gl@belfill}{white}\colorlet{gl@beldraw}{black}%
+    \colorlet{gl@contribdraw}{black}\colorlet{gl@depdraw}{black}%
+    \colorlet{gl@kgoalfill}{white}\colorlet{gl@kgoaldraw}{black}%
+    \colorlet{gl@kobsfill}{white}\colorlet{gl@kobsdraw}{black}%
+    \colorlet{gl@kagfill}{white}\colorlet{gl@kagdraw}{black}%
+    \colorlet{gl@kopfill}{white}\colorlet{gl@kopdraw}{black}%
+    \colorlet{gl@kjuncdraw}{black}%
+    \tikzset{kaos obstacle mono/.style={dashed,dash pattern=on 4pt off 2.2pt}}},
+  .unknown/.code={\modeltex@appendopt\gl@drest{#1}}}
+\NewDocumentEnvironment{goaldiagram}{O{}}{%
+  \begingroup
+  \def\gl@dname{}\def\gl@dmono{0}\def\gl@drest{}%
+  \pgfqkeys{/goals/diagram}{#1}%
+  \edef\gl@mtargs{kind=goals/diagram%
+    \ifx\gl@dname\@empty\else,name=\gl@dname\fi
+    \ifnum\gl@dmono=1 ,monochrome\fi
+    \ifx\gl@drest\@empty\else\unexpanded\expandafter{\gl@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\gl@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Shape and Actor Boundary Commands}
+% \textbf{Purpose:} Generates all eleven dual-mode shape commands via
+% \cs{ModelTeXDefineShapeCommand} and implements \cs{GoalBoundary} over
+% \cs{ModelTeXStageGroup}. \cs{gl@stage@group} normalizes \texttt{(a)(b)} or \texttt{a,b}
+% member lists for OMG~DD~1.1 group validation and TikZ \texttt{fit} rendering.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\GoalActor}{goals/actor}{goal actor}
+\ModelTeXDefineShapeCommand{\GoalNode}{goals/goal}{goal node}
+\ModelTeXDefineShapeCommand{\SoftgoalNode}{goals/softgoal}{goal softgoal}
+\ModelTeXDefineShapeCommand{\TaskNode}{goals/task}{goal task}
+\ModelTeXDefineShapeCommand{\ResourceNode}{goals/resource}{goal resource}
+\ModelTeXDefineShapeCommand{\BeliefNode}{goals/belief}{goal belief}
+\ModelTeXDefineShapeCommand{\KAOSGoal}{goals/kaos-goal}{kaos goal}
+\ModelTeXDefineShapeCommand{\KAOSObstacle}{goals/kaos-obstacle}{kaos obstacle}
+\ModelTeXDefineShapeCommand{\KAOSAgent}{goals/kaos-agent}{kaos agent}
+\ModelTeXDefineShapeCommand{\KAOSOperation}{goals/kaos-operation}{kaos operation}
+\ModelTeXDefineShapeCommand{\KAOSJunction}{goals/kaos-junction}{kaos junction}
+
+\ExplSyntaxOn
+\tl_new:N \l__gl_fit_tl
+\tl_new:N \l__gl_conn_opts_tl
+\cs_new_protected:Npn \gl_parse_members:nNN #1#2#3
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:nnN { \)\s*\( } { , } #2
+    \regex_replace_all:nnN { [\(\)\s] } { } #2
+    \tl_clear:N #3
+    \exp_args:NV \clist_map_inline:nn #2
+      { \tl_put_right:Nn #3 { (##1) } }
+  }
+\cs_new_protected:Npn \gl_stage_group:nnn #1#2#3
+  {
+    \gl_parse_members:nNN {#2} \l_tmpa_tl \l__gl_fit_tl
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageGroup {#1} {\exp_not:V \l_tmpa_tl}
+          { \exp_not:n {#3} {\exp_not:V \l__gl_fit_tl} }
+      }
+  }
+\cs_new_protected:Npn \gl_fit_from_arg:nN #1#2
+  {
+    \gl_parse_members:nNN {#1} \l_tmpa_tl #2
+  }
+\cs_new_eq:NN \gl@stage@group \gl_stage_group:nnn
+\cs_new_eq:NN \gl@fit@from@arg \gl_fit_from_arg:nN
+\ExplSyntaxOff
+\def\gl@drawboundary#1#2#3#4{% #1=opts, #2=id, #3=title, #4=fitList
+  \begingroup
+  \def\gl@lst{goals/boundary}\modeltex@resolve@shared\gl@lst\gl@lsh
+  \edef\gl@lopts{goal boundary\ifx\gl@lsh\@empty\else,\unexpanded\expandafter{\gl@lsh}\fi
+    \ifx#1\@empty\else,\unexpanded{#1}\fi
+    \ifnum\gl@dmono=1 ,draw=black,fill=white,text=black\fi}%
+  \begin{scope}[on background layer]
+    \edef\gl@do{\noexpand\node[\unexpanded\expandafter{\gl@lopts},fit=\unexpanded{#4}] (#2) {};}\gl@do
+    \if\relax\detokenize{#3}\relax\else
+      \node[draw=none,fill=white,anchor=north west,inner sep=2pt,
+        font=\sffamily\bfseries\scriptsize,text=gl@bnddraw]
+        at ([xshift=4mm,yshift=2mm]#2.north west) {#3};
+    \fi
+  \end{scope}
+  \endgroup}
+\NewDocumentCommand\GoalBoundary{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\gl@stage@group{#2}{#4}{\gl@drawboundary{#1}{#2}{#3}}}
+    {\gl@fit@from@arg{#4}\gl@fit@tmp\gl@drawboundary{#1}{#2}{#3}{\gl@fit@tmp}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands}
+% \textbf{Purpose:} Registers all nine GORE connectors via
+% \cs{ModelTeXDefineConnectorCommand} and translates \texttt{bend left=},
+% \texttt{bend right=}, and refinement keys (\texttt{and}, \texttt{or}) into canonical
+% \textsf{modeltex-base} options.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\gl@raw@refine}{goals/refine}{style={goal refine}}
+\ModelTeXDefineConnectorCommand{\gl@raw@contribute}{goals/contribute}{style={goal contribute}}
+\ModelTeXDefineConnectorCommand{\gl@raw@depend}{goals/depend}{style={goal depend}}
+\ModelTeXDefineConnectorCommand{\gl@raw@neededby}{goals/neededby}{style={goal neededby}}
+\ModelTeXDefineConnectorCommand{\gl@raw@qualify}{goals/qualify}{style={goal qualify}}
+\ModelTeXDefineConnectorCommand{\gl@raw@krefines}{goals/kaos-refines}{style={kaos refines}}
+\ModelTeXDefineConnectorCommand{\gl@raw@kobstructs}{goals/kaos-obstructs}{style={kaos obstructs}}
+\ModelTeXDefineConnectorCommand{\gl@raw@koper}{goals/kaos-operationalizes}{style={kaos operationalizes}}
+\ModelTeXDefineConnectorCommand{\gl@raw@kassigns}{goals/kaos-assigns}{style={kaos assigns}}
+\ExplSyntaxOn
+\pgfqkeys{/goals/conn}{
+  and/.code={\tl_put_right:Nn \l__gl_conn_opts_tl {,style={goal~refine~and}}},
+  or/.code={\tl_put_right:Nn \l__gl_conn_opts_tl {,style={goal~refine~or}}},
+  bend~left/.code={\tl_put_right:Nn \l__gl_conn_opts_tl {,route=curved,bend=#1}},
+  bend~left/.default={20},
+  bend~right/.code={\tl_put_right:Nx \l__gl_conn_opts_tl {,route=curved,bend=\fp_eval:n {-(#1)}}},
+  bend~right/.default={20},
+  .unknown/.code={\modeltex@appendopt\l__gl_conn_opts_tl{#1}}
+}
+\cs_new_protected:Npn \gl_invoke_conn:Nnnnn #1#2#3#4#5
+  {
+    \tl_clear:N \l__gl_conn_opts_tl
+    \pgfqkeys{/goals/conn}{#2}
+    \use:e
+      {
+        \exp_not:N #1 [\exp_not:V \l__gl_conn_opts_tl]
+          {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
+      }
+  }
+\NewDocumentCommand \GoalRefine {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@refine {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GoalContribute {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@contribute {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GoalDepend {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@depend {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GoalNeededBy {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@neededby {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \GoalQualify {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@qualify {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \KAOSRefines {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@krefines {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \KAOSObstructs {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@kobstructs {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \KAOSOperationalizes {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@koper {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \KAOSAssigns {O{} m m +m}
+  {\gl_invoke_conn:Nnnnn \gl@raw@kassigns {#1}{#2}{#3}{#4}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-goals}
+\begin{document}
+% Test 1: Profile 1 (iStar 2.0 & GRL) full vocabulary
+\begin{goaldiagram}[name=goals-full]
+  \GoalActor[at={(-5.5,2.4)}]{a0}{User}
+  \GoalActor[agent,at={(-5.5,0.0)}]{a1}{Portal}
+  \GoalNode[at={(-1.2,2.4)}]{g1}{Enroll\\Student}
+  \SoftgoalNode[at={(3.2,2.4)}]{q1}{Fast\\Response}
+  \BeliefNode[at={(7.6,2.4)}]{b1}{Cache\\Helps}
+  \TaskNode[at={(-2.4,0.0)}]{t1}{Web Form}
+  \TaskNode[at={(1.4,0.0)}]{t2}{Auth API}
+  \ResourceNode[at={(-2.4,-2.2)}]{r1}{Catalog}
+  \GoalBoundary{bnd}{Portal Boundary}{(g1)(q1)(t1)(t2)(r1)}
+  \GoalNode[at={(6.2,0.0)}]{dg}{ID Valid}
+  \GoalActor[role,at={(10.0,0.0)}]{a2}{IdP Role}
+  \GoalRefine[and]{t1}{g1}{}
+  \GoalRefine[or]{t2}{g1}{}
+  \GoalNeededBy{r1}{t1}{}
+  \GoalContribute{t1}{q1}{Help}
+  \GoalContribute{t2}{q1}{Hurt}
+  \GoalQualify{b1}{q1}{}
+  \GoalDepend{t2}{dg}{}
+  \GoalDepend{dg}{a2}{}
+\end{goaldiagram}
+\typeout{GOALS TEST full passed}
+
+% Test 2: Profile 2 (KAOS) full vocabulary
+\begin{goaldiagram}[name=goals-kaos]
+  \KAOSGoal[at={(3.2,3.0)}]{kg0}{Safe Braking}
+  \KAOSJunction[at={(3.2,1.2)}]{kj1}{}
+  \KAOSJunction[filled,at={(6.4,1.2)}]{kj2}{}
+  \KAOSGoal[requirement,at={(0.0,-0.6)}]{kr1}{Limit Speed}
+  \KAOSGoal[requirement,at={(6.4,-0.6)}]{kr2}{Stop on Signal}
+  \KAOSObstacle[at={(10.6,-0.6)}]{ko1}{Sensor Fault}
+  \KAOSOperation[at={(0.0,-3.0)}]{kop1}{Brake Cmd}
+  \KAOSAgent[at={(6.4,-3.0)}]{kag1}{Controller}
+  \KAOSRefines{kj1}{kg0}{}
+  \KAOSRefines{kr1}{kj1}{}
+  \KAOSRefines{kr2}{kj1}{}
+  \KAOSRefines{kj2}{kg0}{}
+  \KAOSObstructs{ko1}{kr2}{obstructs}
+  \KAOSOperationalizes{kop1}{kr1}{op}
+  \KAOSAssigns{kag1}{kr2}{assigns}
+\end{goaldiagram}
+\typeout{GOALS TEST kaos passed}
+
+% Test 3: OMG DD 1.1 invalid duplicate ID, unknown endpoint, invalid forward group reference
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{goaldiagram}[name=goals-invalid]
+  \GoalNode[at={(0,0)}]{x}{One}
+  \TaskNode[at={(3,0)}]{x}{Dup}
+  \GoalBoundary{outer}{Outer}{inner}
+  \GoalBoundary{inner}{Inner}{x}
+  \GoalRefine{x}{missing}{}
+\end{goaldiagram}
+\endgroup
+\typeout{GOALS TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode (iStar/GRL + KAOS dashed obstacle)
+\begin{goaldiagram}[monochrome,name=goals-mono]
+  \GoalNode[at={(0,2.2)}]{mg}{Goal}
+  \SoftgoalNode[at={(4.4,2.2)}]{mq}{Quality}
+  \TaskNode[at={(0,0)}]{mt}{Task}
+  \GoalBoundary{mb}{Boundary}{mg,mq,mt}
+  \KAOSObstacle[at={(8.8,1.1)}]{mob}{Obstacle}
+  \GoalRefine[and]{mt}{mg}{}
+  \GoalContribute{mt}{mq}{Make}
+  \KAOSObstructs{mob}{mq}{hurts}
+\end{goaldiagram}
+\typeout{GOALS TEST monochrome passed}
+
+% Test 5: Scoped \ModelTeXSetStyle restyling + isolation + immediate tikzpicture + model=
+\begingroup
+\ModelTeXSetStyle{goals/goal}{fill=teal!15,draw=teal!80!black}
+\ModelTeXSetStyle{goals/boundary}{draw=purple,thick}
+\ModelTeXSetStyle{goals/contribute}{draw=red,thick}
+\begin{goaldiagram}[name=goals-restyle]
+  \GoalNode[at={(0,0)}]{g}{Styled}
+  \SoftgoalNode[at={(4.2,0)}]{q}{Quality}
+  \GoalBoundary{b}{Styled Bnd}{g,q}
+  \GoalContribute{g}{q}{+}
+\end{goaldiagram}
+\endgroup
+\begin{goaldiagram}[name=goals-iso]
+  \ModelTeXModelElement{dom-g}{Goal}{Clean Goal}
+  \GoalNode[at={(0,0)},model=dom-g,shared style=goals/goal]{g}{Clean}
+  \SoftgoalNode[at={(4.2,0)}]{q}{Quality}
+  \GoalBoundary{b}{Clean Bnd}{g,q}
+  \GoalContribute{g}{q}{Help}
+\end{goaldiagram}
+\begin{tikzpicture}
+  \GoalActor[role,at={(0,0)}]{ia}{Role}
+  \KAOSGoal[requirement,at={(4,0)}]{ig}{Req}
+  \GoalDepend{ia}{ig}{}
+\end{tikzpicture}
+\typeout{GOALS TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
