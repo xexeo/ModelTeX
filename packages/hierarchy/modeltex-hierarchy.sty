@@ -1,0 +1,454 @@
+%%
+%% This is file `modeltex-hierarchy.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-hierarchy.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-hierarchy}[2026/12/27 v0.1.0 Multi-View Declarative Hierarchies for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxh@mono
+\mtxh@monofalse
+\DeclareOption{monochrome}{\mtxh@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\mtxh@setcolors{%
+  \ifmtxh@mono
+    \definecolor{MTHInk}{HTML}{111111}
+    \definecolor{MTHLine}{HTML}{333333}
+    \definecolor{MTHLvlZero}{HTML}{DCDCDC}\definecolor{MTHLvlZeroTxt}{HTML}{111111}
+    \definecolor{MTHLvlOne}{HTML}{EAEAEA}\definecolor{MTHLvlOneTxt}{HTML}{111111}
+    \definecolor{MTHLvlTwo}{HTML}{F5F5F5}\definecolor{MTHLvlTwoTxt}{HTML}{111111}
+    \definecolor{MTHLvlThree}{HTML}{FFFFFF}\definecolor{MTHLvlThreeTxt}{HTML}{111111}
+  \else
+    \definecolor{MTHInk}{HTML}{1E293B}
+    \definecolor{MTHLine}{HTML}{475569}
+    \definecolor{MTHLvlZero}{HTML}{1E3A5F}\definecolor{MTHLvlZeroTxt}{HTML}{FFFFFF}
+    \definecolor{MTHLvlOne}{HTML}{1D4ED8}\definecolor{MTHLvlOneTxt}{HTML}{FFFFFF}
+    \definecolor{MTHLvlTwo}{HTML}{DBEAFE}\definecolor{MTHLvlTwoTxt}{HTML}{1E3A8A}
+    \definecolor{MTHLvlThree}{HTML}{F0FDF4}\definecolor{MTHLvlThreeTxt}{HTML}{14532D}
+  \fi
+}
+
+\ExplSyntaxOn
+\seq_new:N \l__mtxh_nodes_seq
+\prop_new:N \l__mtxh_parent_prop
+\prop_new:N \l__mtxh_label_prop
+\prop_new:N \l__mtxh_weight_prop
+\prop_new:N \l__mtxh_children_prop
+\prop_new:N \l__mtxh_depth_prop
+\prop_new:N \l__mtxh_span_prop
+\prop_new:N \l__mtxh_start_prop
+\prop_new:N \l__mtxh_end_prop
+\prop_new:N \l__mtxh_row_prop
+\tl_new:N \l__mtxh_root_tl
+\tl_new:N \l__mtxh_view_tl
+\tl_new:N \l__mtxh_title_tl
+\dim_new:N \l__mtxh_width_dim
+\dim_new:N \l__mtxh_height_dim
+\dim_new:N \l__mtxh_tma_dim
+\dim_new:N \l__mtxh_tmb_dim
+\dim_new:N \l__mtxh_tmc_dim
+\dim_new:N \l__mtxh_tmd_dim
+\tl_new:N \l__mtxh_tmc_tl
+\tl_new:N \l__mtxh_tmd_tl
+\int_new:N \l__mtxh_maxdepth_int
+\int_new:N \l__mtxh_rowcnt_int
+
+\keys_define:nn { modeltex-hierarchy / env }
+  {
+    view       .tl_set:N  = \l__mtxh_view_tl,
+    view       .initial:n = orgchart,
+    title      .tl_set:N  = \l__mtxh_title_tl,
+    title      .initial:n = {},
+    width      .dim_set:N = \l__mtxh_width_dim,
+    width      .initial:n = 11.4cm,
+    height     .dim_set:N = \l__mtxh_height_dim,
+    height     .initial:n = 5.4cm,
+    monochrome .code:n    = { \mtxh@monotrue },
+  }
+
+\tl_new:N \l__mtxh_npar_tl
+\fp_new:N \l__mtxh_nw_fp
+\keys_define:nn { modeltex-hierarchy / node }
+  {
+    parent .tl_set:N  = \l__mtxh_npar_tl,
+    parent .initial:n = {},
+    weight .fp_set:N  = \l__mtxh_nw_fp,
+    weight .initial:n = 1,
+  }
+
+\cs_new_protected:Npn \__mtxh_add_node:nnn #1#2#3
+  {
+    \tl_clear:N \l__mtxh_npar_tl
+    \fp_set:Nn \l__mtxh_nw_fp { 1 }
+    \keys_set:nn { modeltex-hierarchy / node } { #1 }
+    \seq_put_right:Nn \l__mtxh_nodes_seq { #2 }
+    \prop_put:Nnn \l__mtxh_label_prop { #2 } { #3 }
+    \prop_put:Nnx \l__mtxh_weight_prop { #2 } { \fp_use:N \l__mtxh_nw_fp }
+    \tl_if_empty:NTF \l__mtxh_npar_tl
+      {
+        \tl_set:Nn \l__mtxh_root_tl { #2 }
+        \prop_put:Nnn \l__mtxh_parent_prop { #2 } {}
+      }
+      {
+        \prop_put:NnV \l__mtxh_parent_prop { #2 } \l__mtxh_npar_tl
+        \prop_get:NVNTF \l__mtxh_children_prop \l__mtxh_npar_tl \l_tmpa_tl
+          { \prop_put:NVx \l__mtxh_children_prop \l__mtxh_npar_tl { \exp_not:V \l_tmpa_tl , #2 } }
+          { \prop_put:NVn \l__mtxh_children_prop \l__mtxh_npar_tl { #2 } }
+      }
+  }
+
+\cs_new_protected:Npn \__mtxh_calc_span:nn #1#2
+  {
+    \group_begin:
+    \prop_gput:Nnn \l__mtxh_depth_prop { #1 } { #2 }
+    \int_compare:nNnT { #2 } > { \l__mtxh_maxdepth_int }
+      { \int_gset:Nn \l__mtxh_maxdepth_int { #2 } }
+    \prop_get:NnNTF \l__mtxh_children_prop { #1 } \l_tmpa_tl
+      {
+        \fp_zero:N \l_tmpa_fp
+        \clist_map_inline:Nn \l_tmpa_tl
+          {
+            \__mtxh_calc_span:nx { ##1 } { \int_eval:n { #2 + 1 } }
+            \prop_get:NnN \l__mtxh_span_prop { ##1 } \l_tmpb_tl
+            \fp_add:Nn \l_tmpa_fp { \l_tmpb_tl }
+          }
+        \prop_gput:Nnx \l__mtxh_span_prop { #1 } { \fp_use:N \l_tmpa_fp }
+      }
+      {
+        \prop_get:NnN \l__mtxh_weight_prop { #1 } \l_tmpb_tl
+        \prop_gput:NnV \l__mtxh_span_prop { #1 } \l_tmpb_tl
+      }
+    \group_end:
+  }
+\cs_generate_variant:Nn \__mtxh_calc_span:nn { nx, Vn }
+
+\cs_new_protected:Npn \__mtxh_calc_intervals:nnn #1#2#3
+  {
+    \group_begin:
+    \prop_gput:Nnn \l__mtxh_start_prop { #1 } { #2 }
+    \prop_gput:Nnn \l__mtxh_end_prop   { #1 } { #3 }
+    \prop_gput:Nnx \l__mtxh_row_prop   { #1 } { \int_use:N \l__mtxh_rowcnt_int }
+    \int_gincr:N \l__mtxh_rowcnt_int
+    \prop_get:NnNTF \l__mtxh_children_prop { #1 } \l_tmpa_tl
+      {
+        \prop_get:NnN \l__mtxh_span_prop { #1 } \l_tmpb_tl
+        \fp_set:Nn \l_tmpb_fp { #2 }
+        \clist_map_inline:Nn \l_tmpa_tl
+          {
+            \prop_get:NnN \l__mtxh_span_prop { ##1 } \l_tmpc_tl
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_fp + (#3 - #2) * (\l_tmpc_tl / \l_tmpb_tl) }
+            \__mtxh_calc_intervals:nxx { ##1 } { \fp_use:N \l_tmpb_fp } { \fp_use:N \l_tmpa_fp }
+            \fp_set_eq:NN \l_tmpb_fp \l_tmpa_fp
+          }
+      }
+      {}
+    \group_end:
+  }
+\cs_generate_variant:Nn \__mtxh_calc_intervals:nnn { nxx, Vnn }
+
+\cs_new:Npn \__mtxh_fill_for_depth:n #1
+  {
+    \int_case:nnF { #1 }
+      { {0}{MTHLvlZero} {1}{MTHLvlOne} {2}{MTHLvlTwo} }
+      { MTHLvlThree }
+  }
+\cs_new:Npn \__mtxh_txt_for_depth:n #1
+  {
+    \int_case:nnF { #1 }
+      { {0}{MTHLvlZeroTxt} {1}{MTHLvlOneTxt} {2}{MTHLvlTwoTxt} }
+      { MTHLvlThreeTxt }
+  }
+
+\cs_new_protected:Npn \__mtxh_render_orgchart:
+  {
+    \dim_set:Nn \l_tmpa_dim { \l__mtxh_height_dim / \int_max:nn { 1 } { \l__mtxh_maxdepth_int } }
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_depth_prop { ##1 } \l_tmpa_tl
+        \prop_get:NnN \l__mtxh_start_prop { ##1 } \l_tmpb_tl
+        \prop_get:NnN \l__mtxh_end_prop   { ##1 } \l_tmpc_tl
+        \prop_get:NnN \l__mtxh_label_prop { ##1 } \l_tmpd_tl
+        \fp_set:Nn \l_tmpa_fp { 0.5 * (\l_tmpb_tl + \l_tmpc_tl) }
+        \node[
+          rectangle, rounded~corners=3pt, draw=MTHLine, line~width=0.9pt,
+          fill=\__mtxh_fill_for_depth:n {\l_tmpa_tl},
+          text=\__mtxh_txt_for_depth:n {\l_tmpa_tl},
+          font=\sffamily\scriptsize\bfseries, align=center,
+          minimum~width=1.85cm, minimum~height=0.72cm, inner~sep=3.5pt
+        ] (h-##1) at (\fp_use:N \l_tmpa_fp * \l__mtxh_width_dim, -\l_tmpa_tl * \l_tmpa_dim) {\l_tmpd_tl};
+      }
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_parent_prop { ##1 } \l_tmpa_tl
+        \tl_if_empty:NF \l_tmpa_tl
+          {
+            \draw[MTHLine, line~width=0.95pt]
+              (h-\l_tmpa_tl.south) -- ++(0,-0.32\l_tmpa_dim) -| (h-##1.north);
+          }
+      }
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[above=10pt, font=\sffamily\small\bfseries, text=MTHInk] at (0.5\l__mtxh_width_dim, 0.36cm) {\l__mtxh_title_tl}; }
+  }
+
+\cs_new_protected:Npn \__mtxh_render_pyramid:
+  {
+    \int_set:Nn \l_tmpa_int { \l__mtxh_maxdepth_int + 1 }
+    \dim_set:Nn \l_tmpa_dim { \l__mtxh_height_dim / \l_tmpa_int }
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_depth_prop { ##1 } \l_tmpa_tl
+        \prop_get:NnN \l__mtxh_start_prop { ##1 } \l_tmpb_tl
+        \prop_get:NnN \l__mtxh_end_prop   { ##1 } \l_tmpc_tl
+        \prop_get:NnN \l__mtxh_label_prop { ##1 } \l_tmpd_tl
+        % Top fraction ft = d / (maxd+1), Bottom fraction fb = (d+1) / (maxd+1)
+        \fp_set:Nn \l_tmpa_fp { \l_tmpa_tl / \l_tmpa_int }
+        \fp_set:Nn \l_tmpb_fp { (\l_tmpa_tl + 1) / \l_tmpa_int }
+        % Pyramid trapezoid x-range at level fraction f: [0.5 - 0.5f, 0.5 + 0.5f] * W
+        \pgfmathsetlengthmacro{\pxtl}{(0.5 - 0.5*\fp_use:N\l_tmpa_fp + \fp_use:N\l_tmpa_fp*\l_tmpb_tl)*\l__mtxh_width_dim}
+        \pgfmathsetlengthmacro{\pxtr}{(0.5 - 0.5*\fp_use:N\l_tmpa_fp + \fp_use:N\l_tmpa_fp*\l_tmpc_tl)*\l__mtxh_width_dim}
+        \pgfmathsetlengthmacro{\pxbl}{(0.5 - 0.5*\fp_use:N\l_tmpb_fp + \fp_use:N\l_tmpb_fp*\l_tmpb_tl)*\l__mtxh_width_dim}
+        \pgfmathsetlengthmacro{\pxbr}{(0.5 - 0.5*\fp_use:N\l_tmpb_fp + \fp_use:N\l_tmpb_fp*\l_tmpc_tl)*\l__mtxh_width_dim}
+        \pgfmathsetlengthmacro{\pyt}{-\l_tmpa_tl*\l_tmpa_dim}
+        \pgfmathsetlengthmacro{\pyb}{-(\l_tmpa_tl+1)*\l_tmpa_dim}
+        \pgfmathsetlengthmacro{\pxc}{0.25*(\pxtl+\pxtr+\pxbl+\pxbr)}
+        \pgfmathsetlengthmacro{\pyc}{0.5*(\pyt+\pyb)}
+        \filldraw[fill=\__mtxh_fill_for_depth:n {\l_tmpa_tl}, draw=white, line~width=1.2pt]
+          (\pxtl,\pyt) -- (\pxtr,\pyt) -- (\pxbr,\pyb) -- (\pxbl,\pyb) -- cycle;
+        \node[font=\sffamily\scriptsize\bfseries, text=\__mtxh_txt_for_depth:n {\l_tmpa_tl}, align=center]
+          at (\pxc,\pyc) {\l_tmpd_tl};
+      }
+    \draw[MTHInk, line~width=1.1pt]
+      (0.5\l__mtxh_width_dim, 0) -- (\l__mtxh_width_dim, -\l__mtxh_height_dim) -- (0, -\l__mtxh_height_dim) -- cycle;
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[above=8pt, font=\sffamily\small\bfseries, text=MTHInk] at (0.5\l__mtxh_width_dim, 0) {\l__mtxh_title_tl}; }
+  }
+
+\cs_new_protected:Npn \__mtxh_render_icicle:
+  {
+    \int_set:Nn \l_tmpa_int { \l__mtxh_maxdepth_int + 1 }
+    \dim_set:Nn \l_tmpa_dim { \l__mtxh_height_dim / \l_tmpa_int }
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_depth_prop { ##1 } \l_tmpa_tl
+        \prop_get:NnN \l__mtxh_start_prop { ##1 } \l_tmpb_tl
+        \prop_get:NnN \l__mtxh_end_prop   { ##1 } \l_tmpc_tl
+        \prop_get:NnN \l__mtxh_label_prop { ##1 } \l_tmpd_tl
+        \pgfmathsetlengthmacro{\ixl}{\l_tmpb_tl*\l__mtxh_width_dim}
+        \pgfmathsetlengthmacro{\ixr}{\l_tmpc_tl*\l__mtxh_width_dim}
+        \pgfmathsetlengthmacro{\iyt}{-\l_tmpa_tl*\l_tmpa_dim}
+        \pgfmathsetlengthmacro{\iyb}{-(\l_tmpa_tl+1)*\l_tmpa_dim}
+        \filldraw[fill=\__mtxh_fill_for_depth:n {\l_tmpa_tl}, draw=white, line~width=1.1pt]
+          (\ixl,\iyb) rectangle (\ixr,\iyt);
+        \node[font=\sffamily\scriptsize\bfseries, text=\__mtxh_txt_for_depth:n {\l_tmpa_tl}, align=center]
+          at (0.5*\ixl+0.5*\ixr, 0.5*\iyt+0.5*\iyb) {\l_tmpd_tl};
+      }
+    \draw[MTHInk, line~width=1.0pt] (0,0) rectangle (\l__mtxh_width_dim, -\l__mtxh_height_dim);
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[above=6pt, font=\sffamily\small\bfseries, text=MTHInk] at (0.5\l__mtxh_width_dim, 0) {\l__mtxh_title_tl}; }
+  }
+
+\cs_new_protected:Npn \__mtxh_render_indented:
+  {
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_depth_prop { ##1 } \l_tmpa_tl
+        \prop_get:NnN \l__mtxh_row_prop   { ##1 } \l_tmpb_tl
+        \prop_get:NnN \l__mtxh_label_prop { ##1 } \l_tmpd_tl
+        \node[
+          anchor=west, rectangle, rounded~corners=2.5pt, draw=MTHLine, line~width=0.8pt,
+          fill=\__mtxh_fill_for_depth:n {\l_tmpa_tl},
+          text=\__mtxh_txt_for_depth:n {\l_tmpa_tl},
+          font=\sffamily\scriptsize\bfseries, minimum~height=0.58cm, inner~xsep=6pt
+        ] (h-##1) at (\l_tmpa_tl * 1.15cm, -\l_tmpb_tl * 0.78cm) {\l_tmpd_tl};
+      }
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_parent_prop { ##1 } \l_tmpa_tl
+        \tl_if_empty:NF \l_tmpa_tl
+          {
+            \draw[MTHLine, line~width=0.85pt]
+              ($(h-\l_tmpa_tl.south~west)+(0.42cm,0)$) |- (h-##1.west);
+          }
+      }
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[anchor=west, font=\sffamily\small\bfseries, text=MTHInk] at (0, 0.72cm) {\l__mtxh_title_tl}; }
+  }
+
+\cs_new_protected:Npn \__mtxh_render_radial:
+  {
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_depth_prop { ##1 } \l_tmpa_tl
+        \prop_get:NnN \l__mtxh_start_prop { ##1 } \l_tmpb_tl
+        \prop_get:NnN \l__mtxh_end_prop   { ##1 } \l_tmpc_tl
+        \prop_get:NnN \l__mtxh_label_prop { ##1 } \l_tmpd_tl
+        \fp_set:Nn \l_tmpa_fp { 90 - 180 * (\l_tmpb_tl + \l_tmpc_tl) }
+        \pgfmathsetlengthmacro{\radx}{\l_tmpa_tl * 1.95cm * cos(\fp_use:N \l_tmpa_fp)}
+        \pgfmathsetlengthmacro{\rady}{\l_tmpa_tl * 1.95cm * sin(\fp_use:N \l_tmpa_fp)}
+        \node[
+          rectangle, rounded~corners=8pt, draw=MTHLine, line~width=0.85pt,
+          fill=\__mtxh_fill_for_depth:n {\l_tmpa_tl},
+          text=\__mtxh_txt_for_depth:n {\l_tmpa_tl},
+          font=\sffamily\scriptsize\bfseries, inner~sep=3.5pt
+        ] (h-##1) at (\radx, \rady) {\l_tmpd_tl};
+      }
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_parent_prop { ##1 } \l_tmpa_tl
+        \tl_if_empty:NF \l_tmpa_tl
+          { \draw[MTHLine, line~width=0.9pt] (h-\l_tmpa_tl) -- (h-##1); }
+      }
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[above=10pt, font=\sffamily\small\bfseries, text=MTHInk] at (0, \l__mtxh_maxdepth_int * 1.95cm + 0.5cm) {\l__mtxh_title_tl}; }
+  }
+
+\cs_new_protected:Npn \__mtxh_render_sunburst:
+  {
+    \seq_map_inline:Nn \l__mtxh_nodes_seq
+      {
+        \prop_get:NnN \l__mtxh_depth_prop { ##1 } \l_tmpa_tl
+        \prop_get:NnN \l__mtxh_start_prop { ##1 } \l_tmpb_tl
+        \prop_get:NnN \l__mtxh_end_prop   { ##1 } \l_tmpc_tl
+        \prop_get:NnN \l__mtxh_label_prop { ##1 } \l_tmpd_tl
+        \int_compare:nNnTF { \l_tmpa_tl } = { 0 }
+          {
+            \filldraw[fill=MTHLvlZero, draw=white, line~width=1.2pt] (0,0) circle (0.95cm);
+            \node[font=\sffamily\scriptsize\bfseries, text=MTHLvlZeroTxt, align=center] at (0,0) {\l_tmpd_tl};
+          }
+          {
+            \fp_set:Nn \l_tmpa_fp { 90 - 360 * \l_tmpb_tl }
+            \fp_set:Nn \l_tmpb_fp { 90 - 360 * \l_tmpc_tl }
+            \fp_set:Nn \l_tmpc_fp { 0.5 * (\l_tmpa_fp + \l_tmpb_fp) }
+            \pgfmathsetlengthmacro{\srin}{0.95cm + (\l_tmpa_tl - 1)*1.15cm}
+            \pgfmathsetlengthmacro{\srout}{0.95cm + \l_tmpa_tl*1.15cm}
+            \pgfmathsetlengthmacro{\srmid}{0.5*\srin + 0.5*\srout}
+            \pgfmathsetlengthmacro{\sxin}{\srin * cos(\fp_use:N\l_tmpa_fp)}
+            \pgfmathsetlengthmacro{\syin}{\srin * sin(\fp_use:N\l_tmpa_fp)}
+            \pgfmathsetlengthmacro{\sxout}{\srout * cos(\fp_use:N\l_tmpb_fp)}
+            \pgfmathsetlengthmacro{\syout}{\srout * sin(\fp_use:N\l_tmpb_fp)}
+            \pgfmathsetlengthmacro{\sxmid}{\srmid * cos(\fp_use:N\l_tmpc_fp)}
+            \pgfmathsetlengthmacro{\symid}{\srmid * sin(\fp_use:N\l_tmpc_fp)}
+            \filldraw[fill=\__mtxh_fill_for_depth:n {\l_tmpa_tl}, draw=white, line~width=1.2pt]
+              (\sxin, \syin)
+              arc[start~angle=\fp_use:N\l_tmpa_fp, end~angle=\fp_use:N\l_tmpb_fp, radius=\srin]
+              -- (\sxout, \syout)
+              arc[start~angle=\fp_use:N\l_tmpb_fp, end~angle=\fp_use:N\l_tmpa_fp, radius=\srout]
+              -- cycle;
+            \node[font=\sffamily\tiny\bfseries, text=\__mtxh_txt_for_depth:n {\l_tmpa_tl}, align=center]
+              at (\sxmid, \symid) {\l_tmpd_tl};
+          }
+      }
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[above=10pt, font=\sffamily\small\bfseries, text=MTHInk] at (0, 0.95cm + \l__mtxh_maxdepth_int * 1.15cm) {\l__mtxh_title_tl}; }
+  }
+
+\cs_new_protected:Npn \__mtxh_tm_draw:nnnnnn #1#2#3#4#5#6
+  {
+    \group_begin:
+    \prop_get:NnN \l__mtxh_label_prop { #1 } \l__mtxh_tmd_tl
+    \filldraw[fill=\__mtxh_fill_for_depth:n {#6}, draw=white, line~width=1.4pt, rounded~corners=2pt]
+      (#2, #3) rectangle (#4, #5);
+    \prop_get:NnNTF \l__mtxh_children_prop { #1 } \l_tmpa_tl
+      {
+        \node[anchor=north~west, font=\sffamily\scriptsize\bfseries, text=\__mtxh_txt_for_depth:n {#6}, inner~sep=3pt]
+          at (#2, #5) {\l__mtxh_tmd_tl};
+        \prop_get:NnN \l__mtxh_span_prop { #1 } \l_tmpb_tl
+        \dim_set:Nn \l__mtxh_tma_dim { \dim_eval:n { #2 + 0.14cm } }
+        \dim_set:Nn \l__mtxh_tmb_dim { \dim_eval:n { #3 + 0.14cm } }
+        \dim_set:Nn \l__mtxh_tmc_dim { \dim_eval:n { #4 - 0.14cm } }
+        \dim_set:Nn \l__mtxh_tmd_dim { \dim_eval:n { #5 - 0.56cm } }
+        \edef\mtxh@tm@wavail{\dim_eval:n { \l__mtxh_tmc_dim - \l__mtxh_tma_dim }}
+        \edef\mtxh@tm@havail{\dim_eval:n { \l__mtxh_tmd_dim - \l__mtxh_tmb_dim }}
+        \edef\mtxh@tm@tot{\l_tmpb_tl}
+        \int_if_even:nTF { #6 }
+          {
+            \clist_map_inline:Nn \l_tmpa_tl
+              {
+                \prop_get:NnN \l__mtxh_span_prop { ##1 } \l__mtxh_tmc_tl
+                \pgfmathsetlengthmacro{\tmnx}{\l__mtxh_tma_dim + \mtxh@tm@wavail * (\l__mtxh_tmc_tl / \mtxh@tm@tot)}
+                \__mtxh_tm_draw:nxxxxn { ##1 } { \dim_use:N \l__mtxh_tma_dim } { \dim_use:N \l__mtxh_tmb_dim } { \tmnx } { \dim_use:N \l__mtxh_tmd_dim } { \int_eval:n { #6 + 1 } }
+                \dim_set:Nn \l__mtxh_tma_dim { \tmnx }
+              }
+          }
+          {
+            \clist_map_inline:Nn \l_tmpa_tl
+              {
+                \prop_get:NnN \l__mtxh_span_prop { ##1 } \l__mtxh_tmc_tl
+                \pgfmathsetlengthmacro{\tmny}{\l__mtxh_tmb_dim + \mtxh@tm@havail * (\l__mtxh_tmc_tl / \mtxh@tm@tot)}
+                \__mtxh_tm_draw:nxxxxn { ##1 } { \dim_use:N \l__mtxh_tma_dim } { \dim_use:N \l__mtxh_tmb_dim } { \dim_use:N \l__mtxh_tmc_dim } { \tmny } { \int_eval:n { #6 + 1 } }
+                \dim_set:Nn \l__mtxh_tmb_dim { \tmny }
+              }
+          }
+      }
+      {
+        \node[font=\sffamily\scriptsize\bfseries, text=\__mtxh_txt_for_depth:n {#6}, align=center]
+          at (\dim_eval:n { 0.5\dimexpr#2\relax + 0.5\dimexpr#4\relax }, \dim_eval:n { 0.5\dimexpr#3\relax + 0.5\dimexpr#5\relax }) {\l__mtxh_tmd_tl};
+      }
+    \group_end:
+  }
+\cs_generate_variant:Nn \__mtxh_tm_draw:nnnnnn { nxxxxn, Vnxxxx, Vnnnnn }
+
+\cs_new_protected:Npn \__mtxh_render_treemap:
+  {
+    \__mtxh_tm_draw:Vnnnnn \l__mtxh_root_tl { 0pt } { 0pt } { \l__mtxh_width_dim } { \l__mtxh_height_dim } { 0 }
+    \tl_if_empty:NF \l__mtxh_title_tl
+      { \node[above=6pt, font=\sffamily\small\bfseries, text=MTHInk] at (0.5\l__mtxh_width_dim, \l__mtxh_height_dim) {\l__mtxh_title_tl}; }
+  }
+
+\NewDocumentCommand{\HNode}{O{} m m}
+  { \__mtxh_add_node:nnn { #1 } { #2 } { #3 } }
+
+\NewDocumentEnvironment{hierarchy}{O{}}
+  {
+    \group_begin:
+    \seq_clear:N \l__mtxh_nodes_seq
+    \prop_clear:N \l__mtxh_parent_prop
+    \prop_clear:N \l__mtxh_label_prop
+    \prop_clear:N \l__mtxh_weight_prop
+    \prop_clear:N \l__mtxh_children_prop
+    \prop_gclear:N \l__mtxh_depth_prop
+    \prop_gclear:N \l__mtxh_span_prop
+    \prop_gclear:N \l__mtxh_start_prop
+    \prop_gclear:N \l__mtxh_end_prop
+    \prop_gclear:N \l__mtxh_row_prop
+    \tl_clear:N \l__mtxh_root_tl
+    \int_gzero:N \l__mtxh_maxdepth_int
+    \int_gzero:N \l__mtxh_rowcnt_int
+    \keys_set:nn { modeltex-hierarchy / env } { view=orgchart, title={}, width=11.4cm, height=5.4cm, #1 }
+    \mtxh@setcolors
+  }
+  {
+    \tl_if_empty:NF \l__mtxh_root_tl
+      {
+        \__mtxh_calc_span:Vn \l__mtxh_root_tl { 0 }
+        \__mtxh_calc_intervals:Vnn \l__mtxh_root_tl { 0 } { 1 }
+        \begin{tikzpicture}
+          \str_case:VnF \l__mtxh_view_tl
+            {
+              {orgchart} { \__mtxh_render_orgchart: }
+              {pyramid}  { \__mtxh_render_pyramid:  }
+              {icicle}   { \__mtxh_render_icicle:   }
+              {indented} { \__mtxh_render_indented: }
+              {radial}   { \__mtxh_render_radial:   }
+              {sunburst} { \__mtxh_render_sunburst: }
+              {treemap}  { \__mtxh_render_treemap:  }
+            }
+            { \__mtxh_render_orgchart: }
+        \end{tikzpicture}
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-hierarchy.sty'.

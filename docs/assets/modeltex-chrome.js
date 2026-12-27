@@ -82,6 +82,7 @@
     { slug: 'modeltex-grammar',      short: 'Grammar',         full: 'modeltex-grammar',      url: 'https://xexeo.github.io/ModelTeX-grammar/',      hasPt: true },
     { slug: 'modeltex-graph', short: 'Graph', full: 'modeltex-graph', url: 'https://xexeo.github.io/ModelTeX/graph/', hasPt: true },
     { slug: 'modeltex-hasse',        short: 'Hasse',           full: 'modeltex-hasse',        url: 'https://xexeo.github.io/ModelTeX-hasse/',        hasPt: true },
+    { slug: 'modeltex-hierarchy', short: 'Hierarchies', full: 'modeltex-hierarchy', url: 'https://xexeo.github.io/ModelTeX/hierarchy/', hasPt: true },
     { slug: 'modeltex-ibis',         short: 'IBIS',            full: 'modeltex-ibis',         url: 'https://xexeo.github.io/ModelTeX-ibis/',         hasPt: true },
     { slug: 'modeltex-idef',         short: 'IDEF',            full: 'modeltex-idef',         url: 'https://xexeo.github.io/ModelTeX-idef/',         hasPt: true },
     { slug: 'modeltex-iec61499',     short: 'IEC 61499',       full: 'modeltex-iec61499',     url: 'https://xexeo.github.io/ModelTeX-iec61499/',     hasPt: true },
