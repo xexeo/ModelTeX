@@ -1,0 +1,361 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-yang}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+\DocInput{modeltex-yang.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-yang} Package\\
+%   \large IETF RFC 8340 YANG Module Tree Diagrams for \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-yang} package renders IETF RFC 8340 YANG module tree
+% diagrams in \LaTeX{} using TikZ and \textsf{modeltex-base}. It replaces
+% fragile ASCII-art trees with vector-aligned orthogonal tree branches,
+% semantic status and flag badges (\texttt{rw}, \texttt{ro}, \texttt{-w},
+% \texttt{-x}, \texttt{-n}, \texttt{-u}, \texttt{mp}), typed columns,
+% key lists, choice/case nodes, \texttt{if-feature} annotations, and a
+% print-ready \texttt{monochrome} option.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% RFC 8340 standardizes the graphical tree notation used across IETF
+% network-management specifications (NETCONF, RESTCONF, and YANG 1.1 per
+% RFC 7950). Each line displays status (\texttt{+}, \texttt{x}, \texttt{o}),
+% configuration/operation flags (\texttt{rw}, \texttt{ro}, \texttt{-w},
+% \texttt{-x}, \texttt{-n}), the node name with structural markers
+% (\texttt{*} for lists and leaf-lists, \texttt{?} for optional leaves or
+% choices, \texttt{!} for presence containers, \texttt{[keys]} for list
+% keys, \texttt{(name)} for choices, \texttt{:(name)} for cases), the data
+% type, and optional \texttt{\{if-feature\}} conditions.
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-yang}
+% \usepackage[monochrome]{modeltex-yang}
+% \end{verbatim}
+%
+% \section{User Commands}
+%
+% \subsection{Environment}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{yangtree\}[title=module: ietf-interfaces, width=12cm, typecol=7.4cm, rowsep=0.58cm, indent=0.65cm] ... \textbackslash end\{yangtree\}}
+% \end{itemize}
+%
+% \subsection{Tree Node Commands}
+% \begin{itemize}
+%   \item \texttt{\textbackslash YangSection\{label\}}: Section divider inside a module (e.g., \texttt{rpcs:}, \texttt{notifications:}, \texttt{augment /if:interfaces:}).
+%   \item \texttt{\textbackslash YangContainer[opts]\{depth\}\{name\}}: Container node (add \texttt{presence} for \texttt{!}).
+%   \item \texttt{\textbackslash YangList[opts]\{depth\}\{name\}\{keys\}}: List node with automatic \texttt{* [keys]} formatting.
+%   \item \texttt{\textbackslash YangLeaf[opts]\{depth\}\{name\}\{type\}}: Leaf node (add \texttt{opt} for \texttt{?}, \texttt{flag=ro}, \texttt{feature=...}).
+%   \item \texttt{\textbackslash YangLeafList[opts]\{depth\}\{name\}\{type\}}: Leaf-list node with automatic \texttt{*}.
+%   \item \texttt{\textbackslash YangChoice[opts]\{depth\}\{name\}}: Choice node formatted as \texttt{(name)?}.
+%   \item \texttt{\textbackslash YangCase[opts]\{depth\}\{name\}}: Case node formatted as \texttt{:(name)}.
+%   \item \texttt{\textbackslash YangRPC[opts]\{depth\}\{name\}}: RPC operation node (default flag \texttt{-x}).
+%   \item \texttt{\textbackslash YangNotif[opts]\{depth\}\{name\}}: Notification node (default flag \texttt{-n}).
+%   \item \texttt{\textbackslash YangNode[opts]\{depth\}\{name\}}: Generic RFC 8340 node with full option control.
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-yang}[2026/12/27 v0.1.0 ModelTeX IETF RFC 8340 YANG Tree Diagrams]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{calc,backgrounds}
+
+\newif\ifyang@monochrome
+\yang@monochromefalse
+\DeclareOption{monochrome}{\yang@monochrometrue}
+\ProcessOptions\relax
+
+% Color palette
+\definecolor{yangFrameBorder}{HTML}{0E7490}
+\definecolor{yangHeaderBg}{HTML}{065F46}
+\definecolor{yangHeaderFg}{HTML}{FFFFFF}
+\definecolor{yangSectionBg}{HTML}{ECFEFF}
+\definecolor{yangSectionFg}{HTML}{155E75}
+\definecolor{yangTreeLine}{HTML}{64748B}
+\definecolor{yangRowAlt}{HTML}{F8FAFC}
+\definecolor{yangInk}{HTML}{0F172A}
+\definecolor{yangTypeFg}{HTML}{1D4ED8}
+\definecolor{yangKeyFg}{HTML}{0F766E}
+\definecolor{yangFeatBg}{HTML}{FEF3C7}
+\definecolor{yangFeatFg}{HTML}{92400E}
+\definecolor{yangRwBg}{HTML}{D1FAE5}
+\definecolor{yangRwFg}{HTML}{065F46}
+\definecolor{yangRoBg}{HTML}{FEF3C7}
+\definecolor{yangRoFg}{HTML}{92400E}
+\definecolor{yangRpcBg}{HTML}{EDE9FE}
+\definecolor{yangRpcFg}{HTML}{5B21B6}
+\definecolor{yangNotifBg}{HTML}{FFE4E6}
+\definecolor{yangNotifFg}{HTML}{9F1239}
+\definecolor{yangOtherBg}{HTML}{E2E8F0}
+\definecolor{yangOtherFg}{HTML}{334155}
+\definecolor{yangStatusDep}{HTML}{B45309}
+\definecolor{yangStatusObs}{HTML}{B91C1C}
+
+\ifyang@monochrome
+  \definecolor{yangFrameBorder}{HTML}{000000}
+  \definecolor{yangHeaderBg}{HTML}{FFFFFF}
+  \definecolor{yangHeaderFg}{HTML}{000000}
+  \definecolor{yangSectionBg}{HTML}{F1F5F9}
+  \definecolor{yangSectionFg}{HTML}{000000}
+  \definecolor{yangTreeLine}{HTML}{000000}
+  \definecolor{yangRowAlt}{HTML}{FFFFFF}
+  \definecolor{yangInk}{HTML}{000000}
+  \definecolor{yangTypeFg}{HTML}{000000}
+  \definecolor{yangKeyFg}{HTML}{000000}
+  \definecolor{yangFeatBg}{HTML}{FFFFFF}
+  \definecolor{yangFeatFg}{HTML}{000000}
+  \definecolor{yangRwBg}{HTML}{FFFFFF}
+  \definecolor{yangRwFg}{HTML}{000000}
+  \definecolor{yangRoBg}{HTML}{FFFFFF}
+  \definecolor{yangRoFg}{HTML}{000000}
+  \definecolor{yangRpcBg}{HTML}{FFFFFF}
+  \definecolor{yangRpcFg}{HTML}{000000}
+  \definecolor{yangNotifBg}{HTML}{FFFFFF}
+  \definecolor{yangNotifFg}{HTML}{000000}
+  \definecolor{yangOtherBg}{HTML}{FFFFFF}
+  \definecolor{yangOtherFg}{HTML}{000000}
+  \definecolor{yangStatusDep}{HTML}{000000}
+  \definecolor{yangStatusObs}{HTML}{000000}
+\fi
+
+% Environment options
+\pgfkeys{
+  /yang/tree/.is family, /yang/tree,
+  title/.store in=\yang@title,
+  title={module: example},
+  width/.store in=\yang@width,
+  width=12.6cm,
+  typecol/.store in=\yang@typecol,
+  typecol=7.8cm,
+  rowsep/.store in=\yang@rowsep,
+  rowsep=0.56cm,
+  indent/.store in=\yang@indent,
+  indent=0.62cm,
+  extra/.store in=\yang@treeextra,
+  extra={}
+}
+
+% Node options
+\newif\ifyang@opt
+\newif\ifyang@presence
+\pgfkeys{
+  /yang/node/.is family, /yang/node,
+  status/.store in=\yang@status,
+  status=+,
+  flag/.store in=\yang@flag,
+  flag=rw,
+  type/.store in=\yang@type,
+  type={},
+  feature/.store in=\yang@feature,
+  feature={},
+  key/.store in=\yang@key,
+  key={},
+  opt/.is if=yang@opt,
+  opt=false,
+  presence/.is if=yang@presence,
+  presence=false,
+  suffix/.store in=\yang@suffix,
+  suffix={}
+}
+
+\newcommand{\yang@reset@node}{%
+  \pgfkeys{/yang/node, status=+, flag=rw, type={}, feature={}, key={}, opt=false, presence=false, suffix={}}%
+}
+
+\newcount\yang@row
+\newdimen\yang@cur@y
+\newdimen\yang@step@y
+\newdimen\yang@ind@x
+
+\newcommand{\yang@flag@badge}[1]{%
+  \def\yang@f@rw{rw}\def\yang@f@ro{ro}\def\yang@f@rx{-x}\def\yang@f@rn{-n}\def\yang@f@none{}%
+  \edef\yang@f@cur{#1}%
+  \ifx\yang@f@cur\yang@f@none
+  \else
+    \ifx\yang@f@cur\yang@f@rw
+      \def\yang@bg{yangRwBg}\def\yang@fg{yangRwFg}%
+    \else\ifx\yang@f@cur\yang@f@ro
+      \def\yang@bg{yangRoBg}\def\yang@fg{yangRoFg}%
+    \else\ifx\yang@f@cur\yang@f@rx
+      \def\yang@bg{yangRpcBg}\def\yang@fg{yangRpcFg}%
+    \else\ifx\yang@f@cur\yang@f@rn
+      \def\yang@bg{yangNotifBg}\def\yang@fg{yangNotifFg}%
+    \else
+      \def\yang@bg{yangOtherBg}\def\yang@fg{yangOtherFg}%
+    \fi\fi\fi\fi
+    \ifyang@monochrome
+      \tikz[baseline=(b.base)]\node[draw=black,fill=white,rounded corners=2pt,inner xsep=2.5pt,inner ysep=1pt,font=\ttfamily\scriptsize\bfseries,text=black] (b) {#1};%
+    \else
+      \tikz[baseline=(b.base)]\node[fill=\yang@bg,rounded corners=2pt,inner xsep=2.5pt,inner ysep=1pt,font=\ttfamily\scriptsize\bfseries,text=\yang@fg] (b) {#1};%
+    \fi
+  \fi
+}
+
+\newcommand{\yang@status@glyph}[1]{%
+  \def\yang@s@x{x}\def\yang@s@o{o}\edef\yang@s@cur{#1}%
+  \ifx\yang@s@cur\yang@s@x
+    {\color{yangStatusDep}\ttfamily\scriptsize\bfseries x}%
+  \else\ifx\yang@s@cur\yang@s@o
+    {\color{yangStatusObs}\ttfamily\scriptsize\bfseries o}%
+  \else
+    {\color{yangTreeLine}\ttfamily\scriptsize\bfseries +}%
+  \fi\fi
+}
+
+\newcommand{\YangSection}[1]{%
+  \advance\yang@row by 1\relax
+  \yang@cur@y=-\yang@row\yang@step@y
+  \begin{pgfonlayer}{background}
+    \fill[yangSectionBg] (0.04cm, \the\yang@cur@y - 0.25cm) rectangle (\yang@width - 0.04cm, \the\yang@cur@y + 0.25cm);
+    \draw[yangFrameBorder!35, line width=0.5pt] (0.04cm, \the\yang@cur@y + 0.25cm) -- (\yang@width - 0.04cm, \the\yang@cur@y + 0.25cm);
+  \end{pgfonlayer}
+  \node[anchor=west, font=\ttfamily\footnotesize\bfseries, text=yangSectionFg] at (0.3cm, \the\yang@cur@y) {#1};
+  \expandafter\xdef\csname yang@py@0\endcsname{\the\dimexpr\yang@cur@y - 0.22cm\relax}%
+}
+
+\newcommand{\YangNode}[3][]{% #1=opts, #2=depth (1..8), #3=name
+  \yang@reset@node
+  \pgfkeys{/yang/node, #1}%
+  \advance\yang@row by 1\relax
+  \yang@cur@y=-\yang@row\yang@step@y
+  % Subtle zebra striping on even rows
+  \ifodd\yang@row\else
+    \begin{pgfonlayer}{background}
+      \fill[yangRowAlt] (0.04cm, \the\yang@cur@y - 0.25cm) rectangle (\yang@width - 0.04cm, \the\yang@cur@y + 0.25cm);
+    \end{pgfonlayer}
+  \fi
+  % Compute x for parent rail and current node
+  \pgfmathtruncatemacro{\yang@pdepth}{#2 - 1}%
+  \dimen0=\dimexpr 0.38cm + \yang@pdepth\yang@ind@x\relax
+  \dimen2=\dimexpr \dimen0 + 0.42cm\relax
+  % Draw vector tree branch from parent y down to current y and right
+  \expandafter\ifx\csname yang@py@\yang@pdepth\endcsname\relax
+    \edef\yang@starty{\the\dimexpr\yang@cur@y + 0.28cm\relax}%
+  \else
+    \edef\yang@starty{\csname yang@py@\yang@pdepth\endcsname}%
+  \fi
+  \draw[yangTreeLine, line width=0.75pt] (\the\dimen0, \yang@starty) |- (\the\dimen2, \the\yang@cur@y);
+  % Record this node's y as parent anchor for depth #2
+  \expandafter\xdef\csname yang@py@#2\endcsname{\the\dimexpr\yang@cur@y - 0.14cm\relax}%
+  % Build label text
+  \node[anchor=west, inner sep=0pt, font=\ttfamily\footnotesize, text=yangInk] at (\the\dimen2 + 0.06cm, \the\yang@cur@y) {%
+    \yang@status@glyph{\yang@status}\,%
+    \yang@flag@badge{\yang@flag}\,%
+    {\bfseries #3}%
+    \ifyang@presence !\fi
+    \ifyang@opt ?\fi
+    \yang@suffix
+    \ifx\yang@key\@empty\else\ {\color{yangKeyFg}[{\yang@key}]}\fi
+  };
+  % Type and feature column
+  \ifx\yang@type\@empty
+    \ifx\yang@feature\@empty\else
+      \node[anchor=west, inner sep=0pt, font=\ttfamily\scriptsize, text=yangFeatFg] at (\yang@typecol, \the\yang@cur@y) {%
+        \ifyang@monochrome
+          \{\yang@feature\}%
+        \else
+          \tikz[baseline=(f.base)]\node[fill=yangFeatBg,rounded corners=2pt,inner xsep=3pt,inner ysep=1pt,text=yangFeatFg,font=\ttfamily\scriptsize] (f) {\{\yang@feature\}};%
+        \fi
+      };
+    \fi
+  \else
+    \node[anchor=west, inner sep=0pt, font=\ttfamily\scriptsize, text=yangTypeFg] at (\yang@typecol, \the\yang@cur@y) {%
+      \yang@type
+      \ifx\yang@feature\@empty\else
+        \ \ifyang@monochrome
+          {\color{black}\{\yang@feature\}}%
+        \else
+          \tikz[baseline=(f.base)]\node[fill=yangFeatBg,rounded corners=2pt,inner xsep=3pt,inner ysep=1pt,text=yangFeatFg,font=\ttfamily\scriptsize] (f) {\{\yang@feature\}};%
+        \fi
+      \fi
+    };
+  \fi
+}
+
+\newcommand{\YangContainer}[3][]{%
+  \YangNode[#1]{#2}{#3}%
+}
+
+\newcommand{\YangList}[4][]{%
+  \YangNode[suffix=*, key={#4}, #1]{#2}{#3}%
+}
+
+\newcommand{\YangLeaf}[4][]{%
+  \YangNode[type={#4}, #1]{#2}{#3}%
+}
+
+\newcommand{\YangLeafList}[4][]{%
+  \YangNode[suffix=*, type={#4}, #1]{#2}{#3}%
+}
+
+\newcommand{\YangChoice}[3][]{%
+  \YangNode[flag={}, opt=true, #1]{#2}{(#3)}%
+}
+
+\newcommand{\YangCase}[3][]{%
+  \YangNode[flag={}, #1]{#2}{:(#3)}%
+}
+
+\newcommand{\YangRPC}[3][]{%
+  \YangNode[flag=-x, #1]{#2}{#3}%
+}
+
+\newcommand{\YangNotif}[3][]{%
+  \YangNode[flag=-n, #1]{#2}{#3}%
+}
+
+\newenvironment{yangtree}[1][]{%
+  \pgfkeys{/yang/tree, title={module: example}, width=12.6cm, typecol=7.8cm, rowsep=0.56cm, indent=0.62cm, extra={}}%
+  \pgfkeys{/yang/tree, #1}%
+  \yang@row=0\relax
+  \yang@step@y=\yang@rowsep\relax
+  \yang@ind@x=\yang@indent\relax
+  \begin{tikzpicture}[\yang@treeextra]%
+    % Header banner at y=0
+    \fill[yangHeaderBg] (0, 0.32cm) rectangle (\yang@width, -0.26cm);
+    \ifyang@monochrome
+      \draw[black, line width=0.9pt] (0, -0.26cm) -- (\yang@width, -0.26cm);
+    \fi
+    \node[anchor=west, font=\ttfamily\small\bfseries, text=yangHeaderFg] at (0.3cm, 0.03cm) {\yang@title};
+    \expandafter\xdef\csname yang@py@0\endcsname{-0.26cm}%
+}{%
+    \dimen4=\dimexpr -\yang@row\yang@step@y - 0.36cm\relax
+    \draw[yangFrameBorder, line width=1pt, rounded corners=3pt] (0, 0.32cm) rectangle (\yang@width, \the\dimen4);
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{macrocode}
+%
+% \Finale
+\endinput
