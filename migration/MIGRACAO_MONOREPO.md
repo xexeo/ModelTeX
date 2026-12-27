@@ -85,6 +85,8 @@ A importação é determinística, executada pelo programa `tools/import_package
 
 Após cada importação, comparar `git rev-parse <new-commit>:packages/<slug>` com o SHA da árvore original. No final, verificar a ancestralidade de todos os commits com `git merge-base --is-ancestor`, registrar `migration/source-lock.json` e fazer a atualização local somente quando todas as verificações forem aprovadas. Após nova verificação, publicar somente a branch da migração; em caso de erro não publicar uma árvore parcial. O programa foi testado com dois repositórios sintéticos, cada um com múltiplos commits, antes de executar com os 110 reais.
 
+A execução real importou 110/110 módulos e verificou as árvores e a ancestralidade; o lock foi publicado na branch. A auditoria encontrou 34 repositórios com mais de uma referência anunciada. A etapa de backup antes da exclusão continua obrigatória.
+
 O Git pode mostrar a história do pacote usando o SHA de origem registrado no lock ou o percurso de seus merges; comandos limitados pelo novo caminho podem não apresentar todo o histórico anterior, pois os arquivos estavam na raiz do repositório de origem. Não reescrever históricos apenas para mudar caminhos.
 
 ### 3.1 Referências além das branches principais e backup
@@ -92,6 +94,29 @@ O Git pode mostrar a história do pacote usando o SHA de origem registrado no lo
 Preservar o histórico da branch principal não garante a conservação de commits exclusivos de branches antigas, tags anotadas, assets de releases, issues, PRs, configurações Pages, wiki ou objetos Git LFS. O importador inventaria as referências anunciadas pelo remoto e rejeita gitlinks e ponteiros LFS na árvore atual. Antes de excluir qualquer repositório, produzir inventário dessas informações e backup verificável.
 
 Em `C:\GitHub\ModelTeX-legacy-backup\`, fora do novo clone, criar `git clone --mirror` de cada repositório e então `git bundle create <slug>.bundle --all`; executar `git bundle verify` e testar restauração em uma pasta temporária. Guardar o backup em armazenamento redundante, com SHA-256 e manifesto. Expor tags legadas no novo repositório somente após revisão de colisões, preferindo nomes `legacy/<slug>/<tag>`. Branches não incorporadas devem ter sua ancestralidade salva em backup e, quando relevante, ser importadas em refs de arquivo ou commits de merge explícitos. Exportar releases e seus arquivos, issues/PRs e licenças quando necessário. O backup não é outra fonte editável: é arquivo histórico. Não apagar os antigos repositórios enquanto houver informação histórica sem recuperação verificável.
+
+Exemplo de backup operacional (executar depois de uma revisão dos heads, em PowerShell, com Git instalado; não é parte automática do PR):
+
+```powershell
+$backup = 'C:\GitHub\ModelTeX-legacy-backup'
+if (Test-Path $backup) { throw "Escolha um destino novo de backup" }
+New-Item -ItemType Directory -Path $backup | Out-Null
+$manifest = Get-Content packages.yml -Raw | ConvertFrom-Json
+foreach ($pkg in $manifest.packages) {
+    $mirror = Join-Path $backup ($pkg.slug + '.git')
+    $bundle = Join-Path $backup ($pkg.slug + '.bundle')
+    git clone --mirror ("https://github.com/" + $pkg.repository + ".git") $mirror
+    if ($LASTEXITCODE -ne 0) { throw "Clone falhou: $($pkg.slug)" }
+    git -C $mirror bundle create $bundle --all
+    if ($LASTEXITCODE -ne 0) { throw "Bundle falhou: $($pkg.slug)" }
+    git -C $mirror bundle verify $bundle
+    if ($LASTEXITCODE -ne 0) { throw "Verificação falhou: $($pkg.slug)" }
+}
+Get-ChildItem $backup -Filter '*.bundle' | Get-FileHash -Algorithm SHA256 |
+    Export-Csv (Join-Path $backup 'sha256.csv') -NoTypeInformation -Encoding UTF8
+```
+
+Isso preserva refs e objetos Git disponíveis no remoto, não assets de releases, Git LFS externos nem metadados de issues/PRs. A restauração deverá ser testada e os materiais não-Git exportados antes da aposentadoria.
 
 ## 4. Normas para agentes de IA
 
@@ -140,7 +165,7 @@ O catálogo EN/PT deve nascer do manifesto, ordenado alfabeticamente, com descri
 1. Construir o site em diretório vazio. Nenhuma escrita em repositórios individuais. Verificar que os 110 microsites foram copiados, e que existem os índices EN/PT, PDFs e logos apropriados a cada status.
 2. Verificar a resolução de links internos (href, src, poster, CSS url, alternates e âncoras relativas). Desconsiderar mailto/tel/data/URLs externas da validação local; conferir externas em execução separada. Identificar caminhos antigos `/ModelTeX-<slug>/` e links a repositórios antigos ainda presentes em HTML/JS/CSS. Exibir arquivo e caminho, sem suprimir falhas.
 3. Verificar **em ambas as línguas** a ordem de navegação e os 110 cards; consistência de contadores, títulos, textos, status e links; um exemplo preto e branco; referência completa, links DOI e ferramentas; imagens e snippets.
-4. Abrir a saída local utilizando servidor HTTP que respeite o prefixo `/ModelTeX/`, não file://. Inspecionar visualmente ao menos a home EN/PT, base, petri, multiview, flowchart, uml, e depois realizar amostragem de todas as demais páginas, com screenshots de desktop e viewport móvel. Validar a seleção do idioma e o destaque na barra padrão.
+4. Abrir a saída local utilizando servidor HTTP que respeite o prefixo `/ModelTeX/`, não file://. A execução local recomendada é `python tools/build_site.py --output .build/preview/ModelTeX --preview --strict` seguida de `python -m http.server 8765 --directory .build/preview`; visitar `http://localhost:8765/ModelTeX/`. Inspecionar visualmente ao menos a home EN/PT, base, petri, multiview, flowchart, uml, e depois realizar amostragem de todas as demais páginas, com screenshots de desktop e viewport móvel. Validar a seleção do idioma e o destaque na barra padrão.
 5. Comparar hash dos PDFs e imagens copiados com os originais. Fazer comparações visuais de figuras geradas quando reconstruir manuais; a transferência de arquivos não prova equivalência funcional.
 6. Publicar somente um preview de PR/artefato, não o Pages de produção. A produção deverá ser gerada via um único workflow Pages do hub na branch `main`, com permissão mínima e branch de ambiente restrita. Só alterar o GitHub Pages de branch /docs para GitHub Actions depois da aprovação do PR e da validação da saída estática. Manter o site atual durante a migração.
 7. Não criar aliases; o autor aceitou que URLs antigas de projeto serão abandonadas. Atualizar links e botões do ecossistema conhecidos para o novo endereço antes da aposentadoria. Referências externas antigas deixarão de funcionar após a retirada dos repositórios.
@@ -191,3 +216,13 @@ A raiz contém a orientação para todas as IAs; cada pacote delimita responsabi
   url          = {https://research.google/pubs/why-google-stores-billions-of-lines-of-code-in-a-single-repository/}
 }
 ```
+
+## 12. Evidências da execução da branch
+
+- [Importação de 110 módulos e verificação da ancestralidade](https://github.com/xexeo/ModelTeX/actions/runs/52125774875): concluída.
+- [Normalização de 128 arquivos Markdown e auditoria de 112 produtos](https://github.com/xexeo/ModelTeX/actions/runs/52127616922): concluída; 112 nomes de produtos únicos, sem dependências literais de produtos inexistentes. Não equivale à análise semântica de dependências.
+- [Site estático integrado](https://github.com/xexeo/ModelTeX/actions/runs/52127334743): 222 HTML; manuais BPMN/UML receberam cópia oficial byte a byte sob manual.pdf na saída.
+- [Renderização com Chromium em desktop e mobile](https://github.com/xexeo/ModelTeX/actions/runs/52128153296): concluída em dez cenários; hub EN/PT, Petri EN/PT, Multiview, Flowchart, UML, BPMN e dois cenários responsivos.
+- [Verificação de mudanças nos repositórios de origem](https://github.com/xexeo/ModelTeX/actions/runs/52128377515): nenhuma divergência na execução; repetir imediatamente antes do merge.
+- [Matriz de compilação corrigida](https://github.com/xexeo/ModelTeX/actions/runs/52127890651): consultar resultados atualizados. Testes externos DFD `ex-gane.tex` e `ex-yourdon.tex` explicitamente excluídos por dependerem de arquivos do livro local ausentes do repositório. Os demais testes DFD permanecem. Os ajustes de UTF-8 no manual de Quadrants e Dimensional não mudam as macros distribuídas.
+- [PR #1 em rascunho](https://github.com/xexeo/ModelTeX/pull/1): sem merge; revisão obrigatória.
