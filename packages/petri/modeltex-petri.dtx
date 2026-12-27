@@ -1,0 +1,533 @@
+% \iffalse meta-comment
+%
+% modeltex-petri.dtx -- Place/Transition (P/T) and Colored Petri Nets (CPN) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-petri.ins  to generate modeltex-petri.sty and modeltex-petri-tests.tex.
+% Run  pdflatex modeltex-petri.dtx  or  lualatex modeltex-petri.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-petri}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-petri.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-petri.sty}
+% \title{The \textsf{modeltex-petri} package\\\large Place/Transition and Colored Petri Nets with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-petri} typesets both classical \textbf{Place/Transition (P/T) Petri Nets}
+% (ISO/IEC 15909-1; Murata 1989) and \textbf{Colored Petri Nets (CPN)} (Jensen \& Kristensen 2009)
+% in LaTeX/TikZ. Built natively on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+% core of \textsf{modeltex-base}, the package supports automatic dot/numeric token rendering,
+% place capacities, immediate and timed transitions, weighted, inhibitor, reset, and read arcs,
+% CPN color sets, initial markings, guards, time delays, hierarchical substitution transitions,
+% port/fusion tags, global and scoped restyling via \cs{ModelTeXSetStyle}, and strict
+% black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Petri nets model concurrent, asynchronous, and distributed systems as bipartite directed
+% graphs of places (state conditions) and transitions (events). \textsf{modeltex-petri}
+% unifies the P/T profile and the Colored Petri Net (CPN) profile on top of
+% \textsf{modeltex-base}:
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-petri}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-petri}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \texttt{hvh}/\texttt{vhv} & Token dot layouts (1--5 dots), inscription offsets\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint checks & \texttt{petrinet}, \texttt{cpnnet}, places, transitions, arcs\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & P/T circles/bars, inhibitor/reset/read tips, CPN ovals/badges\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Place/Transition (P/T) Producer--Consumer Net}
+%
+% \begin{modeltexmanualexample}
+% \begin{petrinet}
+%   \PetriPlace[at={(0,0)},tokens=2]{p1}{Ready}
+%   \PetriTransition[at={(2.4,0)}]{t1}{$t_1$}
+%   \PetriPlace[at={(4.8,0)},tokens=1,capacity=3]{p2}{Buffer}
+%   \PetriTransition[at={(7.2,0)},immediate]{t2}{$t_2$}
+%   \PetriPlace[at={(9.6,0)},tokens=0]{p3}{Done}
+%   \PetriArc{p1}{t1}{}
+%   \PetriArc{t1}{p2}{2}
+%   \PetriArc{p2}{t2}{}
+%   \PetriArc{t2}{p3}{}
+%   \PetriInhibitor[route=curved,bend=32]{p3}{t1}{}
+% \end{petrinet}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{petrinet}
+%   \PetriPlace[at={(0,0)},tokens=2]{p1}{Ready}
+%   \PetriTransition[at={(2.4,0)}]{t1}{$t_1$}
+%   \PetriPlace[at={(4.8,0)},tokens=1,capacity=3]{p2}{Buffer}
+%   \PetriTransition[at={(7.2,0)},immediate]{t2}{$t_2$}
+%   \PetriPlace[at={(9.6,0)},tokens=0]{p3}{Done}
+%   \PetriArc{p1}{t1}{}
+%   \PetriArc{t1}{p2}{2}
+%   \PetriArc{p2}{t2}{}
+%   \PetriArc{t2}{p3}{}
+%   \PetriInhibitor[route=curved,bend=32]{p3}{t1}{}
+% \end{petrinet}}
+% \end{center}
+%
+% \subsection{Colored Petri Net (CPN) Protocol Example}
+%
+% \begin{modeltexmanualexample}
+% \begin{cpnnet}
+%   \CPNPlace[at={(0,0)},colorset=INTxDATA,init={1`(1,"A")}]{send}{Packets\\to Send}
+%   \CPNTransition[at={(4.6,0)},guard={n>0}]{tx}{Transmit}
+%   \CPNPlace[at={(9.2,0)},colorset=INTxDATA,port=out]{net}{Network}
+%   \CPNArc{send}{tx}{(n,d)}
+%   \CPNArc{tx}{net}{(n,d)}
+%   \CPNDecl[at={(4.6,-2.5)}]{decl}{colset INTxDATA = product INT * DATA;\\var n: INT; var d: DATA;}
+% \end{cpnnet}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{cpnnet}
+%   \CPNPlace[at={(0,0)},colorset=INTxDATA,init={1`(1,"A")}]{send}{Packets\\to Send}
+%   \CPNTransition[at={(4.6,0)},guard={n>0}]{tx}{Transmit}
+%   \CPNPlace[at={(9.2,0)},colorset=INTxDATA,port=out]{net}{Network}
+%   \CPNArc{send}{tx}{(n,d)}
+%   \CPNArc{tx}{net}{(n,d)}
+%   \CPNDecl[at={(4.6,-2.5)}]{decl}{colset INTxDATA = product INT * DATA;\\var n: INT; var d: DATA;}
+% \end{cpnnet}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{petrinet} or \texttt{cpnnet} enforces strict
+% black-and-white output (pure white backgrounds, pure black strokes, dots, and labels,
+% zero accent colours).
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{petrinet}[monochrome]
+%   \PetriPlace[at={(0,0)},tokens=3]{p1}{Idle}
+%   \PetriTransition[at={(2.6,0)},enabled]{t1}{Start}
+%   \PetriPlace[at={(5.2,0)},tokens=1,capacity=2]{p2}{Active}
+%   \PetriTransition[at={(7.8,0)}]{t2}{Finish}
+%   \PetriArc{p1}{t1}{}
+%   \PetriArc{t1}{p2}{}
+%   \PetriArc{p2}{t2}{}
+%   \PetriArc[route=curved,bend=28]{t2}{p1}{}
+% \end{petrinet}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environments}
+% \begin{itemize}
+%   \item[] \DescribeEnv{petrinet}\texttt{\textbackslash begin\{petrinet\}[keys]...\textbackslash end\{petrinet\}} opens an OMG DD diagram of kind \texttt{petri/pt}. Keys: \texttt{monochrome}, \texttt{name=<id>}, \texttt{token style=dots\textbar{}number}.
+%   \item[] \DescribeEnv{cpnnet}\texttt{\textbackslash begin\{cpnnet\}[keys]...\textbackslash end\{cpnnet\}} opens an OMG DD diagram of kind \texttt{petri/cpn}. Keys: \texttt{monochrome}, \texttt{name=<id>}.
+% \end{itemize}
+%
+% \subsection{P/T Commands}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\PetriPlace}\cs{PetriPlace}\oarg{keys}\marg{id}\marg{label} --- Circle place (\texttt{tokens=}, \texttt{capacity=}, \texttt{label pos=}, \texttt{color=}).
+%   \item[] \DescribeMacro{\PetriTransition}\cs{PetriTransition}\oarg{keys}\marg{id}\marg{label} --- Transition (\texttt{vertical}, \texttt{horizontal}, \texttt{box}, \texttt{immediate}, \texttt{timed}, \texttt{enabled}, \texttt{label pos=}).
+%   \item[] \DescribeMacro{\PetriArc}\cs{PetriArc}\oarg{keys}\marg{from}\marg{to}\marg{weight} --- Directed arc.
+%   \item[] \DescribeMacro{\PetriInhibitor}\cs{PetriInhibitor}\oarg{keys}\marg{from}\marg{to}\marg{label} --- Inhibitor arc (open circle head).
+%   \item[] \DescribeMacro{\PetriReset}\cs{PetriReset}\oarg{keys}\marg{from}\marg{to}\marg{label} --- Reset arc (double arrowhead).
+%   \item[] \DescribeMacro{\PetriRead}\cs{PetriRead}\oarg{keys}\marg{from}\marg{to}\marg{label} --- Read/test arc (bidirectional).
+% \end{itemize}
+%
+% \subsection{CPN Commands}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\CPNPlace}\cs{CPNPlace}\oarg{keys}\marg{id}\marg{label} --- CPN oval place (\texttt{colorset=}, \texttt{init=}, \texttt{marking=}, \texttt{port=in\textbar{}out\textbar{}io}, \texttt{fusion=}).
+%   \item[] \DescribeMacro{\CPNTransition}\cs{CPNTransition}\oarg{keys}\marg{id}\marg{label} --- CPN transition (\texttt{guard=}, \texttt{time=}, \texttt{subpage=}, \texttt{enabled}).
+%   \item[] \DescribeMacro{\CPNArc}\cs{CPNArc}\oarg{keys}\marg{from}\marg{to}\marg{expr} --- CPN directed arc with expression.
+%   \item[] \DescribeMacro{\CPNBidirArc}\cs{CPNBidirArc}\oarg{keys}\marg{from}\marg{to}\marg{expr} --- CPN bidirectional test arc.
+%   \item[] \DescribeMacro{\CPNDecl}\cs{CPNDecl}\oarg{keys}\marg{id}\marg{text} --- CPN ML declaration block.
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-petri.ins} extracts \texttt{modeltex-petri-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across P/T nets, CPN nets,
+% OMG DD invalid-ID/endpoint checks, \texttt{monochrome} mode, \cs{ModelTeXSetStyle},
+% and diagram isolation.
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item T.~Murata, ``Petri nets: Properties, analysis and applications,'' \emph{Proceedings of the IEEE}, vol.~77, no.~4, pp.~541--580, Apr.~1989. DOI: \texttt{10.1109/5.24143}.
+%   \item K.~Jensen and L.~M.~Kristensen, \emph{Coloured Petri Nets: Modelling and Validation of Concurrent Systems}, Springer Berlin Heidelberg, 2009. DOI: \texttt{10.1007/b95112}.
+%   \item ISO/IEC 15909-1 / 15909-2 / 15909-3, \emph{Systems and software engineering --- High-level Petri nets} (ISO standard; no DOI).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-petri}[2026/12/20 v0.1.0 Place/Transition and Colored Petri Nets with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric,arrows.meta,calc,positioning}
+\definecolor{mtpetriaccent}{HTML}{880E4F}
+\definecolor{mtpetriplacefill}{HTML}{FFF5F8}
+\definecolor{mtpetritransfill}{HTML}{FCE4EC}
+\definecolor{mtcpnplacefill}{HTML}{F3F7FC}
+\definecolor{mtcpntransfill}{HTML}{FEF9E7}
+\definecolor{mtcpnbadge}{HTML}{E8EEF7}
+\colorlet{petri@accent}{mtpetriaccent}
+\colorlet{petri@pfill}{mtpetriplacefill}
+\colorlet{petri@tfill}{mtpetritransfill}
+\colorlet{cpn@pfill}{mtcpnplacefill}
+\colorlet{cpn@tfill}{mtcpntransfill}
+\colorlet{cpn@badge}{mtcpnbadge}
+\ModelTeXDeclareDiagramKind{petri/pt}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareDiagramKind{petri/cpn}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{petri/place}{}
+\ModelTeXDeclareStyle{petri/transition}{}
+\ModelTeXDeclareStyle{cpn/place}{}
+\ModelTeXDeclareStyle{cpn/transition}{}
+\ModelTeXDeclareStyle{cpn/decl}{}
+%    \end{modeltexmanualcode}
+% TikZ styles for P/T and CPN elements and arcs.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  petri place/.style={modeltex node,circle,draw=black,thick,fill=petri@pfill,minimum size=10.5mm,inner sep=0pt},
+  petri transition/.style={modeltex node,draw=black,thick,fill=petri@tfill,minimum width=4.5mm,minimum height=12mm,inner sep=2pt,font=\small},
+  petri transition horiz/.style={petri transition,minimum width=12mm,minimum height=4.5mm},
+  petri transition box/.style={modeltex node,draw=black,thick,fill=petri@tfill,minimum width=14mm,minimum height=9mm,inner sep=3pt,font=\small},
+  petri immediate/.style={modeltex node,draw=black,thick,fill=black,minimum width=2.2mm,minimum height=12mm,inner sep=0pt},
+  petri timed/.style={petri transition,line width=1.1pt,fill=white},
+  petri enabled/.style={draw=petri@accent,line width=1.4pt},
+  petri arc/.style={modeltex link,thick,-{Stealth[length=2.4mm]}},
+  petri inhibitor/.style={modeltex link,thick,-{Circle[open,length=2.3mm,fill=white]}},
+  petri reset/.style={modeltex link,thick,-{Stealth[length=2.1mm]Stealth[length=2.1mm]}},
+  petri read/.style={modeltex link,thick,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}},
+  cpn place/.style={modeltex node,ellipse,draw=black,thick,fill=cpn@pfill,minimum width=22mm,minimum height=12mm,align=center,font=\small,inner sep=2pt},
+  cpn transition/.style={modeltex node,draw=black,thick,fill=cpn@tfill,minimum width=20mm,minimum height=11mm,align=center,font=\small,inner sep=3pt},
+  cpn subpage/.style={cpn transition,double,double distance=1.6pt},
+  cpn decl/.style={modeltex node,draw=black,fill=white,align=left,font=\ttfamily\scriptsize,inner sep=5pt,rounded corners=2pt},
+  cpn arc/.style={modeltex link,thick,-{Stealth[length=2.4mm]}},
+  cpn bidir arc/.style={modeltex link,thick,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}}}
+%    \end{modeltexmanualcode}
+% Environments \texttt{petrinet} and \texttt{cpnnet} over \texttt{modeltexdiagram}.
+%    \begin{modeltexmanualcode}
+\def\petri@dname{}\def\petri@dmono{0}\def\petri@tokstyle{dots}\def\petri@drest{}
+\pgfqkeys{/petri/diagram}{
+  name/.store in=\petri@dname,
+  token style/.store in=\petri@tokstyle,
+  monochrome/.code={\def\petri@dmono{1}%
+    \colorlet{petri@accent}{black}\colorlet{petri@pfill}{white}\colorlet{petri@tfill}{white}%
+    \colorlet{cpn@pfill}{white}\colorlet{cpn@tfill}{white}\colorlet{cpn@badge}{white}},
+  .unknown/.code={\modeltex@appendopt\petri@drest{#1}}}
+\NewDocumentEnvironment{petrinet}{O{}}{%
+  \begingroup
+  \def\petri@dname{}\def\petri@dmono{0}\def\petri@tokstyle{dots}\def\petri@drest{}%
+  \pgfqkeys{/petri/diagram}{#1}%
+  \edef\petri@mtargs{kind=petri/pt%
+    \ifx\petri@dname\@empty\else,name=\petri@dname\fi
+    \ifnum\petri@dmono=1 ,monochrome\fi
+    \ifx\petri@drest\@empty\else\unexpanded\expandafter{\petri@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\petri@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{cpnnet}{O{}}{%
+  \begingroup
+  \def\petri@dname{}\def\petri@dmono{0}\def\petri@tokstyle{dots}\def\petri@drest{}%
+  \pgfqkeys{/petri/diagram}{#1}%
+  \edef\petri@mtargs{kind=petri/cpn%
+    \ifx\petri@dname\@empty\else,name=\petri@dname\fi
+    \ifnum\petri@dmono=1 ,monochrome\fi
+    \ifx\petri@drest\@empty\else\unexpanded\expandafter{\petri@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\petri@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+% Token renderer for P/T places (die-style dots for 1--5, number for $\ge 6$ or \texttt{token style=number}).
+%    \begin{modeltexmanualcode}
+\def\petri@tok@num{number}
+\def\petri@drawtokens#1#2{%
+  \ifnum#2>0
+    \ifx\petri@tokstyle\petri@tok@num
+      \node[draw=none,fill=none,font=\scriptsize\bfseries,inner sep=0pt] at (#1.center) {#2};
+    \else
+      \ifnum#2=1
+        \fill[black] (#1.center) circle (1.4pt);
+      \else\ifnum#2=2
+        \fill[black] ($(#1.center)+(-2.1pt,0)$) circle (1.3pt) ($(#1.center)+(2.1pt,0)$) circle (1.3pt);
+      \else\ifnum#2=3
+        \fill[black] ($(#1.center)+(0,2.1pt)$) circle (1.25pt) ($(#1.center)+(-2.1pt,-1.6pt)$) circle (1.25pt) ($(#1.center)+(2.1pt,-1.6pt)$) circle (1.25pt);
+      \else\ifnum#2=4
+        \fill[black] ($(#1.center)+(-2pt,2pt)$) circle (1.2pt) ($(#1.center)+(2pt,2pt)$) circle (1.2pt)
+                     ($(#1.center)+(-2pt,-2pt)$) circle (1.2pt) ($(#1.center)+(2pt,-2pt)$) circle (1.2pt);
+      \else\ifnum#2=5
+        \fill[black] (#1.center) circle (1.15pt)
+                     ($(#1.center)+(-2.4pt,2.4pt)$) circle (1.15pt) ($(#1.center)+(2.4pt,2.4pt)$) circle (1.15pt)
+                     ($(#1.center)+(-2.4pt,-2.4pt)$) circle (1.15pt) ($(#1.center)+(2.4pt,-2.4pt)$) circle (1.15pt);
+      \else
+        \node[draw=none,fill=none,font=\scriptsize\bfseries,inner sep=0pt] at (#1.center) {#2};
+      \fi\fi\fi\fi\fi
+    \fi
+  \fi}
+%    \end{modeltexmanualcode}
+% P/T Place and Transition commands staged via \cs{ModelTeXStageNode}.
+%    \begin{modeltexmanualcode}
+\def\petri@at{(0,0)}\def\petri@tok{0}\def\petri@cap{}\def\petri@lpos{below}\def\petri@col{}\def\petri@rest{}
+\pgfqkeys{/petri/place}{
+  at/.store in=\petri@at,
+  tokens/.store in=\petri@tok,
+  capacity/.store in=\petri@cap,
+  label pos/.store in=\petri@lpos,
+  color/.store in=\petri@col,
+  .unknown/.code={\modeltex@appendopt\petri@rest{#1}}}
+\def\petri@drawplace#1#2#3{%
+  \begingroup
+  \def\petri@at{(0,0)}\def\petri@tok{0}\def\petri@cap{}\def\petri@lpos{below}\def\petri@col{}\def\petri@rest{}%
+  \pgfqkeys{/petri/place}{#1}%
+  \def\petri@st{petri/place}\modeltex@resolve@shared\petri@st\petri@sh
+  \edef\petri@opts{petri place\ifx\petri@sh\@empty\else,\unexpanded\expandafter{\petri@sh}\fi
+    \ifx\petri@col\@empty\else,fill=\petri@col\fi\unexpanded\expandafter{\petri@rest}}%
+  \edef\petri@do{\noexpand\node[\unexpanded\expandafter{\petri@opts}] (#2) at \petri@at {};}\petri@do
+  \expandafter\petri@drawtokens\expandafter{#2}{\petri@tok}%
+  \if\relax\detokenize{#3}\relax\else
+    \edef\petri@ldo{\noexpand\node[draw=none,fill=none,font=\noexpand\footnotesize,inner sep=2pt,\petri@lpos=1pt of #2] {\unexpanded{#3}};}\petri@ldo
+  \fi
+  \ifx\petri@cap\@empty\else
+    \node[draw=none,fill=none,font=\tiny\bfseries,anchor=south west,inner sep=1pt] at (#2.north east) {$K=\petri@cap$};
+  \fi
+  \endgroup}
+\NewDocumentCommand\PetriPlace{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\petri@drawplace{#1}{#2}{#3}}}{\petri@drawplace{#1}{#2}{#3}}}
+
+\def\petri@tshape{petri transition}\def\petri@ten{0}
+\pgfqkeys{/petri/trans}{
+  at/.store in=\petri@at,
+  vertical/.code={\def\petri@tshape{petri transition}},
+  horizontal/.code={\def\petri@tshape{petri transition horiz}},
+  box/.code={\def\petri@tshape{petri transition box}},
+  immediate/.code={\def\petri@tshape{petri immediate}},
+  timed/.code={\def\petri@tshape{petri timed}},
+  enabled/.code={\def\petri@ten{1}},
+  label pos/.store in=\petri@lpos,
+  color/.store in=\petri@col,
+  .unknown/.code={\modeltex@appendopt\petri@rest{#1}}}
+\def\petri@lp@in{inside}
+\def\petri@drawtrans#1#2#3{%
+  \begingroup
+  \def\petri@at{(0,0)}\def\petri@tshape{petri transition}\def\petri@ten{0}\def\petri@lpos{below}\def\petri@col{}\def\petri@rest{}%
+  \pgfqkeys{/petri/trans}{#1}%
+  \def\petri@st{petri/transition}\modeltex@resolve@shared\petri@st\petri@sh
+  \edef\petri@opts{\petri@tshape\ifnum\petri@ten=1 ,petri enabled\fi
+    \ifx\petri@sh\@empty\else,\unexpanded\expandafter{\petri@sh}\fi
+    \ifx\petri@col\@empty\else,fill=\petri@col\fi\unexpanded\expandafter{\petri@rest}}%
+  \ifx\petri@lpos\petri@lp@in
+    \edef\petri@do{\noexpand\node[\unexpanded\expandafter{\petri@opts}] (#2) at \petri@at {\unexpanded{#3}};}\petri@do
+  \else
+    \edef\petri@do{\noexpand\node[\unexpanded\expandafter{\petri@opts}] (#2) at \petri@at {};}\petri@do
+    \if\relax\detokenize{#3}\relax\else
+      \edef\petri@ldo{\noexpand\node[draw=none,fill=none,font=\noexpand\footnotesize,inner sep=2pt,\petri@lpos=1pt of #2] {\unexpanded{#3}};}\petri@ldo
+    \fi
+  \fi
+  \endgroup}
+\NewDocumentCommand\PetriTransition{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\petri@drawtrans{#1}{#2}{#3}}}{\petri@drawtrans{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+% P/T Arcs via \cs{ModelTeXDefineConnectorCommand}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\PetriArc}{petri/arc}{style={petri arc}}
+\ModelTeXDefineConnectorCommand{\PetriInhibitor}{petri/inhibitor}{style={petri inhibitor}}
+\ModelTeXDefineConnectorCommand{\PetriReset}{petri/reset}{style={petri reset}}
+\ModelTeXDefineConnectorCommand{\PetriRead}{petri/read}{style={petri read}}
+%    \end{modeltexmanualcode}
+% CPN Places, Transitions, Declarations, and Arcs.
+%    \begin{modeltexmanualcode}
+\def\cpn@cs{}\def\cpn@init{}\def\cpn@mark{}\def\cpn@port{}\def\cpn@fus{}
+\pgfqkeys{/cpn/place}{
+  at/.store in=\petri@at,
+  colorset/.store in=\cpn@cs,
+  init/.store in=\cpn@init,
+  marking/.store in=\cpn@mark,
+  port/.store in=\cpn@port,
+  fusion/.store in=\cpn@fus,
+  color/.store in=\petri@col,
+  .unknown/.code={\modeltex@appendopt\petri@rest{#1}}}
+\def\cpn@drawplace#1#2#3{%
+  \begingroup
+  \def\petri@at{(0,0)}\def\petri@col{}\def\petri@rest{}%
+  \def\cpn@cs{}\def\cpn@init{}\def\cpn@mark{}\def\cpn@port{}\def\cpn@fus{}%
+  \pgfqkeys{/cpn/place}{#1}%
+  \def\petri@st{cpn/place}\modeltex@resolve@shared\petri@st\petri@sh
+  \edef\petri@opts{cpn place\ifx\petri@sh\@empty\else,\unexpanded\expandafter{\petri@sh}\fi
+    \ifx\petri@col\@empty\else,fill=\petri@col\fi\unexpanded\expandafter{\petri@rest}}%
+  \edef\petri@do{\noexpand\node[\unexpanded\expandafter{\petri@opts}] (#2) at \petri@at {\unexpanded{#3}};}\petri@do
+  \ifx\cpn@cs\@empty\else
+    \node[draw=none,fill=none,font=\scriptsize\itshape,anchor=north west,inner sep=1.5pt] at (#2.south east) {\cpn@cs};
+  \fi
+  \ifx\cpn@init\@empty\else
+    \node[draw=none,fill=none,font=\scriptsize,anchor=south west,inner sep=1.5pt] at (#2.north east) {\cpn@init};
+  \fi
+  \ifx\cpn@mark\@empty\else
+    \node[draw=black,fill=cpn@badge,rounded corners=3pt,font=\tiny\bfseries,anchor=south east,inner sep=2pt] at (#2.north west) {\cpn@mark};
+  \fi
+  \ifx\cpn@port\@empty\else
+    \node[draw=black,fill=cpn@badge,font=\tiny\bfseries,anchor=north east,inner sep=1.5pt] at (#2.south west) {\cpn@port};
+  \fi
+  \ifx\cpn@fus\@empty\else
+    \node[draw=black,fill=cpn@badge,font=\tiny\bfseries,anchor=north east,inner sep=1.5pt] at (#2.south west) {F:\,\cpn@fus};
+  \fi
+  \endgroup}
+\NewDocumentCommand\CPNPlace{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\cpn@drawplace{#1}{#2}{#3}}}{\cpn@drawplace{#1}{#2}{#3}}}
+
+\def\cpn@guard{}\def\cpn@time{}\def\cpn@sub{}
+\pgfqkeys{/cpn/trans}{
+  at/.store in=\petri@at,
+  guard/.store in=\cpn@guard,
+  time/.store in=\cpn@time,
+  subpage/.store in=\cpn@sub,
+  enabled/.code={\def\petri@ten{1}},
+  color/.store in=\petri@col,
+  .unknown/.code={\modeltex@appendopt\petri@rest{#1}}}
+\def\cpn@drawtrans#1#2#3{%
+  \begingroup
+  \def\petri@at{(0,0)}\def\petri@col{}\def\petri@rest{}\def\petri@ten{0}%
+  \def\cpn@guard{}\def\cpn@time{}\def\cpn@sub{}%
+  \pgfqkeys{/cpn/trans}{#1}%
+  \def\petri@st{cpn/transition}\modeltex@resolve@shared\petri@st\petri@sh
+  \edef\petri@opts{\ifx\cpn@sub\@empty cpn transition\else cpn subpage\fi
+    \ifnum\petri@ten=1 ,petri enabled\fi
+    \ifx\petri@sh\@empty\else,\unexpanded\expandafter{\petri@sh}\fi
+    \ifx\petri@col\@empty\else,fill=\petri@col\fi\unexpanded\expandafter{\petri@rest}}%
+  \edef\petri@do{\noexpand\node[\unexpanded\expandafter{\petri@opts}] (#2) at \petri@at {\unexpanded{#3}};}\petri@do
+  \ifx\cpn@guard\@empty\else
+    \node[draw=none,fill=none,font=\scriptsize\ttfamily,anchor=south west,inner sep=1.5pt] at (#2.north west) {[\cpn@guard]};
+  \fi
+  \ifx\cpn@time\@empty\else
+    \node[draw=none,fill=none,font=\scriptsize\ttfamily,anchor=south east,inner sep=1.5pt] at (#2.north east) {@+\cpn@time};
+  \fi
+  \ifx\cpn@sub\@empty\else
+    \node[draw=black,fill=cpn@badge,font=\tiny\bfseries,anchor=north west,inner sep=1.5pt] at (#2.south west) {\cpn@sub};
+  \fi
+  \endgroup}
+\NewDocumentCommand\CPNTransition{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\cpn@drawtrans{#1}{#2}{#3}}}{\cpn@drawtrans{#1}{#2}{#3}}}
+
+\ModelTeXDefineShapeCommand{\CPNDecl}{cpn/decl}{cpn decl}
+\ModelTeXDefineConnectorCommand{\CPNArc}{cpn/arc}{style={cpn arc}}
+\ModelTeXDefineConnectorCommand{\CPNBidirArc}{cpn/bidirArc}{style={cpn bidir arc}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-petri}
+\begin{document}
+% Test 1: P/T Petri Net (tokens 0..6, capacities, immediate, inhibitor, reset, read)
+\begin{petrinet}[name=pt-full]
+  \PetriPlace[at={(0,0)},tokens=2]{p1}{P1}
+  \PetriTransition[at={(2.2,0)}]{t1}{$t_1$}
+  \PetriPlace[at={(4.4,0)},tokens=5,capacity=6]{p2}{P2}
+  \PetriTransition[at={(6.6,0)},immediate]{t2}{$t_2$}
+  \PetriPlace[at={(8.8,0)},tokens=7]{p3}{P3}
+  \PetriArc{p1}{t1}{}
+  \PetriArc{t1}{p2}{2}
+  \PetriInhibitor[route=curved,bend=25]{p2}{t1}{}
+  \PetriReset{p2}{t2}{}
+  \PetriRead{t2}{p3}{}
+\end{petrinet}
+\typeout{PETRI TEST pt passed}
+
+% Test 2: Colored Petri Net (CPN)
+\begin{cpnnet}[name=cpn-full]
+  \CPNPlace[at={(0,0)},colorset=INTxDATA,init={1`(1,"A")},marking={2}]{p1}{Send}
+  \CPNTransition[at={(4.6,0)},guard={n>0},time={5},subpage={SubTx}]{t1}{Transmit}
+  \CPNPlace[at={(9.2,0)},colorset=INTxDATA,port=out]{p2}{Net}
+  \CPNArc{p1}{t1}{(n,d)}
+  \CPNBidirArc{t1}{p2}{(n,d)}
+  \CPNDecl[at={(4.6,-2.4)}]{d1}{colset INTxDATA = product INT * DATA;}
+\end{cpnnet}
+\typeout{PETRI TEST cpn passed}
+
+% Test 3: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{petrinet}[name=pt-invalid]
+  \PetriPlace[at={(0,0)},tokens=1]{a}{A}
+  \PetriPlace[at={(3,0)},tokens=0]{a}{Dup}
+  \PetriArc{a}{missing}{}
+\end{petrinet}
+\endgroup
+\typeout{PETRI TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode (P/T + CPN)
+\begin{petrinet}[monochrome,name=pt-mono]
+  \PetriPlace[at={(0,0)},tokens=3]{m1}{Idle}
+  \PetriTransition[at={(2.6,0)},enabled]{m2}{Go}
+  \PetriArc{m1}{m2}{}
+\end{petrinet}
+\begin{cpnnet}[monochrome,name=cpn-mono]
+  \CPNPlace[at={(0,0)},colorset=INT,init={1`0}]{c1}{In}
+  \CPNTransition[at={(4,0)},guard={x>0}]{c2}{Step}
+  \CPNArc{c1}{c2}{x}
+\end{cpnnet}
+\typeout{PETRI TEST monochrome passed}
+
+% Test 5: Scoped restyling via \ModelTeXSetStyle + diagram isolation
+\begingroup
+\ModelTeXSetStyle{petri/place}{fill=yellow!15,draw=orange!70!black}
+\begin{petrinet}[name=pt-restyle]
+  \PetriPlace[at={(0,0)},tokens=1]{x}{Styled}
+\end{petrinet}
+\endgroup
+\begin{petrinet}[name=pt-iso]
+  \PetriPlace[at={(0,0)},tokens=1]{x}{Isolated}
+\end{petrinet}
+\typeout{PETRI TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

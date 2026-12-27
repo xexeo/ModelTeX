@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-petri}
+\begin{document}
+\begin{petrinet}[name=pt-full]
+  \PetriPlace[at={(0,0)},tokens=2]{p1}{P1}
+  \PetriTransition[at={(2.2,0)}]{t1}{$t_1$}
+  \PetriPlace[at={(4.4,0)},tokens=5,capacity=6]{p2}{P2}
+  \PetriTransition[at={(6.6,0)},immediate]{t2}{$t_2$}
+  \PetriPlace[at={(8.8,0)},tokens=7]{p3}{P3}
+  \PetriArc{p1}{t1}{}
+  \PetriArc{t1}{p2}{2}
+  \PetriInhibitor[route=curved,bend=25]{p2}{t1}{}
+  \PetriReset{p2}{t2}{}
+  \PetriRead{t2}{p3}{}
+\end{petrinet}
+\typeout{PETRI TEST pt passed}
+
+\begin{cpnnet}[name=cpn-full]
+  \CPNPlace[at={(0,0)},colorset=INTxDATA,init={1`(1,"A")},marking={2}]{p1}{Send}
+  \CPNTransition[at={(4.6,0)},guard={n>0},time={5},subpage={SubTx}]{t1}{Transmit}
+  \CPNPlace[at={(9.2,0)},colorset=INTxDATA,port=out]{p2}{Net}
+  \CPNArc{p1}{t1}{(n,d)}
+  \CPNBidirArc{t1}{p2}{(n,d)}
+  \CPNDecl[at={(4.6,-2.4)}]{d1}{colset INTxDATA = product INT * DATA;}
+\end{cpnnet}
+\typeout{PETRI TEST cpn passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{petrinet}[name=pt-invalid]
+  \PetriPlace[at={(0,0)},tokens=1]{a}{A}
+  \PetriPlace[at={(3,0)},tokens=0]{a}{Dup}
+  \PetriArc{a}{missing}{}
+\end{petrinet}
+\endgroup
+\typeout{PETRI TEST invalid passed}
+
+\begin{petrinet}[monochrome,name=pt-mono]
+  \PetriPlace[at={(0,0)},tokens=3]{m1}{Idle}
+  \PetriTransition[at={(2.6,0)},enabled]{m2}{Go}
+  \PetriArc{m1}{m2}{}
+\end{petrinet}
+\begin{cpnnet}[monochrome,name=cpn-mono]
+  \CPNPlace[at={(0,0)},colorset=INT,init={1`0}]{c1}{In}
+  \CPNTransition[at={(4,0)},guard={x>0}]{c2}{Step}
+  \CPNArc{c1}{c2}{x}
+\end{cpnnet}
+\typeout{PETRI TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{petri/place}{fill=yellow!15,draw=orange!70!black}
+\begin{petrinet}[name=pt-restyle]
+  \PetriPlace[at={(0,0)},tokens=1]{x}{Styled}
+\end{petrinet}
+\endgroup
+\begin{petrinet}[name=pt-iso]
+  \PetriPlace[at={(0,0)},tokens=1]{x}{Isolated}
+\end{petrinet}
+\typeout{PETRI TEST restyle-iso passed}
+\end{document}
