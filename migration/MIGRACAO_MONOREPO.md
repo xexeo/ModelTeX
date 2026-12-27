@@ -237,4 +237,4 @@ Os fontes, exemplos, módulos e ferramentas de build devem estar no checkout; re
 
 ## 13. Corte e preservação histórica concluídos
 
-Consulte [LEGACY_BACKUP.md](LEGACY_BACKUP.md) para os backups completos do Git, o inventário de metadados, as verificações e a publicação integrada. O desenvolvimento já ocorre em `main` e branches de curtas de desenvolvimento. A aposentadoria dos repositórios antigos permanece uma operação administrativa separada, condicionada à decisão do autor e a nova verificação dos heads.
+Consulte [LEGACY_BACKUP.md](LEGACY_BACKUP.md) para os backups completos do Git, o inventário de metadados, as verificações e a publicação integrada. O desenvolvimento já ocorre em `main` e branches curtas de desenvolvimento. A aposentadoria dos repositórios antigos permanece uma operação administrativa separada, condicionada à decisão do autor e a nova verificação dos heads.
