@@ -1,0 +1,565 @@
+%%
+%% This is file `modeltex-storymap.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-storymap.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Generated file. Edit modeltex-storymap.dtx instead.
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-storymap}[2026/12/26 v0.1.0 Declarative User Story Maps and Kanban Boards]
+\RequirePackage{modeltex-table-basic}[2026/12/26]
+
+\definecolor{mtSMCard}{HTML}{FFFDF2}
+\definecolor{mtSMCardBorder}{HTML}{527482}
+\definecolor{mtSMTodo}{HTML}{527482}
+\definecolor{mtSMDoing}{HTML}{2B6CB0}
+\definecolor{mtSMDone}{HTML}{2E7D5B}
+\definecolor{mtSMBlocked}{HTML}{FADBD8}
+\definecolor{mtSMBlockedEdge}{HTML}{9E2A2B}
+\definecolor{mtSMExpedite}{HTML}{FFF2CC}
+\definecolor{mtSMExpediteEdge}{HTML}{B7791F}
+
+\TableBasicDeclareStyle{storymap/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{storymap/body}{fill=none,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{storymap/wip-over}{fill=mtSMBlocked,text=mtSMBlockedEdge,edge=mtSMBlockedEdge,bold=true}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-storymap}{empty}
+  {The~#1~requires~at~least~one~declared~column~and~row.}
+\msg_new:nnn {modeltex-storymap}{duplicate-id}
+  {Identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex-storymap}{unknown-id}
+  {Reference~to~undeclared~identifier~'#1'.}
+\msg_new:nnn {modeltex-storymap}{outside-env}
+  {Use~this~command~inside~storymap~or~kanbanboard.}
+
+\bool_new:N \l__mtsm_mono_bool
+\bool_new:N \l__mtsm_in_sm_bool
+\bool_new:N \l__mtsm_in_kb_bool
+\bool_new:N \l__mtsm_valid_bool
+
+\tl_new:N \l__mtsm_title_tl
+\tl_new:N \l__mtsm_corner_tl
+\tl_new:N \l__mtsm_font_tl
+\tl_new:N \l__mtsm_footnote_tl
+\dim_new:N \l__mtsm_stub_w_dim
+\dim_new:N \l__mtsm_col_w_dim
+
+\seq_new:N \l__mtsm_acts_seq
+\prop_new:N \l__mtsm_act_label_prop
+\prop_new:N \l__mtsm_act_steps_prop
+\prop_new:N \l__mtsm_step_seen_prop
+\prop_new:N \l__mtsm_step_label_prop
+\seq_new:N \l__mtsm_rels_seq
+\prop_new:N \l__mtsm_rel_label_prop
+\prop_new:N \l__mtsm_cells_prop
+
+\seq_new:N \l__mtsm_kb_cols_seq
+\prop_new:N \l__mtsm_kb_col_label_prop
+\prop_new:N \l__mtsm_kb_col_wip_prop
+\prop_new:N \l__mtsm_kb_col_cnt_prop
+\seq_new:N \l__mtsm_kb_lanes_seq
+\prop_new:N \l__mtsm_kb_lane_label_prop
+
+\tl_new:N \l__mtsm_c_id_tl
+\tl_new:N \l__mtsm_c_tag_tl
+\tl_new:N \l__mtsm_c_pts_tl
+\tl_new:N \l__mtsm_c_owner_tl
+\tl_new:N \l__mtsm_c_status_tl
+\tl_new:N \l__mtsm_c_fill_tl
+\tl_new:N \l__mtsm_c_lane_tl
+\bool_new:N \l__mtsm_c_blocked_bool
+\bool_new:N \l__mtsm_c_expedite_bool
+\int_new:N \l__mtsm_kb_wip_int
+
+\NewDocumentCommand \StoryMapMonochrome {}
+  {
+    \bool_set_true:N \l__mtsm_mono_bool
+    \TableBasicMonochrome
+    \colorlet{mtSMCard}{white}
+    \colorlet{mtSMCardBorder}{black}
+    \colorlet{mtSMTodo}{black}
+    \colorlet{mtSMDoing}{black}
+    \colorlet{mtSMDone}{black}
+    \colorlet{mtSMBlocked}{white}
+    \colorlet{mtSMBlockedEdge}{black}
+    \colorlet{mtSMExpedite}{white}
+    \colorlet{mtSMExpediteEdge}{black}
+  }
+
+\keys_define:nn {modeltex-storymap/grid}
+  {
+    title .tl_set:N = \l__mtsm_title_tl,
+    corner .tl_set:N = \l__mtsm_corner_tl,
+    stub~width .dim_set:N = \l__mtsm_stub_w_dim,
+    col~width .dim_set:N = \l__mtsm_col_w_dim,
+    font .tl_set:N = \l__mtsm_font_tl,
+    footnote .tl_set:N = \l__mtsm_footnote_tl,
+    monochrome .code:n = \StoryMapMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-storymap/card}
+  {
+    id .tl_set:N = \l__mtsm_c_id_tl,
+    tag .tl_set:N = \l__mtsm_c_tag_tl,
+    points .tl_set:N = \l__mtsm_c_pts_tl,
+    owner .tl_set:N = \l__mtsm_c_owner_tl,
+    status .tl_set:N = \l__mtsm_c_status_tl,
+    fill .tl_set:N = \l__mtsm_c_fill_tl,
+    lane .tl_set:N = \l__mtsm_c_lane_tl,
+    blocked .bool_set:N = \l__mtsm_c_blocked_bool,
+    blocked .default:n = true,
+    expedite .bool_set:N = \l__mtsm_c_expedite_bool,
+    expedite .default:n = true
+  }
+\keys_define:nn {modeltex-storymap/kbcol}
+  {
+    wip .int_set:N = \l__mtsm_kb_wip_int
+  }
+
+\cs_new_protected:Npn \__mtsm_reset_card_keys:
+  {
+    \tl_clear:N \l__mtsm_c_id_tl
+    \tl_clear:N \l__mtsm_c_tag_tl
+    \tl_clear:N \l__mtsm_c_pts_tl
+    \tl_clear:N \l__mtsm_c_owner_tl
+    \tl_set:Nn \l__mtsm_c_status_tl {todo}
+    \tl_clear:N \l__mtsm_c_fill_tl
+    \tl_clear:N \l__mtsm_c_lane_tl
+    \bool_set_false:N \l__mtsm_c_blocked_bool
+    \bool_set_false:N \l__mtsm_c_expedite_bool
+  }
+
+\cs_new_protected:Npn \__mtsm_typeset_card:nnnnnnnn #1#2#3#4#5#6#7#8
+  {
+    % #1=accent, #2=fill, #3=id, #4=tag, #5=pts, #6=owner, #7=badge, #8=text
+    \group_begin:
+    \setlength{\fboxsep}{0pt}%
+    \setlength{\fboxrule}{0.45pt}%
+    \noindent
+    \fcolorbox{mtSMCardBorder}{#2}
+      {
+        \hbox_to_wd:nn {\dim_eval:n {\l__mtsm_col_w_dim - 2pt}}
+          {
+            {\color{#1}\vrule width~2.4pt}%
+            \hspace{3pt}%
+            \parbox[c]{\dim_eval:n {\l__mtsm_col_w_dim - 10pt}}
+              {
+                \vspace{2.2pt}%
+                \raggedright
+                \bool_if:nT
+                  {
+                    !\tl_if_blank_p:n {#3}
+                    || !\tl_if_blank_p:n {#4}
+                    || !\tl_if_blank_p:n {#5}
+                    || !\tl_if_blank_p:n {#7}
+                  }
+                  {
+                    {\tiny\bfseries
+                      \tl_if_blank:nF {#3}{#3~}%
+                      \tl_if_blank:nF {#4}{[#4]~}%
+                      \tl_if_blank:nF {#7}{[#7]}%
+                      \hfill
+                      \tl_if_blank:nF {#5}{(#5)}%
+                    }\par\vspace{1pt}%
+                  }
+                {\footnotesize #8}%
+                \tl_if_blank:nF {#6}
+                  {\par\vspace{1pt}{\tiny\itshape #6}}%
+                \vspace{2.2pt}%
+              }%
+            \hss
+          }
+      }%
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__mtsm_build_card_token:nN #1#2
+  {
+    \tl_set:Nn \l_tmpa_tl {mtSMTodo}
+    \tl_set:Nn \l_tmpb_tl {mtSMCard}
+    \tl_clear:N \l__mttb_inspect_tl
+    \str_case:Vn \l__mtsm_c_status_tl
+      {
+        {doing}{\tl_set:Nn \l_tmpa_tl {mtSMDoing}}
+        {done}{\tl_set:Nn \l_tmpa_tl {mtSMDone}}
+        {blocked}{\tl_set:Nn \l_tmpa_tl {mtSMBlockedEdge}\tl_set:Nn \l_tmpb_tl {mtSMBlocked}\tl_set:Nn \l__mttb_inspect_tl {BLOCKED}}
+      }
+    \bool_if:NT \l__mtsm_c_expedite_bool
+      {\tl_set:Nn \l_tmpa_tl {mtSMExpediteEdge}\tl_set:Nn \l_tmpb_tl {mtSMExpedite}\tl_set:Nn \l__mttb_inspect_tl {EXPEDITE}}
+    \bool_if:NT \l__mtsm_c_blocked_bool
+      {\tl_set:Nn \l_tmpa_tl {mtSMBlockedEdge}\tl_set:Nn \l_tmpb_tl {mtSMBlocked}\tl_set:Nn \l__mttb_inspect_tl {BLOCKED}}
+    \tl_if_blank:VF \l__mtsm_c_fill_tl
+      {\tl_set_eq:NN \l_tmpb_tl \l__mtsm_c_fill_tl}
+    \bool_if:NT \l__mtsm_mono_bool
+      {\tl_set:Nn \l_tmpa_tl {black}\tl_set:Nn \l_tmpb_tl {white}}
+    \tl_set:Nx #2
+      {
+        \exp_not:N \__mtsm_typeset_card:nnnnnnnn
+          {\exp_not:V \l_tmpa_tl}
+          {\exp_not:V \l_tmpb_tl}
+          {\exp_not:V \l__mtsm_c_id_tl}
+          {\exp_not:V \l__mtsm_c_tag_tl}
+          {\exp_not:V \l__mtsm_c_pts_tl}
+          {\exp_not:V \l__mtsm_c_owner_tl}
+          {\exp_not:V \l__mttb_inspect_tl}
+          {\exp_not:n {#1}}
+      }
+  }
+
+\tl_new:N \l__mtsm_card_buf_tl
+\cs_new_protected:Npn \__mtsm_append_cell_card:nn #1#2
+  {
+    \__mtsm_build_card_token:nN {#2} \l__mtsm_card_buf_tl
+    \prop_get:NnNTF \l__mtsm_cells_prop {#1} \l_tmpa_tl
+      {
+        \tl_put_right:Nn \l_tmpa_tl {\par\vspace{2.5pt}}
+        \tl_put_right:NV \l_tmpa_tl \l__mtsm_card_buf_tl
+      }
+      {\tl_set_eq:NN \l_tmpa_tl \l__mtsm_card_buf_tl}
+    \prop_put:NnV \l__mtsm_cells_prop {#1} \l_tmpa_tl
+  }
+\cs_generate_variant:Nn \__mtsm_append_cell_card:nn {en}
+
+\NewDocumentCommand \SMActivity {m +m}
+  {
+    \bool_if:NF \l__mtsm_in_sm_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \prop_if_in:NnTF \l__mtsm_act_label_prop {#1}
+      {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{duplicate-id}{#1}}
+      {
+        \seq_put_right:Nn \l__mtsm_acts_seq {#1}
+        \prop_put:Nnn \l__mtsm_act_label_prop {#1} {#2}
+        \prop_put:Nnn \l__mtsm_act_steps_prop {#1} {}
+      }
+  }
+\NewDocumentCommand \SMStep {m m +m}
+  {
+    \bool_if:NF \l__mtsm_in_sm_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \prop_if_in:NnTF \l__mtsm_act_label_prop {#1}
+      {
+        \prop_if_in:NnTF \l__mtsm_step_seen_prop {#2}
+          {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{duplicate-id}{#2}}
+          {
+            \prop_put:Nnn \l__mtsm_step_seen_prop {#2} {1}
+            \prop_put:Nnn \l__mtsm_step_label_prop {#2} {#3}
+            \prop_get:NnN \l__mtsm_act_steps_prop {#1} \l_tmpa_tl
+            \tl_if_empty:NTF \l_tmpa_tl
+              {\tl_set:Nn \l_tmpa_tl {#2}}
+              {\tl_put_right:Nn \l_tmpa_tl {,#2}}
+            \prop_put:NnV \l__mtsm_act_steps_prop {#1} \l_tmpa_tl
+          }
+      }
+      {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{unknown-id}{#1}}
+  }
+\NewDocumentCommand \SMRelease {m +m}
+  {
+    \bool_if:NF \l__mtsm_in_sm_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \prop_if_in:NnTF \l__mtsm_rel_label_prop {#1}
+      {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{duplicate-id}{#1}}
+      {
+        \seq_put_right:Nn \l__mtsm_rels_seq {#1}
+        \prop_put:Nnn \l__mtsm_rel_label_prop {#1} {#2}
+      }
+  }
+\NewDocumentCommand \SMStory {O{} m m +m}
+  {
+    \bool_if:NF \l__mtsm_in_sm_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \__mtsm_reset_card_keys:
+    \keys_set:nn {modeltex-storymap/card} {#1}
+    \bool_if:nTF
+      {\prop_if_in_p:Nn \l__mtsm_rel_label_prop {#2} && \prop_if_in_p:Nn \l__mtsm_step_seen_prop {#3}}
+      {\__mtsm_append_cell_card:en {#2/#3}{#4}}
+      {
+        \bool_set_false:N \l__mtsm_valid_bool
+        \prop_if_in:NnF \l__mtsm_rel_label_prop {#2} {\msg_error:nnn {modeltex-storymap}{unknown-id}{#2}}
+        \prop_if_in:NnF \l__mtsm_step_seen_prop {#3} {\msg_error:nnn {modeltex-storymap}{unknown-id}{#3}}
+      }
+  }
+
+\tl_new:N \l__mtsm_row_tl
+\bool_new:N \l__mtsm_first_cell_bool
+\cs_new_protected:Npn \__mtsm_row_append:n #1
+  {
+    \bool_if:NTF \l__mtsm_first_cell_bool
+      {\bool_set_false:N \l__mtsm_first_cell_bool}
+      {\tl_put_right:Nn \l__mtsm_row_tl {,}}
+    \tl_put_right:Nn \l__mtsm_row_tl {{#1}}
+  }
+\cs_generate_variant:Nn \__mtsm_row_append:n {V}
+
+\NewDocumentEnvironment{storymap}{O{}}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtsm_in_sm_bool
+    \bool_set_true:N \l__mtsm_valid_bool
+    \tl_clear:N \l__mtsm_title_tl
+    \tl_set:Nn \l__mtsm_corner_tl {Release}
+    \dim_set:Nn \l__mtsm_stub_w_dim {24mm}
+    \dim_set:Nn \l__mtsm_col_w_dim {31mm}
+    \tl_set:Nn \l__mtsm_font_tl {\small}
+    \tl_clear:N \l__mtsm_footnote_tl
+    \seq_clear:N \l__mtsm_acts_seq
+    \prop_clear:N \l__mtsm_act_label_prop
+    \prop_clear:N \l__mtsm_act_steps_prop
+    \prop_clear:N \l__mtsm_step_seen_prop
+    \prop_clear:N \l__mtsm_step_label_prop
+    \seq_clear:N \l__mtsm_rels_seq
+    \prop_clear:N \l__mtsm_rel_label_prop
+    \prop_clear:N \l__mtsm_cells_prop
+    \keys_set:nn {modeltex-storymap/grid} {#1}
+  }
+  {
+    \bool_set_false:N \l__mtsm_in_sm_bool
+    \bool_if:nT
+      {
+        \seq_if_empty_p:N \l__mtsm_acts_seq
+        || \prop_if_empty_p:N \l__mtsm_step_seen_prop
+        || \seq_if_empty_p:N \l__mtsm_rels_seq
+      }
+      {
+        \bool_set_false:N \l__mtsm_valid_bool
+        \msg_error:nnn {modeltex-storymap}{empty}{storymap}
+      }
+    \bool_if:NT \l__mtsm_valid_bool
+      {
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                rules=grid,
+                stub,
+                stub~align=l,
+                stub~width=\dim_use:N \l__mtsm_stub_w_dim,
+                col~width=\dim_use:N \l__mtsm_col_w_dim,
+                tabcolsep=3pt,
+                arraystretch=1.25,
+                align=l,
+                valign=t,
+                font=\exp_not:V \l__mtsm_font_tl,
+                head~style=storymap/head,
+                body~style=storymap/body,
+                corner={\exp_not:V \l__mtsm_corner_tl},
+                \bool_if:NT \l__mtsm_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtsm_title_tl {title={\exp_not:V \l__mtsm_title_tl},}
+                \tl_if_blank:VF \l__mtsm_footnote_tl {footnote={\exp_not:V \l__mtsm_footnote_tl},}
+              ]
+          }
+        \seq_map_inline:Nn \l__mtsm_acts_seq
+          {
+            \prop_get:NnN \l__mtsm_act_steps_prop {##1} \l_tmpa_tl
+            \tl_if_empty:NF \l_tmpa_tl
+              {
+                \prop_get:NnN \l__mtsm_act_label_prop {##1} \l_tmpb_tl
+                \use:e
+                  {
+                    \exp_not:N \TableHeaderGroup
+                      {\exp_not:V \l_tmpb_tl}
+                      {\exp_args:NV \clist_count:n \l_tmpa_tl}
+                  }
+              }
+          }
+        \seq_map_inline:Nn \l__mtsm_acts_seq
+          {
+            \prop_get:NnN \l__mtsm_act_steps_prop {##1} \l_tmpa_tl
+            \clist_map_inline:Vn \l_tmpa_tl
+              {
+                \prop_get:NnN \l__mtsm_step_label_prop {####1} \l_tmpb_tl
+                \use:e {\exp_not:N \TableColumn{s####1}{\exp_not:V \l_tmpb_tl}}
+              }
+          }
+        \seq_map_inline:Nn \l__mtsm_rels_seq
+          {
+            \tl_clear:N \l__mtsm_row_tl
+            \bool_set_true:N \l__mtsm_first_cell_bool
+            \seq_map_inline:Nn \l__mtsm_acts_seq
+              {
+                \prop_get:NnN \l__mtsm_act_steps_prop {####1} \l_tmpa_tl
+                \clist_map_inline:Vn \l_tmpa_tl
+                  {
+                    \prop_get:NnNTF \l__mtsm_cells_prop {##1/########1} \l_tmpb_tl
+                      {\__mtsm_row_append:V \l_tmpb_tl}
+                      {\__mtsm_row_append:n {}}
+                  }
+              }
+            \prop_get:NnN \l__mtsm_rel_label_prop {##1} \l_tmpb_tl
+            \use:e
+              {
+                \exp_not:N \TableMatrixRow
+                  {\exp_not:N \textbf{\exp_not:V \l_tmpb_tl}}
+                  {\exp_not:V \l__mtsm_row_tl}
+              }
+          }
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+
+\NewDocumentCommand \KBColumn {O{} m +m}
+  {
+    \bool_if:NF \l__mtsm_in_kb_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \int_zero:N \l__mtsm_kb_wip_int
+    \keys_set:nn {modeltex-storymap/kbcol} {#1}
+    \prop_if_in:NnTF \l__mtsm_kb_col_label_prop {#2}
+      {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{duplicate-id}{#2}}
+      {
+        \seq_put_right:Nn \l__mtsm_kb_cols_seq {#2}
+        \prop_put:Nnn \l__mtsm_kb_col_label_prop {#2} {#3}
+        \prop_put:Nnx \l__mtsm_kb_col_wip_prop {#2} {\int_use:N \l__mtsm_kb_wip_int}
+        \prop_put:Nnn \l__mtsm_kb_col_cnt_prop {#2} {0}
+      }
+  }
+\NewDocumentCommand \KBLane {m +m}
+  {
+    \bool_if:NF \l__mtsm_in_kb_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \prop_if_in:NnTF \l__mtsm_kb_lane_label_prop {#1}
+      {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{duplicate-id}{#1}}
+      {
+        \seq_put_right:Nn \l__mtsm_kb_lanes_seq {#1}
+        \prop_put:Nnn \l__mtsm_kb_lane_label_prop {#1} {#2}
+      }
+  }
+\NewDocumentCommand \KBCard {O{} m +m}
+  {
+    \bool_if:NF \l__mtsm_in_kb_bool {\msg_error:nn {modeltex-storymap}{outside-env}}
+    \__mtsm_reset_card_keys:
+    \keys_set:nn {modeltex-storymap/card} {#1}
+    \tl_if_blank:VT \l__mtsm_c_lane_tl {\tl_set:Nn \l__mtsm_c_lane_tl {_default}}
+    \prop_if_in:NnTF \l__mtsm_kb_col_label_prop {#2}
+      {
+        \bool_if:nTF
+          {
+            \str_if_eq_p:Vn \l__mtsm_c_lane_tl {_default}
+            || \prop_if_in_p:Ne \l__mtsm_kb_lane_label_prop {\l__mtsm_c_lane_tl}
+          }
+          {
+            \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtsm_kb_col_cnt_prop {#2}}
+            \int_incr:N \l_tmpa_int
+            \prop_put:Nnx \l__mtsm_kb_col_cnt_prop {#2} {\int_use:N \l_tmpa_int}
+            \__mtsm_append_cell_card:en {\l__mtsm_c_lane_tl/#2}{#3}
+          }
+          {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnV {modeltex-storymap}{unknown-id}\l__mtsm_c_lane_tl}
+      }
+      {\bool_set_false:N \l__mtsm_valid_bool \msg_error:nnn {modeltex-storymap}{unknown-id}{#2}}
+  }
+
+\NewDocumentEnvironment{kanbanboard}{O{}}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtsm_in_kb_bool
+    \bool_set_true:N \l__mtsm_valid_bool
+    \tl_clear:N \l__mtsm_title_tl
+    \tl_set:Nn \l__mtsm_corner_tl {Swimlane}
+    \dim_set:Nn \l__mtsm_stub_w_dim {22mm}
+    \dim_set:Nn \l__mtsm_col_w_dim {32mm}
+    \tl_set:Nn \l__mtsm_font_tl {\small}
+    \tl_clear:N \l__mtsm_footnote_tl
+    \seq_clear:N \l__mtsm_kb_cols_seq
+    \prop_clear:N \l__mtsm_kb_col_label_prop
+    \prop_clear:N \l__mtsm_kb_col_wip_prop
+    \prop_clear:N \l__mtsm_kb_col_cnt_prop
+    \seq_clear:N \l__mtsm_kb_lanes_seq
+    \prop_clear:N \l__mtsm_kb_lane_label_prop
+    \prop_clear:N \l__mtsm_cells_prop
+    \keys_set:nn {modeltex-storymap/grid} {#1}
+  }
+  {
+    \bool_set_false:N \l__mtsm_in_kb_bool
+    \seq_if_empty:NT \l__mtsm_kb_cols_seq
+      {
+        \bool_set_false:N \l__mtsm_valid_bool
+        \msg_error:nnn {modeltex-storymap}{empty}{kanbanboard}
+      }
+    \bool_if:NT \l__mtsm_valid_bool
+      {
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                rules=grid,
+                \seq_if_empty:NF \l__mtsm_kb_lanes_seq
+                  {
+                    stub,
+                    stub~align=l,
+                    stub~width=\dim_use:N \l__mtsm_stub_w_dim,
+                    corner={\exp_not:V \l__mtsm_corner_tl},
+                  }
+                col~width=\dim_use:N \l__mtsm_col_w_dim,
+                tabcolsep=3pt,
+                arraystretch=1.25,
+                align=l,
+                valign=t,
+                font=\exp_not:V \l__mtsm_font_tl,
+                head~style=storymap/head,
+                body~style=storymap/body,
+                \bool_if:NT \l__mtsm_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtsm_title_tl {title={\exp_not:V \l__mtsm_title_tl},}
+                \tl_if_blank:VF \l__mtsm_footnote_tl {footnote={\exp_not:V \l__mtsm_footnote_tl},}
+              ]
+          }
+        \seq_map_inline:Nn \l__mtsm_kb_cols_seq
+          {
+            \prop_get:NnN \l__mtsm_kb_col_label_prop {##1} \l_tmpa_tl
+            \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtsm_kb_col_wip_prop {##1}}
+            \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtsm_kb_col_cnt_prop {##1}}
+            \int_compare:nNnTF {\l_tmpa_int} > {0}
+              {
+                \int_compare:nNnTF {\l_tmpb_int} > {\l_tmpa_int}
+                  {
+                    \use:e
+                      {
+                        \exp_not:N \TableColumn[head~style=storymap/wip-over]{c##1}
+                          {\exp_not:V \l_tmpa_tl\exp_not:N ~{\exp_not:N \footnotesize (\int_use:N \l_tmpb_int/\int_use:N \l_tmpa_int!)}}
+                      }
+                  }
+                  {
+                    \use:e
+                      {
+                        \exp_not:N \TableColumn{c##1}
+                          {\exp_not:V \l_tmpa_tl\exp_not:N ~{\exp_not:N \footnotesize (\int_use:N \l_tmpb_int/\int_use:N \l_tmpa_int)}}
+                      }
+                  }
+              }
+              {\use:e {\exp_not:N \TableColumn{c##1}{\exp_not:V \l_tmpa_tl}}}
+          }
+        \seq_if_empty:NTF \l__mtsm_kb_lanes_seq
+          {
+            \tl_clear:N \l__mtsm_row_tl
+            \bool_set_true:N \l__mtsm_first_cell_bool
+            \seq_map_inline:Nn \l__mtsm_kb_cols_seq
+              {
+                \prop_get:NnNTF \l__mtsm_cells_prop {_default/##1} \l_tmpb_tl
+                  {\__mtsm_row_append:V \l_tmpb_tl}
+                  {\__mtsm_row_append:n {}}
+              }
+            \use:e {\exp_not:N \TableRow {\exp_not:V \l__mtsm_row_tl}}
+          }
+          {
+            \seq_map_inline:Nn \l__mtsm_kb_lanes_seq
+              {
+                \tl_clear:N \l__mtsm_row_tl
+                \bool_set_true:N \l__mtsm_first_cell_bool
+                \seq_map_inline:Nn \l__mtsm_kb_cols_seq
+                  {
+                    \prop_get:NnNTF \l__mtsm_cells_prop {##1/####1} \l_tmpb_tl
+                      {\__mtsm_row_append:V \l_tmpb_tl}
+                      {\__mtsm_row_append:n {}}
+                  }
+                \prop_get:NnN \l__mtsm_kb_lane_label_prop {##1} \l_tmpb_tl
+                \use:e
+                  {
+                    \exp_not:N \TableMatrixRow
+                      {\exp_not:N \textbf{\exp_not:V \l_tmpb_tl}}
+                      {\exp_not:V \l__mtsm_row_tl}
+                  }
+              }
+          }
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-storymap.sty'.
