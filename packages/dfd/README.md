@@ -41,6 +41,8 @@ Gane & Sarson notation, with right-angle flows and anchors (`ex-gane.tex`):
 
 ![Gane and Sarson DFD](docs/ex-gane.png)
 
+The complete original book diagrams are included as UTF-8 sources in [`examples/`](examples/README.md). Run the standalone `ex-gane.tex` and `ex-yourdon.tex` drivers from this directory with pdfLaTeX or LuaLaTeX; no book checkout is required.
+
 ## Languages
 
 * **Easy language:** `dfd` (keys `notation=yourdon|gane|ssadm`, `store shape=open|rounded`, `level=`, `parent=`, `auto number`), `\External` (keys `at`, `number`, `duplicate`, `color`), `\Process` (keys `at`, `number`, `location`, `color`), `\ControlProcess` (Ward–Mellor dashed), `\Store` (keys `at`, `number`, `duplicate`, `color`), `\Flow` (keys `route=straight|curved|hv|vh|hvh|vhv`, `bend`, `turn`, `via`, `bidirectional`, `control`, `continuous`, `label pos/at/align/rotate`), and `datadictionary` (`\DDEntry`, `\DDOptional`, `\DDRepeat`, `\DDEither`, `\DDComment`).
