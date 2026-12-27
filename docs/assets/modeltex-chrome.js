@@ -147,6 +147,7 @@
     { slug: 'modeltex-utp2',       short: 'UTP 2',           full: 'modeltex-utp2',       url: 'https://xexeo.github.io/ModelTeX-utp2/',       hasPt: true },
     { slug: 'modeltex-vsm',        short: 'VSM',             full: 'modeltex-vsm',        url: 'https://xexeo.github.io/ModelTeX-vsm/',        hasPt: true },
     { slug: 'modeltex-wardley',    short: 'Wardley',         full: 'modeltex-wardley',    url: 'https://xexeo.github.io/ModelTeX-wardley/',    hasPt: true },
+    { slug: 'modeltex-wireframe', short: 'Wireframes', full: 'modeltex-wireframe', url: 'https://xexeo.github.io/ModelTeX/wireframe/', hasPt: true },
     { slug: 'modeltex-yang',       short: 'YANG',            full: 'modeltex-yang',       url: 'https://xexeo.github.io/ModelTeX-yang/',       hasPt: true },
   ];
 
