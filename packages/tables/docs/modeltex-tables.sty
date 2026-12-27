@@ -1,0 +1,197 @@
+%%
+%% This is file `modeltex-tables.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-tables.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Generated file. Edit modeltex-tables.dtx instead.
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-tables}[2026/12/25 v0.4.0 Analysis tables and QFD over modeltex-table-basic]
+\RequirePackage{modeltex-table-basic}[2026/12/25]
+\RequirePackage{modeltex-basic}[2026/12/20]
+
+\definecolor{mtTableHead}{HTML}{EBF3F5}
+\definecolor{mtQFDEdge}{HTML}{527482}
+\definecolor{mtRiskLow}{HTML}{DFF1E8}
+\definecolor{mtRiskMedium}{HTML}{FFF2CC}
+\definecolor{mtRiskHigh}{HTML}{FADFCB}
+\definecolor{mtRiskCritical}{HTML}{F6D3DB}
+
+\TableBasicDeclareStyle{tables/head}{fill=mtTableHead,text=black,edge=mtQFDEdge,bold=true}
+\TableBasicDeclareStyle{tables/section}{fill=mtTableHead,text=black,edge=mtQFDEdge,bold=true}
+\TableBasicDeclareStyle{tables/panel}{fill=mtTableHead,text=black,edge=mtQFDEdge}
+
+\NewDocumentCommand\MTTablesMonochrome{}{%
+  \TableBasicMonochrome
+  \colorlet{mtTableHead}{white}%
+  \colorlet{mtQFDEdge}{black}%
+  \colorlet{mtRiskLow}{white}%
+  \colorlet{mtRiskMedium}{white}%
+  \colorlet{mtRiskHigh}{white}%
+  \colorlet{mtRiskCritical}{white}}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-tables}{width} {Expected~#1~matrix~cells.}
+\msg_new:nnn {modeltex-tables}{gut} {GUT~scores~must~be~integers~from~1~to~5.}
+\msg_new:nnn {modeltex-tables}{risk} {Unknown~risk~level~'#1'.}
+\msg_new:nnn {modeltex-tables}{pair} {QFD~indices~must~satisfy~1~<=~i~<~j~<=~#1.}
+\msg_new:nnn {modeltex-tables}{integer} {QFD~index~'#1'~must~be~a~positive~integer.}
+\msg_new:nnn {modeltex-tables}{empty} {The~matrix~requires~at~least~one~row~and~column.}
+
+\NewDocumentEnvironment{MTAnalysisTable}{m m}
+  {\TableBasicBeginRaw[raw~colspec={#1},rules=booktabs,head~style=tables/head]{#2}}
+  {\TableBasicEndRaw}
+\NewDocumentEnvironment{MTAnalysisLongTable}{m m}
+  {\TableBasicBeginRaw[raw~colspec={#1},rules=booktabs,multipage,head~style=tables/head]{#2}}
+  {\TableBasicEndRaw}
+
+\NewDocumentCommand\SWOTMatrix{O{en} +m +m +m +m}
+  {
+    \group_begin:
+    \dim_set:Nn \l_tmpa_dim {.46\linewidth - \tabcolsep}
+    \begin{tablebasic}[rules=booktabs,head~style=tables/head,section~style=tables/section,
+        align=j,valign=t,col~width=\l_tmpa_dim,msg~module=modeltex-tables]
+      \str_if_eq:nnTF {#1}{pt}
+        {
+          \TableColumns{Forças,Fraquezas}
+          \TableRow{{#2},{#3}}
+          \TableSectionRow{Oportunidades,Ameaças}
+          \TableRow{{#4},{#5}}
+        }
+        {
+          \TableColumns{Strengths,Weaknesses}
+          \TableRow{{#2},{#3}}
+          \TableSectionRow{Opportunities,Threats}
+          \TableRow{{#4},{#5}}
+        }
+    \end{tablebasic}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__mtta_matrix:nnn #1#2#3
+  {
+    \group_begin:
+    \begin{tablebasic}[rules=booktabs,stub,stub~align=l,align=c,corner={#1},
+        head~style=tables/head,msg~module=modeltex-tables]
+      \TableColumns{#2}
+      \cs_set_eq:NN \AnalysisRow \TableMatrixRow
+      #3
+    \end{tablebasic}
+    \group_end:
+  }
+\NewDocumentCommand\RACIMatrix{O{Activity} m +m}
+  {\__mtta_matrix:nnn {#1}{#2}{#3}}
+\NewDocumentCommand\CRUDMatrix{O{Operation} m +m}
+  {\__mtta_matrix:nnn {#1}{#2}{#3}}
+\NewDocumentCommand\RiskMatrix{O{Probability / impact} m +m}
+  {\__mtta_matrix:nnn {#1}{#2}{#3}}
+\NewDocumentCommand\RiskCell{m m}
+  {
+    \str_case:nnF {#1}
+      {
+        {low}{\cellcolor{mtRiskLow}}
+        {medium}{\cellcolor{mtRiskMedium}}
+        {high}{\cellcolor{mtRiskHigh}}
+        {critical}{\cellcolor{mtRiskCritical}}
+      }
+      {\msg_error:nnn {modeltex-tables}{risk}{#1}}
+    #2
+  }
+
+\cs_new_protected:Npn \__mtta_gut_transform_emit:nn #1#2
+  {
+    \regex_match:nnTF {\A[1-5],[1-5],[1-5]\Z} {#2}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {,} {#2}
+        \tl_set:Nx \l_tmpa_tl
+          {
+            \exp_not:n {#2},
+            \int_eval:n
+              {
+                \seq_item:Nn \l_tmpa_seq {1}
+                * \seq_item:Nn \l_tmpa_seq {2}
+                * \seq_item:Nn \l_tmpa_seq {3}
+              }
+          }
+        \exp_args:NnV \TableBasicEmitRow {#1} \l_tmpa_tl
+      }
+      {
+        \TableBasicInvalidate
+        \msg_error:nn {modeltex-tables}{gut}
+      }
+  }
+\NewDocumentCommand\GUTMatrix{O{Item} +m}
+  {
+    \group_begin:
+    \begin{tablebasic}[rules=booktabs,stub,stub~align=l,align=c,corner={#1},
+        head~style=tables/head,msg~module=modeltex-tables,
+        on~transform~row=\__mtta_gut_transform_emit:nn]
+      \TableColumns{G,U,T,{G$\times$U$\times$T}}
+      \cs_set_protected:Npn \GUTRow ##1##2##3##4
+        {\TableMatrixRow{##1}{##2,##3,##4}}
+      #2
+    \end{tablebasic}
+    \group_end:
+  }
+
+\dim_new:N \l__mtta_qfd_label_dim
+\dim_new:N \l__mtta_qfd_cell_dim
+\dim_new:N \l__mtta_qfd_row_dim
+\tl_new:N \l__mtta_qfd_corner_tl
+\bool_new:N \l__mtta_qfd_mono_bool
+\keys_define:nn {modeltex-tables/qfd}
+  {
+    label~width .dim_set:N = \l__mtta_qfd_label_dim,
+    cell~width .dim_set:N = \l__mtta_qfd_cell_dim,
+    row~height .dim_set:N = \l__mtta_qfd_row_dim,
+    corner .tl_set:N = \l__mtta_qfd_corner_tl,
+    monochrome .code:n = {\bool_set_true:N \l__mtta_qfd_mono_bool \MTTablesMonochrome},
+    monochrome .value_forbidden:n = true
+  }
+\NewDocumentCommand\QFDMatrix{O{} m +m}
+  {
+    \group_begin:
+    \bool_set_false:N \l__mtta_qfd_mono_bool
+    \keys_set:nn {modeltex-tables/qfd}
+      {label~width=30mm,cell~width=20mm,row~height=10mm,corner=Needs,#1}
+    \begin{tablebasic}
+      [
+        id=mt-qfd,
+        view~env=basicdiagram,
+        wrap~view=true,
+        baseline=(mt-qfd-grid.south),
+        rules=grid,
+        stub=true,
+        stub~align=c,
+        stub~width=\l__mtta_qfd_label_dim,
+        align=c,
+        valign=m,
+        col~width=\l__mtta_qfd_cell_dim,
+        row~height=\l__mtta_qfd_row_dim,
+        tabcolsep=4pt,
+        arraystretch=1,
+        font=\small,
+        corner={\l__mtta_qfd_corner_tl},
+        head~style=tables/head,
+        panel~style=tables/panel,
+        msg~module=modeltex-tables
+      ]
+      \bool_if:NT \l__mtta_qfd_mono_bool {\TableBasicMonochrome}
+      \TableColumns{#2}
+      \TableTriangularPanel[edge=mtQFDEdge,fill=mtTableHead,font=\small]{roof}{roof}
+      \TableTriangularPanel[edge=mtQFDEdge,fill=mtTableHead,font=\small]{side}{side}
+      \cs_set_eq:NN \QFDRow \TableMatrixRow
+      \cs_set_protected:Npn \QFDRoof ##1##2##3
+        {\TablePair[panel=roof]{##1}{##2}{##3}}
+      \cs_set_protected:Npn \QFDSide ##1##2##3
+        {\TablePair[panel=side]{##1}{##2}{##3}}
+      #3
+    \end{tablebasic}
+    \group_end:
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-tables.sty'.

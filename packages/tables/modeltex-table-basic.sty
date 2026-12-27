@@ -1,0 +1,2147 @@
+%%
+%% This is file `modeltex-table-basic.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-tables.dtx  (with options: `tablebasic')
+%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Generated file. Edit modeltex-tables.dtx instead.
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-table-basic}[2026/12/26 v0.2.0 Declarative grids, tables, and coupled panels]
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{longtable}
+\RequirePackage{colortbl}
+\RequirePackage{multirow}
+\RequirePackage{modeltex-base}[2026/12/20]
+
+\definecolor{mttbHead}{HTML}{EBF3F5}
+\definecolor{mttbAlt}{HTML}{F5F9FA}
+\definecolor{mttbEdge}{HTML}{527482}
+\definecolor{mttbSubtleRule}{HTML}{D0DCE0}
+\definecolor{mttbText}{HTML}{000000}
+\definecolor{mttbAccent}{HTML}{DFF1E8}
+\definecolor{mttbHighlight}{HTML}{FFF2CC}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-table-basic}{empty}
+  {The~grid~requires~at~least~one~row~and~one~column.}
+\msg_new:nnn {modeltex-table-basic}{width}
+  {Expected~#1~matrix~cells.}
+\msg_new:nnn {modeltex-table-basic}{duplicate-id}
+  {Grid~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex-table-basic}{invalid-id}
+  {Invalid~grid~identifier~'#1'.~Use~letters,~digits,~underscore,~or~hyphen.}
+\msg_new:nnn {modeltex-table-basic}{invalid-area}
+  {Grid~area~'#1'~must~specify~r1,c1,r2,c2~with~1~<=~r1~<=~r2~and~1~<=~c1~<=~c2.}
+\msg_new:nnn {modeltex-table-basic}{unknown-area}
+  {Unknown~grid~area~'#1'.}
+\msg_new:nnn {modeltex-table-basic}{overlap}
+  {Cell~'#1'~overlaps~an~already~occupied~grid~slot.}
+\msg_new:nnn {modeltex-table-basic}{span-bounds}
+  {Cell~'#1'~extends~outside~the~grid~bounds.}
+\msg_new:nnn {modeltex-table-basic}{header-span}
+  {Header~group~spans~sum~to~#1,~expected~#2.}
+\msg_new:nnn {modeltex-table-basic}{pair}
+  {Panel~indices~must~satisfy~1~<=~i~<~j~<=~#1.}
+\msg_new:nnn {modeltex-table-basic}{integer}
+  {Panel~index~'#1'~must~be~a~positive~integer.}
+\msg_new:nnn {modeltex-table-basic}{unknown-style}
+  {Unknown~table-basic~style~'#1'.}
+\msg_new:nnn {modeltex-table-basic}{unknown-theme}
+  {Unknown~table-basic~theme~'#1'.}
+\msg_new:nnn {modeltex-table-basic}{unknown-model}
+  {Grid~element~'#1'~references~unknown~domain~model~element~'#2'.}
+\msg_new:nnn {modeltex-table-basic}{outside-grid}
+  {Declare~grid~elements~inside~a~tablebasic~environment.}
+\msg_new:nnn {modeltex-table-basic}{bad-option}
+  {Unsupported~option~value~'#1'.}
+\cs_generate_variant:Nn \msg_error:nn {Vn}
+\cs_generate_variant:Nn \msg_error:nnn {Vnn,Vnx}
+\cs_generate_variant:Nn \msg_error:nnnn {Vnnn}
+\cs_generate_variant:Nn \prop_put:Nnn {Nee,NeV}
+\cs_generate_variant:Nn \prop_get:NnN {NeN}
+\cs_generate_variant:Nn \prop_get:NnNTF {NeNTF}
+\cs_generate_variant:Nn \prop_item:Nn {Ne}
+\cs_generate_variant:Nn \prop_if_in_p:Nn {Ne}
+\cs_generate_variant:Nn \clist_map_inline:nn {Vn}
+\prop_new:N \l__mttb_styles_prop
+\prop_new:N \l__mttb_themes_prop
+\bool_new:N \l__mttb_mono_bool
+\bool_new:N \l__mttb_in_grid_bool
+\bool_new:N \l__mttb_valid_bool
+
+\tl_new:N \l__mttb_st_fill_tl
+\tl_new:N \l__mttb_st_text_tl
+\tl_new:N \l__mttb_st_edge_tl
+\tl_new:N \l__mttb_st_font_tl
+\tl_new:N \l__mttb_st_align_tl
+\tl_new:N \l__mttb_st_valign_tl
+\bool_new:N \l__mttb_st_bold_bool
+\bool_new:N \l__mttb_st_italic_bool
+\bool_new:N \l__mttb_st_bold_set_bool
+\bool_new:N \l__mttb_st_italic_set_bool
+
+\keys_define:nn {modeltex-table-basic/style}
+  {
+    fill .tl_set:N = \l__mttb_st_fill_tl,
+    text .tl_set:N = \l__mttb_st_text_tl,
+    edge .tl_set:N = \l__mttb_st_edge_tl,
+    font .tl_set:N = \l__mttb_st_font_tl,
+    align .tl_set:N = \l__mttb_st_align_tl,
+    valign .tl_set:N = \l__mttb_st_valign_tl,
+    bold .code:n =
+      {
+        \bool_set_true:N \l__mttb_st_bold_set_bool
+        \str_if_eq:nnTF {#1}{false}
+          {\bool_set_false:N \l__mttb_st_bold_bool}
+          {\bool_set_true:N \l__mttb_st_bold_bool}
+      },
+    bold .default:n = true,
+    italic .code:n =
+      {
+        \bool_set_true:N \l__mttb_st_italic_set_bool
+        \str_if_eq:nnTF {#1}{false}
+          {\bool_set_false:N \l__mttb_st_italic_bool}
+          {\bool_set_true:N \l__mttb_st_italic_bool}
+      },
+    italic .default:n = true
+  }
+
+\NewDocumentCommand \TableBasicDeclareStyle {m +m}
+  {
+    \prop_if_in:NnTF \l__mttb_styles_prop {#1}
+      {\msg_error:nnn {modeltex-table-basic}{duplicate-id}{#1}}
+      {\prop_put:Nnn \l__mttb_styles_prop {#1} {#2}}
+  }
+\NewDocumentCommand \TableBasicSetStyle {m +m}
+  {\prop_put:Nnn \l__mttb_styles_prop {#1} {#2}}
+\NewDocumentCommand \TableBasicDeclareTheme {m +m}
+  {
+    \prop_if_in:NnTF \l__mttb_themes_prop {#1}
+      {\msg_error:nnn {modeltex-table-basic}{duplicate-id}{#1}}
+      {\prop_put:Nnn \l__mttb_themes_prop {#1} {#2}}
+  }
+\NewDocumentCommand \TableBasicMonochrome {}
+  {
+    \bool_set_true:N \l__mttb_mono_bool
+    \colorlet{mttbHead}{white}
+    \colorlet{mttbAlt}{white}
+    \colorlet{mttbEdge}{black}
+    \colorlet{mttbSubtleRule}{black}
+    \colorlet{mttbText}{black}
+    \colorlet{mttbAccent}{white}
+    \colorlet{mttbHighlight}{white}
+  }
+
+\TableBasicDeclareStyle{table-basic/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{table-basic/pub-head}{fill=none,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{table-basic/body}{fill=none,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{table-basic/alt}{fill=mttbAlt,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{table-basic/foot}{fill=none,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{table-basic/stub}{fill=none,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{table-basic/section}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{table-basic/summary}{fill=none,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{table-basic/code}{fill=none,text=mttbText,font=\ttfamily}
+\TableBasicDeclareStyle{table-basic/panel}{fill=mttbHead,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{table-basic/accent}{fill=mttbAccent,text=mttbText,edge=mttbEdge}
+\TableBasicDeclareStyle{table-basic/highlight}{fill=mttbHighlight,text=mttbText,edge=mttbEdge}
+
+\TableBasicDeclareTheme{booktabs}{rules=booktabs}
+\TableBasicDeclareTheme{publication}{rules=booktabs,head~style=table-basic/pub-head,body~style=table-basic/body,summary~style=table-basic/summary,arraystretch=1.22,tabcolsep=8pt}
+\TableBasicDeclareTheme{subtle}{rules=subtle,head~style=table-basic/pub-head,body~style=table-basic/body,summary~style=table-basic/summary,arraystretch=1.22,tabcolsep=8pt}
+\TableBasicDeclareTheme{grid}{rules=grid,outer~rules=true}
+\TableBasicDeclareTheme{horizontal}{rules=horizontal}
+\TableBasicDeclareTheme{matrix}{rules=grid,stub=true,align=c,valign=m}
+\TableBasicDeclareTheme{compact}{rules=booktabs,font=\small,arraystretch=1.05}
+\TableBasicDeclareTheme{monochrome}{monochrome}
+
+\cs_new_protected:Npn \__mttb_err:nn #1#2
+  {
+    \bool_set_false:N \l__mttb_valid_bool
+    \str_if_eq:VnTF \l__mttb_msg_mod_tl {modeltex-table-basic}
+      {
+        \str_case:nnF {#1}
+          {
+            {empty}{\msg_error:nn {modeltex-table-basic}{#1}}
+            {width}{\msg_error:nnx {modeltex-table-basic}{#1}{#2}}
+            {pair}{\msg_error:nnx {modeltex-table-basic}{#1}{#2}}
+            {integer}{\msg_error:nnx {modeltex-table-basic}{#1}{#2}}
+          }
+          {\msg_error:nnn {modeltex-table-basic}{#1}{#2}}
+      }
+      {
+        \str_case:nnF {#1}
+          {
+            {empty}{\msg_error:Vn \l__mttb_msg_mod_tl {#1}}
+            {width}{\msg_error:Vnx \l__mttb_msg_mod_tl {#1}{#2}}
+            {pair}{\msg_error:Vnx \l__mttb_msg_mod_tl {#1}{#2}}
+            {integer}{\msg_error:Vnx \l__mttb_msg_mod_tl {#1}{#2}}
+          }
+          {\msg_error:nnn {modeltex-table-basic}{#1}{#2}}
+      }
+  }
+\cs_new_protected:Npn \__mttb_err_two:nnn #1#2#3
+  {
+    \bool_set_false:N \l__mttb_valid_bool
+    \msg_error:nnxx {modeltex-table-basic}{#1}{#2}{#3}
+  }
+\cs_new_protected:Npn \__mttb_err_zero:n #1
+  {
+    \bool_set_false:N \l__mttb_valid_bool
+    \str_if_eq:VnTF \l__mttb_msg_mod_tl {modeltex-table-basic}
+      {\msg_error:nn {modeltex-table-basic}{#1}}
+      {\msg_error:Vn \l__mttb_msg_mod_tl {#1}}
+  }
+\cs_new_protected:Npn \__mttb_check_model:nn #1#2
+  {
+    \tl_if_blank:nF {#2}
+      {
+        \cs_if_exist:NT \l__modeltex_models_prop
+          {
+            \prop_if_in:NnF \l__modeltex_models_prop {#2}
+              {
+                \bool_set_false:N \l__mttb_valid_bool
+                \msg_error:nnnn {modeltex-table-basic}{unknown-model}{#1}{#2}
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__mttb_check_model:nn {nV,VV,eV}
+\cs_new_protected:Npn \__mttb_require_style:n #1
+  {
+    \tl_if_blank:nF {#1}
+      {
+        \prop_if_in:NnF \l__mttb_styles_prop {#1}
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{unknown-style}{#1}}
+      }
+  }
+\cs_generate_variant:Nn \__mttb_require_style:n {V}
+\cs_new_protected:Npn \__mttb_reset_style_vars:
+  {
+    \tl_clear:N \l__mttb_st_fill_tl
+    \tl_clear:N \l__mttb_st_text_tl
+    \tl_clear:N \l__mttb_st_edge_tl
+    \tl_clear:N \l__mttb_st_font_tl
+    \tl_clear:N \l__mttb_st_align_tl
+    \tl_clear:N \l__mttb_st_valign_tl
+    \bool_set_false:N \l__mttb_st_bold_bool
+    \bool_set_false:N \l__mttb_st_italic_bool
+    \bool_set_false:N \l__mttb_st_bold_set_bool
+    \bool_set_false:N \l__mttb_st_italic_set_bool
+  }
+\tl_new:N \l__mttb_style_tmp_tl
+\tl_new:N \l__mttb_panel_side_tl
+\tl_new:N \l__mttb_panel_keys_tl
+\cs_new_protected:Npn \__mttb_load_style:n #1
+  {
+    \tl_if_blank:nF {#1}
+      {
+        \prop_get:NnNTF \l__mttb_styles_prop {#1} \l__mttb_style_tmp_tl
+          {\exp_args:NnV \keys_set:nn {modeltex-table-basic/style} \l__mttb_style_tmp_tl}
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{unknown-style}{#1}}
+      }
+  }
+\cs_generate_variant:Nn \__mttb_load_style:n {V}
+\cs_new_protected:Npn \__mttb_effective_color:NNn #1#2#3
+  {
+    \bool_if:NTF \l__mttb_mono_bool
+      {
+        \str_if_eq:nnTF {#3}{fill}
+          {\tl_clear:N #2}
+          {\tl_set:Nn #2 {black}}
+      }
+      {
+        \str_if_eq:nnTF {#3}{fill}
+          {
+            \bool_if:nTF
+              {\str_if_eq_p:Vn #1 {none} || \str_if_eq_p:Vn #1 {white}}
+              {\tl_clear:N #2}
+              {\tl_set_eq:NN #2 #1}
+          }
+          {
+            \str_if_eq:VnTF #1 {none}
+              {\tl_clear:N #2}
+              {\tl_set_eq:NN #2 #1}
+          }
+      }
+  }
+\tl_new:N \l__mttb_id_tl
+\tl_new:N \l__mttb_model_tl
+\tl_new:N \l__mttb_rules_tl
+\tl_new:N \l__mttb_rule_color_tl
+\bool_new:N \l__mttb_outer_rules_bool
+\bool_new:N \l__mttb_double_bottom_bool
+\tl_new:N \l__mttb_head_div_tl
+\bool_new:N \l__mttb_multipage_bool
+\tl_new:N \l__mttb_caption_tl
+\tl_new:N \l__mttb_label_tl
+\tl_new:N \l__mttb_title_tl
+\tl_new:N \l__mttb_title_align_tl
+\tl_new:N \l__mttb_corner_tl
+\bool_new:N \l__mttb_stub_bool
+\bool_new:N \l__mttb_stub_declared_bool
+\tl_new:N \l__mttb_stub_align_tl
+\dim_new:N \l__mttb_stub_width_dim
+\tl_new:N \l__mttb_stub_rright_tl
+\tl_new:N \l__mttb_align_tl
+\tl_new:N \l__mttb_valign_tl
+\dim_new:N \l__mttb_col_width_dim
+\dim_new:N \l__mttb_row_height_dim
+\bool_new:N \l__mttb_tabcolsep_set_bool
+\dim_new:N \l__mttb_tabcolsep_dim
+\bool_new:N \l__mttb_stretch_set_bool
+\tl_new:N \l__mttb_stretch_tl
+\tl_new:N \l__mttb_font_tl
+\tl_new:N \l__mttb_head_style_tl
+\tl_new:N \l__mttb_body_style_tl
+\tl_new:N \l__mttb_alt_style_tl
+\tl_new:N \l__mttb_foot_style_tl
+\tl_new:N \l__mttb_section_style_tl
+\tl_new:N \l__mttb_summary_style_tl
+\tl_new:N \l__mttb_panel_style_tl
+\bool_new:N \l__mttb_has_units_bool
+\dim_new:N \l__mttb_pending_gap_dim
+\bool_new:N \l__mttb_striped_bool
+\tl_new:N \l__mttb_raw_colspec_tl
+\tl_new:N \l__mttb_footnote_tl
+\tl_new:N \l__mttb_view_env_tl
+\bool_new:N \l__mttb_wrap_view_bool
+\tl_new:N \l__mttb_baseline_tl
+\bool_new:N \l__mttb_allow_empty_bool
+\int_new:N \l__mttb_explicit_rows_int
+\tl_new:N \l__mttb_msg_mod_tl
+\tl_new:N \l__mttb_transform_row_tl
+\tl_new:N \l__mttb_section_tl
+
+\int_new:N \l__mttb_cols_int
+\int_new:N \l__mttb_data_cols_int
+\int_new:N \l__mttb_rows_int
+\int_new:N \l__mttb_hrows_int
+\int_new:N \g__mttb_hrows_int
+\int_new:N \l__mttb_cell_seq_int
+\int_new:N \l__mttb_auto_col_int
+\int_new:N \l__mttb_span_int
+\tl_new:N \l__mttb_active_panel_tl
+\dim_new:N \l__mttb_xpitch_dim
+\dim_new:N \l__mttb_ypitch_dim
+\dim_new:N \l__mttb_lpitch_dim
+\box_new:N \l__mttb_grid_box
+
+\seq_new:N \l__mttb_raw_cols_seq
+\prop_new:N \l__mttb_col_ids_prop
+\prop_new:N \l__mttb_col_prop
+\seq_new:N \l__mttb_hgroup_tiers_seq
+\tl_new:N \l__mttb_hgroup_cur_tl
+\seq_new:N \l__mttb_hrows_seq
+\seq_new:N \l__mttb_body_raw_seq
+\seq_new:N \l__mttb_foot_raw_seq
+\seq_new:N \l__mttb_explicit_cells_seq
+\prop_new:N \l__mttb_areas_prop
+\prop_new:N \l__mttb_cell_prop
+\prop_new:N \l__mttb_occ_prop
+\prop_new:N \l__mttb_row_prop
+\seq_new:N \l__mttb_panels_seq
+\prop_new:N \l__mttb_panel_meta_prop
+\prop_new:N \l__mttb_panel_pairs_prop
+\seq_new:N \l__mttb_custom_panels_seq
+\tl_new:N \l__mttb_out_tl
+\tl_new:N \l__mttb_head_tl
+\tl_new:N \l__mttb_foot_tl
+\tl_new:N \l__mttb_colspec_tl
+\tl_new:N \l__mttb_cur_ropts_tl
+
+\keys_define:nn {modeltex-table-basic/grid}
+  {
+    id .tl_set:N = \l__mttb_id_tl,
+    model .tl_set:N = \l__mttb_model_tl,
+    theme .code:n =
+      {
+        \prop_get:NnNTF \l__mttb_themes_prop {#1} \l_tmpa_tl
+          {\exp_args:NnV \keys_set:nn {modeltex-table-basic/grid} \l_tmpa_tl}
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{unknown-theme}{#1}}
+      },
+    rules .tl_set:N = \l__mttb_rules_tl,
+    rule~color .tl_set:N = \l__mttb_rule_color_tl,
+    outer~rules .bool_set:N = \l__mttb_outer_rules_bool,
+    double~bottom .bool_set:N = \l__mttb_double_bottom_bool,
+    double~bottom .default:n = true,
+    head~divider .tl_set:N = \l__mttb_head_div_tl,
+    multipage .bool_set:N = \l__mttb_multipage_bool,
+    multipage .default:n = true,
+    caption .tl_set:N = \l__mttb_caption_tl,
+    label .tl_set:N = \l__mttb_label_tl,
+    title .tl_set:N = \l__mttb_title_tl,
+    title~align .tl_set:N = \l__mttb_title_align_tl,
+    corner .tl_set:N = \l__mttb_corner_tl,
+    stub .bool_set:N = \l__mttb_stub_bool,
+    stub .default:n = true,
+    stub~align .tl_set:N = \l__mttb_stub_align_tl,
+    stub~width .dim_set:N = \l__mttb_stub_width_dim,
+    stub~rule~right .tl_set:N = \l__mttb_stub_rright_tl,
+    align .tl_set:N = \l__mttb_align_tl,
+    valign .tl_set:N = \l__mttb_valign_tl,
+    col~width .dim_set:N = \l__mttb_col_width_dim,
+    row~height .dim_set:N = \l__mttb_row_height_dim,
+    tabcolsep .code:n =
+      {\bool_set_true:N \l__mttb_tabcolsep_set_bool \dim_set:Nn \l__mttb_tabcolsep_dim {#1}},
+    arraystretch .code:n =
+      {\bool_set_true:N \l__mttb_stretch_set_bool \tl_set:Nn \l__mttb_stretch_tl {#1}},
+    font .tl_set:N = \l__mttb_font_tl,
+    head~style .tl_set:N = \l__mttb_head_style_tl,
+    body~style .tl_set:N = \l__mttb_body_style_tl,
+    alt~style .tl_set:N = \l__mttb_alt_style_tl,
+    foot~style .tl_set:N = \l__mttb_foot_style_tl,
+    section~style .tl_set:N = \l__mttb_section_style_tl,
+    summary~style .tl_set:N = \l__mttb_summary_style_tl,
+    panel~style .tl_set:N = \l__mttb_panel_style_tl,
+    striped .bool_set:N = \l__mttb_striped_bool,
+    striped .default:n = true,
+    raw~colspec .tl_set:N = \l__mttb_raw_colspec_tl,
+    footnote .tl_set:N = \l__mttb_footnote_tl,
+    view~env .tl_set:N = \l__mttb_view_env_tl,
+    wrap~view .bool_set:N = \l__mttb_wrap_view_bool,
+    wrap~view .default:n = true,
+    baseline .tl_set:N = \l__mttb_baseline_tl,
+    monochrome .code:n = \TableBasicMonochrome,
+    monochrome .value_forbidden:n = true,
+    allow~empty .bool_set:N = \l__mttb_allow_empty_bool,
+    allow~empty .default:n = true,
+    explicit~rows .int_set:N = \l__mttb_explicit_rows_int,
+    msg~module .tl_set:N = \l__mttb_msg_mod_tl,
+    on~transform~row .tl_set:N = \l__mttb_transform_row_tl
+  }
+
+\tl_new:N \l__mttb_ck_align_tl
+\tl_new:N \l__mttb_ck_valign_tl
+\tl_new:N \l__mttb_ck_type_tl
+\tl_new:N \l__mttb_ck_unit_tl
+\dim_new:N \l__mttb_ck_width_dim
+\bool_new:N \l__mttb_ck_width_set_bool
+\tl_new:N \l__mttb_ck_rleft_tl
+\tl_new:N \l__mttb_ck_rright_tl
+\tl_new:N \l__mttb_ck_role_tl
+\tl_new:N \l__mttb_ck_style_tl
+\tl_new:N \l__mttb_ck_hstyle_tl
+\tl_new:N \l__mttb_ck_model_tl
+
+\keys_define:nn {modeltex-table-basic/col}
+  {
+    type .tl_set:N = \l__mttb_ck_type_tl,
+    unit .tl_set:N = \l__mttb_ck_unit_tl,
+    align .tl_set:N = \l__mttb_ck_align_tl,
+    valign .tl_set:N = \l__mttb_ck_valign_tl,
+    width .code:n =
+      {\bool_set_true:N \l__mttb_ck_width_set_bool \dim_set:Nn \l__mttb_ck_width_dim {#1}},
+    rule~left .tl_set:N = \l__mttb_ck_rleft_tl,
+    rule~right .tl_set:N = \l__mttb_ck_rright_tl,
+    role .tl_set:N = \l__mttb_ck_role_tl,
+    style .tl_set:N = \l__mttb_ck_style_tl,
+    head~style .tl_set:N = \l__mttb_ck_hstyle_tl,
+    model .tl_set:N = \l__mttb_ck_model_tl
+  }
+
+\tl_new:N \l__mttb_rk_id_tl
+\tl_new:N \l__mttb_rk_role_tl
+\tl_new:N \l__mttb_rk_style_tl
+\tl_new:N \l__mttb_rk_fill_tl
+\tl_new:N \l__mttb_rk_text_tl
+\tl_new:N \l__mttb_rk_align_tl
+\tl_new:N \l__mttb_rk_rabove_tl
+\tl_new:N \l__mttb_rk_rbelow_tl
+\tl_new:N \l__mttb_rk_model_tl
+\dim_new:N \l__mttb_rk_height_dim
+\dim_new:N \l__mttb_rk_gap_dim
+\bool_new:N \l__mttb_rk_bold_bool
+\bool_new:N \l__mttb_rk_italic_bool
+
+\keys_define:nn {modeltex-table-basic/row}
+  {
+    id .tl_set:N = \l__mttb_rk_id_tl,
+    role .tl_set:N = \l__mttb_rk_role_tl,
+    style .tl_set:N = \l__mttb_rk_style_tl,
+    fill .tl_set:N = \l__mttb_rk_fill_tl,
+    text .tl_set:N = \l__mttb_rk_text_tl,
+    align .tl_set:N = \l__mttb_rk_align_tl,
+    height .dim_set:N = \l__mttb_rk_height_dim,
+    gap~above .dim_set:N = \l__mttb_rk_gap_dim,
+    rule~above .tl_set:N = \l__mttb_rk_rabove_tl,
+    rule~below .tl_set:N = \l__mttb_rk_rbelow_tl,
+    model .tl_set:N = \l__mttb_rk_model_tl,
+    bold .bool_set:N = \l__mttb_rk_bold_bool,
+    bold .default:n = true,
+    italic .bool_set:N = \l__mttb_rk_italic_bool,
+    italic .default:n = true
+  }
+
+\int_new:N \l__mttb_cl_row_int
+\int_new:N \l__mttb_cl_col_int
+\int_new:N \l__mttb_cl_rs_int
+\int_new:N \l__mttb_cl_cs_int
+\tl_new:N \l__mttb_cl_area_tl
+\tl_new:N \l__mttb_cl_align_tl
+\tl_new:N \l__mttb_cl_valign_tl
+\tl_new:N \l__mttb_cl_style_tl
+\tl_new:N \l__mttb_cl_fill_tl
+\tl_new:N \l__mttb_cl_text_tl
+\tl_new:N \l__mttb_cl_role_tl
+\tl_new:N \l__mttb_cl_rleft_tl
+\tl_new:N \l__mttb_cl_rright_tl
+\tl_new:N \l__mttb_cl_id_tl
+\tl_new:N \l__mttb_cl_model_tl
+\bool_new:N \l__mttb_cl_bold_bool
+\bool_new:N \l__mttb_cl_italic_bool
+\tl_new:N \l__mttb_cl_content_tl
+
+\keys_define:nn {modeltex-table-basic/cell}
+  {
+    row .int_set:N = \l__mttb_cl_row_int,
+    col .int_set:N = \l__mttb_cl_col_int,
+    area .tl_set:N = \l__mttb_cl_area_tl,
+    rowspan .int_set:N = \l__mttb_cl_rs_int,
+    colspan .int_set:N = \l__mttb_cl_cs_int,
+    align .tl_set:N = \l__mttb_cl_align_tl,
+    valign .tl_set:N = \l__mttb_cl_valign_tl,
+    style .tl_set:N = \l__mttb_cl_style_tl,
+    fill .tl_set:N = \l__mttb_cl_fill_tl,
+    text .tl_set:N = \l__mttb_cl_text_tl,
+    role .tl_set:N = \l__mttb_cl_role_tl,
+    rule~left .tl_set:N = \l__mttb_cl_rleft_tl,
+    rule~right .tl_set:N = \l__mttb_cl_rright_tl,
+    id .tl_set:N = \l__mttb_cl_id_tl,
+    model .tl_set:N = \l__mttb_cl_model_tl,
+    bold .bool_set:N = \l__mttb_cl_bold_bool,
+    bold .default:n = true,
+    italic .bool_set:N = \l__mttb_cl_italic_bool,
+    italic .default:n = true
+  }
+
+\tl_new:N \l__mttb_pk_style_tl
+\tl_new:N \l__mttb_pk_edge_tl
+\tl_new:N \l__mttb_pk_fill_tl
+\tl_new:N \l__mttb_pk_font_tl
+\int_new:N \l__mttb_pk_hrows_int
+\tl_new:N \l__mttb_pk_panel_tl
+\tl_new:N \l__mttb_pk_side_tl
+
+\keys_define:nn {modeltex-table-basic/panel}
+  {
+    style .tl_set:N = \l__mttb_pk_style_tl,
+    edge .tl_set:N = \l__mttb_pk_edge_tl,
+    fill .tl_set:N = \l__mttb_pk_fill_tl,
+    font .tl_set:N = \l__mttb_pk_font_tl,
+    header~rows .int_set:N = \l__mttb_pk_hrows_int
+  }
+\keys_define:nn {modeltex-table-basic/pair}
+  {
+    panel .tl_set:N = \l__mttb_pk_panel_tl,
+    side .tl_set:N = \l__mttb_pk_side_tl
+  }
+
+\cs_new_protected:Npn \__mttb_reset_grid:
+  {
+    \bool_set_true:N \l__mttb_valid_bool
+    \bool_set_true:N \l__mttb_in_grid_bool
+    \tl_set:Nn \l__mttb_id_tl {mt-grid}
+    \tl_clear:N \l__mttb_model_tl
+    \tl_set:Nn \l__mttb_rules_tl {booktabs}
+    \tl_set:Nn \l__mttb_rule_color_tl {mttbSubtleRule}
+    \bool_set_true:N \l__mttb_outer_rules_bool
+    \bool_set_false:N \l__mttb_double_bottom_bool
+    \tl_set:Nn \l__mttb_head_div_tl {normal}
+    \bool_set_false:N \l__mttb_multipage_bool
+    \tl_clear:N \l__mttb_caption_tl
+    \tl_clear:N \l__mttb_label_tl
+    \tl_clear:N \l__mttb_title_tl
+    \tl_set:Nn \l__mttb_title_align_tl {l}
+    \tl_clear:N \l__mttb_corner_tl
+    \bool_set_false:N \l__mttb_stub_bool
+    \bool_set_false:N \l__mttb_stub_declared_bool
+    \tl_set:Nn \l__mttb_stub_align_tl {l}
+    \dim_zero:N \l__mttb_stub_width_dim
+    \tl_clear:N \l__mttb_stub_rright_tl
+    \tl_set:Nn \l__mttb_align_tl {c}
+    \tl_set:Nn \l__mttb_valign_tl {t}
+    \dim_zero:N \l__mttb_col_width_dim
+    \dim_zero:N \l__mttb_row_height_dim
+    \bool_set_false:N \l__mttb_tabcolsep_set_bool
+    \bool_set_false:N \l__mttb_stretch_set_bool
+    \tl_clear:N \l__mttb_stretch_tl
+    \tl_clear:N \l__mttb_font_tl
+    \tl_set:Nn \l__mttb_head_style_tl {table-basic/head}
+    \tl_set:Nn \l__mttb_body_style_tl {table-basic/body}
+    \tl_set:Nn \l__mttb_alt_style_tl {table-basic/alt}
+    \tl_set:Nn \l__mttb_foot_style_tl {table-basic/foot}
+    \tl_set:Nn \l__mttb_section_style_tl {table-basic/section}
+    \tl_set:Nn \l__mttb_summary_style_tl {table-basic/summary}
+    \tl_set:Nn \l__mttb_panel_style_tl {table-basic/panel}
+    \bool_set_false:N \l__mttb_has_units_bool
+    \dim_zero:N \l__mttb_pending_gap_dim
+    \bool_set_false:N \l__mttb_striped_bool
+    \tl_clear:N \l__mttb_raw_colspec_tl
+    \tl_clear:N \l__mttb_footnote_tl
+    \tl_set:Nn \l__mttb_view_env_tl {modeltexview}
+    \bool_set_false:N \l__mttb_wrap_view_bool
+    \tl_clear:N \l__mttb_baseline_tl
+    \bool_set_false:N \l__mttb_allow_empty_bool
+    \int_zero:N \l__mttb_explicit_rows_int
+    \tl_set:Nn \l__mttb_msg_mod_tl {modeltex-table-basic}
+    \tl_clear:N \l__mttb_transform_row_tl
+    \tl_set:Nn \l__mttb_section_tl {body}
+    \int_zero:N \l__mttb_cols_int
+    \int_zero:N \l__mttb_data_cols_int
+    \int_zero:N \l__mttb_rows_int
+    \int_zero:N \l__mttb_hrows_int
+    \int_zero:N \l__mttb_cell_seq_int
+    \int_zero:N \l__mttb_auto_col_int
+    \tl_clear:N \l__mttb_active_panel_tl
+    \seq_clear:N \l__mttb_raw_cols_seq
+    \prop_clear:N \l__mttb_col_ids_prop
+    \prop_clear:N \l__mttb_col_prop
+    \seq_clear:N \l__mttb_hgroup_tiers_seq
+    \tl_clear:N \l__mttb_hgroup_cur_tl
+    \seq_clear:N \l__mttb_hrows_seq
+    \seq_clear:N \l__mttb_body_raw_seq
+    \seq_clear:N \l__mttb_foot_raw_seq
+    \seq_clear:N \l__mttb_explicit_cells_seq
+    \prop_clear:N \l__mttb_areas_prop
+    \prop_clear:N \l__mttb_cell_prop
+    \prop_clear:N \l__mttb_occ_prop
+    \prop_clear:N \l__mttb_row_prop
+    \seq_clear:N \l__mttb_panels_seq
+    \prop_clear:N \l__mttb_panel_meta_prop
+    \prop_clear:N \l__mttb_panel_pairs_prop
+    \seq_clear:N \l__mttb_custom_panels_seq
+  }
+
+\cs_new_protected:Npn \__mttb_require_grid:
+  {
+    \bool_if:NF \l__mttb_in_grid_bool
+      {\msg_error:nn {modeltex-table-basic}{outside-grid}}
+  }
+\cs_new_protected:Npn \__mttb_reset_col_keys:
+  {
+    \tl_clear:N \l__mttb_ck_type_tl
+    \tl_clear:N \l__mttb_ck_unit_tl
+    \tl_clear:N \l__mttb_ck_align_tl
+    \tl_clear:N \l__mttb_ck_valign_tl
+    \bool_set_false:N \l__mttb_ck_width_set_bool
+    \dim_zero:N \l__mttb_ck_width_dim
+    \tl_clear:N \l__mttb_ck_rleft_tl
+    \tl_clear:N \l__mttb_ck_rright_tl
+    \tl_set:Nn \l__mttb_ck_role_tl {data}
+    \tl_clear:N \l__mttb_ck_style_tl
+    \tl_clear:N \l__mttb_ck_hstyle_tl
+    \tl_clear:N \l__mttb_ck_model_tl
+  }
+\cs_new_protected:Npn \__mttb_reset_row_keys:
+  {
+    \tl_clear:N \l__mttb_rk_id_tl
+    \tl_set:Nn \l__mttb_rk_role_tl {data}
+    \tl_clear:N \l__mttb_rk_style_tl
+    \tl_clear:N \l__mttb_rk_fill_tl
+    \tl_clear:N \l__mttb_rk_text_tl
+    \tl_clear:N \l__mttb_rk_align_tl
+    \dim_zero:N \l__mttb_rk_height_dim
+    \dim_zero:N \l__mttb_rk_gap_dim
+    \tl_clear:N \l__mttb_rk_rabove_tl
+    \tl_clear:N \l__mttb_rk_rbelow_tl
+    \tl_clear:N \l__mttb_rk_model_tl
+    \bool_set_false:N \l__mttb_rk_bold_bool
+    \bool_set_false:N \l__mttb_rk_italic_bool
+  }
+\cs_new_protected:Npn \__mttb_reset_cell_keys:
+  {
+    \int_zero:N \l__mttb_cl_row_int
+    \int_zero:N \l__mttb_cl_col_int
+    \int_set:Nn \l__mttb_cl_rs_int {1}
+    \int_set:Nn \l__mttb_cl_cs_int {1}
+    \tl_clear:N \l__mttb_cl_area_tl
+    \tl_clear:N \l__mttb_cl_align_tl
+    \tl_clear:N \l__mttb_cl_valign_tl
+    \tl_clear:N \l__mttb_cl_style_tl
+    \tl_clear:N \l__mttb_cl_fill_tl
+    \tl_clear:N \l__mttb_cl_text_tl
+    \tl_clear:N \l__mttb_cl_role_tl
+    \tl_clear:N \l__mttb_cl_rleft_tl
+    \tl_clear:N \l__mttb_cl_rright_tl
+    \tl_clear:N \l__mttb_cl_id_tl
+    \tl_clear:N \l__mttb_cl_model_tl
+    \bool_set_false:N \l__mttb_cl_bold_bool
+    \bool_set_false:N \l__mttb_cl_italic_bool
+    \tl_clear:N \l__mttb_cl_content_tl
+  }
+
+\NewDocumentCommand \TableBasicInvalidate {}
+  {\bool_set_false:N \l__mttb_valid_bool}
+\NewDocumentCommand \TableBasicError {m m}
+  {\__mttb_err:nn {#1}{#2}}
+\NewDocumentCommand \TableHead {+m}
+  {\group_begin:\tl_set:Nn \l__mttb_section_tl {head}#1\group_end:}
+\NewDocumentCommand \TableBody {+m}
+  {\group_begin:\tl_set:Nn \l__mttb_section_tl {body}#1\group_end:}
+\NewDocumentCommand \TableFoot {+m}
+  {
+    \__mttb_require_grid:
+    \seq_put_right:Nn \l__mttb_foot_raw_seq {#1}
+  }
+\NewDocumentCommand \TableStub {O{} m}
+  {
+    \__mttb_require_grid:
+    \bool_set_true:N \l__mttb_stub_bool
+    \bool_set_true:N \l__mttb_stub_declared_bool
+    \tl_set:Nn \l__mttb_corner_tl {#2}
+    \__mttb_reset_col_keys:
+    \keys_set:nn {modeltex-table-basic/col} {role=stub,#1}
+    \tl_if_empty:NF \l__mttb_ck_align_tl
+      {\tl_set_eq:NN \l__mttb_stub_align_tl \l__mttb_ck_align_tl}
+    \bool_if:NT \l__mttb_ck_width_set_bool
+      {\dim_set_eq:NN \l__mttb_stub_width_dim \l__mttb_ck_width_dim}
+    \tl_if_empty:NF \l__mttb_ck_rright_tl
+      {\tl_set_eq:NN \l__mttb_stub_rright_tl \l__mttb_ck_rright_tl}
+  }
+\NewDocumentCommand \TableColumn {O{} m +m}
+  {
+    \__mttb_require_grid:
+    \prop_if_in:NnTF \l__mttb_col_ids_prop {#2}
+      {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{duplicate-id}{#2}}
+      {
+        \prop_put:Nnn \l__mttb_col_ids_prop {#2} {1}
+        \seq_put_right:Nn \l__mttb_raw_cols_seq {{#1}{#2}{#3}}
+      }
+  }
+\NewDocumentCommand \TableColumns {O{} +m}
+  {
+    \__mttb_require_grid:
+    \tl_if_blank:nF {#2}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {,} {#2}
+        \seq_map_inline:Nn \l_tmpa_seq
+          {
+            \int_incr:N \l__mttb_auto_col_int
+            \use:e
+              {
+                \exp_not:N \TableColumn[\exp_not:n {#1}]
+                  {c\int_use:N \l__mttb_auto_col_int}{\exp_not:n {##1}}
+              }
+          }
+      }
+  }
+\NewDocumentCommand \TableHeaderGroup {O{} +m m}
+  {
+    \__mttb_require_grid:
+    \tl_put_right:Nn \l__mttb_hgroup_cur_tl {{{#1}{#2}{#3}}}
+  }
+\NewDocumentCommand \TableHeaderBand {}
+  {
+    \__mttb_require_grid:
+    \tl_if_empty:NF \l__mttb_hgroup_cur_tl
+      {
+        \exp_args:NNV \seq_put_right:Nn \l__mttb_hgroup_tiers_seq \l__mttb_hgroup_cur_tl
+        \tl_clear:N \l__mttb_hgroup_cur_tl
+      }
+  }
+\NewDocumentCommand \TableHeaderRow {O{} +m}
+  {
+    \__mttb_require_grid:
+    \seq_put_right:Nn \l__mttb_hrows_seq {{#1}{#2}}
+  }
+\NewDocumentCommand \TableSectionRow {O{} +m}
+  {
+    \__mttb_require_grid:
+    \seq_put_right:Nn \l__mttb_body_raw_seq {{section}{0}{#1}{}{#2}}
+  }
+\NewDocumentCommand \TableBasicEmitRow {+m +m}
+  {
+    \seq_put_right:Nx \l__mttb_body_raw_seq
+      {{matrix}{1}{\exp_not:V \l__mttb_cur_ropts_tl}{\exp_not:n {#1}}{\exp_not:n {#2}}}
+  }
+\NewDocumentCommand \TableRowGap {O{0.5em}}
+  {
+    \__mttb_require_grid:
+    \dim_set:Nn \l__mttb_pending_gap_dim {#1}
+  }
+\NewDocumentCommand \TableRow {O{} +m}
+  {
+    \__mttb_require_grid:
+    \dim_compare:nNnTF {\l__mttb_pending_gap_dim} > {0pt}
+      {
+        \seq_put_right:Nx \l__mttb_body_raw_seq
+          {{row}{0}{gap~above=\dim_use:N \l__mttb_pending_gap_dim,\exp_not:n {#1}}{}{\exp_not:n {#2}}}
+        \dim_zero:N \l__mttb_pending_gap_dim
+      }
+      {\seq_put_right:Nn \l__mttb_body_raw_seq {{row}{0}{#1}{}{#2}}}
+  }
+\NewDocumentCommand \TableMatrixRow {O{} +m +m}
+  {
+    \__mttb_require_grid:
+    \bool_set_true:N \l__mttb_stub_bool
+    \dim_compare:nNnTF {\l__mttb_pending_gap_dim} > {0pt}
+      {
+        \tl_set:Nx \l_tmpa_tl {gap~above=\dim_use:N \l__mttb_pending_gap_dim,\exp_not:n {#1}}
+        \dim_zero:N \l__mttb_pending_gap_dim
+      }
+      {\tl_set:Nn \l_tmpa_tl {#1}}
+    \tl_if_empty:NTF \l__mttb_transform_row_tl
+      {\seq_put_right:Nx \l__mttb_body_raw_seq {{matrix}{1}{\exp_not:V \l_tmpa_tl}{\exp_not:n {#2}}{\exp_not:n {#3}}}}
+      {
+        \tl_set_eq:NN \l__mttb_cur_ropts_tl \l_tmpa_tl
+        \tl_use:N \l__mttb_transform_row_tl {#2}{#3}
+      }
+  }
+\NewDocumentCommand \TableArea {m m}
+  {
+    \__mttb_require_grid:
+    \prop_if_in:NnTF \l__mttb_areas_prop {#1}
+      {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{duplicate-id}{#1}}
+      {
+        \regex_match:nnTF {\A\s*[0-9]+\s*,\s*[0-9]+\s*,\s*[0-9]+\s*,\s*[0-9]+\s*\Z} {#2}
+          {
+            \seq_set_split:Nnn \l_tmpa_seq {,} {#2}
+            \int_set:Nn \l_tmpa_int {\seq_item:Nn \l_tmpa_seq {1}}
+            \int_set:Nn \l_tmpb_int {\seq_item:Nn \l_tmpa_seq {2}}
+            \int_set:Nn \l__mttb_cl_row_int {\seq_item:Nn \l_tmpa_seq {3}}
+            \int_set:Nn \l__mttb_cl_col_int {\seq_item:Nn \l_tmpa_seq {4}}
+            \bool_if:nTF
+              {
+                \int_compare_p:n {\l_tmpa_int < 1}
+                || \int_compare_p:n {\l_tmpb_int < 1}
+                || \int_compare_p:n {\l__mttb_cl_row_int < \l_tmpa_int}
+                || \int_compare_p:n {\l__mttb_cl_col_int < \l_tmpb_int}
+              }
+              {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{invalid-area}{#1}}
+              {
+                \prop_put:Nnx \l__mttb_areas_prop {#1}
+                  {\int_use:N \l_tmpa_int/\int_use:N \l_tmpb_int/
+                   \int_use:N \l__mttb_cl_row_int/\int_use:N \l__mttb_cl_col_int}
+              }
+          }
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{invalid-area}{#1}}
+      }
+  }
+\NewDocumentCommand \TableCell {O{} +m}
+  {
+    \__mttb_require_grid:
+    \seq_put_right:Nn \l__mttb_explicit_cells_seq {{#1}{#2}}
+  }
+\NewDocumentCommand \TableTriangularPanel {O{} m m}
+  {
+    \__mttb_require_grid:
+    \str_case:nnF {#2}
+      {
+        {top}{\tl_set:Nn \l_tmpb_tl {roof}}
+        {roof}{\tl_set:Nn \l_tmpb_tl {roof}}
+        {left}{\tl_set:Nn \l_tmpb_tl {side}}
+        {side}{\tl_set:Nn \l_tmpb_tl {side}}
+      }
+      {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{bad-option}{#2}\tl_set:Nn \l_tmpb_tl {roof}}
+    \tl_set:Nn \l__mttb_active_panel_tl {#3}
+    \seq_put_right:Nn \l__mttb_panels_seq {#3}
+    \prop_put:NnV \l__mttb_panel_meta_prop {#3/side} \l_tmpb_tl
+    \prop_put:Nnn \l__mttb_panel_meta_prop {#3/opts} {#1}
+  }
+\NewDocumentCommand \TablePair {O{} m m +m}
+  {
+    \__mttb_require_grid:
+    \tl_clear:N \l__mttb_pk_panel_tl
+    \tl_clear:N \l__mttb_pk_side_tl
+    \keys_set:nn {modeltex-table-basic/pair} {#1}
+    \tl_if_empty:NT \l__mttb_pk_panel_tl
+      {\tl_set_eq:NN \l__mttb_pk_panel_tl \l__mttb_active_panel_tl}
+    \regex_match:nnTF {\A\s*[0-9]+\s*,\s*[0-9]+\s*\Z} {#2,#3}
+      {
+        \prop_put:Nee \l__mttb_panel_pairs_prop
+          {\exp_not:V \l__mttb_pk_panel_tl/\int_eval:n{#2}/\int_eval:n{#3}} {\exp_not:n {#4}}
+        \prop_get:NeNTF \l__mttb_panel_meta_prop {\exp_not:V \l__mttb_pk_panel_tl/keys} \l_tmpa_tl
+          {} {\tl_clear:N \l_tmpa_tl}
+        \tl_set:Nx \l_tmpb_tl {\int_eval:n{#2}/\int_eval:n{#3}}
+        \exp_args:NNV \clist_if_in:NnF \l_tmpa_tl \l_tmpb_tl
+          {\clist_put_right:NV \l_tmpa_tl \l_tmpb_tl}
+        \prop_put:NeV \l__mttb_panel_meta_prop {\exp_not:V \l__mttb_pk_panel_tl/keys} \l_tmpa_tl
+      }
+      {\__mttb_err:nn {integer}{#2,#3}}
+  }
+\NewDocumentCommand \TablePanel {O{} m m +m}
+  {
+    \__mttb_require_grid:
+    \bool_set_true:N \l__mttb_wrap_view_bool
+    \seq_put_right:Nn \l__mttb_custom_panels_seq {{#1}{#2}{#3}{#4}}
+  }
+\cs_new_protected:Npn \__mttb_store_col:nnnn #1#2#3#4
+  {
+    \__mttb_reset_col_keys:
+    \keys_set:nn {modeltex-table-basic/col} {#2}
+    \tl_if_empty:NT \l__mttb_ck_align_tl
+      {
+        \str_case:VnF \l__mttb_ck_type_tl
+          {
+            {text}{\tl_set:Nn \l__mttb_ck_align_tl {l}}
+            {number}{\tl_set:Nn \l__mttb_ck_align_tl {r}}
+            {code}{\tl_set:Nn \l__mttb_ck_align_tl {c}}
+          }
+          {\tl_set_eq:NN \l__mttb_ck_align_tl \l__mttb_align_tl}
+      }
+    \bool_if:nT
+      {\str_if_eq_p:Vn \l__mttb_ck_type_tl {code} && \tl_if_empty_p:N \l__mttb_ck_style_tl}
+      {\tl_set:Nn \l__mttb_ck_style_tl {table-basic/code}}
+    \tl_if_blank:VF \l__mttb_ck_unit_tl {\bool_set_true:N \l__mttb_has_units_bool}
+    \tl_if_empty:NT \l__mttb_ck_valign_tl
+      {\tl_set_eq:NN \l__mttb_ck_valign_tl \l__mttb_valign_tl}
+    \bool_if:NF \l__mttb_ck_width_set_bool
+      {\dim_set_eq:NN \l__mttb_ck_width_dim \l__mttb_col_width_dim}
+    \__mttb_require_style:V \l__mttb_ck_style_tl
+    \__mttb_require_style:V \l__mttb_ck_hstyle_tl
+    \__mttb_check_model:nV {#3} \l__mttb_ck_model_tl
+    \prop_put:Nnn \l__mttb_col_prop {#1/id} {#3}
+    \prop_put:Nnn \l__mttb_col_prop {#1/label} {#4}
+    \prop_put:NnV \l__mttb_col_prop {#1/unit} \l__mttb_ck_unit_tl
+    \prop_put:NnV \l__mttb_col_prop {#1/align} \l__mttb_ck_align_tl
+    \prop_put:NnV \l__mttb_col_prop {#1/valign} \l__mttb_ck_valign_tl
+    \prop_put:Nnx \l__mttb_col_prop {#1/width} {\dim_use:N \l__mttb_ck_width_dim}
+    \prop_put:NnV \l__mttb_col_prop {#1/rleft} \l__mttb_ck_rleft_tl
+    \prop_put:NnV \l__mttb_col_prop {#1/rright} \l__mttb_ck_rright_tl
+    \prop_put:NnV \l__mttb_col_prop {#1/role} \l__mttb_ck_role_tl
+    \prop_put:NnV \l__mttb_col_prop {#1/style} \l__mttb_ck_style_tl
+    \prop_put:NnV \l__mttb_col_prop {#1/hstyle} \l__mttb_ck_hstyle_tl
+  }
+\cs_new_protected:Npn \__mttb_finalize_cols:
+  {
+    \int_zero:N \l__mttb_cols_int
+    \int_zero:N \l__mttb_data_cols_int
+    \bool_if:NT \l__mttb_stub_bool
+      {
+        \int_incr:N \l__mttb_cols_int
+        \exp_args:Nne \__mttb_store_col:nnnn {1}
+          {
+            role=stub,
+            align=\l__mttb_stub_align_tl,
+            valign=\l__mttb_valign_tl,
+            width=\dim_use:N \l__mttb_stub_width_dim,
+            rule~right=\l__mttb_stub_rright_tl
+          }
+          {__stub} {\exp_not:V \l__mttb_corner_tl}
+      }
+    \seq_map_inline:Nn \l__mttb_raw_cols_seq
+      {
+        \int_incr:N \l__mttb_cols_int
+        \int_incr:N \l__mttb_data_cols_int
+        \use:e
+          {
+            \exp_not:N \__mttb_store_col:nnnn
+              {\int_use:N \l__mttb_cols_int} \exp_not:n {##1}
+          }
+      }
+  }
+
+\NewDocumentCommand \__mttb_unpack_inline_cell {m O{} +m}
+  {
+    \keys_set:nn {modeltex-table-basic/cell} {#2}
+    \tl_set:Nn \l__mttb_cl_content_tl {#3}
+  }
+\tl_new:N \l__mttb_inspect_tl
+\cs_new_protected:Npn \__mttb_inspect_cell:n #1
+  {
+    \__mttb_reset_cell_keys:
+    \tl_set:Nn \l__mttb_inspect_tl {#1}
+    \tl_trim_spaces:N \l__mttb_inspect_tl
+    \tl_if_empty:NTF \l__mttb_inspect_tl
+      {\tl_clear:N \l__mttb_cl_content_tl}
+      {
+        \exp_args:NV \tl_if_head_eq_meaning:nNTF \l__mttb_inspect_tl \TableCell
+          {\exp_after:wN \__mttb_unpack_inline_cell \l__mttb_inspect_tl}
+          {\tl_set_eq:NN \l__mttb_cl_content_tl \l__mttb_inspect_tl}
+      }
+  }
+
+\cs_new_protected:Npn \__mttb_place_cell:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mttb_cell_prop {#4/rs}}
+    \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mttb_cell_prop {#4/cs}}
+    \bool_if:nTF
+      {
+        \int_compare_p:n {#2 < 1}
+        || \int_compare_p:n {#3 < 1}
+        || \int_compare_p:n {#3 + \l_tmpb_int - 1 > \l__mttb_cols_int}
+        || \int_compare_p:n {\l_tmpa_int < 1}
+        || \int_compare_p:n {\l_tmpb_int < 1}
+      }
+      {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{span-bounds}{r#2c#3}}
+      {
+        \int_step_inline:nnn {#2}{#2 + \l_tmpa_int - 1}
+          {
+            \int_step_inline:nnn {#3}{#3 + \l_tmpb_int - 1}
+              {
+                \prop_if_in:NnTF \l__mttb_occ_prop {#1/##1/####1}
+                  {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{overlap}{r##1c####1}}
+                  {\prop_put:Nnn \l__mttb_occ_prop {#1/##1/####1} {#4}}
+              }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__mttb_new_cell:nnnn #1#2#3#4
+  {
+    \int_incr:N \l__mttb_cell_seq_int
+    \tl_set:Nx \l_tmpa_tl {\int_use:N \l__mttb_cell_seq_int}
+    \__mttb_require_style:V \l__mttb_cl_style_tl
+    \__mttb_check_model:nV {r#2c#3} \l__mttb_cl_model_tl
+    \prop_put:Nee \l__mttb_cell_prop {\l_tmpa_tl/row} {#2}
+    \prop_put:Nee \l__mttb_cell_prop {\l_tmpa_tl/col} {#3}
+    \prop_put:Nee \l__mttb_cell_prop {\l_tmpa_tl/rs} {\int_use:N \l__mttb_cl_rs_int}
+    \prop_put:Nee \l__mttb_cell_prop {\l_tmpa_tl/cs} {\int_use:N \l__mttb_cl_cs_int}
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/align} \l__mttb_cl_align_tl
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/valign} \l__mttb_cl_valign_tl
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/style} \l__mttb_cl_style_tl
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/fill} \l__mttb_cl_fill_tl
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/text} \l__mttb_cl_text_tl
+    \tl_if_empty:NT \l__mttb_cl_role_tl {\tl_set:Nn \l__mttb_cl_role_tl {#4}}
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/role} \l__mttb_cl_role_tl
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/rleft} \l__mttb_cl_rleft_tl
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/rright} \l__mttb_cl_rright_tl
+    \prop_put:Nee \l__mttb_cell_prop {\l_tmpa_tl/bold} {\bool_if:NTF \l__mttb_cl_bold_bool {1}{0}}
+    \prop_put:Nee \l__mttb_cell_prop {\l_tmpa_tl/italic} {\bool_if:NTF \l__mttb_cl_italic_bool {1}{0}}
+    \prop_put:NeV \l__mttb_cell_prop {\l_tmpa_tl/content} \l__mttb_cl_content_tl
+    \int_compare:nNnT {#2 + \l__mttb_cl_rs_int - 1} > {\l__mttb_rows_int}
+      {\int_set:Nn \l__mttb_rows_int {#2 + \l__mttb_cl_rs_int - 1}}
+    \exp_args:NnnnV \__mttb_place_cell:nnnn {#1}{#2}{#3}\l_tmpa_tl
+  }
+
+\int_new:N \l__mttb_cur_row_int
+\int_new:N \l__mttb_cur_col_int
+\bool_new:N \l__mttb_row_has_span_bool
+\seq_new:N \l__mttb_row_cells_seq
+
+\cs_new_protected:Npn \__mttb_advance_free_col:n #1
+  {
+    \bool_while_do:nn
+      {
+        \int_compare_p:n {\l__mttb_cur_col_int <= \l__mttb_cols_int}
+        && \prop_if_in_p:Ne \l__mttb_occ_prop {#1/\int_use:N \l__mttb_cur_row_int/\int_use:N \l__mttb_cur_col_int}
+      }
+      {\int_incr:N \l__mttb_cur_col_int}
+  }
+\cs_new_protected:Npn \__mttb_place_seq_row:nnnnn #1#2#3#4#5
+  {
+    \int_incr:N \l__mttb_cur_row_int
+    \int_compare:nNnT {\l__mttb_cur_row_int} > {\l__mttb_rows_int}
+      {\int_set_eq:NN \l__mttb_rows_int \l__mttb_cur_row_int}
+    \__mttb_reset_row_keys:
+    \keys_set:nn {modeltex-table-basic/row} {#3}
+    \str_if_eq:nnT {#1}{section} {\tl_set:Nn \l__mttb_rk_role_tl {section}}
+    \__mttb_require_style:V \l__mttb_rk_style_tl
+    \__mttb_check_model:eV {row\int_use:N \l__mttb_cur_row_int} \l__mttb_rk_model_tl
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/role} {\exp_not:V \l__mttb_rk_role_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/style} {\exp_not:V \l__mttb_rk_style_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/fill} {\exp_not:V \l__mttb_rk_fill_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/text} {\exp_not:V \l__mttb_rk_text_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/align} {\exp_not:V \l__mttb_rk_align_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/height} {\dim_use:N \l__mttb_rk_height_dim}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/gap} {\dim_use:N \l__mttb_rk_gap_dim}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/rabove} {\exp_not:V \l__mttb_rk_rabove_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/rbelow} {\exp_not:V \l__mttb_rk_rbelow_tl}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/bold} {\bool_if:NTF \l__mttb_rk_bold_bool {1}{0}}
+    \prop_put:Nee \l__mttb_row_prop {body/\int_use:N \l__mttb_cur_row_int/italic} {\bool_if:NTF \l__mttb_rk_italic_bool {1}{0}}
+    \int_set:Nn \l__mttb_cur_col_int {1}
+    \int_compare:nNnT {#2} = {1}
+      {
+        \__mttb_reset_cell_keys:
+        \tl_set:Nn \l__mttb_cl_content_tl {#4}
+        \use:e
+          {
+            \exp_not:N \__mttb_new_cell:nnnn {body}
+              {\int_use:N \l__mttb_cur_row_int}{1}{stub}
+          }
+        \int_set:Nn \l__mttb_cur_col_int {2}
+      }
+    \tl_if_blank:nTF {#5}
+      {\seq_clear:N \l__mttb_row_cells_seq}
+      {\seq_set_split:Nnn \l__mttb_row_cells_seq {,} {#5}}
+    \bool_set_false:N \l__mttb_row_has_span_bool
+    \seq_map_inline:Nn \l__mttb_row_cells_seq
+      {
+        \__mttb_advance_free_col:n {body}
+        \int_compare:nNnTF {\l__mttb_cur_col_int} > {\l__mttb_cols_int}
+          {\bool_set_true:N \l__mttb_row_has_span_bool}
+          {
+            \__mttb_inspect_cell:n {##1}
+            \use:e
+              {
+                \exp_not:N \__mttb_new_cell:nnnn {body}
+                  {\int_use:N \l__mttb_cur_row_int}
+                  {\int_use:N \l__mttb_cur_col_int}
+                  {\exp_not:V \l__mttb_rk_role_tl}
+              }
+            \int_add:Nn \l__mttb_cur_col_int {\l__mttb_cl_cs_int}
+          }
+      }
+    \__mttb_advance_free_col:n {body}
+    \bool_if:nT
+      {
+        \l__mttb_row_has_span_bool
+        || \int_compare_p:n {\l__mttb_cur_col_int <= \l__mttb_cols_int}
+      }
+      {
+        \int_set:Nn \l_tmpa_int
+          {\bool_if:NTF \l__mttb_stub_bool {\l__mttb_data_cols_int}{\l__mttb_cols_int}}
+        \__mttb_err:nn {width}{\int_use:N \l_tmpa_int}
+      }
+  }
+
+\cs_new_protected:Npn \__mttb_place_explicit_cell:nn #1#2
+  {
+    \__mttb_reset_cell_keys:
+    \keys_set:nn {modeltex-table-basic/cell} {#1}
+    \tl_set:Nn \l__mttb_cl_content_tl {#2}
+    \tl_if_empty:NF \l__mttb_cl_area_tl
+      {
+        \prop_get:NVNTF \l__mttb_areas_prop \l__mttb_cl_area_tl \l_tmpa_tl
+          {\exp_after:wN \__mttb_apply_area:w \l_tmpa_tl \q_stop}
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnV {modeltex-table-basic}{unknown-area}\l__mttb_cl_area_tl}
+      }
+    \bool_if:NT \l__mttb_valid_bool
+      {
+        \bool_if:nTF
+          {\int_compare_p:n {\l__mttb_cl_row_int < 1} || \int_compare_p:n {\l__mttb_cl_col_int < 1}}
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnn {modeltex-table-basic}{span-bounds}{cell}}
+          {
+            \use:e
+              {
+                \exp_not:N \__mttb_new_cell:nnnn {body}
+                  {\int_use:N \l__mttb_cl_row_int}
+                  {\int_use:N \l__mttb_cl_col_int}
+                  {data}
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \__mttb_apply_area:w #1/#2/#3/#4 \q_stop
+  {
+    \int_set:Nn \l__mttb_cl_row_int {#1}
+    \int_set:Nn \l__mttb_cl_col_int {#2}
+    \int_set:Nn \l__mttb_cl_rs_int {#3 - #1 + 1}
+    \int_set:Nn \l__mttb_cl_cs_int {#4 - #2 + 1}
+  }
+
+\cs_new_protected:Npn \__mttb_validate_header_tiers:
+  {
+    \tl_if_empty:NF \l__mttb_hgroup_cur_tl
+      {
+        \exp_args:NNV \seq_put_right:Nn \l__mttb_hgroup_tiers_seq \l__mttb_hgroup_cur_tl
+        \tl_clear:N \l__mttb_hgroup_cur_tl
+      }
+    \int_set:Nn \l_tmpb_int
+      {\bool_if:NTF \l__mttb_stub_bool {\l__mttb_data_cols_int}{\l__mttb_cols_int}}
+    \seq_map_inline:Nn \l__mttb_hgroup_tiers_seq
+      {
+        \int_zero:N \l_tmpa_int
+        \tl_map_inline:nn {##1}
+          {
+            \exp_args:Ne \__mttb_parse_span_set:n {\use_iii:nnn ####1}
+            \int_add:Nn \l_tmpa_int {\l__mttb_span_int}
+          }
+        \int_compare:nNnF {\l_tmpa_int} = {\l_tmpb_int}
+          {\__mttb_err_two:nnn {header-span}{\int_use:N \l_tmpa_int}{\int_use:N \l_tmpb_int}}
+      }
+  }
+\cs_new_protected:Npn \__mttb_parse_span_set:n #1
+  {
+    \regex_match:nnTF {\A[0-9]+\.\.[0-9]+\Z} {#1}
+      {\__mttb_parse_range_set:w #1 \q_stop}
+      {\int_set:Nn \l__mttb_span_int {#1}}
+  }
+\cs_new_protected:Npn \__mttb_parse_range_set:w #1..#2 \q_stop
+  {\int_set:Nn \l__mttb_span_int {#2 - #1 + 1}}
+
+\cs_new_protected:Npn \__mttb_validate_panels:
+  {
+    \seq_if_empty:NF \l__mttb_panels_seq
+      {
+        \bool_set_true:N \l__mttb_wrap_view_bool
+        \regex_match:nVF {\A [A-Za-z0-9] [A-Za-z0-9_\-]* \Z} \l__mttb_id_tl
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnV {modeltex-table-basic}{invalid-id}\l__mttb_id_tl}
+        \seq_map_inline:Nn \l__mttb_panels_seq
+          {
+            \prop_get:NnN \l__mttb_panel_meta_prop {##1/side} \l_tmpa_tl
+            \str_if_eq:VnTF \l_tmpa_tl {roof}
+              {\int_set_eq:NN \l_tmpa_int \l__mttb_data_cols_int}
+              {\int_set_eq:NN \l_tmpa_int \l__mttb_rows_int}
+            \prop_get:NnNT \l__mttb_panel_meta_prop {##1/keys} \l_tmpb_tl
+              {
+                \clist_map_inline:Vn \l_tmpb_tl
+                  {\__mttb_check_pair:w ####1 \q_stop {\l_tmpa_int}}
+              }
+          }
+      }
+    \bool_if:NT \l__mttb_wrap_view_bool
+      {
+        \regex_match:nVF {\A [A-Za-z0-9] [A-Za-z0-9_\-]* \Z} \l__mttb_id_tl
+          {\bool_set_false:N \l__mttb_valid_bool \msg_error:nnV {modeltex-table-basic}{invalid-id}\l__mttb_id_tl}
+      }
+  }
+\cs_new_protected:Npn \__mttb_check_pair:w #1/#2 \q_stop #3
+  {
+    \bool_if:nT
+      {
+        \int_compare_p:n {#1 < 1}
+        || \int_compare_p:n {#1 >= #2}
+        || \int_compare_p:n {#2 > #3}
+      }
+      {\__mttb_err:nn {pair}{\int_eval:n {#3}}}
+  }
+\cs_new:Npn \__mttb_rule_tok:n #1
+  {
+    \str_case:nnF {#1}
+      {{thin}{|}{double}{||}{none}{}}
+      {}
+  }
+\cs_generate_variant:Nn \__mttb_rule_tok:n {V}
+\cs_new:Npn \__mttb_single_colspec:nnn #1#2#3
+  {
+    \dim_compare:nNnTF {#3} > {0pt}
+      {
+        \str_case:nnF {#1}
+          {
+            {l}{>{\raggedright\arraybackslash}}
+            {c}{>{\centering\arraybackslash}}
+            {r}{>{\raggedleft\arraybackslash}}
+            {j}{>{\arraybackslash}}
+          }
+          {>{\centering\arraybackslash}}
+        \str_case:nnF {#2}
+          {{m}{m}{b}{b}{t}{p}}{p}
+        {\dim_eval:n{#3}}
+      }
+      {
+        \str_case:nnF {#1}
+          {{l}{l}{c}{c}{r}{r}{j}{l}}{c}
+      }
+  }
+\cs_generate_variant:Nn \__mttb_single_colspec:nnn {eee}
+\cs_new_protected:Npn \__mttb_build_colspec:
+  {
+    \tl_clear:N \l__mttb_colspec_tl
+    \int_step_inline:nn {\l__mttb_cols_int}
+      {
+        \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_col_prop {##1/rleft}}
+        \tl_if_empty:NTF \l_tmpa_tl
+          {
+            \bool_if:nT
+              {
+                \str_if_eq_p:Vn \l__mttb_rules_tl {grid}
+                && \l__mttb_outer_rules_bool
+                && \int_compare_p:n {##1 = 1}
+              }
+              {\tl_put_right:Nn \l__mttb_colspec_tl {|}}
+          }
+          {\tl_put_right:Nx \l__mttb_colspec_tl {\__mttb_rule_tok:V \l_tmpa_tl}}
+        \tl_put_right:Nx \l__mttb_colspec_tl
+          {
+            \__mttb_single_colspec:eee
+              {\prop_item:Nn \l__mttb_col_prop {##1/align}}
+              {\prop_item:Nn \l__mttb_col_prop {##1/valign}}
+              {\prop_item:Nn \l__mttb_col_prop {##1/width}}
+          }
+        \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_col_prop {##1/rright}}
+        \tl_if_empty:NTF \l_tmpa_tl
+          {
+            \bool_if:nT
+              {
+                \str_if_eq_p:Vn \l__mttb_rules_tl {grid}
+                && (
+                  \l__mttb_outer_rules_bool
+                  || \int_compare_p:n {##1 < \l__mttb_cols_int}
+                )
+              }
+              {\tl_put_right:Nn \l__mttb_colspec_tl {|}}
+          }
+          {\tl_put_right:Nx \l__mttb_colspec_tl {\__mttb_rule_tok:V \l_tmpa_tl}}
+      }
+  }
+\cs_new_protected:Npn \__mttb_compute_mc_spec:nnnnN #1#2#3#4#5
+  {
+    \tl_clear:N #5
+    \tl_set:Nx \l_tmpa_tl {\prop_item:Ne \l__mttb_col_prop {\int_eval:n{#1}/rleft}}
+    \tl_if_empty:NTF \l_tmpa_tl
+      {
+        \bool_if:nT
+          {
+            \str_if_eq_p:Vn \l__mttb_rules_tl {grid}
+            && \l__mttb_outer_rules_bool
+            && \int_compare_p:n {#1 = 1}
+          }
+          {\tl_put_right:Nn #5 {|}}
+      }
+      {\tl_put_right:Nx #5 {\__mttb_rule_tok:V \l_tmpa_tl}}
+    \tl_set:Nx \l_tmpa_tl
+      {\tl_if_blank:nTF {#3}{\prop_item:Ne \l__mttb_col_prop {\int_eval:n{#1}/align}}{#3}}
+    \tl_set:Nx \l_tmpb_tl
+      {\tl_if_blank:nTF {#4}{\prop_item:Ne \l__mttb_col_prop {\int_eval:n{#1}/valign}}{#4}}
+    \int_compare:nNnTF {#1} = {#2}
+      {
+        \tl_put_right:Nx #5
+          {\__mttb_single_colspec:eee {\l_tmpa_tl}{\l_tmpb_tl}
+            {\prop_item:Ne \l__mttb_col_prop {\int_eval:n{#1}/width}}}
+      }
+      {
+        \tl_put_right:Nx #5
+          {\__mttb_single_colspec:eee {\l_tmpa_tl}{\l_tmpb_tl}{0pt}}
+      }
+    \tl_set:Nx \l_tmpa_tl {\prop_item:Ne \l__mttb_col_prop {\int_eval:n{#2}/rright}}
+    \tl_if_empty:NTF \l_tmpa_tl
+      {
+        \bool_if:nT
+          {
+            \str_if_eq_p:Vn \l__mttb_rules_tl {grid}
+            && (
+              \l__mttb_outer_rules_bool
+              || \int_compare_p:n {#2 < \l__mttb_cols_int}
+            )
+          }
+          {\tl_put_right:Nn #5 {|}}
+      }
+      {\tl_put_right:Nx #5 {\__mttb_rule_tok:V \l_tmpa_tl}}
+  }
+
+\cs_new_protected:Npn \__mttb_append_strut:N #1
+  {
+    \dim_compare:nNnT {\l__mttb_row_height_dim} > {0pt}
+      {
+        \tl_put_right:Nx #1
+          {
+            \exp_not:N \rule[\dim_eval:n{-0.5\l__mttb_row_height_dim + 0.33em}]
+              {0pt}{\dim_use:N \l__mttb_row_height_dim}
+          }
+      }
+  }
+
+\tl_new:N \l__mttb_eff_fill_tl
+\tl_new:N \l__mttb_eff_text_tl
+\tl_new:N \l__mttb_mc_spec_tl
+\tl_new:N \l__mttb_cell_fmt_tl
+\tl_new:N \l__mttb_row_buf_tl
+
+\cs_new_protected:Npn \__mttb_emit_header:
+  {
+    \tl_clear:N \l__mttb_head_tl
+    \int_zero:N \l__mttb_hrows_int
+    \__mttb_reset_style_vars:
+    \__mttb_load_style:V \l__mttb_head_style_tl
+    \__mttb_effective_color:NNn \l__mttb_st_fill_tl \l__mttb_eff_fill_tl {fill}
+    \__mttb_effective_color:NNn \l__mttb_st_text_tl \l__mttb_eff_text_tl {text}
+    \tl_if_empty:NF \l__mttb_title_tl
+      {
+        \int_incr:N \l__mttb_hrows_int
+        \__mttb_compute_mc_spec:nnnnN {1}{\l__mttb_cols_int}{\l__mttb_title_align_tl}{m}\l__mttb_mc_spec_tl
+        \tl_put_right:Nx \l__mttb_head_tl
+          {
+            \exp_not:N \multicolumn{\int_use:N \l__mttb_cols_int}{\exp_not:V \l__mttb_mc_spec_tl}
+              {
+                \tl_if_empty:NF \l__mttb_eff_fill_tl {\exp_not:N \cellcolor{\exp_not:V \l__mttb_eff_fill_tl}}
+                \exp_not:N \textbf{\exp_not:V \l__mttb_title_tl}
+              }
+            \exp_not:N \\
+            \str_if_eq:VnT \l__mttb_rules_tl {grid} {\exp_not:N \hline}
+            \str_if_eq:VnT \l__mttb_rules_tl {horizontal} {\exp_not:N \hline}
+            \str_if_eq:VnT \l__mttb_rules_tl {booktabs} {\exp_not:N \midrule}
+            \str_if_eq:VnT \l__mttb_rules_tl {subtle} {\exp_not:N \midrule}
+          }
+      }
+    \seq_map_inline:Nn \l__mttb_hgroup_tiers_seq
+      {
+        \int_incr:N \l__mttb_hrows_int
+        \tl_clear:N \l__mttb_row_buf_tl
+        \tl_if_empty:NF \l__mttb_eff_fill_tl
+          {\tl_put_right:Nx \l__mttb_row_buf_tl {\exp_not:N \rowcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+        \int_set:Nn \l__mttb_cur_col_int {1}
+        \bool_if:NT \l__mttb_stub_bool
+          {
+            \__mttb_append_strut:N \l__mttb_row_buf_tl
+            \tl_put_right:Nn \l__mttb_row_buf_tl {&}
+            \int_set:Nn \l__mttb_cur_col_int {2}
+          }
+        \tl_clear:N \l_tmpb_tl
+        \tl_map_inline:nn {##1}
+          {
+            \exp_args:Ne \__mttb_parse_span_set:n {\use_iii:nnn ####1}
+            \int_set_eq:NN \l_tmpa_int \l__mttb_span_int
+            \int_set:Nn \l_tmpb_int {\l__mttb_cur_col_int + \l_tmpa_int - 1}
+            \__mttb_compute_mc_spec:nnnnN
+              {\l__mttb_cur_col_int}{\l_tmpb_int}{c}{m}\l__mttb_mc_spec_tl
+            \int_compare:nNnT {\l__mttb_cur_col_int} > {\bool_if:NTF \l__mttb_stub_bool {2}{1}}
+              {\tl_put_right:Nn \l__mttb_row_buf_tl {&}}
+            \tl_put_right:Nx \l__mttb_row_buf_tl
+              {
+                \exp_not:N \multicolumn{\int_use:N \l_tmpa_int}{\exp_not:V \l__mttb_mc_spec_tl}
+                  {
+                    \tl_if_empty:NF \l__mttb_eff_fill_tl {\exp_not:N \cellcolor{\exp_not:V \l__mttb_eff_fill_tl}}
+                    \exp_not:N \textbf{\exp_not:n {\use_ii:nnn ####1}}
+                  }
+              }
+            \tl_put_right:Nx \l_tmpb_tl
+              {\exp_not:N \cmidrule(lr){\int_use:N \l__mttb_cur_col_int - \int_use:N \l_tmpb_int}}
+            \int_set:Nn \l__mttb_cur_col_int {\l_tmpb_int + 1}
+          }
+        \tl_put_right:NV \l__mttb_head_tl \l__mttb_row_buf_tl
+        \tl_put_right:Nn \l__mttb_head_tl {\\}
+        \str_case:Vn \l__mttb_rules_tl
+          {
+            {booktabs}{\tl_put_right:NV \l__mttb_head_tl \l_tmpb_tl}
+            {subtle}{\tl_put_right:NV \l__mttb_head_tl \l_tmpb_tl}
+            {grid}{\tl_put_right:Nn \l__mttb_head_tl {\hline}}
+            {horizontal}{\tl_put_right:Nn \l__mttb_head_tl {\hline}}
+          }
+      }
+    \seq_map_inline:Nn \l__mttb_hrows_seq
+      {
+        \int_incr:N \l__mttb_hrows_int
+        \__mttb_emit_extra_hrow:nn ##1
+      }
+    \int_incr:N \l__mttb_hrows_int
+    \tl_clear:N \l__mttb_row_buf_tl
+    \tl_if_empty:NF \l__mttb_eff_fill_tl
+      {\tl_put_right:Nx \l__mttb_row_buf_tl {\exp_not:N \rowcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+    \int_step_inline:nn {\l__mttb_cols_int}
+      {
+        \int_compare:nNnT {##1} > {1} {\tl_put_right:Nn \l__mttb_row_buf_tl {&}}
+        \__mttb_reset_style_vars:
+        \__mttb_load_style:V \l__mttb_head_style_tl
+        \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_col_prop {##1/hstyle}}
+        \__mttb_load_style:V \l_tmpa_tl
+        \__mttb_effective_color:NNn \l__mttb_st_text_tl \l__mttb_eff_text_tl {text}
+        \__mttb_append_strut:N \l__mttb_row_buf_tl
+        \tl_if_empty:NF \l__mttb_eff_text_tl
+          {
+            \bool_if:nTF {\str_if_eq_p:Vn \l__mttb_eff_text_tl {black} || \l__mttb_mono_bool}
+              {\tl_put_right:Nn \l__mttb_row_buf_tl {\color{black}}}
+              {\tl_put_right:Nx \l__mttb_row_buf_tl {\exp_not:N \color{\exp_not:V \l__mttb_eff_text_tl}}}
+          }
+        \bool_if:NT \l__mttb_st_bold_bool {\tl_put_right:Nn \l__mttb_row_buf_tl {\bfseries}}
+        \bool_if:NT \l__mttb_st_italic_bool {\tl_put_right:Nn \l__mttb_row_buf_tl {\itshape}}
+        \prop_get:NnN \l__mttb_col_prop {##1/label} \l_tmpa_tl
+        \tl_put_right:NV \l__mttb_row_buf_tl \l_tmpa_tl
+      }
+    \tl_put_right:NV \l__mttb_head_tl \l__mttb_row_buf_tl
+    \tl_put_right:Nn \l__mttb_head_tl {\\}
+    \bool_if:NT \l__mttb_has_units_bool
+      {
+        \int_incr:N \l__mttb_hrows_int
+        \tl_clear:N \l__mttb_row_buf_tl
+        \tl_if_empty:NF \l__mttb_eff_fill_tl
+          {\tl_put_right:Nx \l__mttb_row_buf_tl {\exp_not:N \rowcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+        \int_step_inline:nn {\l__mttb_cols_int}
+          {
+            \int_compare:nNnT {##1} > {1} {\tl_put_right:Nn \l__mttb_row_buf_tl {&}}
+            \prop_get:NnN \l__mttb_col_prop {##1/unit} \l_tmpa_tl
+            \tl_if_blank:VF \l_tmpa_tl
+              {
+                \tl_put_right:Nx \l__mttb_row_buf_tl
+                  {{\exp_not:N \footnotesize \exp_not:N \itshape \exp_not:V \l_tmpa_tl}}
+              }
+          }
+        \tl_put_right:NV \l__mttb_head_tl \l__mttb_row_buf_tl
+        \tl_put_right:Nn \l__mttb_head_tl {\\}
+      }
+    \str_if_eq:VnTF \l__mttb_head_div_tl {double}
+      {\tl_put_right:Nn \l__mttb_head_tl {\hline\hline}}
+      {
+        \str_case:Vn \l__mttb_rules_tl
+          {
+            {booktabs}{\tl_put_right:Nn \l__mttb_head_tl {\midrule}}
+            {subtle}{\tl_put_right:Nn \l__mttb_head_tl {\midrule}}
+            {grid}{\tl_put_right:Nn \l__mttb_head_tl {\hline}}
+            {horizontal}{\tl_put_right:Nn \l__mttb_head_tl {\hline}}
+          }
+      }
+    \int_gset_eq:NN \g__mttb_hrows_int \l__mttb_hrows_int
+  }
+\cs_new_protected:Npn \__mttb_emit_extra_hrow:nn #1#2
+  {
+    \tl_clear:N \l__mttb_row_buf_tl
+    \tl_if_empty:NF \l__mttb_eff_fill_tl
+      {\tl_put_right:Nx \l__mttb_row_buf_tl {\exp_not:N \rowcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+    \seq_set_split:Nnn \l_tmpa_seq {,} {#2}
+    \int_set:Nn \l_tmpa_int {\seq_count:N \l_tmpa_seq}
+    \bool_if:nTF
+      {\l__mttb_stub_bool && \int_compare_p:n {\l_tmpa_int = \l__mttb_data_cols_int}}
+      {\__mttb_append_strut:N \l__mttb_row_buf_tl \tl_put_right:Nn \l__mttb_row_buf_tl {&}}
+      {
+        \int_compare:nNnF {\l_tmpa_int} = {\l__mttb_cols_int}
+          {\__mttb_err:nn {width}{\int_use:N \l__mttb_cols_int}}
+      }
+    \int_zero:N \l_tmpb_int
+    \seq_map_inline:Nn \l_tmpa_seq
+      {
+        \int_incr:N \l_tmpb_int
+        \int_compare:nNnT {\l_tmpb_int} > {1} {\tl_put_right:Nn \l__mttb_row_buf_tl {&}}
+        \__mttb_append_strut:N \l__mttb_row_buf_tl
+        \tl_put_right:Nn \l__mttb_row_buf_tl {\textbf{##1}}
+      }
+    \tl_put_right:NV \l__mttb_head_tl \l__mttb_row_buf_tl
+    \tl_put_right:Nn \l__mttb_head_tl {\\}
+    \str_case:Vn \l__mttb_rules_tl
+      {
+        {booktabs}{\tl_put_right:Nn \l__mttb_head_tl {\midrule}}
+        {subtle}{\tl_put_right:Nn \l__mttb_head_tl {\midrule}}
+        {grid}{\tl_put_right:Nn \l__mttb_head_tl {\hline}}
+        {horizontal}{\tl_put_right:Nn \l__mttb_head_tl {\hline}}
+      }
+  }
+
+\bool_new:N \l__mttb_row_use_cellcolor_bool
+\int_new:N \l__mttb_cl_start_int
+\bool_new:N \l__mttb_has_cross_bool
+\cs_new_protected:Npn \__mttb_emit_body_boundary:n #1
+  {
+    \int_compare:nNnTF {#1} = {\l__mttb_rows_int}
+      {
+        \bool_if:NTF \l__mttb_double_bottom_bool
+          {
+            \bool_if:nTF
+              {\str_if_eq_p:Vn \l__mttb_rules_tl {booktabs} || \str_if_eq_p:Vn \l__mttb_rules_tl {subtle}}
+              {
+                \tl_put_right:Nn \l__mttb_out_tl
+                  {\specialrule{\heavyrulewidth}{0pt}{\doublerulesep}
+                   \specialrule{\heavyrulewidth}{0pt}{\belowbottomsep}}
+              }
+              {\tl_put_right:Nn \l__mttb_out_tl {\hline\hline}}
+          }
+          {
+            \str_case:Vn \l__mttb_rules_tl
+              {
+                {booktabs}{\tl_put_right:Nn \l__mttb_out_tl {\bottomrule}}
+                {subtle}{\tl_put_right:Nn \l__mttb_out_tl {\bottomrule}}
+                {grid}{\tl_put_right:Nn \l__mttb_out_tl {\hline}}
+                {horizontal}{\tl_put_right:Nn \l__mttb_out_tl {\hline}}
+              }
+          }
+      }
+      {
+        \tl_set:Nx \l_tmpa_tl
+          {\prop_item:Ne \l__mttb_row_prop {body/\int_eval:n{#1+1}/role}}
+        \tl_set:Nx \l_tmpb_tl
+          {\prop_item:Ne \l__mttb_row_prop {body/\int_eval:n{#1+1}/gap}}
+        \str_if_eq:VnT \l__mttb_rules_tl {grid}
+          {\__mttb_emit_cline_after:n {#1}}
+        \str_if_eq:VnT \l__mttb_rules_tl {booktabs}
+          {
+            \bool_if:nTF
+              {\str_if_eq_p:Vn \l_tmpa_tl {section} || \str_if_eq_p:Vn \l_tmpa_tl {summary}}
+              {\tl_put_right:Nn \l__mttb_out_tl {\midrule}}
+              {
+                \tl_if_empty:NF \l_tmpb_tl
+                  {
+                    \dim_compare:nNnT {\l_tmpb_tl} > {0pt}
+                      {\tl_put_right:Nx \l__mttb_out_tl {\exp_not:N \addlinespace[\exp_not:V \l_tmpb_tl]}}
+                  }
+              }
+          }
+        \str_if_eq:VnT \l__mttb_rules_tl {subtle}
+          {
+            \bool_if:nTF
+              {\str_if_eq_p:Vn \l_tmpa_tl {section} || \str_if_eq_p:Vn \l_tmpa_tl {summary}}
+              {\tl_put_right:Nn \l__mttb_out_tl {\midrule}}
+              {
+                \bool_if:nTF
+                  {!\tl_if_empty_p:N \l_tmpb_tl && \dim_compare_p:n {\l_tmpb_tl > 0pt}}
+                  {\tl_put_right:Nx \l__mttb_out_tl {\exp_not:N \addlinespace[\exp_not:V \l_tmpb_tl]}}
+                  {
+                    \tl_set:Nx \l__mttb_inspect_tl
+                      {\bool_if:NTF \l__mttb_mono_bool {black}{\exp_not:V \l__mttb_rule_color_tl}}
+                    \tl_put_right:Nx \l__mttb_out_tl
+                      {
+                        \exp_not:N \arrayrulecolor{\exp_not:V \l__mttb_inspect_tl}
+                        \exp_not:N \specialrule{0.25pt}{0pt}{0pt}
+                        \exp_not:N \arrayrulecolor{black}
+                      }
+                  }
+              }
+          }
+        \str_if_eq:VnT \l__mttb_rules_tl {horizontal}
+          {\tl_put_right:Nn \l__mttb_out_tl {\hline}}
+      }
+  }
+\cs_new_protected:Npn \__mttb_emit_cline_after:n #1
+  {
+    \bool_set_false:N \l__mttb_has_cross_bool
+    \int_zero:N \l__mttb_cl_start_int
+    \tl_clear:N \l_tmpb_tl
+    \int_step_inline:nn {\l__mttb_cols_int}
+      {
+        \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_occ_prop {body/#1/##1}}
+        \tl_set:Nx \l__mttb_inspect_tl
+          {\prop_item:Ne \l__mttb_occ_prop {body/\int_eval:n{#1+1}/##1}}
+        \bool_if:nTF
+          {
+            !\tl_if_empty_p:N \l_tmpa_tl
+            && \tl_if_eq_p:NN \l_tmpa_tl \l__mttb_inspect_tl
+          }
+          {
+            \bool_set_true:N \l__mttb_has_cross_bool
+            \int_compare:nNnT {\l__mttb_cl_start_int} > {0}
+              {
+                \tl_put_right:Nx \l_tmpb_tl
+                  {\exp_not:N \cline{\int_use:N \l__mttb_cl_start_int-\int_eval:n{##1-1}}}
+                \int_zero:N \l__mttb_cl_start_int
+              }
+          }
+          {
+            \int_compare:nNnT {\l__mttb_cl_start_int} = {0}
+              {\int_set:Nn \l__mttb_cl_start_int {##1}}
+          }
+      }
+    \int_compare:nNnT {\l__mttb_cl_start_int} > {0}
+      {
+        \tl_put_right:Nx \l_tmpb_tl
+          {\exp_not:N \cline{\int_use:N \l__mttb_cl_start_int-\int_use:N \l__mttb_cols_int}}
+      }
+    \bool_if:NTF \l__mttb_has_cross_bool
+      {\tl_put_right:NV \l__mttb_out_tl \l_tmpb_tl}
+      {\tl_put_right:Nn \l__mttb_out_tl {\hline}}
+  }
+
+\cs_new_protected:Npn \__mttb_emit_body_rows:
+  {
+    \int_step_inline:nn {\l__mttb_rows_int}
+      {
+        \tl_set:Nx \l__mttb_rk_role_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/role}}
+        \tl_set:Nx \l__mttb_rk_style_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/style}}
+        \tl_set:Nx \l__mttb_rk_fill_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/fill}}
+        \tl_set:Nx \l__mttb_rk_text_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/text}}
+        \tl_set:Nx \l__mttb_rk_align_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/align}}
+        \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/bold}}
+        \str_if_eq:VnTF \l_tmpa_tl {1}
+          {\bool_set_true:N \l__mttb_rk_bold_bool}
+          {\bool_set_false:N \l__mttb_rk_bold_bool}
+        \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_row_prop {body/##1/italic}}
+        \str_if_eq:VnTF \l_tmpa_tl {1}
+          {\bool_set_true:N \l__mttb_rk_italic_bool}
+          {\bool_set_false:N \l__mttb_rk_italic_bool}
+        \bool_set_false:N \l__mttb_row_use_cellcolor_bool
+        \int_step_inline:nn {\l__mttb_cols_int}
+          {
+            \tl_set:Nx \l_tmpa_tl {\prop_item:Nn \l__mttb_occ_prop {body/##1/####1}}
+            \tl_if_empty:NF \l_tmpa_tl
+              {
+                \int_compare:nNnT {\prop_item:Ne \l__mttb_cell_prop {\l_tmpa_tl/rs}} > {1}
+                  {\bool_set_true:N \l__mttb_row_use_cellcolor_bool}
+                \tl_if_blank:eF {\prop_item:Ne \l__mttb_cell_prop {\l_tmpa_tl/fill}}
+                  {\bool_set_true:N \l__mttb_row_use_cellcolor_bool}
+                \tl_if_blank:eF {\prop_item:Ne \l__mttb_cell_prop {\l_tmpa_tl/style}}
+                  {\bool_set_true:N \l__mttb_row_use_cellcolor_bool}
+              }
+          }
+        \__mttb_reset_style_vars:
+        \str_case:VnF \l__mttb_rk_role_tl
+          {
+            {section}{\__mttb_load_style:V \l__mttb_section_style_tl}
+            {summary}{\__mttb_load_style:V \l__mttb_summary_style_tl}
+          }
+          {
+            \bool_if:nTF {\l__mttb_striped_bool && \int_if_even_p:n {##1}}
+              {\__mttb_load_style:V \l__mttb_alt_style_tl}
+              {\__mttb_load_style:V \l__mttb_body_style_tl}
+          }
+        \__mttb_load_style:V \l__mttb_rk_style_tl
+        \tl_if_empty:NF \l__mttb_rk_fill_tl {\tl_set_eq:NN \l__mttb_st_fill_tl \l__mttb_rk_fill_tl}
+        \__mttb_effective_color:NNn \l__mttb_st_fill_tl \l__mttb_eff_fill_tl {fill}
+        \tl_clear:N \l__mttb_row_buf_tl
+        \bool_if:nT {!\l__mttb_row_use_cellcolor_bool && !\tl_if_empty_p:N \l__mttb_eff_fill_tl}
+          {\tl_put_right:Nx \l__mttb_row_buf_tl {\exp_not:N \rowcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+        \int_set:Nn \l__mttb_cur_col_int {1}
+        \bool_while_do:nn {\int_compare_p:n {\l__mttb_cur_col_int <= \l__mttb_cols_int}}
+          {
+            \int_compare:nNnT {\l__mttb_cur_col_int} > {1}
+              {\tl_put_right:Nn \l__mttb_row_buf_tl {&}}
+            \tl_set:Nx \l_tmpa_tl
+              {\prop_item:Ne \l__mttb_occ_prop {body/##1/\int_use:N \l__mttb_cur_col_int}}
+            \tl_if_empty:NTF \l_tmpa_tl
+              {
+                \__mttb_append_strut:N \l__mttb_row_buf_tl
+                \int_incr:N \l__mttb_cur_col_int
+              }
+              {\__mttb_emit_one_cell:nV {##1} \l_tmpa_tl}
+          }
+        \tl_put_right:NV \l__mttb_out_tl \l__mttb_row_buf_tl
+        \tl_put_right:Nn \l__mttb_out_tl {\\}
+        \__mttb_emit_body_boundary:n {##1}
+      }
+  }
+\cs_new_protected:Npn \__mttb_emit_one_cell:nn #1#2
+  {
+    \int_set:Nn \l_tmpa_int {\prop_item:Ne \l__mttb_cell_prop {#2/row}}
+    \int_set:Nn \l_tmpb_int {\prop_item:Ne \l__mttb_cell_prop {#2/col}}
+    \int_set:Nn \l__mttb_cl_rs_int {\prop_item:Ne \l__mttb_cell_prop {#2/rs}}
+    \int_set:Nn \l__mttb_cl_cs_int {\prop_item:Ne \l__mttb_cell_prop {#2/cs}}
+    \__mttb_reset_style_vars:
+    \str_case:VnF \l__mttb_rk_role_tl
+      {
+        {section}{\__mttb_load_style:V \l__mttb_section_style_tl}
+        {summary}{\__mttb_load_style:V \l__mttb_summary_style_tl}
+      }
+      {
+        \bool_if:nTF {\l__mttb_striped_bool && \int_if_even_p:n {#1}}
+          {\__mttb_load_style:V \l__mttb_alt_style_tl}
+          {\__mttb_load_style:V \l__mttb_body_style_tl}
+      }
+    \tl_set:Nx \l__mttb_inspect_tl {\prop_item:Ne \l__mttb_col_prop {\int_use:N \l_tmpb_int/style}}
+    \__mttb_load_style:V \l__mttb_inspect_tl
+    \__mttb_load_style:V \l__mttb_rk_style_tl
+    \tl_if_empty:NF \l__mttb_rk_fill_tl {\tl_set_eq:NN \l__mttb_st_fill_tl \l__mttb_rk_fill_tl}
+    \tl_if_empty:NF \l__mttb_rk_text_tl {\tl_set_eq:NN \l__mttb_st_text_tl \l__mttb_rk_text_tl}
+    \bool_if:NT \l__mttb_rk_bold_bool {\bool_set_true:N \l__mttb_st_bold_bool}
+    \bool_if:NT \l__mttb_rk_italic_bool {\bool_set_true:N \l__mttb_st_italic_bool}
+    \tl_set:Nx \l__mttb_inspect_tl {\prop_item:Ne \l__mttb_cell_prop {#2/style}}
+    \__mttb_load_style:V \l__mttb_inspect_tl
+    \tl_set:Nx \l__mttb_inspect_tl {\prop_item:Ne \l__mttb_cell_prop {#2/fill}}
+    \tl_if_empty:NF \l__mttb_inspect_tl {\tl_set_eq:NN \l__mttb_st_fill_tl \l__mttb_inspect_tl}
+    \tl_set:Nx \l__mttb_inspect_tl {\prop_item:Ne \l__mttb_cell_prop {#2/text}}
+    \tl_if_empty:NF \l__mttb_inspect_tl {\tl_set_eq:NN \l__mttb_st_text_tl \l__mttb_inspect_tl}
+    \str_if_eq:eeT {\prop_item:Ne \l__mttb_cell_prop {#2/bold}} {1}
+      {\bool_set_true:N \l__mttb_st_bold_bool}
+    \str_if_eq:eeT {\prop_item:Ne \l__mttb_cell_prop {#2/italic}} {1}
+      {\bool_set_true:N \l__mttb_st_italic_bool}
+    \__mttb_effective_color:NNn \l__mttb_st_fill_tl \l__mttb_eff_fill_tl {fill}
+    \__mttb_effective_color:NNn \l__mttb_st_text_tl \l__mttb_eff_text_tl {text}
+    \tl_set:Nx \l__mttb_cl_align_tl {\prop_item:Ne \l__mttb_cell_prop {#2/align}}
+    \tl_if_empty:NT \l__mttb_cl_align_tl {\tl_set_eq:NN \l__mttb_cl_align_tl \l__mttb_rk_align_tl}
+    \tl_if_empty:NT \l__mttb_cl_align_tl {\tl_set_eq:NN \l__mttb_cl_align_tl \l__mttb_st_align_tl}
+    \tl_set:Nx \l__mttb_cl_valign_tl {\prop_item:Ne \l__mttb_cell_prop {#2/valign}}
+    \tl_if_empty:NT \l__mttb_cl_valign_tl {\tl_set_eq:NN \l__mttb_cl_valign_tl \l__mttb_st_valign_tl}
+    \prop_get:NeN \l__mttb_cell_prop {#2/content} \l__mttb_cl_content_tl
+    \int_compare:nNnTF {\l__mttb_cl_rs_int} > {1}
+      {
+        \int_compare:nNnTF {#1} = {\l_tmpa_int + \l__mttb_cl_rs_int - 1}
+          {
+            \tl_clear:N \l__mttb_cell_fmt_tl
+            \tl_if_empty:NF \l__mttb_eff_fill_tl
+              {\tl_put_right:Nx \l__mttb_cell_fmt_tl {\exp_not:N \cellcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+            \__mttb_append_strut:N \l__mttb_cell_fmt_tl
+            \tl_set:Nx \l__mttb_inspect_tl
+              {\prop_item:Ne \l__mttb_col_prop {\int_use:N \l_tmpb_int/width}}
+            \tl_set:Nx \l_tmpa_tl
+              {
+                \bool_if:nTF
+                  {\int_compare_p:n {\l__mttb_cl_cs_int = 1} && \dim_compare_p:n {\l__mttb_inspect_tl > 0pt}}
+                  {=}{*}
+              }
+            \tl_put_right:Nx \l__mttb_cell_fmt_tl
+              {
+                \exp_not:N \multirow{-\int_use:N \l__mttb_cl_rs_int}{\l_tmpa_tl}
+                  {
+                    \tl_if_empty:NF \l__mttb_eff_text_tl
+                      {
+                        \bool_if:nTF {\str_if_eq_p:Vn \l__mttb_eff_text_tl {black} || \l__mttb_mono_bool}
+                          {\exp_not:N \color{black}}
+                          {\exp_not:N \color{\exp_not:V \l__mttb_eff_text_tl}}
+                      }
+                    \tl_if_empty:NF \l__mttb_st_font_tl {\exp_not:V \l__mttb_st_font_tl}
+                    \bool_if:NT \l__mttb_st_bold_bool {\exp_not:N \bfseries}
+                    \bool_if:NT \l__mttb_st_italic_bool {\exp_not:N \itshape}
+                    \exp_not:V \l__mttb_cl_content_tl
+                  }
+              }
+          }
+          {
+            \tl_clear:N \l__mttb_cell_fmt_tl
+            \tl_if_empty:NF \l__mttb_eff_fill_tl
+              {\tl_put_right:Nx \l__mttb_cell_fmt_tl {\exp_not:N \cellcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+            \__mttb_append_strut:N \l__mttb_cell_fmt_tl
+          }
+      }
+      {
+        \tl_clear:N \l__mttb_cell_fmt_tl
+        \bool_if:nT {\l__mttb_row_use_cellcolor_bool && !\tl_if_empty_p:N \l__mttb_eff_fill_tl}
+          {\tl_put_right:Nx \l__mttb_cell_fmt_tl {\exp_not:N \cellcolor{\exp_not:V \l__mttb_eff_fill_tl}}}
+        \__mttb_append_strut:N \l__mttb_cell_fmt_tl
+        \tl_if_empty:NF \l__mttb_eff_text_tl
+          {
+            \bool_if:nTF {\str_if_eq_p:Vn \l__mttb_eff_text_tl {black} || \l__mttb_mono_bool}
+              {\tl_put_right:Nn \l__mttb_cell_fmt_tl {\color{black}}}
+              {\tl_put_right:Nx \l__mttb_cell_fmt_tl {\exp_not:N \color{\exp_not:V \l__mttb_eff_text_tl}}}
+          }
+        \tl_if_empty:NF \l__mttb_st_font_tl
+          {\tl_put_right:NV \l__mttb_cell_fmt_tl \l__mttb_st_font_tl}
+        \bool_if:NT \l__mttb_st_bold_bool {\tl_put_right:Nn \l__mttb_cell_fmt_tl {\bfseries}}
+        \bool_if:NT \l__mttb_st_italic_bool {\tl_put_right:Nn \l__mttb_cell_fmt_tl {\itshape}}
+        \tl_put_right:NV \l__mttb_cell_fmt_tl \l__mttb_cl_content_tl
+      }
+    \bool_if:nTF
+      {
+        \int_compare_p:n {\l__mttb_cl_cs_int > 1}
+        || !\tl_if_empty_p:N \l__mttb_cl_align_tl
+      }
+      {
+        \int_set:Nn \l__mttb_span_int {\l_tmpb_int + \l__mttb_cl_cs_int - 1}
+        \__mttb_compute_mc_spec:nnnnN
+          {\l_tmpb_int}{\l__mttb_span_int}{\l__mttb_cl_align_tl}{\l__mttb_cl_valign_tl}\l__mttb_mc_spec_tl
+        \tl_put_right:Nx \l__mttb_row_buf_tl
+          {
+            \exp_not:N \multicolumn{\int_use:N \l__mttb_cl_cs_int}
+              {\exp_not:V \l__mttb_mc_spec_tl}
+              {\exp_not:V \l__mttb_cell_fmt_tl}
+          }
+      }
+      {\tl_put_right:NV \l__mttb_row_buf_tl \l__mttb_cell_fmt_tl}
+    \int_add:Nn \l__mttb_cur_col_int {\l__mttb_cl_cs_int}
+  }
+
+\cs_generate_variant:Nn \__mttb_emit_one_cell:nn {nV}
+\cs_new_protected:Npn \__mttb_emit_foot_rows:
+  {
+    \tl_clear:N \l__mttb_foot_tl
+    \seq_map_inline:Nn \l__mttb_foot_raw_seq
+      {\tl_put_right:Nn \l__mttb_foot_tl {##1\\}}
+  }
+
+\cs_new_protected:Npn \__mttb_render_native:
+  {
+    \bool_if:NT \l__mttb_tabcolsep_set_bool
+      {\setlength{\tabcolsep}{\l__mttb_tabcolsep_dim}}
+    \bool_if:NT \l__mttb_stretch_set_bool
+      {\tl_set_eq:NN \arraystretch \l__mttb_stretch_tl}
+    \tl_if_empty:NF \l__mttb_font_tl {\tl_use:N \l__mttb_font_tl}
+    \bool_if:NT \l__mttb_mono_bool {\color{black}}
+    \tl_clear:N \l__mttb_out_tl
+    \__mttb_emit_header:
+    \__mttb_emit_body_rows:
+    \__mttb_emit_foot_rows:
+    \bool_if:NTF \l__mttb_multipage_bool
+      {
+        \use:e {\exp_not:N \begin{longtable}{\exp_not:V \l__mttb_colspec_tl}}
+        \tl_if_empty:NF \l__mttb_caption_tl
+          {
+            \caption{\tl_use:N \l__mttb_caption_tl}
+            \tl_if_empty:NF \l__mttb_label_tl {\label{\tl_use:N \l__mttb_label_tl}}
+            \\
+          }
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\toprule}{subtle}{\toprule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_use:N \l__mttb_head_tl
+        \endfirsthead
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\toprule}{subtle}{\toprule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_use:N \l__mttb_head_tl
+        \endhead
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\midrule}{subtle}{\midrule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_use:N \l__mttb_foot_tl
+        \endfoot
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\bottomrule}{subtle}{\bottomrule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_use:N \l__mttb_foot_tl
+        \endlastfoot
+        \tl_use:N \l__mttb_out_tl
+        \end{longtable}
+      }
+      {
+        \use:e {\exp_not:N \begin{tabular}{\exp_not:V \l__mttb_colspec_tl}}
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\toprule}{subtle}{\toprule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_use:N \l__mttb_head_tl
+        \tl_use:N \l__mttb_out_tl
+        \tl_if_empty:NF \l__mttb_foot_tl
+          {
+            \str_case:Vn \l__mttb_rules_tl
+              {{booktabs}{\midrule}{subtle}{\midrule}{grid}{\hline}{horizontal}{\hline}}
+            \tl_use:N \l__mttb_foot_tl
+          }
+        \end{tabular}
+        \tl_if_empty:NF \l__mttb_footnote_tl
+          {\par\smallskip\noindent{\footnotesize\tl_use:N \l__mttb_footnote_tl}}
+      }
+  }
+
+\cs_new_protected:Npn \__mttb_draw_diamond:nnnnnn #1#2#3#4#5#6
+  {
+    \path[draw=#5,fill=#6]
+      ({#1-0.5},{#2}) -- ({#1},{#2+0.5}) -- ({#1+0.5},{#2})
+      -- ({#1},{#2-0.5}) -- cycle;
+    \node[inner~sep=0pt,font=\l__mttb_pk_font_tl,text=black] (#3) at ({#1},{#2}) {#4};
+  }
+\cs_new_protected:Npn \__mttb_stage_pair:w #1/#2 \q_stop #3#4#5#6#7#8
+  {
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageNode {\exp_not:V \l__mttb_id_tl-#4-#1-#2}
+          {
+            \exp_not:N \begin{scope}[shift={(\exp_not:V \l__mttb_id_tl-grid.north~west)},\exp_not:n {#5}]
+              \str_if_eq:nnTF {#3}{roof}
+                {\exp_not:N \__mttb_draw_diamond:nnnnnn {(#1+#2-1)/2}{(#2-#1)/2}{\exp_not:V \l__mttb_id_tl-#4-#1-#2}{\exp_not:n {#6}}{\exp_not:n {#7}}{\exp_not:n {#8}}}
+                {\exp_not:N \__mttb_draw_diamond:nnnnnn {-(#2-#1)/2}{-(#1+#2-1)/2}{\exp_not:V \l__mttb_id_tl-#4-#1-#2}{\exp_not:n {#6}}{\exp_not:n {#7}}{\exp_not:n {#8}}}
+            \exp_not:N \end{scope}
+          }
+      }
+  }
+\cs_new_protected:Npn \__mttb_render_panels:
+  {
+    \bool_if:NT \l__mttb_tabcolsep_set_bool
+      {\setlength{\tabcolsep}{\l__mttb_tabcolsep_dim}}
+    \bool_if:NT \l__mttb_stretch_set_bool
+      {\tl_set_eq:NN \arraystretch \l__mttb_stretch_tl}
+    \dim_set:Nn \l__mttb_lpitch_dim
+      {
+        \bool_if:NTF \l__mttb_stub_bool
+          {\l__mttb_stub_width_dim + 2\tabcolsep + \arrayrulewidth}
+          {0pt}
+      }
+    \dim_set:Nn \l__mttb_xpitch_dim
+      {\l__mttb_col_width_dim + 2\tabcolsep + \arrayrulewidth}
+    \dim_set:Nn \l__mttb_ypitch_dim
+      {\l__mttb_row_height_dim + \arrayrulewidth}
+    \sbox{\l__mttb_grid_box}{\__mttb_render_native:}
+    \int_set_eq:NN \l__mttb_hrows_int \g__mttb_hrows_int
+    \dim_compare:nNnT {\l__mttb_col_width_dim} = {0pt}
+      {
+        \dim_set:Nn \l__mttb_xpitch_dim
+          {(\wd\l__mttb_grid_box - \l__mttb_lpitch_dim - \arrayrulewidth)/\l__mttb_data_cols_int}
+      }
+    \dim_compare:nNnT {\l__mttb_row_height_dim} = {0pt}
+      {
+        \dim_set:Nn \l__mttb_ypitch_dim
+          {(\ht\l__mttb_grid_box + \dp\l__mttb_grid_box - \arrayrulewidth)/(\l__mttb_hrows_int + \l__mttb_rows_int)}
+      }
+    \edef\TableGridID{\tl_use:N \l__mttb_id_tl}
+    \edef\TableGridCols{\int_use:N \l__mttb_data_cols_int}
+    \edef\TableGridRows{\int_use:N \l__mttb_rows_int}
+    \edef\TableGridHeaderRows{\int_use:N \l__mttb_hrows_int}
+    \edef\TableGridXPitch{\dim_use:N \l__mttb_xpitch_dim}
+    \edef\TableGridYPitch{\dim_use:N \l__mttb_ypitch_dim}
+    \edef\TableGridLabelPitch{\dim_use:N \l__mttb_lpitch_dim}
+    \tl_if_empty:NT \l__mttb_baseline_tl
+      {\tl_set:Nx \l__mttb_baseline_tl {(\l__mttb_id_tl-grid.south)}}
+    \leavevmode
+    \use:e {\exp_not:N \begin{\exp_not:V \l__mttb_view_env_tl}[baseline=\exp_not:V \l__mttb_baseline_tl]}
+      \bool_if:NT \l__mttb_mono_bool {\ModelTeXMonochrome}
+      \exp_args:NV \ModelTeXStageNode \l__mttb_id_tl
+        {
+          \node[anchor=north~west,inner~sep=0pt] (\l__mttb_id_tl-grid) at (0,0)
+            {\box_use:N \l__mttb_grid_box};
+        }
+      \seq_map_inline:Nn \l__mttb_panels_seq
+        {
+          \prop_get:NnN \l__mttb_panel_meta_prop {##1/side} \l__mttb_panel_side_tl
+          \prop_get:NnN \l__mttb_panel_meta_prop {##1/opts} \l_tmpb_tl
+          \tl_set_eq:NN \l__mttb_pk_style_tl \l__mttb_panel_style_tl
+          \tl_clear:N \l__mttb_pk_edge_tl
+          \tl_clear:N \l__mttb_pk_fill_tl
+          \tl_set:Nn \l__mttb_pk_font_tl {\small}
+          \int_set_eq:NN \l__mttb_pk_hrows_int \l__mttb_hrows_int
+          \exp_args:NnV \keys_set:nn {modeltex-table-basic/panel} \l_tmpb_tl
+          \__mttb_reset_style_vars:
+          \__mttb_load_style:V \l__mttb_pk_style_tl
+          \tl_if_empty:NF \l__mttb_pk_edge_tl {\tl_set_eq:NN \l__mttb_st_edge_tl \l__mttb_pk_edge_tl}
+          \tl_if_empty:NF \l__mttb_pk_fill_tl {\tl_set_eq:NN \l__mttb_st_fill_tl \l__mttb_pk_fill_tl}
+          \__mttb_effective_color:NNn \l__mttb_st_edge_tl \l__mttb_eff_text_tl {edge}
+          \__mttb_effective_color:NNn \l__mttb_st_fill_tl \l__mttb_eff_fill_tl {fill}
+          \tl_if_empty:NT \l__mttb_eff_fill_tl {\tl_set:Nn \l__mttb_eff_fill_tl {white}}
+          \str_if_eq:VnTF \l__mttb_panel_side_tl {roof}
+            {
+              \tl_set:Nx \l__mttb_inspect_tl
+                {xshift=\dim_use:N \l__mttb_lpitch_dim,x=\dim_use:N \l__mttb_xpitch_dim,y=\dim_use:N \l__mttb_xpitch_dim}
+            }
+            {
+              \tl_set:Nx \l__mttb_inspect_tl
+                {yshift=-\dim_eval:n{\l__mttb_pk_hrows_int\l__mttb_ypitch_dim},x=\dim_use:N \l__mttb_ypitch_dim,y=\dim_use:N \l__mttb_ypitch_dim}
+            }
+          \prop_get:NnNT \l__mttb_panel_meta_prop {##1/keys} \l__mttb_panel_keys_tl
+            {
+              \clist_map_inline:Vn \l__mttb_panel_keys_tl
+                {
+                  \prop_get:NnN \l__mttb_panel_pairs_prop {##1/####1} \l__mttb_cl_content_tl
+                  \use:e
+                    {
+                      \exp_not:N \__mttb_stage_pair:w ####1 \exp_not:N \q_stop
+                        {\exp_not:V \l__mttb_panel_side_tl}
+                        {\exp_not:n {##1}}
+                        {\exp_not:V \l__mttb_inspect_tl}
+                        {\exp_not:V \l__mttb_cl_content_tl}
+                        {\exp_not:V \l__mttb_eff_text_tl}
+                        {\exp_not:V \l__mttb_eff_fill_tl}
+                    }
+                }
+            }
+        }
+      \seq_map_inline:Nn \l__mttb_custom_panels_seq
+        {\ModelTeXViewAnnotation{\use_iv:nnnn ##1}}
+    \use:e {\exp_not:N \end{\exp_not:V \l__mttb_view_env_tl}}
+  }
+
+\cs_new_protected:Npn \__mttb_finish_grid:
+  {
+    \bool_set_false:N \l__mttb_in_grid_bool
+    \__mttb_check_model:VV \l__mttb_id_tl \l__mttb_model_tl
+    \__mttb_require_style:V \l__mttb_head_style_tl
+    \__mttb_require_style:V \l__mttb_body_style_tl
+    \__mttb_require_style:V \l__mttb_alt_style_tl
+    \__mttb_require_style:V \l__mttb_foot_style_tl
+    \__mttb_require_style:V \l__mttb_section_style_tl
+    \__mttb_require_style:V \l__mttb_summary_style_tl
+    \__mttb_require_style:V \l__mttb_panel_style_tl
+    \__mttb_finalize_cols:
+    \int_set_eq:NN \l__mttb_rows_int \l__mttb_explicit_rows_int
+    \int_zero:N \l__mttb_cur_row_int
+    \bool_if:NT \l__mttb_valid_bool
+      {
+        \int_compare:nNnT {\l__mttb_cols_int} = {0}
+          {\bool_if:NF \l__mttb_allow_empty_bool {\__mttb_err_zero:n {empty}}}
+      }
+    \bool_if:NT \l__mttb_valid_bool
+      {
+        \__mttb_validate_header_tiers:
+        \seq_map_inline:Nn \l__mttb_body_raw_seq {\__mttb_place_seq_row:nnnnn ##1}
+        \seq_map_inline:Nn \l__mttb_explicit_cells_seq {\__mttb_place_explicit_cell:nn ##1}
+        \int_compare:nNnT {\l__mttb_rows_int} = {0}
+          {\bool_if:NF \l__mttb_allow_empty_bool {\__mttb_err_zero:n {empty}}}
+        \__mttb_validate_panels:
+      }
+    \bool_if:NT \l__mttb_valid_bool
+      {
+        \__mttb_build_colspec:
+        \bool_if:NTF \l__mttb_wrap_view_bool
+          {\__mttb_render_panels:}
+          {\__mttb_render_native:}
+      }
+  }
+
+\NewDocumentEnvironment{tablebasic}{O{}}
+  {
+    \group_begin:
+    \__mttb_reset_grid:
+    \keys_set:nn {modeltex-table-basic/grid} {#1}
+  }
+  {
+    \__mttb_finish_grid:
+    \group_end:
+  }
+\NewDocumentCommand \TableBasicGrid {O{} +m}
+  {\begin{tablebasic}[#1]#2\end{tablebasic}}
+
+\dim_new:N \l__mttb_bar_w_dim
+\dim_new:N \l__mttb_bar_h_dim
+\dim_new:N \l__mttb_bar_fill_dim
+\tl_new:N \l__mttb_bar_fill_tl
+\tl_new:N \l__mttb_bar_track_tl
+\tl_new:N \l__mttb_bar_label_tl
+\keys_define:nn {modeltex-table-basic/bar}
+  {
+    width .dim_set:N = \l__mttb_bar_w_dim,
+    height .dim_set:N = \l__mttb_bar_h_dim,
+    fill .tl_set:N = \l__mttb_bar_fill_tl,
+    track .tl_set:N = \l__mttb_bar_track_tl,
+    label .tl_set:N = \l__mttb_bar_label_tl
+  }
+\NewDocumentCommand \TableBar {O{} m}
+  {
+    \group_begin:
+    \dim_set:Nn \l__mttb_bar_w_dim {2.6em}
+    \dim_set:Nn \l__mttb_bar_h_dim {0.58em}
+    \tl_set:Nn \l__mttb_bar_fill_tl {mttbEdge}
+    \tl_set:Nn \l__mttb_bar_track_tl {mttbHead}
+    \tl_clear:N \l__mttb_bar_label_tl
+    \keys_set:nn {modeltex-table-basic/bar} {#1}
+    \dim_set:Nn \l__mttb_bar_fill_dim
+      {\dim_eval:n {\fp_eval:n {max(0,min(1,#2))} \l__mttb_bar_w_dim}}
+    \bool_if:NTF \l__mttb_mono_bool
+      {
+        \setlength{\fboxsep}{0pt}
+        \setlength{\fboxrule}{0.4pt}
+        \fbox
+          {
+            \makebox[\l__mttb_bar_w_dim][l]
+              {\color{black}\rule{\l__mttb_bar_fill_dim}{\l__mttb_bar_h_dim}}
+          }
+      }
+      {
+        \makebox[\l__mttb_bar_w_dim][l]
+          {
+            \rlap{\color{\l__mttb_bar_track_tl}\rule{\l__mttb_bar_w_dim}{\l__mttb_bar_h_dim}}
+            \color{\l__mttb_bar_fill_tl}\rule{\l__mttb_bar_fill_dim}{\l__mttb_bar_h_dim}
+          }
+      }
+    \tl_if_blank:VF \l__mttb_bar_label_tl
+      {\hspace{0.4em}{\footnotesize\tl_use:N \l__mttb_bar_label_tl}}
+    \group_end:
+  }
+\bool_new:N \l__mttb_raw_mp_bool
+\NewDocumentCommand \TableBasicBeginRaw {O{} +m}
+  {
+    \group_begin:
+    \__mttb_reset_grid:
+    \keys_set:nn {modeltex-table-basic/grid} {#1}
+    \bool_set_eq:NN \l__mttb_raw_mp_bool \l__mttb_multipage_bool
+    \bool_if:NT \l__mttb_tabcolsep_set_bool
+      {\setlength{\tabcolsep}{\l__mttb_tabcolsep_dim}}
+    \bool_if:NT \l__mttb_stretch_set_bool
+      {\tl_set_eq:NN \arraystretch \l__mttb_stretch_tl}
+    \tl_if_empty:NF \l__mttb_font_tl {\tl_use:N \l__mttb_font_tl}
+    \bool_if:NT \l__mttb_mono_bool {\color{black}}
+    \__mttb_reset_style_vars:
+    \__mttb_load_style:V \l__mttb_head_style_tl
+    \__mttb_effective_color:NNn \l__mttb_st_fill_tl \l__mttb_eff_fill_tl {fill}
+    \tl_if_empty:NT \l__mttb_raw_colspec_tl {\tl_set:Nn \l__mttb_raw_colspec_tl {ll}}
+    \bool_if:NTF \l__mttb_raw_mp_bool
+      {
+        \use:e {\exp_not:N \begin{longtable}{\exp_not:V \l__mttb_raw_colspec_tl}}
+        \tl_if_empty:NF \l__mttb_caption_tl
+          {
+            \caption{\tl_use:N \l__mttb_caption_tl}
+            \tl_if_empty:NF \l__mttb_label_tl {\label{\tl_use:N \l__mttb_label_tl}}
+            \\
+          }
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\toprule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_if_empty:NF \l__mttb_eff_fill_tl
+          {\exp_args:NV \rowcolor \l__mttb_eff_fill_tl}
+        #2\\
+        \str_if_eq:VnTF \l__mttb_head_div_tl {double}
+          {\hline\hline}
+          {\str_case:Vn \l__mttb_rules_tl {{booktabs}{\midrule}{grid}{\hline}{horizontal}{\hline}}}
+        \endfirsthead
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\toprule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_if_empty:NF \l__mttb_eff_fill_tl
+          {\exp_args:NV \rowcolor \l__mttb_eff_fill_tl}
+        #2\\
+        \str_if_eq:VnTF \l__mttb_head_div_tl {double}
+          {\hline\hline}
+          {\str_case:Vn \l__mttb_rules_tl {{booktabs}{\midrule}{grid}{\hline}{horizontal}{\hline}}}
+        \endhead
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\midrule}{grid}{\hline}{horizontal}{\hline}}
+        \endfoot
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\bottomrule}{grid}{\hline}{horizontal}{\hline}}
+        \endlastfoot
+      }
+      {
+        \tl_if_empty:NF \l__mttb_title_tl
+          {\noindent\textbf{\tl_use:N \l__mttb_title_tl}\par\nobreak\smallskip}
+        \use:e {\exp_not:N \begin{tabular}{\exp_not:V \l__mttb_raw_colspec_tl}}
+        \str_case:Vn \l__mttb_rules_tl
+          {{booktabs}{\toprule}{grid}{\hline}{horizontal}{\hline}}
+        \tl_if_empty:NF \l__mttb_eff_fill_tl
+          {\exp_args:NV \rowcolor \l__mttb_eff_fill_tl}
+        #2\\
+        \str_if_eq:VnTF \l__mttb_head_div_tl {double}
+          {\hline\hline}
+          {\str_case:Vn \l__mttb_rules_tl {{booktabs}{\midrule}{grid}{\hline}{horizontal}{\hline}}}
+      }
+  }
+\cs_new:Npn \__mttb_raw_end_rule:
+  {
+    \bool_if:NTF \l__mttb_double_bottom_bool
+      {\hline\hline}
+      {\str_case:Vn \l__mttb_rules_tl {{booktabs}{\bottomrule}{grid}{\hline}{horizontal}{\hline}}}
+  }
+\cs_new:Npn \TableBasicEndRaw
+  {
+    \bool_if:NTF \l__mttb_raw_mp_bool
+      {\end{longtable}}
+      {\__mttb_raw_end_rule:\end{tabular}}
+    \group_end:
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-table-basic.sty'.
