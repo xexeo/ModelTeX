@@ -1,0 +1,31 @@
+name: Normalize monorepo documentation and inventory
+on:
+  push:
+    branches: [migration/monorepo]
+    paths:
+      - '.github/workflows/normalize-guidance.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  normalize:
+    if: github.ref == 'refs/heads/migration/monorepo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/monorepo
+          fetch-depth: 0
+      - name: Update paths in Markdown guidance and inventory dependencies
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python tools/normalize_guidance.py
+          python tools/audit_packages.py
+          python tools/import_packages.py --verify-only
+          git add -- packages/README.md packages packages.yml README.md TODO.md TODOLIST.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Normalize package guidance and inventory runtime dependency candidates"
+            git push origin HEAD:refs/heads/migration/monorepo
+          fi
