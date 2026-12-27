@@ -10,6 +10,13 @@
   <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-sdl/pt/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -86,17 +93,115 @@
             <span class="pill-tag">EFSM de Protocolo · Moldura de Processo</span>
             <h3>TransportEndpoint: Estados, Temporizadores, Save e Timeout</h3>
             <div class="fig"><img src="../ex-protocol-efsm.png" alt="Diagrama EFSM de protocolo ITU-T Z.100 com Input côncavo, Output convexo, Save, Task e moldura SDLProcess"></div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-sdl}
+\begin{document}
+\begin{sdldiagram}[kind=process,name=TransportEndpoint]
+  \SDLStart[at={(0,8.0)}]{start}{Start}
+  \SDLState[at={(0,6.2)}]{idle}{Idle}
+  \SDLInput[at={(-2.6,4.2)}]{creq}{ConnectReq}
+  \SDLSave[at={(2.6,4.2)}]{savedata}{DataPDU}
+  \SDLTask[at={(-2.6,2.3)}]{settmr}{SET(T1, 5s)\\initSession()}
+  \SDLOutput[at={(-2.6,0.4)}]{ack}{ConnAck}
+  \SDLState[at={(0,-1.4)}]{conn}{Connected}
+  \SDLInput[at={(-2.6,-3.4)}]{datain}{DataPDU}
+  \SDLInput[at={(2.6,-3.4)}]{tout}{T1 (Timeout)}
+  \SDLTask[at={(-2.6,-5.3)}]{deliver}{RESET(T1)\\deliverData()}
+  \SDLOutput[at={(2.6,-5.3)}]{disc}{DiscInd}
+  \SDLState[at={(-2.6,-7.2)}]{conn2}{Connected}
+  \SDLState[at={(2.6,-7.2)}]{idle2}{Idle}
+  \SDLProcess{proc}{TransportEndpoint}{start,idle,creq,savedata,settmr,ack,conn,datain,tout,deliver,disc,conn2,idle2}
+  \SDLFlow{start.s}{idle.n}{}
+  \SDLBranch{idle.s}{creq.n}{}
+  \SDLBranch{idle.s}{savedata.n}{}
+  \SDLFlow{creq.s}{settmr.n}{}
+  \SDLFlow{settmr.s}{ack.n}{}
+  \SDLFlow[route=vh]{ack.s}{conn.w}{}
+  \SDLBranch{conn.s}{datain.n}{}
+  \SDLBranch{conn.s}{tout.n}{}
+  \SDLFlow{datain.s}{deliver.n}{}
+  \SDLFlow{deliver.s}{conn2.n}{}
+  \SDLFlow{tout.s}{disc.n}{}
+  \SDLFlow{disc.s}{idle2.n}{}
+\end{sdldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Procedimentos e Criação Dinâmica</span>
             <h3>CallDispatcher: Decisão, Chamada com Barras, Create e Stop</h3>
             <div class="fig"><img src="../ex-procedure-create.png" alt="Diagrama SDL/GR mostrando losango Decision, chamada Call com barras laterais, Create tracejado e cruz Stop"></div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-sdl}
+\begin{document}
+\begin{sdldiagram}[kind=process,name=CallDispatcher]
+  \SDLStart[at={(0,7.2)}]{pstart}{Start}
+  \SDLState[at={(0,5.4)}]{wait}{Ready}
+  \SDLInput[at={(0,3.5)}]{req}{AuthRequest(id)}
+  \SDLCall[at={(0,1.6)}]{check}{VerifyToken(id)}
+  \SDLDecision[at={(0,-0.5)}]{dec}{valid?}
+  \SDLCreate[at={(-2.7,-2.6)}]{spawn}{Worker(id)}
+  \SDLOutput[at={(-2.7,-4.5)}]{replyok}{GrantAck}
+  \SDLState[at={(-2.7,-6.4)}]{done}{Ready}
+  \SDLOutput[at={(2.7,-2.6)}]{rej}{RejectInd}
+  \SDLTask[at={(2.7,-4.5)}]{cleanup}{logFailure(id)}
+  \SDLStop[at={(2.7,-6.2)}]{halt}
+  \SDLProcess{proc}{CallDispatcher}{pstart,wait,req,check,dec,spawn,replyok,done,rej,cleanup,halt}
+  \SDLFlow{pstart.s}{wait.n}{}
+  \SDLBranch{wait.s}{req.n}{}
+  \SDLFlow{req.s}{check.n}{}
+  \SDLFlow{check.s}{dec.n}{}
+  \SDLFlow[route=hv,label pos=n,label at=0.36]{dec.w}{spawn.n}{true}
+  \SDLFlow{spawn.s}{replyok.n}{}
+  \SDLFlow{replyok.s}{done.n}{}
+  \SDLFlow[route=hv,label pos=n,label at=0.36]{dec.e}{rej.n}{false}
+  \SDLFlow{rej.s}{cleanup.n}{}
+  \SDLFlow{cleanup.s}{halt.n}{}
+\end{sdldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="card wide">
             <span class="pill-tag">Monocromático · Preto e Branco</span>
             <h3>Modo Preto e Branco Puro (<code>\begin{sdldiagram}[monochrome]</code>)</h3>
             <div class="fig"><img src="../ex-monochrome.png" alt="Diagrama ITU-T Z.100 SDL/GR em preto e branco puro"></div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-sdl}
+\begin{document}
+\begin{sdldiagram}[monochrome,name=MonochromeGuard]
+  \SDLStart[at={(0,6.6)}]{s0}{Start}
+  \SDLState[at={(0,4.8)}]{st}{Active}
+  \SDLInput[at={(-2.6,2.8)}]{in1}{Msg(n)}
+  \SDLSave[at={(2.6,2.8)}]{sv}{Hold}
+  \SDLDecision[at={(-2.6,0.8)}]{dec}{$n &gt; 0$?}
+  \SDLCall[at={(-2.6,-1.2)}]{call}{Validate(n)}
+  \SDLOutput[at={(-2.6,-3.1)}]{out}{Accept}
+  \SDLState[at={(-2.6,-5.0)}]{st2}{Active}
+  \SDLTask[at={(2.6,0.8)}]{err}{logError()}
+  \SDLStop[at={(2.6,-1.1)}]{stp}
+  \SDLProcess{p}{MonochromeGuard}{s0,st,in1,sv,dec,call,out,st2,err,stp}
+  \SDLFlow{s0.s}{st.n}{}
+  \SDLBranch{st.s}{in1.n}{}
+  \SDLBranch{st.s}{sv.n}{}
+  \SDLFlow{in1.s}{dec.n}{}
+  \SDLFlow[label pos=e]{dec.s}{call.n}{true}
+  \SDLFlow{call.s}{out.n}{}
+  \SDLFlow{out.s}{st2.n}{}
+  \SDLFlow[label pos=n]{dec.e}{err.w}{false}
+  \SDLFlow{err.s}{stp.n}{}
+\end{sdldiagram}
+\end{document}</code></pre></details>
+</article>
         </div>
       </div>
     </section>
