@@ -1,0 +1,95 @@
+\documentclass{article}
+\usepackage{modeltex-archimate}
+\ExplSyntaxOn
+\msg_new:nnn {archi-test} {failed} {#1}
+\cs_new_protected:Npn \__archi_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {archi-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \ArchiTestAssertModel {m m}
+  {\__archi_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \ArchiTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {archi-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \ArchiTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{archimate}
+  \ArchiServing[label pos=e]{svc.out}{proc.in}{serves}
+  \ModelTeXViewPort{svc}{out}{north}
+  \ModelTeXViewPort{proc}{in}{south}
+  \BusinessProcess[at={(0,2.2)}]{proc}{Handle Claim}
+  \ApplicationService[at={(0,0)}]{svc}{Claim API}
+  \ArchiLayer[layer=business]{lb}{Business}{proc}
+\end{archimate}
+\typeout{ARCHIMATE TEST forward passed}
+
+\begingroup
+\ArchiTestExpectedErrors
+\begin{archimate}
+  \BusinessProcess[at={(0,0)}]{p1}{P1}
+  \BusinessProcess[at={(4,0)}]{p1}{Duplicate}
+  \ArchiServing{p1}{missing}{bad}
+\end{archimate}
+\endgroup
+\typeout{ARCHIMATE TEST invalid passed}
+
+\begin{archimate}
+  \ModelTeXModelElement{dom-app}{ApplicationComponent}{Core Billing}
+  \ApplicationComponent[model=dom-app,bounds={1,0,3.1cm,1.2cm}]{c1}{Billing A}
+  \ApplicationComponent[model=dom-app,bounds={6,0,3.1cm,1.2cm}]{c2}{Billing B}
+  \ArchiFlow[waypoints={(3.5,1.2)},label pos=n]{c1.n}{c2.n}{sync}
+  \ModelTeXViewAnnotation{%
+    \ArchiTestAssertModel{c1}{dom-app}%
+    \ArchiTestAssertModel{c2}{dom-app}%
+    \ArchiTestPosition{c1}{1cm}%
+    \ArchiTestPosition{c2}{6cm}}
+\end{archimate}
+\typeout{ARCHIMATE TEST omgdd passed}
+
+\begin{tikzpicture}
+  \BusinessProcess[at={(0,2)}]{ip}{Immediate}
+  \ApplicationService[at={(0,0)}]{is}{Service}
+  \ArchiServing{is}{ip}{ok}
+\end{tikzpicture}
+\typeout{ARCHIMATE TEST immediate passed}
+
+\begin{archimate}
+  \Plateau[at={(0,2.4)}]{p0}{Baseline}
+  \Gap[at={(4.2,2.4)}]{g1}{Gap}
+  \Plateau[at={(8.4,2.4)}]{p1}{Target}
+  \ArchiAnd[at={(4.2,0.8)}]{j1}
+  \ArchiOr[at={(6.2,0.8)}]{j2}
+  \WorkPackage[at={(2.1,0)}]{wp1}{WP 1}
+  \Deliverable[at={(6.3,0)}]{dl1}{Deliv}
+  \ArchiAssoc{p0}{g1}{}
+  \ArchiAssocDirected{g1}{p1}{}
+  \ArchiTrigger{wp1}{j1}{}
+  \ArchiRealize{j1}{p1}{}
+  \ArchiFlow{wp1}{dl1}{}
+  \ArchiAccess{wp1}{g1}{}
+  \ArchiAccessRead{dl1}{g1}{}
+  \ArchiAccessReadWrite{wp1}{p0}{}
+  \ArchiAccessNone{dl1}{p1}{}
+  \ArchiCompose{p1}{j2}{}
+  \ArchiAggregate{p0}{j1}{}
+  \ArchiSpecialize{dl1}{wp1}{}
+  \ArchiInfluence{g1}{wp1}{-}
+  \ArchiAssign{j2}{dl1}{}
+\end{archimate}
+\typeout{ARCHIMATE TEST relationships passed}
+
+\begin{archimate}
+  \BusinessActor[color=orange!15]{a}{First}
+\end{archimate}
+\begin{archimate}
+  \BusinessActor{a}{Second}
+\end{archimate}
+\begin{tikzpicture}\node[draw] (a) {Plain TikZ};\end{tikzpicture}
+\typeout{ARCHIMATE TEST isolation passed}
+\end{document}

@@ -1,0 +1,57 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-archimate}
+\begin{document}
+\begin{archimate}
+  % Business Layer
+  \BusinessActor[at={(0,9.0)}]{cust}{Customer}
+  \BusinessService[at={(4.4,9.0)}]{bserv}{Claim Registration\\Service}
+  \BusinessRole[at={(8.8,9.0)}]{role}{Claims Handler}
+
+  \BusinessProcess[at={(0,6.2)}]{p1}{Register Claim}
+  \BusinessProcess[at={(4.4,6.2)}]{p2}{Assess Damage}
+  \BusinessProcess[at={(8.8,6.2)}]{p3}{Pay Claim}
+
+  % Application Layer
+  \ApplicationService[at={(0,2.7)}]{as1}{CRM Service}
+  \ApplicationService[at={(4.4,2.7)}]{as2}{Claim Admin\\Service}
+  \ApplicationService[at={(8.8,2.7)}]{as3}{Payment Service}
+
+  \ApplicationComponent[at={(0,0.6)}]{ac1}{CRM System}
+  \ApplicationComponent[at={(4.4,0.6)}]{ac2}{Policy \& Claim\\Admin}
+  \ApplicationComponent[at={(8.8,0.6)}]{ac3}{Financial App}
+
+  % Technology Layer
+  \TechnologyService[at={(2.2,-2.6)}]{ts1}{Database Hosting\\Service}
+  \TechnologyService[at={(6.6,-2.6)}]{ts2}{Transaction\\Hosting Service}
+
+  \TechnologyNode[at={(2.2,-4.8)}]{tn1}{HQ App Server}
+  \TechnologyNode[at={(6.6,-4.8)}]{tn2}{Back-Office\\Mainframe}
+
+  % Automatic Layer Bands first, then nested Group so it sits cleanly inside layB
+  \ArchiLayer[layer=business,pad=14pt]{layB}{Business Layer}{cust,bserv,role,p1,p2,p3}
+  \ArchiGroup[layer=business,fill=archiBusinessFill!45,pad=7pt,top pad=16pt]{grpClaim}{Handle Claim (Business Process)}{p1,p2,p3}
+  \ArchiLayer[layer=application]{layA}{Application Layer}{as1,as2,as3,ac1,ac2,ac3}
+  \ArchiLayer[layer=technology]{layT}{Technology Layer}{ts1,ts2,tn1,tn2}
+
+  % Relationships
+  \ArchiServing[label pos=n]{bserv}{cust}{serving}
+  \ArchiRealize[label pos=e]{grpClaim.north}{bserv.south}{realizes}
+  \ArchiAssign[label pos=e]{role.south}{p3.north}{}
+  \ArchiTrigger{p1}{p2}{}
+  \ArchiTrigger{p2}{p3}{}
+
+  \ArchiServing{as1.north}{p1.south}{}
+  \ArchiServing{as2.north}{p2.south}{}
+  \ArchiServing{as3.north}{p3.south}{}
+  \ArchiRealize{ac1}{as1}{}
+  \ArchiRealize{ac2}{as2}{}
+  \ArchiRealize{ac3}{as3}{}
+
+  \ArchiServing{ts1.north}{ac1.south}{}
+  \ArchiServing{ts1.north}{ac2.south}{}
+  \ArchiServing{ts2.north}{ac2.south}{}
+  \ArchiServing{ts2.north}{ac3.south}{}
+  \ArchiRealize{tn1}{ts1}{}
+  \ArchiRealize{tn2}{ts2}{}
+\end{archimate}
+\end{document}
