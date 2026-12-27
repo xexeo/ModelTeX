@@ -1,0 +1,1587 @@
+% \iffalse meta-comment
+%
+% modeltex-trace.dtx -- Distributed Systems Space-Time Diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-trace.ins
+%      to generate modeltex-trace.sty and modeltex-trace-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-trace.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-trace}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-trace.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-trace.sty}
+% \title{The \textsf{modeltex-trace} package\\\large Distributed Systems Space-Time Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-trace} typesets distributed systems space-time diagrams over the OMG
+% Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base},
+% supporting Lamport logical-clock space-time diagrams (Lamport 1978), Vector Clocks,
+% causal happens-before message arrows, lost messages, process crash stops, execution or
+% critical-section intervals, and Chandy--Lamport snapshot markers alongside consistent and
+% inconsistent global cuts (Chandy and Lamport 1985). The package provides Phase~1 identifier
+% and endpoint validation, domain-element binding (\texttt{model=}), semantic ports
+% (\cs{ModelTeXViewPort}), scoped \cs{ModelTeXSetStyle} restyling, strict pure
+% black-and-white \texttt{monochrome} output, and dual-engine compatibility in
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Space-Time Concepts}
+%
+% Distributed systems reasoning relies on space-time diagrams to visualize partial causal
+% orders, scalar Lamport clocks (Lamport 1978), vector clock tuples, message loss, crash
+% failures, and global state cuts (Chandy and Lamport 1985). Authoring these figures in
+% raw TikZ requires repetitive coordinate bookkeeping for process rows, event dots,
+% non-overlapping clock badges, vertical-tangent cut frontiers, and black-and-white print
+% variants. \textsf{modeltex-trace} replaces manual coordinate boilerplate with a
+% declarative API anchored by process and event identifiers inside \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-trace} delegates two-phase collection, identifier and endpoint
+% validation, domain-element binding, style registries, semantic port resolution, and
+% connector routing to \textsf{modeltex-base}, while owning timeline geometry, event
+% markers, non-colliding clock badges, interval bars, crash/loss indicators, and smooth
+% global-cut curves.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-trace}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-trace}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Processes, events, cuts, causal messages\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & \texttt{row sep}, \texttt{time scale}, cut extensions\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{tracediagram} (\texttt{trace/spacetime})\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Event glyphs, clock pills, cut curves, crash \texttimes\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of Core Commands}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Core commands provided by \textsf{modeltex-trace}.}
+% \begin{tabular}{@{}p{3.6cm}p{8.4cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Semantic Role}\\
+% \midrule
+% \cs{TraceProcess} & Horizontal process timeline with left label and stored $y$-row\\
+% \cs{TraceCrash} & Crash-stop \texttimes{} marker and optional dashed post-crash tail\\
+% \cs{TraceEvent} & Local, send, receive, or snapshot dot with Lamport/vector clock\\
+% \cs{TraceInterval} & Shaded execution or critical-section bar on a timeline\\
+% \cs{TraceMsg} & Solid diagonal causal happens-before message arrow\\
+% \cs{TraceMarker} & Dashed Chandy--Lamport snapshot marker arrow\\
+% \cs{TraceLostMsg} & Diagonal message arrow terminating in a mid-flight \texttimes\\
+% \cs{TraceCut} & Smooth consistent or inconsistent global-cut frontier\\
+% \cs{TraceTimeAxis} & Subtle horizontal time axis below the bottom process row\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Layering, Edge Cases, and Diagnostics}
+%
+% Every \texttt{tracediagram} environment executes inside a local TeX group. Options
+% (\texttt{monochrome}, \texttt{row sep=}, \texttt{time scale=}, \texttt{name=}, and TikZ
+% picture keys), process coordinates, and \cs{colorlet} overrides never leak into subsequent
+% diagrams or plain \texttt{tikzpicture} environments. Rendering obeys a deterministic layer
+% hierarchy: process timelines sit on the \texttt{background} layer, execution interval bars
+% cover their timeline span on \texttt{background}, global-cut curves cross timelines and
+% intervals on \texttt{background}, and event dots, clock badges, interval labels, causal
+% arrows, crash/loss crosses, cut labels, and the time axis render cleanly on the main
+% layer.
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Collision-free event labels and clocks:} When an event carries both a
+%     \meta{label} and \texttt{clock=} or \texttt{vclock=}, leaving \texttt{clock pos=auto}
+%     places the clock pill on the opposite side of \texttt{label pos}. Explicit same-side
+%     placement stacks the clock pill cleanly beyond the event label without overlap.
+%   \item \textbf{Crash truncation:} \cs{TraceCrash} records the crash time during
+%     collection so \cs{TraceProcess} halts the solid timeline cleanly at the \texttimes{}
+%     marker and appends a dashed post-crash tail.
+%   \item \textbf{Arbitrary cut point ordering:} \cs{TraceCut} sorts \texttt{proc/t} pairs
+%     top-to-bottom by process $y$-coordinate and connects consecutive rows with
+%     vertical-tangent cubic B\'ezier curves, preventing horizontal overshoot or zig-zags.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, unknown
+%     process or event endpoints, and invalid \texttt{model=} references fail in Phase~1 and
+%     suppress TikZ rendering.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Space-Time Diagram with Lamport Clocks}
+%
+% The minimal example below places two processes, three events with Lamport scalar clocks,
+% a causal message arrow, and a time axis.
+%
+% \begin{modeltexmanualexample}
+% \begin{tracediagram}
+%   \TraceProcess[row=0,length=7]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=7]{p2}{$P_2$}
+%   \TraceEvent[clock=1,kind=send]{e1}{p1}{1.5}{$e_1$}
+%   \TraceEvent[clock=2,kind=recv]{e2}{p2}{3.8}{$e_2$}
+%   \TraceEvent[clock=3,kind=local]{e3}{p2}{5.5}{$e_3$}
+%   \TraceMsg{e1}{e2}{$m_1$}
+%   \TraceTimeAxis[label={Logical Time $t$}]{7}
+% \end{tracediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{tracediagram}
+%   \TraceProcess[row=0,length=7]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=7]{p2}{$P_2$}
+%   \TraceEvent[clock=1,kind=send]{e1}{p1}{1.5}{$e_1$}
+%   \TraceEvent[clock=2,kind=recv]{e2}{p2}{3.8}{$e_2$}
+%   \TraceEvent[clock=3,kind=local]{e3}{p2}{5.5}{$e_3$}
+%   \TraceMsg{e1}{e2}{$m_1$}
+%   \TraceTimeAxis[label={Logical Time $t$}]{7}
+% \end{tracediagram}
+% \end{center}
+%
+% \subsection{Lamport Clocks, Lost Messages, and Process Crash}
+%
+% Three processes exchange causal messages with scalar Lamport clocks (\texttt{clock=}),
+% illustrate message loss via \cs{TraceLostMsg}, and model a crash-stop failure on $P_3$
+% via \cs{TraceCrash}.
+%
+% \begin{modeltexmanualexample}
+% \begin{tracediagram}
+%   \TraceProcess[row=0,length=10]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=10]{p2}{$P_2$}
+%   \TraceProcess[row=2,length=10]{p3}{$P_3$}
+%   \TraceEvent[clock=1,kind=send]{e11}{p1}{1.2}{$e_{1,1}$}
+%   \TraceEvent[clock=2,kind=local]{e12}{p1}{3.8}{$e_{1,2}$}
+%   \TraceEvent[clock=5,kind=recv]{e13}{p1}{7.6}{$e_{1,3}$}
+%   \TraceEvent[clock=1,kind=local]{e21}{p2}{1.0}{$e_{2,1}$}
+%   \TraceEvent[clock=2,kind=recv]{e22}{p2}{3.0}{$e_{2,2}$}
+%   \TraceEvent[clock=3,kind=send]{e23}{p2}{4.8}{$e_{2,3}$}
+%   \TraceEvent[clock=4,kind=send]{e24}{p2}{6.2}{$e_{2,4}$}
+%   \TraceEvent[clock=1,kind=send]{e31}{p3}{2.0}{$e_{3,1}$}
+%   \TraceEvent[clock=4,kind=recv]{e32}{p3}{6.3}{$e_{3,2}$}
+%   \TraceCrash[label={crash}]{p3}{8.0}
+%   \TraceMsg{e11}{e22}{$m_1$}
+%   \TraceMsg{e24}{e13}{$m_3$}
+%   \TraceMsg{e23}{e32}{$m_2$}
+%   \TraceLostMsg{e31}{p2}{4.2}{$m_{\text{lost}}$}
+%   \TraceTimeAxis[label={Time $t$}]{10}
+% \end{tracediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{tracediagram}
+%   \TraceProcess[row=0,length=10]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=10]{p2}{$P_2$}
+%   \TraceProcess[row=2,length=10]{p3}{$P_3$}
+%   \TraceEvent[clock=1,kind=send]{e11}{p1}{1.2}{$e_{1,1}$}
+%   \TraceEvent[clock=2,kind=local]{e12}{p1}{3.8}{$e_{1,2}$}
+%   \TraceEvent[clock=5,kind=recv]{e13}{p1}{7.6}{$e_{1,3}$}
+%   \TraceEvent[clock=1,kind=local]{e21}{p2}{1.0}{$e_{2,1}$}
+%   \TraceEvent[clock=2,kind=recv]{e22}{p2}{3.0}{$e_{2,2}$}
+%   \TraceEvent[clock=3,kind=send]{e23}{p2}{4.8}{$e_{2,3}$}
+%   \TraceEvent[clock=4,kind=send]{e24}{p2}{6.2}{$e_{2,4}$}
+%   \TraceEvent[clock=1,kind=send]{e31}{p3}{2.0}{$e_{3,1}$}
+%   \TraceEvent[clock=4,kind=recv]{e32}{p3}{6.3}{$e_{3,2}$}
+%   \TraceCrash[label={crash}]{p3}{8.0}
+%   \TraceMsg{e11}{e22}{$m_1$}
+%   \TraceMsg{e24}{e13}{$m_3$}
+%   \TraceMsg{e23}{e32}{$m_2$}
+%   \TraceLostMsg{e31}{p2}{4.2}{$m_{\text{lost}}$}
+%   \TraceTimeAxis[label={Time $t$}]{10}
+% \end{tracediagram}}
+% \end{center}
+%
+% \subsection{Vector Clocks and Chandy--Lamport Global Cuts}
+%
+% This diagram combines vector clock tuples (\texttt{vclock=}), snapshot state markers
+% (\texttt{kind=snapshot}), dashed Chandy--Lamport marker messages (\cs{TraceMarker}), a
+% consistent global cut (\texttt{consistent}), and an inconsistent cut
+% (\texttt{inconsistent}) whose frontier includes the receipt of $m_2$ without its send.
+%
+% \begin{modeltexmanualexample}
+% \begin{tracediagram}[row sep=2.0cm]
+%   \TraceProcess[row=0,length=10.5]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=10.5]{p2}{$P_2$}
+%   \TraceProcess[row=2,length=10.5]{p3}{$P_3$}
+%   \TraceEvent[kind=snapshot,vclock={(1,0,0)}]{s1}{p1}{1.3}{snap}
+%   \TraceEvent[kind=send,vclock={(2,0,0)}]{e12}{p1}{3.4}{$e_{1,2}$}
+%   \TraceEvent[kind=recv,vclock={(3,2,1)}]{e13}{p1}{8.5}{$e_{1,3}$}
+%   \TraceEvent[kind=snapshot,vclock={(1,1,0)}]{s2}{p2}{3.0}{snap}
+%   \TraceEvent[kind=send,vclock={(1,2,0)}]{e22}{p2}{4.8}{$e_{2,2}$}
+%   \TraceEvent[kind=send,vclock={(1,3,0)}]{e23}{p2}{6.8}{$e_{2,3}$}
+%   \TraceEvent[kind=snapshot,vclock={(1,1,1)}]{s3}{p3}{4.6}{snap}
+%   \TraceEvent[kind=recv,vclock={(1,2,2)}]{e32}{p3}{6.5}{$e_{3,2}$}
+%   \TraceMarker{s1}{s2}{marker}
+%   \TraceMarker{s2}{s3}{marker}
+%   \TraceMsg{e22}{e32}{$m_1$}
+%   \TraceMsg{e23}{e13}{$m_2$}
+%   \TraceCut[consistent,label={Consistent Cut $C_1$},label pos=top]{c1}{p1/2.4, p2/3.9, p3/5.4}
+%   \TraceCut[inconsistent,label={Inconsistent Cut $C_2$},label pos=bottom]{c2}{p1/9.4, p2/5.9, p3/7.5}
+%   \TraceTimeAxis[label={Time $t$}]{10.5}
+% \end{tracediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{tracediagram}[row sep=2.0cm]
+%   \TraceProcess[row=0,length=10.5]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=10.5]{p2}{$P_2$}
+%   \TraceProcess[row=2,length=10.5]{p3}{$P_3$}
+%   \TraceEvent[kind=snapshot,vclock={(1,0,0)}]{s1}{p1}{1.3}{snap}
+%   \TraceEvent[kind=send,vclock={(2,0,0)}]{e12}{p1}{3.4}{$e_{1,2}$}
+%   \TraceEvent[kind=recv,vclock={(3,2,1)}]{e13}{p1}{8.5}{$e_{1,3}$}
+%   \TraceEvent[kind=snapshot,vclock={(1,1,0)}]{s2}{p2}{3.0}{snap}
+%   \TraceEvent[kind=send,vclock={(1,2,0)}]{e22}{p2}{4.8}{$e_{2,2}$}
+%   \TraceEvent[kind=send,vclock={(1,3,0)}]{e23}{p2}{6.8}{$e_{2,3}$}
+%   \TraceEvent[kind=snapshot,vclock={(1,1,1)}]{s3}{p3}{4.6}{snap}
+%   \TraceEvent[kind=recv,vclock={(1,2,2)}]{e32}{p3}{6.5}{$e_{3,2}$}
+%   \TraceMarker{s1}{s2}{marker}
+%   \TraceMarker{s2}{s3}{marker}
+%   \TraceMsg{e22}{e32}{$m_1$}
+%   \TraceMsg{e23}{e13}{$m_2$}
+%   \TraceCut[consistent,label={Consistent Cut $C_1$},label pos=top]{c1}{p1/2.4, p2/3.9, p3/5.4}
+%   \TraceCut[inconsistent,label={Inconsistent Cut $C_2$},label pos=bottom]{c2}{p1/9.4, p2/5.9, p3/7.5}
+%   \TraceTimeAxis[label={Time $t$}]{10.5}
+% \end{tracediagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome}) with Intervals}
+%
+% Passing \texttt{monochrome} restricts every fill, stroke, clock pill, interval bar, and
+% cut line to pure black and white. Distinct geometries---filled local dots, double-ringed
+% send dots, hollow ringed receive dots, diamond snapshots, dashed consistent cuts, and
+% densely dotted inconsistent cuts---preserve full semantic clarity without color.
+%
+% \begin{modeltexmanualexample}
+% \begin{tracediagram}[monochrome,row sep=1.9cm]
+%   \TraceProcess[row=0,length=9.5]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=9.5]{p2}{$P_2$}
+%   \TraceProcess[row=2,length=9.5]{p3}{$P_3$}
+%   \TraceInterval[label pos=above]{cs1}{p2}{3.2}{6.0}{Critical Section}
+%   \TraceEvent[clock=1,kind=send]{e1}{p1}{1.2}{$e_1$}
+%   \TraceEvent[clock=2,kind=recv]{e2}{p2}{2.5}{$e_2$}
+%   \TraceEvent[clock=3,kind=local]{e3}{p2}{4.6}{$e_3$}
+%   \TraceEvent[clock=4,kind=send]{e4}{p2}{6.6}{$e_4$}
+%   \TraceEvent[clock=5,kind=recv]{e5}{p3}{8.1}{$e_5$}
+%   \TraceCrash[label={fail}]{p1}{7.0}
+%   \TraceMsg{e1}{e2}{$m_{\text{req}}$}
+%   \TraceMsg{e4}{e5}{$m_{\text{rel}}$}
+%   \TraceCut[consistent,label={Consistent Cut $C$}]{c1}{p1/5.2, p2/3.6, p3/4.0}
+%   \TraceTimeAxis[label={Time $t$}]{9.5}
+% \end{tracediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{tracediagram}[monochrome,row sep=1.9cm]
+%   \TraceProcess[row=0,length=9.5]{p1}{$P_1$}
+%   \TraceProcess[row=1,length=9.5]{p2}{$P_2$}
+%   \TraceProcess[row=2,length=9.5]{p3}{$P_3$}
+%   \TraceInterval[label pos=above]{cs1}{p2}{3.2}{6.0}{Critical Section}
+%   \TraceEvent[clock=1,kind=send]{e1}{p1}{1.2}{$e_1$}
+%   \TraceEvent[clock=2,kind=recv]{e2}{p2}{2.5}{$e_2$}
+%   \TraceEvent[clock=3,kind=local]{e3}{p2}{4.6}{$e_3$}
+%   \TraceEvent[clock=4,kind=send]{e4}{p2}{6.6}{$e_4$}
+%   \TraceEvent[clock=5,kind=recv]{e5}{p3}{8.1}{$e_5$}
+%   \TraceCrash[label={fail}]{p1}{7.0}
+%   \TraceMsg{e1}{e2}{$m_{\text{req}}$}
+%   \TraceMsg{e4}{e5}{$m_{\text{rel}}$}
+%   \TraceCut[consistent,label={Consistent Cut $C$}]{c1}{p1/5.2, p2/3.6, p3/4.0}
+%   \TraceTimeAxis[label={Time $t$}]{9.5}
+% \end{tracediagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{tracediagram}\texttt{\textbackslash begin\{tracediagram\}[opts]...\textbackslash end\{tracediagram\}}
+%     opens an OMG~DD~1.1 diagram of kind \texttt{trace/spacetime}. Supported options:
+%     \begin{itemize}
+%       \item \texttt{monochrome}: enforces pure black-and-white output across all elements;
+%       \item \texttt{row sep=}\meta{dim} (default \texttt{1.8cm}): vertical spacing between
+%         consecutive process rows;
+%       \item \texttt{time scale=}\meta{num} (default \texttt{1.0}): horizontal multiplier
+%         applied to every time coordinate and timeline length;
+%       \item \texttt{name=}\meta{title}: sets \cs{ModelTeXDiagramName};
+%       \item arbitrary TikZ \texttt{tikzpicture} keys (e.g.\ \texttt{scale=}, \texttt{font=}).
+%     \end{itemize}
+% \end{itemize}
+%
+% \subsection{Process Timelines and Crash Stops}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TraceProcess}\cs{TraceProcess}\oarg{opts}\marg{id}\marg{label}
+%     --- Draws a horizontal timeline arrow from $x=0$ to $x=\meta{length}\times\texttt{time scale}$
+%     at vertical row \texttt{row} ($y = -\texttt{row}\times\texttt{row sep}$, or explicit
+%     \texttt{y=}\meta{dim}), with the process label box anchored at $x=-0.35\,\mathrm{cm}$.
+%     Registers \meta{id} as a diagram node and records its $y$-coordinate for events,
+%     intervals, crashes, and cuts. Options: \texttt{row=}\meta{n}, \texttt{length=}\meta{num}
+%     (default \texttt{10}), \texttt{y=}\meta{dim}, \texttt{at=}, \texttt{bounds=},
+%     \texttt{model=}, \texttt{shared style=}, \texttt{color=}, and TikZ node keys.
+%   \item[] \DescribeMacro{\TraceCrash}\cs{TraceCrash}\oarg{opts}\marg{procId}\marg{t}
+%     --- Places a bold \texttimes{} crash-stop marker on \meta{procId} at time \meta{t},
+%     halting the solid timeline at \meta{t} and appending a dashed post-crash tail. Options:
+%     \texttt{tail=auto\textbar{}none\textbar{}}\meta{num} (default \texttt{auto}),
+%     \texttt{label=}\meta{text}, \texttt{label pos=above\textbar{}below} (default
+%     \texttt{above}), \texttt{shared style=}, and \texttt{color=}.
+% \end{itemize}
+%
+% \subsection{Events, Logical/Vector Clocks, and Intervals}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TraceEvent}\cs{TraceEvent}\oarg{opts}\marg{id}\marg{procId}\marg{t}\marg{label}
+%     --- Places an event glyph on \meta{procId} at time \meta{t} and registers \meta{id}
+%     as a diagram node. Options:
+%     \begin{itemize}
+%       \item \texttt{kind=local\textbar{}send\textbar{}recv\textbar{}snapshot} (default
+%         \texttt{local}): filled dot, accent-filled (double-ringed in monochrome) dot,
+%         accent-ringed hollow circle, or diamond snapshot marker;
+%       \item \texttt{clock=}\meta{val}: draws a Lamport scalar timestamp pill
+%         (\texttt{C=}\meta{val} by default, customizable via \texttt{clock prefix=});
+%       \item \texttt{vclock=}\marg{tuple}: draws a vector clock tuple pill (e.g.\
+%         \texttt{\{(2,1,0)\}});
+%       \item \texttt{label pos=above\textbar{}below} (default \texttt{above}) and
+%         \texttt{clock pos=auto\textbar{}above\textbar{}below} (default \texttt{auto},
+%         placing clocks opposite \texttt{label pos} to prevent collisions);
+%       \item \texttt{model=}, \texttt{shared style=}, \texttt{color=}, \texttt{at=},
+%         \texttt{bounds=}, and TikZ node keys.
+%     \end{itemize}
+%   \item[] \DescribeMacro{\TraceInterval}\cs{TraceInterval}\oarg{opts}\marg{id}\marg{procId}\marg{t1}\marg{t2}\marg{label}
+%     --- Draws a shaded execution or critical-section bar along \meta{procId} from
+%     \meta{t1} to \meta{t2} on the background layer over the timeline. Options:
+%     \texttt{label pos=above\textbar{}below\textbar{}inside} (default \texttt{above}),
+%     \texttt{height=}\meta{dim} (default \texttt{4.6mm}), \texttt{shared style=}, and
+%     \texttt{color=}.
+% \end{itemize}
+%
+% \subsection{Causal Messages, Snapshot Markers, and Lost Messages}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TraceMsg}\cs{TraceMsg}\oarg{opts}\marg{fromEventId}\marg{toEventId}\marg{label}
+%     --- Draws a diagonal causal happens-before arrow from \meta{fromEventId} to
+%     \meta{toEventId}. Supports all \textsf{modeltex-base} connector options
+%     (\texttt{label pos=}, \texttt{label at=}, \texttt{label align=}, \texttt{route=},
+%     \texttt{bend=}, \texttt{waypoints=}, \texttt{shared style=}, \texttt{start marker=},
+%     \texttt{end marker=}) and semantic ports.
+%   \item[] \DescribeMacro{\TraceMarker}\cs{TraceMarker}\oarg{opts}\marg{fromEventId}\marg{toEventId}\marg{label}
+%     --- Draws a dashed Chandy--Lamport snapshot marker arrow between events with the same
+%     connector options as \cs{TraceMsg}.
+%   \item[] \DescribeMacro{\TraceLostMsg}\cs{TraceLostMsg}\oarg{opts}\marg{fromEventId}\marg{toProcId}\marg{tLost}\marg{label}
+%     --- Draws a diagonal message arrow departing \meta{fromEventId} toward \meta{toProcId}
+%     and terminating mid-flight at time \meta{tLost} with a bold \texttimes{} marker.
+%     Option \texttt{frac=}\meta{num} (default \texttt{0.62}) sets the vertical fraction
+%     toward \meta{toProcId}.
+% \end{itemize}
+%
+% \subsection{Global Cuts and Time Axis}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TraceCut}\cs{TraceCut}\oarg{opts}\marg{id}\marg{p1/t1, p2/t2, \dots}
+%     --- Draws a smooth frontier curve passing vertically through $(t_i, y(p_i))$ for each
+%     process/time pair and extending beyond the topmost and bottommost rows by
+%     \texttt{extend=}\meta{dim} (default \texttt{0.55cm}). Options: \texttt{consistent}
+%     (default, dashed emerald in color / dashed black in monochrome), \texttt{inconsistent}
+%     (dash-dotted crimson in color / densely dotted thick black in monochrome),
+%     \texttt{label=}\meta{text}, \texttt{label pos=top\textbar{}bottom} (default
+%     \texttt{top}), \texttt{shared style=}, and \texttt{color=}.
+%   \item[] \DescribeMacro{\TraceTimeAxis}\cs{TraceTimeAxis}\oarg{opts}\marg{length}
+%     --- Draws a horizontal time axis arrow below the bottommost process row. Options:
+%     \texttt{label=}\meta{text} (default \texttt{Time \$t\$}),
+%     \texttt{label pos=below\textbar{}right} (default \texttt{below}), \texttt{y=}\meta{dim},
+%     and \texttt{shared style=}.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local TeX
+% group to restyle any element: \texttt{trace/process}, \texttt{trace/timeline},
+% \texttt{trace/event}, \texttt{trace/local}, \texttt{trace/send}, \texttt{trace/recv},
+% \texttt{trace/snapshot}, \texttt{trace/clock}, \texttt{trace/interval},
+% \texttt{trace/msg}, \texttt{trace/marker}, \texttt{trace/lost}, \texttt{trace/crash},
+% \texttt{trace/cut}, and \texttt{trace/axis}.
+%
+% \subsection{Verification and Executable Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-trace.ins}
+% extracts \texttt{modeltex-trace-tests.tex}, an executable 6-test verification suite
+% validated on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{trace-lamport}):} Exercises \cs{TraceProcess},
+%     \cs{TraceEvent} (\texttt{local}, \texttt{send}, \texttt{recv}) with \texttt{clock=},
+%     \cs{TraceMsg}, \cs{TraceLostMsg}, and \cs{TraceTimeAxis}. Success verifies timeline
+%     spacing, clock pills, and message routing.
+%   \item \textbf{Test~2 (\texttt{trace-vector-cuts}):} Exercises \texttt{vclock=},
+%     \texttt{kind=snapshot}, \cs{TraceMarker}, and both \texttt{consistent} and
+%     \texttt{inconsistent} \cs{TraceCut} frontiers (including out-of-order cut pairs).
+%   \item \textbf{Test~3 (\texttt{trace-intervals-crash}):} Exercises \cs{TraceInterval}
+%     (\texttt{above}, \texttt{below}, \texttt{inside}), \cs{TraceCrash} (truncation and
+%     dashed post-crash tail), and \texttt{time scale=}.
+%   \item \textbf{Test~4 (\texttt{trace-invalid}):} Redirects \texttt{modeltex} errors to
+%     warnings and intentionally triggers a duplicate process ID, a duplicate event ID, an
+%     unknown \cs{TraceMsg} endpoint, an unknown \cs{TraceEvent} process, and an unknown
+%     \cs{TraceCut} process. Success proves Phase~1 validation suppresses TikZ errors.
+%   \item \textbf{Test~5 (\texttt{trace-mono}):} Exercises \texttt{monochrome} across all
+%     four event kinds, clock pills, intervals, crash markers, marker arrows, lost messages,
+%     consistent and inconsistent cuts.
+%   \item \textbf{Test~6 (\texttt{trace-omgdd-iso}):} Exercises scoped \cs{ModelTeXSetStyle},
+%     state isolation into a subsequent default diagram and plain \texttt{tikzpicture},
+%     OMG~DD~1.1 \cs{ModelTeXModelElement} binding, semantic \cs{ModelTeXViewPort}, and
+%     \texttt{waypoints=}.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item L.~Lamport, ``Time, clocks, and the ordering of events in a distributed system,''
+%     \emph{Communications of the ACM}, vol.~21, no.~7, pp.~558--565, 1978.
+%     DOI: \href{https://doi.org/10.1145/359545.359563}{\texttt{10.1145/359545.359563}}
+%     (verified via \texttt{doi.org}).
+%   \item K.~M.~Chandy and L.~Lamport, ``Distributed snapshots: determining global states of
+%     distributed systems,'' \emph{ACM Transactions on Computer Systems}, vol.~3, no.~1,
+%     pp.~63--75, 1985.
+%     DOI: \href{https://doi.org/10.1145/214451.214456}{\texttt{10.1145/214451.214456}}
+%     (verified via \texttt{doi.org}).
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015 (no DOI assigned; specification at
+%     \url{https://www.omg.org/spec/DD/1.1/}).
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% The package requires \textsf{modeltex-base} and loads TikZ libraries \texttt{arrows.meta},
+% \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, \texttt{positioning}, and
+% \texttt{shapes.geometric}. All strokes, fills, badges, and cut frontiers bind to semantic
+% \cs{colorlet} aliases so \cs{trace@apply@mono} switches every element to strict black and
+% white inside the active TeX group without affecting subsequent diagrams.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-trace}[2026/12/21 v0.1.0 Distributed Systems Space-Time Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric}
+\definecolor{traceink}{HTML}{1B2540}
+\definecolor{tracetimeline}{HTML}{334155}
+\definecolor{traceprocf}{HTML}{F8FAFC}
+\definecolor{traceprocd}{HTML}{475569}
+\definecolor{tracesend}{HTML}{0E6BA8}
+\definecolor{tracesendf}{HTML}{0E6BA8}
+\definecolor{tracerecv}{HTML}{0F766E}
+\definecolor{tracesnap}{HTML}{B45309}
+\definecolor{tracesnapf}{HTML}{FEF3C7}
+\definecolor{tracecons}{HTML}{047857}
+\definecolor{traceincons}{HTML}{BE123C}
+\definecolor{tracelost}{HTML}{BE123C}
+\definecolor{traceintd}{HTML}{1D4ED8}
+\definecolor{traceintf}{HTML}{DBEAFE}
+\definecolor{traceclkd}{HTML}{94A3B8}
+\definecolor{traceclkf}{HTML}{F8FAFC}
+\definecolor{tracemuted}{HTML}{64748B}
+\colorlet{trace@ink}{traceink}
+\colorlet{trace@timeline}{tracetimeline}
+\colorlet{trace@procdraw}{traceprocd}
+\colorlet{trace@procfill}{traceprocf}
+\colorlet{trace@localdraw}{traceink}
+\colorlet{trace@localfill}{traceink}
+\colorlet{trace@senddraw}{tracesend}
+\colorlet{trace@sendfill}{tracesendf}
+\colorlet{trace@recvdraw}{tracerecv}
+\colorlet{trace@recvfill}{white}
+\colorlet{trace@snapdraw}{tracesnap}
+\colorlet{trace@snapfill}{tracesnapf}
+\colorlet{trace@msgdraw}{traceink}
+\colorlet{trace@markerdraw}{tracesnap}
+\colorlet{trace@lostdraw}{tracelost}
+\colorlet{trace@crashdraw}{tracelost}
+\colorlet{trace@crashtail}{tracemuted}
+\colorlet{trace@intdraw}{traceintd}
+\colorlet{trace@intfill}{traceintf}
+\colorlet{trace@cutcons}{tracecons}
+\colorlet{trace@cutincons}{traceincons}
+\colorlet{trace@clockdraw}{traceclkd}
+\colorlet{trace@clockfill}{traceclkf}
+\colorlet{trace@clockink}{traceink}
+\colorlet{trace@axisdraw}{tracemuted}
+%    \end{modeltexmanualcode}
+%
+% \cs{trace@apply@mono} overrides every semantic color alias to \texttt{black} or
+% \texttt{white} in the active TeX group, and \cs{trace@sync@mono} ensures that calling
+% \cs{ModelTeXMonochrome} inside the diagram body triggers monochrome aliases before rendering.
+% One OMG~DD diagram kind (\texttt{trace/spacetime}), one marker (\texttt{trace/msg}), and
+% fifteen \cs{ModelTeXDeclareStyle} keys are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@dmono{0}
+\def\trace@apply@mono{%
+  \def\trace@dmono{1}%
+  \colorlet{trace@ink}{black}%
+  \colorlet{trace@timeline}{black}%
+  \colorlet{trace@procdraw}{black}%
+  \colorlet{trace@procfill}{white}%
+  \colorlet{trace@localdraw}{black}%
+  \colorlet{trace@localfill}{black}%
+  \colorlet{trace@senddraw}{black}%
+  \colorlet{trace@sendfill}{black}%
+  \colorlet{trace@recvdraw}{black}%
+  \colorlet{trace@recvfill}{white}%
+  \colorlet{trace@snapdraw}{black}%
+  \colorlet{trace@snapfill}{white}%
+  \colorlet{trace@msgdraw}{black}%
+  \colorlet{trace@markerdraw}{black}%
+  \colorlet{trace@lostdraw}{black}%
+  \colorlet{trace@crashdraw}{black}%
+  \colorlet{trace@crashtail}{black}%
+  \colorlet{trace@intdraw}{black}%
+  \colorlet{trace@intfill}{white}%
+  \colorlet{trace@cutcons}{black}%
+  \colorlet{trace@cutincons}{black}%
+  \colorlet{trace@clockdraw}{black}%
+  \colorlet{trace@clockfill}{white}%
+  \colorlet{trace@clockink}{black}%
+  \colorlet{trace@axisdraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \trace_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\trace@apply@mono} }
+\cs_new_eq:NN \trace@sync@mono \trace_sync_mono:
+\ModelTeXDeclareDiagramKind{trace/spacetime}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\trace@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareMarker{trace/msg}{Stealth[length=2.2mm,width=1.6mm]}
+\ModelTeXDeclareStyle{trace/process}{}
+\ModelTeXDeclareStyle{trace/timeline}{}
+\ModelTeXDeclareStyle{trace/event}{}
+\ModelTeXDeclareStyle{trace/local}{}
+\ModelTeXDeclareStyle{trace/send}{}
+\ModelTeXDeclareStyle{trace/recv}{}
+\ModelTeXDeclareStyle{trace/snapshot}{}
+\ModelTeXDeclareStyle{trace/clock}{}
+\ModelTeXDeclareStyle{trace/interval}{}
+\ModelTeXDeclareStyle{trace/msg}{}
+\ModelTeXDeclareStyle{trace/marker}{}
+\ModelTeXDeclareStyle{trace/lost}{}
+\ModelTeXDeclareStyle{trace/crash}{}
+\ModelTeXDeclareStyle{trace/cut}{}
+\ModelTeXDeclareStyle{trace/axis}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Timelines, Events, Clocks, Intervals, and Cuts}
+%
+% These base styles define the visual geometry for process labels, horizontal timelines,
+% discrete events (\texttt{local}, \texttt{send}, \texttt{recv}, \texttt{snapshot}),
+% scalar/vector clock badges, execution intervals, causal and marker arrows, lost messages,
+% crash markers, consistent/inconsistent cuts, and the time axis. Notice that in monochrome
+% mode, \texttt{send} adds an outer double ring around a filled core so \texttt{local},
+% \texttt{send}, \texttt{recv}, and \texttt{snapshot} remain visually distinct without color.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  trace process/.style={modeltex node,rounded corners=3pt,line width=0.8pt,
+    minimum width=10mm,minimum height=6.8mm,inner xsep=2.6mm,inner ysep=1.4mm,
+    font=\sffamily\bfseries\small,draw=trace@procdraw,fill=trace@procfill,text=trace@ink},
+  trace timeline/.style={draw=trace@timeline,line width=0.85pt,
+    -{Stealth[length=2.2mm,width=1.5mm]}},
+  trace crash tail/.style={draw=trace@crashtail,line width=0.75pt,
+    dashed,dash pattern=on 3pt off 2.5pt},
+  trace event/.style={inner sep=0pt,outer sep=0pt},
+  trace local/.style={trace event,circle,minimum size=5.2pt,
+    draw=trace@localdraw,fill=trace@localfill,line width=0.8pt},
+  trace send/.style={trace event,circle,minimum size=5.8pt,
+    draw=trace@senddraw,fill=trace@sendfill,line width=0.9pt},
+  trace send mono/.style={trace event,circle,minimum size=4.6pt,
+    draw=black,fill=black,double=white,double distance=1.1pt,line width=0.8pt},
+  trace recv/.style={trace event,circle,minimum size=6.0pt,
+    draw=trace@recvdraw,fill=trace@recvfill,line width=1.45pt},
+  trace snapshot/.style={trace event,diamond,minimum size=7.8pt,
+    draw=trace@snapdraw,fill=trace@snapfill,line width=1.05pt},
+  trace event label/.style={font=\sffamily\scriptsize,text=trace@ink,
+    fill=white,inner xsep=1.4pt,inner ysep=1.0pt,rounded corners=1.2pt,align=center},
+  trace clock badge/.style={font=\sffamily\scriptsize,text=trace@clockink,
+    draw=trace@clockdraw,fill=trace@clockfill,line width=0.55pt,
+    rounded corners=2pt,inner xsep=2.2pt,inner ysep=1.0pt,align=center},
+  trace interval/.style={draw=trace@intdraw,fill=trace@intfill,
+    line width=0.85pt,rounded corners=2pt},
+  trace interval label/.style={font=\sffamily\scriptsize\bfseries,text=trace@intdraw,
+    fill=white,inner xsep=1.8pt,inner ysep=1.0pt,rounded corners=1.2pt,align=center},
+  trace msg/.style={modeltex link,draw=trace@msgdraw,text=trace@ink,line width=0.85pt,
+    -{Stealth[length=2.2mm,width=1.6mm]},
+    modeltex label/.append style={fill=white,inner sep=1.3pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  trace marker/.style={modeltex link,draw=trace@markerdraw,text=trace@ink,
+    dashed,dash pattern=on 4pt off 2.5pt,line width=0.9pt,
+    -{Stealth[length=2.2mm,width=1.6mm]},
+    modeltex label/.append style={fill=white,inner sep=1.3pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize}},
+  trace lost/.style={modeltex link,draw=trace@lostdraw,text=trace@ink,line width=0.85pt,
+    arrows={-},
+    modeltex label/.append style={fill=white,inner sep=1.3pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  trace crash/.style={draw=trace@crashdraw,line width=1.45pt,line cap=round},
+  trace crash label/.style={font=\sffamily\itshape\scriptsize,text=trace@crashdraw,
+    fill=white,inner xsep=1.5pt,inner ysep=1.0pt,rounded corners=1.2pt},
+  trace cut consistent/.style={draw=trace@cutcons,dashed,dash pattern=on 5pt off 3pt,
+    line width=1.15pt},
+  trace cut inconsistent/.style={draw=trace@cutincons,
+    dash pattern=on 6pt off 2.5pt on 1.5pt off 2.5pt,line width=1.2pt},
+  trace cut inconsistent mono/.style={draw=black,
+    dash pattern=on 1.6pt off 2.2pt,line width=1.5pt},
+  trace cut label/.style={font=\sffamily\bfseries\scriptsize,fill=white,
+    inner xsep=2.6pt,inner ysep=1.2pt,rounded corners=1.5pt,align=center},
+  trace axis/.style={draw=trace@axisdraw,line width=0.7pt,
+    -{Stealth[length=2.0mm,width=1.4mm]}},
+  trace axis label/.style={font=\sffamily\scriptsize,text=trace@axisdraw,
+    fill=white,inner xsep=2pt,inner ysep=1pt}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment: \texttt{tracediagram}}
+%
+% \cs{trace@begin@diagram} opens a local TeX group, initializes diagram-level geometry state
+% (\texttt{row sep=1.8cm}, \texttt{time scale=1.0}, process bounds, and auto-row counter),
+% and opens \texttt{modeltexdiagram} with kind \texttt{trace/spacetime}.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@dname{}\def\trace@drest{}
+\def\trace@rowsep{1.8cm}\def\trace@timescale{1.0}
+\pgfqkeys{/trace/diagram}{
+  name/.store in=\trace@dname,
+  row sep/.store in=\trace@rowsep,
+  time scale/.store in=\trace@timescale,
+  monochrome/.code={\trace@apply@mono},
+  .unknown/.code={\modeltex@appendopt\trace@drest{#1}}}
+\def\trace@begin@diagram#1{%
+  \begingroup
+  \def\trace@dname{}\def\trace@dmono{0}\def\trace@drest{}%
+  \def\trace@rowsep{1.8cm}\def\trace@timescale{1.0}%
+  \def\trace@nextrow{0}\def\trace@hasbounds{0}%
+  \def\trace@miny{0}\def\trace@maxy{0}\def\trace@maxlen{10}%
+  \pgfqkeys{/trace/diagram}{#1}%
+  \edef\trace@mtargs{kind=trace/spacetime%
+    \ifx\trace@dname\@empty\else,name=\trace@dname\fi
+    \ifnum\trace@dmono=1 ,monochrome\fi
+    \ifx\trace@drest\@empty\else\unexpanded\expandafter{\trace@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\trace@mtargs]}
+\NewDocumentEnvironment{tracediagram}{O{}}
+  {\trace@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Coordinate Utilities and Process Timelines (\cs{TraceProcess}, \cs{TraceCrash})}
+%
+% \cs{trace\_dim\_to\_cm:Nn} converts any TeX dimension (or unitless decimal number) into a
+% floating-point value in centimeters so \texttt{row sep=} and explicit \texttt{y=} options
+% work identically in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}. During collection,
+% \cs{TraceProcess} stores each process's $y$-coordinate and length in diagram-scoped macros
+% and updates vertical bounds before staging the node via \cs{ModelTeXViewShape}.
+% \cs{TraceCrash} records the crash time during collection so \cs{TraceProcess} terminates
+% the solid timeline at $t_{\text{crash}}$ and draws the dashed post-crash tail.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@proc@row{}\def\trace@proc@len{10}\def\trace@proc@y{}
+\def\trace@proc@at{}\def\trace@proc@bdims{}\def\trace@proc@shared{}
+\def\trace@proc@col{}\def\trace@proc@rest{}
+\def\trace@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\trace@proc@at{(#1,#2)}%
+  \def\trace@proc@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/trace/process}{
+  row/.store in=\trace@proc@row,
+  length/.store in=\trace@proc@len,
+  y/.store in=\trace@proc@y,
+  at/.store in=\trace@proc@at,
+  bounds/.code={\trace@parse@bounds#1\@nil},
+  shared style/.store in=\trace@proc@shared,
+  model/.code={},
+  color/.store in=\trace@proc@col,
+  .unknown/.code={\modeltex@appendopt\trace@proc@rest{#1}}}
+\ExplSyntaxOn
+\tl_new:N \l__trace_tmpa_tl
+\tl_new:N \l__trace_tmpb_tl
+\tl_new:N \l__trace_style_tl
+\tl_new:N \l__trace_shared_tl
+\tl_new:N \l__trace_y_tl
+\tl_new:N \l__trace_x_tl
+\cs_new_protected:Npn \trace_dim_to_cm:Nn #1#2
+  {
+    \tl_set:Nx \l__trace_tmpa_tl {#2}
+    \regex_match:nVT {[A-Za-z]} \l__trace_tmpa_tl
+      {\tl_set:Nx \l__trace_tmpa_tl {\fp_eval:n { \dim_to_fp:n {#2} / \dim_to_fp:n {1cm} }}}
+    \tl_set:Nx #1 {\fp_eval:n {\l__trace_tmpa_tl}}
+  }
+\cs_new_protected:Npn \trace_extract_xy:NNn #1#2#3
+  {
+    \tl_set:Nx \l__trace_tmpb_tl {#3}
+    \regex_replace_once:nnN {\A \s* \( \s*} {} \l__trace_tmpb_tl
+    \regex_replace_once:nnN {\s* \) \s* \Z} {} \l__trace_tmpb_tl
+    \seq_set_split:NnV \l_tmpa_seq {,} \l__trace_tmpb_tl
+    \trace_dim_to_cm:Nn #1 {\seq_item:Nn \l_tmpa_seq {1}}
+    \trace_dim_to_cm:Nn #2 {\seq_item:Nn \l_tmpa_seq {2}}
+  }
+\cs_new_protected:Npn \trace_record_process:nn #1#2
+  {
+    \def\trace@proc@row{}\def\trace@proc@len{10}\def\trace@proc@y{}
+    \def\trace@proc@at{}\def\trace@proc@bdims{}\def\trace@proc@shared{}
+    \def\trace@proc@col{}\def\trace@proc@rest{}
+    \pgfqkeys{/trace/process}{#1}
+    \ifx\trace@proc@y\@empty
+      \ifx\trace@proc@at\@empty
+        \ifx\trace@proc@row\@empty
+          \let\trace@proc@row\trace@nextrow
+        \fi
+        \trace_dim_to_cm:Nn \l__trace_tmpa_tl {\trace@rowsep}
+        \tl_set:Nx \l__trace_tmpb_tl {\fp_eval:n { -(\trace@proc@row) * (\l__trace_tmpa_tl) }}
+        \edef\trace@nextrow{\int_eval:n {\trace@proc@row + 1}}
+      \else
+        \trace_extract_xy:NNn \l__trace_tmpa_tl \l__trace_tmpb_tl {\trace@proc@at}
+      \fi
+    \else
+      \trace_dim_to_cm:Nn \l__trace_tmpb_tl {\trace@proc@y}
+    \fi
+    \cs_set:cpn {trace@isproc@#2} {1}
+    \cs_set:cpx {trace@proc@y@#2} {\l__trace_tmpb_tl}
+    \cs_set:cpx {trace@proc@len@#2} {\fp_eval:n {\trace@proc@len}}
+    \int_compare:nNnTF {\trace@hasbounds} = {0}
+      {
+        \def\trace@hasbounds{1}
+        \edef\trace@miny{\l__trace_tmpb_tl}
+        \edef\trace@maxy{\l__trace_tmpb_tl}
+        \edef\trace@maxlen{\fp_eval:n {\trace@proc@len}}
+      }
+      {
+        \edef\trace@miny{\fp_eval:n {min(\trace@miny, \l__trace_tmpb_tl)}}
+        \edef\trace@maxy{\fp_eval:n {max(\trace@maxy, \l__trace_tmpb_tl)}}
+        \edef\trace@maxlen{\fp_eval:n {max(\trace@maxlen, \trace@proc@len)}}
+      }
+  }
+\cs_new_protected:Npn \trace_render_process:nnn #1#2#3
+  {
+    \group_begin:
+      \trace@sync@mono
+      \def\trace@proc@row{}\def\trace@proc@len{10}\def\trace@proc@y{}
+      \def\trace@proc@at{}\def\trace@proc@bdims{}\def\trace@proc@shared{}
+      \def\trace@proc@col{}\def\trace@proc@rest{}
+      \pgfqkeys{/trace/process}{#1}
+      \cs_if_exist:cTF {trace@proc@y@#2}
+        {
+          \tl_set:Nx \l__trace_tmpb_tl {\cs:w trace@proc@y@#2 \cs_end:}
+          \tl_set:Nx \l__trace_tmpa_tl {\cs:w trace@proc@len@#2 \cs_end:}
+        }
+        {
+          \trace_record_process:nn {#1} {#2}
+          \tl_set:Nx \l__trace_tmpb_tl {\cs:w trace@proc@y@#2 \cs_end:}
+          \tl_set:Nx \l__trace_tmpa_tl {\cs:w trace@proc@len@#2 \cs_end:}
+        }
+      \tl_set:Nn \l__trace_shared_tl {trace/process}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \modeltex@resolve@shared \trace@proc@shared \l_tmpa_tl
+      \edef\trace@popts{trace~process,anchor=east%
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \trace@proc@bdims
+        \ifnum\trace@dmono=1 ,fill=white,draw=black,text=black\else
+          \ifx\trace@proc@col\@empty\else,fill=\trace@proc@col\fi
+        \fi
+        \unexpanded\expandafter{\trace@proc@rest}}
+      \ifx\trace@proc@at\@empty
+        \edef\trace@pat{(-0.35,\l__trace_tmpb_tl)}
+      \else
+        \edef\trace@pat{\trace@proc@at}
+      \fi
+      \edef\trace@do{\noexpand\node[\unexpanded\expandafter{\trace@popts}] (#2) at \trace@pat {\unexpanded{#3}};}
+      \trace@do
+      \tl_set:Nn \l__trace_shared_tl {trace/timeline}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \edef\trace@xend{\fp_eval:n { (\l__trace_tmpa_tl) * (\trace@timescale) }}
+      \edef\trace@tlopts{trace~timeline%
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifnum\trace@dmono=1 ,draw=black\fi}
+      \begin{scope}[on~background~layer]
+        \cs_if_exist:cTF {trace@proc@crash@#2}
+          {
+            \tl_set:Nx \l_tmpa_tl {\cs:w trace@proc@crash@#2 \cs_end:}
+            \tl_set:Nx \l_tmpb_tl {\cs:w trace@proc@crashtail@#2 \cs_end:}
+            \edef\trace@xcrash{\fp_eval:n { (\l_tmpa_tl) * (\trace@timescale) }}
+            \edef\trace@dotl{\noexpand\draw[\unexpanded\expandafter{\trace@tlopts},arrows={-}] (0,\l__trace_tmpb_tl) -- (\trace@xcrash,\l__trace_tmpb_tl);}
+            \trace@dotl
+            \str_if_eq:VnF \l_tmpb_tl {none}
+              {
+                \str_if_eq:VnTF \l_tmpb_tl {auto}
+                  {\edef\trace@xtail{\fp_eval:n { max(\trace@xend, \trace@xcrash + (\trace@timescale)) }}}
+                  {\edef\trace@xtail{\fp_eval:n { \trace@xcrash + (\l_tmpb_tl) * (\trace@timescale) }}}
+                \fp_compare:nNnT {\trace@xtail} > {\trace@xcrash}
+                  {
+                    \edef\trace@tailopts{trace~crash~tail%
+                      \ifnum\trace@dmono=1 ,draw=black\fi}
+                    \edef\trace@dotail{\noexpand\draw[\unexpanded\expandafter{\trace@tailopts}] (\trace@xcrash,\l__trace_tmpb_tl) -- (\trace@xtail,\l__trace_tmpb_tl);}
+                    \trace@dotail
+                  }
+              }
+          }
+          {
+            \edef\trace@dotl{\noexpand\draw[\unexpanded\expandafter{\trace@tlopts}] (0,\l__trace_tmpb_tl) -- (\trace@xend,\l__trace_tmpb_tl);}
+            \trace@dotl
+          }
+      \end{scope}
+    \group_end:
+  }
+\cs_new_eq:NN \trace@record@process \trace_record_process:nn
+\cs_new_eq:NN \trace@render@process \trace_render_process:nnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{trace/process}{\trace@render@process}
+\NewDocumentCommand\TraceProcess{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\trace@record@process{#1}{#2}\ModelTeXViewShape[#1]{trace/process}{#2}{#3}}
+    {\trace@render@process{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{TraceCrash} stores the crash time and optional tail policy during collection, stages
+% endpoint validation via \cs{ModelTeXStageConnection}, and draws a bold \texttimes{} marker
+% on the main layer in Phase~5.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@crash@tail{auto}\def\trace@crash@lbl{}\def\trace@crash@lpos{above}
+\def\trace@crash@shared{}\def\trace@crash@col{}\def\trace@crash@rest{}
+\pgfqkeys{/trace/crash}{
+  tail/.store in=\trace@crash@tail,
+  label/.store in=\trace@crash@lbl,
+  label pos/.store in=\trace@crash@lpos,
+  shared style/.store in=\trace@crash@shared,
+  color/.store in=\trace@crash@col,
+  .unknown/.code={\modeltex@appendopt\trace@crash@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \trace_record_crash:nnn #1#2#3
+  {
+    \def\trace@crash@tail{auto}\def\trace@crash@lbl{}\def\trace@crash@lpos{above}
+    \def\trace@crash@shared{}\def\trace@crash@col{}\def\trace@crash@rest{}
+    \pgfqkeys{/trace/crash}{#1}
+    \cs_set:cpx {trace@proc@crash@#2} {\fp_eval:n {#3}}
+    \cs_set:cpx {trace@proc@crashtail@#2} {\trace@crash@tail}
+  }
+\cs_new_protected:Npn \trace_render_crash:nnn #1#2#3
+  {
+    \group_begin:
+      \trace@sync@mono
+      \def\trace@crash@tail{auto}\def\trace@crash@lbl{}\def\trace@crash@lpos{above}
+      \def\trace@crash@shared{}\def\trace@crash@col{}\def\trace@crash@rest{}
+      \pgfqkeys{/trace/crash}{#1}
+      \cs_if_exist:cTF {trace@proc@y@#2}
+        {\tl_set:Nx \l__trace_y_tl {\cs:w trace@proc@y@#2 \cs_end:}}
+        {\PackageError{modeltex-trace}{Unknown~process~`#2'~in~\string\TraceCrash}{}}
+      \edef\trace@xc{\fp_eval:n { (#3) * (\trace@timescale) }}
+      \edef\trace@yc{\l__trace_y_tl}
+      \tl_set:Nn \l__trace_shared_tl {trace/crash}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \modeltex@resolve@shared \trace@crash@shared \l_tmpa_tl
+      \edef\trace@copts{trace~crash%
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\trace@dmono=1 ,draw=black\else
+          \ifx\trace@crash@col\@empty\else,draw=\trace@crash@col\fi
+        \fi
+        \unexpanded\expandafter{\trace@crash@rest}}
+      \edef\trace@doc{\noexpand\draw[\unexpanded\expandafter{\trace@copts}]
+        ([xshift=-3.4pt,yshift=-3.4pt]\trace@xc,\trace@yc) -- ([xshift=3.4pt,yshift=3.4pt]\trace@xc,\trace@yc)
+        ([xshift=-3.4pt,yshift=3.4pt]\trace@xc,\trace@yc) -- ([xshift=3.4pt,yshift=-3.4pt]\trace@xc,\trace@yc);}
+      \trace@doc
+      \ifx\trace@crash@lbl\@empty\else
+        \edef\trace@clopts{trace~crash~label,\trace@crash@lpos=4.5pt%
+          \ifnum\trace@dmono=1 ,text=black\else
+            \ifx\trace@crash@col\@empty\else,text=\trace@crash@col\fi
+          \fi}
+        \edef\trace@docl{\noexpand\node[\unexpanded\expandafter{\trace@clopts}] at (\trace@xc,\trace@yc) {\unexpanded\expandafter{\trace@crash@lbl}};}
+        \trace@docl
+      \fi
+    \group_end:
+  }
+\cs_new_eq:NN \trace@record@crash \trace_record_crash:nnn
+\cs_new_eq:NN \trace@render@crash \trace_render_crash:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\TraceCrash{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\trace@record@crash{#1}{#2}{#3}\ModelTeXStageConnection{#2}{\trace@render@crash{#1}{#2}{#3}}}
+    {\trace@render@crash{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Events, Logical/Vector Clocks, and Execution Intervals}
+%
+% \cs{TraceEvent} stages its event node through \cs{ModelTeXViewShape} (preserving
+% \texttt{model=}, \texttt{at=}, \texttt{bounds=}, and duplicate-ID checks) and stages a
+% process-endpoint check via \cs{ModelTeXStageConnection}. In Phase~3, \cs{trace@render@event}
+% places the event glyph and resolves collision-free \texttt{label pos=} and
+% \texttt{clock pos=} placement. \cs{TraceInterval} stages a background group through
+% \cs{ModelTeXStageGroup} so intervals always render after timelines and before event dots.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@ev@clock{}\def\trace@ev@vclock{}\def\trace@ev@kind{local}
+\def\trace@ev@lpos{above}\def\trace@ev@cpos{auto}\def\trace@ev@cprefix{C=}
+\def\trace@ev@at{}\def\trace@ev@bdims{}\def\trace@ev@shared{}\def\trace@ev@col{}\def\trace@ev@rest{}
+\def\trace@ev@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\trace@ev@at{(#1,#2)}%
+  \def\trace@ev@bdims{,minimum width=#3,minimum height=#4}}
+\def\trace@kind@local{1}\def\trace@kind@send{2}\def\trace@kind@recv{3}\def\trace@kind@snapshot{4}
+\def\trace@pos@above{1}\def\trace@pos@below{2}
+\def\trace@cpos@auto{0}\def\trace@cpos@above{1}\def\trace@cpos@below{2}
+\pgfqkeys{/trace/event}{
+  clock/.store in=\trace@ev@clock,
+  vclock/.store in=\trace@ev@vclock,
+  kind/.store in=\trace@ev@kind,
+  label pos/.store in=\trace@ev@lpos,
+  clock pos/.store in=\trace@ev@cpos,
+  clock prefix/.store in=\trace@ev@cprefix,
+  at/.store in=\trace@ev@at,
+  bounds/.code={\trace@ev@parse@bounds#1\@nil},
+  shared style/.store in=\trace@ev@shared,
+  model/.code={},
+  color/.store in=\trace@ev@col,
+  .unknown/.code={\modeltex@appendopt\trace@ev@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \trace_render_event_unpack:nnnnn #1#2#3#4#5
+  % #1=opts, #2=id, #3=procId, #4=t, #5=label
+  {
+    \group_begin:
+      \trace@sync@mono
+      \def\trace@ev@clock{}\def\trace@ev@vclock{}\def\trace@ev@kind{local}
+      \def\trace@ev@lpos{above}\def\trace@ev@cpos{auto}\def\trace@ev@cprefix{C=}
+      \def\trace@ev@at{}\def\trace@ev@bdims{}\def\trace@ev@shared{}\def\trace@ev@col{}\def\trace@ev@rest{}
+      \pgfqkeys{/trace/event}{#1}
+      \@ifundefined{trace@kind@\trace@ev@kind}
+        {\PackageError{modeltex-trace}{Unknown~event~kind~`\trace@ev@kind'~(use~local,~send,~recv,~snapshot)}{}}
+        {}
+      \@ifundefined{trace@pos@\trace@ev@lpos}
+        {\PackageError{modeltex-trace}{Unknown~label~pos~`\trace@ev@lpos'~(use~above,~below)}{}}
+        {}
+      \@ifundefined{trace@cpos@\trace@ev@cpos}
+        {\PackageError{modeltex-trace}{Unknown~clock~pos~`\trace@ev@cpos'~(use~auto,~above,~below)}{}}
+        {}
+      \ifx\trace@ev@at\@empty
+        \cs_if_exist:cTF {trace@proc@y@#3}
+          {\tl_set:Nx \l__trace_y_tl {\cs:w trace@proc@y@#3 \cs_end:}}
+          {\PackageError{modeltex-trace}{Unknown~process~`#3'~in~\string\TraceEvent}{}}
+        \edef\trace@eat{(\fp_eval:n { (#4) * (\trace@timescale) },\l__trace_y_tl)}
+      \else
+        \let\trace@eat\trace@ev@at
+      \fi
+      \tl_set:Nn \l__trace_shared_tl {trace/event}
+      \modeltex@resolve@shared \l__trace_shared_tl \l_tmpa_tl
+      \tl_set:Nx \l__trace_shared_tl {trace/\trace@ev@kind}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \modeltex@resolve@shared \trace@ev@shared \l_tmpb_tl
+      \ifnum\trace@dmono=1
+        \str_if_eq:VnTF \trace@ev@kind {send}
+          {\def\trace@ekey{trace~send~mono}}
+          {\edef\trace@ekey{trace~\trace@ev@kind}}
+      \else
+        \edef\trace@ekey{trace~\trace@ev@kind}
+      \fi
+      \edef\trace@eopts{\trace@ekey%
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \trace@ev@bdims
+        \ifnum\trace@dmono=1~\else
+          \ifx\trace@ev@col\@empty\else,fill=\trace@ev@col,draw=\trace@ev@col\fi
+        \fi
+        \unexpanded\expandafter{\trace@ev@rest}}
+      \edef\trace@do{\noexpand\node[\unexpanded\expandafter{\trace@eopts}] (#2) at \trace@eat {};}
+      \trace@do
+      \def\trace@haslbl{0}
+      \tl_if_blank:nF {#5}
+        {
+          \def\trace@haslbl{1}
+          \edef\trace@dol{\noexpand\node[trace~event~label,\trace@ev@lpos=3.5pt] (#2-lbl) at (#2.\ifnum\csname trace@pos@\trace@ev@lpos\endcsname=1 north\else south\fi) {\unexpanded{#5}};}
+          \trace@dol
+        }
+      \def\trace@clktxt{}
+      \ifx\trace@ev@clock\@empty
+        \ifx\trace@ev@vclock\@empty\else
+          \let\trace@clktxt\trace@ev@vclock
+        \fi
+      \else
+        \ifx\trace@ev@vclock\@empty
+          \edef\trace@clktxt{\unexpanded\expandafter{\trace@ev@cprefix}\unexpanded\expandafter{\trace@ev@clock}}
+        \else
+          \edef\trace@clktxt{\unexpanded\expandafter{\trace@ev@cprefix}\unexpanded\expandafter{\trace@ev@clock}\,\unexpanded\expandafter{\trace@ev@vclock}}
+        \fi
+      \fi
+      \ifx\trace@clktxt\@empty\else
+        \tl_set:Nn \l__trace_shared_tl {trace/clock}
+        \modeltex@resolve@shared \l__trace_shared_tl \l_tmpa_tl
+        \edef\trace@copts{trace~clock~badge%
+          \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+          \ifnum\trace@dmono=1 ,draw=black,fill=white,text=black\fi}
+        \expandafter\ifnum\csname trace@cpos@\trace@ev@cpos\endcsname=0
+          \ifnum\trace@haslbl=1
+            \ifnum\csname trace@pos@\trace@ev@lpos\endcsname=1
+              \def\trace@cside{below}\def\trace@canchor{south}
+            \else
+              \def\trace@cside{above}\def\trace@canchor{north}
+            \fi
+          \else
+            \let\trace@cside\trace@ev@lpos
+            \ifnum\csname trace@pos@\trace@ev@lpos\endcsname=1
+              \def\trace@canchor{north}
+            \else
+              \def\trace@canchor{south}
+            \fi
+          \fi
+          \edef\trace@doclk{\noexpand\node[\unexpanded\expandafter{\trace@copts},\trace@cside=3.5pt] (#2-clk) at (#2.\trace@canchor) {\unexpanded\expandafter{\trace@clktxt}};}
+        \else
+          \edef\trace@cside{\trace@ev@cpos}
+          \ifnum\trace@haslbl=1
+            \str_if_eq:VVTF \trace@cside \trace@ev@lpos
+              {
+                \edef\trace@doclk{\noexpand\node[\unexpanded\expandafter{\trace@copts},\trace@cside=1.8pt] (#2-clk) at (#2-lbl.\ifnum\csname trace@pos@\trace@cside\endcsname=1 north\else south\fi) {\unexpanded\expandafter{\trace@clktxt}};}
+              }
+              {
+                \edef\trace@doclk{\noexpand\node[\unexpanded\expandafter{\trace@copts},\trace@cside=3.5pt] (#2-clk) at (#2.\ifnum\csname trace@pos@\trace@cside\endcsname=1 north\else south\fi) {\unexpanded\expandafter{\trace@clktxt}};}
+              }
+          \else
+            \edef\trace@doclk{\noexpand\node[\unexpanded\expandafter{\trace@copts},\trace@cside=3.5pt] (#2-clk) at (#2.\ifnum\csname trace@pos@\trace@cside\endcsname=1 north\else south\fi) {\unexpanded\expandafter{\trace@clktxt}};}
+          \fi
+        \fi
+        \trace@doclk
+      \fi
+    \group_end:
+  }
+\cs_new_protected:Npn \trace_render_event:nnn #1#2#3
+  {\trace_render_event_unpack:nnn {#1} {#2} #3}
+\cs_new_protected:Npn \trace_render_event_unpack:nnn #1#2#3#4#5
+  {\trace_render_event_unpack:nnnnn {#1} {#2} {#3} {#4} {#5}}
+\cs_new_eq:NN \trace@render@event \trace_render_event:nnn
+\cs_new_eq:NN \trace@render@event@direct \trace_render_event_unpack:nnnnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{trace/event}{\trace@render@event}
+\NewDocumentCommand\TraceEvent{O{} m m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#3}{}\ModelTeXViewShape[#1]{trace/event}{#2}{{#3}{#4}{#5}}}
+    {\trace@render@event@direct{#1}{#2}{#3}{#4}{#5}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{TraceInterval} draws shaded execution or critical-section bars along a process
+% timeline on the background layer in Phase~4 so timelines lie underneath and event dots
+% sit cleanly on top.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@int@lpos{above}\def\trace@int@height{4.6mm}
+\def\trace@int@shared{}\def\trace@int@col{}\def\trace@int@rest{}
+\def\trace@ipos@above{1}\def\trace@ipos@below{2}\def\trace@ipos@inside{3}
+\pgfqkeys{/trace/interval}{
+  label pos/.store in=\trace@int@lpos,
+  height/.store in=\trace@int@height,
+  shared style/.store in=\trace@int@shared,
+  color/.store in=\trace@int@col,
+  .unknown/.code={\modeltex@appendopt\trace@int@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \trace_render_interval:nnnnnn #1#2#3#4#5#6
+  % #1=opts, #2=id, #3=procId, #4=t1, #5=t2, #6=label
+  {
+    \group_begin:
+      \trace@sync@mono
+      \def\trace@int@lpos{above}\def\trace@int@height{4.6mm}
+      \def\trace@int@shared{}\def\trace@int@col{}\def\trace@int@rest{}
+      \pgfqkeys{/trace/interval}{#1}
+      \@ifundefined{trace@ipos@\trace@int@lpos}
+        {\PackageError{modeltex-trace}{Unknown~interval~label~pos~`\trace@int@lpos'~(use~above,~below,~inside)}{}}
+        {}
+      \cs_if_exist:cTF {trace@proc@y@#3}
+        {\tl_set:Nx \l__trace_y_tl {\cs:w trace@proc@y@#3 \cs_end:}}
+        {\PackageError{modeltex-trace}{Unknown~process~`#3'~in~\string\TraceInterval}{}}
+      \edef\trace@xone{\fp_eval:n { (#4) * (\trace@timescale) }}
+      \edef\trace@xtwo{\fp_eval:n { (#5) * (\trace@timescale) }}
+      \edef\trace@xmid{\fp_eval:n { 0.5 * (\trace@xone + \trace@xtwo) }}
+      \edef\trace@iw{\fp_eval:n { abs(\trace@xtwo - \trace@xone) }}
+      \edef\trace@yc{\l__trace_y_tl}
+      \tl_set:Nn \l__trace_shared_tl {trace/interval}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \modeltex@resolve@shared \trace@int@shared \l_tmpa_tl
+      \edef\trace@iopts{trace~interval,inner~sep=0pt,outer~sep=0pt,
+        minimum~width=\trace@iw cm,minimum~height=\trace@int@height%
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\trace@dmono=1 ,draw=black,fill=white\else
+          \ifx\trace@int@col\@empty\else,fill=\trace@int@col,draw=\trace@int@col\fi
+        \fi
+        \unexpanded\expandafter{\trace@int@rest}}
+      \begin{scope}[on~background~layer]
+        \edef\trace@doi{\noexpand\node[\unexpanded\expandafter{\trace@iopts}] (#2) at (\trace@xmid,\trace@yc) {};}
+        \trace@doi
+      \end{scope}
+      \tl_if_blank:nF {#6}
+        {
+          \edef\trace@ilopts{trace~interval~label%
+            \ifnum\trace@dmono=1 ,text=black\else
+              \ifx\trace@int@col\@empty\else,text=\trace@int@col\fi
+            \fi}
+          \expandafter\ifnum\csname trace@ipos@\trace@int@lpos\endcsname=1
+            \edef\trace@doil{\noexpand\node[\unexpanded\expandafter{\trace@ilopts},above=1.8pt] at (#2.north) {\unexpanded{#6}};}
+          \else\expandafter\ifnum\csname trace@ipos@\trace@int@lpos\endcsname=2
+            \edef\trace@doil{\noexpand\node[\unexpanded\expandafter{\trace@ilopts},below=1.8pt] at (#2.south) {\unexpanded{#6}};}
+          \else
+            \edef\trace@doil{\noexpand\node[\unexpanded\expandafter{\trace@ilopts},fill=none,anchor=center] at (#2.center) {\unexpanded{#6}};}
+          \fi\fi
+          \trace@doil
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \trace@render@interval \trace_render_interval:nnnnnn
+\ExplSyntaxOff
+\NewDocumentCommand\TraceInterval{O{} m m m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageGroup{#2}{#3}{\trace@render@interval{#1}{#2}{#3}{#4}{#5}{#6}}}
+    {\trace@render@interval{#1}{#2}{#3}{#4}{#5}{#6}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Causal Messages, Snapshot Markers, and Lost Messages}
+%
+% \cs{TraceMsg} and \cs{TraceMarker} are built directly with
+% \cs{ModelTeXDefineConnectorCommand}, inheriting full \textsf{modeltex-base} support for
+% semantic ports, routing, waypoints, label positioning, and \cs{ModelTeXSetStyle}.
+% \cs{TraceLostMsg} validates both its source event and destination process in Phase~1 and
+% draws a mid-flight arrow terminating in a bold \texttimes{} at fraction \texttt{frac}
+% toward \meta{toProcId}.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\TraceMsg}{trace/msg}{style={trace msg}}
+\ModelTeXDefineConnectorCommand{\TraceMarker}{trace/marker}{style={trace marker}}
+\def\trace@lost@frac{0.62}\def\trace@lost@shared{}\def\trace@lost@col{}\def\trace@lost@rest{}
+\pgfqkeys{/trace/lost}{
+  frac/.store in=\trace@lost@frac,
+  shared style/.store in=\trace@lost@shared,
+  color/.store in=\trace@lost@col,
+  .unknown/.code={\modeltex@appendopt\trace@lost@rest{#1}}}
+\modeltexLabelInstall{/trace/lost}
+\ExplSyntaxOn
+\tl_new:N \l__trace_src_tl
+\cs_new_protected:Npn \trace_render_lost:nnnnn #1#2#3#4#5
+  % #1=opts, #2=fromEventId, #3=toProcId, #4=tLost, #5=label
+  {
+    \group_begin:
+      \trace@sync@mono
+      \modeltexLabelReset
+      \def\trace@lost@frac{0.62}\def\trace@lost@shared{}\def\trace@lost@col{}\def\trace@lost@rest{}
+      \pgfqkeys{/trace/lost}{#1}
+      \ModelTeXResolveEndpoint \l__trace_src_tl {#2}
+      \modeltexAnchor \trace@src@anchor {\l__trace_src_tl}
+      \cs_if_exist:cTF {trace@proc@y@#3}
+        {\tl_set:Nx \l__trace_y_tl {\cs:w trace@proc@y@#3 \cs_end:}}
+        {\PackageError{modeltex-trace}{Unknown~process~`#3'~in~\string\TraceLostMsg}{}}
+      \path (\trace@src@anchor);
+      \pgfgetlastxy{\trace@sx}{\trace@sy}
+      \trace_dim_to_cm:Nn \l__trace_tmpa_tl {\trace@sy}
+      \edef\trace@xlost{\fp_eval:n { (#4) * (\trace@timescale) }}
+      \edef\trace@ylost{\fp_eval:n { \l__trace_tmpa_tl + (\trace@lost@frac) * (\l__trace_y_tl - \l__trace_tmpa_tl) }}
+      \tl_set:Nn \l__trace_shared_tl {trace/lost}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \modeltex@resolve@shared \trace@lost@shared \l_tmpa_tl
+      \edef\trace@lopts{trace~lost%
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\trace@dmono=1 ,draw=black,text=black\else
+          \ifx\trace@lost@col\@empty\else,draw=\trace@lost@col\fi
+        \fi
+        \unexpanded\expandafter{\trace@lost@rest}}
+      \tl_if_blank:nTF {#5}
+        {\edef\trace@dolost{\noexpand\draw[\unexpanded\expandafter{\trace@lopts}] (\trace@src@anchor) -- (\trace@xlost,\trace@ylost);}}
+        {\edef\trace@dolost{\noexpand\draw[\unexpanded\expandafter{\trace@lopts}] (\trace@src@anchor) -- node[modeltex~label,above,\modeltexLabelKeys]{\unexpanded{#5}} (\trace@xlost,\trace@ylost);}}
+      \trace@dolost
+      \edef\trace@xopts{trace~crash%
+        \ifnum\trace@dmono=1 ,draw=black\else
+          \ifx\trace@lost@col\@empty\else,draw=\trace@lost@col\fi
+        \fi}
+      \edef\trace@dox{\noexpand\draw[\unexpanded\expandafter{\trace@xopts}]
+        ([xshift=-2.8pt,yshift=-2.8pt]\trace@xlost,\trace@ylost) -- ([xshift=2.8pt,yshift=2.8pt]\trace@xlost,\trace@ylost)
+        ([xshift=-2.8pt,yshift=2.8pt]\trace@xlost,\trace@ylost) -- ([xshift=2.8pt,yshift=-2.8pt]\trace@xlost,\trace@ylost);}
+      \trace@dox
+    \group_end:
+  }
+\cs_new_eq:NN \trace@render@lost \trace_render_lost:nnnnn
+\ExplSyntaxOff
+\NewDocumentCommand\TraceLostMsg{O{} m m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\trace@render@lost{#1}{#2}{#3}{#4}{#5}}}
+    {\trace@render@lost{#1}{#2}{#3}{#4}{#5}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Global Cuts (\cs{TraceCut}) and Time Axis (\cs{TraceTimeAxis})}
+%
+% \cs{TraceCut} strips time suffixes from \texttt{p1/t1, p2/t2, \dots} during collection so
+% \cs{ModelTeXStageEdge} validates the cut identifier and every referenced process in
+% Phase~1. During Phase~5, \cs{trace\_render\_cut:nnn} sorts the points top-to-bottom by
+% process $y$-coordinate and emits vertical-tangent cubic B\'ezier segments on the
+% \texttt{background} layer while placing the cut label pill cleanly on the main layer.
+% \cs{TraceTimeAxis} registers a Phase~6 annotation via \cs{ModelTeXViewAnnotation}.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@cut@kind{consistent}\def\trace@cut@lbl{}\def\trace@cut@lpos{top}
+\def\trace@cut@ext{0.55cm}\def\trace@cut@shared{}\def\trace@cut@col{}\def\trace@cut@rest{}
+\def\trace@cutlpos@top{1}\def\trace@cutlpos@bottom{2}
+\pgfqkeys{/trace/cut}{
+  consistent/.code={\def\trace@cut@kind{consistent}},
+  inconsistent/.code={\def\trace@cut@kind{inconsistent}},
+  label/.store in=\trace@cut@lbl,
+  label pos/.store in=\trace@cut@lpos,
+  extend/.store in=\trace@cut@ext,
+  shared style/.store in=\trace@cut@shared,
+  color/.store in=\trace@cut@col,
+  .unknown/.code={\modeltex@appendopt\trace@cut@rest{#1}}}
+\ExplSyntaxOn
+\seq_new:N \l__trace_cut_pts_seq
+\seq_new:N \l__trace_cut_procs_seq
+\tl_new:N \l__trace_cut_path_tl
+\cs_new_protected:Npn \trace_cut_extract_procs:nN #1#2
+  {
+    \seq_clear:N \l__trace_cut_procs_seq
+    \clist_map_inline:nn {#1}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {/} {##1}
+        \seq_put_right:Nx \l__trace_cut_procs_seq {\seq_item:Nn \l_tmpa_seq {1}}
+      }
+    \tl_set:Nx #2 {\seq_use:Nn \l__trace_cut_procs_seq {,}}
+  }
+\cs_new_protected:Npn \trace_stage_cut:nnn #1#2#3
+  {
+    \trace_cut_extract_procs:nN {#3} \l_tmpa_tl
+    \tl_if_empty:NTF \l_tmpa_tl
+      {\ModelTeXStageEdge{#2}{#2}{\trace@render@cut{#1}{#2}{#3}}}
+      {\exp_args:Nnx \ModelTeXStageEdge{#2}{\l_tmpa_tl}{\trace@render@cut{#1}{#2}{#3}}}
+  }
+\cs_new_protected:Npn \trace_render_cut:nnn #1#2#3
+  % #1=opts, #2=id, #3=p1/t1, p2/t2, ...
+  {
+    \group_begin:
+      \trace@sync@mono
+      \def\trace@cut@kind{consistent}\def\trace@cut@lbl{}\def\trace@cut@lpos{top}
+      \def\trace@cut@ext{0.55cm}\def\trace@cut@shared{}\def\trace@cut@col{}\def\trace@cut@rest{}
+      \pgfqkeys{/trace/cut}{#1}
+      \@ifundefined{trace@cutlpos@\trace@cut@lpos}
+        {\PackageError{modeltex-trace}{Unknown~cut~label~pos~`\trace@cut@lpos'~(use~top,~bottom)}{}}
+        {}
+      \seq_clear:N \l__trace_cut_pts_seq
+      \clist_map_inline:nn {#3}
+        {
+          \seq_set_split:Nnn \l_tmpa_seq {/} {##1}
+          \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l_tmpa_seq {1}}
+          \tl_set:Nx \l_tmpb_tl {\seq_item:Nn \l_tmpa_seq {2}}
+          \cs_if_exist:cTF {trace@proc@y@\l_tmpa_tl}
+            {\tl_set:Nx \l__trace_y_tl {\cs:w trace@proc@y@\l_tmpa_tl \cs_end:}}
+            {\PackageError{modeltex-trace}{Unknown~process~`\l_tmpa_tl'~in~\string\TraceCut}{}}
+          \tl_set:Nx \l__trace_x_tl {\fp_eval:n { (\l_tmpb_tl) * (\trace@timescale) }}
+          \seq_put_right:Nx \l__trace_cut_pts_seq {{\l__trace_y_tl}{\l__trace_x_tl}}
+        }
+      \int_compare:nNnT { \seq_count:N \l__trace_cut_pts_seq } > { 0 }
+        {
+          \seq_sort:Nn \l__trace_cut_pts_seq
+            {
+              \fp_compare:nNnTF {\use_i:nn ##1} < {\use_i:nn ##2}
+                {\sort_return_swapped:}
+                {\sort_return_same:}
+            }
+          \trace_dim_to_cm:Nn \l_tmpa_tl {\trace@cut@ext}
+          \edef\trace@ytop{\fp_eval:n { \trace@maxy + \l_tmpa_tl }}
+          \edef\trace@ybot{\fp_eval:n { \trace@miny - \l_tmpa_tl }}
+          \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__trace_cut_pts_seq {1}}
+          \edef\trace@xfirst{\exp_after:wN \use_ii:nn \l_tmpa_tl}
+          \tl_set:Nx \l_tmpb_tl {\seq_item:Nn \l__trace_cut_pts_seq {\seq_count:N \l__trace_cut_pts_seq}}
+          \edef\trace@xlast{\exp_after:wN \use_ii:nn \l_tmpb_tl}
+          \tl_set:Nx \l__trace_cut_path_tl {(\trace@xfirst,\trace@ytop)}
+          \def\trace@cut@firstpt{1}
+          \seq_map_inline:Nn \l__trace_cut_pts_seq
+            {
+              \ifnum\trace@cut@firstpt=1
+                \tl_put_right:Nx \l__trace_cut_path_tl { -- (\use_ii:nn ##1,\use_i:nn ##1)}
+                \def\trace@cut@firstpt{0}
+              \else
+                \edef\trace@ymid{\fp_eval:n { 0.5 * (\trace@prevy + \use_i:nn ##1) }}
+                \tl_put_right:Nx \l__trace_cut_path_tl
+                  { .. controls (\trace@prevx,\trace@ymid) and (\use_ii:nn ##1,\trace@ymid) .. (\use_ii:nn ##1,\use_i:nn ##1)}
+              \fi
+              \edef\trace@prevy{\use_i:nn ##1}
+              \edef\trace@prevx{\use_ii:nn ##1}
+            }
+          \tl_put_right:Nx \l__trace_cut_path_tl { -- (\trace@xlast,\trace@ybot)}
+          \tl_set:Nn \l__trace_shared_tl {trace/cut}
+          \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+          \modeltex@resolve@shared \trace@cut@shared \l_tmpa_tl
+          \str_if_eq:VnTF \trace@cut@kind {consistent}
+            {\def\trace@cbase{trace~cut~consistent}\def\trace@clcol{trace@cutcons}}
+            {
+              \ifnum\trace@dmono=1
+                \def\trace@cbase{trace~cut~inconsistent~mono}
+              \else
+                \def\trace@cbase{trace~cut~inconsistent}
+              \fi
+              \def\trace@clcol{trace@cutincons}
+            }
+          \edef\trace@copts{\trace@cbase%
+            \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+            \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+            \ifnum\trace@dmono=1 ,draw=black\else
+              \ifx\trace@cut@col\@empty\else,draw=\trace@cut@col\fi
+            \fi
+            \unexpanded\expandafter{\trace@cut@rest}}
+          \begin{scope}[on~background~layer]
+            \edef\trace@docut{\noexpand\draw[\unexpanded\expandafter{\trace@copts}] \exp_not:V \l__trace_cut_path_tl;}
+            \trace@docut
+          \end{scope}
+          \ifx\trace@cut@lbl\@empty\else
+            \edef\trace@clopts{trace~cut~label,text=\trace@clcol%
+              \ifnum\trace@dmono=1 ,text=black\else
+                \ifx\trace@cut@col\@empty\else,text=\trace@cut@col\fi
+              \fi}
+            \ifnum\csname trace@cutlpos@\trace@cut@lpos\endcsname=1
+              \edef\trace@doclbl{\noexpand\node[\unexpanded\expandafter{\trace@clopts},anchor=south,yshift=2pt] (#2-lbl) at (\trace@xfirst,\trace@ytop) {\unexpanded\expandafter{\trace@cut@lbl}};}
+            \else
+              \edef\trace@doclbl{\noexpand\node[\unexpanded\expandafter{\trace@clopts},anchor=north,yshift=-2pt] (#2-lbl) at (\trace@xlast,\trace@ybot) {\unexpanded\expandafter{\trace@cut@lbl}};}
+            \fi
+            \trace@doclbl
+          \fi
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \trace@stage@cut \trace_stage_cut:nnn
+\cs_new_eq:NN \trace@render@cut \trace_render_cut:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\TraceCut{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\trace@stage@cut{#1}{#2}{#3}}
+    {\trace@render@cut{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{TraceTimeAxis} draws a subtle horizontal time axis arrow below the bottommost process
+% row in Phase~6.
+%
+%    \begin{modeltexmanualcode}
+\def\trace@ax@lbl{Time $t$}\def\trace@ax@lpos{below}\def\trace@ax@y{}
+\def\trace@ax@shared{}\def\trace@ax@rest{}
+\def\trace@axpos@below{1}\def\trace@axpos@right{2}
+\pgfqkeys{/trace/axis}{
+  label/.store in=\trace@ax@lbl,
+  label pos/.store in=\trace@ax@lpos,
+  y/.store in=\trace@ax@y,
+  shared style/.store in=\trace@ax@shared,
+  .unknown/.code={\modeltex@appendopt\trace@ax@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \trace_render_axis:nn #1#2
+  {
+    \group_begin:
+      \trace@sync@mono
+      \def\trace@ax@lbl{Time~$t$}\def\trace@ax@lpos{below}\def\trace@ax@y{}
+      \def\trace@ax@shared{}\def\trace@ax@rest{}
+      \pgfqkeys{/trace/axis}{#1}
+      \@ifundefined{trace@axpos@\trace@ax@lpos}
+        {\PackageError{modeltex-trace}{Unknown~axis~label~pos~`\trace@ax@lpos'~(use~below,~right)}{}}
+        {}
+      \tl_if_blank:nTF {#2}
+        {\edef\trace@axlen{\trace@maxlen}}
+        {\edef\trace@axlen{\fp_eval:n {#2}}}
+      \edef\trace@xend{\fp_eval:n { (\trace@axlen) * (\trace@timescale) }}
+      \edef\trace@xmid{\fp_eval:n { 0.5 * \trace@xend }}
+      \ifx\trace@ax@y\@empty
+        \edef\trace@yax{\fp_eval:n { \trace@miny - 1.12 }}
+      \else
+        \trace_dim_to_cm:Nn \l_tmpa_tl {\trace@ax@y}
+        \edef\trace@yax{\l_tmpa_tl}
+      \fi
+      \tl_set:Nn \l__trace_shared_tl {trace/axis}
+      \modeltex@resolve@shared \l__trace_shared_tl \l__trace_style_tl
+      \modeltex@resolve@shared \trace@ax@shared \l_tmpa_tl
+      \edef\trace@aopts{trace~axis%
+        \ifx\l__trace_style_tl\@empty\else,\unexpanded\expandafter{\l__trace_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\trace@dmono=1 ,draw=black\fi
+        \unexpanded\expandafter{\trace@ax@rest}}
+      \edef\trace@doax{\noexpand\draw[\unexpanded\expandafter{\trace@aopts}] (0,\trace@yax) -- (\trace@xend,\trace@yax);}
+      \trace@doax
+      \ifx\trace@ax@lbl\@empty\else
+        \edef\trace@alopts{trace~axis~label\ifnum\trace@dmono=1 ,text=black\fi}
+        \ifnum\csname trace@axpos@\trace@ax@lpos\endcsname=1
+          \edef\trace@doaxl{\noexpand\node[\unexpanded\expandafter{\trace@alopts},below=2pt] at (\trace@xmid,\trace@yax) {\unexpanded\expandafter{\trace@ax@lbl}};}
+        \else
+          \edef\trace@doaxl{\noexpand\node[\unexpanded\expandafter{\trace@alopts},right=3pt] at (\trace@xend,\trace@yax) {\unexpanded\expandafter{\trace@ax@lbl}};}
+        \fi
+        \trace@doaxl
+      \fi
+    \group_end:
+  }
+\cs_new_eq:NN \trace@render@axis \trace_render_axis:nn
+\ExplSyntaxOff
+\NewDocumentCommand\TraceTimeAxis{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\trace@render@axis{#1}{#2}}}
+    {\trace@render@axis{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-trace}
+\begin{document}
+% Test 1: Lamport clocks, local/send/recv events, causal messages, lost message, and time axis
+\begin{tracediagram}[name=trace-lamport]
+  \TraceProcess[row=0,length=9]{p1}{$P_1$}
+  \TraceProcess[row=1,length=9]{p2}{$P_2$}
+  \TraceProcess[row=2,length=9]{p3}{$P_3$}
+  \TraceEvent[clock=1,kind=send]{e11}{p1}{1.2}{$e_{1,1}$}
+  \TraceEvent[clock=4,kind=recv]{e12}{p1}{6.8}{$e_{1,2}$}
+  \TraceEvent[clock=1,kind=local]{e21}{p2}{1.0}{$e_{2,1}$}
+  \TraceEvent[clock=2,kind=recv]{e22}{p2}{3.0}{$e_{2,2}$}
+  \TraceEvent[clock=3,kind=send]{e23}{p2}{5.0}{$e_{2,3}$}
+  \TraceEvent[clock=1,kind=send]{e31}{p3}{2.0}{$e_{3,1}$}
+  \TraceMsg{e11}{e22}{$m_1$}
+  \TraceMsg{e23}{e12}{$m_2$}
+  \TraceLostMsg{e31}{p2}{4.2}{$m_{\text{lost}}$}
+  \TraceTimeAxis[label={Logical Time $t$}]{9}
+\end{tracediagram}
+\typeout{TRACE TEST lamport passed}
+
+% Test 2: Vector clocks, Chandy-Lamport snapshot markers, consistent & inconsistent cuts (including unsorted pairs)
+\begin{tracediagram}[name=trace-vector-cuts,row sep=2.0cm]
+  \TraceProcess[row=0,length=10]{p1}{$P_1$}
+  \TraceProcess[row=1,length=10]{p2}{$P_2$}
+  \TraceProcess[row=2,length=10]{p3}{$P_3$}
+  \TraceEvent[kind=snapshot,vclock={(1,0,0)}]{s1}{p1}{1.2}{snap}
+  \TraceEvent[kind=recv,vclock={(2,2,0)}]{r1}{p1}{8.2}{$e_3$}
+  \TraceEvent[kind=snapshot,vclock={(1,1,0)}]{s2}{p2}{2.8}{snap}
+  \TraceEvent[kind=send,vclock={(1,2,0)}]{snd2}{p2}{5.0}{$e_2$}
+  \TraceEvent[kind=snapshot,vclock={(1,1,1)}]{s3}{p3}{4.4}{snap}
+  \TraceMarker{s1}{s2}{marker}
+  \TraceMarker{s2}{s3}{marker}
+  \TraceMsg{snd2}{r1}{$m$}
+  \TraceCut[consistent,label={Consistent $C_1$}]{c1}{p3/5.3, p1/2.0, p2/3.6}
+  \TraceCut[inconsistent,label={Inconsistent $C_2$},label pos=bottom]{c2}{p1/9.0, p2/4.2, p3/6.2}
+\end{tracediagram}
+\typeout{TRACE TEST vector-cuts passed}
+
+% Test 3: Execution intervals (above/below/inside), crash stops with dashed tail, and time scale
+\begin{tracediagram}[name=trace-intervals-crash,time scale=0.85,row sep=1.7cm]
+  \TraceProcess[row=0,length=10]{p1}{$P_1$}
+  \TraceProcess[row=1,length=10]{p2}{$P_2$}
+  \TraceInterval[label pos=above]{cs1}{p1}{1.5}{4.5}{Lock}
+  \TraceInterval[label pos=inside]{cs2}{p2}{3.0}{6.2}{Exec}
+  \TraceEvent[clock=1,kind=send]{a1}{p1}{2.2}{$a_1$}
+  \TraceEvent[clock=2,kind=recv]{a2}{p2}{3.6}{$a_2$}
+  \TraceCrash[label={crash}]{p1}{7.2}
+  \TraceMsg{a1}{a2}{$m$}
+  \TraceTimeAxis[label pos=right,label={$t$}]{10}
+\end{tracediagram}
+\typeout{TRACE TEST intervals-crash passed}
+
+% Test 4: Phase 1 validation (duplicate IDs, unknown process/event endpoints)
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{tracediagram}[name=trace-invalid]
+  \TraceProcess[row=0]{p1}{$P_1$}
+  \TraceProcess[row=1]{p1}{DuplicateProc}
+  \TraceEvent{e1}{p1}{1.0}{$e_1$}
+  \TraceEvent{e1}{p1}{2.0}{DupEvent}
+  \TraceEvent{e2}{missing_proc}{3.0}{$e_2$}
+  \TraceMsg{e1}{missing_event}{$m$}
+  \TraceCut{cbad}{p1/2.0, missing_proc/3.0}
+\end{tracediagram}
+\endgroup
+\typeout{TRACE TEST invalid passed}
+
+% Test 5: Pure black-and-white monochrome mode across all primitives
+\begin{tracediagram}[monochrome,name=trace-mono,row sep=1.9cm]
+  \TraceProcess[row=0,length=9]{p1}{$P_1$}
+  \TraceProcess[row=1,length=9]{p2}{$P_2$}
+  \TraceInterval[label pos=above]{cs}{p2}{3.0}{5.6}{CS}
+  \TraceEvent[clock=1,kind=send]{m1}{p1}{1.2}{$e_1$}
+  \TraceEvent[clock=2,kind=recv]{m2}{p2}{2.4}{$e_2$}
+  \TraceEvent[clock=3,kind=local]{m3}{p2}{4.4}{$e_3$}
+  \TraceEvent[kind=snapshot,vclock={(1,3)}]{m4}{p2}{6.2}{snap}
+  \TraceCrash[label={stop}]{p1}{6.8}
+  \TraceMsg{m1}{m2}{$m$}
+  \TraceLostMsg{m3}{p1}{5.5}{$m'$}
+  \TraceCut[consistent,label={Consistent}]{c1}{p1/4.0, p2/3.4}
+  \TraceCut[inconsistent,label={Inconsistent},label pos=bottom]{c2}{p1/7.6, p2/7.2}
+  \TraceTimeAxis[label={Time $t$}]{9}
+\end{tracediagram}
+\typeout{TRACE TEST mono passed}
+
+% Test 6: Scoped restyling via \ModelTeXSetStyle + isolation + OMG DD 1.1 model=/ports/waypoints=
+\begingroup
+\ModelTeXSetStyle{trace/process}{fill=yellow!15,draw=orange!80!black}
+\ModelTeXSetStyle{trace/msg}{draw=purple,thick}
+\begin{tracediagram}[name=trace-restyle]
+  \TraceProcess[row=0,length=6]{p1}{$P_1$}
+  \TraceProcess[row=1,length=6]{p2}{$P_2$}
+  \TraceEvent[clock=1,kind=send]{e1}{p1}{1.5}{$e_1$}
+  \TraceEvent[clock=2,kind=recv]{e2}{p2}{4.0}{$e_2$}
+  \TraceMsg{e1}{e2}{$m$}
+\end{tracediagram}
+\endgroup
+\begin{tracediagram}[name=trace-omgdd]
+  \ModelTeXModelElement{dom-p1}{Process}{Coordinator}
+  \ModelTeXModelElement{dom-e1}{Event}{SendReq}
+  \TraceProcess[model=dom-p1,row=0,length=6]{p1}{$P_1$}
+  \TraceProcess[row=1,length=6]{p2}{$P_2$}
+  \TraceEvent[model=dom-e1,clock=1,kind=send]{e1}{p1}{1.5}{$e_1$}
+  \TraceEvent[clock=2,kind=recv]{e2}{p2}{4.2}{$e_2$}
+  \ModelTeXViewPort{e1}{out}{south east}
+  \ModelTeXViewPort{e2}{in}{north west}
+  \TraceMsg[waypoints={(2.8,-0.5)}]{e1.out}{e2.in}{$m_{\text{wp}}$}
+\end{tracediagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{TRACE TEST omgdd-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
