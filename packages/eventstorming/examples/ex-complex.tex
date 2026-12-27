@@ -1,0 +1,37 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-eventstorming}
+
+\begin{document}
+\begin{eventstorming}[name=E-Commerce Order Fulfillment]
+  \ModelTeXModelElement{dom-order}{Aggregate}{Order}
+  \ModelTeXModelElement{dom-pay}{ExternalSystem}{Payment Gateway}
+
+  \ESTitle[at={(3.4,4.2)}]{Event Storming: E-Commerce Checkout \& Fulfillment}
+
+  \ESReadModel[at={(-6.6,2.0)}]{rm1}{Checkout\\Summary}
+  \ESActor[at={(-6.6,-0.2)}]{act1}{Shopper}
+  \ESCommand[at={(-3.2,0.9)}]{cmd1}{Submit\\Order}
+  \ESAggregate[at={(0.2,0.9)},model=dom-order]{agg1}{Order}
+  \ESEvent[at={(3.6,0.9)},pivotal]{ev1}{Order\\Placed}
+  \ESContext{ctx1}{rm1,act1,cmd1,agg1,ev1}{Ordering Context}
+
+  \ESPolicy[at={(7.6,0.9)}]{pol1}{Whenever Order Placed,\\charge payment}
+  \ESCommand[at={(7.6,-1.6)}]{cmd2}{Authorize\\Payment}
+  \ESExternal[at={(11.2,-1.6)},model=dom-pay]{ext1}{Payment\\Gateway}
+  \ESEvent[at={(11.2,0.9)},pivotal]{ev2}{Payment\\Captured}
+  \ESHotspot[at={(11.2,3.1)}]{hs1}{Timeout retry\\policy unclear!}
+  \ESContext{ctx2}{pol1,cmd2,ext1,ev2,hs1}{Billing Context}
+
+  \ESFlow{rm1.east}{cmd1.north west}{}
+  \ESFlow{act1.east}{cmd1.south west}{}
+  \ESChain{cmd1,agg1,ev1}
+  \ESTrigger{ev1}{pol1}{cmd2}
+  \ESChain{cmd2,ext1}
+  \ESFlow{ext1.north}{ev2.south}{}
+  \ESFlow[dashed]{hs1.south}{ev2.north}{}
+  \ESTimeline{-8.2}{13.0}{-3.2}{Domain Timeline}
+\end{eventstorming}
+\end{document}
