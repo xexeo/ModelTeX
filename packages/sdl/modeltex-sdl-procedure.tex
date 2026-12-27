@@ -1,0 +1,24 @@
+\begin{sdldiagram}[kind=process,name=CallDispatcher]
+  \SDLStart[at={(0,7.2)}]{pstart}{Start}
+  \SDLState[at={(0,5.4)}]{wait}{Ready}
+  \SDLInput[at={(0,3.5)}]{req}{AuthRequest(id)}
+  \SDLCall[at={(0,1.6)}]{check}{VerifyToken(id)}
+  \SDLDecision[at={(0,-0.5)}]{dec}{valid?}
+  \SDLCreate[at={(-2.7,-2.6)}]{spawn}{Worker(id)}
+  \SDLOutput[at={(-2.7,-4.5)}]{replyok}{GrantAck}
+  \SDLState[at={(-2.7,-6.4)}]{done}{Ready}
+  \SDLOutput[at={(2.7,-2.6)}]{rej}{RejectInd}
+  \SDLTask[at={(2.7,-4.5)}]{cleanup}{logFailure(id)}
+  \SDLStop[at={(2.7,-6.2)}]{halt}
+  \SDLProcess{proc}{CallDispatcher}{pstart,wait,req,check,dec,spawn,replyok,done,rej,cleanup,halt}
+  \SDLFlow{pstart.s}{wait.n}{}
+  \SDLBranch{wait.s}{req.n}{}
+  \SDLFlow{req.s}{check.n}{}
+  \SDLFlow{check.s}{dec.n}{}
+  \SDLFlow[route=hv,label pos=n,label at=0.36]{dec.w}{spawn.n}{true}
+  \SDLFlow{spawn.s}{replyok.n}{}
+  \SDLFlow{replyok.s}{done.n}{}
+  \SDLFlow[route=hv,label pos=n,label at=0.36]{dec.e}{rej.n}{false}
+  \SDLFlow{rej.s}{cleanup.n}{}
+  \SDLFlow{cleanup.s}{halt.n}{}
+\end{sdldiagram}
