@@ -1,0 +1,287 @@
+
+
+\documentclass{article}
+\usepackage{modeltex-dimensional}
+\ExplSyntaxOn
+\msg_new:nnn {olap-test}{failed}{#1}
+\cs_new_protected:Npn \OlapFail #1 {\msg_fatal:nnn {olap-test}{failed}{#1}}
+\seq_new:N \g__olap_test_log_seq
+\int_new:N \g__olap_test_big_int
+\int_new:N \g__olap_test_mini_int
+\int_new:N \g__olap_test_exp_int
+\seq_new:N \g__olap_test_fill_seq
+\cs_set_protected:Npn \__dimensional_cell_hook:nnnn #1#2#3#4
+  {
+    \seq_gput_right:Nn \g__olap_test_log_seq {#1:#2,#3,#4}
+    \str_case:nn {#1}
+      {
+        {big}{\int_gincr:N \g__olap_test_big_int}
+        {mini}{\int_gincr:N \g__olap_test_mini_int}
+        {expanded}{\int_gincr:N \g__olap_test_exp_int}
+      }
+  }
+\cs_new_eq:NN \__olap_test_draw_face:n \__dimensional_draw_face:n
+\cs_set_protected:Npn \__dimensional_draw_face:n #1
+  {
+    \__olap_test_draw_face:n {#1}
+    \seq_gput_right:Ne \g__olap_test_fill_seq
+      {\tl_use:c {l__dimensional_fill_#1_tl}/\l__dimensional_ink_tl}
+  }
+\NewDocumentCommand \OlapTestCount {m}
+  {
+    \seq_gclear:N \g__olap_test_log_seq
+    \int_gzero:N \g__olap_test_big_int
+    \int_gzero:N \g__olap_test_mini_int
+    \int_gzero:N \g__olap_test_exp_int
+    \seq_gclear:N \g__olap_test_fill_seq
+    \hbox_set:Nn \l_tmpa_box {\DimView[#1]{cube}}
+  }
+\NewDocumentCommand \OlapAssertCount {m m m}
+  {
+    \int_compare:nNnF {\g__olap_test_big_int} = {#1}
+      {\OlapFail{Wrong~number~of~big~cells~(expected~#1).}}
+    \int_compare:nNnF {\g__olap_test_exp_int} = {#2}
+      {\OlapFail{Wrong~number~of~expanded~cells~(expected~#2).}}
+    \int_compare:nNnF {\g__olap_test_mini_int} = {#3}
+      {\OlapFail{Wrong~number~of~mini~cells~(expected~#3).}}
+  }
+\NewDocumentCommand \OlapAssertCamera {m}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \keys_set:nn {dimensional/view} {#1}
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{1}{0}{0} - \__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{1}{0}{0} - \__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l__olap_test_a_fp {sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{0}{1}{0} - \__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{0}{1}{0} - \__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l__olap_test_b_fp {sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{0}{0}{1} - \__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{0}{0}{1} - \__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l__olap_test_c_fp {sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_compare:nF {abs(\l__olap_test_c_fp-\l__dimensional_scale_fp*cosd(\l__dimensional_elevation_fp))<0.01}
+      {\OlapFail{Vertical~edge~has~the~wrong~projected~length.}}
+    \fp_compare:nF {abs(\l__olap_test_a_fp-\l__dimensional_scale_fp*sqrt(1-cosd(\l__dimensional_elevation_fp)^2*cosd(\l__dimensional_azimuth_fp)^2))<0.01}
+      {\OlapFail{Edge~along~the~first~axis~has~the~wrong~projected~length.}}
+    \group_end:
+  }
+\fp_new:N \l__olap_test_a_fp
+\fp_new:N \l__olap_test_b_fp
+\fp_new:N \l__olap_test_c_fp
+\NewDocumentCommand \OlapAssertIsometric {}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \fp_set:Nn \l__dimensional_elevation_fp {35.26438968}
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \clist_map_inline:nn {{1}{0}{0},{0}{1}{0},{0}{0}{1}}
+      {
+        \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn ##1 - \__dimensional_x:nnn{0}{0}{0}}
+        \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn ##1 - \__dimensional_y:nnn{0}{0}{0}}
+        \fp_compare:nF {abs(sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2) - \l__dimensional_scale_fp*sqrt(2/3))<0.01}
+          {\OlapFail{Isometric~view:~the~three~axes~must~project~to~the~same~length.}}
+      }
+    \group_end:
+  }
+\NewDocumentCommand \OlapAssertParallel {}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{3}{0}{0}-\__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_x:nnn{3}{3}{2}-\__dimensional_x:nnn{0}{3}{2}}
+    \fp_compare:nF {abs(\l_tmpa_fp-\l_tmpb_fp)<0.001}
+      {\OlapFail{Orthographic~projection~must~keep~parallel~edges~equal.}}
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_y:nnn{3}{0}{0}-\__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{3}{3}{2}-\__dimensional_y:nnn{0}{3}{2}}
+    \fp_compare:nF {abs(\l_tmpa_fp-\l_tmpb_fp)<0.001}
+      {\OlapFail{Orthographic~projection~must~keep~parallel~edges~equal~(y).}}
+    \group_end:
+  }
+\NewDocumentCommand \OlapAssertConverge {}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \fp_set:Nn \l__dimensional_distance_fp {14}
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{3}{0}{0}-\__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_x:nnn{3}{3}{0}-\__dimensional_x:nnn{0}{3}{0}}
+    \fp_compare:nF {abs(\l_tmpa_fp)>abs(\l_tmpb_fp)}
+      {\OlapFail{Perspective:~the~near~edge~must~project~longer~than~the~far~parallel~edge.}}
+    \group_end:
+  }
+\NewDocumentCommand \OlapAssertOrder {m m}
+  {
+    \seq_get_left:NN \g__olap_test_log_seq \l_tmpa_tl
+    \str_if_eq:eeF {\l_tmpa_tl} {#1}
+      {\OlapFail{First~drawn~cell~is~'\l_tmpa_tl'~instead~of~'#1'.}}
+    \seq_get_right:NN \g__olap_test_log_seq \l_tmpa_tl
+    \str_if_eq:eeF {\l_tmpa_tl} {#2}
+      {\OlapFail{Last~drawn~cell~is~'\l_tmpa_tl'~instead~of~'#2'.}}
+  }
+\NewDocumentCommand \OlapAssertMembers {m m m}
+  {
+    \__dimensional_cget:nnnN {#1}{#2}{members}\l_tmpa_tl
+    \str_if_eq:eeF {\exp_not:V \l_tmpa_tl} {\exp_not:n {#3}}
+      {\OlapFail{Cube~'#1'~axis~#2~has~unexpected~members.}}
+  }
+\NewDocumentCommand \OlapAssertMissing {m}
+  {
+    \prop_if_in:NnT \l__dimensional_cube_prop {#1}
+      {\OlapFail{Invalid~operation~left~cube~'#1'~behind.}}
+  }
+\tl_new:N \l__olap_test_key_tl
+\NewDocumentCommand \OlapAssertValue {m m m m m}
+  {
+    \__dimensional_cube_load:n {#1}
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \tl_set:Nn \l_tmpb_tl {#3}
+    \tl_set:Nn \l_tmpc_tl {#4}
+    \__dimensional_canon_key:NNNN \l_tmpa_tl \l_tmpb_tl \l_tmpc_tl \l__olap_test_key_tl
+    \prop_get:NVNF \l__dimensional_value_prop \l__olap_test_key_tl \l_tmpa_tl {\tl_set:Nn \l_tmpa_tl {none}}
+    \str_if_eq:eeF {\l_tmpa_tl}{#5}
+      {\OlapFail{Cell~value~'\l_tmpa_tl'~instead~of~'#5'.}}
+  }
+\NewDocumentCommand \OlapAssertRejected {m}
+  {
+    \hbox_set:Nn \l_tmpa_box {\DimView[#1]{cube}}
+    \dim_compare:nNnF {\box_wd:N \l_tmpa_box} = {0pt}
+      {\OlapFail{Rejected~view~produced~output.}}
+  }
+\NewDocumentCommand \OlapAssertMono {}
+  {
+    \seq_map_inline:Nn \g__olap_test_fill_seq
+      {\str_if_eq:nnF {##1}{white/black}
+        {\OlapFail{Monochrome~cube~used~'##1'.}}}
+  }
+\msg_redirect_module:nnn {dimensional}{error}{warning}
+\ExplSyntaxOff
+\begin{document}\normalfont
+\begin{dimensionalmodel}
+\DimDimension{a}{A}\DimDimension{b}{B}\DimDimension{c}{C}
+\DimLevel{a}{al}{Level A}\DimLevel{b}{bl}{Level B}\DimLevel{c}{cl}{Level C}
+\DimMember{a}{al}{a1}\DimMember{a}{al}{a2}\DimMember{a}{al}{a3}
+\DimMember{b}{bl}{b1}\DimMember{b}{bl}{b2}
+\DimMember{c}{cl}{c1}\DimMember{c}{cl}{c2}\DimMember{c}{cl}{c3}\DimMember{c}{cl}{c4}
+\DimCube{big}{a/al,b/bl,c/cl}{Count}
+\OlapAssertIsometric
+\OlapAssertParallel
+\OlapAssertConverge
+\OlapAssertCamera{view az=-45,view el=30}
+\OlapAssertCamera{view az=-20,view el=55}
+\OlapTestCount{cube=big}
+\OlapAssertCount{24}{0}{0}
+\OlapAssertOrder{big:1,2,1}{big:3,1,4}
+\OlapTestCount{cube=big,view az=45}
+\OlapAssertOrder{big:1,1,1}{big:3,2,4}
+\OlapTestCount{cube=big,divisions={a=4,b=3,c=5}}
+\OlapAssertCount{60}{0}{0}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\DimCell{vendas}{Curitiba,janeiro,chinelos}{10}
+\DimCell{vendas}{S\~ao Paulo,fevereiro,sapatos}{42}
+\OlapSlice{sp}{vendas}{loja}{S\~ao Paulo}
+\OlapDice{dc}{vendas}{loja=S\~ao Paulo; produto=chinelos,sapatos; data=janeiro}
+\OlapDice{cel}{vendas}{loja=S\~ao Paulo; produto=sapatos; data=fevereiro}
+\OlapDrillDown{d1}{cel}{loja}{bairro}
+\OlapDrillDown{d2}{d1}{produto}{produto}
+\OlapDrillDown{d3}{d2}{data}{data}
+\OlapDice{mini}{d3}{loja=Centro,Pinheiros; produto=t\^enis,sapato social; data=01/02,02/02}
+\OlapRollUp{ru}{d1}{loja}{cidade}
+\OlapPivot{pv}{vendas}{produto,loja,data}
+\OlapAssertMembers{sp}{1}{{S\~ao Paulo}}
+\OlapAssertMembers{dc}{3}{{chinelos}{sapatos}}
+\OlapAssertMembers{d1}{1}{{Centro}{Pinheiros}}
+\OlapAssertMembers{ru}{1}{{S\~ao Paulo}}
+\OlapAssertMembers{pv}{1}{{chinelos}{sapatos}}
+\OlapAssertValue{vendas}{Curitiba}{janeiro}{chinelos}{10}
+\OlapAssertValue{pv}{chinelos}{Curitiba}{janeiro}{10}
+\OlapTestCount{cube=vendas}
+\OlapAssertCount{8}{0}{0}
+\OlapTestCount{cube=sp,ghost}
+\OlapAssertCount{8}{0}{0}
+\OlapTestCount{cube=vendas,expand={S\~ao Paulo/fevereiro/sapatos=mini}}
+\OlapAssertCount{7}{1}{8}
+\OlapTestCount{cube=vendas,monochrome,perspective=10,expand={Curitiba/janeiro/chinelos=mini},see through=.3}
+\OlapAssertCount{7}{1}{8}
+\OlapAssertMono
+\OlapTestCount{cube=pv,values}
+\OlapAssertCount{8}{0}{0}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapDice{mini}{vendas}{loja=Curitiba; produto=sapatos; data=janeiro}
+\ExplSyntaxOn
+\clist_map_inline:nn {Curitiba,S\~ao~Paulo}
+  {
+    \clist_map_inline:nn {janeiro,fevereiro}
+      {
+        \clist_map_inline:nn {chinelos,sapatos}
+          {
+            \OlapTestCount{cube=vendas,expand={#1/##1/####1=mini}}
+            \OlapAssertCount{7}{1}{1}
+          }
+      }
+  }
+\ExplSyntaxOff
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapDice{bad1}{vendas}{loja=Recife}
+\OlapAssertMissing{bad1}
+\OlapDrillDown{bad2}{vendas}{loja}{estado}
+\OlapAssertMissing{bad2}
+\OlapPivot{bad3}{vendas}{loja,loja,data}
+\OlapAssertMissing{bad3}
+\OlapDice{bad4}{vendas}{regiao=Sul}
+\OlapAssertMissing{bad4}
+\DimCube{bad5}{loja/cidade,data/mes,produto/categoria,loja/bairro}{Vendas}
+\OlapAssertMissing{bad5}
+\DimCube{bad6}{loja/estado,data/mes,produto/categoria}{Vendas}
+\OlapAssertMissing{bad6}
+\OlapAssertRejected{cube=vendas}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapAssertRejected{cube=nada}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapAssertRejected{cube=vendas,view el=95}
+\OlapAssertRejected{cube=vendas,expand={Recife/janeiro/chinelos=vendas}}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\ExplSyntaxOn
+\fp_set:Nn \l_tmpa_fp {\l__dimensional_azimuth_fp}
+\ExplSyntaxOff
+\diagramfit{\DimView[cube=vendas,view az=-10,view el=20,expand={S\~ao Paulo/fevereiro/sapatos=vendas},ghost=false]{cube}}
+\diagramfit{\DimView[cube=vendas]{cube}}
+\ExplSyntaxOn
+\fp_compare:nF {\l_tmpa_fp = \l__dimensional_azimuth_fp}
+  {\OlapFail{Azimuth~leaked~out~of~the~figure.}}
+\prop_if_empty:NF \l__dimensional_expand_prop
+  {\OlapFail{Expanded~cells~leaked~out~of~the~figure.}}
+\ExplSyntaxOff
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\diagramfit{\DimView[cube=vendas,fork,cell size=1.7cm]{cube}}
+\diagramfit{\DimView[cube=vendas,label style=sloped]{cube}}
+\diagramfit{\DimView[cube=vendas,label style=inline,values]{cube}}
+\diagramfit{\DimView[cube=vendas,label style=attached,fork=false]{cube}}
+\ExplSyntaxOn
+\bool_if:NT \l__dimensional_fork_bool {\OlapFail{Fork~leaked~out~of~the~figure.}}
+\str_if_eq:VnF \l__dimensional_labelstyle_tl {outside}
+  {\OlapFail{Label~style~leaked~out~of~the~figure.}}
+\ExplSyntaxOff
+\end{dimensionalmodel}
+\begin{tikzpicture}\node[draw=red]{Ordinary TikZ};\end{tikzpicture}
+\typeout{OLAP TEST cube profile passed}
+\end{document}

@@ -1,0 +1,3824 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-dimensional}
+\usepackage{listings}
+\usepackage[hyperindex=false]{hyperref}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible}
+\newcommand\OlapShow[1]{\lstinputlisting{dimensional-olap-#1.tex}%
+  \begin{center}\diagramfit{\input{dimensional-olap-#1.tex}}\end{center}}
+\newcommand\OlapOct[3]{\begin{minipage}[t]{.24\linewidth}\centering
+  \diagramfit{\Octant[#2]{#1}}\par{\scriptsize #3}\end{minipage}}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+\DocInput{modeltex-dimensional.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{ModelTeX-dimensional\\Kimball, BEAM* and OLAP cube views for LaTeX and TikZ}
+% \author{Geraldo Xexéo}
+% \maketitle
+%
+% \section{Introduction}
+% A fact records a business event or measurement at a declared grain.
+% A dimension supplies the context in which the fact can be analyzed.
+% Declare facts, fields, roles, levels, and event details once inside
+% \texttt{dimensionalmodel}. Each \cs{DimView} projects the current model.
+% The package owns dimensional semantics. The \texttt{modeltex-base} core
+% supplies OMG DD 1.1 positions (DC), shape and edge occurrences, model
+% bindings and validation (DI), and rendering styles and connectors (DG).
+% The tabular projections use the same domain data and TeX alignment.
+%
+% Version 0.2.0 adds a third family of views, the OLAP cube. The dimensions,
+% levels and rollups that describe a star schema also describe a data cube:
+% \cs{DimMember} lists the members of a level, \cs{DimCube} picks up to three
+% dimensions and a level on each, and \cs{DimView}\texttt{[cube=...]\{cube\}}
+% draws the result. Slice, dice, drill-down, roll-up and pivot are declarative
+% operations that return new cubes, so every step of an analysis can be drawn,
+% chained, or shown as a minicube inside the cube it refines.
+%
+% \section{Models and examples}
+% The order example adapts \emph{Cliente encomenda produto} from the
+% chapter \emph{O Método Beam*} in Geraldo Xexéo's \emph{Data Warehouse}.
+% It combines the 7W workshop details with the facts, grain and measures
+% discussed in \emph{Modelagem Dimensional}. Example data are illustrative.
+% \lstinputlisting{dimensional-order-model.tex}
+% \begin{dimensionalmodel}
+% \input{dimensional-order-model.tex}
+% \subsection{Kimball and BEAM* stars}
+% \begin{center}
+% \diagramfit{\DimView[positions={cliente={(-5.8,0)},produto={(5,-3.6)},
+% data={(5,3.4)}}]{star}}\par\medskip
+% \diagramfit{\DimView[monochrome,positions={cliente={(-5.8,0)},
+% produto={(5,-3.6)},data={(5,3.4)}}]{beam}}
+% \end{center}
+% \subsection{BEAM* event table, event matrix, and timeline}
+% \begin{center}
+% \diagramfit{\DimView[language=pt,fact=pedido,complete]{beam-table}}\par\medskip
+% \diagramfit{\DimView[language=pt,dimension=cliente]{beam-table}}\par\medskip
+% \diagramfit{\DimView[language=pt]{events}}\par\medskip
+% \diagramfit{\DimView{timeline}}
+% \end{center}
+% \subsection{BEAM* hierarchy and conceptual DFM view}
+% \begin{center}
+% \diagramfit{\DimView[dimension=produto]{hierarchy}}\par\medskip
+% \diagramfit{\DimView[dimension=data,positions={ano-fiscal={(4.2,3)}}]{hierarchy}}\par\medskip
+% \diagramfit{\DimView{dfm}}
+% \end{center}
+% \end{dimensionalmodel}
+% The bank example adapts the account-balance and joint-holder bridge from
+% \emph{Atributos Múltiplos} in the BEAM* chapter.
+% \lstinputlisting{dimensional-bank-model.tex}
+% \begin{dimensionalmodel}
+% \input{dimensional-bank-model.tex}
+% \subsection{Snowflake, constellation, and Kimball bus matrix}
+% \begin{center}
+% \diagramfit{\DimView[positions={saldo={(0,0)},conta={(-5,0)},
+% titularidade={(-5,-2.2)},correntista={(-5,-4.6)},dia={(4,0)},
+% mes={(7,0)},ano={(9.5,0)}}]{snowflake}}\par\medskip
+% \diagramfit{\DimView[positions={conta={(-5,-1.6)},dia={(5,-1.6)},
+% titularidade={(-5,-4.3)},correntista={(-5,-6.8)}}]{constellation}}\par\medskip
+% \diagramfit{\DimView[language=pt]{bus}}
+% \end{center}
+% \end{dimensionalmodel}
+
+% \subsection{OLAP cubes}
+% The cube examples use the sales model of the textbook \emph{Revis\~ao de
+% Bancos de Dados} (cube, slice, dice, drill-down and concept hierarchies,
+% Figures 8.2, 8.7, 8.8, 8.11 and 8.12), written here with the same
+% declarations as the star schemas. The \emph{base level} of a dimension is the
+% dimension itself, so \texttt{data} is the day, \texttt{loja} the store and
+% \texttt{produto} the product; \cs{DimMember} lists the members of any level and
+% \texttt{parent=} names the member one level up, which drill-down reads.
+% \lstinputlisting{dimensional-olap-model.tex}
+% \begin{dimensionalmodel}
+% \input{dimensional-olap-model.tex}
+%
+% \subsubsection*{The cube (Figure 8.2)}
+% The minimal use is one \cs{DimCube} and one view. The first axis runs along
+% the lower-left edge, the second along the lower-right edge and the third is
+% vertical. Axis lengths are the member counts, the three axes share one cell
+% size, and the projection is a true orthographic one, so the $2\times2\times2$
+% cube is cubic. With \texttt{values} the numbers of \cs{DimCell} are printed on
+% the faces that look at the viewer.
+% \OlapShow{cube}
+% \OlapShow{values}
+%
+% \subsubsection*{Slice and dice (Figures 8.7 and 8.8)}
+% A slice fixes one dimension at one member and keeps the axis with thickness
+% one; a dice keeps several members of several dimensions. Both return a new
+% cube with its own identifier, drawn at the same scale as the original.
+% \OlapShow{slice}
+% \OlapShow{dice}
+% To see where the result sits in the original, add \texttt{ghost}: the source
+% is drawn dashed and unfilled behind the filled result.
+% \OlapShow{ghost}
+%
+% \subsubsection*{Drill-down and the minicube (Figure 8.12)}
+% \cs{OlapDrillDown} moves one axis to the level below it through a
+% \cs{DimRollup}. Here the cell for São Paulo, shoes and February is cut out of
+% the cube and drilled down on all three dimensions (store, product, day),
+% giving a $2\times2\times2$ cube that \texttt{expand} draws in place of the
+% cell. The key of \texttt{expand} is the three members in axis order.
+% \OlapShow{drill}
+%
+% \subsubsection*{A minicube in each of the eight positions}
+% Any of the eight cells can host a minicube. Each of the three figures in the
+% next rows uses the same drilled cube; the caption abbreviates the cell (Cur = Curitiba, SP = S\~ao Paulo, jan/fev = month, chin/sap = product). With the
+% default view the cell \texttt{S\~ao Paulo/janeiro/sapatos} is the corner that
+% touches all three visible faces; the other seven are partly or fully behind
+% other cells. Drawing order is automatic, back to front, and the cells in
+% front cover the cells behind, so the first row (opaque) shows a hidden
+% minicube only through the notch left by the removed cell. The second row uses
+% \texttt{see through=.35}, which makes the faces translucent so every position
+% reads.
+% \lstinputlisting{dimensional-olap-octants.tex}
+% \input{dimensional-olap-octants.tex}
+% \par\smallskip\noindent\textbf{Opaque (default)}\par
+% \OlapOct{Curitiba/janeiro/chinelos}{}{Cur/jan/chin}\OlapOct{Curitiba/janeiro/sapatos}{}{Cur/jan/sap}%
+% \OlapOct{Curitiba/fevereiro/chinelos}{}{Cur/fev/chin}\OlapOct{Curitiba/fevereiro/sapatos}{}{Cur/fev/sap}\par
+% \OlapOct{S\~ao Paulo/janeiro/chinelos}{}{SP/jan/chin}\OlapOct{S\~ao Paulo/janeiro/sapatos}{}{SP/jan/sap}%
+% \OlapOct{S\~ao Paulo/fevereiro/chinelos}{}{SP/fev/chin}\OlapOct{S\~ao Paulo/fevereiro/sapatos}{}{SP/fev/sap}\par
+% \smallskip\noindent\textbf{\texttt{see through=.35}}\par
+% \OlapOct{Curitiba/janeiro/chinelos}{see through=.35}{Cur/jan/chin}\OlapOct{Curitiba/janeiro/sapatos}{see through=.35}{Cur/jan/sap}%
+% \OlapOct{Curitiba/fevereiro/chinelos}{see through=.35}{Cur/fev/chin}\OlapOct{Curitiba/fevereiro/sapatos}{see through=.35}{Cur/fev/sap}\par
+% \OlapOct{S\~ao Paulo/janeiro/chinelos}{see through=.35}{SP/jan/chin}\OlapOct{S\~ao Paulo/janeiro/sapatos}{see through=.35}{SP/jan/sap}%
+% \OlapOct{S\~ao Paulo/fevereiro/chinelos}{see through=.35}{SP/fev/chin}\OlapOct{S\~ao Paulo/fevereiro/sapatos}{see through=.35}{SP/fev/sap}\par
+% \smallskip
+% The same hidden position, \texttt{Curitiba/janeiro/chinelos}, with the other
+% choices the drawer has: opaque with a tinted fill (\texttt{cell fill=yellow}),
+% translucent on white, and \texttt{expand order=top}, which draws minicubes
+% after the whole grid. The last is a callout rather than a physical view,
+% because the minicube is drawn over the cells that hide it.
+% \begin{center}
+% \OlapOct{Curitiba/janeiro/chinelos}{cell fill=yellow}{cell fill=yellow}%
+% \OlapOct{Curitiba/janeiro/chinelos}{see through=.6,cell fill=white}{see through, white}%
+% \OlapOct{Curitiba/janeiro/chinelos}{expand order=top}{expand order=top}
+% \end{center}
+%
+% \subsubsection*{More members, uneven cubes, other views}
+% A cube is not limited to two members per axis. The first figure below is
+% $4\times4\times4$ (districts, days and products); the second is uneven,
+% $4\times2\times4$, with another azimuth and elevation; the third keeps the
+% two-member cube but lets the drawer ask for $4\times5\times3$ cells with
+% \texttt{divisions}, so the members are spread evenly along longer axes. Cells
+% drawn this way are anonymous, so \texttt{divisions} excludes \texttt{values},
+% \texttt{ghost} and \texttt{expand}. How many cells an axis has, and whether
+% that equals the number of members, is a decision of the figure.
+% \OlapShow{large}
+% View angles and perspective are options of the figure, not of the cube. The
+% default is the isometric-like \texttt{view az=-45,view el=35}; the others show
+% a flatter view and \texttt{perspective=9} (camera nine cells away, parallel
+% edges converge).
+% \OlapShow{view}
+%
+% \subsubsection*{Forks and label styles (v0.2.1)}
+% The textbook draws each dimension with a bracket (a fork) that limits it
+% and carries the member names. \texttt{fork} reproduces it and is optional;
+% the plain labels remain the default.
+% \lstinputlisting{dimensional-olap-fork.tex}
+% \input{dimensional-olap-fork.tex}
+%
+% \subsubsection*{Black and white}
+% The same drill-down in strictly black and white, ready for print, with cell
+% values, the minicube and no color or gray anywhere. Fill is white, lines are
+% black, and the translucent and ghost modes keep working because they only
+% change what is drawn, not its color.
+% \OlapShow{mono}
+%
+% \subsubsection*{Concept hierarchies (Figure 8.11)}
+% The hierarchy of a dimension comes from the same \cs{DimLevel} and
+% \cs{DimRollup} declarations as the cube. There is nothing cube-specific:
+% each dimension is drawn with the existing hierarchy chart, with the day
+% reaching the year through week or month and the store reaching the country.
+% \OlapShow{hier}
+% \end{dimensionalmodel}
+%
+% \section{Reference}
+% A \texttt{dimensionalmodel} owns its declarations. Place them before views.
+% IDs start with a letter and continue with letters, digits, underscores
+% or hyphens. Fact, dimension, bridge and level IDs share one namespace.
+% Detail IDs are local to a fact.
+% \begin{description}
+% \item[\cs{DimFact}\texttt{[code=]\{id\}\{label\}\{grain\}}]
+%   Declares a fact or event. The event code defaults to empty.
+% \item[\cs{DimDimension}\texttt{[code=]\{id\}\{label\}}]
+%   Declares a dimension that can be shared and used in several roles.
+% \item[\cs{DimBridge}\texttt{[code=]\{id\}\{label\}}] Declares a bridge table.
+% \item[\cs{DimField}\texttt{[role=attribute,code=]\{owner\}\{label\}}]
+%   Adds a field. Roles are \texttt{key}, \texttt{foreign},
+%   \texttt{measure} and \texttt{degenerate} (facts only), and \texttt{attribute}.
+%   Codes, including combinations such as \texttt{HV/CV}, are literal text.
+% \item[\cs{DimUses}\texttt{[role=]\{source\}\{target\}}]
+%   Connects fact to dimension or bridge, dimension to bridge, or bridge
+%   to dimension. Supply different role labels for recurring uses.
+% \item[\cs{DimLevel}\texttt{\{dimension\}\{id\}\{label\}} and
+%       \cs{DimRollup}\texttt{\{lower\}\{upper\}}]
+%   A rollup stays within a dimension. Multiple parents are allowed.
+%   \cs{DimRollup}\texttt{[parents=many]} draws a double stem in the
+%   BEAM* chart; the default \texttt{parents=one} draws a single stem.
+%   \cs{DimRecursive}\texttt{\{id\}\{role\}} marks a recursive dimension
+%   or level relationship. It is shown as a loop in the hierarchy chart,
+%   outside the acyclic rollup used for rank calculation.
+% \item[\cs{DimDetail}\texttt{[question=,code=]\{owner\}\{id\}\{header\}}]
+%   Adds a workshop column. Question and code are free-text annotations.
+%   Use \texttt{connector} for the verb or preposition above the heading.
+%   The owner is a fact or dimension. Event details with the same unbound
+%   ID share a matrix column. An event detail can also specify
+%   \texttt{dimension=id} and \texttt{role=name}. This adds the same
+%   relationship to the star and matrices; omit a separate \cs{DimUses}.
+%   \texttt{mode=creates} marks creation in the event matrix; the default
+%   \texttt{mode=references} marks use. Creation requires a dimension.
+% \item[\cs{DimStakeholder}\texttt{\{id\}\{label\}} and
+%   \cs{DimParticipation}\texttt{[mode=interest]\{event\}\{stakeholder\}}]
+%   Add stakeholder columns. Use \texttt{mode=owner} for the event owner.
+% \item[\cs{DimExample}\texttt{[theme=]\{owner\}\{\{value\},\{value\}\}}]
+%   Adds a row in detail-column order. Group values containing commas
+%   and use \texttt{\{\}} for an empty cell. Themes are free-text story
+%   annotations such as typical, different, missing, repeat, group or range.
+% \item[\cs{DimPrecedes}\texttt{[label=]\{earlier\}\{later\}}]
+%   Records event precedence and can name the measured interval, such
+%   as delivery lead time.
+% \item[\cs{DimView}\texttt{[options]\{profile\}}]
+%   Profiles are \texttt{star}, \texttt{snowflake}, \texttt{constellation},
+%   \texttt{dfm}, \texttt{beam}, \texttt{bus}, \texttt{events},
+%   \texttt{hierarchy}, \texttt{timeline}, and \texttt{beam-table}.
+%   Use \texttt{monochrome}, optional \texttt{title}, \texttt{fact} to select
+%   a schema fact or event table, and \texttt{dimension} to select a hierarchy
+%   or a dimension story table (\texttt{beam-table}).
+%   In a story table, \texttt{complete} adds the double closing rule.
+%   Set per-view positions with \texttt{positions=\{id=\{(x,y)\},...\}}.
+%   \texttt{language=en} (default) or \texttt{language=pt} selects generated
+%   matrix and story table labels; supplied labels remain as entered.
+% \end{description}
+% A star centers one fact (the first by default); the constellation shows
+% shared dimensions once. Snowflake adds normalized level tables. DFM covers
+% the basic fact scheme with measures and circular dimension attributes.
+% BEAM* adds event and field codes. Bus and event matrices use facts for rows
+% and dimensions for columns, including uses via bridges in the bus matrix.
+% The BEAM* event matrix groups workshop details by question, distinguishes
+% dimension creation from reference, and displays owners and interested
+% parties in a separate group. Explicit precedence orders events; ties keep
+% declaration order. The vertical hierarchy starts at the base grain and
+% marks each level with a horizontal tick. The timeline shows
+% precedence and optional interval labels without imposing a time scale.
+% Short codes are retained verbatim, including localized event codes such
+% as ED (discrete event) in Xexéo's book and DE in the authors' reference card.
+%
+% Styles \texttt{dimensional/fact}, \texttt{dimensional/dimension},
+% \texttt{dimensional/bridge}, \texttt{dimensional/level} and
+% \texttt{dimensional/link} can be set with \cs{ModelTeXSetStyle}.
+% A monochrome view enforces black on white. Duplicate IDs, invalid
+% references, mismatched example row lengths and cyclic rollup or precedence
+% relations raise diagnostics and suppress the affected output.
+
+% \subsection{OLAP cubes}
+% \begin{description}
+% \item[\cs{DimMember}\texttt{[parent=]\{dimension\}\{level\}\{member\}}]
+%   Appends a member to a level. The base level of a dimension is the dimension
+%   id. Order of declaration is axis order. \texttt{parent} is a comma list of
+%   members one level up; drill-down and roll-up read it. Members are compared
+%   as text.
+% \item[\cs{DimCube}\texttt{\{id\}\{dim/level, dim/level, dim/level\}\{measure\}}]
+%   Declares a cube with one to three axes (a missing axis is a single
+%   anonymous member). More than three is an error that suggests slice or
+%   pivot. Every axis names the dimension, the level and, through the level,
+%   its members.
+% \item[\cs{DimCell}\texttt{\{cube\}\{m1,m2,m3\}\{value\}}]
+%   Value printed on a face with the view key \texttt{values}. It is stored by
+%   dimension, level and member, so derived and pivoted cubes find it.
+% \item[\cs{OlapSlice}\texttt{\{new\}\{source\}\{dim\}\{member\}}]
+%   One member of one dimension; the axis stays with thickness one.
+% \item[\cs{OlapDice}\texttt{\{new\}\{source\}\{dim=m,m; dim=m\}}]
+%   Several members of several dimensions, kept in cube order.
+% \item[\cs{OlapDrillDown}, \cs{OlapRollUp}\texttt{\{new\}\{source\}\{dim\}\{level\}}]
+%   Moves an axis to the level directly below or above it, along a
+%   \cs{DimRollup}.
+% \item[\cs{OlapPivot}\texttt{\{new\}\{source\}\{dim,dim,dim\}}]
+%   Permutes the axes. The list must name each dimension once.
+% \item[Labels (v0.2.1)] \texttt{fork} (default off) draws, around each axis, a
+%   bracket like the ones of the textbook: a line parallel to the edge with a
+%   tick at each member boundary, the member names sloped along it and a stem
+%   to the axis title. \texttt{label style=outside, attached, sloped, inline}
+%   (default \texttt{outside}) places plain labels: horizontal at 7\,pt,
+%   horizontal at 2.5\,pt, parallel to the edge, or centered on the edge with a
+%   white cut-out. Sloped text is smaller, so give forks room with
+%   \texttt{cell size}.
+% \item[\cs{DimView}\texttt{[cube=id,...]\{cube\}}]
+%   Draws the cube. Keys: \texttt{view az} (default $-45$) and \texttt{view el}
+%   ($0<\texttt{el}<90$, default $35$), \texttt{perspective} (camera distance
+%   in cells, default 0, orthographic), \texttt{cell size} (default 1.1\,cm),
+%   \texttt{expand=\{m/m/m=cube,...\}}, \texttt{expand order} (\texttt{natural},
+%   default, or \texttt{top}), \texttt{margin} (minicube margin as a fraction of
+%   the cell, default .14), \texttt{see through} (face opacity, default 1),
+%   \texttt{cell fill} (a named color; default blue shading, white with
+%   \texttt{monochrome}), \texttt{ghost}, \texttt{values}, \texttt{divisions},
+%   and \texttt{monochrome}.
+% \end{description}
+% A minicube is any cube: the result of operations, a cube declared on its own,
+% or a minicube with its own minicubes when it is passed through
+% \texttt{expand}. Every operation validates before it publishes; the
+% diagnostics name the cube, the dimension and the member, and a failed
+% operation leaves no cube behind, so a later reference reports an unknown
+% cube.
+%
+% \subsubsection*{Design decisions}
+% \begin{enumerate}
+% \item \emph{The profile lives inside the package.} The cube reuses
+%   \cs{DimDimension}, \cs{DimLevel} and \cs{DimRollup}, and the hierarchy chart
+%   of Figure 8.11 is the existing \texttt{hierarchy} view of the same model.
+%   A separate package would repeat those declarations.
+% \item \emph{The original cube is shown only on request.} By default a slice,
+%   dice or drill-down draws just its result, as in the book; \texttt{ghost}
+%   draws the source dashed and unfilled behind it for slices and dices.
+%   Drill-down results are shown in place of a cell with \texttt{expand}.
+% \item \emph{Cell numbers are in the first cube release.} \cs{DimCell} and
+%   \texttt{values} are optional; a cell without value prints nothing.
+% \item \emph{Axes are not tied to member counts.} Members define the axes of
+%   the model; the figure may draw more or fewer cells with \texttt{divisions},
+%   and then the cells are anonymous.
+% \item \emph{The cube is plain DG graphics.} A cell is not a DI shape: the
+%   cube is one TikZ picture produced from its own projection, in scope with the
+%   figure, and the DI layer remains for the shape-and-edge views.
+% \end{enumerate}
+%
+% \subsubsection*{Projection and drawing order}
+% World coordinates are in cell units. With azimuth $a$ and elevation $e$ the
+% screen axes are $r=(-\sin a,\cos a,0)$ and $u=(-\sin e\cos a,-\sin e\sin a,\cos e)$
+% and the view direction is $d=(\cos e\cos a,\cos e\sin a,\sin e)$. A point
+% $p$, relative to the center of the cube, is drawn at $s\,(r\cdot p,\;u\cdot p)$
+% with $s$ the cell size; in perspective it is scaled by $D/(D-d\cdot p)$. The
+% default $a=-45^\circ$, $e=35^\circ$ is close to the isometric elevation
+% ($35.26^\circ$), where the three visible faces weigh the same. A face is
+% drawn when it looks toward the camera; cells are drawn back to front per axis,
+% so a nearer cell covers a farther one, and a translucent fill lets the
+% farther one show through.
+%
+% \subsection{Verification}
+% Run \texttt{pdflatex modeltex-dimensional.ins}, then run
+% \texttt{modeltex-dimensional-tests.tex} with both pdfLaTeX and LuaLaTeX.
+% The BEAM* revision tests require different glyphs for reference and
+% creation, a separate stakeholder group, and vertical positions. The
+% v0.1.0 baseline fails these assertions.
+% A successful run asserts the same DI fact binding in the star and enhanced
+% star, the computed matrix closure through a bridge, no output for a bad
+% reference or cyclic timeline, and a fresh namespace for the next model.
+% Compile the manual and both standalone examples with the same engines.
+%
+% The cube tests (\texttt{modeltex-dimensional-olap-tests.tex}) have a
+% separate guard. They cover: the projection (three axes project to the same
+% length in the isometric view, parallel edges stay parallel and equal in the
+% orthographic view, the near edge is longer in perspective, and the projected
+% length of an axis agrees with the formula); the order of the cells (first and
+% last for two azimuths, in a $3\times2\times4$ cube); the cell counts (24 for
+% an uneven cube, 60 with \texttt{divisions}); a minicube in each of the eight
+% positions (seven big cells, one expanded cell, one minicube cell); the result
+% of slice, dice, drill-down, roll-up and pivot and the value found through a
+% pivot; monochrome drawing (every face white and every line black, including the
+% minicube); six invalid operations that must leave no cube behind; a rejected
+% view for an unknown cube, an elevation of 95 degrees and an expanded cell that
+% does not exist; and two successive figures with different options followed by
+% ordinary TikZ, to detect leaks of options, expansions and styles. The v0.1.1
+% package fails at the first line of the model (\cs{DimMember} is undefined),
+% which is the recorded baseline; the v0.2.0 run passes with pdfLaTeX and
+% LuaLaTeX.
+%
+% References: Kimball and Ross, \emph{The Data Warehouse Toolkit}, 3rd ed.;
+% Corr and Stagnitto, \emph{Agile Data Warehouse Design};
+% Golfarelli, Maio and Rizzi, doi:10.1142/S0218843098000118;
+% OMG Diagram Definition~1.1.
+% See also the authors' \href{https://modelstorming.com/templates}{BEAM templates},
+% \href{https://modelstorming.com/s/BEAM_Reference_Card.pdf}{reference card} and
+% \href{https://modelstorming.com/hierarchy-map}{hierarchy map pattern}.
+%
+% \section{Annotated implementation}
+%    \begin{modeltexmanualcode}
+%<*package>
+%% LPPL 1.3c or later. Copyright 2026 Geraldo Xexéo.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-dimensional}[2026/12/26 v0.2.2 Dimensional models]
+\RequirePackage{modeltex-base}[2026/12/20]
+\RequirePackage{modeltex-table-basic}[2026/12/25]
+\RequirePackage{amssymb}
+\TableBasicDeclareStyle{dimensional/table-head}{fill=none,bold=true}
+\TableBasicDeclareStyle{dimensional/table-plain-head}{fill=none,bold=false}
+\TableBasicDeclareStyle{dimensional/table-body}{fill=none,bold=false}
+\ExplSyntaxOn
+%    \end{modeltexmanualcode}
+%
+% Domain declarations append structured records. A model group owns them;
+% a view group owns selection, geometry, and output. User text stays protected
+% when an option value is copied into a record.
+%    \begin{modeltexmanualcode}
+\msg_new:nnn {dimensional} {invalid} {#1}
+\bool_new:N \l__dimensional_open_bool
+\bool_new:N \l__dimensional_valid_bool
+\prop_new:N \l__dimensional_kind_prop
+\prop_new:N \l__dimensional_label_prop
+\prop_new:N \l__dimensional_grain_prop
+\prop_new:N \l__dimensional_code_prop
+\prop_new:N \l__dimensional_owner_prop
+\prop_new:N \l__dimensional_detail_ids_prop
+\seq_new:N \l__dimensional_nodes_seq
+\seq_new:N \l__dimensional_facts_seq
+\seq_new:N \l__dimensional_dims_seq
+\seq_new:N \l__dimensional_field_seq
+\seq_new:N \l__dimensional_use_seq
+\seq_new:N \l__dimensional_rollups_seq
+\seq_new:N \l__dimensional_events_seq
+\seq_new:N \l__dimensional_details_seq
+\seq_new:N \l__dimensional_examples_seq
+\seq_new:N \l__dimensional_recursive_seq
+\seq_new:N \l__dimensional_detail_links_seq
+\seq_new:N \l__dimensional_event_details_seq
+\seq_new:N \l__dimensional_participation_seq
+\prop_new:N \l__dimensional_stakeholder_prop
+\tl_new:N \l__dimensional_code_tl
+\tl_new:N \l__dimensional_role_tl
+\tl_new:N \l__dimensional_question_tl
+\tl_new:N \l__dimensional_theme_tl
+\tl_new:N \l__dimensional_caption_tl
+\tl_new:N \l__dimensional_detail_target_tl
+\tl_new:N \l__dimensional_mode_tl
+\tl_new:N \l__dimensional_parents_tl
+\tl_new:N \l__dimensional_connector_tl
+\tl_new:N \l__dimensional_parent_tl
+\keys_define:nn {dimensional/metadata}
+  {
+    code .tl_set:N = \l__dimensional_code_tl,
+    question .tl_set:N = \l__dimensional_question_tl,
+    role .tl_set:N = \l__dimensional_role_tl,
+    theme .tl_set:N = \l__dimensional_theme_tl,
+    label .tl_set:N = \l__dimensional_caption_tl,
+    dimension .tl_set:N = \l__dimensional_detail_target_tl,
+    mode .tl_set:N = \l__dimensional_mode_tl,
+    connector .tl_set:N = \l__dimensional_connector_tl,
+    parent .tl_set:N = \l__dimensional_parent_tl,
+    parents .choice:,
+    parents/one .code:n = {\tl_set:Nn \l__dimensional_parents_tl {one}},
+    parents/many .code:n = {\tl_set:Nn \l__dimensional_parents_tl {many}},
+    unknown .code:n =
+      {\__dimensional_error:n {Unknown~metadata~key~'\l_keys_key_str'.}}
+  }
+\cs_new_protected:Npn \__dimensional_error:n #1
+  {
+    \bool_set_false:N \l__dimensional_valid_bool
+    \msg_error:nnn {dimensional} {invalid} {#1}
+  }
+\cs_new_protected:Npn \__dimensional_with_model:n #1
+  {
+    \bool_if:NTF \l__dimensional_open_bool {#1}
+      {\__dimensional_error:n {Use~this~command~inside~dimensionalmodel.}}
+  }
+\NewDocumentEnvironment{dimensionalmodel}{}
+  {
+    \bool_set_true:N \l__dimensional_open_bool
+    \bool_set_true:N \l__dimensional_valid_bool
+    \prop_clear:N \l__dimensional_kind_prop
+    \prop_clear:N \l__dimensional_label_prop
+    \prop_clear:N \l__dimensional_grain_prop
+    \prop_clear:N \l__dimensional_code_prop
+    \prop_clear:N \l__dimensional_owner_prop
+    \prop_clear:N \l__dimensional_detail_ids_prop
+    \seq_clear:N \l__dimensional_nodes_seq
+    \seq_clear:N \l__dimensional_facts_seq
+    \seq_clear:N \l__dimensional_dims_seq
+    \seq_clear:N \l__dimensional_field_seq
+    \seq_clear:N \l__dimensional_use_seq
+    \seq_clear:N \l__dimensional_rollups_seq
+    \seq_clear:N \l__dimensional_events_seq
+    \seq_clear:N \l__dimensional_details_seq
+    \seq_clear:N \l__dimensional_examples_seq
+    \seq_clear:N \l__dimensional_recursive_seq
+    \seq_clear:N \l__dimensional_detail_links_seq
+    \seq_clear:N \l__dimensional_event_details_seq
+    \seq_clear:N \l__dimensional_participation_seq
+    \prop_clear:N \l__dimensional_stakeholder_prop
+    \prop_clear:N \l__dimensional_member_prop
+    \prop_clear:N \l__dimensional_parent_prop
+    \prop_clear:N \l__dimensional_cube_prop
+    \prop_clear:N \l__dimensional_value_prop
+  } {}
+\prg_new_protected_conditional:Npnn \__dimensional_new_id:Nn #1#2 {T}
+  {
+    \regex_match:nnTF {\A[A-Za-z][A-Za-z0-9_\-]*\Z} {#2}
+      {
+        \prop_if_in:NnTF #1 {#2}
+          {\__dimensional_error:n {Duplicate~identifier~'#2'.}\prg_return_false:}
+          {\prg_return_true:}
+      }
+      {\__dimensional_error:n {Invalid~identifier~'#2'.}\prg_return_false:}
+  }
+\cs_new_protected:Npn \__dimensional_node:nnnn #1#2#3#4
+  {
+    \__dimensional_with_model:n
+      {
+        \__dimensional_new_id:NnT \l__dimensional_kind_prop {#2}
+          {
+            \seq_put_right:Nn \l__dimensional_nodes_seq {#2}
+            \prop_put:Nnn \l__dimensional_kind_prop {#2}{#1}
+            \prop_put:Nnn \l__dimensional_label_prop {#2}{#3}
+            #4
+          }
+      }
+  }
+\NewDocumentCommand \DimFact {O{} m m m}
+  {
+    \__dimensional_node:nnnn {fact}{#2}{#3}
+      {
+        \keys_set:nn {dimensional/metadata}{code={},#1}
+        \prop_put:NnV \l__dimensional_code_prop {#2}\l__dimensional_code_tl
+        \prop_put:Nnn \l__dimensional_grain_prop {#2}{#4}
+        \seq_put_right:Nn \l__dimensional_facts_seq {#2}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_store_code:nn #1#2
+  {
+    \keys_set:nn {dimensional/metadata}{code={},#1}
+    \prop_put:NnV \l__dimensional_code_prop {#2}\l__dimensional_code_tl
+  }
+\NewDocumentCommand \DimDimension {O{} m m}
+  {
+    \__dimensional_node:nnnn {dimension}{#2}{#3}
+      {
+        \__dimensional_store_code:nn {#1}{#2}
+        \seq_put_right:Nn \l__dimensional_dims_seq {#2}
+        \prop_put:Nnn \l__dimensional_owner_prop {#2}{#2}
+      }
+  }
+\NewDocumentCommand \DimBridge {O{} m m}
+  {\__dimensional_node:nnnn {bridge}{#2}{#3}{\__dimensional_store_code:nn {#1}{#2}}}
+\NewDocumentCommand \DimLevel {m m m}
+  {\__dimensional_node:nnnn {level}{#2}{#3}{\prop_put:Nnn \l__dimensional_owner_prop {#2}{#1}}}
+\NewDocumentCommand \DimField {O{} m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{role=attribute,code={},#1}
+        \seq_put_right:Ne \l__dimensional_field_seq
+          {{#2}{\exp_not:V \l__dimensional_role_tl}
+           {\exp_not:V \l__dimensional_code_tl}{\exp_not:n {#3}}}
+      }
+  }
+\NewDocumentCommand \DimUses {O{} m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{role={},#1}
+        \seq_put_right:Ne \l__dimensional_use_seq
+          {{#2}{#3}{\exp_not:V \l__dimensional_role_tl}}
+      }
+  }
+\NewDocumentCommand \DimRollup {O{} m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{parents=one,#1}
+        \seq_put_right:Ne \l__dimensional_rollups_seq
+          {{#2}{#3}{\exp_not:V \l__dimensional_parents_tl}}
+      }
+  }
+\NewDocumentCommand \DimStakeholder {m m}
+  {
+    \__dimensional_with_model:n
+      {\__dimensional_new_id:NnT \l__dimensional_stakeholder_prop {#1}
+        {\prop_put:Nnn \l__dimensional_stakeholder_prop {#1}{#2}}}
+  }
+\NewDocumentCommand \DimParticipation {O{} m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{mode=interest,#1}
+        \seq_put_right:Ne \l__dimensional_participation_seq
+          {{#2}{#3}{\exp_not:V \l__dimensional_mode_tl}}
+      }
+  }
+\NewDocumentCommand \DimRecursive {m m}
+  {\__dimensional_with_model:n {\seq_put_right:Nn \l__dimensional_recursive_seq {{#1}{#2}}}}
+\NewDocumentCommand \DimPrecedes {O{} m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{label={},#1}
+        \seq_put_right:Ne \l__dimensional_events_seq
+          {{#2}{#3}{\exp_not:V \l__dimensional_caption_tl}}
+      }
+  }
+\NewDocumentCommand \DimDetail {O{} m m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \regex_match:nnTF {\A[A-Za-z][A-Za-z0-9_\-]*\Z} {#3}
+          {
+            \prop_if_in:NnTF \l__dimensional_detail_ids_prop {#2/#3}
+              {\__dimensional_error:n {Duplicate~detail~'#3'~in~'#2'.}}
+              {
+                \prop_put:Nnn \l__dimensional_detail_ids_prop {#2/#3}{}
+                \keys_set:nn {dimensional/metadata}
+                  {question={},code={},dimension={},role={#4},mode=references,connector={},#1}
+                \seq_put_right:Ne \l__dimensional_details_seq
+                  {{#2}{\exp_not:V \l__dimensional_question_tl}
+                   {\exp_not:V \l__dimensional_code_tl}{\exp_not:n {#4}}
+                   {\exp_not:V \l__dimensional_connector_tl}}
+                \seq_put_right:Ne \l__dimensional_event_details_seq
+                  {{#2}{#3}{\exp_not:n {#4}}{\exp_not:V \l__dimensional_question_tl}
+                   {\exp_not:V \l__dimensional_detail_target_tl}
+                   {\exp_not:V \l__dimensional_mode_tl}{\exp_not:V \l__dimensional_role_tl}}
+                \tl_if_blank:VF \l__dimensional_detail_target_tl
+                  {
+                    \seq_put_right:Ne \l__dimensional_detail_links_seq
+                      {{#2}{\exp_not:V \l__dimensional_detail_target_tl}}
+                    \seq_put_right:Ne \l__dimensional_use_seq
+                      {{#2}{\exp_not:V \l__dimensional_detail_target_tl}
+                       {\exp_not:V \l__dimensional_role_tl}}
+                  }
+              }
+          }
+          {\__dimensional_error:n {Invalid~detail~identifier~'#3'.}}
+      }
+  }
+\NewDocumentCommand \DimExample {O{} m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{theme={},#1}
+        \seq_put_right:Ne \l__dimensional_examples_seq
+          {{#2}{\exp_not:V \l__dimensional_theme_tl}{\exp_not:n {#3}}}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% Validation happens once per projection after all forward references are
+% available. Levels and timeline events are ranked by longest path from a
+% root. A further rank change after at most N passes detects a cycle.
+%    \begin{modeltexmanualcode}
+\prop_new:N \l__dimensional_col_count_prop
+\prop_new:N \l__dimensional_rollup_rank_prop
+\prop_new:N \l__dimensional_event_rank_prop
+\bool_new:N \l__dimensional_changed_bool
+\cs_new:Npn \__dimensional_kind:n #1
+  {\prop_item:Nn \l__dimensional_kind_prop {#1}}
+\cs_new_protected:Npn \__dimensional_validate_field:nnnn #1#2#3#4
+  {
+    \str_case:enF {\__dimensional_kind:n {#1}}
+      {{fact}{}{dimension}{}{bridge}{}}
+      {\__dimensional_error:n {Invalid~field~owner~'#1'.}}
+    \str_case:nnF {#2}
+      {
+        {attribute}{}{foreign}{}{key}{}
+        {measure}{\__dimensional_check_fact:n {#1}}
+        {degenerate}{\__dimensional_check_fact:n {#1}}
+      }
+      {\__dimensional_error:n {Unknown~field~role~'#2'~on~'#1'.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_use:nnn #1#2#3
+  {
+    \str_case:enF {\__dimensional_kind:n {#1}/\__dimensional_kind:n {#2}}
+      {{fact/dimension}{}{fact/bridge}{}{dimension/bridge}{}{bridge/dimension}{}}
+      {\__dimensional_error:n {Invalid~dimensional~relationship~'#1'~to~'#2'.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_rollup:nnn #1#2#3
+  {
+    \str_if_eq:eeF {\__dimensional_kind:n {#2}/\prop_item:Nn \l__dimensional_owner_prop {#2}}
+      {level/\prop_item:Nn \l__dimensional_owner_prop {#1}}
+      {\__dimensional_error:n {Invalid~rollup~'#1'~to~'#2'.}}
+  }
+\cs_new_protected:Npn \__dimensional_check_fact:n #1
+  {
+    \str_if_eq:eeF {\__dimensional_kind:n {#1}}{fact}
+      {\__dimensional_error:n {Unknown~fact~'#1'.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_detail:nnnnn #1#2#3#4#5
+  {
+    \str_case:enF {\__dimensional_kind:n {#1}} {{fact}{}{dimension}{}}
+      {\__dimensional_error:n {Unknown~story~table~'#1'.}}
+    \prop_put:Nne \l__dimensional_col_count_prop {#1}
+      {\int_eval:n {0\prop_item:Nn \l__dimensional_col_count_prop {#1}+1}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_example:nnn #1#2#3
+  {
+    \prop_get:NnNTF \l__dimensional_col_count_prop {#1} \l_tmpa_tl
+      {
+        \int_compare:nNnF {\clist_count:n {#3}} = {\l_tmpa_tl}
+          {\__dimensional_error:n {Example~row~for~'#1'~has~the~wrong~number~of~cells.}}
+      }
+      {\__dimensional_error:n {Example~row~for~'#1'~has~no~detail~columns.}}
+  }
+\cs_new_protected:Npn \__dimensional_rank_edge:Nnn #1#2#3
+  {
+    \int_set:Nn \l_tmpa_int {1+0\prop_item:Nn #1 {#2}}
+    \int_compare:nNnT {\l_tmpa_int} > {0\prop_item:Nn #1 {#3}}
+      {
+        \bool_set_true:N \l__dimensional_changed_bool
+        \prop_put:Nne #1 {#3}{\int_use:N \l_tmpa_int}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_rank_event:Nnnn #1#2#3#4
+  {\__dimensional_rank_edge:Nnn #1{#2}{#3}}
+\cs_new_protected:Npn \__dimensional_rank:NNNn #1#2#3#4
+  {
+    \prop_clear:N #1
+    \int_step_inline:nn {\seq_count:N \l__dimensional_nodes_seq}
+      {
+        \bool_set_false:N \l__dimensional_changed_bool
+        \seq_map_inline:Nn #2 {#3 #1 ####1}
+        \bool_if:NF \l__dimensional_changed_bool {\prg_break:}
+      }
+    \bool_if:NT \l__dimensional_changed_bool
+      {\__dimensional_error:n {Cycle~in~#4~relationships.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate:
+  {
+    \prop_map_inline:Nn \l__dimensional_owner_prop
+      {
+        \str_if_eq:eeF {\__dimensional_kind:n {##2}}{dimension}
+          {\__dimensional_error:n {Unknown~dimension~'##2'~for~'##1'.}}
+      }
+    \seq_map_inline:Nn \l__dimensional_field_seq {\__dimensional_validate_field:nnnn ##1}
+    \seq_map_inline:Nn \l__dimensional_use_seq {\__dimensional_validate_use:nnn ##1}
+    \seq_map_inline:Nn \l__dimensional_rollups_seq {\__dimensional_validate_rollup:nnn ##1}
+    \seq_map_inline:Nn \l__dimensional_events_seq {\__dimensional_validate_event:nnn ##1}
+    \seq_map_inline:Nn \l__dimensional_recursive_seq {\__dimensional_validate_recursive:nn ##1}
+    \seq_map_inline:Nn \l__dimensional_detail_links_seq {\__dimensional_validate_detail_link:nn ##1}
+    \seq_map_inline:Nn \l__dimensional_event_details_seq {\__dimensional_validate_event_detail:nnnnnnn ##1}
+    \seq_map_inline:Nn \l__dimensional_participation_seq {\__dimensional_validate_participation:nnn ##1}
+    \prop_clear:N \l__dimensional_col_count_prop
+    \seq_map_inline:Nn \l__dimensional_details_seq {\__dimensional_validate_detail:nnnnn ##1}
+    \seq_map_inline:Nn \l__dimensional_examples_seq {\__dimensional_validate_example:nnn ##1}
+    \bool_if:NT \l__dimensional_valid_bool
+      {
+        \__dimensional_rank:NNNn \l__dimensional_rollup_rank_prop \l__dimensional_rollups_seq
+          \__dimensional_rank_event:Nnnn {rollup}
+        \__dimensional_rank:NNNn \l__dimensional_event_rank_prop \l__dimensional_events_seq
+          \__dimensional_rank_event:Nnnn {precedence}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_validate_event:nnn #1#2#3
+  {\__dimensional_check_fact:n {#1}\__dimensional_check_fact:n {#2}}
+\cs_new_protected:Npn \__dimensional_validate_recursive:nn #1#2
+  {
+    \prop_if_in:NnF \l__dimensional_owner_prop {#1}
+      {\__dimensional_error:n {Unknown~dimension~or~level~'#1'~for~a~recursive~relationship.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_detail_link:nn #1#2
+  {
+    \__dimensional_check_fact:n {#1}
+    \str_if_eq:eeF {\__dimensional_kind:n {#2}}{dimension}
+      {\__dimensional_error:n {Unknown~detail~dimension~'#2'~on~'#1'.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_event_detail:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \str_case:nnF {#6}
+      {
+        {references}{}
+        {creates}{\tl_if_blank:nT {#5}
+          {\__dimensional_error:n {Creation~for~'#1/#2'~requires~a~dimension.}}}
+      }
+      {\__dimensional_error:n {Unknown~event~detail~mode~'#6'.}}
+  }
+\cs_new_protected:Npn \__dimensional_validate_participation:nnn #1#2#3
+  {
+    \__dimensional_check_fact:n {#1}
+    \prop_if_in:NnF \l__dimensional_stakeholder_prop {#2}
+      {\__dimensional_error:n {Unknown~stakeholder~'#2'.}}
+    \str_case:nnF {#3} {{interest}{}{owner}{}}
+      {\__dimensional_error:n {Unknown~stakeholder~mode~'#3'.}}
+  }
+%    \end{modeltexmanualcode}
+%
+% View selection walks the dimensional-use graph from a fact. A selected
+% node is only added once, so a bridge can have several incoming paths.
+% Matrix cells reuse the closure and show direct role labels when available.
+%    \begin{modeltexmanualcode}
+\prop_new:N \l__dimensional_selected_prop
+\prop_new:N \l__dimensional_pair_prop
+\prop_new:N \l__dimensional_positions_prop
+\prop_new:N \l__dimensional_lane_prop
+\tl_new:N \l__dimensional_profile_tl
+\tl_new:N \l__dimensional_fact_tl
+\tl_new:N \l__dimensional_dimension_tl
+\tl_new:N \l__dimensional_title_tl
+\tl_new:N \l__dimensional_cell_tl
+\tl_new:N \l__dimensional_content_tl
+\tl_new:N \l__dimensional_position_tl
+\tl_new:N \l__dimensional_style_tl
+\tl_new:N \l__dimensional_arrow_tl
+\tl_new:N \l__dimensional_language_tl
+\bool_new:N \l__dimensional_mono_bool
+\bool_new:N \l__dimensional_complete_bool
+\int_new:N \l__dimensional_fact_index_int
+\int_new:N \l__dimensional_dim_index_int
+\int_new:N \l__dimensional_dim_total_int
+\int_new:N \l__dimensional_edge_int
+\int_new:N \l__dimensional_rank_int
+\cs_new_protected:Npn \__dimensional_position_missing:n #1
+  {\__dimensional_error:n {Missing~position~for~'#1'.}}
+\cs_new_protected:Npn \__dimensional_position:nn #1#2
+  {
+    \prop_if_in:NnTF \l__dimensional_kind_prop {#1}
+      {\prop_put:Nnn \l__dimensional_positions_prop {#1}{#2}}
+      {\__dimensional_error:n {Position~for~unknown~identifier~'#1'.}}
+  }
+\keys_define:nn {dimensional/view}
+  {
+    monochrome .bool_set:N = \l__dimensional_mono_bool,
+    monochrome .default:n = true,
+    complete .bool_set:N = \l__dimensional_complete_bool,
+    complete .default:n = true,
+    title .tl_set:N = \l__dimensional_title_tl,
+    fact .tl_set:N = \l__dimensional_fact_tl,
+    dimension .tl_set:N = \l__dimensional_dimension_tl,
+    language .choice:,
+    language/en .code:n = {\tl_set:Nn \l__dimensional_language_tl {en}},
+    language/pt .code:n = {\tl_set:Nn \l__dimensional_language_tl {pt}},
+    positions .code:n =
+      {\keyval_parse:NNn \__dimensional_position_missing:n \__dimensional_position:nn {#1}},
+    unknown .code:n =
+      {\__dimensional_error:n {Unknown~view~key~'\l_keys_key_str'.}}
+  }
+\prg_new_conditional:Npnn \__dimensional_profile:n #1 {T,F,TF}
+  {\tl_if_eq:NnTF \l__dimensional_profile_tl {#1}{\prg_return_true:}{\prg_return_false:}}
+\cs_new_protected:Npn \__dimensional_walk_edge:nnn #1#2#3
+  {
+    \prop_if_in:NnT \l__dimensional_selected_prop {#1}
+      {
+        \prop_if_in:NnF \l__dimensional_selected_prop {#2}
+          {
+            \prop_put:Nnn \l__dimensional_selected_prop {#2}{}
+            \bool_set_true:N \l__dimensional_changed_bool
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_reachable:n #1
+  {
+    \prop_clear:N \l__dimensional_selected_prop
+    \prop_put:Nnn \l__dimensional_selected_prop {#1}{}
+    \int_step_inline:nn {\seq_count:N \l__dimensional_nodes_seq}
+      {
+        \bool_set_false:N \l__dimensional_changed_bool
+        \seq_map_inline:Nn \l__dimensional_use_seq {\__dimensional_walk_edge:nnn ####1}
+        \bool_if:NF \l__dimensional_changed_bool {\prg_break:}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_pick_fact:
+  {
+    \tl_if_blank:VT \l__dimensional_fact_tl
+      {\tl_set:Ne \l__dimensional_fact_tl {\seq_item:Nn \l__dimensional_facts_seq {1}}}
+    \exp_args:NV \__dimensional_check_fact:n \l__dimensional_fact_tl
+  }
+\cs_new_protected:Npn \__dimensional_pick_dimension:
+  {
+    \tl_if_blank:VT \l__dimensional_dimension_tl
+      {\tl_set:Ne \l__dimensional_dimension_tl {\seq_item:Nn \l__dimensional_dims_seq {1}}}
+    \str_if_eq:eeF {\exp_args:NV \__dimensional_kind:n \l__dimensional_dimension_tl} {dimension}
+      {\__dimensional_error:n {Unknown~dimension~'\l__dimensional_dimension_tl'.}}
+  }
+\cs_new_protected:Npn \__dimensional_pair:nnn #1#2#3
+  {
+    \prop_get:NnNTF \l__dimensional_pair_prop {#1/#2}\l__dimensional_cell_tl
+      {
+        \tl_if_blank:nF {#3}
+          {
+            \tl_if_blank:VF \l__dimensional_cell_tl {\tl_put_right:Nn \l__dimensional_cell_tl {~/~}}
+            \tl_put_right:Nn \l__dimensional_cell_tl {#3}
+            \prop_put:NnV \l__dimensional_pair_prop {#1/#2}\l__dimensional_cell_tl
+          }
+      }
+      {\prop_put:Nnn \l__dimensional_pair_prop {#1/#2}{#3}}
+  }
+%    \end{modeltexmanualcode}
+%
+% DC coordinates default to a radial star, adjacent table columns, or a
+% rank-based hierarchy or timeline. DI records stable model IDs in each
+% view; graph text and role labels are protected when handed to DG.
+%    \begin{modeltexmanualcode}
+\definecolor{dimensionalNavy}{HTML}{233D67}
+\definecolor{dimensionalBlue}{HTML}{E1ECFA}
+\definecolor{dimensionalTeal}{HTML}{E4F4F1}
+\definecolor{dimensionalSand}{HTML}{FFF1D8}
+\tikzset{
+  dimensional~box/.style={rectangle,draw=dimensionalNavy,rounded~corners=2pt,
+    line~width=.6pt,align=left,font=\small\sffamily,inner~sep=6pt},
+  dimensional~attribute/.style={circle,draw=dimensionalNavy,
+    align=center,font=\small\sffamily,inner~sep=3pt,minimum~size=12mm},
+  dimensional~edge~label/.style={fill=white,text=dimensionalNavy}
+}
+\ModelTeXDeclareDiagramKind{dimensional/view}{}
+\ModelTeXDeclareStyle{dimensional/fact}{fill=dimensionalBlue}
+\ModelTeXDeclareStyle{dimensional/dimension}{fill=dimensionalTeal}
+\ModelTeXDeclareStyle{dimensional/bridge}{fill=dimensionalSand,dashed}
+\ModelTeXDeclareStyle{dimensional/level}{fill=white}
+\ModelTeXDeclareStyle{dimensional/link}{draw=dimensionalNavy,line~width=.6pt}
+\cs_new_protected:Npn \__dimensional_draw_node:nnn #1#2#3
+  {
+    \tl_set:Nn \l__dimensional_style_tl {dimensional~box}
+    \__dimensional_profile:nT {dfm}
+      {\str_if_eq:eeF {\__dimensional_kind:n {#2}}{fact}
+        {\tl_set:Nn \l__dimensional_style_tl {dimensional~attribute}}}
+    \__dimensional_profile:nTF {hierarchy}
+      {\__dimensional_hierarchy_tick:nnn {#1}{#2}{#3}}
+      {
+        \use:e
+          {\exp_not:N \modeltexMake {\exp_not:V \l__dimensional_style_tl}
+            { \exp_not:n {#1}
+              \bool_if:NT \l__dimensional_mono_bool {,draw=black,text=black,fill=white}}
+            {#2}{\exp_not:n {#3}}}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% The hierarchy's DI nodes are centered on the tick, not on its label.
+% Consecutive ranks on the same lane form a vertical stem. Alternate paths
+% leave the shared stem through a right-angle fork.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_hierarchy_tick:nnn #1#2#3
+  {
+    \modeltexMake{coordinate}{#1,shared~style=}{#2}{}
+    \draw[dimensional~hierarchy~ink,line~width=.85pt]
+      ([xshift=-3mm]#2.center) -- ([xshift=3mm]#2.center);
+    \int_compare:nNnTF {0\prop_item:Nn \l__dimensional_rollup_rank_prop {#2}} = {0}
+      {\node[dimensional~hierarchy~label,below=3pt,font=\small\sffamily] at (#2.center) {#3};}
+      {\node[dimensional~hierarchy~label,right=3mm,font=\small\sffamily] at (#2.center) {#3};}
+  }
+\cs_new_protected:Npn \__dimensional_draw_rollup:nnnn #1#2#3#4
+  {
+    \tikzset{dimensional~stem/.style={dimensional~hierarchy~ink,line~width=.85pt}}
+    \str_if_eq:nnT {#1}{many}
+      {\tikzset{dimensional~stem/.append~style={double=white,double~distance=1.7pt}}}
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#2}{center}}
+    \pgfextractx{\l_tmpb_dim}{\pgfpointanchor{#3}{center}}
+    \dim_compare:nNnTF {\l_tmpa_dim} = {\l_tmpb_dim}
+      {\draw[dimensional~stem] (#2.center) -- (#3.center);}
+      {
+        \path (#2.center) -- coordinate[pos=.28] (dimensional-fork-base) (#3.center);
+        \draw[dimensional~stem] (#2.center) |- (dimensional-fork-base) -| (#3.center);
+      }
+  }
+\cs_new_protected:Npn \__dimensional_draw_edge:nnnn #1#2#3#4
+  {
+    \group_begin:
+    \modeltexLabelReset
+    \tl_set:Nn \l__dimensional_arrow_tl {-}
+    \__dimensional_profile:nT {timeline}
+      {\tl_set:Nn \l__dimensional_arrow_tl {-{Stealth[length=2mm]}}}
+    \tikzset{modeltex~label/.append~style={dimensional~edge~label}}
+    \bool_if:NT \l__dimensional_mono_bool
+      {\tikzset{modeltex~label/.append~style={text=black}}}
+    \use:e
+      {\exp_not:N \modeltexLink
+        [shared~style=dimensional/link,\exp_not:V \l__dimensional_arrow_tl,
+         \exp_not:n {#1}\bool_if:NT \l__dimensional_mono_bool {,draw=black}]
+        {#2}{#3}{\exp_not:n {#4}}}
+    \group_end:
+  }
+\cs_new_protected:Npn \__dimensional_draw_recursive:nnnn #1#2#3#4
+  {
+    \draw[dimensional~hierarchy~ink,-{Stealth[length=2mm]}]
+      (#2.center) .. controls +(-1.5,.55) and +(-1.5,-.55) ..
+      node[left,font=\scriptsize\sffamily] {#4} (#3.center);
+  }
+\tikzset{
+  dimensional~hierarchy~ink/.style={draw=dimensionalNavy},
+  dimensional~hierarchy~label/.style={text=dimensionalNavy}
+}
+\ModelTeXDeclareShapeMapping{dimensional/box}{\__dimensional_draw_node:nnn}
+\ModelTeXDeclareEdgeMapping{dimensional/link}{\__dimensional_draw_edge:nnnn}
+\ModelTeXDeclareEdgeMapping{dimensional/recursive}{\__dimensional_draw_recursive:nnnn}
+\ModelTeXDeclareEdgeMapping{dimensional/rollup}{\__dimensional_draw_rollup:nnnn}
+\cs_new:Npn \__dimensional_label:n #1
+  {\prop_item:Nn \l__dimensional_label_prop {#1}}
+\cs_new:Npn \__dimensional_tag:n #1
+  {\tl_if_blank:nF {#1} {~{\scriptsize\ttfamily [#1]}}}
+\cs_new:Npn \__dimensional_field_prefix:n #1
+  {\str_case:nn {#1}{{key}{\texttt{PK}~}{foreign}{\texttt{FK}~}}}
+\cs_new_protected:Npn \__dimensional_field_line:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:nnT {#1}{#2}
+      {
+        \__dimensional_profile:nTF {dfm}
+          {\str_if_eq:nnT {#3}{measure}{\tl_put_right:Nn \l__dimensional_content_tl {\\#5}}}
+          {
+            \tl_put_right:Nn \l__dimensional_content_tl {\\\__dimensional_field_prefix:n {#3}#5}
+            \__dimensional_profile:nT {beam}
+              {\tl_put_right:Nn \l__dimensional_content_tl {\__dimensional_tag:n {#4}}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_node_text:n #1
+  {
+    \tl_set:Nn \l__dimensional_content_tl {\textbf{\__dimensional_label:n {#1}}}
+    \__dimensional_profile:nT {beam}
+      {\tl_put_right:Nn \l__dimensional_content_tl
+        {\exp_args:Ne \__dimensional_tag:n {\prop_item:Nn \l__dimensional_code_prop {#1}}}}
+    \__dimensional_profile:nF {hierarchy}
+      {
+        \str_if_eq:eeT {\__dimensional_kind:n {#1}} {fact}
+          {
+            \tl_put_right:Nn \l__dimensional_content_tl
+              {\\{\scriptsize\itshape\prop_item:Nn \l__dimensional_grain_prop {#1}}}
+          }
+        \__dimensional_profile:nF {timeline}
+          {\seq_map_inline:Nn \l__dimensional_field_seq {\__dimensional_field_line:nnnnn {#1}##1}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_rank_position:Nnnn #1#2#3#4
+  {
+    \int_set:Nn \l__dimensional_rank_int {0\prop_item:Nn #1 {#2}}
+    \prop_get:NeNTF \l__dimensional_lane_prop {\int_use:N \l__dimensional_rank_int} \l_tmpa_tl
+      {\int_set:Nn \l_tmpa_int {\l_tmpa_tl}}
+      {\int_zero:N \l_tmpa_int}
+    \prop_put:Nee \l__dimensional_lane_prop
+      {\int_use:N \l__dimensional_rank_int}{\int_eval:n {\l_tmpa_int+1}}
+    \__dimensional_profile:nTF {hierarchy}
+      {\tl_set:Ne \l__dimensional_position_tl
+        {(\fp_eval:n {4.2*\l_tmpa_int},\fp_eval:n {1.0*\l__dimensional_rank_int})}}
+      {\tl_set:Ne \l__dimensional_position_tl
+        {(\fp_eval:n {#3+#4*\l__dimensional_rank_int},\fp_eval:n {-2.6*\l_tmpa_int})}}
+  }
+\cs_new_protected:Npn \__dimensional_default_position:n #1
+  {
+    \str_case:VnF \l__dimensional_profile_tl
+      {
+        {hierarchy}{\__dimensional_rank_position:Nnnn \l__dimensional_rollup_rank_prop {#1}{0}{4.8}}
+        {timeline}{\__dimensional_rank_position:Nnnn \l__dimensional_event_rank_prop {#1}{0}{8.2}}
+      }
+      {
+        \str_case:enF {\__dimensional_kind:n {#1}}
+          {
+            {fact}
+              {
+                \tl_set:Ne \l__dimensional_position_tl
+                  {(0,\fp_eval:n {-3.2*\l__dimensional_fact_index_int})}
+                \int_incr:N \l__dimensional_fact_index_int
+              }
+            {level}
+              {\__dimensional_rank_position:Nnnn \l__dimensional_rollup_rank_prop {#1}{4}{4.8}}
+          }
+          {
+            \__dimensional_profile:nTF {constellation}
+              {
+                \tl_set:Ne \l__dimensional_position_tl
+                  {(\fp_eval:n {-6.3*(-1)^\l__dimensional_dim_index_int},
+                    \fp_eval:n {-2.8*floor(\l__dimensional_dim_index_int/2)})}
+              }
+              {
+                \fp_set:Nn \l_tmpa_fp
+                  {180+360*\l__dimensional_dim_index_int/max(1,\l__dimensional_dim_total_int)}
+                \tl_set:Ne \l__dimensional_position_tl
+                  {(\fp_eval:n {6*cosd(\l_tmpa_fp)},
+                    \fp_eval:n {max(3.1,.66*\l__dimensional_dim_total_int)*sind(\l_tmpa_fp)})}
+              }
+            \int_incr:N \l__dimensional_dim_index_int
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_stage_node:n #1
+  {
+    \__dimensional_default_position:n {#1}
+    \prop_get:NnNT \l__dimensional_positions_prop {#1} \l_tmpa_tl
+      {\tl_set_eq:NN \l__dimensional_position_tl \l_tmpa_tl}
+    \__dimensional_node_text:n {#1}
+    \use:e
+      {
+        \exp_not:N \ModelTeXModelElement {dimensional-#1}
+          {\__dimensional_kind:n {#1}}{\exp_not:o {\__dimensional_label:n {#1}}}
+        \exp_not:N \ModelTeXViewShape
+          [model=dimensional-#1,at={\exp_not:V \l__dimensional_position_tl},
+           shared~style=dimensional/\__dimensional_kind:n {#1}]
+          {dimensional/box}{#1}{\exp_not:V \l__dimensional_content_tl}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_next_edge:
+  {
+    \int_incr:N \l__dimensional_edge_int
+    \prop_if_in:NeT \l__dimensional_kind_prop {dimensional-edge-\int_use:N \l__dimensional_edge_int}
+      {\__dimensional_next_edge:}
+  }
+\cs_new_protected:Npn \__dimensional_stage_edge:nnn #1#2#3
+  {
+    \prop_if_in:NnT \l__dimensional_selected_prop {#1}
+      {
+        \prop_if_in:NnT \l__dimensional_selected_prop {#2}
+          {
+            \__dimensional_next_edge:
+            \use:e
+              {\exp_not:N \ModelTeXViewEdge {dimensional/link}
+                {dimensional-edge-\int_use:N \l__dimensional_edge_int}
+                {#1}{#2}{\exp_not:n {#3}}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_stage_pair:nn #1#2
+  {\__dimensional_stage_pair_aux:w #1\q_stop {#2}}
+\cs_new_protected:Npn \__dimensional_stage_pair_aux:w #1/#2\q_stop #3
+  {\__dimensional_stage_edge:nnn {#1}{#2}{#3}}
+\cs_new_protected:Npn \__dimensional_stage_recursive:nn #1#2
+  {
+    \prop_if_in:NnT \l__dimensional_selected_prop {#1}
+      {
+        \__dimensional_next_edge:
+        \use:e
+          {\exp_not:N \ModelTeXViewEdge {dimensional/recursive}
+            {dimensional-edge-\int_use:N \l__dimensional_edge_int}
+            {#1}{#1}{\exp_not:n {#2}}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_stage_rollup:nnn #1#2#3
+  {
+    \__dimensional_profile:nTF {hierarchy}
+      {
+        \prop_if_in:NnT \l__dimensional_selected_prop {#1}
+          {\prop_if_in:NnT \l__dimensional_selected_prop {#2}
+            {
+              \__dimensional_next_edge:
+              \use:e
+                {\exp_not:N \ModelTeXViewEdge [#3]{dimensional/rollup}
+                  {dimensional-edge-\int_use:N \l__dimensional_edge_int}{#1}{#2}{}}
+            }}
+      }
+      {\__dimensional_stage_edge:nnn {#1}{#2}{}}
+  }
+\cs_new_protected:Npn \__dimensional_graph_select:
+  {
+    \prop_clear:N \l__dimensional_selected_prop
+    \str_case:VnF \l__dimensional_profile_tl
+      {
+        {constellation}
+          {
+            \prop_map_inline:Nn \l__dimensional_kind_prop
+              {\str_if_eq:nnF {##2}{level}{\prop_put:Nnn \l__dimensional_selected_prop {##1}{}}}
+          }
+        {hierarchy}
+          {
+            \__dimensional_pick_dimension:
+            \prop_map_inline:Nn \l__dimensional_owner_prop
+              {\str_if_eq:VnT \l__dimensional_dimension_tl {##2}
+                {\prop_put:Nnn \l__dimensional_selected_prop {##1}{}}}
+          }
+        {timeline}
+          {\seq_map_inline:Nn \l__dimensional_facts_seq {\prop_put:Nnn \l__dimensional_selected_prop {##1}{}}}
+      }
+      {
+        \__dimensional_pick_fact:
+        \exp_args:NV \__dimensional_reachable:n \l__dimensional_fact_tl
+        \bool_lazy_or:nnT
+          {\str_if_eq_p:Vn \l__dimensional_profile_tl {snowflake}}
+          {\str_if_eq_p:Vn \l__dimensional_profile_tl {dfm}}
+          {
+            \prop_map_inline:Nn \l__dimensional_owner_prop
+              {
+                \prop_if_in:NnT \l__dimensional_selected_prop {##2}
+                  {\prop_put:Nnn \l__dimensional_selected_prop {##1}{}}
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_graph:
+  {
+    \__dimensional_graph_select:
+    \bool_if:NT \l__dimensional_valid_bool
+      {
+        \prop_clear:N \l__dimensional_lane_prop
+        \int_zero:N \l__dimensional_fact_index_int
+        \int_zero:N \l__dimensional_dim_index_int
+        \int_zero:N \l__dimensional_dim_total_int
+        \int_zero:N \l__dimensional_edge_int
+        \prop_map_inline:Nn \l__dimensional_selected_prop
+          {\str_case:en {\__dimensional_kind:n {##1}}
+            {{dimension}{\int_incr:N \l__dimensional_dim_total_int}
+             {bridge}{\int_incr:N \l__dimensional_dim_total_int}}}
+        \use:e
+          {\exp_not:N \begin{modeltexdiagram}
+            [kind=dimensional/view,\bool_if:NT \l__dimensional_mono_bool {monochrome}]}
+        \bool_if:NT \l__dimensional_mono_bool
+          {\tikzset{dimensional~hierarchy~ink/.style={draw=black},
+                    dimensional~hierarchy~label/.style={text=black}}}
+        \seq_map_inline:Nn \l__dimensional_nodes_seq
+          {\prop_if_in:NnT \l__dimensional_selected_prop {##1}{\__dimensional_stage_node:n {##1}}}
+        \str_case:VnF \l__dimensional_profile_tl
+          {
+            {timeline}{\seq_map_inline:Nn \l__dimensional_events_seq {\__dimensional_stage_edge:nnn ##1}}
+            {hierarchy}
+              {
+                \seq_map_inline:Nn \l__dimensional_rollups_seq {\__dimensional_stage_rollup:nnn ##1}
+                \seq_map_inline:Nn \l__dimensional_recursive_seq {\__dimensional_stage_recursive:nn ##1}
+              }
+          }
+          {
+            \prop_map_inline:Nn \l__dimensional_pair_prop {\__dimensional_stage_pair:nn {##1}{##2}}
+            \seq_map_inline:Nn \l__dimensional_rollups_seq {\__dimensional_stage_rollup:nnn ##1}
+          }
+        \tl_if_blank:VF \l__dimensional_title_tl
+          {\ModelTeXViewAnnotation{\node[above=4pt,font=\small\bfseries\sffamily]
+            at (current~bounding~box.north) {\l__dimensional_title_tl};}}
+        \end{modeltexdiagram}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% Tabular projections assemble their header and rows before opening TeX's
+% alignment. Model text is inserted literally; cell boundaries come from the
+% data record, including a braced empty cell.
+%    \begin{modeltexmanualcode}
+\int_new:N \l__dimensional_columns_int
+\int_new:N \l__dimensional_col_idx_int
+\tl_new:N \l__dimensional_story_tl
+\tl_new:N \l__dimensional_table_head_tl
+\tl_new:N \l__dimensional_row_tl
+\bool_new:N \l__dimensional_first_cell_bool
+\cs_new:Npn \__dimensional_localize:nn #1#2
+  {\str_if_eq:VnTF \l__dimensional_language_tl {pt}{#2}{#1}}
+\cs_new_protected:Npn \__dimensional_row_append:n #1
+  {
+    \bool_if:NTF \l__dimensional_first_cell_bool
+      {\bool_set_false:N \l__dimensional_first_cell_bool}
+      {\tl_put_right:Nn \l__dimensional_row_tl {,}}
+    \tl_put_right:Nn \l__dimensional_row_tl {{#1}}
+  }
+\cs_generate_variant:Nn \__dimensional_row_append:n {V}
+\cs_new_protected:Npn \__dimensional_matrix_cell:nn #1#2
+  {
+    \prop_if_in:NnTF \l__dimensional_selected_prop {#2}
+      {
+        \tl_clear:N \l__dimensional_cell_tl
+        \__dimensional_profile:nT {events}
+          {\prop_get:NnNF \l__dimensional_pair_prop {#1/#2} \l__dimensional_cell_tl
+            {\tl_clear:N \l__dimensional_cell_tl}}
+        \tl_if_blank:VTF \l__dimensional_cell_tl
+          {\__dimensional_row_append:n {\textbullet}}
+          {\__dimensional_row_append:V \l__dimensional_cell_tl}
+      }
+      {\__dimensional_row_append:n {}}
+  }
+\cs_new_protected:Npn \__dimensional_matrix_row:n #1
+  {
+    \__dimensional_reachable:n {#1}
+    \tl_set:Nn \l_tmpa_tl {\__dimensional_label:n {#1}}
+    \__dimensional_profile:nT {events}
+      {\tl_put_right:Ne \l_tmpa_tl
+        {\exp_not:N \__dimensional_tag:n {\prop_item:Nn \l__dimensional_code_prop {#1}}}}
+    \tl_clear:N \l__dimensional_row_tl
+    \bool_set_true:N \l__dimensional_first_cell_bool
+    \seq_map_inline:Nn \l__dimensional_dims_seq {\__dimensional_matrix_cell:nn {#1}{##1}}
+    \use:e
+      {\exp_not:N \TableMatrixRow {\exp_not:V \l_tmpa_tl}{\exp_not:V \l__dimensional_row_tl}}
+  }
+\cs_new_protected:Npn \__dimensional_matrix:
+  {
+    \int_set:Nn \l__dimensional_columns_int {1+\seq_count:N \l__dimensional_dims_seq}
+    \group_begin:
+    \bool_if:NTF \l__dimensional_mono_bool {\color{black}}{\color{dimensionalNavy}}
+    \__dimensional_profile:nTF {events}
+      {\tl_set:Nn \l_tmpb_tl {\__dimensional_localize:nn {Event}{Evento}}}
+      {\tl_set:Nn \l_tmpb_tl {\__dimensional_localize:nn {Fact}{Fato}}}
+    \use:e
+      {
+        \exp_not:N \begin{tablebasic}
+          [
+            rules=grid,
+            stub,
+            stub~align=l,
+            align=l,
+            allow~empty,
+            font=\exp_not:N \sffamily \exp_not:N \small,
+            arraystretch=1.35,
+            head~style=dimensional/table-head,
+            body~style=dimensional/table-body,
+            title~align=l,
+            \bool_if:NT \l__dimensional_mono_bool {monochrome,}
+            \tl_if_blank:VF \l__dimensional_title_tl
+              {title={\exp_not:V \l__dimensional_title_tl},}
+            corner={\exp_not:V \l_tmpb_tl},
+          ]
+      }
+    \int_zero:N \l__dimensional_col_idx_int
+    \seq_map_inline:Nn \l__dimensional_dims_seq
+      {
+        \int_incr:N \l__dimensional_col_idx_int
+        \bool_if:nTF
+          {
+            \l__dimensional_complete_bool
+            && \int_compare_p:n {\l__dimensional_col_idx_int = \seq_count:N \l__dimensional_dims_seq}
+          }
+          {\use:e {\exp_not:N \TableColumn[rule~right=double]{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \__dimensional_label:n {\exp_not:n {##1}}}}}
+          {\use:e {\exp_not:N \TableColumn{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \__dimensional_label:n {\exp_not:n {##1}}}}}
+      }
+    \seq_map_inline:Nn \l__dimensional_facts_seq {\__dimensional_matrix_row:n {##1}}
+    \end{tablebasic}
+    \group_end:
+  }
+%    \end{modeltexmanualcode}
+%
+% An event matrix starts with the workshop vocabulary. A column refers to a
+% common dimension or a shared detail ID. Only direct dimensional references
+% are inherited from the logical schema. Bridge reachability remains a bus
+% matrix concern. Relationship and stakeholder glyphs have distinct keys.
+%    \begin{modeltexmanualcode}
+\seq_new:N \l__dimensional_event_groups_seq
+\seq_new:N \l__dimensional_event_rows_seq
+\prop_new:N \l__dimensional_event_columns_prop
+\prop_new:N \l__dimensional_event_label_prop
+\prop_new:N \l__dimensional_event_mode_prop
+\prop_new:N \l__dimensional_event_role_prop
+\tl_new:N \l__dimensional_event_column_tl
+\cs_generate_variant:Nn \clist_map_inline:nn {Vn}
+\cs_new_protected:Npn \__dimensional_event_column:nnn #1#2#3
+  {
+    \prop_if_in:NnF \l__dimensional_event_label_prop {#1}
+      {
+        \prop_put:Nnn \l__dimensional_event_label_prop {#1}{#3}
+        \prop_get:NnNTF \l__dimensional_event_columns_prop {#2}\l_tmpa_tl
+          {\tl_put_right:Nn \l_tmpa_tl {,#1}}
+          {\seq_put_right:Nn \l__dimensional_event_groups_seq {#2}\tl_set:Nn \l_tmpa_tl {#1}}
+        \prop_put:NnV \l__dimensional_event_columns_prop {#2}\l_tmpa_tl
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_mode:nn #1#2
+  {
+    \prop_if_in:NnTF \l__dimensional_event_mode_prop {#1}
+      {
+        \str_case:nn {#2}
+          {{creates}{\prop_put:Nnn \l__dimensional_event_mode_prop {#1}{#2}}
+           {owner}{\prop_put:Nnn \l__dimensional_event_mode_prop {#1}{#2}}}
+      }
+      {\prop_put:Nnn \l__dimensional_event_mode_prop {#1}{#2}}
+  }
+\cs_new_protected:Npn \__dimensional_event_role:nn #1#2
+  {
+    \tl_if_blank:nF {#2}
+      {
+        \prop_get:NnNTF \l__dimensional_event_role_prop {#1} \l_tmpa_tl
+          {
+            \tl_if_eq:NnF \l_tmpa_tl {#2}
+              {\tl_put_right:Nn \l_tmpa_tl {~/~#2}}
+          }
+          {\tl_set:Nn \l_tmpa_tl {#2}}
+        \prop_put:NnV \l__dimensional_event_role_prop {#1}\l_tmpa_tl
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_detail:nnnnnnn #1#2#3#4#5#6#7
+  {
+    \str_if_eq:eeT {\__dimensional_kind:n {#1}}{fact}
+      {
+        \tl_if_blank:nTF {#5}
+          {
+            \__dimensional_event_column:nnn {s/#2}{detail/#4}{#3}
+            \__dimensional_event_mode:nn {#1/s/#2}{detail}
+          }
+          {
+            \__dimensional_event_column:nnn {d/#5}{detail/#4}{\__dimensional_label:n {#5}}
+            \__dimensional_event_mode:nn {#1/d/#5}{#6}
+            \__dimensional_event_role:nn {#1/d/#5}{#7}
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_direct:nnn #1#2#3
+  {
+    \str_if_eq:eeT {\__dimensional_kind:n {#1}/\__dimensional_kind:n {#2}}{fact/dimension}
+      {
+        \__dimensional_event_column:nnn {d/#2}{detail/}{\__dimensional_label:n {#2}}
+        \prop_if_in:NnF \l__dimensional_event_mode_prop {#1/d/#2}
+          {
+            \__dimensional_event_mode:nn {#1/d/#2}{references}
+            \prop_get:NnNT \l__dimensional_pair_prop {#1/#2}\l__dimensional_event_column_tl
+              {\exp_args:NnV \__dimensional_event_role:nn {#1/d/#2}\l__dimensional_event_column_tl}
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_matrix_collect:
+  {
+    \seq_clear:N \l__dimensional_event_groups_seq
+    \prop_clear:N \l__dimensional_event_columns_prop
+    \prop_clear:N \l__dimensional_event_label_prop
+    \prop_clear:N \l__dimensional_event_mode_prop
+    \prop_clear:N \l__dimensional_event_role_prop
+    \seq_map_inline:Nn \l__dimensional_event_details_seq {\__dimensional_event_detail:nnnnnnn ##1}
+    \seq_map_inline:Nn \l__dimensional_use_seq {\__dimensional_event_direct:nnn ##1}
+    \prop_map_inline:Nn \l__dimensional_stakeholder_prop
+      {\__dimensional_event_column:nnn {g/##1}{stakeholder}{##2}}
+    \seq_map_inline:Nn \l__dimensional_participation_seq {\__dimensional_event_participation:nnn ##1}
+  }
+\cs_new_protected:Npn \__dimensional_event_participation:nnn #1#2#3
+  {\__dimensional_event_mode:nn {#1/g/#2}{#3}}
+\cs_new:Npn \__dimensional_event_group_label:n #1
+  {\__dimensional_event_group_label_aux:w #1/\q_stop}
+\cs_new:Npn \__dimensional_event_group_label_aux:w #1/#2\q_stop
+  {
+    \str_if_eq:nnTF {#1}{stakeholder}
+      {\__dimensional_localize:nn {Stakeholders}{Partes~interessadas}}
+      {\__dimensional_event_question:w #2\q_stop}
+  }
+\cs_new:Npn \__dimensional_event_question:w #1/\q_stop
+  {\tl_if_blank:nTF {#1}{\__dimensional_localize:nn {Other~dimensions}{Outras~dimensões}}{#1}}
+\cs_new:Npn \__dimensional_event_glyph:n #1
+  {
+    \str_case:nn {#1}
+      {
+        {references}{\ensuremath{\checkmark}}
+        {creates}{\ensuremath{\ast}}
+        {detail}{\textbullet}
+        {interest}{\ensuremath{\checkmark}}
+        {owner}{\ensuremath{\ast}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_matrix_heading:n #1
+  {
+    \prop_get:NnN \l__dimensional_event_columns_prop {#1}\l_tmpa_tl
+    \tl_put_right:Ne \l__dimensional_table_head_tl
+      {&\exp_not:N \multicolumn {\exp_args:NV \clist_count:n \l_tmpa_tl}{c|}
+        {\exp_not:N \textbf {\exp_not:N \__dimensional_event_group_label:n {\exp_not:n {#1}}}}}
+  }
+\cs_new_protected:Npn \__dimensional_event_matrix_cell:nn #1#2
+  {
+    \tl_put_right:Nn \l__dimensional_content_tl {&}
+    \prop_get:NnNT \l__dimensional_event_mode_prop {#1/#2}\l_tmpa_tl
+      {
+        \tl_put_right:Ne \l__dimensional_content_tl
+          {\exp_not:N \__dimensional_event_glyph:n {\l_tmpa_tl}}
+        \prop_get:NnNT \l__dimensional_event_role_prop {#1/#2}\l_tmpa_tl
+          {\tl_put_right:Ne \l__dimensional_content_tl {~{\exp_not:N \scriptsize \exp_not:V \l_tmpa_tl}}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_matrix_row:n #1
+  {
+    \tl_put_right:Nn \l__dimensional_content_tl
+      {\hline\__dimensional_label:n {#1}
+       \exp_args:Ne \__dimensional_tag:n {\prop_item:Nn \l__dimensional_code_prop {#1}}}
+    \seq_map_inline:Nn \l__dimensional_event_groups_seq
+      {
+        \prop_get:NnN \l__dimensional_event_columns_prop {##1}\l_tmpa_tl
+        \clist_map_inline:Vn \l_tmpa_tl {\__dimensional_event_matrix_cell:nn {#1}{####1}}
+      }
+    \tl_put_right:Nn \l__dimensional_content_tl {\\}
+  }
+\cs_new_protected:Npn \__dimensional_event_matrix:
+  {
+    \__dimensional_event_matrix_collect:
+    \int_set:Nn \l__dimensional_columns_int {1+\prop_count:N \l__dimensional_event_label_prop}
+    \tl_set:Nn \l__dimensional_table_head_tl
+      {\textbf{\__dimensional_localize:nn {Business~events}{Eventos~de~negócio}}}
+    \seq_map_inline:Nn \l__dimensional_event_groups_seq
+      {\__dimensional_event_matrix_heading:n {##1}}
+    \tl_set:Nn \l__dimensional_content_tl
+      {\textbf{\__dimensional_localize:nn {Who~does~what}{Quem~faz~o~quê}}}
+    \seq_map_inline:Nn \l__dimensional_event_groups_seq
+      {
+        \prop_get:NnN \l__dimensional_event_columns_prop {##1}\l_tmpa_tl
+        \clist_map_inline:Vn \l_tmpa_tl
+          {\tl_put_right:Nn \l__dimensional_content_tl
+            {&\textbf{\prop_item:Nn \l__dimensional_event_label_prop {####1}}}}
+      }
+    \tl_put_right:Nn \l__dimensional_content_tl {\\}
+    \seq_set_eq:NN \l__dimensional_event_rows_seq \l__dimensional_facts_seq
+    \seq_sort:Nn \l__dimensional_event_rows_seq
+      {
+        \int_compare:nNnTF {0\prop_item:Nn \l__dimensional_event_rank_prop {##1}} >
+          {0\prop_item:Nn \l__dimensional_event_rank_prop {##2}}
+          {\sort_return_swapped:}{\sort_return_same:}
+      }
+    \seq_map_inline:Nn \l__dimensional_event_rows_seq {\__dimensional_event_matrix_row:n {##1}}
+    \begin{tabular}{@{}l@{}}
+      \__dimensional_table: \\
+      {\scriptsize\sffamily
+       \ensuremath{\checkmark}~\__dimensional_localize:nn {References~/~interested}{Referencia~/~interessado}
+       \quad\ensuremath{\ast}~\__dimensional_localize:nn {Creates~/~owner}{Cria~/~responsável}
+       \quad\textbullet~\__dimensional_localize:nn {Event~detail}{Detalhe~do~evento}}
+    \end{tabular}
+  }
+\cs_new_protected:Npn \__dimensional_detail_header:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:VnT \l__dimensional_story_tl {#1}
+      {
+        \int_incr:N \l__dimensional_col_idx_int
+        \bool_if:nTF
+          {
+            \l__dimensional_complete_bool
+            && \int_compare_p:n {\l__dimensional_col_idx_int = \l__dimensional_columns_int - 1}
+          }
+          {\use:e {\exp_not:N \TableColumn[rule~right=double]{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \shortstack[l]{{\exp_not:N \scriptsize \exp_not:N \itshape \exp_not:N \strut \exp_not:n {#5}}\exp_not:N \\\exp_not:N \textbf{\exp_not:n {#4}}}}}}
+          {\use:e {\exp_not:N \TableColumn{c\int_use:N \l__dimensional_col_idx_int}{\exp_not:N \shortstack[l]{{\exp_not:N \scriptsize \exp_not:N \itshape \exp_not:N \strut \exp_not:n {#5}}\exp_not:N \\\exp_not:N \textbf{\exp_not:n {#4}}}}}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_detail_codes:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:VnT \l__dimensional_story_tl {#1}
+      {\__dimensional_row_append:n {{\scriptsize\itshape #2}\__dimensional_tag:n {#3}}}
+  }
+\cs_new_protected:Npn \__dimensional_example_row:nnn #1#2#3
+  {
+    \str_if_eq:VnT \l__dimensional_story_tl {#1}
+      {
+        \tl_clear:N \l__dimensional_row_tl
+        \bool_set_true:N \l__dimensional_first_cell_bool
+        \clist_map_inline:nn {#3} {\__dimensional_row_append:n {##1}}
+        \use:e
+          {\exp_not:N \TableMatrixRow {\exp_not:N \textit{\exp_not:n {#2}}}{\exp_not:V \l__dimensional_row_tl}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_event_table:
+  {
+    \tl_if_blank:VTF \l__dimensional_dimension_tl
+      {
+        \__dimensional_pick_fact:
+        \tl_set_eq:NN \l__dimensional_story_tl \l__dimensional_fact_tl
+      }
+      {
+        \tl_if_blank:VF \l__dimensional_fact_tl
+          {\__dimensional_error:n {Choose~either~fact~or~dimension~for~a~story~table.}}
+        \__dimensional_pick_dimension:
+        \tl_set_eq:NN \l__dimensional_story_tl \l__dimensional_dimension_tl
+      }
+    \prop_get:NVNTF \l__dimensional_col_count_prop \l__dimensional_story_tl \l_tmpa_tl
+      {\int_set:Nn \l__dimensional_columns_int {1+\l_tmpa_tl}}
+      {\__dimensional_error:n {Story~'\l__dimensional_story_tl'~has~no~detail~columns.}}
+    \bool_if:NT \l__dimensional_valid_bool
+      {
+        \tl_if_blank:VT \l__dimensional_title_tl
+          {
+            \prop_get:NVN \l__dimensional_label_prop \l__dimensional_story_tl \l__dimensional_title_tl
+            \prop_get:NVNT \l__dimensional_code_prop \l__dimensional_story_tl \l_tmpa_tl
+              {\tl_put_right:Ne \l__dimensional_title_tl
+                {\exp_not:N \__dimensional_tag:n {\exp_not:V \l_tmpa_tl}}}
+          }
+        \group_begin:
+        \bool_if:NTF \l__dimensional_mono_bool {\color{black}}{\color{dimensionalNavy}}
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                rules=grid,
+                stub,
+                stub~align=l,
+                align=l,
+                allow~empty,
+                font=\exp_not:N \sffamily \exp_not:N \small,
+                arraystretch=1.35,
+                head~style=dimensional/table-plain-head,
+                body~style=dimensional/table-body,
+                title~align=l,
+                \bool_if:NT \l__dimensional_mono_bool {monochrome,}
+                title={\exp_not:V \l__dimensional_title_tl},
+                corner={\exp_not:N \textbf{\exp_not:N \__dimensional_localize:nn {Theme}{Tema}}},
+              ]
+          }
+        \int_zero:N \l__dimensional_col_idx_int
+        \seq_map_inline:Nn \l__dimensional_details_seq {\__dimensional_detail_header:nnnnn ##1}
+        \tl_clear:N \l__dimensional_row_tl
+        \bool_set_true:N \l__dimensional_first_cell_bool
+        \seq_map_inline:Nn \l__dimensional_details_seq {\__dimensional_detail_codes:nnnnn ##1}
+        \use:e {\exp_not:N \TableMatrixRow {}{\exp_not:V \l__dimensional_row_tl}}
+        \seq_map_inline:Nn \l__dimensional_examples_seq {\__dimensional_example_row:nnn ##1}
+        \end{tablebasic}
+        \group_end:
+      }
+  }
+\cs_new_protected:Npn \__dimensional_table:
+  {
+    \group_begin:
+    \bool_if:NTF \l__dimensional_mono_bool {\color{black}}{\color{dimensionalNavy}}
+    \tl_if_blank:VF \l__dimensional_title_tl
+      {
+        \tl_put_left:Ne \l__dimensional_table_head_tl
+          {
+            \exp_not:N \multicolumn{\int_use:N \l__dimensional_columns_int}{|l|}
+              {\exp_not:N \textbf{\exp_not:V \l__dimensional_title_tl}}
+            \exp_not:N \\
+            \exp_not:N \hline
+          }
+      }
+    \use:e
+      {
+        \exp_not:N \TableBasicBeginRaw
+          [
+            rules=grid,
+            font=\exp_not:N \sffamily \exp_not:N \small,
+            arraystretch=1.35,
+            head~style=dimensional/table-head,
+            body~style=dimensional/table-body,
+            \bool_if:NT \l__dimensional_mono_bool {monochrome,}
+            raw~colspec={|*{\int_use:N \l__dimensional_columns_int}{l|}\bool_if:NT \l__dimensional_complete_bool {|}},
+          ]
+          {\exp_not:V \l__dimensional_table_head_tl}
+      }
+    \tl_use:N \l__dimensional_content_tl
+    \TableBasicEndRaw
+    \group_end:
+  }
+%    \end{modeltexmanualcode}
+%
+%
+% The OLAP cube profile reuses the dimensions, levels and rollups declared
+% above. A cube record only chooses up to three dimensions, a level on each,
+% and the members shown; everything that follows (operations, projection,
+% drawing) is derived from it. Storage is scoped by the
+% \texttt{dimensionalmodel} group: \cs{DimMember}, \cs{DimCube}, \cs{DimCell}
+% and the operations write the properties below, the environment clears them,
+% and \cs{DimView} only reads them. Per-axis state (cell index, count,
+% selection range, members, painter order, face fill) lives in variables
+% numbered 1 to 3, created once here and always assigned locally, so a figure
+% leaves nothing behind.
+%    \begin{modeltexmanualcode}
+\bool_new:N \l__dimensional_has_bool
+\prg_new_protected_conditional:Npnn \__dimensional_has:NN #1#2 {T,F,TF}
+  {
+    \bool_set_false:N \l__dimensional_has_bool
+    \tl_map_inline:Nn #1
+      {\str_if_eq:eeT {\exp_not:V #2}{\exp_not:n {##1}} {\bool_set_true:N \l__dimensional_has_bool \tl_map_break:}}
+    \bool_if:NTF \l__dimensional_has_bool {\prg_return_true:}{\prg_return_false:}
+  }
+\prop_new:N \l__dimensional_member_prop
+\prop_new:N \l__dimensional_parent_prop
+\prop_new:N \l__dimensional_cube_prop
+\prop_new:N \l__dimensional_value_prop
+\prop_new:N \l__dimensional_expand_prop
+\prop_new:N \l__dimensional_flag_prop
+\prop_new:N \l__dimensional_div_prop
+\bool_new:N \l__dimensional_custom_bool
+\seq_new:N \l__dimensional_spec_seq
+\clist_new:N \l__dimensional_req_clist
+\clist_new:N \l__dimensional_used_clist
+\tl_new:N \l__dimensional_ckey_tl
+\tl_new:N \l__dimensional_cube_tl
+\tl_new:N \l__dimensional_new_tl
+\tl_new:N \l__dimensional_cur_tl
+\tl_new:N \l__dimensional_target_tl
+\tl_new:N \l__dimensional_sub_tl
+\tl_new:N \l__dimensional_key_tl
+\tl_new:N \l__dimensional_path_tl
+\tl_new:N \l__dimensional_cell_style_tl
+\tl_new:N \l__dimensional_edge_style_tl
+\tl_new:N \l__dimensional_ink_tl
+\tl_new:N \l__dimensional_anchor_tl
+\tl_new:N \l__dimensional_labelstyle_tl
+\tl_set:Nn \l__dimensional_labelstyle_tl {outside}
+\bool_new:N \l__dimensional_title_bool
+\bool_new:N \l__dimensional_fork_bool
+\tl_new:N \l__dimensional_draw_tl
+\int_new:N \l__dimensional_axis_int
+\int_new:N \l__dimensional_found_int
+\int_new:N \l__dimensional_index_int
+\bool_new:N \l__dimensional_cube_ok_bool
+\bool_new:N \l__dimensional_found_bool
+\bool_new:N \l__dimensional_ghost_bool
+\bool_new:N \l__dimensional_values_bool
+\bool_new:N \l__dimensional_root_bool
+\bool_new:N \l__dimensional_thick_bool
+\bool_new:N \l__dimensional_sel_bool
+\bool_new:N \l__dimensional_top_bool
+\tl_new:N \l__dimensional_fillcolor_tl
+\seq_new:N \l__dimensional_pending_seq
+\bool_new:N \l__dimensional_expand_top_bool
+\fp_new:N \l__dimensional_azimuth_fp
+\fp_new:N \l__dimensional_elevation_fp
+\fp_new:N \l__dimensional_distance_fp
+\fp_new:N \l__dimensional_margin_fp
+\fp_new:N \l__dimensional_alpha_fp
+\fp_new:N \l__dimensional_cell_alpha_fp
+\fp_new:N \l__dimensional_scale_fp
+\fp_new:N \l__dimensional_s_fp
+\fp_new:N \l__dimensional_px_fp
+\fp_new:N \l__dimensional_py_fp
+\fp_new:N \l__dimensional_ex_fp
+\fp_new:N \l__dimensional_ey_fp
+\fp_new:N \l__dimensional_ox_fp
+\fp_new:N \l__dimensional_oy_fp
+\dim_new:N \l__dimensional_cell_dim
+\int_step_inline:nn {3}
+  {
+    \int_new:c {l__dimensional_i_#1_int}
+    \int_new:c {l__dimensional_n_#1_int}
+    \int_new:c {l__dimensional_lo_#1_int}
+    \int_new:c {l__dimensional_hi_#1_int}
+    \tl_new:c {l__dimensional_ax_dim_#1_tl}
+    \tl_new:c {l__dimensional_ax_level_#1_tl}
+    \tl_new:c {l__dimensional_ax_mem_#1_tl}
+    \tl_new:c {l__dimensional_ord_#1_tl}
+    \tl_new:c {l__dimensional_fill_#1_tl}
+    \fp_new:c {l__dimensional_r_#1_fp}
+    \fp_new:c {l__dimensional_u_#1_fp}
+    \fp_new:c {l__dimensional_d_#1_fp}
+    \fp_new:c {l__dimensional_c_#1_fp}
+    \fp_new:c {l__dimensional_q_#1_fp}
+    \fp_new:c {l__dimensional_org_#1_fp}
+    \fp_new:c {l__dimensional_w_#1_fp}
+    \fp_new:c {l__dimensional_e_#1_fp}
+    \dim_new:c {l__dimensional_lw_#1_dim}
+  }
+\cs_new:Npn \__dimensional_fp:nn #1#2 {\fp_use:c {l__dimensional_#1_#2_fp}}
+\cs_new:Npn \__dimensional_int:nn #1#2 {\int_use:c {l__dimensional_#1_#2_int}}
+\cs_generate_variant:Nn \__dimensional_error:n {e}
+%    \end{modeltexmanualcode}
+%
+% \cs{DimMember}\oarg{parent=}\marg{dimension}\marg{level}\marg{member}
+% appends a member to a level. The level must belong to the dimension (the
+% base level is the dimension itself); duplicates and unknown levels name the
+% offender. Declaration order is axis order. \texttt{parent} lists the
+% member(s) of the next level up, which is what drill-down and roll-up read.
+% Members are compared as text, so use the same spelling (and accent macros)
+% everywhere. Called by the user; calls \verb|\__dimensional_pput:nnnn| to
+% store the parent.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_cube_error:n #1
+  {
+    \bool_set_false:N \l__dimensional_cube_ok_bool
+    \__dimensional_error:n {#1}
+  }
+\cs_generate_variant:Nn \__dimensional_cube_error:n {e}
+\cs_new_protected:Npn \__dimensional_pput:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l__dimensional_ckey_tl {#1/#2/\exp_not:n {#3}}
+    \prop_put:NVn \l__dimensional_parent_prop \l__dimensional_ckey_tl {#4}
+  }
+\cs_new_protected:Npn \__dimensional_pget:nnnN #1#2#3#4
+  {
+    \tl_set:Ne \l__dimensional_ckey_tl {#1/#2/\exp_not:n {#3}}
+    \prop_get:NVNF \l__dimensional_parent_prop \l__dimensional_ckey_tl #4
+      {\tl_clear:N #4}
+  }
+\cs_new_protected:Npn \__dimensional_member_add:nnnn #1#2#3#4
+  {
+    \str_if_eq:eeTF {\__dimensional_kind:n {#1}}{dimension}
+      {
+        \str_if_eq:eeTF {\prop_item:Nn \l__dimensional_owner_prop {#2}}{#1}
+          {
+            \tl_set:Ne \l__dimensional_ckey_tl {#1/#2}
+            \prop_get:NVNF \l__dimensional_member_prop \l__dimensional_ckey_tl \l_tmpa_tl
+              {\tl_clear:N \l_tmpa_tl}
+            \tl_set:Nn \l_tmpb_tl {#3}
+            \__dimensional_has:NNTF \l_tmpa_tl \l_tmpb_tl
+              {\__dimensional_error:e {Duplicate~member~'\exp_not:n {#3}'~in~level~'#2'~of~'#1'.}}
+              {
+                \tl_put_right:Nn \l_tmpa_tl {{#3}}
+                \prop_put:NVV \l__dimensional_member_prop \l__dimensional_ckey_tl \l_tmpa_tl
+                \tl_if_blank:nF {#4} {\__dimensional_pput:nnnn {#1}{#2}{#3}{#4}}
+              }
+          }
+          {\__dimensional_error:e {Level~'#2'~does~not~belong~to~dimension~'#1'~(member~'\exp_not:n {#3}').}}
+      }
+      {\__dimensional_error:e {Unknown~dimension~'#1'~for~member~'\exp_not:n {#3}'.}}
+  }
+\NewDocumentCommand \DimMember {O{} m m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \keys_set:nn {dimensional/metadata}{parent={},#1}
+        \exp_args:NnnnV \__dimensional_member_add:nnnn {#2}{#3}{#4} \l__dimensional_parent_tl
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% A cube record is a handful of properties keyed by the cube identifier: the
+% measure, the number of declared axes (\texttt{n}), the operation and source
+% that produced it, and for each axis \texttt{dim}, \texttt{level} and
+% \texttt{members}. \cs{DimCube}\marg{id}\marg{dim/level, dim/level,
+% dim/level}\marg{measure} validates every axis before it stores anything; a
+% missing axis is padded with an anonymous one-member axis so slices and
+% two-dimensional cubes still have three axes. More than three axes, an
+% unknown dimension, a level of another dimension or a level without members
+% is an error that names the cube and the culprit, and no record is left
+% behind.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_cget:nnnN #1#2#3#4
+  {
+    \tl_set:Ne \l__dimensional_ckey_tl {#1/#2/#3}
+    \prop_get:NVNF \l__dimensional_cube_prop \l__dimensional_ckey_tl #4
+      {\tl_clear:N #4}
+  }
+\cs_new_protected:Npn \__dimensional_cput:nnnn #1#2#3#4
+  {
+    \tl_set:Ne \l__dimensional_ckey_tl {#1/#2/#3}
+    \prop_put:NVn \l__dimensional_cube_prop \l__dimensional_ckey_tl {#4}
+  }
+\cs_generate_variant:Nn \__dimensional_cput:nnnn {nnnV}
+\cs_new_protected:Npn \__dimensional_cube_drop:n #1
+  {
+    \prop_remove:Nn \l__dimensional_cube_prop {#1}
+    \clist_map_inline:nn {n,op,src}
+      {\prop_remove:Ne \l__dimensional_cube_prop {#1/##1}}
+    \int_step_inline:nn {3}
+      {
+        \clist_map_inline:nn {dim,level,members}
+          {\prop_remove:Ne \l__dimensional_cube_prop {#1/##1/####1}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cube_copy:nn #1#2
+  {
+    \prop_get:NnN \l__dimensional_cube_prop {#1} \l_tmpa_tl
+    \prop_put:NnV \l__dimensional_cube_prop {#2} \l_tmpa_tl
+    \prop_get:NnN \l__dimensional_cube_prop {#1/n} \l_tmpa_tl
+    \prop_put:NnV \l__dimensional_cube_prop {#2/n} \l_tmpa_tl
+    \int_step_inline:nn {3}
+      {
+        \clist_map_inline:nn {dim,level,members}
+          {
+            \__dimensional_cget:nnnN {#1}{##1}{####1}\l_tmpa_tl
+            \__dimensional_cput:nnnV {#2}{##1}{####1}\l_tmpa_tl
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cube_load:n #1
+  {
+    \int_step_inline:nn {3}
+      {
+        \__dimensional_cget:nnnN {#1}{##1}{dim}\l_tmpa_tl
+        \tl_set_eq:cN {l__dimensional_ax_dim_##1_tl} \l_tmpa_tl
+        \__dimensional_cget:nnnN {#1}{##1}{level}\l_tmpa_tl
+        \tl_set_eq:cN {l__dimensional_ax_level_##1_tl} \l_tmpa_tl
+        \__dimensional_cget:nnnN {#1}{##1}{members}\l_tmpa_tl
+        \tl_set_eq:cN {l__dimensional_ax_mem_##1_tl} \l_tmpa_tl
+        \int_set:cn {l__dimensional_n_##1_int} {\tl_count:N \l_tmpa_tl}
+      }
+  }
+\cs_generate_variant:Nn \__dimensional_cube_load:n {V}
+\cs_new_protected:Npn \__dimensional_axis_find:nn #1#2
+  {
+    \int_zero:N \l__dimensional_found_int
+    \int_step_inline:nn {3}
+      {
+        \__dimensional_cget:nnnN {#1}{##1}{dim}\l_tmpa_tl
+        \str_if_eq:eeT {\l_tmpa_tl}{#2}
+          {\int_set:Nn \l__dimensional_found_int {##1}}
+      }
+    \int_compare:nNnT {\l__dimensional_found_int} = {0}
+      {\__dimensional_cube_error:e {Cube~'#1'~has~no~dimension~'#2'.}}
+  }
+\cs_new_protected:Npn \__dimensional_cube_declare_axis:nn #1#2
+  {
+    \int_incr:N \l__dimensional_axis_int
+    \int_compare:nNnTF {\l__dimensional_axis_int} > {3}
+      {
+        \__dimensional_cube_error:e
+          {Cube~'#1'~declares~more~than~three~dimensions;~slice~or~pivot~first.}
+      }
+      {
+        \seq_set_split:Nnn \l_tmpb_seq {/} {#2}
+        \int_compare:nNnTF {\seq_count:N \l_tmpb_seq} = {2}
+          {
+            \seq_get_left:NN \l_tmpb_seq \l_tmpa_tl
+            \seq_get_right:NN \l_tmpb_seq \l_tmpb_tl
+            \str_if_eq:eeTF {\prop_item:NV \l__dimensional_kind_prop \l_tmpa_tl}{dimension}
+              {
+                \str_if_eq:eeTF {\prop_item:NV \l__dimensional_owner_prop \l_tmpb_tl}{\l_tmpa_tl}
+                  {
+                    \tl_set:Ne \l__dimensional_ckey_tl {\l_tmpa_tl/\l_tmpb_tl}
+                    \prop_get:NVNTF \l__dimensional_member_prop \l__dimensional_ckey_tl \l_tmpc_tl
+                      {
+                        \__dimensional_cput:nnnV {#1}{\int_use:N \l__dimensional_axis_int}{dim}\l_tmpa_tl
+                        \__dimensional_cput:nnnV {#1}{\int_use:N \l__dimensional_axis_int}{level}\l_tmpb_tl
+                        \__dimensional_cput:nnnV {#1}{\int_use:N \l__dimensional_axis_int}{members}\l_tmpc_tl
+                      }
+                      {
+                        \__dimensional_cube_error:e
+                          {Cube~'#1':~level~'\l_tmpb_tl'~of~dimension~'\l_tmpa_tl'~has~no~members.}
+                      }
+                  }
+                  {
+                    \__dimensional_cube_error:e
+                      {Cube~'#1':~level~'\l_tmpb_tl'~does~not~belong~to~dimension~'\l_tmpa_tl'.}
+                  }
+              }
+              {\__dimensional_cube_error:e {Cube~'#1':~unknown~dimension~'\l_tmpa_tl'.}}
+          }
+          {\__dimensional_cube_error:e {Cube~'#1':~axis~'#2'~must~be~written~dimension/level.}}
+      }
+  }
+\NewDocumentCommand \DimCube {m m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \__dimensional_new_id:NnT \l__dimensional_cube_prop {#1}
+          {
+            \int_zero:N \l__dimensional_axis_int
+            \bool_set_true:N \l__dimensional_cube_ok_bool
+            \clist_map_inline:nn {#2} {\__dimensional_cube_declare_axis:nn {#1}{##1}}
+            \int_compare:nNnT {\l__dimensional_axis_int} = {0}
+              {\__dimensional_cube_error:e {Cube~'#1'~declares~no~dimensions.}}
+            \bool_if:NT \l__dimensional_cube_ok_bool
+              {
+                \int_step_inline:nnn {\l__dimensional_axis_int + 1} {3}
+                  {
+                    \__dimensional_cput:nnnn {#1}{##1}{dim}{}
+                    \__dimensional_cput:nnnn {#1}{##1}{level}{}
+                    \__dimensional_cput:nnnn {#1}{##1}{members}{{}}
+                  }
+                \prop_put:Nnn \l__dimensional_cube_prop {#1}{#3}
+                \prop_put:Nne \l__dimensional_cube_prop {#1/n}{\int_use:N \l__dimensional_axis_int}
+                \prop_put:Nnn \l__dimensional_cube_prop {#1/op}{cube}
+                \prop_put:Nnn \l__dimensional_cube_prop {#1/src}{}
+              }
+          }
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% \cs{DimCell}\marg{cube}\marg{m1,m2,m3}\marg{value} stores a number to print
+% on a face. The key is the sorted list of \texttt{dimension/level:member}, so
+% the same value is found from a cube with the axes in another order and from
+% any slice or dice of it.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_canon_add:nN #1#2
+  {
+    \tl_if_empty:cF {l__dimensional_ax_dim_#1_tl}
+      {
+        \seq_put_right:Ne \l_tmpa_seq
+          {\tl_use:c {l__dimensional_ax_dim_#1_tl}/\tl_use:c {l__dimensional_ax_level_#1_tl}:
+           \exp_not:V #2}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_canon_key:NNNN #1#2#3#4
+  {
+    \seq_clear:N \l_tmpa_seq
+    \__dimensional_canon_add:nN {1} #1
+    \__dimensional_canon_add:nN {2} #2
+    \__dimensional_canon_add:nN {3} #3
+    \seq_sort:Nn \l_tmpa_seq
+      {\str_compare:nNnTF {##1} < {##2} {\sort_return_same:}{\sort_return_swapped:}}
+    \tl_clear:N #4
+    \seq_map_inline:Nn \l_tmpa_seq {\tl_put_right:Nn #4 {##1|}}
+  }
+\NewDocumentCommand \DimCell {m m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \prop_if_in:NnTF \l__dimensional_cube_prop {#1}
+          {
+            \__dimensional_cube_load:n {#1}
+            \seq_set_split:Nnn \l_tmpb_seq {,} {#2}
+            \bool_set_true:N \l__dimensional_cube_ok_bool
+            \int_zero:N \l__dimensional_index_int
+            \seq_map_inline:Nn \l_tmpb_seq
+              {
+                \int_incr:N \l__dimensional_index_int
+                \tl_set:Nn \l_tmpa_tl {##1}
+                \tl_set_eq:Nc \l_tmpc_tl {l__dimensional_ax_mem_\int_use:N \l__dimensional_index_int _tl}
+                \__dimensional_has:NNF \l_tmpc_tl \l_tmpa_tl
+                  {
+                    \__dimensional_cube_error:e
+                      {Cell~of~cube~'#1':~member~'\exp_not:n {##1}'~is~not~on~axis~\int_use:N \l__dimensional_index_int.}
+                  }
+              }
+            \bool_if:NT \l__dimensional_cube_ok_bool
+              {
+                \seq_get_left:NN \l_tmpb_seq \l_tmpa_tl
+                \seq_pop_left:NN \l_tmpb_seq \l_tmpa_tl
+                \seq_pop_left:NN \l_tmpb_seq \l_tmpb_tl
+                \seq_pop_left:NN \l_tmpb_seq \l_tmpc_tl
+                \__dimensional_canon_key:NNNN \l_tmpa_tl \l_tmpb_tl \l_tmpc_tl \l__dimensional_key_tl
+                \prop_put:NVn \l__dimensional_value_prop \l__dimensional_key_tl {#3}
+              }
+          }
+          {\__dimensional_error:e {Cell~value~for~unknown~cube~'#1'.}}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% Operations are declarative: each creates a new cube with its own identifier.
+% They copy the source record, change one axis, and record \texttt{op} and
+% \texttt{src}; if any check fails the copy is dropped, so a bad operation
+% never leaves a half-built cube.
+% \cs{OlapDice}\marg{new}\marg{source}\marg{dim=m,m; dim=m} keeps the listed
+% members of each named dimension (in cube order).
+% \cs{OlapSlice}\marg{new}\marg{source}\marg{dim}\marg{member} is a dice with
+% exactly one member and keeps that axis with thickness one, as in the book.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_op_start:nn #1#2
+  {
+    \bool_set_false:N \l__dimensional_cube_ok_bool
+    \prop_if_in:NnTF \l__dimensional_cube_prop {#2}
+      {
+        \__dimensional_new_id:NnT \l__dimensional_cube_prop {#1}
+          {
+            \__dimensional_cube_copy:nn {#2}{#1}
+            \prop_get:NnN \l__dimensional_cube_prop {#2} \l_tmpa_tl
+            \prop_put:NnV \l__dimensional_cube_prop {#1} \l_tmpa_tl
+            \bool_set_true:N \l__dimensional_cube_ok_bool
+          }
+      }
+      {\__dimensional_error:e {Unknown~cube~'#2'.}}
+  }
+\cs_new_protected:Npn \__dimensional_op_finish:nnn #1#2#3
+  {
+    \bool_if:NTF \l__dimensional_cube_ok_bool
+      {
+        \prop_put:Nnn \l__dimensional_cube_prop {#1/op}{#3}
+        \prop_put:Nnn \l__dimensional_cube_prop {#1/src}{#2}
+      }
+      {\__dimensional_cube_drop:n {#1}}
+  }
+\cs_new_protected:Npn \__dimensional_dice_axis:nnn #1#2#3
+  {
+    \tl_if_blank:nF {#3}
+      {
+        \seq_set_split:Nnn \l_tmpa_seq {=} {#3}
+        \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} = {2}
+          {
+            \seq_get_left:NN \l_tmpa_seq \l_tmpb_tl
+            \seq_get_right:NN \l_tmpa_seq \l_tmpc_tl
+            \clist_set_eq:NN \l__dimensional_req_clist \l_tmpc_tl
+            \__dimensional_axis_find:nV {#1}\l_tmpb_tl
+            \bool_if:NT \l__dimensional_cube_ok_bool
+              {
+                \__dimensional_cget:nnnN {#1}{\int_use:N \l__dimensional_found_int}{members}\l__dimensional_cur_tl
+                \clist_map_inline:Nn \l__dimensional_req_clist
+                  {
+                    \tl_set:Nn \l_tmpa_tl {##1}
+                    \__dimensional_has:NNF \l__dimensional_cur_tl \l_tmpa_tl
+                      {
+                        \__dimensional_cube_error:e
+                          {Cube~'#2':~member~'\exp_not:n {##1}'~is~not~on~dimension~'\l_tmpb_tl'.}
+                      }
+                  }
+                \tl_clear:N \l__dimensional_new_tl
+                \tl_map_inline:Nn \l__dimensional_cur_tl
+                  {
+                    \tl_set:Nn \l_tmpa_tl {##1}
+                    \clist_if_in:NVT \l__dimensional_req_clist \l_tmpa_tl
+                      {\tl_put_right:Nn \l__dimensional_new_tl {{##1}}}
+                  }
+                \bool_if:NT \l__dimensional_cube_ok_bool
+                  {
+                    \__dimensional_cput:nnnV {#1}{\int_use:N \l__dimensional_found_int}{members}
+                      \l__dimensional_new_tl
+                  }
+              }
+          }
+          {\__dimensional_cube_error:e {Cube~'#2':~filter~'\exp_not:n {#3}'~must~be~dimension=members.}}
+      }
+  }
+\cs_generate_variant:Nn \__dimensional_axis_find:nn {nV}
+\cs_new_protected:Npn \__dimensional_dice:nnnn #1#2#3#4
+  {
+    \__dimensional_op_start:nn {#1}{#2}
+    \bool_if:NT \l__dimensional_cube_ok_bool
+      {
+        \seq_set_split:Nnn \l__dimensional_spec_seq {;} {#4}
+        \seq_map_inline:Nn \l__dimensional_spec_seq
+          {\__dimensional_dice_axis:nnn {#1}{#2}{##1}}
+        \__dimensional_op_finish:nnn {#1}{#2}{#3}
+      }
+  }
+\NewDocumentCommand \OlapDice {m m m}
+  {\__dimensional_with_model:n {\__dimensional_dice:nnnn {#1}{#2}{dice}{#3}}}
+\NewDocumentCommand \OlapSlice {m m m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \tl_if_in:nnTF {#4}{,}
+          {
+            \__dimensional_error:e
+              {Slice~of~cube~'#2'~takes~one~member,~not~'\exp_not:n {#4}';~use~OlapDice.}
+          }
+          {\__dimensional_dice:nnnn {#1}{#2}{slice}{#3=#4}}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% \cs{OlapDrillDown} and
+% \cs{OlapRollUp}\marg{new}\marg{source}\marg{dim}\marg{level} move one axis
+% to the level directly below or above the current one, checking that a
+% \cs{DimRollup} joins them. Drill-down keeps the members of the lower level
+% whose \texttt{parent} is in the current set; roll-up keeps the members of
+% the upper level named as parent by a current member.
+% \cs{OlapPivot}\marg{new}\marg{source}\marg{dim,dim,dim} permutes the axes.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_rollup_is:nnnnn #1#2#3#4#5
+  {
+    \str_if_eq:eeT {#1}{#3}
+      {\str_if_eq:eeT {#2}{#4}{\bool_set_true:N \l__dimensional_found_bool}}
+  }
+\cs_new_protected:Npn \__dimensional_move:nnnnn #1#2#3#4#5
+  {
+    \__dimensional_op_start:nn {#1}{#2}
+    \bool_if:NT \l__dimensional_cube_ok_bool
+      {
+        \__dimensional_axis_find:nn {#1}{#3}
+        \bool_if:NT \l__dimensional_cube_ok_bool
+          {
+            \__dimensional_cget:nnnN {#1}{\int_use:N \l__dimensional_found_int}{level}\l_tmpa_tl
+            \__dimensional_cget:nnnN {#1}{\int_use:N \l__dimensional_found_int}{members}\l__dimensional_cur_tl
+            \bool_set_false:N \l__dimensional_found_bool
+            \seq_map_inline:Nn \l__dimensional_rollups_seq
+              {
+                \str_if_eq:nnTF {#5}{drill}
+                  {\__dimensional_rollup_is:nnnnn {#4}{\l_tmpa_tl}##1}
+                  {\__dimensional_rollup_is:nnnnn {\l_tmpa_tl}{#4}##1}
+              }
+            \bool_if:NF \l__dimensional_found_bool
+              {
+                \__dimensional_cube_error:e
+                  {Cube~'#2':~level~'#4'~is~not~directly~\str_if_eq:nnTF{#5}{drill}{below}{above}~'\l_tmpa_tl'~in~a~DimRollup~of~dimension~'#3'.}
+              }
+            \bool_if:NT \l__dimensional_cube_ok_bool
+              {
+                \tl_set:Ne \l__dimensional_ckey_tl {#3/#4}
+                \prop_get:NVNF \l__dimensional_member_prop \l__dimensional_ckey_tl \l__dimensional_target_tl
+                  {\tl_clear:N \l__dimensional_target_tl}
+                \tl_clear:N \l__dimensional_new_tl
+                \tl_set_eq:NN \l__dimensional_sub_tl \l_tmpa_tl
+                \str_if_eq:nnTF {#5}{drill}
+                  {
+                    \tl_map_inline:Nn \l__dimensional_target_tl
+                      {
+                        \__dimensional_pget:nnnN {#3}{#4}{##1}\l_tmpb_tl
+                        \bool_set_false:N \l__dimensional_found_bool
+                        \clist_map_inline:Nn \l_tmpb_tl
+                          {
+                            \tl_set:Nn \l_tmpc_tl {####1}
+                            \__dimensional_has:NNT \l__dimensional_cur_tl \l_tmpc_tl
+                              {\bool_set_true:N \l__dimensional_found_bool}
+                          }
+                        \bool_if:NT \l__dimensional_found_bool
+                          {\tl_put_right:Nn \l__dimensional_new_tl {{##1}}}
+                      }
+                  }
+                  {
+                    \tl_map_inline:Nn \l__dimensional_target_tl
+                      {
+                        \bool_set_false:N \l__dimensional_found_bool
+                        \tl_set:Nn \l_tmpc_tl {##1}
+                        \tl_map_inline:Nn \l__dimensional_cur_tl
+                          {
+                            \__dimensional_pget:nnnN {#3}{\l__dimensional_sub_tl}{####1}\l_tmpb_tl
+                            \clist_if_in:NVT \l_tmpb_tl \l_tmpc_tl
+                              {\bool_set_true:N \l__dimensional_found_bool}
+                          }
+                        \bool_if:NT \l__dimensional_found_bool
+                          {\tl_put_right:Nn \l__dimensional_new_tl {{##1}}}
+                      }
+                  }
+                \tl_if_empty:NTF \l__dimensional_new_tl
+                  {
+                    \__dimensional_cube_error:e
+                      {Cube~'#2':~#5~of~'#3'~to~'#4'~selects~no~members;~declare~parent=~in~DimMember.}
+                  }
+                  {
+                    \__dimensional_cput:nnnn {#1}{\int_use:N \l__dimensional_found_int}{level}{#4}
+                    \__dimensional_cput:nnnV {#1}{\int_use:N \l__dimensional_found_int}{members}
+                      \l__dimensional_new_tl
+                  }
+              }
+          }
+      }
+    \__dimensional_op_finish:nnn {#1}{#2}{#5}
+  }
+\NewDocumentCommand \OlapDrillDown {m m m m}
+  {\__dimensional_with_model:n {\__dimensional_move:nnnnn {#1}{#2}{#3}{#4}{drill}}}
+\NewDocumentCommand \OlapRollUp {m m m m}
+  {\__dimensional_with_model:n {\__dimensional_move:nnnnn {#1}{#2}{#3}{#4}{roll}}}
+\NewDocumentCommand \OlapPivot {m m m}
+  {
+    \__dimensional_with_model:n
+      {
+        \__dimensional_op_start:nn {#1}{#2}
+        \bool_if:NT \l__dimensional_cube_ok_bool
+          {
+            \prop_get:NnN \l__dimensional_cube_prop {#2/n} \l__dimensional_cur_tl
+            \int_zero:N \l__dimensional_axis_int
+            \clist_clear:N \l__dimensional_used_clist
+            \clist_map_inline:nn {#3}
+              {
+                \int_incr:N \l__dimensional_axis_int
+                \__dimensional_axis_find:nn {#2}{##1}
+                \bool_if:NT \l__dimensional_cube_ok_bool
+                  {
+                    \clist_if_in:NnT \l__dimensional_used_clist {##1}
+                      {\__dimensional_cube_error:e {Cube~'#2':~pivot~lists~'##1'~twice.}}
+                    \clist_put_right:Nn \l__dimensional_used_clist {##1}
+                    \clist_map_inline:nn {dim,level,members}
+                      {
+                        \__dimensional_cget:nnnN {#2}{\int_use:N \l__dimensional_found_int}{####1}\l_tmpb_tl
+                        \__dimensional_cput:nnnV {#1}{\int_use:N \l__dimensional_axis_int}{####1}\l_tmpb_tl
+                      }
+                  }
+              }
+            \int_compare:nNnF {\l__dimensional_axis_int} = {\l__dimensional_cur_tl}
+              {\__dimensional_cube_error:e {Cube~'#2':~pivot~must~list~all~\l__dimensional_cur_tl\space dimensions.}}
+          }
+        \__dimensional_op_finish:nnn {#1}{#2}{pivot}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% The projection is a real one, not a per-axis scale. World coordinates are in
+% cell units, so the cell is a unit cube. With azimuth $a$ and elevation $e$
+% the view direction is $d=(\cos e\cos a,\cos e\sin a,\sin e)$, the screen
+% axes are $r=(-\sin a,\cos a,0)$ and $u=(-\sin e\cos a,-\sin e\sin a,\cos
+% e)$, and a point $p$ (relative to the cube center) lands at $(r\cdot
+% p,u\cdot p)$ times the cell size. With \texttt{perspective=D} the camera
+% sits at distance $D$ cells along $d$ and the point is scaled by $D/(D-d\cdot
+% p)$. The same expandable macros serve every cell, label and minicube, so
+% proportions are identical everywhere. A face is visible when the camera lies
+% on its outer side: for the orthographic case that is the sign of $d$ on that
+% axis, for the perspective case a comparison of the camera coordinate with
+% the face plane.
+%    \begin{modeltexmanualcode}
+\cs_new:Npn \__dimensional_rel:nn #1#2 {(#2-\__dimensional_fp:nn{c}{#1})}
+\cs_new:Npn \__dimensional_f:nnn #1#2#3
+  {
+    \fp_compare:nTF {\l__dimensional_distance_fp = 0}
+      {1}
+      {
+        (\l__dimensional_distance_fp /
+         (\l__dimensional_distance_fp -
+          (\__dimensional_fp:nn{d}{1}*\__dimensional_rel:nn{1}{#1}
+          +\__dimensional_fp:nn{d}{2}*\__dimensional_rel:nn{2}{#2}
+          +\__dimensional_fp:nn{d}{3}*\__dimensional_rel:nn{3}{#3})))
+      }
+  }
+\cs_new:Npn \__dimensional_x:nnn #1#2#3
+  {
+    \fp_eval:n
+      {
+        \l__dimensional_scale_fp * \__dimensional_f:nnn {#1}{#2}{#3} *
+        (\__dimensional_fp:nn{r}{1}*\__dimensional_rel:nn{1}{#1}
+        +\__dimensional_fp:nn{r}{2}*\__dimensional_rel:nn{2}{#2})
+      }
+  }
+\cs_new:Npn \__dimensional_y:nnn #1#2#3
+  {
+    \fp_eval:n
+      {
+        \l__dimensional_scale_fp * \__dimensional_f:nnn {#1}{#2}{#3} *
+        (\__dimensional_fp:nn{u}{1}*\__dimensional_rel:nn{1}{#1}
+        +\__dimensional_fp:nn{u}{2}*\__dimensional_rel:nn{2}{#2}
+        +\__dimensional_fp:nn{u}{3}*\__dimensional_rel:nn{3}{#3})
+      }
+  }
+\cs_new:Npn \__dimensional_pt:nnn #1#2#3
+  {
+    (\fp_to_dim:n {\__dimensional_x:nnn{#1}{#2}{#3}},
+     \fp_to_dim:n {\__dimensional_y:nnn{#1}{#2}{#3}})
+  }
+\cs_new:Npn \__dimensional_corner:nnn #1#2#3
+  {
+    \__dimensional_pt:nnn
+      {\__dimensional_fp:nn{w}{1}+#1*\l__dimensional_s_fp}
+      {\__dimensional_fp:nn{w}{2}+#2*\l__dimensional_s_fp}
+      {\__dimensional_fp:nn{w}{3}+#3*\l__dimensional_s_fp}
+  }
+\cs_new:Npn \__dimensional_comp:nnnnnn #1#2#3#4#5#6
+  {\int_compare:nNnTF {#1}={#2}{#3}{\int_compare:nNnTF {#1}={#4}{#5}{#6}}}
+\cs_new:Npn \__dimensional_corner_abc:nnnnn #1#2#3#4#5
+  {
+    \__dimensional_corner:nnn
+      {\__dimensional_comp:nnnnnn{1}{#1}{#2}{#3}{#4}{#5}}
+      {\__dimensional_comp:nnnnnn{2}{#1}{#2}{#3}{#4}{#5}}
+      {\__dimensional_comp:nnnnnn{3}{#1}{#2}{#3}{#4}{#5}}
+  }
+\cs_new:Npn \__dimensional_next:n #1 {\int_eval:n {\int_mod:nn {#1}{3}+1}}
+\cs_new:Npn \__dimensional_face_path:nn #1#2
+  {
+    \exp_args:Nnnee \__dimensional_face_aux:nnnn {#1}{#2}
+      {\__dimensional_next:n {#1}}{\__dimensional_next:n {\__dimensional_next:n {#1}}}
+  }
+\cs_new:Npn \__dimensional_face_aux:nnnn #1#2#3#4
+  {
+    \__dimensional_corner_abc:nnnnn {#1}{#2}{#3}{0}{0} --
+    \__dimensional_corner_abc:nnnnn {#1}{#2}{#3}{1}{0} --
+    \__dimensional_corner_abc:nnnnn {#1}{#2}{#3}{1}{1} --
+    \__dimensional_corner_abc:nnnnn {#1}{#2}{#3}{0}{1} -- cycle
+  }
+\cs_new:Npn \__dimensional_vis:n #1
+  {
+    \fp_compare:nTF {\l__dimensional_distance_fp = 0}
+      {
+        \fp_compare:nTF {\__dimensional_fp:nn{d}{#1} > 0.000001} {1}
+          {\fp_compare:nTF {\__dimensional_fp:nn{d}{#1} < -0.000001} {-1} {0}}
+      }
+      {
+        \fp_compare:nTF {\__dimensional_fp:nn{q}{#1} > \__dimensional_fp:nn{w}{#1}+\l__dimensional_s_fp} {1}
+          {\fp_compare:nTF {\__dimensional_fp:nn{q}{#1} < \__dimensional_fp:nn{w}{#1}} {-1} {0}}
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% Hidden surfaces use the painter's algorithm at cell level. For each axis the
+% cells are listed farthest first: the two ends are compared by their distance
+% to the camera coordinate and the farther one is taken. Nested loops over the
+% three lists therefore draw a regular grid back to front, and nearer cells
+% cover farther ones when the fill is opaque. With \texttt{see through} below
+% 1 the faces are translucent and the cells behind show, which is what makes a
+% minicube in a hidden position readable.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_order:n #1
+  {
+    \tl_clear:c {l__dimensional_ord_#1_tl}
+    \int_set:Nn \l_tmpa_int {1}
+    \int_set:Nn \l_tmpb_int {\__dimensional_int:nn{n}{#1}}
+    \int_while_do:nNnn {\l_tmpa_int} < {\l_tmpb_int + 1}
+      {
+        \fp_compare:nTF
+          {
+            abs(\__dimensional_fp:nn{org}{#1}+(\l_tmpa_int-.5)*\l__dimensional_s_fp-\__dimensional_fp:nn{q}{#1})
+            >=
+            abs(\__dimensional_fp:nn{org}{#1}+(\l_tmpb_int-.5)*\l__dimensional_s_fp-\__dimensional_fp:nn{q}{#1})
+          }
+          {
+            \tl_put_right:ce {l__dimensional_ord_#1_tl} {{\int_use:N \l_tmpa_int}}
+            \int_incr:N \l_tmpa_int
+          }
+          {
+            \tl_put_right:ce {l__dimensional_ord_#1_tl} {{\int_use:N \l_tmpb_int}}
+            \int_decr:N \l_tmpb_int
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cell_hook:nnnn #1#2#3#4 {}
+\cs_new_protected:Npn \__dimensional_cells:
+  {
+    \int_step_inline:nn {3} {\__dimensional_order:n {##1}}
+    \exp_args:Nc \tl_map_function:NN {l__dimensional_ord_1_tl} \__dimensional_loop_one:n
+  }
+\cs_new_protected:Npn \__dimensional_loop_one:n #1
+  {
+    \int_set:cn {l__dimensional_i_1_int} {#1}
+    \exp_args:Nc \tl_map_function:NN {l__dimensional_ord_2_tl} \__dimensional_loop_two:n
+  }
+\cs_new_protected:Npn \__dimensional_loop_two:n #1
+  {
+    \int_set:cn {l__dimensional_i_2_int} {#1}
+    \exp_args:Nc \tl_map_function:NN {l__dimensional_ord_3_tl} \__dimensional_loop_three:n
+  }
+\cs_new_protected:Npn \__dimensional_loop_three:n #1
+  {
+    \int_set:cn {l__dimensional_i_3_int} {#1}
+    \__dimensional_cell:
+  }
+%    \end{modeltexmanualcode}
+%
+% One cell draws the faces that look toward the camera, a thin outline for
+% each and a thick edge where the face and the cube boundary meet. A cell
+% named in \texttt{expand} is not drawn; the minicube takes its place at the
+% same point of the order. \verb|\__dimensional_cell_hook:nnnn| is a no-op
+% that the tests redefine to observe the drawing order. In ghost mode cells
+% outside the result are dashed and unfilled, and the thick edges follow the
+% selected block.
+%    \begin{modeltexmanualcode}
+\cs_new:Npn \__dimensional_member:n #1
+  {\tl_item:cn {l__dimensional_ax_mem_#1_tl} {\__dimensional_int:nn{i}{#1}}}
+\cs_new_protected:Npn \__dimensional_cell:
+  {
+    \int_step_inline:nn {3}
+      {
+        \fp_set:cn {l__dimensional_w_##1_fp}
+          {\__dimensional_fp:nn{org}{##1}+(\__dimensional_int:nn{i}{##1}-1)*\l__dimensional_s_fp}
+      }
+    \tl_set:Ne \l__dimensional_key_tl
+      {\__dimensional_member:n{1}/\__dimensional_member:n{2}/\__dimensional_member:n{3}}
+    \bool_lazy_and:nnTF {\l__dimensional_root_bool}
+      {\prop_if_in_p:NV \l__dimensional_expand_prop \l__dimensional_key_tl}
+      {
+        \prop_get:NVN \l__dimensional_expand_prop \l__dimensional_key_tl \l__dimensional_sub_tl
+        \use:e
+          {
+            \__dimensional_cell_hook:nnnn {expanded}
+              {\__dimensional_int:nn{i}{1}}{\__dimensional_int:nn{i}{2}}{\__dimensional_int:nn{i}{3}}
+          }
+        \bool_if:NTF \l__dimensional_top_bool
+          {
+            \seq_put_right:Ne \l__dimensional_pending_seq
+              {
+                {\exp_not:V \l__dimensional_sub_tl}
+                {\fp_to_decimal:c {l__dimensional_w_1_fp}}
+                {\fp_to_decimal:c {l__dimensional_w_2_fp}}
+                {\fp_to_decimal:c {l__dimensional_w_3_fp}}
+              }
+          }
+          {\__dimensional_mini:V \l__dimensional_sub_tl}
+      }
+      {
+        \use:e
+          {
+            \__dimensional_cell_hook:nnnn {\bool_if:NTF \l__dimensional_root_bool {big}{mini}}
+              {\__dimensional_int:nn{i}{1}}{\__dimensional_int:nn{i}{2}}{\__dimensional_int:nn{i}{3}}
+          }
+        \__dimensional_cell_style:
+        \int_step_inline:nn {3} {\__dimensional_draw_face:n {##1}}
+        \__dimensional_cell_value:
+      }
+  }
+\cs_new_protected:Npn \__dimensional_flush:nnnn #1#2#3#4
+  {
+    \fp_set:cn {l__dimensional_w_1_fp} {#2}
+    \fp_set:cn {l__dimensional_w_2_fp} {#3}
+    \fp_set:cn {l__dimensional_w_3_fp} {#4}
+    \__dimensional_mini:n {#1}
+  }
+\cs_new_protected:Npn \__dimensional_cell_style:
+  {
+    \bool_set_true:N \l__dimensional_sel_bool
+    \bool_lazy_and:nnT {\l__dimensional_root_bool}{\l__dimensional_ghost_bool}
+      {
+        \int_step_inline:nn {3}
+          {
+            \prop_if_in:NeF \l__dimensional_flag_prop {##1/\__dimensional_int:nn{i}{##1}}
+              {\bool_set_false:N \l__dimensional_sel_bool}
+          }
+      }
+    \bool_if:NTF \l__dimensional_sel_bool
+      {
+        \bool_set_true:N \l__dimensional_thick_bool
+        \tl_set:Nn \l__dimensional_cell_style_tl {draw=\l__dimensional_ink_tl,line~width=.35pt}
+        \bool_if:NTF \l__dimensional_root_bool
+          {
+            \fp_set_eq:NN \l__dimensional_cell_alpha_fp \l__dimensional_alpha_fp
+            \__dimensional_fills:n {blue}
+          }
+          {
+            \fp_set:Nn \l__dimensional_cell_alpha_fp {1}
+            \__dimensional_fills:n {sand}
+          }
+      }
+      {
+        \bool_set_false:N \l__dimensional_thick_bool
+        \tl_set:Nn \l__dimensional_cell_style_tl {draw=\l__dimensional_ink_tl,line~width=.25pt,dashed}
+        \fp_zero:N \l__dimensional_cell_alpha_fp
+        \__dimensional_fills:n {white}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_fills:n #1
+  {
+    \bool_if:NTF \l__dimensional_mono_bool
+      {\int_step_inline:nn {3} {\tl_set:cn {l__dimensional_fill_##1_tl} {white}}}
+      {
+        \str_case:nn {#1}
+          {
+            {blue}
+              {
+                \tl_if_empty:NTF \l__dimensional_fillcolor_tl
+                  {
+                    \tl_set:cn {l__dimensional_fill_1_tl} {dimensionalBlue!70!dimensionalNavy!25!white}
+                    \tl_set:cn {l__dimensional_fill_2_tl} {dimensionalBlue!85!dimensionalNavy!10!white}
+                    \tl_set:cn {l__dimensional_fill_3_tl} {dimensionalBlue}
+                  }
+                  {
+                    \tl_set:ce {l__dimensional_fill_1_tl} {\l__dimensional_fillcolor_tl !38}
+                    \tl_set:ce {l__dimensional_fill_2_tl} {\l__dimensional_fillcolor_tl !29}
+                    \tl_set:ce {l__dimensional_fill_3_tl} {\l__dimensional_fillcolor_tl !18}
+                  }
+              }
+            {sand}
+              {
+                \tl_set:cn {l__dimensional_fill_1_tl} {dimensionalSand!80!black}
+                \tl_set:cn {l__dimensional_fill_2_tl} {dimensionalSand!92!black}
+                \tl_set:cn {l__dimensional_fill_3_tl} {dimensionalSand}
+              }
+            {white}
+              {\int_step_inline:nn {3} {\tl_set:cn {l__dimensional_fill_##1_tl} {white}}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_draw_face:n #1
+  {
+    \int_case:nn {\__dimensional_vis:n {#1}}
+      {
+        {1}{\__dimensional_face:nn {#1}{1}}
+        {-1}{\__dimensional_face:nn {#1}{0}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_face:nn #1#2
+  {
+    \tl_set:Ne \l__dimensional_path_tl {\__dimensional_face_path:nn {#1}{#2}}
+    \use:e
+      {
+        \exp_not:N \draw
+          [\exp_not:V \l__dimensional_cell_style_tl,
+           fill=\tl_use:c {l__dimensional_fill_#1_tl},
+           fill~opacity=\fp_to_decimal:N \l__dimensional_cell_alpha_fp]
+          \exp_not:V \l__dimensional_path_tl ;
+      }
+    \bool_if:NT \l__dimensional_thick_bool
+      {
+        \int_compare:nNnT {\__dimensional_int:nn{i}{#1}} =
+          {\int_compare:nNnTF {#2}={1}{\__dimensional_int:nn{hi}{#1}}{\__dimensional_int:nn{lo}{#1}}}
+          {
+            \exp_args:Nee \__dimensional_face_edges:nnnn {#1}{#2}
+              {\__dimensional_next:n {#1}}{\__dimensional_next:n {\__dimensional_next:n {#1}}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_face_edges:nnnn #1#2#3#4
+  {
+    \__dimensional_edge_try:nnnn {#1}{#2}{#3}{0}
+    \__dimensional_edge_try:nnnn {#1}{#2}{#3}{1}
+    \__dimensional_edge_try:nnnn {#1}{#2}{#4}{0}
+    \__dimensional_edge_try:nnnn {#1}{#2}{#4}{1}
+  }
+\cs_new_protected:Npn \__dimensional_edge_try:nnnn #1#2#3#4
+  {
+    \int_compare:nNnT {\__dimensional_int:nn{i}{#3}} =
+      {\int_compare:nNnTF {#4}={1}{\__dimensional_int:nn{hi}{#3}}{\__dimensional_int:nn{lo}{#3}}}
+      {
+        \use:e
+          {
+            \exp_not:N \draw [\exp_not:V \l__dimensional_edge_style_tl]
+              \__dimensional_corner_abc:nnnnn {#1}{#2}{#3}{#4}{0} --
+              \__dimensional_corner_abc:nnnnn {#1}{#2}{#3}{#4}{1} ;
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cell_value:
+  {
+    \bool_if:NT \l__dimensional_values_bool
+      {
+        \tl_set:Ne \l_tmpa_tl {\__dimensional_member:n{1}}
+        \tl_set:Ne \l_tmpb_tl {\__dimensional_member:n{2}}
+        \tl_set:Ne \l_tmpc_tl {\__dimensional_member:n{3}}
+        \__dimensional_canon_key:NNNN \l_tmpa_tl \l_tmpb_tl \l_tmpc_tl \l__dimensional_key_tl
+        \prop_get:NVNT \l__dimensional_value_prop \l__dimensional_key_tl \l_tmpa_tl
+          {
+            \int_zero:N \l_tmpa_int
+            \fp_zero:N \l_tmpa_fp
+            \int_step_inline:nn {3}
+              {
+                \int_compare:nNnF {\__dimensional_vis:n {##1}} = {0}
+                  {
+                    \int_compare:nNnT {\__dimensional_int:nn{i}{##1}} =
+                      {\int_compare:nNnTF {\__dimensional_vis:n{##1}} = {1}
+                        {\__dimensional_int:nn{hi}{##1}}{\__dimensional_int:nn{lo}{##1}}}
+                      {
+                        \fp_compare:nT {abs(\__dimensional_fp:nn{d}{##1}) > \l_tmpa_fp}
+                          {
+                            \fp_set:Nn \l_tmpa_fp {abs(\__dimensional_fp:nn{d}{##1})}
+                            \int_set:Nn \l_tmpa_int {##1}
+                          }
+                      }
+                  }
+              }
+            \int_compare:nNnF {\l_tmpa_int} = {0}
+              {
+                \int_compare:nNnTF {\__dimensional_vis:n {\int_use:N \l_tmpa_int}} = {1}
+                  {\int_set:Nn \l_tmpb_int {1}} {\int_set:Nn \l_tmpb_int {0}}
+                \use:e
+                  {
+                    \exp_not:N \node
+                      [font=\bool_if:NTF \l__dimensional_root_bool {\exp_not:N \scriptsize}{\exp_not:N \tiny}
+                         \exp_not:N \sffamily,inner~sep=0pt,text=\l__dimensional_ink_tl]
+                      at \__dimensional_corner_abc:nnnnn {\int_use:N \l_tmpa_int}{\int_use:N \l_tmpb_int}
+                         {\__dimensional_next:n {\int_use:N \l_tmpa_int}}{.5}{.5}
+                      {\exp_not:V \l_tmpa_tl};
+                  }
+              }
+          }
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% A minicube is the same grid routine with a smaller cell and another origin.
+% The cell that hosts it supplies its corner and size; the minicube is shrunk
+% by \texttt{margin} on each side, divided by its largest axis count so its
+% cells stay cubic, and centered. It can have any shape (for example
+% $3\times2\times4$) and its cells are drawn in the same camera and order as
+% the host.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__dimensional_mini:n #1
+  {
+    \fp_set_eq:NN \l_tmpa_fp \l__dimensional_s_fp
+    \group_begin:
+      \__dimensional_cube_load:n {#1}
+      \fp_set:Nn \l_tmpb_fp
+        {
+          \l_tmpa_fp * (1 - 2 * \l__dimensional_margin_fp) /
+          max(\__dimensional_int:nn{n}{1},\__dimensional_int:nn{n}{2},\__dimensional_int:nn{n}{3})
+        }
+      \int_step_inline:nn {3}
+        {
+          \fp_set:cn {l__dimensional_org_##1_fp}
+            {\__dimensional_fp:nn{w}{##1}+(\l_tmpa_fp-\__dimensional_int:nn{n}{##1}*\l_tmpb_fp)/2}
+          \int_set:cn {l__dimensional_lo_##1_int} {1}
+          \int_set_eq:cc {l__dimensional_hi_##1_int} {l__dimensional_n_##1_int}
+        }
+      \fp_set_eq:NN \l__dimensional_s_fp \l_tmpb_fp
+      \bool_set_false:N \l__dimensional_root_bool
+      \__dimensional_cells:
+    \group_end:
+  }
+\cs_generate_variant:Nn \__dimensional_mini:n {V}
+%    \end{modeltexmanualcode}
+%
+% Axis labels sit outside the solid: the first two axes on the bottom edge of
+% the face that looks toward the camera, the third on the leftmost vertical
+% edge. Each label is offset perpendicular to the projected edge, away from
+% the center, and anchored by that direction, so text stays horizontal. Member
+% labels are spread evenly along the axis length; the title is pushed past the
+% widest label.
+%    \begin{modeltexmanualcode}
+\cs_new:Npn \__dimensional_near:n #1
+  {\fp_compare:nTF {\__dimensional_fp:nn{q}{#1} > \__dimensional_fp:nn{c}{#1}} {\__dimensional_int:nn{n}{#1}} {0}}
+\cs_new_protected:Npn \__dimensional_edge_fix:n #1
+  {
+    \fp_zero:c {l__dimensional_e_1_fp}
+    \fp_zero:c {l__dimensional_e_2_fp}
+    \fp_zero:c {l__dimensional_e_3_fp}
+    \int_case:nn {#1}
+      {
+        {1}
+          {
+            \fp_set:cn {l__dimensional_e_2_fp} {\__dimensional_near:n {2}}
+          }
+        {2}
+          {
+            \fp_set:cn {l__dimensional_e_1_fp} {\__dimensional_near:n {1}}
+          }
+        {3}
+          {
+            \fp_compare:nF {\__dimensional_fp:nn{r}{1} > 0}
+              {\fp_set:cn {l__dimensional_e_1_fp} {\__dimensional_int:nn{n}{1}}}
+            \fp_compare:nF {\__dimensional_fp:nn{r}{2} > 0}
+              {\fp_set:cn {l__dimensional_e_2_fp} {\__dimensional_int:nn{n}{2}}}
+          }
+      }
+  }
+\cs_new:Npn \__dimensional_on:nnn #1#2#3
+  {
+    \__dimensional_comp:nnnnnn {#3}{#1}{#2}{#1}{#2}{\__dimensional_fp:nn{e}{#3}}
+  }
+\cs_new_protected:Npn \__dimensional_set_p:nn #1#2
+  {
+    \fp_set:Nn \l__dimensional_px_fp
+      {\__dimensional_x:nnn {\__dimensional_on:nnn{#1}{#2}{1}}{\__dimensional_on:nnn{#1}{#2}{2}}{\__dimensional_on:nnn{#1}{#2}{3}}}
+    \fp_set:Nn \l__dimensional_py_fp
+      {\__dimensional_y:nnn {\__dimensional_on:nnn{#1}{#2}{1}}{\__dimensional_on:nnn{#1}{#2}{2}}{\__dimensional_on:nnn{#1}{#2}{3}}}
+  }
+\cs_new_protected:Npn \__dimensional_axis_frame:n #1
+  {
+    \__dimensional_edge_fix:n {#1}
+    \__dimensional_set_p:nn {#1}{0}
+    \fp_set_eq:NN \l__dimensional_ex_fp \l__dimensional_px_fp
+    \fp_set_eq:NN \l__dimensional_ey_fp \l__dimensional_py_fp
+    \__dimensional_set_p:nn {#1}{\__dimensional_int:nn{n}{#1}}
+    \fp_set:Nn \l_tmpa_fp {\l__dimensional_px_fp - \l__dimensional_ex_fp}
+    \fp_set:Nn \l_tmpb_fp {\l__dimensional_py_fp - \l__dimensional_ey_fp}
+    \fp_set:Nn \l__dimensional_ox_fp {-\l_tmpb_fp / sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_set:Nn \l__dimensional_oy_fp { \l_tmpa_fp / sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_set:Nn \l_tmpa_fp
+      {
+        (\l__dimensional_px_fp + \l__dimensional_ex_fp)/2
+        - \__dimensional_x:nnn {\__dimensional_fp:nn{c}{1}}{\__dimensional_fp:nn{c}{2}}{\__dimensional_fp:nn{c}{3}}
+      }
+    \fp_set:Nn \l_tmpb_fp
+      {
+        (\l__dimensional_py_fp + \l__dimensional_ey_fp)/2
+        - \__dimensional_y:nnn {\__dimensional_fp:nn{c}{1}}{\__dimensional_fp:nn{c}{2}}{\__dimensional_fp:nn{c}{3}}
+      }
+    \fp_compare:nT {\l_tmpa_fp * \l__dimensional_ox_fp + \l_tmpb_fp * \l__dimensional_oy_fp < 0}
+      {
+        \fp_set:Nn \l__dimensional_ox_fp {-\l__dimensional_ox_fp}
+        \fp_set:Nn \l__dimensional_oy_fp {-\l__dimensional_oy_fp}
+      }
+    \tl_clear:N \l__dimensional_anchor_tl
+    \fp_compare:nTF {\l__dimensional_oy_fp < -0.35}
+      {\tl_set:Nn \l__dimensional_anchor_tl {north}}
+      {\fp_compare:nT {\l__dimensional_oy_fp > 0.35} {\tl_set:Nn \l__dimensional_anchor_tl {south}}}
+    \fp_compare:nTF {\l__dimensional_ox_fp < -0.35}
+      {\tl_put_right:Nn \l__dimensional_anchor_tl {~east}}
+      {\fp_compare:nT {\l__dimensional_ox_fp > 0.35} {\tl_put_right:Nn \l__dimensional_anchor_tl {~west}}}
+    \tl_if_empty:NT \l__dimensional_anchor_tl {\tl_set:Nn \l__dimensional_anchor_tl {center}}
+  }
+% Label placement has four styles, chosen by the view key
+% \texttt{label style}: \texttt{outside} (horizontal text, 7\,pt from the edge,
+% the default), \texttt{attached} (horizontal, 2.5\,pt), \texttt{sloped} (text
+% parallel to the edge) and \texttt{inline} (sloped, centered on the edge with
+% a white cut-out, like an axis annotation). The rotation is the direction of
+% the projected edge, folded into $(-90,90]$ so text is never upside down.
+\cs_new:Npn \__dimensional_slope:
+  {
+    \fp_eval:n
+      {
+        atand(\l__dimensional_oy_fp, \l__dimensional_ox_fp) - 90
+        + 180 * (atand(\l__dimensional_oy_fp, \l__dimensional_ox_fp) - 90 < -90)
+        - 180 * (atand(\l__dimensional_oy_fp, \l__dimensional_ox_fp) - 90 > 90)
+      }
+  }
+\cs_new:Npn \__dimensional_moff:
+  {
+    \bool_if:NTF \l__dimensional_fork_bool {12pt}
+      {
+        \str_case:VnF \l__dimensional_labelstyle_tl
+          { {attached}{2.5pt} {sloped}{6pt} {inline}{0pt} }
+          {7pt}
+      }
+  }
+\cs_new:Npn \__dimensional_toff:n #1
+  {
+    \str_case:VnF \l__dimensional_labelstyle_tl
+      { {sloped}{\bool_if:NTF \l__dimensional_fork_bool {25pt}{16pt}} {inline}{12pt} }
+      {
+        \fp_eval:n
+          {
+            \str_if_eq:VnTF \l__dimensional_labelstyle_tl {attached} {6} {10}
+            + \dim_to_fp:n {\dim_use:c {l__dimensional_lw_#1_dim}}*abs(\l__dimensional_ox_fp)
+            + 9*abs(\l__dimensional_oy_fp)
+          }pt
+      }
+  }
+\cs_new_protected:Npn \__dimensional_label_at:nnn #1#2#3
+  {
+    \str_case:VnTF \l__dimensional_labelstyle_tl
+      { {sloped}{\tl_set:Nn \l_tmpa_tl {anchor=center,rotate=\__dimensional_slope:,inner~sep=0pt,font=\scriptsize\sffamily}}
+        {inline}{
+          \bool_if:NTF \l__dimensional_title_bool
+            {\tl_set:Nn \l_tmpa_tl {anchor=center,rotate=\__dimensional_slope:,inner~sep=0pt,font=\scriptsize\sffamily}}
+            {\tl_set:Nn \l_tmpa_tl {anchor=center,rotate=\__dimensional_slope:,inner~sep=1.5pt,fill=white,font=\scriptsize\sffamily}}} }
+      {}
+      {\tl_set:Nx \l_tmpa_tl {anchor=\l__dimensional_anchor_tl,inner~sep=0pt}}
+    \use:e
+      {
+        \exp_not:N \node
+          [text=\l__dimensional_ink_tl,
+           font=\exp_not:N \footnotesize \exp_not:N \sffamily #3,
+           \exp_not:V \l_tmpa_tl]
+          at (\fp_to_dim:n {\l__dimensional_px_fp + #1 * \l__dimensional_ox_fp},
+              \fp_to_dim:n {\l__dimensional_py_fp + #1 * \l__dimensional_oy_fp})
+          {\exp_not:n {#2}};
+      }
+  }
+\cs_new_protected:Npn \__dimensional_label_widths:
+  {
+    \int_step_inline:nn {3}
+      {
+        \dim_zero:c {l__dimensional_lw_##1_dim}
+        \exp_args:Nc \tl_map_inline:Nn {l__dimensional_ax_mem_##1_tl}
+          {
+            \hbox_set:Nn \l_tmpa_box {\footnotesize\sffamily ####1}
+            \dim_set:cn {l__dimensional_lw_##1_dim}
+              {\dim_max:nn {\dim_use:c {l__dimensional_lw_##1_dim}}{\box_wd:N \l_tmpa_box}}
+          }
+      }
+  }
+% With \texttt{fork}, each axis gets a bracket like the ones of the textbook:
+% a line parallel to the edge, 8\,pt away, with a tick at every member
+% boundary, the member names sloped along it, and a short stem to the axis
+% title. The fork is optional (default off) and works with every view.
+\cs_new:Npn \__dimensional_off_pt:n #1
+  {
+    (\fp_to_dim:n {\l__dimensional_px_fp + #1 * \l__dimensional_ox_fp},
+     \fp_to_dim:n {\l__dimensional_py_fp + #1 * \l__dimensional_oy_fp})
+  }
+\cs_new_protected:Npn \__dimensional_fork_draw:nn #1#2
+  {
+    \int_step_inline:nnn {0}{#2}
+      {
+        \__dimensional_set_p:nn {#1}{##1*\__dimensional_int:nn{n}{#1}/#2}
+        \use:e
+          {
+            \exp_not:N \draw [color=\l__dimensional_ink_tl,line~width=.4pt]
+              \__dimensional_off_pt:n {8pt} -- \__dimensional_off_pt:n {5pt};
+          }
+      }
+    \__dimensional_set_p:nn {#1}{0}
+    \tl_set:Nx \l_tmpa_tl {\__dimensional_off_pt:n {8pt}}
+    \__dimensional_set_p:nn {#1}{\__dimensional_int:nn{n}{#1}}
+    \use:e
+      {
+        \exp_not:N \draw [color=\l__dimensional_ink_tl,line~width=.4pt]
+          \exp_not:V \l_tmpa_tl -- \__dimensional_off_pt:n {8pt};
+      }
+    \__dimensional_set_p:nn {#1}{\__dimensional_int:nn{n}{#1}/2}
+    \use:e
+      {
+        \exp_not:N \draw [color=\l__dimensional_ink_tl,line~width=.4pt]
+          \__dimensional_off_pt:n {8pt} -- \__dimensional_off_pt:n {17pt};
+      }
+  }
+\cs_new_protected:Npn \__dimensional_axis_labels:n #1
+  {
+    \tl_if_empty:cF {l__dimensional_ax_dim_#1_tl}
+      {
+        \__dimensional_axis_frame:n {#1}
+        \bool_if:NT \l__dimensional_fork_bool
+          {
+            \tl_set:Nn \l__dimensional_labelstyle_tl {sloped}
+            \__dimensional_fork_draw:nn {#1} {\tl_count:c {l__dimensional_ax_mem_#1_tl}}
+          }
+        \int_zero:N \l__dimensional_index_int
+        \exp_args:Nc \tl_map_inline:Nn {l__dimensional_ax_mem_#1_tl}
+          {
+            \int_incr:N \l__dimensional_index_int
+            \__dimensional_set_p:nn {#1}
+              {(\l__dimensional_index_int - .5)*\__dimensional_int:nn{n}{#1}/\tl_count:c {l__dimensional_ax_mem_#1_tl}}
+            \__dimensional_label_at:nnn {\__dimensional_moff:}{##1}{}
+          }
+        \__dimensional_set_p:nn {#1}{\__dimensional_int:nn{n}{#1}/2}
+        \tl_set_eq:Nc \l_tmpa_tl {l__dimensional_ax_level_#1_tl}
+        \prop_get:NVNF \l__dimensional_label_prop \l_tmpa_tl \l_tmpb_tl {\tl_set_eq:NN \l_tmpb_tl \l_tmpa_tl}
+        \bool_set_true:N \l__dimensional_title_bool
+        \__dimensional_label_at:nnn {\__dimensional_toff:n {#1}}
+          {\textbf{\l_tmpb_tl}}{}
+        \bool_set_false:N \l__dimensional_title_bool
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% The renderer reads the options, validates cube, camera, expansions and
+% divisions, then emits one TikZ picture. \texttt{divisions} lets the drawer
+% choose the number of cells per axis independently of the number of members
+% (members are spread evenly); such a cube has anonymous cells, so it cannot
+% be combined with \texttt{values}, \texttt{ghost} or \texttt{expand}.
+%    \begin{modeltexmanualcode}
+\keys_define:nn {dimensional/view}
+  {
+    cube .tl_set:N = \l__dimensional_cube_tl,
+    view~az .fp_set:N = \l__dimensional_azimuth_fp,
+    view~el .fp_set:N = \l__dimensional_elevation_fp,
+    perspective .fp_set:N = \l__dimensional_distance_fp,
+    cell~size .dim_set:N = \l__dimensional_cell_dim,
+    margin .fp_set:N = \l__dimensional_margin_fp,
+    see~through .fp_set:N = \l__dimensional_alpha_fp,
+    ghost .bool_set:N = \l__dimensional_ghost_bool,
+    ghost .default:n = true,
+    values .bool_set:N = \l__dimensional_values_bool,
+    values .default:n = true,
+    expand .code:n =
+      {\keyval_parse:NNn \__dimensional_expand_missing:n \__dimensional_expand:nn {#1}},
+    fork .bool_set:N = \l__dimensional_fork_bool,
+    fork .default:n = true,
+    label~style .choices:nn = {outside,attached,sloped,inline}
+      {\tl_set_eq:NN \l__dimensional_labelstyle_tl \l_keys_choice_tl},
+    cell~fill .tl_set:N = \l__dimensional_fillcolor_tl,
+    expand~order .choice:,
+    expand~order/natural .code:n = {\bool_set_false:N \l__dimensional_top_bool},
+    expand~order/top .code:n = {\bool_set_true:N \l__dimensional_top_bool},
+    divisions .code:n =
+      {\keyval_parse:NNn \__dimensional_div_missing:n \__dimensional_div:nn {#1}}
+  }
+\cs_new_protected:Npn \__dimensional_div_missing:n #1
+  {\__dimensional_error:e {Divisions~for~'#1'~need~a~count~(dimension=count).}}
+\cs_new_protected:Npn \__dimensional_div:nn #1#2
+  {\prop_put:Nnn \l__dimensional_div_prop {#1}{#2}}
+\cs_new_protected:Npn \__dimensional_expand_missing:n #1
+  {\__dimensional_error:e {Expanded~cell~'#1'~needs~a~cube~(cell=cube).}}
+\cs_new_protected:Npn \__dimensional_expand:nn #1#2
+  {\prop_put:Nnn \l__dimensional_expand_prop {#1}{#2}}
+\cs_new_protected:Npn \__dimensional_cube_defaults:
+  {
+    \tl_clear:N \l__dimensional_cube_tl
+    \fp_set:Nn \l__dimensional_azimuth_fp {-45}
+    \fp_set:Nn \l__dimensional_elevation_fp {35}
+    \fp_zero:N \l__dimensional_distance_fp
+    \dim_set:Nn \l__dimensional_cell_dim {1.1cm}
+    \fp_set:Nn \l__dimensional_margin_fp {.14}
+    \fp_set:Nn \l__dimensional_alpha_fp {1}
+    \bool_set_false:N \l__dimensional_ghost_bool
+    \bool_set_false:N \l__dimensional_values_bool
+    \prop_clear:N \l__dimensional_expand_prop
+    \prop_clear:N \l__dimensional_div_prop
+    \tl_clear:N \l__dimensional_fillcolor_tl
+    \tl_set:Nn \l__dimensional_labelstyle_tl {outside}
+    \bool_set_false:N \l__dimensional_fork_bool
+    \bool_set_false:N \l__dimensional_top_bool
+    \seq_clear:N \l__dimensional_pending_seq
+    \bool_set_false:N \l__dimensional_custom_bool
+  }
+\cs_new_protected:Npn \__dimensional_camera:
+  {
+    \fp_set:cn {l__dimensional_r_1_fp} {-sind(\l__dimensional_azimuth_fp)}
+    \fp_set:cn {l__dimensional_r_2_fp} {cosd(\l__dimensional_azimuth_fp)}
+    \fp_zero:c {l__dimensional_r_3_fp}
+    \fp_set:cn {l__dimensional_u_1_fp} {-sind(\l__dimensional_elevation_fp)*cosd(\l__dimensional_azimuth_fp)}
+    \fp_set:cn {l__dimensional_u_2_fp} {-sind(\l__dimensional_elevation_fp)*sind(\l__dimensional_azimuth_fp)}
+    \fp_set:cn {l__dimensional_u_3_fp} {cosd(\l__dimensional_elevation_fp)}
+    \fp_set:cn {l__dimensional_d_1_fp} {cosd(\l__dimensional_elevation_fp)*cosd(\l__dimensional_azimuth_fp)}
+    \fp_set:cn {l__dimensional_d_2_fp} {cosd(\l__dimensional_elevation_fp)*sind(\l__dimensional_azimuth_fp)}
+    \fp_set:cn {l__dimensional_d_3_fp} {sind(\l__dimensional_elevation_fp)}
+    \fp_set:Nn \l__dimensional_scale_fp {\dim_to_fp:n {\l__dimensional_cell_dim}}
+    \int_step_inline:nn {3}
+      {
+        \fp_set:cn {l__dimensional_c_##1_fp} {\__dimensional_int:nn{n}{##1}/2}
+        \fp_compare:nTF {\l__dimensional_distance_fp = 0}
+          {\fp_set:cn {l__dimensional_q_##1_fp} {\__dimensional_fp:nn{c}{##1}+10000*\__dimensional_fp:nn{d}{##1}}}
+          {\fp_set:cn {l__dimensional_q_##1_fp} {\__dimensional_fp:nn{c}{##1}+\l__dimensional_distance_fp*\__dimensional_fp:nn{d}{##1}}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_selection:
+  {
+    \prop_clear:N \l__dimensional_flag_prop
+    \int_step_inline:nn {3}
+      {
+        \int_set:cn {l__dimensional_lo_##1_int} {1}
+        \int_set_eq:cc {l__dimensional_hi_##1_int} {l__dimensional_n_##1_int}
+      }
+    \bool_if:NT \l__dimensional_ghost_bool
+      {
+        \int_step_inline:nn {3}
+          {
+            \int_zero:N \l__dimensional_index_int
+            \int_set:cn {l__dimensional_lo_##1_int} {\__dimensional_int:nn{n}{##1}+1}
+            \int_set:cn {l__dimensional_hi_##1_int} {0}
+            \__dimensional_cget:nnnN {\l__dimensional_cube_tl}{##1}{members}\l_tmpa_tl
+            \exp_args:Nc \tl_map_inline:Nn {l__dimensional_ax_mem_##1_tl}
+              {
+                \int_incr:N \l__dimensional_index_int
+                \tl_set:Nn \l_tmpb_tl {####1}
+                \__dimensional_has:NNT \l_tmpa_tl \l_tmpb_tl
+                  {
+                    \prop_put:Nee \l__dimensional_flag_prop
+                      {##1/\int_use:N \l__dimensional_index_int}{}
+                    \int_compare:nNnT {\l__dimensional_index_int} < {\__dimensional_int:nn{lo}{##1}}
+                      {\int_set:cn {l__dimensional_lo_##1_int} {\l__dimensional_index_int}}
+                    \int_compare:nNnT {\l__dimensional_index_int} > {\__dimensional_int:nn{hi}{##1}}
+                      {\int_set:cn {l__dimensional_hi_##1_int} {\l__dimensional_index_int}}
+                  }
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cube_check:
+  {
+    \fp_compare:nF {\l__dimensional_elevation_fp > 0 && \l__dimensional_elevation_fp < 90}
+      {\__dimensional_error:e {View~'el'~must~lie~between~0~and~90~degrees.}}
+    \tl_set_eq:NN \l__dimensional_draw_tl \l__dimensional_cube_tl
+    \bool_if:NT \l__dimensional_ghost_bool
+      {
+        \tl_set:Ne \l__dimensional_ckey_tl {\l__dimensional_cube_tl/op}
+        \prop_get:NVN \l__dimensional_cube_prop \l__dimensional_ckey_tl \l_tmpa_tl
+        \str_case:enTF {\l_tmpa_tl} {{slice}{}{dice}{}}
+          {
+            \tl_set:Ne \l__dimensional_ckey_tl {\l__dimensional_cube_tl/src}
+            \prop_get:NVN \l__dimensional_cube_prop \l__dimensional_ckey_tl \l__dimensional_draw_tl
+          }
+          {\__dimensional_error:e {Cube~'\l__dimensional_cube_tl':~ghost~needs~a~slice~or~dice~result.}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cube_divisions:
+  {
+    \prop_map_inline:Nn \l__dimensional_div_prop
+      {
+        \bool_set_false:N \l__dimensional_found_bool
+        \int_step_inline:nn {3}
+          {
+            \str_if_eq:eeT {\tl_use:c {l__dimensional_ax_dim_####1_tl}}{##1}
+              {
+                \bool_set_true:N \l__dimensional_found_bool
+                \int_compare:nNnTF {##2} > {0}
+                  {\int_set:cn {l__dimensional_n_####1_int} {##2}}
+                  {\__dimensional_error:e {Divisions~for~'##1'~must~be~positive.}}
+              }
+          }
+        \bool_if:NTF \l__dimensional_found_bool
+          {\bool_set_true:N \l__dimensional_custom_bool}
+          {\__dimensional_error:e {Divisions~name~the~unknown~dimension~'##1'.}}
+      }
+    \bool_if:NT \l__dimensional_custom_bool
+      {
+        \bool_if:NT \l__dimensional_ghost_bool
+          {\__dimensional_error:e {Custom~divisions~cannot~be~combined~with~ghost.}}
+        \bool_if:NT \l__dimensional_values_bool
+          {\__dimensional_error:e {Custom~divisions~cannot~be~combined~with~values.}}
+        \prop_if_empty:NF \l__dimensional_expand_prop
+          {\__dimensional_error:e {Custom~divisions~cannot~be~combined~with~expand.}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_expand_check:
+  {
+    \prop_map_inline:Nn \l__dimensional_expand_prop
+      {
+        \prop_if_in:NnF \l__dimensional_cube_prop {##2}
+          {\__dimensional_error:e {Expanded~cell~'\exp_not:n {##1}'~uses~the~unknown~cube~'##2'.}}
+        \seq_set_split:Nnn \l_tmpa_seq {/} {##1}
+        \int_compare:nNnTF {\seq_count:N \l_tmpa_seq} = {3}
+          {
+            \int_step_inline:nn {3}
+              {
+                \tl_set:Ne \l_tmpb_tl {\seq_item:Nn \l_tmpa_seq {####1}}
+                \exp_args:Nc \__dimensional_has:NNF {l__dimensional_ax_mem_####1_tl} \l_tmpb_tl
+                  {
+                    \__dimensional_error:e
+                      {Expanded~cell~'\exp_not:n {##1}'~is~not~a~cell~of~cube~'\l__dimensional_draw_tl'.}
+                  }
+              }
+          }
+          {\__dimensional_error:e {Expanded~cell~'\exp_not:n {##1}'~must~be~written~member/member/member.}}
+      }
+  }
+\cs_new_protected:Npn \__dimensional_cube_view:
+  {
+    \prop_if_in:NVTF \l__dimensional_cube_prop \l__dimensional_cube_tl
+      {
+        \__dimensional_cube_check:
+        \bool_if:NT \l__dimensional_valid_bool
+          {
+            \__dimensional_cube_load:V \l__dimensional_draw_tl
+            \__dimensional_cube_divisions:
+            \__dimensional_expand_check:
+            \__dimensional_camera:
+            \fp_compare:nT {\l__dimensional_distance_fp > 0}
+              {
+                \fp_compare:nF
+                  {
+                    abs(\l__dimensional_distance_fp*\__dimensional_fp:nn{d}{1}) > \__dimensional_int:nn{n}{1}/2 ||
+                    abs(\l__dimensional_distance_fp*\__dimensional_fp:nn{d}{2}) > \__dimensional_int:nn{n}{2}/2 ||
+                    abs(\l__dimensional_distance_fp*\__dimensional_fp:nn{d}{3}) > \__dimensional_int:nn{n}{3}/2
+                  }
+                  {\__dimensional_error:e {Perspective~distance~places~the~camera~inside~cube~'\l__dimensional_cube_tl'.}}
+              }
+          }
+        \bool_if:NT \l__dimensional_valid_bool {\__dimensional_cube_draw:}
+      }
+      {\__dimensional_error:e {View~'cube'~needs~an~existing~cube~(cube='\l__dimensional_cube_tl').}}
+  }
+\cs_new_protected:Npn \__dimensional_cube_draw:
+  {
+    \__dimensional_selection:
+    \bool_if:NTF \l__dimensional_mono_bool
+      {\tl_set:Nn \l__dimensional_ink_tl {black}}
+      {\tl_set:Nn \l__dimensional_ink_tl {dimensionalNavy}}
+    \tl_set:Nn \l__dimensional_edge_style_tl
+      {draw=\l__dimensional_ink_tl,line~width=1pt,line~cap=round}
+    \bool_set_true:N \l__dimensional_root_bool
+    \fp_set:Nn \l__dimensional_s_fp {1}
+    \int_step_inline:nn {3} {\fp_zero:c {l__dimensional_org_##1_fp}}
+    \__dimensional_label_widths:
+    \begin{tikzpicture}
+      \__dimensional_cells:
+      \seq_map_inline:Nn \l__dimensional_pending_seq {\__dimensional_flush:nnnn ##1}
+      \int_step_inline:nn {3} {\__dimensional_axis_labels:n {##1}}
+    \end{tikzpicture}
+  }
+%    \end{modeltexmanualcode}
+%
+% The public renderer scopes options and working storage around a read-only
+% projection. A malformed model stops before any DI shape or alignment.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \DimView {O{} m}
+  {
+    \__dimensional_with_model:n
+      {
+        \group_begin:
+        \bool_set_false:N \l__dimensional_mono_bool
+        \bool_set_false:N \l__dimensional_complete_bool
+        \prop_clear:N \l__dimensional_positions_prop
+        \prop_clear:N \l__dimensional_pair_prop
+        \tl_clear:N \l__dimensional_fact_tl
+        \tl_clear:N \l__dimensional_dimension_tl
+        \tl_clear:N \l__dimensional_title_tl
+        \tl_set:Nn \l__dimensional_language_tl {en}
+        \__dimensional_cube_defaults:
+        \tl_set:Nn \l__dimensional_profile_tl {#2}
+        \keys_set:nn {dimensional/view}{#1}
+        \bool_if:NT \l__dimensional_valid_bool {\__dimensional_validate:}
+        \bool_if:NT \l__dimensional_valid_bool
+          {
+            \seq_map_inline:Nn \l__dimensional_use_seq {\__dimensional_pair:nnn ##1}
+            \str_case:nnF {#2}
+              {
+                {star}{\__dimensional_graph:}
+                {beam}{\__dimensional_graph:}
+                {dfm}{\__dimensional_graph:}
+                {snowflake}{\__dimensional_graph:}
+                {constellation}{\__dimensional_graph:}
+                {hierarchy}{\__dimensional_graph:}
+                {timeline}{\__dimensional_graph:}
+                {bus}{\__dimensional_matrix:}
+                {events}{\__dimensional_event_matrix:}
+                {beam-table}{\__dimensional_event_table:}
+                {cube}{\__dimensional_cube_view:}
+              }
+              {\__dimensional_error:n {Unknown~view~profile~'#2'.}}
+          }
+        \group_end:
+      }
+  }
+\ExplSyntaxOff
+%</package>
+%    \end{modeltexmanualcode}
+% \iffalse
+%<*order>
+\DimFact[code=DE]{pedido}{Cliente encomenda produto}{Um item do pedido}
+\DimFact[code=ED]{entrega}{Entrega de produto}{Um item entregue}
+\DimFact[code=ED]{cadastro}{Equipe cadastra produto}{Um produto cadastrado}
+\DimDimension[code=HV]{cliente}{Cliente}
+\DimDimension[code=HV/CV]{produto}{Produto}
+\DimDimension[code=RP]{data}{Data}
+\DimField[role=key,code=SK]{cliente}{Chave do cliente}
+\DimField[code=BK]{cliente}{Identificador do cliente}
+\DimField[code=DC]{cliente}{Tipo de cliente}
+\DimField[role=key,code=SK]{produto}{Chave do produto}
+\DimField[code=BK]{produto}{Identificador do produto}
+\DimField[code=HV/CV]{produto}{Marca}
+\DimField[role=key,code=SK]{data}{Chave do dia}
+\DimField[role=foreign,code=SK]{pedido}{Chave do cliente}
+\DimField[role=foreign,code=SK]{pedido}{Chave do produto}
+\DimField[role=foreign,code=SK]{pedido}{Chave da data do pedido}
+\DimField[role=foreign,code=SK]{pedido}{Chave da data de entrega}
+\DimField[role=degenerate,code={DD, GD}]{pedido}{N\'umero e item do pedido}
+\DimField[role=measure]{pedido}{Quantidade}
+\DimField[role=measure]{pedido}{Valor do item}
+\DimField[role=measure]{entrega}{Quantidade entregue}
+\DimLevel{produto}{marca}{Marca}
+\DimLevel{produto}{categoria}{Categoria}
+\DimLevel{produto}{subcategoria}{Subcategoria}
+\DimRollup{produto}{marca}
+\DimRollup{marca}{subcategoria}
+\DimRollup{subcategoria}{categoria}
+\DimLevel{data}{mes-cal}{M\^es}
+\DimLevel{data}{ano-cal}{Ano}
+\DimLevel{data}{periodo}{Per\'iodo fiscal}
+\DimLevel{data}{trimestre-fiscal}{Trimestre fiscal}
+\DimLevel{data}{ano-fiscal}{Ano fiscal}
+\DimRollup{data}{mes-cal}
+\DimRollup{mes-cal}{ano-cal}
+\DimRollup{data}{periodo}
+\DimRollup{periodo}{trimestre-fiscal}
+\DimRollup{trimestre-fiscal}{ano-fiscal}
+\DimPrecedes{cadastro}{pedido}
+\DimPrecedes[label={Prazo de entrega}]{pedido}{entrega}
+\DimDetail[question=Quem,dimension=cliente]{pedido}{pessoa}{Cliente}
+\DimDetail[question=O que,dimension=produto,connector=encomenda,code={MD, GD}]{pedido}{item}{Produto}
+\DimDetail[question=Quando,dimension=data,connector=na,code=MD]{pedido}{dia}{Data do pedido}
+\DimDetail[question=Quando,dimension=data,connector={para entrega em}]{pedido}{dia-entrega}{Data de entrega}
+\DimDetail[question=Quanto]{pedido}{qtd}{Quantidade}
+\DimDetail[question=Quanto,connector=por]{pedido}{preco}{Pre\c{c}o}
+\DimDetail[question=Como,code=GD]{pedido}{numero}{Pedido/item}
+\DimDetail[question=O que,dimension=produto,mode=creates]{cadastro}{item}{Produto}
+\DimDetail[question=O que,dimension=produto]{entrega}{item}{Produto}
+\DimDetail[question=Quando,dimension=data]{entrega}{dia-entrega}{Data da entrega}
+\DimStakeholder{vendas}{Vendas}
+\DimStakeholder{logistica}{Log\'istica}
+\DimStakeholder{catalogo}{Cat\'alogo}
+\DimParticipation[mode=owner]{cadastro}{catalogo}
+\DimParticipation[mode=owner]{pedido}{vendas}
+\DimParticipation{pedido}{logistica}
+\DimParticipation[mode=owner]{entrega}{logistica}
+\DimParticipation{entrega}{vendas}
+\DimExample[theme=T\'ipico]{pedido}
+  {{Ant\^onio Alves},{Su\'eter azul},{10/05/2011},{12/05/2011},{1},{R\$ 200},{101/1}}
+\DimExample[theme=Repeti\c{c}\~ao]{pedido}
+  {{Cliente B},{Su\'eter azul},{11/05/2011},{13/05/2011},{2},{R\$ 400},{102/1}}
+\DimExample[theme=Ausente]{pedido}
+  {{},{Su\'eter azul},{11/05/2011},{},{1},{R\$ 200},{103/1}}
+\DimDetail[code=BK]{cliente}{id}{ID do cliente}
+\DimDetail[code=DC]{cliente}{tipo}{Tipo de cliente}
+\DimDetail[code=X1]{cliente}{sexo}{Sexo}
+\DimDetail[code=X2]{cliente}{registro}{CNPJ}
+\DimExample[theme=Consumidor]{cliente}{{C001},{Pessoa f\'isica},{M},{}}
+\DimExample[theme=Empresa]{cliente}{{C002},{Pessoa jur\'idica},{},{Registro da empresa}}
+%</order>
+%<*bank>
+\DimFact{saldo}{Saldo em conta}{Uma conta em um dia}
+\DimFact{movimento}{Movimento}{Um lan\c{c}amento}
+\DimDimension{conta}{Conta banc\'aria}
+\DimDimension{correntista}{Correntista}
+\DimDimension{dia}{Dia}
+\DimBridge[code=MV]{titularidade}{Titularidade}
+\DimField[role=measure]{saldo}{Saldo (semiaditivo)}
+\DimField[role=measure]{movimento}{Valor}
+\DimField[role=key]{conta}{Identificador da conta}
+\DimField[role=key]{correntista}{Identificador do correntista}
+\DimField[role=foreign]{titularidade}{Conta}
+\DimField[role=foreign]{titularidade}{Correntista}
+\DimUses{saldo}{conta}
+\DimUses{saldo}{dia}
+\DimUses{movimento}{conta}
+\DimUses{movimento}{dia}
+\DimUses{conta}{titularidade}
+\DimUses{titularidade}{correntista}
+\DimLevel{dia}{mes}{M\^es}
+\DimLevel{dia}{ano}{Ano}
+\DimRollup{dia}{mes}
+\DimRollup{mes}{ano}
+%</bank>
+%<*kimball>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-dimensional}
+\begin{document}
+\begin{dimensionalmodel}
+\input{dimensional-order-model.tex}
+\DimView[positions={cliente={(-5.8,0)},produto={(5,-3.6)},data={(5,3.4)}}]{star}
+\end{dimensionalmodel}
+\end{document}
+%</kimball>
+%<*beam>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-dimensional}
+\begin{document}
+\begin{dimensionalmodel}
+\input{dimensional-order-model.tex}
+\DimView[monochrome,positions={cliente={(-5.8,0)},produto={(5,-3.6)},data={(5,3.4)}}]{beam}
+\end{dimensionalmodel}
+\end{document}
+%</beam>
+%<*olapmodel>
+\DimDimension{loja}{loja}
+\DimLevel{loja}{bairro}{bairro}
+\DimLevel{loja}{cidade}{cidade}
+\DimLevel{loja}{estado}{estado}
+\DimLevel{loja}{pais}{pa\'{\i}s}
+\DimRollup{loja}{bairro}
+\DimRollup{bairro}{cidade}
+\DimRollup{cidade}{estado}
+\DimRollup{estado}{pais}
+\DimDimension{produto}{produto}
+\DimLevel{produto}{categoria}{categoria}
+\DimRollup{produto}{categoria}
+\DimDimension{data}{dia}
+\DimLevel{data}{semana}{semana}
+\DimLevel{data}{mes}{m\^es}
+\DimLevel{data}{trimestre}{trimestre}
+\DimLevel{data}{ano}{ano}
+\DimRollup{data}{semana}
+\DimRollup{data}{mes}
+\DimRollup{semana}{trimestre}
+\DimRollup{mes}{trimestre}
+\DimRollup{trimestre}{ano}
+\DimMember{loja}{cidade}{Curitiba}
+\DimMember{loja}{cidade}{S\~ao Paulo}
+\DimMember[parent=Curitiba]{loja}{bairro}{Batel}
+\DimMember[parent=Curitiba]{loja}{bairro}{\'Agua Verde}
+\DimMember[parent=S\~ao Paulo]{loja}{bairro}{Centro}
+\DimMember[parent=S\~ao Paulo]{loja}{bairro}{Pinheiros}
+\DimMember{produto}{categoria}{chinelos}
+\DimMember{produto}{categoria}{sapatos}
+\DimMember[parent=chinelos]{produto}{produto}{chinelo de dedo}
+\DimMember[parent=chinelos]{produto}{produto}{chinelo de praia}
+\DimMember[parent=sapatos]{produto}{produto}{t\^enis}
+\DimMember[parent=sapatos]{produto}{produto}{sapato social}
+\DimMember{data}{mes}{janeiro}
+\DimMember{data}{mes}{fevereiro}
+\DimMember[parent=janeiro]{data}{data}{01/01}
+\DimMember[parent=janeiro]{data}{data}{02/01}
+\DimMember[parent=fevereiro]{data}{data}{01/02}
+\DimMember[parent=fevereiro]{data}{data}{02/02}
+\DimCube{vendas}{loja/cidade, data/mes, produto/categoria}{Vendas}
+\DimCell{vendas}{Curitiba,janeiro,chinelos}{120}
+\DimCell{vendas}{Curitiba,janeiro,sapatos}{80}
+\DimCell{vendas}{Curitiba,fevereiro,chinelos}{95}
+\DimCell{vendas}{Curitiba,fevereiro,sapatos}{60}
+\DimCell{vendas}{S\~ao Paulo,janeiro,chinelos}{210}
+\DimCell{vendas}{S\~ao Paulo,janeiro,sapatos}{150}
+\DimCell{vendas}{S\~ao Paulo,fevereiro,chinelos}{180}
+\DimCell{vendas}{S\~ao Paulo,fevereiro,sapatos}{130}
+%</olapmodel>
+%<*olapcube>
+\DimView[cube=vendas]{cube}
+%</olapcube>
+%<*olapvalues>
+\DimView[cube=vendas,values]{cube}
+%</olapvalues>
+%<*olapslice>
+\OlapSlice{corte}{vendas}{loja}{S\~ao Paulo}
+\DimView[cube=corte]{cube}
+%</olapslice>
+%<*olapdice>
+\OlapDice{dado}{vendas}{loja=S\~ao Paulo; produto=chinelos,sapatos; data=janeiro}
+\DimView[cube=dado]{cube}
+%</olapdice>
+%<*olapghost>
+\OlapDice{dado}{vendas}{loja=S\~ao Paulo; produto=chinelos,sapatos; data=janeiro}
+\DimView[cube=dado,ghost]{cube}
+%</olapghost>
+%<*olapdrill>
+\OlapDice{celula}{vendas}{loja=S\~ao Paulo; produto=sapatos; data=fevereiro}
+\OlapDrillDown{por-bairro}{celula}{loja}{bairro}
+\OlapDrillDown{por-produto}{por-bairro}{produto}{produto}
+\OlapDrillDown{por-dia}{por-produto}{data}{data}
+\DimView[cube=vendas,expand={S\~ao Paulo/fevereiro/sapatos=por-dia}]{cube}
+%</olapdrill>
+%<*olapocts>
+\OlapDice{oct-a}{vendas}{loja=S\~ao Paulo; produto=sapatos; data=fevereiro}
+\OlapDrillDown{oct-b}{oct-a}{loja}{bairro}
+\OlapDrillDown{oct-c}{oct-b}{produto}{produto}
+\OlapDrillDown{oct-d}{oct-c}{data}{data}
+\newcommand\Octant[2][]{\DimView[cube=vendas,expand={#2=oct-d},#1]{cube}}
+%</olapocts>
+%<*olapfork>
+\DimView[cube=vendas,fork,cell size=1.7cm]{cube}\qquad
+\DimView[cube=vendas,fork,monochrome,values,cell size=1.7cm]{cube}
+%</olapfork>
+%<*olapmono>
+\OlapDice{celula}{vendas}{loja=S\~ao Paulo; produto=sapatos; data=fevereiro}
+\OlapDrillDown{por-bairro}{celula}{loja}{bairro}
+\OlapDrillDown{por-produto}{por-bairro}{produto}{produto}
+\OlapDrillDown{por-dia}{por-produto}{data}{data}
+\DimView[cube=vendas,monochrome,values,
+   expand={S\~ao Paulo/fevereiro/sapatos=por-dia}]{cube}
+%</olapmono>
+%<*olaplarge>
+\DimCube{detalhe}{loja/bairro, data/data, produto/produto}{Vendas}
+\DimCube{irregular}{loja/bairro, data/mes, produto/produto}{Vendas}
+\DimView[cube=detalhe]{cube}\qquad
+\DimView[cube=irregular,view az=-30,view el=25]{cube}\qquad
+\DimView[cube=vendas,divisions={loja=4,produto=3,data=5}]{cube}
+%</olaplarge>
+%<*olapview>
+\DimView[cube=vendas,view az=-45,view el=35]{cube}\qquad
+\DimView[cube=vendas,view az=-25,view el=20]{cube}\qquad
+\DimView[cube=vendas,perspective=9]{cube}
+%</olapview>
+%<*olaphier>
+\DimView[dimension=data]{hierarchy}\qquad
+\DimView[dimension=loja]{hierarchy}
+%</olaphier>
+%<*olapdoc>
+\documentclass[border=8pt]{standalone}
+\usepackage{modeltex-dimensional}
+\begin{document}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\input{dimensional-olap-mono.tex}
+\end{dimensionalmodel}
+\end{document}
+%</olapdoc>
+%<*olapgallery>
+\documentclass[border=8pt,multi=dimensionalfigure]{standalone}
+\usepackage{modeltex-dimensional}
+\newenvironment{dimensionalfigure}{}{}
+\begin{document}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\begin{dimensionalfigure}\input{dimensional-olap-cube.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-values.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-slice.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-dice.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-ghost.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-drill.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-mono.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-hier.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-large.tex}\end{dimensionalfigure}
+\begin{dimensionalfigure}\input{dimensional-olap-view.tex}\end{dimensionalfigure}
+\end{dimensionalmodel}
+\end{document}
+%</olapgallery>
+%<*olaptest>
+\documentclass{article}
+\usepackage{modeltex-dimensional}
+\ExplSyntaxOn
+\msg_new:nnn {olap-test}{failed}{#1}
+\cs_new_protected:Npn \OlapFail #1 {\msg_fatal:nnn {olap-test}{failed}{#1}}
+\seq_new:N \g__olap_test_log_seq
+\int_new:N \g__olap_test_big_int
+\int_new:N \g__olap_test_mini_int
+\int_new:N \g__olap_test_exp_int
+\seq_new:N \g__olap_test_fill_seq
+\cs_set_protected:Npn \__dimensional_cell_hook:nnnn #1#2#3#4
+  {
+    \seq_gput_right:Nn \g__olap_test_log_seq {#1:#2,#3,#4}
+    \str_case:nn {#1}
+      {
+        {big}{\int_gincr:N \g__olap_test_big_int}
+        {mini}{\int_gincr:N \g__olap_test_mini_int}
+        {expanded}{\int_gincr:N \g__olap_test_exp_int}
+      }
+  }
+\cs_new_eq:NN \__olap_test_draw_face:n \__dimensional_draw_face:n
+\cs_set_protected:Npn \__dimensional_draw_face:n #1
+  {
+    \__olap_test_draw_face:n {#1}
+    \seq_gput_right:Ne \g__olap_test_fill_seq
+      {\tl_use:c {l__dimensional_fill_#1_tl}/\l__dimensional_ink_tl}
+  }
+\NewDocumentCommand \OlapTestCount {m}
+  {
+    \seq_gclear:N \g__olap_test_log_seq
+    \int_gzero:N \g__olap_test_big_int
+    \int_gzero:N \g__olap_test_mini_int
+    \int_gzero:N \g__olap_test_exp_int
+    \seq_gclear:N \g__olap_test_fill_seq
+    \hbox_set:Nn \l_tmpa_box {\DimView[#1]{cube}}
+  }
+\NewDocumentCommand \OlapAssertCount {m m m}
+  {
+    \int_compare:nNnF {\g__olap_test_big_int} = {#1}
+      {\OlapFail{Wrong~number~of~big~cells~(expected~#1).}}
+    \int_compare:nNnF {\g__olap_test_exp_int} = {#2}
+      {\OlapFail{Wrong~number~of~expanded~cells~(expected~#2).}}
+    \int_compare:nNnF {\g__olap_test_mini_int} = {#3}
+      {\OlapFail{Wrong~number~of~mini~cells~(expected~#3).}}
+  }
+\NewDocumentCommand \OlapAssertCamera {m}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \keys_set:nn {dimensional/view} {#1}
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{1}{0}{0} - \__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{1}{0}{0} - \__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l__olap_test_a_fp {sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{0}{1}{0} - \__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{0}{1}{0} - \__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l__olap_test_b_fp {sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{0}{0}{1} - \__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{0}{0}{1} - \__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l__olap_test_c_fp {sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2)}
+    \fp_compare:nF {abs(\l__olap_test_c_fp-\l__dimensional_scale_fp*cosd(\l__dimensional_elevation_fp))<0.01}
+      {\OlapFail{Vertical~edge~has~the~wrong~projected~length.}}
+    \fp_compare:nF {abs(\l__olap_test_a_fp-\l__dimensional_scale_fp*sqrt(1-cosd(\l__dimensional_elevation_fp)^2*cosd(\l__dimensional_azimuth_fp)^2))<0.01}
+      {\OlapFail{Edge~along~the~first~axis~has~the~wrong~projected~length.}}
+    \group_end:
+  }
+\fp_new:N \l__olap_test_a_fp
+\fp_new:N \l__olap_test_b_fp
+\fp_new:N \l__olap_test_c_fp
+\NewDocumentCommand \OlapAssertIsometric {}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \fp_set:Nn \l__dimensional_elevation_fp {35.26438968}
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \clist_map_inline:nn {{1}{0}{0},{0}{1}{0},{0}{0}{1}}
+      {
+        \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn ##1 - \__dimensional_x:nnn{0}{0}{0}}
+        \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn ##1 - \__dimensional_y:nnn{0}{0}{0}}
+        \fp_compare:nF {abs(sqrt(\l_tmpa_fp^2+\l_tmpb_fp^2) - \l__dimensional_scale_fp*sqrt(2/3))<0.01}
+          {\OlapFail{Isometric~view:~the~three~axes~must~project~to~the~same~length.}}
+      }
+    \group_end:
+  }
+\NewDocumentCommand \OlapAssertParallel {}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{3}{0}{0}-\__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_x:nnn{3}{3}{2}-\__dimensional_x:nnn{0}{3}{2}}
+    \fp_compare:nF {abs(\l_tmpa_fp-\l_tmpb_fp)<0.001}
+      {\OlapFail{Orthographic~projection~must~keep~parallel~edges~equal.}}
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_y:nnn{3}{0}{0}-\__dimensional_y:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_y:nnn{3}{3}{2}-\__dimensional_y:nnn{0}{3}{2}}
+    \fp_compare:nF {abs(\l_tmpa_fp-\l_tmpb_fp)<0.001}
+      {\OlapFail{Orthographic~projection~must~keep~parallel~edges~equal~(y).}}
+    \group_end:
+  }
+\NewDocumentCommand \OlapAssertConverge {}
+  {
+    \group_begin:
+    \__dimensional_cube_defaults:
+    \fp_set:Nn \l__dimensional_distance_fp {14}
+    \__dimensional_cube_load:n {big}
+    \__dimensional_camera:
+    \fp_set:Nn \l_tmpa_fp {\__dimensional_x:nnn{3}{0}{0}-\__dimensional_x:nnn{0}{0}{0}}
+    \fp_set:Nn \l_tmpb_fp {\__dimensional_x:nnn{3}{3}{0}-\__dimensional_x:nnn{0}{3}{0}}
+    \fp_compare:nF {abs(\l_tmpa_fp)>abs(\l_tmpb_fp)}
+      {\OlapFail{Perspective:~the~near~edge~must~project~longer~than~the~far~parallel~edge.}}
+    \group_end:
+  }
+\NewDocumentCommand \OlapAssertOrder {m m}
+  {
+    \seq_get_left:NN \g__olap_test_log_seq \l_tmpa_tl
+    \str_if_eq:eeF {\l_tmpa_tl} {#1}
+      {\OlapFail{First~drawn~cell~is~'\l_tmpa_tl'~instead~of~'#1'.}}
+    \seq_get_right:NN \g__olap_test_log_seq \l_tmpa_tl
+    \str_if_eq:eeF {\l_tmpa_tl} {#2}
+      {\OlapFail{Last~drawn~cell~is~'\l_tmpa_tl'~instead~of~'#2'.}}
+  }
+\NewDocumentCommand \OlapAssertMembers {m m m}
+  {
+    \__dimensional_cget:nnnN {#1}{#2}{members}\l_tmpa_tl
+    \str_if_eq:eeF {\exp_not:V \l_tmpa_tl} {\exp_not:n {#3}}
+      {\OlapFail{Cube~'#1'~axis~#2~has~unexpected~members.}}
+  }
+\NewDocumentCommand \OlapAssertMissing {m}
+  {
+    \prop_if_in:NnT \l__dimensional_cube_prop {#1}
+      {\OlapFail{Invalid~operation~left~cube~'#1'~behind.}}
+  }
+\tl_new:N \l__olap_test_key_tl
+\NewDocumentCommand \OlapAssertValue {m m m m m}
+  {
+    \__dimensional_cube_load:n {#1}
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \tl_set:Nn \l_tmpb_tl {#3}
+    \tl_set:Nn \l_tmpc_tl {#4}
+    \__dimensional_canon_key:NNNN \l_tmpa_tl \l_tmpb_tl \l_tmpc_tl \l__olap_test_key_tl
+    \prop_get:NVNF \l__dimensional_value_prop \l__olap_test_key_tl \l_tmpa_tl {\tl_set:Nn \l_tmpa_tl {none}}
+    \str_if_eq:eeF {\l_tmpa_tl}{#5}
+      {\OlapFail{Cell~value~'\l_tmpa_tl'~instead~of~'#5'.}}
+  }
+\NewDocumentCommand \OlapAssertRejected {m}
+  {
+    \hbox_set:Nn \l_tmpa_box {\DimView[#1]{cube}}
+    \dim_compare:nNnF {\box_wd:N \l_tmpa_box} = {0pt}
+      {\OlapFail{Rejected~view~produced~output.}}
+  }
+\NewDocumentCommand \OlapAssertMono {}
+  {
+    \seq_map_inline:Nn \g__olap_test_fill_seq
+      {\str_if_eq:nnF {##1}{white/black}
+        {\OlapFail{Monochrome~cube~used~'##1'.}}}
+  }
+\msg_redirect_module:nnn {dimensional}{error}{warning}
+\ExplSyntaxOff
+\begin{document}\normalfont
+\begin{dimensionalmodel}
+\DimDimension{a}{A}\DimDimension{b}{B}\DimDimension{c}{C}
+\DimLevel{a}{al}{Level A}\DimLevel{b}{bl}{Level B}\DimLevel{c}{cl}{Level C}
+\DimMember{a}{al}{a1}\DimMember{a}{al}{a2}\DimMember{a}{al}{a3}
+\DimMember{b}{bl}{b1}\DimMember{b}{bl}{b2}
+\DimMember{c}{cl}{c1}\DimMember{c}{cl}{c2}\DimMember{c}{cl}{c3}\DimMember{c}{cl}{c4}
+\DimCube{big}{a/al,b/bl,c/cl}{Count}
+\OlapAssertIsometric
+\OlapAssertParallel
+\OlapAssertConverge
+\OlapAssertCamera{view az=-45,view el=30}
+\OlapAssertCamera{view az=-20,view el=55}
+\OlapTestCount{cube=big}
+\OlapAssertCount{24}{0}{0}
+\OlapAssertOrder{big:1,2,1}{big:3,1,4}
+\OlapTestCount{cube=big,view az=45}
+\OlapAssertOrder{big:1,1,1}{big:3,2,4}
+\OlapTestCount{cube=big,divisions={a=4,b=3,c=5}}
+\OlapAssertCount{60}{0}{0}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\DimCell{vendas}{Curitiba,janeiro,chinelos}{10}
+\DimCell{vendas}{S\~ao Paulo,fevereiro,sapatos}{42}
+\OlapSlice{sp}{vendas}{loja}{S\~ao Paulo}
+\OlapDice{dc}{vendas}{loja=S\~ao Paulo; produto=chinelos,sapatos; data=janeiro}
+\OlapDice{cel}{vendas}{loja=S\~ao Paulo; produto=sapatos; data=fevereiro}
+\OlapDrillDown{d1}{cel}{loja}{bairro}
+\OlapDrillDown{d2}{d1}{produto}{produto}
+\OlapDrillDown{d3}{d2}{data}{data}
+\OlapDice{mini}{d3}{loja=Centro,Pinheiros; produto=t\^enis,sapato social; data=01/02,02/02}
+\OlapRollUp{ru}{d1}{loja}{cidade}
+\OlapPivot{pv}{vendas}{produto,loja,data}
+\OlapAssertMembers{sp}{1}{{S\~ao Paulo}}
+\OlapAssertMembers{dc}{3}{{chinelos}{sapatos}}
+\OlapAssertMembers{d1}{1}{{Centro}{Pinheiros}}
+\OlapAssertMembers{ru}{1}{{S\~ao Paulo}}
+\OlapAssertMembers{pv}{1}{{chinelos}{sapatos}}
+\OlapAssertValue{vendas}{Curitiba}{janeiro}{chinelos}{10}
+\OlapAssertValue{pv}{chinelos}{Curitiba}{janeiro}{10}
+\OlapTestCount{cube=vendas}
+\OlapAssertCount{8}{0}{0}
+\OlapTestCount{cube=sp,ghost}
+\OlapAssertCount{8}{0}{0}
+\OlapTestCount{cube=vendas,expand={S\~ao Paulo/fevereiro/sapatos=mini}}
+\OlapAssertCount{7}{1}{8}
+\OlapTestCount{cube=vendas,monochrome,perspective=10,expand={Curitiba/janeiro/chinelos=mini},see through=.3}
+\OlapAssertCount{7}{1}{8}
+\OlapAssertMono
+\OlapTestCount{cube=pv,values}
+\OlapAssertCount{8}{0}{0}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapDice{mini}{vendas}{loja=Curitiba; produto=sapatos; data=janeiro}
+\ExplSyntaxOn
+\clist_map_inline:nn {Curitiba,S\~ao~Paulo}
+  {
+    \clist_map_inline:nn {janeiro,fevereiro}
+      {
+        \clist_map_inline:nn {chinelos,sapatos}
+          {
+            \OlapTestCount{cube=vendas,expand={#1/##1/####1=mini}}
+            \OlapAssertCount{7}{1}{1}
+          }
+      }
+  }
+\ExplSyntaxOff
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapDice{bad1}{vendas}{loja=Recife}
+\OlapAssertMissing{bad1}
+\OlapDrillDown{bad2}{vendas}{loja}{estado}
+\OlapAssertMissing{bad2}
+\OlapPivot{bad3}{vendas}{loja,loja,data}
+\OlapAssertMissing{bad3}
+\OlapDice{bad4}{vendas}{regiao=Sul}
+\OlapAssertMissing{bad4}
+\DimCube{bad5}{loja/cidade,data/mes,produto/categoria,loja/bairro}{Vendas}
+\OlapAssertMissing{bad5}
+\DimCube{bad6}{loja/estado,data/mes,produto/categoria}{Vendas}
+\OlapAssertMissing{bad6}
+\OlapAssertRejected{cube=vendas}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapAssertRejected{cube=nada}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\OlapAssertRejected{cube=vendas,view el=95}
+\OlapAssertRejected{cube=vendas,expand={Recife/janeiro/chinelos=vendas}}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\ExplSyntaxOn
+\fp_set:Nn \l_tmpa_fp {\l__dimensional_azimuth_fp}
+\ExplSyntaxOff
+\diagramfit{\DimView[cube=vendas,view az=-10,view el=20,expand={S\~ao Paulo/fevereiro/sapatos=vendas},ghost=false]{cube}}
+\diagramfit{\DimView[cube=vendas]{cube}}
+\ExplSyntaxOn
+\fp_compare:nF {\l_tmpa_fp = \l__dimensional_azimuth_fp}
+  {\OlapFail{Azimuth~leaked~out~of~the~figure.}}
+\prop_if_empty:NF \l__dimensional_expand_prop
+  {\OlapFail{Expanded~cells~leaked~out~of~the~figure.}}
+\ExplSyntaxOff
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-olap-model.tex}
+\diagramfit{\DimView[cube=vendas,fork,cell size=1.7cm]{cube}}
+\diagramfit{\DimView[cube=vendas,label style=sloped]{cube}}
+\diagramfit{\DimView[cube=vendas,label style=inline,values]{cube}}
+\diagramfit{\DimView[cube=vendas,label style=attached,fork=false]{cube}}
+\ExplSyntaxOn
+\bool_if:NT \l__dimensional_fork_bool {\OlapFail{Fork~leaked~out~of~the~figure.}}
+\str_if_eq:VnF \l__dimensional_labelstyle_tl {outside}
+  {\OlapFail{Label~style~leaked~out~of~the~figure.}}
+\ExplSyntaxOff
+\end{dimensionalmodel}
+\begin{tikzpicture}\node[draw=red]{Ordinary TikZ};\end{tikzpicture}
+\typeout{OLAP TEST cube profile passed}
+\end{document}
+%</olaptest>
+%<*gallery>
+\documentclass[border=8pt,multi=dimensionalfigure]{standalone}
+\usepackage{modeltex-dimensional}
+\newenvironment{dimensionalfigure}{}{}
+\begin{document}
+\begin{dimensionalmodel}
+\input{dimensional-order-model.tex}
+\begin{dimensionalfigure}
+\DimView[positions={cliente={(-5.8,0)},produto={(5,-3.6)},data={(5,3.4)}}]{star}
+\end{dimensionalfigure}
+\begin{dimensionalfigure}
+\DimView[monochrome,positions={cliente={(-5.8,0)},produto={(5,-3.6)},data={(5,3.4)}}]{beam}
+\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView[language=pt,fact=pedido,complete]{beam-table}\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView[language=pt,dimension=cliente]{beam-table}\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView[language=pt]{events}\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView[dimension=produto]{hierarchy}\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView{timeline}\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView{dfm}\end{dimensionalfigure}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-bank-model.tex}
+\begin{dimensionalfigure}
+\DimView[positions={conta={(-5,-1.6)},dia={(5,-1.6)},
+titularidade={(-5,-4.3)},correntista={(-5,-6.8)}}]{constellation}
+\end{dimensionalfigure}
+\begin{dimensionalfigure}
+\DimView[positions={saldo={(0,0)},conta={(-5,0)},titularidade={(-5,-2.2)},
+correntista={(-5,-4.6)},dia={(4,0)},mes={(7,0)},ano={(9.5,0)}}]{snowflake}
+\end{dimensionalfigure}
+\begin{dimensionalfigure}\DimView[language=pt]{bus}\end{dimensionalfigure}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-order-model.tex}
+\begin{dimensionalfigure}
+\DimView[dimension=data,positions={ano-fiscal={(4.2,3)}}]{hierarchy}
+\end{dimensionalfigure}
+\end{dimensionalmodel}
+\end{document}
+%</gallery>
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-dimensional}
+\newcommand\DimTestView[2][]{\par\noindent\diagramfit{\DimView[#1]{#2}}\par}
+\ExplSyntaxOn
+\msg_new:nnn {dimensional-test}{failed}{#1}
+\int_new:N \g__dimensional_test_order_int
+\int_new:N \g__dimensional_test_mono_int
+\dim_new:N \l__dimensional_test_lower_y_dim
+\dim_new:N \l__dimensional_test_upper_y_dim
+\tl_new:N \l__dimensional_test_lower_tl
+\tl_new:N \l__dimensional_test_upper_tl
+\cs_new_eq:NN \__dimensional_test_draw_node:nnn \__dimensional_draw_node:nnn
+\cs_set_protected:Npn \__dimensional_draw_node:nnn #1#2#3
+  {
+    \str_if_eq:nnT {#2}{pedido}
+      {
+        \str_if_eq:eeF {\ModelTeXGetModelElement{#2}} {dimensional-pedido}
+          {\msg_fatal:nnn {dimensional-test}{failed}{Wrong~DI~binding~for~pedido.}}
+        \int_gincr:N \g__dimensional_test_order_int
+        \bool_if:NT \l__dimensional_mono_bool {\int_gincr:N \g__dimensional_test_mono_int}
+      }
+    \__dimensional_test_draw_node:nnn {#1}{#2}{#3}
+    \__dimensional_profile:nT {hierarchy}
+      {
+        \str_if_eq:VnT \l__dimensional_test_lower_tl {#2}
+          {
+            \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#2}{center}}
+            \dim_gset_eq:NN \l__dimensional_test_lower_y_dim \l_tmpa_dim
+          }
+        \str_if_eq:VnT \l__dimensional_test_upper_tl {#2}
+          {
+            \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#2}{center}}
+            \dim_gset_eq:NN \l__dimensional_test_upper_y_dim \l_tmpa_dim
+          }
+      }
+  }
+\NewDocumentCommand \DimTestBeamLayout {m m}
+  {
+    \tl_set:Nn \l__dimensional_test_lower_tl {#1}
+    \tl_set:Nn \l__dimensional_test_upper_tl {#2}
+    \DimTestView[dimension=#1]{hierarchy}
+    \tl_clear:N \l__dimensional_test_lower_tl
+    \tl_clear:N \l__dimensional_test_upper_tl
+  }
+\NewDocumentCommand \DimAssertProjection {}
+  {
+    \int_compare:nNnF {\g__dimensional_test_order_int} = {2}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Fact~missing~from~a~star.}}
+    \int_compare:nNnF {\g__dimensional_test_mono_int} = {1}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Wrong~monochrome~scope.}}
+  }
+\NewDocumentCommand \DimAssertBridge {}
+  {
+    \__dimensional_reachable:n {saldo}
+    \prop_if_in:NnF \l__dimensional_selected_prop {correntista}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Bridge~target~missing~from~closure.}}
+  }
+\NewDocumentCommand \DimAssertRejected {m}
+  {
+    \hbox_set:Nn \l_tmpa_box {\DimView{#1}}
+    \dim_compare:nNnF {\box_wd:N \l_tmpa_box} = {0pt}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Rejected~view~produced~output.}}
+  }
+\NewDocumentCommand \DimAssertBeamConvention {}
+  {
+    \__dimensional_event_matrix_collect:
+    \str_if_eq:eeF {\prop_item:Nn \l__dimensional_event_mode_prop {placed/d/item}} {references}
+      {\msg_fatal:nnn {dimensional-test}{failed}{An~existing~item~must~be~referenced.}}
+    \str_if_eq:eeF {\prop_item:Nn \l__dimensional_event_mode_prop {placed/d/customer}} {creates}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Creation~marker~was~lost.}}
+    \str_if_eq:eeF {\prop_item:Nn \l__dimensional_event_mode_prop {placed/g/sales}} {owner}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Stakeholder~ownership~was~lost.}}
+    \prop_if_in:NnF \l__dimensional_event_label_prop {s/amount}
+      {\msg_fatal:nnn {dimensional-test}{failed}{An~unbound~7W~detail~was~lost.}}
+    \dim_compare:nNnF {\l__dimensional_test_lower_y_dim} < {\l__dimensional_test_upper_y_dim}
+      {\msg_fatal:nnn {dimensional-test}{failed}{The~BEAM~hierarchy~must~rise~from~the~base.}}
+  }
+\msg_redirect_module:nnn {dimensional}{error}{warning}
+\ExplSyntaxOff
+\begin{document}
+\begin{dimensionalmodel}
+\DimFact{placed}{Order placed}{One line}
+\DimDimension{customer}{Customer}
+\DimDimension{item}{Item}
+\DimStakeholder{sales}{Sales}
+\DimParticipation[mode=owner]{placed}{sales}
+\DimDetail[question=Who,dimension=customer,mode=creates]{placed}{buyer}{Customer}
+\DimDetail[question=What,dimension=item]{placed}{sku}{Item}
+\DimDetail[question=How many]{placed}{amount}{Quantity}
+\DimLevel{item}{group}{Group}
+\DimRollup[parents=many]{item}{group}
+\DimTestBeamLayout{item}{group}
+\DimAssertBeamConvention
+\DimTestView{events}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-order-model.tex}
+\DimTestView{star}
+\DimTestView[monochrome]{beam}
+\DimAssertProjection
+\DimTestView[fact=pedido]{beam-table}
+\DimTestView[dimension=cliente]{beam-table}
+\DimTestView{events}
+\DimTestView[dimension=produto]{hierarchy}
+\DimTestView{timeline}
+\DimTestView{dfm}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-bank-model.tex}
+\DimAssertBridge
+\DimTestView{constellation}
+\DimTestView{snowflake}
+\DimTestView{bus}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\DimFact{pedido}{Fresh fact}{One row}
+\DimUses{pedido}{cliente}
+\DimAssertRejected{star}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\DimFact{p}{First}{One row}
+\DimFact{q}{Second}{One row}
+\DimPrecedes{p}{q}
+\DimPrecedes{q}{p}
+\DimAssertRejected{timeline}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\DimFact{p}{Bad rows}{One row}
+\DimDetail{p}{a}{Column A}
+\DimDetail{p}{b}{Column B}
+\DimExample{p}{{Only one cell}}
+\DimAssertRejected{beam-table}
+\end{dimensionalmodel}
+\begin{tikzpicture}\node[draw=red]{Ordinary TikZ};\end{tikzpicture}
+\typeout{DIMENSIONAL TEST book projections passed}
+\end{document}
+%</test>
+% \fi
+\endinput
