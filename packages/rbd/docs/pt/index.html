@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModelTeX-rbd — Diagramas de Blocos de Confiabilidade (IEC 61078) em LaTeX/TikZ</title>
+  <link rel="icon" type="image/svg+xml" href="../logo.svg">
+  <link rel="stylesheet" href="https://xexeo.github.io/assets/site.css">
+  <style>
+    :root { --accent: #047857; --accent-2: #0F766E; --ink: #0F172A; --muted: #475569; --border: #CBD5E1; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); margin: 0; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .hero { background: linear-gradient(135deg, #064E3B 0%, #047857 55%, #0F766E 100%); color: #fff; padding: 3rem 0 2.5rem; }
+    .hero-grid { display: grid; grid-template-columns: 112px 1fr; gap: 1.5rem; align-items: center; }
+    .hero-logo { width: 112px; height: 112px; border-radius: 20px; box-shadow: 0 10px 24px rgba(0,0,0,.22); }
+    .hero h1 { margin: 0 0 .4rem; font-size: 2.15rem; }
+    .hero p { margin: 0 0 1rem; color: #D1FAE5; max-width: 72ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .btn { display: inline-block; padding: .52rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: .92rem; }
+    .btn-primary { background: #fff; color: #064E3B; }
+    .btn-ghost { border: 1.5px solid rgba(255,255,255,.7); color: #fff; }
+    section { padding: 2.4rem 0; }
+    section.alt { background: #F8FAFC; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; }
+    h2 { margin-top: 0; color: #064E3B; font-size: 1.45rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--accent); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
+    .ex-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .ex-card img { width: 100%; height: auto; display: block; background: #fff; padding: .75rem; box-sizing: border-box; border-bottom: 1px solid #E2E8F0; }
+    .ex-card .ex-body { padding: .95rem 1.1rem; }
+    .ex-card h3 { margin: 0 0 .35rem; font-size: 1.02rem; color: #064E3B; }
+    .ex-card p { margin: 0 0 .5rem; font-size: .9rem; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ref-list li { margin-bottom: .55rem; }
+    .ref-list a { color: var(--accent-2); }
+    @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr; } }
+  </style>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <img class="hero-logo" src="../logo.svg" alt="Logo ModelTeX-rbd">
+      <div>
+        <h1>ModelTeX-rbd <span style="font-size:.95rem;font-weight:500;opacity:.88">v0.1.0</span></h1>
+        <p>Diagramas de Blocos de Confiabilidade (IEC 61078:2016) em LaTeX/TikZ: série, paralelo, votação k-de-n, redundância standby com chave, redes em ponte, conjuntos de corte mínimos e fórmulas de confiabilidade do sistema.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../manual.pdf" target="_blank" rel="noopener">Manual de Referência (PDF)</a>
+          <a class="btn btn-ghost" href="https://github.com/xexeo/ModelTeX-rbd" target="_blank" rel="noopener">Repositório GitHub ↗</a>
+          <a class="btn btn-ghost" href="../">English (EN)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap">
+        <h2>Construtos de Modelagem</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Série, Paralelo e k-de-n</h3>
+            <p>Terminais de entrada/saída, blocos com anotações <code>rel=</code>, <code>rate=</code> e <code>mtbf=</code>, trilhos ortogonais e junções de votação <code>k/n</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Standby e Topologias em Ponte</h3>
+            <p>Chaves comutadoras IEC 61078 (<code>\RBDSwitch</code>), blocos/enlaces standby tracejados e ligações bidirecionais em ponte (<code>type=bridge</code>).</p>
+          </div>
+          <div class="card">
+            <h3>Conjuntos de Corte e Impressão</h3>
+            <p>Destaque de ponto único de falha (<code>type=critical</code>), quadros de subsistema e cortes mínimos, caixas de fórmula e modo <code>[monochrome]</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="examples">
+      <div class="wrap">
+        <h2>Galeria de Exemplos</h2>
+        <div class="gallery">
+          <article class="ex-card">
+            <img src="../ex-series-parallel.png" alt="RBD Série-Paralelo" loading="lazy">
+            <div class="ex-body">
+              <h3>RBD Série–Paralelo</h3>
+              <p>Fonte de alimentação, servidores web em redundância ativa (1/2) e subsistema RAID com equação de confiabilidade.</p>
+              <a href="https://github.com/xexeo/ModelTeX-rbd/blob/main/examples/ex-series-parallel.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-rbd}
+
+\begin{document}
+\begin{rbddiagram}[title={Series--Parallel Reliability Block Diagram (IEC 61078)}, formula={$R_{\text{sys}} = R_1 \cdot \bigl[1 - (1-R_2)(1-R_3)\bigr] \cdot R_4 = 0.9855$}]
+  \RBDStart[at={(0,0)}]{in}
+  \RBDBlock[at={(2.4,0)}, rel={$R_1 = 0.995$}, mtbf={20\,000 h}]{b1}{Power Supply}
+  \RBDJunction[at={(4.4,0)}]{j1}
+  \RBDBlock[at={(7.0,1.15)}, rel={$R_2 = 0.960$}]{b2}{Web Server A}
+  \RBDBlock[at={(7.0,-1.15)}, rel={$R_3 = 0.960$}]{b3}{Web Server B}
+  \RBDJunction[at={(9.6,0)}, kofn={1/2}]{j2}
+  \RBDBlock[at={(12.2,0)}, type=sub, rel={$R_4 = 0.992$}]{b4}{RAID Storage}
+  \RBDEnd[at={(14.4,0)}]{out}
+
+  \RBDGroup[fit=(b2)(b3), type=subsystem, formula={$R_p = 0.9984$}, inner sep=10pt]{g1}{Active Redundancy}
+
+  \RBDWire{in}{b1}
+  \RBDWire{b1}{j1}
+  \RBDWire[route=vh]{j1}{b2}
+  \RBDWire[route=vh]{j1}{b3}
+  \RBDWire[route=hv]{b2}{j2}
+  \RBDWire[route=hv]{b3}{j2}
+  \RBDWire{j2}{b4}
+  \RBDWire{b4}{out}
+\end{rbddiagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-kofn-voting.png" alt="RBD 2-de-3 TMR" loading="lazy">
+            <div class="ex-body">
+              <h3>Redundância Modular Tripla (2-de-3 TMR)</h3>
+              <p>Barramento de sensores alimentando três CPUs de voo combinadas por junção de votação <code>2/3</code>.</p>
+              <a href="https://github.com/xexeo/ModelTeX-rbd/blob/main/examples/ex-kofn-voting.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-rbd}
+
+\begin{document}
+\begin{rbddiagram}[title={2-out-of-3 Triple Modular Redundancy (TMR) RBD}, formula={$R_{\text{TMR}} = R_{\text{bus}} \cdot \bigl(3R^2 - 2R^3\bigr) \cdot R_{\text{vot}}$}]
+  \RBDStart[at={(0,0)}]{in}
+  \RBDBlock[at={(2.4,0)}, rel={$R_{\text{bus}} = 0.999$}]{bus}{Sensor Bus}
+  \RBDJunction[at={(4.4,0)}]{j1}
+  \RBDBlock[at={(7.2,1.65)}, rel={$R = 0.98$}]{c1}{Flight CPU 1}
+  \RBDBlock[at={(7.2,0.0)}, rel={$R = 0.98$}]{c2}{Flight CPU 2}
+  \RBDBlock[at={(7.2,-1.65)}, rel={$R = 0.98$}]{c3}{Flight CPU 3}
+  \RBDJunction[at={(10.0,0)}, kofn={2/3}]{j2}
+  \RBDBlock[at={(12.5,0)}, rel={$R_{\text{vot}} = 0.998$}]{vot}{Hardware Voter}
+  \RBDEnd[at={(14.6,0)}]{out}
+
+  \RBDWire{in}{bus}\RBDWire{bus}{j1}
+  \RBDWire[route=vh]{j1}{c1}
+  \RBDWire{j1}{c2}
+  \RBDWire[route=vh]{j1}{c3}
+  \RBDWire[route=hv]{c1}{j2}
+  \RBDWire{c2}{j2}
+  \RBDWire[route=hv]{c3}{j2}
+  \RBDWire{j2}{vot}\RBDWire{vot}{out}
+\end{rbddiagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-standby-switch.png" alt="Redundância Standby com Chave" loading="lazy">
+            <div class="ex-body">
+              <h3>Redundância Standby com Chave</h3>
+              <p>Bombas de resfriamento principal e standby frio ligadas por chave comutadora imperfeita (<code>R_sw = 0.99</code>).</p>
+              <a href="https://github.com/xexeo/ModelTeX-rbd/blob/main/examples/ex-standby-switch.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-rbd}
+
+\begin{document}
+\begin{rbddiagram}[title={Standby Redundancy with Changeover Switch (IEC 61078)}, formula={$R_{\text{sys}}(t) = e^{-\lambda t}\bigl(1 + R_{\text{sw}}\,\lambda t\bigr)$ (cold standby, identical $\lambda$)}]
+  \RBDStart[at={(0,0)}]{in}
+  \RBDJunction[at={(1.6,0)}]{j1}
+  \RBDBlock[at={(4.8,1.15)}, rel={Primary}, rate={$\lambda_1 = 10^{-4}\text{/h}$}]{p1}{Cooling Pump A}
+  \RBDBlock[at={(4.8,-1.15)}, type=standby, rel={Cold Standby}, rate={$\lambda_2 = 10^{-4}\text{/h}$}]{p2}{Cooling Pump B}
+  \RBDSwitch[at={(8.4,0)}, rel={$R_{\text{sw}}=0.99$}]{sw}{Switch}
+  \RBDBlock[at={(11.5,0)}, rel={$R_v = 0.995$}]{val}{Outlet Valve}
+  \RBDEnd[at={(13.7,0)}]{out}
+
+  \RBDWire{in}{j1}
+  \RBDWire[route=vh]{j1}{p1}
+  \RBDWire[route=vh, type=standby]{j1}{p2}
+  \RBDWire[route=hv, label={active}]{p1}{sw}
+  \RBDWire[route=hv, type=standby, label={backup}, swap]{p2}{sw}
+  \RBDWire{sw}{val}
+  \RBDWire{val}{out}
+\end{rbddiagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-bridge-network.png" alt="Rede em Ponte de 5 Componentes" loading="lazy">
+            <div class="ex-body">
+              <h3>Rede em Ponte (Não Série–Paralelo)</h3>
+              <p>Topologia clássica em ponte de 5 componentes com elo bidirecional central e decomposição condicional.</p>
+              <a href="https://github.com/xexeo/ModelTeX-rbd/blob/main/examples/ex-bridge-network.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-rbd}
+
+\begin{document}
+\begin{rbddiagram}[title={Non-Series-Parallel Bridge Network (Keystone Decomposition)}, formula={$R_{\text{sys}} = R_5 \cdot R_{\text{sys}|5\text{ up}} + (1 - R_5) \cdot R_{\text{sys}|5\text{ down}}$}]
+  \RBDStart[at={(0,0)}]{in}
+  \RBDJunction[at={(1.4,0)}]{j1}
+
+  \RBDBlock[at={(4.0,1.4)}, rel={$R_1$}]{b1}{Router 1}
+  \RBDBlock[at={(4.0,-1.4)}, rel={$R_2$}]{b2}{Router 2}
+  \RBDJunction[at={(6.4,1.4)}]{m1}
+  \RBDJunction[at={(6.4,-1.4)}]{m2}
+  \RBDBlock[at={(6.4,0)}, rel={$R_5$}, width=2.2cm]{b5}{Cross-Link}
+  \RBDBlock[at={(9.0,1.4)}, rel={$R_3$}]{b3}{Switch 3}
+  \RBDBlock[at={(9.0,-1.4)}, rel={$R_4$}]{b4}{Switch 4}
+
+  \RBDJunction[at={(11.4,0)}]{j2}
+  \RBDEnd[at={(12.8,0)}]{out}
+
+  \RBDWire{in}{j1}
+  \RBDWire[route=vh]{j1}{b1}\RBDWire[route=vh]{j1}{b2}
+  \RBDWire{b1}{m1}\RBDWire{m1}{b3}
+  \RBDWire{b2}{m2}\RBDWire{m2}{b4}
+  \RBDWire[type=bridge]{m1}{b5}\RBDWire[type=bridge]{b5}{m2}
+  \RBDWire[route=hv]{b3}{j2}\RBDWire[route=hv]{b4}{j2}
+  \RBDWire{j2}{out}
+\end{rbddiagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-cutsets-subsystem.png" alt="SPOF e Conjuntos de Corte Mínimos" loading="lazy">
+            <div class="ex-body">
+              <h3>SPOF e Conjuntos de Corte Mínimos</h3>
+              <p>Destaque de ponto único de falha (corte de ordem 1) ao lado de um par redundante de nobreaks (corte de ordem 2).</p>
+              <a href="https://github.com/xexeo/ModelTeX-rbd/blob/main/examples/ex-cutsets-subsystem.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-rbd}
+
+\begin{document}
+\begin{rbddiagram}[title={Single Point of Failure \&amp; Minimal Cut-Set Highlighting}, formula={Minimal Cut Sets: $\{B_1\}$, $\{B_2, B_3\}$, $\{B_4\}$}]
+  \RBDStart[at={(0,0)}]{in}
+  \RBDBlock[at={(2.6,0)}, type=critical, rel={$R_1 = 0.97$ (SPOF)}]{b1}{Main Breaker}
+  \RBDJunction[at={(4.8,0)}]{j1}
+  \RBDBlock[at={(7.5,1.1)}, rel={$R_2 = 0.95$}]{b2}{UPS Unit A}
+  \RBDBlock[at={(7.5,-1.1)}, rel={$R_3 = 0.95$}]{b3}{UPS Unit B}
+  \RBDJunction[at={(10.2,0)}, kofn={1/2}]{j2}
+  \RBDBlock[at={(12.7,0)}, rel={$R_4 = 0.999$}]{b4}{Load Bus}
+  \RBDEnd[at={(14.8,0)}]{out}
+
+  \RBDGroup[fit=(b1), type=cutset, formula={Order-1 Cut Set}, inner sep=10pt]{c1}{SPOF}
+  \RBDGroup[fit=(b2)(b3), type=pathset, formula={Order-2 Cut Set}, inner sep=10pt]{c2}{Redundant Pair}
+
+  \RBDWire[type=critical]{in}{b1}
+  \RBDWire[type=critical]{b1}{j1}
+  \RBDWire[route=vh]{j1}{b2}\RBDWire[route=vh]{j1}{b3}
+  \RBDWire[route=hv]{b2}{j2}\RBDWire[route=hv]{b3}{j2}
+  \RBDWire{j2}{b4}\RBDWire{b4}{out}
+\end{rbddiagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-monochrome.png" alt="Edição Monocromática TMR" loading="lazy">
+            <div class="ex-body">
+              <h3>Edição Monocromática (Impressão)</h3>
+              <p>Diagrama 2-de-3 TMR em preto e branco puro via <code>\usepackage[monochrome]{modeltex-rbd}</code>.</p>
+              <a href="https://github.com/xexeo/ModelTeX-rbd/blob/main/examples/ex-monochrome.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage[monochrome]{modeltex-rbd}
+
+\begin{document}
+\begin{rbddiagram}[title={Monochrome 2-out-of-3 TMR RBD (Print Edition)}, formula={$R_{\text{TMR}} = R_{\text{bus}} \cdot \bigl(3R^2 - 2R^3\bigr) \cdot R_{\text{vot}}$}]
+  \RBDStart[at={(0,0)}]{in}
+  \RBDBlock[at={(2.4,0)}, rel={$R_{\text{bus}} = 0.999$}]{bus}{Sensor Bus}
+  \RBDJunction[at={(4.4,0)}]{j1}
+  \RBDBlock[at={(7.2,1.65)}, rel={$R = 0.98$}]{c1}{Flight CPU 1}
+  \RBDBlock[at={(7.2,0.0)}, rel={$R = 0.98$}]{c2}{Flight CPU 2}
+  \RBDBlock[at={(7.2,-1.65)}, rel={$R = 0.98$}]{c3}{Flight CPU 3}
+  \RBDJunction[at={(10.0,0)}, kofn={2/3}]{j2}
+  \RBDBlock[at={(12.5,0)}, rel={$R_{\text{vot}} = 0.998$}]{vot}{Hardware Voter}
+  \RBDEnd[at={(14.6,0)}]{out}
+
+  \RBDWire{in}{bus}\RBDWire{bus}{j1}
+  \RBDWire[route=vh]{j1}{c1}
+  \RBDWire{j1}{c2}
+  \RBDWire[route=vh]{j1}{c3}
+  \RBDWire[route=hv]{c1}{j2}
+  \RBDWire{c2}{j2}
+  \RBDWire[route=hv]{c3}{j2}
+  \RBDWire{j2}{vot}\RBDWire{vot}{out}
+\end{rbddiagram}
+\end{document}</code></pre></details>
+</article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2>Normas e Referências</h2>
+        <ul class="ref-list">
+          <li><strong>IEC 61078:2016:</strong> International Electrotechnical Commission (2016), <em>Reliability block diagrams</em>, Edition 3.0 (sem DOI). <a href="https://webstore.iec.ch/publication/5721" target="_blank" rel="noopener">https://webstore.iec.ch/publication/5721 ↗</a></li>
+          <li><strong>Teoria da Confiabilidade de Sistemas:</strong> Marvin Rausand, Anne Barros e Arnljot Høyland (2020), <em>System Reliability Theory: Models, Statistical Methods, and Applications</em>, 3ª ed., Wiley. <a href="https://doi.org/10.1002/9781119373940" target="_blank" rel="noopener">https://doi.org/10.1002/9781119373940 ↗</a></li>
+          <li><strong>OMG Diagram Definition 1.1:</strong> Object Management Group (2015), <em>Diagram Definition (DD)</em>, Version 1.1 (sem DOI). <a href="https://www.omg.org/spec/DD/1.1" target="_blank" rel="noopener">https://www.omg.org/spec/DD/1.1 ↗</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
