@@ -1,0 +1,32 @@
+\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-petri,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{net}
+  \MVNode{p}{Waiting}{\PetriPlace[at={(0,0)},tokens=1]{p}}
+  \MVNode{t}{Serve}{\PetriTransition[at={(1.6,0)}]{t}}
+  \MVNode{q}{Done}{\PetriPlace[at={(3.2,0)}]{q}}
+  \MVEdge{pt}{p}{t}{}{\PetriArc{p}{t}}
+  \MVEdge{tq}{t}{q}{}{\PetriArc{t}{q}}
+  \MVNode[from=3,level=2]{r}{Retry}{\PetriTransition[at={(1.6,-1.8)}]{r}}
+  \MVEdge{qr}{q}{r}{}{\PetriArc{q}{r}}
+  \MVEdge{rp}{r}{p}{}{\PetriArc{r}{p}}
+\end{MVModel}
+\MVStageRenderer{net}{p}{2}{\PetriPlace[at={(0,0)},tokens=0]{p}}
+\MVStageRenderer{net}{q}{2}{\PetriPlace[at={(3.2,0)},tokens=1]{q}}
+\begin{MVModel}{concept}
+  \MVNode{p}{Request}{\BasicNode[at={(0,0)}]{p}}
+\end{MVModel}
+\begin{MVCompose}
+  \MVPanel{conceptual}{concept}{(0,0)}
+  \MVPanel[stage=1]{initial}{net}{(3,0)}
+  \MVPanel[stage=3,level=2]{after}{net}{(8,0)}[0.85]
+  \MVLink[route=straight]{conceptual::p.east}{initial::p.west}{refines}
+  \MVLink[style={dashed},route=straight]{initial::q.east}{after::p.west}{next}
+\end{MVCompose}
+\end{document}

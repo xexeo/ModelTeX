@@ -1,0 +1,1000 @@
+% \iffalse meta-comment
+%
+% modeltex-multiview.dtx -- orthogonal view selection and composition for ModelTeX
+% Copyright (C) 2026 Geraldo Xexéo
+% This work may be distributed and/or modified under LPPL 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+% All distributed .sty and .tex example and test files are generated from this source.
+%
+% \fi
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[margin=23mm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,fancyvrb,xcolor,lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{modeltex-multiview}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{2}
+\renewcommand{\labelitemi}{\ensuremath{\bullet}}
+\renewcommand\MacroFont{\scriptsize\ttfamily}
+\begin{document}
+  \DocInput{modeltex-multiview.dtx}
+\end{document}
+%</driver>
+% \fi
+% \GetFileInfo{modeltex-multiview.sty}
+% \title{The \textsf{modeltex-multiview} Package\\
+% \large Multiple Views, Evolution and Composition --- Version 0.1.0}
+% \author{Geraldo Xexéo\\Programa de Engenharia de Sistemas e Computação, COPPE\\
+% Universidade Federal do Rio de Janeiro}
+% \date{27 December 2026}
+% \maketitle
+% \begin{abstract}
+% Define a diagram once and produce multiple views by selecting stages, levels of detail
+% and named perspectives. Compose explicitly positioned panels, connect corresponding
+% occurrences and compare snapshots by stable identifiers. This optional extension
+% requires only \textsf{modeltex-base}; no notation package needs to change or import
+% Multiview. All graph coordinates and panel placement are explicit.
+% \end{abstract}
+% \begingroup\small\tableofcontents\endgroup
+% \clearpage
+% \part{Introduction to the Package}
+% \section{Purpose and architecture}
+% Reusing the definition of a diagram is distinct from redrawing it in several figures.
+% A diagram author often wants to reveal information gradually, show versions of a graph,
+% or align separate perspectives and indicate correspondence. A \emph{model} in
+% Multiview is an author-defined registry of occurrences, rendering callbacks, stable IDs
+% and visibility metadata; it is not a second domain model or a replacement for OMG DD.
+% A view is a selected, immutable snapshot of that registry for a stage, level and perspective.
+% A composition places multiple views in one drawing and permits cross-panel connections.
+% A comparison is an inspection of differences in selected occurrences, including edges.
+%
+% \begin{center}
+% \begin{tabularx}{\linewidth}{@{}p{.24\linewidth}XX@{}}
+% \toprule Owner & Responsibility & Exclusions\\\midrule
+% Notation packages & Domain semantics and native drawing commands & No dependency on Multiview\\
+% ModelTeX-base & OMG DD 1.1 DC geometry, DI collection/validation and DG rendering & No evolution or composition bookkeeping added\\
+% ModelTeX-multiview & Persistent reusable occurrence registry, selection, label/renderer deltas, panel identities and comparisons & No notation knowledge, semantic inference or automatic graph layout\\\bottomrule
+% \end{tabularx}
+% \end{center}
+% The extension invokes the public core interfaces \verb|modeltexcollect|,
+% \verb|modeltexdiagram|, \verb|\ModelTeXBeginShiftedScope|,
+% \verb|\ModelTeXEndShiftedScope| and \verb|\modeltexLink|.
+% A notation renderer is a user-specified callback, never a redefinition of its command.
+% The core remains the owner of actual diagram validation and graphics.
+% The stable IDs here are occurrence identifiers; a domain object may have multiple such IDs.
+% No correspondence is inferred between independent models based on matching labels.
+% \section{Installation and execution}
+% Use a recent LaTeX2e with expl3, PGF/TikZ and modeltex-base v0.8.1 or later.
+% Only the examples and test suite need modeltex-basic and modeltex-petri.
+% Run \verb|pdflatex modeltex-multiview.ins| to extract the style, three examples
+% and positive/negative tests from the single literate source.
+% Then run \verb|bash scripts/verify.sh| in a TeX environment resolving these dependencies.
+% The script runs both pdfLaTeX and LuaLaTeX and compares legacy drawing output.
+% It compiles the standalone examples before compiling the manual so that
+% the figures in Part II are exactly the outputs of the listed code. In a minimal LuaLaTeX
+% installation without luatex85, the examples fall back to the article class; the published
+% manual uses the cropped pdfLaTeX figures.
+% \section{Scope of version 0.1.0}
+% This initial release is graph-occurrence oriented: nodes and binary edges, stable
+% occurrence IDs, and callbacks producing named shapes or connections.
+% Arbitrary TikZ drawings or domain structures cannot be inspected or filtered
+% automatically. Ports, groups, many-to-many comparison maps, semantic normalization,
+% automated change highlighting, external PDFs with anchor metadata and Beamer
+% overlays remain extension points. The package changes neither the core nor existing
+% notation definitions. Selection and composition never relocate graph nodes.
+%
+% \clearpage
+% \part{Introduction to Models and Examples}
+% \section{Minimal: an evolving monochrome graph}
+% A is visible in every stage; B is visible from stage 2. The connection is present
+% only when both endpoints are visible. The original node and edge commands are
+% stored as prefixes whose last argument is the label. Stage 1 and stage 2 are
+% placed by the user, and correspondence joins the common ID a.
+% \VerbatimInput[fontsize=\footnotesize]{modeltex-multiview-minimal.tex}
+% \begin{center}
+% \includegraphics[width=.75\linewidth]{modeltex-multiview-minimal.pdf}
+% \end{center}
+% This is strictly black on white; native basic commands have no color fill by default.
+% \clearpage
+% \section{Complex: stages, views, detail and comparison}
+% The third stage uses a different label for a and reveals c only in the named
+% detailed view, while b disappears. The author positions all nodes and panels.
+% A correspondence link joins a despite its changed label; an independently
+% selected panel can be rendered at a different scale.
+% \VerbatimInput[fontsize=\footnotesize]{modeltex-multiview-complex.tex}
+% \begin{center}
+% \includegraphics[width=\linewidth]{modeltex-multiview-complex.pdf}
+% \end{center}
+% \clearpage
+% \section{Two notations: Petri markings and a conceptual box}
+% Here the Petri net is a single model. Its marking is explicitly supplied as
+% a renderer delta, and the retry path has an independent level filter.
+% A separate basic model can share the local ID p; panel-qualified anchors keep
+% those identities distinct. Multiview does not calculate or simulate firing.
+% \VerbatimInput[fontsize=\scriptsize]{modeltex-multiview-petri.tex}
+% \begin{center}
+% \includegraphics[width=\linewidth]{modeltex-multiview-petri.pdf}
+% \end{center}
+%
+% \clearpage
+% \part{Reference Manual}
+% \section{Declaration and lifetime}
+% \DescribeEnv{MVModel}
+% \verb|\begin{MVModel}{id}| ... \verb|\end{MVModel}| registers one named reusable model.
+% Models persist for the document until explicitly discarded. Nested definitions,
+% duplicate names, duplicate occurrence IDs and references to missing endpoints
+% are fatal errors even if the offending occurrence would be hidden. Forward
+% endpoint references are allowed. IDs are case-sensitive and begin with an ASCII
+% letter followed by letters, digits, hyphens or underscores; slash, colon and
+% period are reserved separators. Labels are arbitrary LaTeX token lists.
+% \DescribeMacro{\MVNode}
+% \verb|\MVNode[metadata]{id}{label}{prefix}| registers a node. The prefix must
+% produce one named node using that exact ID when the package appends the label
+% as the final braced argument.
+% \DescribeMacro{\MVEdge}
+% \verb|\MVEdge[metadata]{id}{source}{target}{label}{prefix}| registers an edge.
+% Its endpoints must be registered nodes. The callback must use the same
+% endpoints (and edge ID when the notation supports it).
+% For example a Petri connection has no native explicit edge ID, but the Multiview
+% registry still provides one.
+% \begin{verbatim}
+% \MVNode[from=2]{p}{Waiting}{\PetriPlace[at={(0,0)}]{p}}
+% \MVEdge{e}{p}{t}{}{\PetriArc{p}{t}}
+% \end{verbatim}
+% The explicit adapter contract avoids codependencies: Multiview never parses the
+% notation command, which is responsible for producing the expected geometry. Do not
+% use rendering callbacks for external side effects, mutation of the registry or
+% changes of identity/endpoint. They can be invoked multiple times.
+% \DescribeMacro{\MVForget}
+% \verb|\MVForget{model}| deletes the model definition, metadata and deltas.
+% It is a deliberate document-lifetime action; a later declaration may reuse the name.
+% Temporary selections, counts and composition anchors are local to their enclosing
+% TeX group. Rendered drawings already emitted are unchanged.
+% \section{Stage, level and view}
+% All dimensions are independent and are combined by conjunction.
+% \begin{center}\small
+% \begin{tabularx}{\linewidth}{@{}lllX@{}}
+% \toprule Key & Value & Default & Interpretation\\\midrule
+% from & integer & 1 & First inclusive stage\\
+% until & integer & 9999 & Last inclusive stage\\
+% only & comma list & empty & If nonempty, include only these stages\\
+% except & comma list & empty & Exclude these stages\\
+% level & integer & 1 & Cumulative minimum detail level\\
+% views & comma list & empty & If nonempty, restrict to these perspectives\\\bottomrule
+% \end{tabularx}
+% \end{center}
+% Stages and levels are integers 1--9999; inverted intervals and invalid numbers
+% are rejected. Perspective names use the ID grammar and an empty list is unrestricted.
+% Named perspectives are author-chosen, not a globally declared enumeration.
+% Example: \verb|[from=2,until=4,only={2,4},except={4},level=2,views={detail}]|
+% makes an occurrence visible at stage 2, detail level 2 or higher, in the detailed view.
+% A selected edge whose endpoint is hidden is omitted (induced filtering).
+% \DescribeMacro{\MVStageLabel}
+% \verb|\MVStageLabel{model}{id}{stage}{label}| defines a cumulative change of label.
+% \DescribeMacro{\MVStageRenderer}
+% \verb|\MVStageRenderer{model}{id}{stage}{prefix}| defines a cumulative replacement
+% of the rendering prefix. Use it to change parameters, e.g. Petri token count
+% or an explicit coordinate, while preserving identity and incidence.
+% Within a property, the latest delta at or before the selected stage wins.
+% Duplicate deltas for the same property and stage are rejected. A selection does
+% not mutate the source or depend on the order in which other selections were rendered.
+% \DescribeMacro{\MVRender}
+% \verb|\MVRender[stage=1,level=1,view=default]{model}[monochrome]|
+% renders a standalone selected view. The last optional argument is forwarded verbatim
+% to the base diagram environment (default empty); the selection keys are not forwarded.
+% The base and native notation remain responsible for graphical styling and geometry.
+% \DescribeMacro{\MVCount}
+% \verb|\MVCount{nodes}| or \verb|\MVCount{edges}| returns the number of selected
+% occurrences from the most recent selection in the current group.
+% \section{Composition and correspondence}
+% \DescribeEnv{MVCompose}
+% \verb|\begin{MVCompose}[TikZ options]| ... \verb|\end{MVCompose}|
+% opens a single picture, with an isolated registry of panel names and node anchors.
+% \DescribeMacro{\MVPanel}
+% \verb|\MVPanel[stage=1,level=1,view=default]|
+% \verb|{panel}{model}{(x,y)}[scale]|
+% renders a view inside the shared picture with explicit translation and optional
+% positive uniform scale (default 1). The scope transforms the shapes and their anchors.
+% The scale is not a graph layout algorithm. Each panel receives a distinct prefix;
+% labels and semantic IDs are preserved. Duplicate panel names are rejected.
+% \DescribeMacro{\MVLink}
+% \verb|\MVLink[route=straight]{before::a.east}{after::a.west}{same ID}|
+% draws a base link between two visible occurrences, with base routing/marker options.
+% It accepts center and eight compass anchors. References lacking a panel, referring
+% to an unknown or hidden occurrence, or naming unsupported anchors are rejected.
+% For anchors defined only by a specific notation, additional adapter support is
+% needed. Links belong to the composition, not the original model.
+% A PGF internal shape-name lookup verifies that the adapter actually created
+% a named node; this small compatibility check is not a dependency on base internals.
+% \DescribeMacro{\MVCorrespond}
+% \verb|\MVCorrespond[route=straight]{before}{after}|
+% \verb|{same ID}[east][west]|
+% connects nodes of equal stable ID visible in the two panels of the same registered model.
+% The last two optional arguments choose source and target anchors (default east/west).
+% Correspondence is opt-in; it is not inferred between different models, which
+% may be joined by explicit \verb|\MVLink| calls. The author selects panel positions
+% and link routes; the package does not try to prevent crossings.
+% \section{Comparisons and queries}
+% \DescribeMacro{\MVCompare}
+% \verb|\MVCompare[level=2,view=detail]{model}{stage1}{stage2}| selects the two
+% stages with the same level and perspective, then classifies nodes and edges.
+% Added/removed mean appearance/disappearance in the selected view, not creation
+% or destruction of domain objects. Changed compares the stored label and rendering
+% prefix token lists for the same ID; unchanged means these token lists match.
+% This is not semantic equivalence, visual pixel equivalence or normalization of options.
+% \DescribeMacro{\MVDiffCount}
+% \DescribeMacro{\MVDiffIDs}
+% \verb|\MVDiffCount{added}| and \verb|\MVDiffIDs{added}| return a count and
+% comma-separated identifiers. The four categories are \texttt{added}, \texttt{removed},
+% \texttt{changed} and \texttt{unchanged}. Nodes and edges share the ID namespace.
+% Results are local to the caller group and valid until the next comparison.
+% \section{Verification and diagnostics}
+% The dedicated DocStrip test guard generates \texttt{modeltex-multiview-tests.tex};
+% six other guards generate negative tests. The script compares the raster of a
+% legacy basic drawing before and after loading Multiview.
+% The test suite is separate from the distributed style. It checks:
+% \begin{itemize}
+% \item \textbf{E01--E04}: selection of stages in order 3, 1, 2, 3; various
+% levels and views, inclusion/exclusion lists, labels with macros, math, commas
+% and UTF-8. Incorrect counts or lost tokens reveal filtering or expansion errors.
+% \item \textbf{E05--E06}: a duplicate or unknown occurrence, inverted interval
+% and missing endpoint must be rejected even if hidden; a valid hidden endpoint
+% must merely suppress its edge.
+% \item \textbf{C01--C05}: identical IDs in independent panels, cross-notation links
+% and uniform scaling; explicit PGF coordinate assertions verify separation and
+% scaled distance. Hidden occurrence, duplicate panel and unknown anchors fail
+% with package diagnostics before the base link is attempted.
+% \item \textbf{D01--D02}: changes and appearance/disappearance in both directions;
+% label and renderer deltas checked independently. Unchanged original data are
+% verified by rerendering earlier stages.
+% \item \textbf{B01--B02}: legacy rendering with and without Multiview must be
+% identical on each engine; a plain TikZ picture after a composition verifies
+% that panel-local name prefixes do not leak.
+% \item \textbf{Lifetime}: explicitly discard and redeclare a model, then render
+% it with its new definition. A duplicate-model error indicates a registry leak.
+% \end{itemize}
+% Tests specify expected failures and expect nonzero exits for negative cases,
+% rather than treating a failed compilation as success. See scripts/verify.sh
+% and the verification record for exact commands and the tested dependency versions.
+% \section{References}
+% Object Management Group. (2015). \emph{Diagram Definition (DD), version 1.1}.
+% \url{https://www.omg.org/spec/DD/1.1/}.
+% The ModelTeX core supplies all geometry and graphics primitives:
+% \url{https://github.com/xexeo/ModelTeX-base}.
+% PGF/TikZ: \url{https://ctan.org/pkg/pgf}.
+%
+% \clearpage
+% \part{Commented implementation}
+% Each coherent routine is documented adjacent to its code.
+% All private state uses the ModelTeX-multiview namespace.
+% \iffalse
+%<*minimal>
+\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{system}
+  \MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+  \MVNode[from=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+  \MVEdge{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+\end{MVModel}
+\MVRender[stage=1]{system}[monochrome]
+\qquad
+\begin{MVCompose}
+  \MVPanel[stage=1]{before}{system}{(0,0)}
+  \MVPanel[stage=2]{after}{system}{(3,0)}
+  \MVCorrespond[route=straight]{before}{after}{same ID}
+\end{MVCompose}
+\end{document}
+%</minimal>
+%<*complex>
+\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{system}
+  \MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+  \MVNode[from=2,until=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+  \MVNode[from=3,level=2,views={detail}]{c}{C}{\BasicNode[at={(2,0)}]{c}}
+  \MVNode[only={2,3},except={3},level=2]{d}{D}{\BasicNode[at={(0,-1.3)}]{d}}
+  \MVEdge{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+  \MVEdge{ac}{a}{c}{}{\BasicEdge{ac}{a}{c}}
+\end{MVModel}
+\MVStageLabel{system}{a}{2}{A revised}
+\begin{MVCompose}
+  \MVPanel[stage=1]{one}{system}{(0,0)}
+  \MVPanel[stage=2,level=2]{two}{system}{(4,0)}[0.85]
+  \MVPanel[stage=3,level=2,view=detail]{three}{system}{(8.5,0)}[0.85]
+  \MVCorrespond[style={dashed},route=straight]{one}{two}{id a}
+  \MVCorrespond[style={dashed},route=uup,detour=9mm]{two}{three}{id a}[north][north]
+\end{MVCompose}
+\end{document}
+%</complex>
+%<*petri>
+\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-petri,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{net}
+  \MVNode{p}{Waiting}{\PetriPlace[at={(0,0)},tokens=1]{p}}
+  \MVNode{t}{Serve}{\PetriTransition[at={(1.6,0)}]{t}}
+  \MVNode{q}{Done}{\PetriPlace[at={(3.2,0)}]{q}}
+  \MVEdge{pt}{p}{t}{}{\PetriArc{p}{t}}
+  \MVEdge{tq}{t}{q}{}{\PetriArc{t}{q}}
+  \MVNode[from=3,level=2]{r}{Retry}{\PetriTransition[at={(1.6,-1.8)}]{r}}
+  \MVEdge{qr}{q}{r}{}{\PetriArc{q}{r}}
+  \MVEdge{rp}{r}{p}{}{\PetriArc{r}{p}}
+\end{MVModel}
+\MVStageRenderer{net}{p}{2}{\PetriPlace[at={(0,0)},tokens=0]{p}}
+\MVStageRenderer{net}{q}{2}{\PetriPlace[at={(3.2,0)},tokens=1]{q}}
+\begin{MVModel}{concept}
+  \MVNode{p}{Request}{\BasicNode[at={(0,0)}]{p}}
+\end{MVModel}
+\begin{MVCompose}
+  \MVPanel{conceptual}{concept}{(0,0)}
+  \MVPanel[stage=1]{initial}{net}{(3,0)}
+  \MVPanel[stage=3,level=2]{after}{net}{(8,0)}[0.85]
+  \MVLink[route=straight]{conceptual::p.east}{initial::p.west}{refines}
+  \MVLink[style={dashed},route=straight]{initial::q.east}{after::p.west}{next}
+\end{MVCompose}
+\end{document}
+%</petri>
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-basic,modeltex-petri,modeltex-multiview}
+\newdimen\conceptX
+\newdimen\processX
+\newdimen\doneX
+\pagestyle{empty}
+\begin{document}
+
+\begin{MVModel}{system}
+  \MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+  \MVNode[from=2,until=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+  \MVNode[from=3,level=2,views={detail}]{c}{C}{\BasicNode[at={(2,0)}]{c}}
+  \MVEdge{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+  \MVEdge{ac}{a}{c}{}{\BasicEdge{ac}{a}{c}}
+  \MVNode[only={2,3},except={3},level=2]{d}{D}{\BasicNode[at={(0,-2)}]{d}}
+\end{MVModel}
+\MVStageLabel{system}{a}{2}{\textbf{A, v2}}
+\section*{One definition, multiple views}
+Stage 3, level 2, detail
+\par\MVRender[stage=3,level=2,view=detail]{system}
+\MVAssertCount{nodes}{2}\MVAssertCount{edges}{1}
+\par Stage 1
+\par\MVRender[stage=1]{system}
+\MVAssertCount{nodes}{1}\MVAssertCount{edges}{0}
+\par Stage 2, level 2
+\par\MVRender[stage=2,level=2]{system}
+\MVAssertCount{nodes}{3}\MVAssertCount{edges}{1}
+\par Stage 3, default view
+\par\MVRender[stage=3,level=2]{system}
+\MVAssertCount{nodes}{1}\MVAssertCount{edges}{0}
+\par Stage 3, level 2, detail (again)
+\par\MVRender[stage=3,level=2,view=detail]{system}
+\MVAssertCount{nodes}{2}\MVAssertCount{edges}{1}
+\newpage
+\section*{Explicitly positioned panels}
+\begin{MVCompose}
+  \MVPanel[stage=1]{before}{system}{(0,0)}
+  \MVPanel[stage=3,level=2,view=detail]{after}{system}{(5,0)}
+  \MVCorrespond[route=straight]{before}{after}{same ID}
+\end{MVCompose}
+\par
+\MVCompare[level=2,view=detail]{system}{2}{3}
+\MVAssertDiff{added}{2}\MVAssertDiff{removed}{3}\MVAssertDiff{changed}{0}\MVAssertDiff{unchanged}{1}
+From 2 to 3: added \MVDiffCount{added}, removed \MVDiffCount{removed},
+changed \MVDiffCount{changed}, unchanged \MVDiffCount{unchanged}.
+\par
+\MVCompare[level=2,view=detail]{system}{1}{2}
+\MVAssertDiff{added}{3}\MVAssertDiff{removed}{0}\MVAssertDiff{changed}{1}\MVAssertDiff{unchanged}{0}
+From 1 to 2: added \MVDiffCount{added}, removed \MVDiffCount{removed},
+changed \MVDiffCount{changed}, unchanged \MVDiffCount{unchanged}.
+\typeout{MULTIVIEW ACCEPTANCE PASS}
+\section*{Petri net: marking and visibility}
+\begin{MVModel}{net}
+  \MVNode{a}{Waiting}{\PetriPlace[at={(0,0)},tokens=1]{a}}
+  \MVNode{t}{Serve}{\PetriTransition[at={(1.7,0)}]{t}}
+  \MVNode{done}{Done}{\PetriPlace[at={(3.4,0)}]{done}}
+  \MVEdge{at}{a}{t}{}{\PetriArc{a}{t}}
+  \MVEdge{td}{t}{done}{}{\PetriArc{t}{done}}
+  \MVNode[from=3,level=2]{r}{Retry}{\PetriTransition[at={(1.7,-1.8)}]{r}}
+  \MVEdge{dr}{done}{r}{}{\PetriArc{done}{r}}
+  \MVEdge{ra}{r}{a}{}{\PetriArc{r}{a}}
+\end{MVModel}
+\MVStageRenderer{net}{a}{2}{\PetriPlace[at={(0,0)},tokens=0]{a}}
+\MVStageRenderer{net}{done}{2}{\PetriPlace[at={(3.4,0)},tokens=1]{done}}
+\textbf{Stage 1: initial marking}
+\par\MVRender[stage=1]{net}
+\MVAssertCount{nodes}{3}\MVAssertCount{edges}{2}
+\par\bigskip
+\textbf{Stage 2: after firing (explicitly supplied marking)}
+\par\MVRender[stage=2]{net}
+\MVAssertCount{nodes}{3}\MVAssertCount{edges}{2}
+\par\bigskip
+\textbf{Stage 3, level 2: optional retry path}
+\par\MVRender[stage=3,level=2]{net}
+\MVAssertCount{nodes}{4}\MVAssertCount{edges}{4}
+\par\bigskip
+\MVCompare{net}{1}{2}
+\MVAssertDiff{changed}{2}\MVAssertDiff{unchanged}{3}
+Changed renderer prefixes: \MVDiffIDs{changed}.
+\section*{Composition across notations}
+\begin{MVModel}{concept}
+  \MVNode{a}{Request}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\begin{MVCompose}
+  \MVPanel{conceptual}{concept}{(0,0)}
+  \MVPanel[stage=2]{process}{net}{(4,0)}[0.8]
+  % Assert the transformed center distance and panel separation (in pt).
+  \pgfextractx{\conceptX}{\pgfpointanchor{mvp-conceptual@a}{center}}
+  \pgfextractx{\processX}{\pgfpointanchor{mvp-process@a}{center}}
+  \pgfextractx{\doneX}{\pgfpointanchor{mvp-process@done}{center}}
+  \advance\doneX by -\processX
+  \ifdim\doneX<77pt\errmessage{Scaled panel too short}\fi
+  \ifdim\doneX>78pt\errmessage{Scaled panel too long}\fi
+  \advance\processX by -\conceptX
+  \ifdim\processX<113pt\errmessage{Panel shift too short}\fi
+  \ifdim\processX>114pt\errmessage{Panel shift too long}\fi
+  \MVLink[route=straight]{conceptual::a.east}{process::a.west}{refined into}
+\end{MVCompose}
+\par Two different models use the same identifier \texttt{a}.
+The explicit cross-link identifies both the panel and the node.
+\MVForget{concept}
+\begin{MVModel}{concept}
+  \MVNode{a}{New definition}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\par\medskip Recreated model after explicit discard:\par\MVRender{concept}
+\MVAssertCount{nodes}{1}
+\typeout{MULTIVIEW PETRI PASS}
+\begin{MVModel}{m}
+\MVNode{a}{Ação: $x_1$, \textit{teste}}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\MVStageLabel{m}{a}{2}{Revisão: $x_2$, \textbf{teste}}
+\MVRender[stage=2]{m}
+\MVRender[stage=1]{m}
+\MVCompare{m}{1}{2}\MVAssertDiff{changed}{1}
+\typeout{MULTIVIEW UTF8 PASS}
+\par\begin{tikzpicture}
+\node (a) at (0,0) {Plain TikZ};
+\draw (a.east) -- ++(1,0);
+\end{tikzpicture}
+
+\par\begin{MVCompose}
+  \MVPanel[stage=1]{upper}{system}{(0,0)}
+  \MVPanel[stage=1]{lower}{system}{(0,-2)}
+  \MVCorrespond[route=straight]{upper}{lower}{}[south][north]
+\end{MVCompose}
+\typeout{MULTIVIEW ALL TESTS PASS}
+\end{document}
+%</test>
+%<*negduplicate>
+\documentclass{article}\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{m}
+\MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+\MVNode{a}{B}{\BasicNode[at={(1,0)}]{a}}
+\end{MVModel}
+\end{document}
+%</negduplicate>
+%<*negendpoint>
+\documentclass{article}\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{m}
+\MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+\MVEdge[from=3]{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+\end{MVModel}
+\end{document}
+%</negendpoint>
+%<*neghidden>
+\documentclass{article}\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{m}
+\MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+\MVNode[from=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+\end{MVModel}
+\begin{MVCompose}
+\MVPanel[stage=1]{p}{m}{(0,0)}
+\MVPanel[stage=2]{q}{m}{(4,0)}
+\MVLink{p::b.east}{q::a.west}{bad}
+\end{MVCompose}
+\end{document}
+%</neghidden>
+%<*neginterval>
+\documentclass{article}\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{m}
+\MVNode[from=3,until=2]{a}{A}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\end{document}
+%</neginterval>
+%<*negpanel>
+\documentclass{article}\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{m}
+\MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\begin{MVCompose}
+\MVPanel{p}{m}{(0,0)}
+\MVPanel{p}{m}{(4,0)}
+\end{MVCompose}
+\end{document}
+%</negpanel>
+%<*neganchor>
+\documentclass{article}\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{m}
+\MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\begin{MVCompose}
+\MVPanel{p}{m}{(0,0)}
+\MVPanel{q}{m}{(4,0)}
+\MVLink{p::a.nonexistent}{q::a.west}{bad}
+\end{MVCompose}
+\end{document}
+%</neganchor>
+%<*legacy>
+\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-petri}
+\ifdefined\MVLoadExtension\usepackage{modeltex-multiview}\fi
+\begin{document}
+\begin{modeltexdiagram}
+\BasicNode[at={(0,0)}]{a}{Legacy}
+\BasicNode[at={(2,0)}]{b}{Unchanged}
+\BasicEdge{legacye}{a}{b}{}
+\end{modeltexdiagram}
+\quad
+\begin{modeltexdiagram}
+\PetriPlace[at={(0,0)},tokens=1]{p}{Wait}
+\PetriTransition[at={(2,0)}]{t}{Serve}
+\PetriArc{p}{t}{}
+\end{modeltexdiagram}
+\end{document}
+%</legacy>
+% \fi
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-multiview}[2026/12/27 v0.1.0 orthogonal view selection and composition]
+\RequirePackage{modeltex-base}[2026/12/27]
+\ExplSyntaxOn
+%    \end{macrocode}
+% One persistent registry for named model definitions. The other state
+% is local to the surrounding TeX group, including composition and counts.
+%    \begin{macrocode}
+\prop_new:N \g__modeltex_multiview_registry_prop
+\tl_new:N \l__modeltex_multiview_model_tl
+\seq_new:N \l__modeltex_multiview_ids_seq
+\bool_new:N \l__modeltex_multiview_defining_bool
+\bool_new:N \l__modeltex_multiview_composing_bool
+\int_new:N \l__modeltex_multiview_from_int
+\int_new:N \l__modeltex_multiview_until_int
+\int_new:N \l__modeltex_multiview_minlevel_int
+\clist_new:N \l__modeltex_multiview_only_clist
+\clist_new:N \l__modeltex_multiview_except_clist
+\clist_new:N \l__modeltex_multiview_views_clist
+\int_new:N \l__modeltex_multiview_stage_int
+\int_new:N \l__modeltex_multiview_level_int
+\tl_new:N \l__modeltex_multiview_view_tl
+\tl_new:N \l__modeltex_multiview_label_tl
+\tl_new:N \l__modeltex_multiview_callback_tl
+\tl_new:N \l__modeltex_multiview_a_tl
+\tl_new:N \l__modeltex_multiview_b_tl
+\tl_new:N \l__modeltex_multiview_c_tl
+\bool_new:N \l__modeltex_multiview_visible_bool
+\prop_new:N \l__modeltex_multiview_selected_prop
+\prop_new:N \l__modeltex_multiview_previous_prop
+\prop_new:N \l__modeltex_multiview_renderers_prop
+\prop_new:N \l__modeltex_multiview_previous_renderers_prop
+\seq_new:N \l__modeltex_multiview_forget_seq
+\prop_new:N \l__modeltex_multiview_panels_prop
+\prop_new:N \l__modeltex_multiview_anchors_prop
+\seq_new:N \l__modeltex_multiview_parts_seq
+\clist_new:N \l__modeltex_multiview_correspond_clist
+\tl_new:N \l__modeltex_multiview_source_tl
+\tl_new:N \l__modeltex_multiview_target_tl
+\int_new:N \l__modeltex_multiview_nodes_int
+\int_new:N \l__modeltex_multiview_edges_int
+\prop_new:N \l__modeltex_multiview_diff_prop
+\prop_new:N \l__modeltex_multiview_diff_ids_prop
+\cs_generate_variant:Nn \prop_gput:Nnn {Nen,Nee}
+\cs_generate_variant:Nn \prop_get:NnN {NeN}
+\cs_generate_variant:Nn \prop_get:NnNTF {NeNTF}
+\cs_generate_variant:Nn \prop_if_in:NnTF {NeTF}
+\cs_generate_variant:Nn \prop_if_in:NnF {NeF}
+\cs_generate_variant:Nn \prop_if_in:NnT {NeT}
+\cs_generate_variant:Nn \prop_put:Nnn {Nen,NeV,Nee}
+\cs_generate_variant:Nn \clist_if_in:NnTF {NeTF}
+\cs_generate_variant:Nn \clist_if_in:NnT {NeT}
+\cs_generate_variant:Nn \clist_if_in:NnF {NeF}
+\msg_new:nnn {multiview}{invalid}{#1}
+\cs_new_protected:Npn \__modeltex_multiview_error:n #1 {\msg_fatal:nnn {multiview}{invalid}{#1}}
+%    \end{macrocode}
+% IDs form a deliberately restricted namespace, independent of labels.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_name:n #1
+  {\regex_match:nnF {\A[A-Za-z][-A-Za-z0-9_]*\Z}{#1}
+    {\__modeltex_multiview_error:n {Invalid~identifier:~#1}}}
+\cs_new_protected:Npn \__modeltex_multiview_positive:n #1
+  {\regex_match:nnF {\A[1-9][0-9]{0,3}\Z}{#1}
+    {\__modeltex_multiview_error:n {Expected~integer~1--9999:~#1}}}
+%    \end{macrocode}
+% Registry accessors: expand compound keys, but preserve LaTeX tokens in
+% callback bodies and labels. No access to the private ModelTeX registry.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_put:nnn #1#2#3
+  {\prop_gput:Nen \g__modeltex_multiview_registry_prop {\l__modeltex_multiview_model_tl/#1/#2}{#3}}
+\cs_new_protected:Npn \__modeltex_multiview_put_value:nnn #1#2#3
+  {\prop_gput:Nee \g__modeltex_multiview_registry_prop {\l__modeltex_multiview_model_tl/#1/#2}{#3}}
+\cs_new_protected:Npn \__modeltex_multiview_get:nnN #1#2#3
+  {\prop_get:NeN \g__modeltex_multiview_registry_prop {\l__modeltex_multiview_model_tl/#1/#2} #3}
+\cs_new_protected:Npn \__modeltex_multiview_node_exists:n #1
+  {\prop_get:NeNTF \g__modeltex_multiview_registry_prop {\l__modeltex_multiview_model_tl/#1/type}
+      \l__modeltex_multiview_a_tl
+    {\tl_if_eq:NnF \l__modeltex_multiview_a_tl {node}{
+      \__modeltex_multiview_error:n {Endpoint~not~a~node:~#1}}}
+    {\__modeltex_multiview_error:n {Unknown~endpoint:~#1}}}
+\cs_new_protected:Npn \__modeltex_multiview_model_exists:n #1
+  {\prop_if_in:NeF \g__modeltex_multiview_registry_prop {#1/ids}
+    {\__modeltex_multiview_error:n {Unknown~model:~#1}}}
+%    \end{macrocode}
+% Keys describe occurrence visibility, not domain semantics.
+%    \begin{macrocode}
+\keys_define:nn {multiview/occurrence}
+  {
+    from .code:n={\__modeltex_multiview_positive:n{#1}\int_set:Nn\l__modeltex_multiview_from_int{#1}},
+    until .code:n={\__modeltex_multiview_positive:n{#1}\int_set:Nn\l__modeltex_multiview_until_int{#1}},
+    only .clist_set:N=\l__modeltex_multiview_only_clist,
+    except .clist_set:N=\l__modeltex_multiview_except_clist,
+    level .code:n={\__modeltex_multiview_positive:n{#1}
+      \int_set:Nn\l__modeltex_multiview_minlevel_int{#1}},
+    views .clist_set:N=\l__modeltex_multiview_views_clist
+  }
+\keys_define:nn {multiview/selection}
+  {
+    stage .code:n={\__modeltex_multiview_positive:n{#1}\int_set:Nn\l__modeltex_multiview_stage_int{#1}},
+    level .code:n={\__modeltex_multiview_positive:n{#1}\int_set:Nn\l__modeltex_multiview_level_int{#1}},
+    view .code:n={\__modeltex_multiview_name:n{#1}\tl_set:Nn\l__modeltex_multiview_view_tl{#1}}
+  }
+\cs_new_protected:Npn \__modeltex_multiview_selection:n #1
+  {\int_set:Nn\l__modeltex_multiview_stage_int{1}\int_set:Nn\l__modeltex_multiview_level_int{1}
+    \tl_set:Nn\l__modeltex_multiview_view_tl{default}\keys_set:nn{multiview/selection}{#1}}
+%    \end{macrocode}
+% Register the model once. End-of-definition validation permits forward
+% references but detects a bad endpoint even when that edge is hidden.
+%    \begin{macrocode}
+\NewDocumentEnvironment{MVModel}{m}
+  {
+    \bool_if:NT \l__modeltex_multiview_defining_bool {\__modeltex_multiview_error:n {Nested~model}}
+    \bool_if:NT \l__modeltex_multiview_composing_bool {
+      \__modeltex_multiview_error:n {Model~definition~inside~composition}}
+    \__modeltex_multiview_name:n {#1}
+    \prop_if_in:NeT \g__modeltex_multiview_registry_prop {#1/ids}
+      {\__modeltex_multiview_error:n {Duplicate~model:~#1}}
+    \tl_set:Nn \l__modeltex_multiview_model_tl {#1}
+    \seq_clear:N \l__modeltex_multiview_ids_seq
+    \bool_set_true:N \l__modeltex_multiview_defining_bool
+  }
+  {
+    \seq_map_inline:Nn \l__modeltex_multiview_ids_seq
+      {
+        \__modeltex_multiview_get:nnN {##1}{type}\l__modeltex_multiview_a_tl
+        \tl_if_eq:NnT \l__modeltex_multiview_a_tl{edge}
+          {\__modeltex_multiview_get:nnN{##1}{source}\l__modeltex_multiview_b_tl
+           \__modeltex_multiview_get:nnN{##1}{target}\l__modeltex_multiview_c_tl
+           \exp_args:NV\__modeltex_multiview_node_exists:n\l__modeltex_multiview_b_tl
+           \exp_args:NV\__modeltex_multiview_node_exists:n\l__modeltex_multiview_c_tl}
+      }
+    \prop_gput:Nee \g__modeltex_multiview_registry_prop {\l__modeltex_multiview_model_tl/ids}
+      {\seq_use:Nn\l__modeltex_multiview_ids_seq{,}}
+  }
+%    \end{macrocode}
+% Each adapter is a prefix that accepts the stored label as its final
+% argument. The graph metadata are supplied explicitly, not parsed.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_register:nnnnn #1#2#3#4#5
+  {
+    \bool_if:NF\l__modeltex_multiview_defining_bool{
+      \__modeltex_multiview_error:n{Declaration~outside~MVModel}}
+    \__modeltex_multiview_name:n{#2}
+    \seq_if_in:NnT\l__modeltex_multiview_ids_seq{#2}{\__modeltex_multiview_error:n{Duplicate~ID:~#2}}
+    \int_set:Nn\l__modeltex_multiview_from_int{1}\int_set:Nn\l__modeltex_multiview_until_int{9999}
+    \int_set:Nn\l__modeltex_multiview_minlevel_int{1}
+    \clist_clear:N\l__modeltex_multiview_only_clist\clist_clear:N\l__modeltex_multiview_except_clist
+    \clist_clear:N\l__modeltex_multiview_views_clist
+    \keys_set:nn{multiview/occurrence}{#1}
+    \int_compare:nNnT\l__modeltex_multiview_from_int>\l__modeltex_multiview_until_int
+      {\__modeltex_multiview_error:n {Inverted~stage~interval:~#2}}
+    \clist_map_function:NN\l__modeltex_multiview_only_clist\__modeltex_multiview_positive:n
+    \clist_map_function:NN\l__modeltex_multiview_except_clist\__modeltex_multiview_positive:n
+    \clist_map_function:NN\l__modeltex_multiview_views_clist\__modeltex_multiview_name:n
+    \seq_put_right:Nn\l__modeltex_multiview_ids_seq{#2}
+    \__modeltex_multiview_put:nnn{#2}{type}{#3}
+    \__modeltex_multiview_put:nnn{#2}{label}{#4}
+    \__modeltex_multiview_put:nnn{#2}{callback}{#5}
+    \__modeltex_multiview_put_value:nnn{#2}{from}{\int_use:N\l__modeltex_multiview_from_int}
+    \__modeltex_multiview_put_value:nnn{#2}{until}{\int_use:N\l__modeltex_multiview_until_int}
+    \__modeltex_multiview_put_value:nnn{#2}{level}{\int_use:N\l__modeltex_multiview_minlevel_int}
+    \__modeltex_multiview_put_value:nnn{#2}{only}{\clist_use:Nn\l__modeltex_multiview_only_clist{,}}
+    \__modeltex_multiview_put_value:nnn{#2}{except}{\clist_use:Nn\l__modeltex_multiview_except_clist{,}}
+    \__modeltex_multiview_put_value:nnn{#2}{views}{\clist_use:Nn\l__modeltex_multiview_views_clist{,}}
+  }
+\NewDocumentCommand\MVNode{O{} m +m +m}
+  {\__modeltex_multiview_register:nnnnn{#1}{#2}{node}{#3}{#4}}
+\NewDocumentCommand\MVEdge{O{} m m m +m +m}
+  {\__modeltex_multiview_register:nnnnn{#1}{#2}{edge}{#5}{#6}
+   \__modeltex_multiview_name:n{#3}\__modeltex_multiview_name:n{#4}
+   \__modeltex_multiview_put:nnn{#2}{source}{#3}\__modeltex_multiview_put:nnn{#2}{target}{#4}}
+%    \end{macrocode}
+% Cumulative label delta. Its key includes the stage; applying a delta
+% never writes to the original occurrence.
+%    \begin{macrocode}
+\NewDocumentCommand\MVStageLabel{m m m +m}
+  {\__modeltex_multiview_model_exists:n{#1}\__modeltex_multiview_positive:n{#3}
+   \prop_if_in:NeF\g__modeltex_multiview_registry_prop{#1/#2/type}
+     {\__modeltex_multiview_error:n{Unknown~ID:~#2}}
+   \prop_if_in:NeT\g__modeltex_multiview_registry_prop{#1/#2/delta/#3}
+     {\__modeltex_multiview_error:n{Duplicate~label~delta:~#1/#2/#3}}
+   \prop_gput:Nnn\g__modeltex_multiview_registry_prop{#1/#2/delta/#3}{#4}}
+%    \end{macrocode}
+% A second kind of delta replaces the explicit renderer prefix.
+% This permits changed token markings, styles and positions without
+% changing the domain identity. The adapter contract remains the same.
+%    \begin{macrocode}
+\NewDocumentCommand\MVStageRenderer{m m m +m}
+  {\__modeltex_multiview_model_exists:n{#1}\__modeltex_multiview_positive:n{#3}
+   \prop_if_in:NeF\g__modeltex_multiview_registry_prop{#1/#2/type}
+     {\__modeltex_multiview_error:n{Unknown~ID:~#2}}
+   \prop_if_in:NeT\g__modeltex_multiview_registry_prop{#1/#2/renderer/#3}
+     {\__modeltex_multiview_error:n{Duplicate~renderer~delta:~#1/#2/#3}}
+   \prop_gput:Nnn\g__modeltex_multiview_registry_prop{#1/#2/renderer/#3}{#4}}
+%    \end{macrocode}
+% Explicit lifetime management. Deletion is a two-pass operation so that
+% mapping the registry never mutates the data structure being traversed.
+%    \begin{macrocode}
+\NewDocumentCommand\MVForget{m}
+  {\__modeltex_multiview_model_exists:n{#1}
+   \seq_clear:N\l__modeltex_multiview_forget_seq
+   \prop_map_inline:Nn\g__modeltex_multiview_registry_prop
+     {\seq_set_split:Nnn\l__modeltex_multiview_parts_seq{/}{##1}
+      \seq_get_left:NN\l__modeltex_multiview_parts_seq\l__modeltex_multiview_a_tl
+      \str_if_eq:VnT\l__modeltex_multiview_a_tl{#1}{
+      \seq_put_right:Nn\l__modeltex_multiview_forget_seq{##1}}}
+   \seq_map_inline:Nn\l__modeltex_multiview_forget_seq
+     {\prop_gremove:Nn\g__modeltex_multiview_registry_prop{##1}}}
+%    \end{macrocode}
+% All dimensions are conjoined. Empty positive lists mean unrestricted.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_filter:n #1
+  {
+    \bool_set_true:N\l__modeltex_multiview_visible_bool
+    \__modeltex_multiview_get:nnN{#1}{from}\l__modeltex_multiview_a_tl
+    \int_compare:nNnT\l__modeltex_multiview_stage_int<\l__modeltex_multiview_a_tl{
+      \bool_set_false:N\l__modeltex_multiview_visible_bool}
+    \__modeltex_multiview_get:nnN{#1}{until}\l__modeltex_multiview_a_tl
+    \int_compare:nNnT\l__modeltex_multiview_stage_int>\l__modeltex_multiview_a_tl{
+      \bool_set_false:N\l__modeltex_multiview_visible_bool}
+    \__modeltex_multiview_get:nnN{#1}{level}\l__modeltex_multiview_a_tl
+    \int_compare:nNnT\l__modeltex_multiview_level_int<\l__modeltex_multiview_a_tl{
+      \bool_set_false:N\l__modeltex_multiview_visible_bool}
+    \__modeltex_multiview_get:nnN{#1}{only}\l__modeltex_multiview_a_tl
+    \clist_set:NV\l__modeltex_multiview_only_clist\l__modeltex_multiview_a_tl
+    \clist_if_empty:NF\l__modeltex_multiview_only_clist
+      {\clist_if_in:NeF\l__modeltex_multiview_only_clist{\int_use:N\l__modeltex_multiview_stage_int}{
+      \bool_set_false:N\l__modeltex_multiview_visible_bool}}
+    \__modeltex_multiview_get:nnN{#1}{except}\l__modeltex_multiview_a_tl
+    \clist_set:NV\l__modeltex_multiview_except_clist\l__modeltex_multiview_a_tl
+    \clist_if_in:NeT\l__modeltex_multiview_except_clist{\int_use:N\l__modeltex_multiview_stage_int}{
+      \bool_set_false:N\l__modeltex_multiview_visible_bool}
+    \__modeltex_multiview_get:nnN{#1}{views}\l__modeltex_multiview_a_tl
+    \clist_set:NV\l__modeltex_multiview_views_clist\l__modeltex_multiview_a_tl
+    \clist_if_empty:NF\l__modeltex_multiview_views_clist
+      {\clist_if_in:NeF\l__modeltex_multiview_views_clist{\l__modeltex_multiview_view_tl}{
+      \bool_set_false:N\l__modeltex_multiview_visible_bool}}
+  }
+\cs_new_protected:Npn \__modeltex_multiview_select:n #1
+  {\__modeltex_multiview_get:nnN{#1}{label}\l__modeltex_multiview_label_tl
+   \__modeltex_multiview_get:nnN{#1}{callback}\l__modeltex_multiview_callback_tl
+   \int_step_inline:nn{\l__modeltex_multiview_stage_int}
+     {\prop_get:NeNTF\g__modeltex_multiview_registry_prop{\l__modeltex_multiview_model_tl/#1/delta/##1}
+      \l__modeltex_multiview_a_tl
+       {\tl_set_eq:NN\l__modeltex_multiview_label_tl\l__modeltex_multiview_a_tl}{}
+      \prop_get:NeNTF\g__modeltex_multiview_registry_prop{
+      \l__modeltex_multiview_model_tl/#1/renderer/##1}\l__modeltex_multiview_a_tl
+       {\tl_set_eq:NN\l__modeltex_multiview_callback_tl\l__modeltex_multiview_a_tl}{}}
+   \prop_put:NeV\l__modeltex_multiview_selected_prop{#1}\l__modeltex_multiview_label_tl
+   \prop_put:NeV\l__modeltex_multiview_renderers_prop{#1}\l__modeltex_multiview_callback_tl}
+%    \end{macrocode}
+% Build the snapshot in two passes (nodes, then induced visible edges).
+% Selection produces labels in the local map; no drawing yet.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_prepare:n #1
+  {
+    \__modeltex_multiview_model_exists:n{#1}
+    \tl_set:Nn\l__modeltex_multiview_model_tl{#1}
+    \prop_get:NeN\g__modeltex_multiview_registry_prop{#1/ids}\l__modeltex_multiview_a_tl
+    \seq_set_split:NnV\l__modeltex_multiview_ids_seq{,}\l__modeltex_multiview_a_tl
+    \prop_clear:N\l__modeltex_multiview_selected_prop\prop_clear:N\l__modeltex_multiview_renderers_prop
+    \int_zero:N\l__modeltex_multiview_nodes_int\int_zero:N\l__modeltex_multiview_edges_int
+    \seq_map_inline:Nn\l__modeltex_multiview_ids_seq
+      {\__modeltex_multiview_get:nnN{##1}{type}\l__modeltex_multiview_a_tl
+       \tl_if_eq:NnT\l__modeltex_multiview_a_tl{node}
+         {\__modeltex_multiview_filter:n{##1}\bool_if:NT\l__modeltex_multiview_visible_bool
+           {\__modeltex_multiview_select:n{##1}\int_incr:N\l__modeltex_multiview_nodes_int}}}
+    \seq_map_inline:Nn\l__modeltex_multiview_ids_seq
+      {\__modeltex_multiview_get:nnN{##1}{type}\l__modeltex_multiview_a_tl
+       \tl_if_eq:NnT\l__modeltex_multiview_a_tl{edge}
+         {\__modeltex_multiview_filter:n{##1}\bool_if:NT\l__modeltex_multiview_visible_bool
+           {\__modeltex_multiview_get:nnN{##1}{source}\l__modeltex_multiview_b_tl
+            \__modeltex_multiview_get:nnN{##1}{target}\l__modeltex_multiview_c_tl
+            \prop_if_in:NeT\l__modeltex_multiview_selected_prop{\l__modeltex_multiview_b_tl}
+              {\prop_if_in:NeT\l__modeltex_multiview_selected_prop{\l__modeltex_multiview_c_tl}
+                {\__modeltex_multiview_select:n{##1}\int_incr:N\l__modeltex_multiview_edges_int}}}}}
+  }
+%    \end{macrocode}
+% Delegate all shape rendering and routing to existing notation commands.
+% Expand the stored prefix and append an unexpanded label group, so the
+% base collector sees ordinary commands and does not capture scratch state.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_draw:
+  {\prop_map_inline:Nn\l__modeltex_multiview_selected_prop
+    {\prop_get:NnN\l__modeltex_multiview_renderers_prop{##1}\l__modeltex_multiview_callback_tl
+     \use:e{\exp_not:V\l__modeltex_multiview_callback_tl{\exp_not:n{##2}}}}}
+\NewDocumentCommand\MVRender{O{} m O{}}
+  {\__modeltex_multiview_selection:n{#1}\__modeltex_multiview_prepare:n{#2}
+   \begin{modeltexdiagram}[#3]\__modeltex_multiview_draw:\end{modeltexdiagram}}
+\NewExpandableDocumentCommand\MVCount{m}
+  {\str_case:nn{#1}{{nodes}{\int_use:N\l__modeltex_multiview_nodes_int}
+                   {edges}{\int_use:N\l__modeltex_multiview_edges_int}}}
+\NewDocumentCommand\MVAssertCount{mm}
+  {\int_compare:nNnF{\MVCount{#1}}={#2}{
+      \__modeltex_multiview_error:n{Count~assertion~failed:~#1~expected~#2}}}
+%    \end{macrocode}
+% Composition has a local instance namespace. TikZ name prefixes isolate
+% node names, and the existing base shifted-scope API provides translation.
+%    \begin{macrocode}
+\NewDocumentEnvironment{MVCompose}{O{}}
+  {\bool_if:NT\l__modeltex_multiview_composing_bool{\__modeltex_multiview_error:n{Nested~composition}}
+   \bool_set_true:N\l__modeltex_multiview_composing_bool
+   \prop_clear:N\l__modeltex_multiview_panels_prop\prop_clear:N\l__modeltex_multiview_anchors_prop
+   \begin{tikzpicture}[#1]}
+  {\end{tikzpicture}}
+\NewDocumentCommand\MVPanel{O{} m m m O{1}}
+  {
+    \bool_if:NF\l__modeltex_multiview_composing_bool{
+      \__modeltex_multiview_error:n{Panel~outside~composition}}
+    \regex_match:nnF {\A([0-9]+(\.[0-9]*)?|\.[0-9]+)\Z}{#5}
+      {\__modeltex_multiview_error:n{Invalid~panel~scale:~#5}}
+    \fp_compare:nNnF{#5}>{0}{\__modeltex_multiview_error:n{Nonpositive~panel~scale:~#5}}
+    \__modeltex_multiview_name:n{#2}\prop_if_in:NeT\l__modeltex_multiview_panels_prop{#2}
+      {\__modeltex_multiview_error:n{Duplicate~panel:~#2}}
+    \prop_put:Nnn\l__modeltex_multiview_panels_prop{#2}{#3}
+    \__modeltex_multiview_selection:n{#1}\__modeltex_multiview_prepare:n{#3}
+    \prop_map_inline:Nn\l__modeltex_multiview_selected_prop
+      {\__modeltex_multiview_get:nnN{##1}{type}\l__modeltex_multiview_a_tl
+       \tl_if_eq:NnT\l__modeltex_multiview_a_tl{node}
+         {\prop_put:Nnn\l__modeltex_multiview_anchors_prop{#2::##1}{mvp-#2@##1}}}
+    \ModelTeXBeginShiftedScope[name~prefix=mvp-#2@,scale=#5,transform~shape]{#4}
+      \begin{modeltexcollect}\__modeltex_multiview_draw:\end{modeltexcollect}
+    \ModelTeXEndShiftedScope
+  }
+%    \end{macrocode}
+% Explicit panel::node.anchor references. Check membership before calling
+% the ordinary base link command. Support ordinary compass/center anchors.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_address:nN #1#2
+  {\seq_set_split:Nnn\l__modeltex_multiview_parts_seq{.}{#1}
+   \int_compare:nNnF{\seq_count:N\l__modeltex_multiview_parts_seq}={2}
+     {\__modeltex_multiview_error:n{Expected~panel::id.anchor:~#1}}
+   \seq_pop_left:NN\l__modeltex_multiview_parts_seq\l__modeltex_multiview_a_tl
+   \seq_pop_left:NN\l__modeltex_multiview_parts_seq\l__modeltex_multiview_b_tl
+   \prop_get:NeNTF\l__modeltex_multiview_anchors_prop{\l__modeltex_multiview_a_tl}
+      \l__modeltex_multiview_c_tl
+     {\clist_set:Nn\l__modeltex_multiview_views_clist{center,north,south,east,west,
+        north~east,north~west,south~east,south~west}
+      \clist_if_in:NeF\l__modeltex_multiview_views_clist{\l__modeltex_multiview_b_tl}
+        {\__modeltex_multiview_error:n{Unsupported~anchor:~#1}}
+      \cs_if_exist:cF{pgf@sh@ns@\l__modeltex_multiview_c_tl}
+        {\__modeltex_multiview_error:n{Adapter~did~not~create~expected~node:~#1}}
+      \tl_set:Ne#2{\l__modeltex_multiview_c_tl.\l__modeltex_multiview_b_tl}}
+     {\__modeltex_multiview_error:n{Unknown~or~hidden~panel~occurrence:~#1}}}
+\NewDocumentCommand\MVLink{O{} m m +m}
+  {\bool_if:NF\l__modeltex_multiview_composing_bool{
+      \__modeltex_multiview_error:n{Link~outside~composition}}
+   \__modeltex_multiview_address:nN{#2}\l__modeltex_multiview_source_tl
+   \__modeltex_multiview_address:nN{#3}\l__modeltex_multiview_target_tl
+   \use:e{\exp_not:N\modeltexLink[\exp_not:n{#1}]
+     {\exp_not:V\l__modeltex_multiview_source_tl}{\exp_not:V\l__modeltex_multiview_target_tl}{
+      \exp_not:n{#4}}}}
+%    \end{macrocode}
+% Correspondence is explicit opt-in. For instances of the same model,
+% equality of the stable node ID is the only rule; cross-model matching
+% requires individual MVLink calls. East-to-west is a fixed anchor
+% convention for horizontal panels, not an inferred layout.
+%    \begin{macrocode}
+\NewDocumentCommand\MVCorrespond{O{} m m +m O{east} O{west}}
+  {\bool_if:NF\l__modeltex_multiview_composing_bool{
+      \__modeltex_multiview_error:n{Correspondence~outside~composition}}
+   \prop_get:NnNTF\l__modeltex_multiview_panels_prop{#2}\l__modeltex_multiview_a_tl{}
+      {\__modeltex_multiview_error:n{Unknown~panel:~#2}}
+   \prop_get:NnNTF\l__modeltex_multiview_panels_prop{#3}\l__modeltex_multiview_b_tl{}
+      {\__modeltex_multiview_error:n{Unknown~panel:~#3}}
+   \tl_if_eq:NNF\l__modeltex_multiview_a_tl\l__modeltex_multiview_b_tl
+      {\__modeltex_multiview_error:n{Correspondence~requires~the~same~model}}
+   \prop_get:NeN\g__modeltex_multiview_registry_prop{\l__modeltex_multiview_a_tl/ids}
+      \l__modeltex_multiview_b_tl
+   \clist_set:NV\l__modeltex_multiview_correspond_clist\l__modeltex_multiview_b_tl
+   \clist_map_inline:Nn\l__modeltex_multiview_correspond_clist
+     {\prop_if_in:NeT\l__modeltex_multiview_anchors_prop{#2::##1}
+       {\prop_if_in:NeT\l__modeltex_multiview_anchors_prop{#3::##1}
+         {\MVLink[#1]{#2::##1.#5}{#3::##1.#6}{#4}}}}}
+%    \end{macrocode}
+% Diff of visible occurrences of a single model, comparing stored label and renderer
+% tokens, not semantic equivalence or rendered pixels. The two snapshots
+% are independent. Store counts and comma-delimited lists in caller scope.
+%    \begin{macrocode}
+\cs_new_protected:Npn \__modeltex_multiview_classify:nn #1#2
+  {\prop_get:NnN\l__modeltex_multiview_diff_prop{#1}\l__modeltex_multiview_a_tl
+   \prop_put:Nee\l__modeltex_multiview_diff_prop{#1}{\int_eval:n{\l__modeltex_multiview_a_tl+1}}
+   \prop_get:NnN\l__modeltex_multiview_diff_ids_prop{#1}\l__modeltex_multiview_a_tl
+   \tl_if_empty:NTF\l__modeltex_multiview_a_tl
+     {\prop_put:Nnn\l__modeltex_multiview_diff_ids_prop{#1}{#2}}
+     {\prop_put:Nee\l__modeltex_multiview_diff_ids_prop{#1}{\l__modeltex_multiview_a_tl,#2}}}
+\NewDocumentCommand\MVCompare{O{} m m m}
+  {
+    \__modeltex_multiview_selection:n{#1}\__modeltex_multiview_positive:n{#3}
+      \__modeltex_multiview_positive:n{#4}
+    \int_set:Nn\l__modeltex_multiview_stage_int{#3}\__modeltex_multiview_prepare:n{#2}
+    \prop_set_eq:NN\l__modeltex_multiview_previous_prop\l__modeltex_multiview_selected_prop
+    \prop_set_eq:NN\l__modeltex_multiview_previous_renderers_prop\l__modeltex_multiview_renderers_prop
+    \int_set:Nn\l__modeltex_multiview_stage_int{#4}\__modeltex_multiview_prepare:n{#2}
+    \clist_map_inline:nn{added,removed,changed,unchanged}
+      {\prop_put:Nnn\l__modeltex_multiview_diff_prop{##1}{0}
+      \prop_put:Nnn\l__modeltex_multiview_diff_ids_prop{##1}{}}
+    \prop_map_inline:Nn\l__modeltex_multiview_previous_prop
+      {\prop_get:NnNTF\l__modeltex_multiview_selected_prop{##1}\l__modeltex_multiview_b_tl
+        {\tl_if_eq:NnTF\l__modeltex_multiview_b_tl{##2}
+          {\prop_get:NnN\l__modeltex_multiview_previous_renderers_prop{##1}\l__modeltex_multiview_b_tl
+            \prop_get:NnN\l__modeltex_multiview_renderers_prop{##1}\l__modeltex_multiview_c_tl
+            \tl_if_eq:NNTF\l__modeltex_multiview_b_tl\l__modeltex_multiview_c_tl
+              {\__modeltex_multiview_classify:nn{unchanged}{##1}}{
+      \__modeltex_multiview_classify:nn{changed}{##1}}}
+          {\__modeltex_multiview_classify:nn{changed}{##1}}}
+        {\__modeltex_multiview_classify:nn{removed}{##1}}}
+    \prop_map_inline:Nn\l__modeltex_multiview_selected_prop
+      {\prop_if_in:NnF\l__modeltex_multiview_previous_prop{##1}{
+      \__modeltex_multiview_classify:nn{added}{##1}}}
+  }
+\NewExpandableDocumentCommand\MVDiffCount{m}{\prop_item:Nn\l__modeltex_multiview_diff_prop{#1}}
+\NewExpandableDocumentCommand\MVDiffIDs{m}{\prop_item:Nn\l__modeltex_multiview_diff_ids_prop{#1}}
+\NewDocumentCommand\MVAssertDiff{mm}
+  {\int_compare:nNnF{\MVDiffCount{#1}}={#2}{
+      \__modeltex_multiview_error:n{Diff~assertion~failed:~#1~expected~#2}}}
+\ExplSyntaxOff
+\endinput
+%</package>
+%    \end{macrocode}
+% \Finale

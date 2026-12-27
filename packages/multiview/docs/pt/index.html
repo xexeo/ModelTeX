@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ModelTeX-multiview — Múltiplas vistas em LaTeX/TikZ</title>
+<meta name="description" content="Evolução, vistas e composição de diagramas ModelTeX.">
+<meta name="author" content="Geraldo Xexéo">
+<link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-multiview/">
+<link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-multiview/pt/">
+<link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css">
+</head>
+<body><main>
+<section class="hero"><div class="wrap">
+<div class="page-language"><span class="lang-switch" aria-label="Idioma"><a href="../"><span class="flag flag-us"></span>EN</a><a href="./" aria-current="page"><span class="flag flag-br"></span>PT-BR</a></span></div>
+<div class="hero-logo-wrap"><img class="hero-logo" src="../logo.svg" alt="ModelTeX-multiview"></div>
+<h1>Um modelo, múltiplas vistas</h1>
+<p class="lead">Defina o diagrama uma vez. Selecione etapas e níveis, componha painéis e relacione ocorrências identificadas. Extensão opcional sobre o núcleo ModelTeX-base.</p>
+<div class="cta-row"><a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-multiview">GitHub</a><a class="btn btn-secondary" href="#manual">Manual</a><a class="btn btn-secondary" href="#quick-reference">Referência rápida</a><a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a></div>
+<div class="badges"><span class="badge">v0.1.0</span></div>
+</div></section>
+<section class="alt" id="overview"><div class="wrap"><h2 class="sec-title">Três capacidades ortogonais</h2><div class="cards-3">
+<article class="card"><h3>Evolução e seleção</h3><p>Etapas, níveis, vistas e deltas em um registro reutilizável.</p></article>
+<article class="card"><h3>Composição</h3><p>Painéis posicionados manualmente, âncoras e ligações cruzadas.</p></article>
+<article class="card"><h3>Comparação</h3><p>Compare ocorrências visíveis pela identidade, não pelo rótulo.</p></article>
+</div></div></section>
+<section id="manual"><div class="wrap"><h2 class="sec-title">Manual</h2><p>Manual em PDF (inglês), com instruções de instalação, exemplos, referência completa, testes e implementação documentada.</p><p><a class="btn btn-primary" href="../manual.pdf">Abrir manual (PDF)</a></p></div></section>
+<section class="alt" id="gallery"><div class="wrap"><h2 class="sec-title">Galeria de exemplos</h2><article class="card mv-example"><h3>Mínimo: estágios e correspondência</h3><img src="../gallery/minimal.png" alt="Mínimo: estágios e correspondência"><details><summary>Código LaTeX</summary><pre><code>\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{system}
+  \MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+  \MVNode[from=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+  \MVEdge{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+\end{MVModel}
+\MVRender[stage=1]{system}[monochrome]
+\qquad
+\begin{MVCompose}
+  \MVPanel[stage=1]{before}{system}{(0,0)}
+  \MVPanel[stage=2]{after}{system}{(3,0)}
+  \MVCorrespond[route=straight]{before}{after}{same ID}
+\end{MVCompose}
+\end{document}
+</code></pre><a href="../gallery/minimal.tex">.tex</a></details></article><article class="card mv-example"><h3>Complexo: diferenças, níveis e perspectivas</h3><img src="../gallery/complex.png" alt="Complexo: diferenças, níveis e perspectivas"><details><summary>Código LaTeX</summary><pre><code>\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{system}
+  \MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+  \MVNode[from=2,until=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+  \MVNode[from=3,level=2,views={detail}]{c}{C}{\BasicNode[at={(2,0)}]{c}}
+  \MVNode[only={2,3},except={3},level=2]{d}{D}{\BasicNode[at={(0,-1.3)}]{d}}
+  \MVEdge{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+  \MVEdge{ac}{a}{c}{}{\BasicEdge{ac}{a}{c}}
+\end{MVModel}
+\MVStageLabel{system}{a}{2}{A revised}
+\begin{MVCompose}
+  \MVPanel[stage=1]{one}{system}{(0,0)}
+  \MVPanel[stage=2,level=2]{two}{system}{(4,0)}[0.85]
+  \MVPanel[stage=3,level=2,view=detail]{three}{system}{(8.5,0)}[0.85]
+  \MVCorrespond[style={dashed},route=straight]{one}{two}{id a}
+  \MVCorrespond[style={dashed},route=uup,detour=9mm]{two}{three}{id a}[north][north]
+\end{MVCompose}
+\end{document}
+</code></pre><a href="../gallery/complex.tex">.tex</a></details></article><article class="card mv-example"><h3>Petri: mudança de marcação e duas notações</h3><img src="../gallery/petri.png" alt="Petri: mudança de marcação e duas notações"><details><summary>Código LaTeX</summary><pre><code>\ifdefined\directlua
+  \IfFileExists{luatex85.sty}
+    {\documentclass[border=5pt]{standalone}}
+    {\documentclass{article}\pagestyle{empty}}
+\else
+  \documentclass[border=5pt]{standalone}
+\fi
+\usepackage{modeltex-basic,modeltex-petri,modeltex-multiview}
+\begin{document}
+\begin{MVModel}{net}
+  \MVNode{p}{Waiting}{\PetriPlace[at={(0,0)},tokens=1]{p}}
+  \MVNode{t}{Serve}{\PetriTransition[at={(1.6,0)}]{t}}
+  \MVNode{q}{Done}{\PetriPlace[at={(3.2,0)}]{q}}
+  \MVEdge{pt}{p}{t}{}{\PetriArc{p}{t}}
+  \MVEdge{tq}{t}{q}{}{\PetriArc{t}{q}}
+  \MVNode[from=3,level=2]{r}{Retry}{\PetriTransition[at={(1.6,-1.8)}]{r}}
+  \MVEdge{qr}{q}{r}{}{\PetriArc{q}{r}}
+  \MVEdge{rp}{r}{p}{}{\PetriArc{r}{p}}
+\end{MVModel}
+\MVStageRenderer{net}{p}{2}{\PetriPlace[at={(0,0)},tokens=0]{p}}
+\MVStageRenderer{net}{q}{2}{\PetriPlace[at={(3.2,0)},tokens=1]{q}}
+\begin{MVModel}{concept}
+  \MVNode{p}{Request}{\BasicNode[at={(0,0)}]{p}}
+\end{MVModel}
+\begin{MVCompose}
+  \MVPanel{conceptual}{concept}{(0,0)}
+  \MVPanel[stage=1]{initial}{net}{(3,0)}
+  \MVPanel[stage=3,level=2]{after}{net}{(8,0)}[0.85]
+  \MVLink[route=straight]{conceptual::p.east}{initial::p.west}{refines}
+  \MVLink[style={dashed},route=straight]{initial::q.east}{after::p.west}{next}
+\end{MVCompose}
+\end{document}
+</code></pre><a href="../gallery/petri.tex">.tex</a></details></article></div></section>
+<section id="quick-reference"><div class="wrap"><h2 class="sec-title">Referência rápida</h2><table class="mv-reference"><tbody><tr><th scope="row"><code>MVModel / MVNode / MVEdge</code></th><td>Declare o modelo uma vez, com IDs estáveis e comandos nativos de desenho.</td></tr><tr><th scope="row"><code>MVRender</code></th><td>Selecione stage, level e view; sem alterar o modelo.</td></tr><tr><th scope="row"><code>MVStageLabel / MVStageRenderer</code></th><td>Defina deltas cumulativos em rótulos e comandos de renderização.</td></tr><tr><th scope="row"><code>MVCompose / MVPanel</code></th><td>Coloque vistas em posições e escalas explícitas.</td></tr><tr><th scope="row"><code>MVLink / MVCorrespond</code></th><td>Ligue ocorrências por âncoras qualificadas ou por identidade compartilhada.</td></tr><tr><th scope="row"><code>MVCompare / MVDiffCount / MVDiffIDs</code></th><td>Compare ocorrências adicionadas, removidas, alteradas e inalteradas.</td></tr><tr><th scope="row"><code>MVCount / MVAssertCount / MVAssertDiff / MVForget</code></th><td>Consulte, teste e descarte registros.</td></tr></tbody></table><p>A versão inicial suporta nós e arestas binárias. O pacote não infere semântica, não simula redes de Petri, não cria layout automático e não modifica outros pacotes.</p></div></section>
+<section id="references"><div class="wrap"><h2 class="sec-title">Referências, Padrões e Ferramentas</h2><ul><li><a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG Diagram Definition 1.1</a> (2015)</li><li><a href="https://github.com/xexeo/ModelTeX-base" target="_blank" rel="noopener">ModelTeX-base</a></li><li><a href="https://ctan.org/pkg/pgf" target="_blank" rel="noopener">PGF/TikZ</a></li></ul></div></section>
+</main><script src="https://xexeo.github.io/assets/header.js" defer></script><script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script><script src="https://xexeo.github.io/assets/footer.js" defer></script></body></html>
