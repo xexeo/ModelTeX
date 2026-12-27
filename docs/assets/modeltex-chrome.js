@@ -107,6 +107,7 @@
     { slug: 'modeltex-opm',          short: 'OPM',             full: 'modeltex-opm',          url: 'https://xexeo.github.io/ModelTeX-opm/',          hasPt: true },
     { slug: 'modeltex-organogram', short: 'Organogram',      full: 'modeltex-organogram', url: 'https://xexeo.github.io/ModelTeX-organogram/', hasPt: true },
     { slug: 'modeltex-ovm',        short: 'OVM',             full: 'modeltex-ovm',        url: 'https://xexeo.github.io/ModelTeX-ovm/',        hasPt: true },
+    { slug: 'modeltex-palette', short: 'palette', full: 'modeltex-palette', url: 'https://xexeo.github.io/ModelTeX/palette/', hasPt: true },
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',        full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
     { slug: 'modeltex-petri',      short: 'Petri/CPN',       full: 'modeltex-petri',      url: 'https://xexeo.github.io/ModelTeX-petri/',      hasPt: true },
     { slug: 'modeltex-pipeline',   short: 'Pipeline',        full: 'modeltex-pipeline',   url: 'https://xexeo.github.io/ModelTeX-pipeline/',   hasPt: true },

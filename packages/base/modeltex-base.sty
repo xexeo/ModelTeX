@@ -461,10 +461,308 @@
 \newcommand*\ModelTeXDiagramName{}
 \NewDocumentCommand \ModelTeXMonochrome {}
   {\bool_set_true:N \l__modeltex_monochrome_bool}
+\NewExpandableDocumentCommand \ModelTeXIfMonochromeTF {+m +m}
+  {\bool_if:NTF \l__modeltex_monochrome_bool {#1} {#2}}
+\tl_new:N \l__mtxpal_active_tl
+\tl_new:N \l__mtxpal_tone_tl
+\tl_set:Nn \l__mtxpal_active_tl {modeltex}
+\tl_set:Nn \l__mtxpal_tone_tl {standard}
+\prop_new:N \g__mtxpal_tone_default_prop
+\prop_new:N \g__mtxpal_size_prop
+\tl_new:N \l__mtxpal_tmpa_tl
+\tl_new:N \l__mtxpal_tmpb_tl
+\tl_new:N \l__mtxpal_col_tl
+\tl_new:N \l__mtxpal_bg_tl
+\tl_new:N \l__mtxpal_fg_tl
+\tl_new:N \l__mtxpal_bd_tl
+\tl_new:N \l__mtxpal_mu_tl
+\tl_new:N \l__mtxpal_opt_tone_tl
+\int_new:N \l__mtxpal_idx_int
+\int_new:N \l__mtxpal_len_int
+\regex_const:Nn \c__mtxpal_hex_regex { \A [0-9A-Fa-f]{6} \Z }
+\regex_const:Nn \c__mtxpal_prefix_hex_regex { \A (?:HTML:|hex:|HEX:) ([0-9A-Fa-f]{6}) \Z }
+\regex_const:Nn \c__mtxpal_int_regex { \A [0-9]+ \Z }
+\cs_new_protected:Npn \__mtxpal_define_xcolor:nn #1#2
+  {
+    \tl_set:Nx \l__mtxpal_col_tl { \tl_trim_spaces:n {#2} }
+    \tl_if_head_eq_meaning:VNT \l__mtxpal_col_tl \#
+      { \tl_set:Nx \l__mtxpal_col_tl { \tl_tail:N \l__mtxpal_col_tl } }
+    \regex_match:NVTF \c__mtxpal_hex_regex \l__mtxpal_col_tl
+      { \exp_args:NnnV \definecolor {#1} {HTML} \l__mtxpal_col_tl }
+      {
+        \regex_replace_once:NnNTF \c__mtxpal_prefix_hex_regex { \1 } \l__mtxpal_col_tl
+          { \exp_args:NnnV \definecolor {#1} {HTML} \l__mtxpal_col_tl }
+          { \exp_args:NnV \colorlet {#1} \l__mtxpal_col_tl }
+      }
+  }
+\cs_generate_variant:Nn \__mtxpal_define_xcolor:nn { xV, xx, xn }
+\cs_new_protected:Npn \__mtxpal_apply_tone:nnn #1#2#3
+  {
+    \str_case:VnF \l__mtxpal_tone_tl
+      {
+        {pastel} { \colorlet{#2}{#1!14!white} \colorlet{#3}{#1!68!black} }
+        {muted}  { \colorlet{mtxPal@tone@tmp}{#1!62!gray} \colorlet{#2}{mtxPal@tone@tmp!20!white} \colorlet{#3}{mtxPal@tone@tmp!80!black} }
+        {vivid}  { \colorlet{#2}{#1!34!white} \colorlet{#3}{#1!92!black} }
+        {solid}  { \colorlet{#2}{#1} \colorlet{#3}{#1!72!black} }
+        {print}  { \colorlet{#2}{black!8!white} \colorlet{#3}{black} }
+      }
+      { \colorlet{#2}{#1!22!white} \colorlet{#3}{#1!82!black} }
+  }
+\cs_generate_variant:Nn \__mtxpal_apply_tone:nnn { xxx, xnn }
+\cs_new_protected:Npn \__mtxpal_bind_role_alias:nn #1#2
+  {
+    \cs_if_exist:cTF { \string\color @mtxPalRole@\l__mtxpal_active_tl @#1 }
+      { \colorlet{#2}{mtxPalRole@\l__mtxpal_active_tl @#1} }
+      {
+        \str_case:nn {#1}
+          {
+            {background}{\colorlet{#2}{white}}
+            {foreground}{\colorlet{#2}{black}}
+            {border}    {\colorlet{#2}{black!35}}
+            {muted}     {\colorlet{#2}{black!55}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__mtxpal_bind_sem_slot:nn #1#2
+  {
+    \cs_if_exist:cTF { \string\color @mtxPalRole@\l__mtxpal_active_tl @#1 }
+      { \colorlet{#2}{mtxPalRole@\l__mtxpal_active_tl @#1} }
+      {
+        \str_case:nn {#1}
+          {
+            {primary}  {\colorlet{#2}{mtxColor1}}
+            {secondary}{\colorlet{#2}{mtxColor2}}
+            {accent}   {\colorlet{#2}{mtxColor3}}
+            {info}     {\colorlet{#2}{mtxColor1}}
+            {success}  {\colorlet{#2}{mtxColor2}}
+            {warning}  {\colorlet{#2}{mtxColor3}}
+            {danger}   {\colorlet{#2}{mtxColor5}}
+            {neutral}  {\colorlet{#2}{mtxMuted}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__mtxpal_bind_active:
+  {
+    \prop_get:NVNF \g__mtxpal_size_prop \l__mtxpal_active_tl \l__mtxpal_tmpa_tl
+      { \tl_set:Nn \l__mtxpal_tmpa_tl {1} }
+    \int_set:Nn \l__mtxpal_len_int { \l__mtxpal_tmpa_tl }
+    \__mtxpal_bind_role_alias:nn {background} {mtxBackground}
+    \__mtxpal_bind_role_alias:nn {foreground} {mtxForeground}
+    \__mtxpal_bind_role_alias:nn {border}     {mtxBorder}
+    \__mtxpal_bind_role_alias:nn {muted}      {mtxMuted}
+    \colorlet{mtxbg}{mtxBackground}
+    \colorlet{mtxfg}{mtxForeground}
+    \int_step_inline:nn {12}
+      {
+        \int_set:Nn \l__mtxpal_idx_int { \int_mod:nn { ##1 - 1 } { \l__mtxpal_len_int } + 1 }
+        \tl_set:Nx \l__mtxpal_tmpb_tl { mtxPal@\l__mtxpal_active_tl @\int_use:N \l__mtxpal_idx_int }
+        \exp_args:NnV \colorlet { mtxColor##1 } \l__mtxpal_tmpb_tl
+        \__mtxpal_apply_tone:xnn { \l__mtxpal_tmpb_tl } { mtxFill##1 } { mtxStroke##1 }
+      }
+    \__mtxpal_bind_sem_slot:nn {primary}   {mtxPrimary}
+    \__mtxpal_bind_sem_slot:nn {secondary} {mtxSecondary}
+    \__mtxpal_bind_sem_slot:nn {accent}    {mtxAccent}
+    \__mtxpal_bind_sem_slot:nn {info}      {mtxInfo}
+    \__mtxpal_bind_sem_slot:nn {success}   {mtxSuccess}
+    \__mtxpal_bind_sem_slot:nn {warning}   {mtxWarning}
+    \__mtxpal_bind_sem_slot:nn {danger}    {mtxDanger}
+    \__mtxpal_bind_sem_slot:nn {neutral}   {mtxNeutral}
+    \seq_if_exist:cT { g__mtxpal_roles_\l__mtxpal_active_tl _seq }
+      {
+        \seq_map_inline:cn { g__mtxpal_roles_\l__mtxpal_active_tl _seq }
+          {
+            \__mtxpal_apply_tone:xxx
+              { mtxPalRole@\l__mtxpal_active_tl @##1 }
+              { mtxPalRoleFill@\l__mtxpal_active_tl @##1 }
+              { mtxPalRoleStroke@\l__mtxpal_active_tl @##1 }
+          }
+      }
+  }
+\keys_define:nn { modeltex-palette / define }
+  {
+    background .tl_set:N = \l__mtxpal_bg_tl,
+    foreground .tl_set:N = \l__mtxpal_fg_tl,
+    border     .tl_set:N = \l__mtxpal_bd_tl,
+    muted      .tl_set:N = \l__mtxpal_mu_tl,
+    tone       .tl_set:N = \l__mtxpal_opt_tone_tl,
+  }
+\NewDocumentCommand \ModelTeXDefinePalette { O{} m m }
+  {
+    \tl_set:Nn \l__mtxpal_bg_tl {white}
+    \tl_set:Nn \l__mtxpal_fg_tl {black}
+    \tl_set:Nn \l__mtxpal_bd_tl {black!35}
+    \tl_set:Nn \l__mtxpal_mu_tl {black!55}
+    \tl_clear:N \l__mtxpal_opt_tone_tl
+    \keys_set:nn { modeltex-palette / define } {#1}
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@background } \l__mtxpal_bg_tl
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@foreground } \l__mtxpal_fg_tl
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@border }     \l__mtxpal_bd_tl
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@muted }      \l__mtxpal_mu_tl
+    \tl_if_empty:NF \l__mtxpal_opt_tone_tl
+      { \prop_gput:NnV \g__mtxpal_tone_default_prop {#2} \l__mtxpal_opt_tone_tl }
+    \int_zero:N \l__mtxpal_idx_int
+    \clist_map_inline:nn {#3}
+      {
+        \int_incr:N \l__mtxpal_idx_int
+        \__mtxpal_define_xcolor:xn { mtxPal@#2@\int_use:N \l__mtxpal_idx_int } {##1}
+      }
+    \prop_gput:Nnx \g__mtxpal_size_prop {#2} { \int_use:N \l__mtxpal_idx_int }
+  }
+\cs_new_protected:Npn \__mtxpal_parse_pair:nn #1#2
+  { \__mtxpal_split_eq:nw {#1} #2 = \q_stop }
+\cs_new_protected:Npn \__mtxpal_split_eq:nw #1#2=#3\q_stop
+  {
+    \tl_set:Nx \l__mtxpal_tmpa_tl { \tl_trim_spaces:n {#2} }
+    \tl_set:Nx \l__mtxpal_tmpb_tl { \tl_trim_spaces:n {#3} }
+    \regex_replace_once:nnN { =\Z } {} \l__mtxpal_tmpb_tl
+    \tl_set:Nx \l__mtxpal_tmpb_tl { \tl_trim_spaces:V \l__mtxpal_tmpb_tl }
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#1@\l__mtxpal_tmpa_tl } \l__mtxpal_tmpb_tl
+    \str_case:VnF \l__mtxpal_tmpa_tl
+      { {background}{} {foreground}{} {border}{} {muted}{} }
+      {
+        \seq_gput_right:cV { g__mtxpal_roles_#1_seq } \l__mtxpal_tmpa_tl
+        \int_incr:N \l__mtxpal_idx_int
+        \__mtxpal_define_xcolor:xV { mtxPal@#1@\int_use:N \l__mtxpal_idx_int } \l__mtxpal_tmpb_tl
+      }
+  }
+\NewDocumentCommand \ModelTeXDefineSemanticPalette { O{} m m }
+  {
+    \tl_set:Nn \l__mtxpal_bg_tl {white}
+    \tl_set:Nn \l__mtxpal_fg_tl {black}
+    \tl_set:Nn \l__mtxpal_bd_tl {black!35}
+    \tl_set:Nn \l__mtxpal_mu_tl {black!55}
+    \tl_clear:N \l__mtxpal_opt_tone_tl
+    \keys_set:nn { modeltex-palette / define } {#1}
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@background } \l__mtxpal_bg_tl
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@foreground } \l__mtxpal_fg_tl
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@border }     \l__mtxpal_bd_tl
+    \__mtxpal_define_xcolor:xV { mtxPalRole@#2@muted }      \l__mtxpal_mu_tl
+    \tl_if_empty:NF \l__mtxpal_opt_tone_tl
+      { \prop_gput:NnV \g__mtxpal_tone_default_prop {#2} \l__mtxpal_opt_tone_tl }
+    \seq_gclear_new:c { g__mtxpal_roles_#2_seq }
+    \int_zero:N \l__mtxpal_idx_int
+    \clist_map_inline:nn {#3} { \__mtxpal_parse_pair:nn {#2} {##1} }
+    \int_compare:nNnT { \l__mtxpal_idx_int } = { 0 }
+      { \int_set:Nn \l__mtxpal_idx_int {1} \__mtxpal_define_xcolor:xn { mtxPal@#2@1 } {1F6FB2} }
+    \prop_gput:Nnx \g__mtxpal_size_prop {#2} { \int_use:N \l__mtxpal_idx_int }
+  }
+\cs_new_protected:Npn \__mtxpal_derive_pair:nn #1#2
+  { \__mtxpal_derive_split:nw {#1} #2 = \q_stop }
+\cs_new_protected:Npn \__mtxpal_derive_split:nw #1#2=#3\q_stop
+  {
+    \tl_set:Nx \l__mtxpal_tmpa_tl { \tl_trim_spaces:n {#2} }
+    \tl_set:Nx \l__mtxpal_tmpb_tl { \tl_trim_spaces:n {#3} }
+    \regex_replace_once:nnN { =\Z } {} \l__mtxpal_tmpb_tl
+    \tl_set:Nx \l__mtxpal_tmpb_tl { \tl_trim_spaces:V \l__mtxpal_tmpb_tl }
+    \regex_match:NVTF \c__mtxpal_int_regex \l__mtxpal_tmpa_tl
+      { \__mtxpal_define_xcolor:xV { mtxPal@#1@\l__mtxpal_tmpa_tl } \l__mtxpal_tmpb_tl }
+      { \__mtxpal_define_xcolor:xV { mtxPalRole@#1@\l__mtxpal_tmpa_tl } \l__mtxpal_tmpb_tl }
+  }
+\NewDocumentCommand \ModelTeXDerivePalette { O{} m m m }
+  {
+    \prop_get:NnNF \g__mtxpal_size_prop {#3} \l__mtxpal_tmpa_tl
+      { \PackageError{modeltex-base}{Unknown~base~palette~`#3'}{}\tl_set:Nn \l__mtxpal_tmpa_tl {1} }
+    \int_set:Nn \l__mtxpal_len_int { \l__mtxpal_tmpa_tl }
+    \prop_gput:Nnx \g__mtxpal_size_prop {#2} { \int_use:N \l__mtxpal_len_int }
+    \clist_map_inline:nn {background,foreground,border,muted}
+      {
+        \cs_if_exist:cT { \string\color @mtxPalRole@#3@##1 }
+          { \colorlet{mtxPalRole@#2@##1}{mtxPalRole@#3@##1} }
+      }
+    \int_step_inline:nn { \l__mtxpal_len_int }
+      { \colorlet{mtxPal@#2@##1}{mtxPal@#3@##1} }
+    \seq_if_exist:cT { g__mtxpal_roles_#3_seq }
+      {
+        \seq_gclear_new:c { g__mtxpal_roles_#2_seq }
+        \seq_map_inline:cn { g__mtxpal_roles_#3_seq }
+          {
+            \seq_gput_right:cn { g__mtxpal_roles_#2_seq } {##1}
+            \colorlet{mtxPalRole@#2@##1}{mtxPalRole@#3@##1}
+          }
+      }
+    \tl_clear:N \l__mtxpal_bg_tl \tl_clear:N \l__mtxpal_fg_tl
+    \tl_clear:N \l__mtxpal_bd_tl \tl_clear:N \l__mtxpal_mu_tl
+    \tl_clear:N \l__mtxpal_opt_tone_tl
+    \keys_set:nn { modeltex-palette / define } {#1}
+    \tl_if_empty:NF \l__mtxpal_bg_tl { \__mtxpal_define_xcolor:xV { mtxPalRole@#2@background } \l__mtxpal_bg_tl }
+    \tl_if_empty:NF \l__mtxpal_fg_tl { \__mtxpal_define_xcolor:xV { mtxPalRole@#2@foreground } \l__mtxpal_fg_tl }
+    \tl_if_empty:NF \l__mtxpal_bd_tl { \__mtxpal_define_xcolor:xV { mtxPalRole@#2@border }     \l__mtxpal_bd_tl }
+    \tl_if_empty:NF \l__mtxpal_mu_tl { \__mtxpal_define_xcolor:xV { mtxPalRole@#2@muted }      \l__mtxpal_mu_tl }
+    \tl_if_empty:NF \l__mtxpal_opt_tone_tl
+      { \prop_gput:NnV \g__mtxpal_tone_default_prop {#2} \l__mtxpal_opt_tone_tl }
+    \clist_map_inline:nn {#4} { \__mtxpal_derive_pair:nn {#2} {##1} }
+  }
+\NewDocumentCommand \ModelTeXUsePalette { m }
+  {
+    \prop_if_in:NnTF \g__mtxpal_size_prop {#1}
+      {
+        \tl_set:Nn \l__mtxpal_active_tl {#1}
+        \prop_get:NnNT \g__mtxpal_tone_default_prop {#1} \l__mtxpal_tmpa_tl
+          { \tl_set_eq:NN \l__mtxpal_tone_tl \l__mtxpal_tmpa_tl }
+        \__mtxpal_bind_active:
+      }
+      { \PackageError{modeltex-base}{Unknown~palette~`#1'}{Load~modeltex-palette~or~define~it~with~\string\ModelTeXDefinePalette.} }
+  }
+\NewDocumentCommand \ModelTeXUseTone { m }
+  {
+    \tl_set:Ne \l__mtxpal_tone_tl {#1}
+    \tl_set:Nx \l__mtxpal_tone_tl { \tl_trim_spaces:V \l__mtxpal_tone_tl }
+    \str_case:VnF \l__mtxpal_tone_tl
+      { {standard}{} {pastel}{} {muted}{} {vivid}{} {solid}{} {print}{} }
+      { \PackageError{modeltex-base}{Unknown~tone~`\l__mtxpal_tone_tl'~(use~standard,pastel,muted,vivid,solid,print)}{} }
+    \__mtxpal_bind_active:
+  }
+\keys_define:nn { modeltex-palette / set }
+  { tone .tl_set:N = \l__mtxpal_opt_tone_tl }
+\NewDocumentCommand \ModelTeXSetPalette { O{} m }
+  {
+    \tl_clear:N \l__mtxpal_opt_tone_tl
+    \keys_set:nn { modeltex-palette / set } {#1}
+    \ModelTeXUsePalette{#2}
+    \tl_if_empty:NF \l__mtxpal_opt_tone_tl { \ModelTeXUseTone{\l__mtxpal_opt_tone_tl} }
+  }
+\cs_new:Npn \__mtxpal_slot_num:n #1
+  { \int_eval:n { \int_mod:nn { (#1) - 1 } { 12 } + 1 } }
+\newcommand*\ModelTeXPaletteColor[1]{%
+  \ModelTeXIfMonochromeTF{black}{mtxColor\__mtxpal_slot_num:n{#1}}}
+\newcommand*\ModelTeXPaletteFill[1]{%
+  \ModelTeXIfMonochromeTF{white}{mtxFill\__mtxpal_slot_num:n{#1}}}
+\newcommand*\ModelTeXPaletteStroke[1]{%
+  \ModelTeXIfMonochromeTF{black}{mtxStroke\__mtxpal_slot_num:n{#1}}}
+\newcommand*\ModelTeXPaletteRole[1]{%
+  \ModelTeXIfMonochromeTF{black}{%
+    \cs_if_exist:cTF { \string\color @mtxPalRole@\l__mtxpal_active_tl @#1 }
+      { mtxPalRole@\l__mtxpal_active_tl @#1 }
+      { mtxPrimary }%
+  }}
+\NewExpandableDocumentCommand \ModelTeXPaletteRoleFill { m }
+  {
+    \ModelTeXIfMonochromeTF{white}{%
+      \cs_if_exist:cTF { \string\color @mtxPalRoleFill@\l__mtxpal_active_tl @#1 }
+        { mtxPalRoleFill@\l__mtxpal_active_tl @#1 }
+        { mtxFill1 }%
+    }
+  }
+\NewExpandableDocumentCommand \ModelTeXPaletteRoleStroke { m }
+  {
+    \ModelTeXIfMonochromeTF{black}{%
+      \cs_if_exist:cTF { \string\color @mtxPalRoleStroke@\l__mtxpal_active_tl @#1 }
+        { mtxPalRoleStroke@\l__mtxpal_active_tl @#1 }
+        { mtxStroke1 }%
+    }
+  }
+\newcommand*\ModelTeXPaletteShade[1]{%
+  \ModelTeXIfMonochromeTF{black!#1!white}{%
+    mtxColor\int_eval:n { \int_max:nn {1} { \int_min:nn { \prop_item:NV \g__mtxpal_size_prop \l__mtxpal_active_tl } { \fp_to_int:n { ceil( (#1) * (\prop_item:NV \g__mtxpal_size_prop \l__mtxpal_active_tl) / 100 ) } } } }%
+  }}
+\ModelTeXDefinePalette{modeltex}{1F6FB2, 2E7D6B, D35400, 5B3FC4, C0392B, B7950B, 0F766E, 4F5D75}
+\ModelTeXSetPalette{modeltex}
 \pgfqkeys{/modeltex/diagram}{%
   kind/.code={\tl_set:Nn \l__modeltex_diag_kind_tl {#1}},
   name/.code={\tl_set:Nn \l__modeltex_diag_name_tl {#1}},
   monochrome/.code={\bool_set_true:N \l__modeltex_monochrome_bool},
+  palette/.code={\ModelTeXUsePalette{#1}},
+  tone/.code={\ModelTeXUseTone{#1}},
   .unknown/.code={\modeltex@appendopt\l__modeltex_diag_tikz_tl{#1}}}
 \NewDocumentEnvironment{modeltexdiagram}{O{}}
   {

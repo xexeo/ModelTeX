@@ -1,0 +1,101 @@
+%%
+%% This is file `modeltex-palette.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-palette.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Programa de Engenharia de Sistemas e Computação, COPPE
+%% Universidade Federal do Rio de Janeiro
+%% LPPL 1.3c — https://www.latex-project.org/lppl.txt
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-palette}[2026/12/27 v0.1.0 Curated color palettes, semantic themes, and swatch previews for ModelTeX]
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{modeltex-base}
+\ExplSyntaxOn
+
+\tl_new:N \l__mtxpal_sw_title_tl
+\tl_new:N \l__mtxpal_sw_tone_tl
+
+\keys_define:nn { modeltex-palette / swatch }
+  {
+    tone  .tl_set:N = \l__mtxpal_sw_tone_tl,
+    title .tl_set:N = \l__mtxpal_sw_title_tl,
+  }
+
+\NewDocumentCommand \ModelTeXPaletteSwatch { O{} m }
+  {
+    \group_begin:
+    \tl_set:Nn \l__mtxpal_sw_tone_tl {standard}
+    \tl_set:Nn \l__mtxpal_sw_title_tl {#2}
+    \keys_set:nn { modeltex-palette / swatch } {#1}
+    \ModelTeXSetPalette[tone=\l__mtxpal_sw_tone_tl]{#2}
+    \prop_get:NnNF \g__mtxpal_size_prop {#2} \l__mtxpal_tmpa_tl { \tl_set:Nn \l__mtxpal_tmpa_tl {1} }
+    \int_set:Nn \l__mtxpal_len_int { \l__mtxpal_tmpa_tl }
+    \begin{tikzpicture}[baseline=(title.base)]
+      \node[anchor=west,font=\sffamily\footnotesize\bfseries,text=mtxForeground,minimum~width=4.2cm,align=left] (title) at (0,0) {\l__mtxpal_sw_title_tl};
+      \int_step_inline:nn { \l__mtxpal_len_int }
+        {
+          \pgfmathsetmacro{\sx}{4.35 + (##1 - 1)*1.05}
+          \fill[mtxColor##1,rounded~corners=2.5pt] (\sx, 0.04) rectangle ++(0.92, 0.42);
+          \draw[mtxStroke##1,fill=mtxFill##1,line~width=0.8pt,rounded~corners=2.5pt] (\sx, -0.44) rectangle ++(0.92, 0.42);
+          \node[font=\sffamily\tiny,text=mtxForeground] at (\sx + 0.46, -0.23) {c##1};
+        }
+    \end{tikzpicture}
+    \group_end:
+  }
+
+\NewDocumentCommand \ModelTeXSemanticSwatch { O{} m }
+  {
+    \group_begin:
+    \tl_set:Nn \l__mtxpal_sw_tone_tl {pastel}
+    \tl_set:Nn \l__mtxpal_sw_title_tl {#2}
+    \keys_set:nn { modeltex-palette / swatch } {#1}
+    \ModelTeXSetPalette[tone=\l__mtxpal_sw_tone_tl]{#2}
+    \begin{tikzpicture}[baseline=(title.base)]
+      \node[anchor=west,font=\sffamily\footnotesize\bfseries,text=mtxForeground,minimum~width=3.2cm,align=left] (title) at (0,0) {\l__mtxpal_sw_title_tl};
+      \int_zero:N \l__mtxpal_idx_int
+      \seq_if_exist:cT { g__mtxpal_roles_#2_seq }
+        {
+          \seq_map_inline:cn { g__mtxpal_roles_#2_seq }
+            {
+              \pgfmathsetmacro{\sx}{3.35 + \int_use:N \l__mtxpal_idx_int * 2.15}
+              \draw[mtxPalRoleStroke@#2@##1,fill=mtxPalRoleFill@#2@##1,line~width=0.9pt,rounded~corners=3pt]
+                (\sx, -0.34) rectangle ++(2.00, 0.68);
+              \node[font=\sffamily\scriptsize\bfseries,text=mtxForeground] at (\sx + 1.00, 0) {##1};
+              \int_incr:N \l__mtxpal_idx_int
+            }
+        }
+    \end{tikzpicture}
+    \group_end:
+  }
+
+\ModelTeXDefinePalette{okabe-ito}{E69F00, 56B4E9, 009E73, F0E442, 0072B2, D55E00, CC79A7, 333333}
+\ModelTeXDefinePalette{tol-bright}{4477AA, EE6677, 228833, CCBB44, 66CCEE, AA3377, BBBBBB}
+\ModelTeXDefinePalette{tol-muted}{332288, 88CCEE, 44AA99, 117733, 999933, DDCC77, CC6677, 882255, AA4499}
+\ModelTeXDefinePalette{viridis}{440154, 443983, 31688E, 21918C, 35B779, 90D743, FDE725}
+\ModelTeXDefinePalette{cividis}{002051, 253F6E, 575D6D, 7C7B78, A59C74, D2C060, FDEA45}
+\ModelTeXDefinePalette{set2}{66C2A5, FC8D62, 8DA0CB, E78AC3, A6D854, FFD92F, E5C494, B3B3B3}
+\ModelTeXDefinePalette{dark2}{1B9E77, D95F02, 7570B3, E7298A, 66A61E, E6AB02, A6761D, 666666}
+\ModelTeXDefinePalette{paired}{1F78B4, A6CEE3, 33A02C, B2DF8A, E31A1C, FB9A99, FF7F00, FDBF6F}
+\ModelTeXDefinePalette[tone=pastel]{pastel}{6FA8DC, 93C47D, F6B26B, C27BA0, E06666, 76A5AF, FFD966, 8E7CC3}
+\ModelTeXDefinePalette{blues}{08306B, 08519C, 2171B5, 4292C6, 6BAED6, 9ECAE1, C6DBEF}
+\ModelTeXDefinePalette{earth}{5C4033, 8B5A2B, B87333, D4A373, 6B705C, A5A58D, 3D5A80}
+\ModelTeXDefinePalette{grayscale}{1F2937, 4B5563, 6B7280, 9CA3AF, B8C0CC, D1D5DB}
+\ModelTeXDefinePalette[background=0F172A,foreground=F8FAFC,border=334155,muted=94A3B8]{dark-slide}{38BDF8, FBBF24, 34D399, F472B6, A78BFA, FB923C}
+\ModelTeXDefineSemanticPalette[tone=pastel]{uml-color}{
+  moment-interval=EC4899, role=EAB308, party-place-thing=22C55E, description=3B82F6
+}
+\ModelTeXDefineSemanticPalette[tone=pastel]{archimate}{
+  motivation=A855F7, strategy=D97706, business=EAB308, application=38BDF8, technology=4ADE80, implementation=FB7185
+}
+\ModelTeXDefineSemanticPalette[tone=pastel]{bpmn-classic}{
+  start=16A34A, intermediate=D97706, end=DC2626, activity=2563EB, gateway=CA8A04, artifact=64748B
+}
+
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-palette.sty'.
