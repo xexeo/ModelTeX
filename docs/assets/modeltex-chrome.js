@@ -49,6 +49,7 @@
     { slug: 'modeltex-cmmn', short: 'CMMN', full: 'modeltex-cmmn', url: 'https://xexeo.github.io/ModelTeX-cmmn/', hasPt: true },
     { slug: 'modeltex-compiler', short: 'Compiler IR', full: 'modeltex-compiler', url: 'https://xexeo.github.io/ModelTeX/compiler/', hasPt: true },
     { slug: 'modeltex-concept',    short: 'Concept',         full: 'modeltex-concept',    url: 'https://xexeo.github.io/ModelTeX-concept/',    hasPt: true },
+    { slug: 'modeltex-consulting', short: 'Consulting', full: 'modeltex-consulting', url: 'https://xexeo.github.io/ModelTeX/consulting/', hasPt: true },
     { slug: 'modeltex-contextmap', short: 'Context Map',     full: 'modeltex-contextmap', url: 'https://xexeo.github.io/ModelTeX-contextmap/', hasPt: true },
     { slug: 'modeltex-datastructures', short: 'Data Structures', full: 'modeltex-datastructures', url: 'https://xexeo.github.io/ModelTeX-datastructures/', hasPt: true },
     { slug: 'modeltex-datavault', short: 'Data Vault 2.0', full: 'modeltex-datavault', url: 'https://xexeo.github.io/ModelTeX/datavault/', hasPt: true },
