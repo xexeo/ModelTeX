@@ -1,0 +1,1634 @@
+% \iffalse meta-comment
+%
+% modeltex-argument.dtx -- Toulmin, Dung AF/BAF, and Structured Argument Maps with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-argument.ins
+%      to generate modeltex-argument.sty and modeltex-argument-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-argument.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-argument}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \emergencystretch=1.5em
+  \DocInput{modeltex-argument.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-argument.sty}
+% \title{The \textsf{modeltex-argument} package\\\large Toulmin Diagrams, Dung Argumentation Frameworks, and Structured Argument Maps with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-argument} typesets three complementary argumentation notations over the
+% OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}:
+% (1)~Toulmin's Model of Argument (\texttt{toulmindiagram}) following Toulmin (2003 [1958]),
+% providing Data/Grounds, Claim, Warrant, Backing, Modal Qualifier, and Rebuttal blocks
+% connected by \cs{ArgSo} (with inline modal qualifier pills and automatic midpoint anchors),
+% \cs{ArgSince}, \cs{ArgOnAccountOf}, and inhibitory \cs{ArgUnless} links;
+% (2)~Dung's Abstract and Bipolar Argumentation Frameworks (\texttt{dungdiagram}) following
+% Dung (1995) and Cayrol and Lagasquie-Schiex (2005), providing circular argument nodes with
+% semantic extension status (\texttt{in}, \texttt{out}, \texttt{undec}, \texttt{neutral}),
+% directed attack arrows (\cs{ArgAttack}), and bipolar support arrows (\cs{ArgSupport}); and
+% (3)~Structured Argument Maps (\texttt{argumentmap}), providing conclusions, premises,
+% objections, support and objection links, and linked co-premise brackets (\cs{ArgLinkedSupport}).
+% All three profiles support \cs{ModelTeXSetStyle}, semantic ports, domain binding, strict
+% pure black-and-white \texttt{monochrome} output, and dual-engine execution in
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Argumentation Profiles}
+%
+% Formal and informal argumentation research relies on three distinct visual traditions.
+% Toulmin's layout of arguments (Toulmin 2003 [1958]) exposes the internal inferential
+% anatomy of a single claim from Grounds/Data through Warrant, Backing, Modal Qualifier,
+% and Rebuttal. Abstract and Bipolar Argumentation Frameworks (Dung 1995; Cayrol and
+% Lagasquie-Schiex 2005) model conflict and support across interacting arguments together with
+% extension acceptability labels (\texttt{in}, \texttt{out}, \texttt{undec}). Structured Argument
+% Maps decompose complex debates into conclusions, independent convergent premises, linked
+% co-premises, and counter-arguments. \textsf{modeltex-argument} unifies all three profiles
+% over \textsf{modeltex-base} without requiring external graph-layout engines.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-argument} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, style registries, port resolution, and edge routing to
+% \textsf{modeltex-base}, while owning argumentation shape geometry, inline modal qualifier
+% pills, midpoint attachment coordinates, acceptability status styling, and co-premise brackets.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-argument}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-argument}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Claims, data, warrants, AF nodes, premises\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Node sizing, midpoint anchors, bracket offsets\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{toulmindiagram}, \texttt{dungdiagram}, \texttt{argumentmap}\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Data accent bars, qualifier pills, AF statuses, co-premise brackets\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Comparison of the Three Profiles}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Notation summary for the three argumentation profiles.}
+% \begin{tabular}{@{}p{2.1cm}p{3.0cm}p{3.0cm}p{3.1cm}@{}}
+% \toprule
+% \textbf{Aspect} & \textbf{Profile 1: Toulmin} & \textbf{Profile 2: Dung AF/BAF} & \textbf{Profile 3: Argument Map}\\
+% \midrule
+% Environment & \texttt{toulmindiagram} & \texttt{dungdiagram} & \texttt{argumentmap}\\
+% Diagram kind & \texttt{argument/toulmin} & \texttt{argument/dung} & \texttt{argument/map}\\
+% Nodes & \cs{ArgData}, \cs{ArgClaim}, \cs{ArgWarrant}, \cs{ArgBacking}, \cs{ArgQualifier}, \cs{ArgRebuttal} & \cs{ArgNode} (\texttt{in}, \texttt{out}, \texttt{undec}, \texttt{neutral}) & \cs{ArgConclusion}, \cs{ArgPremise}, \cs{ArgObjection}\\
+% Connectors & \cs{ArgSo}, \cs{ArgSince}, \cs{ArgOnAccountOf}, \cs{ArgUnless} & \cs{ArgAttack}, \cs{ArgSupport} & \cs{ArgSupportLink}, \cs{ArgObjectLink}, \cs{ArgLinkedSupport}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, Edge Cases, and Diagnostics}
+%
+% Every \texttt{toulmindiagram}, \texttt{dungdiagram}, and \texttt{argumentmap} environment
+% executes inside a local TeX group. Diagram options (\texttt{monochrome}, \texttt{name=},
+% and TikZ picture keys) never leak into subsequent diagrams or plain \texttt{tikzpicture}
+% environments. Shape and connector styling follows strict precedence: package TikZ base
+% style, then status/variant style (where applicable), then \cs{ModelTeXSetStyle} registry
+% entry, then per-element \texttt{shared style=}, then \texttt{monochrome} pure
+% black-and-white override (when active), and finally explicit per-element TikZ options.
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Midpoint coordinate and inline qualifier pill in \cs{ArgSo}:}
+%     \cs{ArgSo[qualifier=\{...\}]\{dataId\}\{claimId\}} records the midpoint coordinate
+%     \texttt{(<dataId>-<claimId>-mid)} along the horizontal stem between facing borders.
+%     When \texttt{qualifier=} is present, the midpoint sits on the left portion of the stem
+%     (\texttt{mid pos=0.28} by default) while the inline qualifier pill sits at
+%     \texttt{qualifier pos=0.64} so \cs{ArgSince} attaches cleanly without colliding with the pill.
+%   \item \textbf{Declaration-order independence fallback in \cs{ArgSince}:}
+%     If \cs{ArgSince} is called before \cs{ArgSo} creates \texttt{(<dataId>-<claimId>-mid)},
+%     \cs{ArgSince} falls back to the geometric midpoint between \meta{dataId} and \meta{claimId}.
+%   \item \textbf{Curved and self-loop edges in \cs{ArgAttack} / \cs{ArgSupport}:}
+%     Passing \texttt{bend left} or \texttt{bend right} automatically switches the underlying
+%     edge path from \texttt{--} to \texttt{to[bend left=...]} / \texttt{to[bend right=...]}.
+%     Self-attacks (\meta{fromId} equals \meta{toId}) render as clean loops automatically.
+%   \item \textbf{Orientation-aware co-premise brackets in \cs{ArgLinkedSupport}:}
+%     \cs{ArgLinkedSupport} supports two or more co-premises in either conclusion-above or
+%     conclusion-below layouts, adjusting the horizontal bracket and \texttt{+} badge
+%     automatically.
+%   \item \textbf{Strict B\&W differentiation in \texttt{monochrome}:}
+%     Every shape and Dung extension status (\texttt{in} thick solid, \texttt{out} dashed with
+%     subtle tag, \texttt{undec} dotted, \texttt{neutral} standard) remains distinguishable
+%     using strictly black and white strokes and fills.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, and
+%     undeclared endpoints (including all three nodes of \cs{ArgSince} and all co-premises of
+%     \cs{ArgLinkedSupport}) fail during phase~1 validation in \textsf{modeltex-base} and
+%     suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Toulmin Argument}
+%
+% A minimal Toulmin layout pairs Data, Claim, Warrant, and an inline Modal Qualifier.
+%
+% \begin{modeltexmanualexample}
+% \begin{toulmindiagram}
+%   \ArgData[at={(0,0)}]{d1}{Sensor reading exceeds 95\%}
+%   \ArgClaim[at={(7.6,0)}]{c1}{Failover must trigger}
+%   \ArgWarrant[at={(3.4,-2.2)}]{w1}{Readings above 95\% indicate overload}
+%   \ArgSo[qualifier={Usually}]{d1}{c1}
+%   \ArgSince{w1}{d1}{c1}
+% \end{toulmindiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{toulmindiagram}
+%   \ArgData[at={(0,0)}]{d1}{Sensor reading exceeds 95\%}
+%   \ArgClaim[at={(7.6,0)}]{c1}{Failover must trigger}
+%   \ArgWarrant[at={(3.4,-2.2)}]{w1}{Readings above 95\% indicate overload}
+%   \ArgSo[qualifier={Usually}]{d1}{c1}
+%   \ArgSince{w1}{d1}{c1}
+% \end{toulmindiagram}}
+% \end{center}
+%
+% \subsection{Complete Toulmin Argument: Harry in Bermuda}
+%
+% Toulmin's canonical legal-status example exercises all six components---Data, Claim, Warrant,
+% Backing, inline Modal Qualifier, and Rebuttal---plus all four canonical connectors.
+%
+% \begin{modeltexmanualexample}
+% \begin{toulmindiagram}
+%   \ArgData[at={(0,0)},text width=3.2cm]{d}{Harry was born in Bermuda}
+%   \ArgClaim[at={(8.8,0)},text width=3.2cm]{c}{Harry is a British subject}
+%   \ArgWarrant[at={(3.2,-2.4)},text width=4.0cm]{w}{A man born in Bermuda will generally be a British subject}
+%   \ArgBacking[at={(3.2,-4.7)},text width=4.0cm]{b}{British Nationality Acts and statutory provisions}
+%   \ArgRebuttal[at={(8.8,-2.4)},text width=3.4cm]{r}{Both his parents were aliens or he became a naturalized American}
+%   \ArgSo[qualifier={Presumably}]{d}{c}
+%   \ArgSince{w}{d}{c}
+%   \ArgOnAccountOf{b}{w}
+%   \ArgUnless{r}{c}
+% \end{toulmindiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{toulmindiagram}
+%   \ArgData[at={(0,0)},text width=3.2cm]{d}{Harry was born in Bermuda}
+%   \ArgClaim[at={(8.8,0)},text width=3.2cm]{c}{Harry is a British subject}
+%   \ArgWarrant[at={(3.2,-2.4)},text width=4.0cm]{w}{A man born in Bermuda will generally be a British subject}
+%   \ArgBacking[at={(3.2,-4.7)},text width=4.0cm]{b}{British Nationality Acts and statutory provisions}
+%   \ArgRebuttal[at={(8.8,-2.4)},text width=3.4cm]{r}{Both his parents were aliens or he became a naturalized American}
+%   \ArgSo[qualifier={Presumably}]{d}{c}
+%   \ArgSince{w}{d}{c}
+%   \ArgOnAccountOf{b}{w}
+%   \ArgUnless{r}{c}
+% \end{toulmindiagram}}
+% \end{center}
+%
+% \subsection{Dung Abstract \& Bipolar Argumentation Framework}
+%
+% \texttt{dungdiagram} models attack graphs (Dung 1995) and bipolar support edges (Cayrol
+% and Lagasquie-Schiex 2005) with grounded/preferred extension status styling.
+%
+% \begin{modeltexmanualexample}
+% \begin{dungdiagram}
+%   \ArgNode[at={(0,0)},status=in]{a}{$a$}
+%   \ArgNode[at={(2.6,0)},status=out]{b}{$b$}
+%   \ArgNode[at={(5.2,0)},status=in]{c}{$c$}
+%   \ArgNode[at={(7.8,1.2)},status=undec]{d}{$d$}
+%   \ArgNode[at={(7.8,-1.2)},status=undec]{e}{$e$}
+%   \ArgNode[at={(2.6,-2.1)},status=in]{s}{$s$}
+%   \ArgAttack{a}{b}
+%   \ArgAttack{b}{c}
+%   \ArgAttack{c}{d}
+%   \ArgAttack[bend left=24]{d}{e}
+%   \ArgAttack[bend left=24]{e}{d}
+%   \ArgSupport{s}{c}
+% \end{dungdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{dungdiagram}
+%   \ArgNode[at={(0,0)},status=in]{a}{$a$}
+%   \ArgNode[at={(2.6,0)},status=out]{b}{$b$}
+%   \ArgNode[at={(5.2,0)},status=in]{c}{$c$}
+%   \ArgNode[at={(7.8,1.2)},status=undec]{d}{$d$}
+%   \ArgNode[at={(7.8,-1.2)},status=undec]{e}{$e$}
+%   \ArgNode[at={(2.6,-2.1)},status=in]{s}{$s$}
+%   \ArgAttack{a}{b}
+%   \ArgAttack{b}{c}
+%   \ArgAttack{c}{d}
+%   \ArgAttack[bend left=24]{d}{e}
+%   \ArgAttack[bend left=24]{e}{d}
+%   \ArgSupport{s}{c}
+% \end{dungdiagram}}
+% \end{center}
+%
+% \subsection{Structured Argument Map in Pure Black and White (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} renders a strictly black-and-white print-ready diagram. Here an
+% \texttt{argumentmap} combines linked co-premises (\cs{ArgLinkedSupport}), an independent
+% convergent premise (\cs{ArgSupportLink}), and an objection (\cs{ArgObjectLink}).
+%
+% \begin{modeltexmanualexample}
+% \begin{argumentmap}[monochrome]
+%   \ArgConclusion[at={(0,0)},text width=4.8cm]{c1}{Adopt Formal Argumentation Modeling in Coursework}
+%   \ArgPremise[at={(-4.3,-2.7)},text width=3.1cm]{p1}{Visual maps clarify inferential structure}
+%   \ArgPremise[at={(-0.7,-2.7)},text width=3.1cm]{p2}{LaTeX integration keeps figures reproducible}
+%   \ArgPremise[at={(3.4,-2.7)},text width=3.3cm]{p3}{Monochrome styles satisfy print journals}
+%   \ArgObjection[at={(3.4,-5.1)},text width=3.3cm]{o1}{Manual coordinates require initial tuning}
+%   \ArgLinkedSupport{p1,p2}{c1}
+%   \ArgSupportLink{p3}{c1}
+%   \ArgObjectLink[label={rebuts}]{o1}{p3}
+% \end{argumentmap}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{argumentmap}[monochrome]
+%   \ArgConclusion[at={(0,0)},text width=4.8cm]{c1}{Adopt Formal Argumentation Modeling in Coursework}
+%   \ArgPremise[at={(-4.3,-2.7)},text width=3.1cm]{p1}{Visual maps clarify inferential structure}
+%   \ArgPremise[at={(-0.7,-2.7)},text width=3.1cm]{p2}{LaTeX integration keeps figures reproducible}
+%   \ArgPremise[at={(3.4,-2.7)},text width=3.3cm]{p3}{Monochrome styles satisfy print journals}
+%   \ArgObjection[at={(3.4,-5.1)},text width=3.3cm]{o1}{Manual coordinates require initial tuning}
+%   \ArgLinkedSupport{p1,p2}{c1}
+%   \ArgSupportLink{p3}{c1}
+%   \ArgObjectLink[label={rebuts}]{o1}{p3}
+% \end{argumentmap}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environments}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{toulmindiagram}\texttt{\textbackslash begin\{toulmindiagram\}[opts]...\textbackslash end\{toulmindiagram\}}
+%     opens an OMG~DD diagram of kind \texttt{argument/toulmin}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+%   \item[] \DescribeEnv{dungdiagram}\texttt{\textbackslash begin\{dungdiagram\}[opts]...\textbackslash end\{dungdiagram\}}
+%     opens an OMG~DD diagram of kind \texttt{argument/dung}.
+%   \item[] \DescribeEnv{argumentmap}\texttt{\textbackslash begin\{argumentmap\}[opts]...\textbackslash end\{argumentmap\}}
+%     opens an OMG~DD diagram of kind \texttt{argument/map}.
+% \end{itemize}
+%
+% \subsection{Profile 1: Toulmin's Model of Argument}
+%
+% All Toulmin shape macros accept \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, and arbitrary TikZ node keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\ArgData}\cs{ArgData}\oarg{opts}\marg{id}\marg{text}
+%     --- Grounds/Data box: crisp rectangle with left accent bar.
+%   \item[] \DescribeMacro{\ArgClaim}\cs{ArgClaim}\oarg{opts}\marg{id}\marg{text}
+%     --- Claim box: bold border and emphasized typography.
+%   \item[] \DescribeMacro{\ArgWarrant}\cs{ArgWarrant}\oarg{opts}\marg{id}\marg{text}
+%     --- Warrant box: rounded rectangle.
+%   \item[] \DescribeMacro{\ArgBacking}\cs{ArgBacking}\oarg{opts}\marg{id}\marg{text}
+%     --- Backing box: light dashed border.
+%   \item[] \DescribeMacro{\ArgQualifier}\cs{ArgQualifier}\oarg{opts}\marg{id}\marg{text}
+%     --- Standalone Modal Qualifier pill badge.
+%   \item[] \DescribeMacro{\ArgRebuttal}\cs{ArgRebuttal}\oarg{opts}\marg{id}\marg{text}
+%     --- Rebuttal box: double-bordered crimson (or black in \texttt{monochrome}) frame.
+%   \item[] \DescribeMacro{\ArgSo}\cs{ArgSo}\oarg{opts}\marg{dataId}\marg{claimId}
+%     --- Horizontal inferential arrow from \meta{dataId} to \meta{claimId}. Options:
+%     \texttt{qualifier=<text>} (inline pill), \texttt{mid pos=<frac>} (default \texttt{0.5},
+%     or \texttt{0.28} when \texttt{qualifier=} is given), \texttt{qualifier pos=<frac>}
+%     (default \texttt{0.64}), and \texttt{label=<text>}. Stores TikZ coordinate
+%     \texttt{(<dataId>-<claimId>-mid)}.
+%   \item[] \DescribeMacro{\ArgSince}\cs{ArgSince}\oarg{opts}\marg{warrantId}\marg{dataId}\marg{claimId}
+%     --- Inferential link from \meta{warrantId} up to \texttt{(<dataId>-<claimId>-mid)}.
+%     Option \texttt{label=<text>} defaults to \texttt{Since}.
+%   \item[] \DescribeMacro{\ArgOnAccountOf}\cs{ArgOnAccountOf}\oarg{opts}\marg{backingId}\marg{warrantId}
+%     --- Supporting arrow from \meta{backingId} up to \meta{warrantId}. Option
+%     \texttt{label=<text>} defaults to \texttt{On account of}.
+%   \item[] \DescribeMacro{\ArgUnless}\cs{ArgUnless}\oarg{opts}\marg{rebuttalId}\marg{targetId}
+%     --- Dashed inhibitory arrow from \meta{rebuttalId} to Qualifier or Claim \meta{targetId}.
+%     Option \texttt{label=<text>} defaults to \texttt{Unless}.
+% \end{itemize}
+%
+% \subsection{Profile 2: Dung Abstract \& Bipolar Argumentation Frameworks}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\ArgNode}\cs{ArgNode}\oarg{opts}\marg{id}\marg{label}
+%     --- Circular argument node. Option \texttt{status=in\textbar out\textbar undec\textbar neutral} (default
+%     \texttt{neutral}) selects semantic extension styling. In \texttt{monochrome},
+%     \texttt{in} uses a thick solid border, \texttt{out} uses a dashed border plus a subtle
+%     \texttt{out} tag (controllable via \texttt{status tag=auto\textbar true\textbar false}), and
+%     \texttt{undec} uses a dotted border.
+%   \item[] \DescribeMacro{\ArgAttack}\cs{ArgAttack}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Solid directed attack arrow. Supports \texttt{bend left}, \texttt{bend right},
+%     \texttt{route=}, \texttt{bend=}, \texttt{waypoints=}, \texttt{label=}, and
+%     \texttt{label pos=}. Automatically draws a loop when \meta{fromId} equals \meta{toId}.
+%   \item[] \DescribeMacro{\ArgSupport}\cs{ArgSupport}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Dashed directed bipolar support arrow with a \texttt{+} badge by default
+%     (overridable with \texttt{label=}). Supports \texttt{bend left}, \texttt{bend right},
+%     \texttt{route=}, and \texttt{waypoints=}.
+% \end{itemize}
+%
+% \subsection{Profile 3: Structured Argument Maps}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\ArgConclusion}\cs{ArgConclusion}\oarg{opts}\marg{id}\marg{text}
+%     --- Main thesis/conclusion box with bold border.
+%   \item[] \DescribeMacro{\ArgPremise}\cs{ArgPremise}\oarg{opts}\marg{id}\marg{text}
+%     --- Premise box.
+%   \item[] \DescribeMacro{\ArgObjection}\cs{ArgObjection}\oarg{opts}\marg{id}\marg{text}
+%     --- Objection/counter-argument box with dashed crimson border.
+%   \item[] \DescribeMacro{\ArgSupportLink}\cs{ArgSupportLink}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Solid green (or black in \texttt{monochrome}) support arrow; optional \texttt{label=}.
+%   \item[] \DescribeMacro{\ArgObjectLink}\cs{ArgObjectLink}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Dashed crimson (or black in \texttt{monochrome}) objection arrow; optional \texttt{label=}.
+%   \item[] \DescribeMacro{\ArgLinkedSupport}\cs{ArgLinkedSupport}\oarg{opts}\marg{p1,p2,...}\marg{targetId}
+%     --- Draws a horizontal co-premise bracket joining \meta{p1,p2,...} with a \texttt{+}
+%     badge and a single inferential arrow to \meta{targetId}. Option \texttt{bracket pos=<frac>}
+%     (default \texttt{0.42}) adjusts vertical placement along the gap.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle} and DG Markers}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local TeX
+% group to restyle any element:
+% \texttt{argument/data}, \texttt{argument/claim}, \texttt{argument/warrant},
+% \texttt{argument/backing}, \texttt{argument/qualifier}, \texttt{argument/rebuttal},
+% \texttt{argument/so}, \texttt{argument/since}, \texttt{argument/onaccountof},
+% \texttt{argument/unless}, \texttt{argument/node}, \texttt{argument/attack},
+% \texttt{argument/support}, \texttt{argument/conclusion}, \texttt{argument/premise},
+% \texttt{argument/objection}, \texttt{argument/supportlink}, \texttt{argument/objectlink},
+% and \texttt{argument/linkedsupport}.
+% Registered DG markers: \texttt{argument/infer}, \texttt{argument/attack},
+% \texttt{argument/support}, and \texttt{argument/unless}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-argument.ins}
+% extracts \texttt{modeltex-argument-tests.tex}, an executable 5-test verification suite
+% validated on both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{arg-toulmin}):} Exercises \cs{ArgData}, \cs{ArgClaim},
+%     \cs{ArgWarrant}, \cs{ArgBacking}, \cs{ArgQualifier}, \cs{ArgRebuttal},
+%     \cs{ArgSo} with inline \texttt{qualifier=}, \cs{ArgSince}, \cs{ArgOnAccountOf}, and
+%     \cs{ArgUnless}. Success verifies complete Toulmin geometry and midpoint anchoring.
+%   \item \textbf{Test~2 (\texttt{arg-dung}):} Exercises \cs{ArgNode} across all four
+%     statuses (\texttt{in}, \texttt{out}, \texttt{undec}, \texttt{neutral}), symmetric bent
+%     attacks (\texttt{bend left=24}), self-loop attack, and bipolar \cs{ArgSupport}.
+%   \item \textbf{Test~3 (\texttt{arg-map}):} Exercises \cs{ArgConclusion}, \cs{ArgPremise},
+%     \cs{ArgObjection}, \cs{ArgLinkedSupport}, \cs{ArgSupportLink}, and \cs{ArgObjectLink}.
+%   \item \textbf{Test~4 (\texttt{arg-mono}):} Exercises \texttt{monochrome} across all three
+%     profiles (\texttt{toulmindiagram}, \texttt{dungdiagram}, \texttt{argumentmap}), verifying
+%     pure B\&W rendering and status differentiation.
+%   \item \textbf{Test~5 (\texttt{arg-omgdd-val}):} Exercises scoped \cs{ModelTeXSetStyle},
+%     isolation into a subsequent default diagram and plain \texttt{tikzpicture}, OMG~DD~1.1
+%     \cs{ModelTeXModelElement} binding, \texttt{bounds=}, semantic \cs{ModelTeXViewPort},
+%     \texttt{waypoints=}, and Phase~1 error suppression for duplicate IDs and missing endpoints.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item S.~E.~Toulmin, \emph{The Uses of Argument}, 2nd~ed. Cambridge University Press,
+%     2003 [1958]. DOI: \href{https://doi.org/10.1017/CBO9780511840005}{\texttt{10.1017/CBO9780511840005}}
+%     (verified via \texttt{doi.org}).
+%   \item P.~M.~Dung, ``On the acceptability of arguments and its fundamental role in
+%     nonmonotonic reasoning, logic programming and n-person games,'' \emph{Artificial
+%     Intelligence}, vol.~77, no.~2, pp.~321--357, 1995.
+%     DOI: \href{https://doi.org/10.1016/0004-3702(94)00041-X}{\texttt{10.1016/0004-3702(94)00041-X}}
+%     (verified via \texttt{doi.org}).
+%   \item C.~Cayrol and M.~C.~Lagasquie-Schiex, ``On the Acceptability of Arguments in
+%     Bipolar Argumentation Frameworks,'' \emph{Lecture Notes in Computer Science},
+%     pp.~378--389, 2005.
+%     DOI: \href{https://doi.org/10.1007/11518655_33}{\texttt{10.1007/11518655\_33}}
+%     (verified via \texttt{doi.org}).
+%   \item Argdown, ``Markdown-inspired Syntax for Complex Argumentation,''
+%     \url{https://argdown.org/}.
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1,
+%     \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% The package requires \textsf{modeltex-base} and loads TikZ libraries \texttt{arrows.meta},
+% \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, and \texttt{positioning}. All strokes,
+% fills, and badges bind to semantic \cs{colorlet} aliases so \cs{arg@apply@mono} switches
+% every element to pure black and white inside the active TeX group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-argument}[2026/12/26 v0.2.0 Argumentation Diagrams (Toulmin, Dung, Maps, AIF, Carneades) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\definecolor{argink}{HTML}{1B2540}
+\definecolor{argburgundy}{HTML}{8E3B46}
+\definecolor{argburgundysoft}{HTML}{F8ECEE}
+\definecolor{argslate}{HTML}{334155}
+\definecolor{argslatesoft}{HTML}{F8FAFC}
+\definecolor{argteal}{HTML}{0F766E}
+\definecolor{argtealsoft}{HTML}{F0FDFA}
+\definecolor{argblue}{HTML}{1D4ED8}
+\definecolor{argbluesoft}{HTML}{EFF6FF}
+\definecolor{argamber}{HTML}{B45309}
+\definecolor{argambersoft}{HTML}{FEF3C7}
+\definecolor{argamberink}{HTML}{78350F}
+\definecolor{arggreen}{HTML}{15803D}
+\definecolor{arggreensoft}{HTML}{DCFCE7}
+\definecolor{arggreenink}{HTML}{14532D}
+\definecolor{argcrimson}{HTML}{B91C1C}
+\definecolor{argcrimsonsoft}{HTML}{FEE2E2}
+\definecolor{argcrimsonink}{HTML}{7F1D1D}
+\colorlet{arg@ink}{argink}
+\colorlet{arg@datadraw}{argblue}
+\colorlet{arg@datafill}{argbluesoft}
+\colorlet{arg@dataaccent}{argblue}
+\colorlet{arg@claimdraw}{argink}
+\colorlet{arg@claimfill}{white}
+\colorlet{arg@warrantdraw}{argteal}
+\colorlet{arg@warrantfill}{argtealsoft}
+\colorlet{arg@backingdraw}{argslate}
+\colorlet{arg@backingfill}{argslatesoft}
+\colorlet{arg@qualdraw}{argamber}
+\colorlet{arg@qualfill}{argambersoft}
+\colorlet{arg@qualink}{argamberink}
+\colorlet{arg@rebutdraw}{argcrimson}
+\colorlet{arg@rebutfill}{argcrimsonsoft}
+\colorlet{arg@rebutink}{argcrimsonink}
+\colorlet{arg@edgedraw}{argink}
+\colorlet{arg@indraw}{arggreen}
+\colorlet{arg@infill}{arggreensoft}
+\colorlet{arg@inink}{arggreenink}
+\colorlet{arg@outdraw}{argcrimson}
+\colorlet{arg@outfill}{argcrimsonsoft}
+\colorlet{arg@outink}{argcrimsonink}
+\colorlet{arg@undecdraw}{argamber}
+\colorlet{arg@undecfill}{argambersoft}
+\colorlet{arg@undecink}{argamberink}
+\colorlet{arg@neutraldraw}{argink}
+\colorlet{arg@neutralfill}{white}
+\colorlet{arg@attackdraw}{argcrimson}
+\colorlet{arg@supportdraw}{argteal}
+\colorlet{arg@concdraw}{argink}
+\colorlet{arg@concfill}{argburgundysoft}
+\colorlet{arg@premdraw}{argslate}
+\colorlet{arg@premfill}{argslatesoft}
+\colorlet{arg@objdraw}{argcrimson}
+\colorlet{arg@objfill}{argcrimsonsoft}
+\colorlet{arg@objink}{argcrimsonink}
+\colorlet{arg@mapsupdraw}{arggreen}
+\colorlet{arg@mapobjdraw}{argcrimson}
+%    \end{modeltexmanualcode}
+%
+% \cs{arg@apply@mono} overrides every semantic color alias to \texttt{black} or
+% \texttt{white} in the active TeX group, and \cs{arg@sync@mono} synchronizes with
+% \textsf{modeltex-base}'s \cs{ModelTeXMonochrome} flag. Three OMG~DD diagram kinds, four
+% DG markers, and nineteen \cs{ModelTeXDeclareStyle} keys are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\arg@dmono{0}
+\def\arg@apply@mono{%
+  \def\arg@dmono{1}%
+  \colorlet{arg@ink}{black}%
+  \colorlet{arg@datadraw}{black}%
+  \colorlet{arg@datafill}{white}%
+  \colorlet{arg@dataaccent}{black}%
+  \colorlet{arg@claimdraw}{black}%
+  \colorlet{arg@claimfill}{white}%
+  \colorlet{arg@warrantdraw}{black}%
+  \colorlet{arg@warrantfill}{white}%
+  \colorlet{arg@backingdraw}{black}%
+  \colorlet{arg@backingfill}{white}%
+  \colorlet{arg@qualdraw}{black}%
+  \colorlet{arg@qualfill}{white}%
+  \colorlet{arg@qualink}{black}%
+  \colorlet{arg@rebutdraw}{black}%
+  \colorlet{arg@rebutfill}{white}%
+  \colorlet{arg@rebutink}{black}%
+  \colorlet{arg@edgedraw}{black}%
+  \colorlet{arg@indraw}{black}%
+  \colorlet{arg@infill}{white}%
+  \colorlet{arg@inink}{black}%
+  \colorlet{arg@outdraw}{black}%
+  \colorlet{arg@outfill}{white}%
+  \colorlet{arg@outink}{black}%
+  \colorlet{arg@undecdraw}{black}%
+  \colorlet{arg@undecfill}{white}%
+  \colorlet{arg@undecink}{black}%
+  \colorlet{arg@neutraldraw}{black}%
+  \colorlet{arg@neutralfill}{white}%
+  \colorlet{arg@attackdraw}{black}%
+  \colorlet{arg@supportdraw}{black}%
+  \colorlet{arg@concdraw}{black}%
+  \colorlet{arg@concfill}{white}%
+  \colorlet{arg@premdraw}{black}%
+  \colorlet{arg@premfill}{white}%
+  \colorlet{arg@objdraw}{black}%
+  \colorlet{arg@objfill}{white}%
+  \colorlet{arg@objink}{black}%
+  \colorlet{arg@mapsupdraw}{black}%
+  \colorlet{arg@mapobjdraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \arg_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono} }
+\cs_new_eq:NN \arg@sync@mono \arg_sync_mono:
+\ModelTeXDeclareDiagramKind{argument/toulmin}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ModelTeXDeclareDiagramKind{argument/dung}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ModelTeXDeclareDiagramKind{argument/map}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ModelTeXDeclareDiagramKind{argument/aif}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ModelTeXDeclareDiagramKind{argument/carneades}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\arg@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareMarker{argument/infer}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareMarker{argument/attack}{Stealth[length=2.3mm,width=1.8mm]}
+\ModelTeXDeclareMarker{argument/support}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareMarker{argument/unless}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareStyle{argument/data}{}
+\ModelTeXDeclareStyle{argument/claim}{}
+\ModelTeXDeclareStyle{argument/warrant}{}
+\ModelTeXDeclareStyle{argument/backing}{}
+\ModelTeXDeclareStyle{argument/qualifier}{}
+\ModelTeXDeclareStyle{argument/rebuttal}{}
+\ModelTeXDeclareStyle{argument/so}{}
+\ModelTeXDeclareStyle{argument/since}{}
+\ModelTeXDeclareStyle{argument/onaccountof}{}
+\ModelTeXDeclareStyle{argument/unless}{}
+\ModelTeXDeclareStyle{argument/node}{}
+\ModelTeXDeclareStyle{argument/attack}{}
+\ModelTeXDeclareStyle{argument/support}{}
+\ModelTeXDeclareStyle{argument/conclusion}{}
+\ModelTeXDeclareStyle{argument/premise}{}
+\ModelTeXDeclareStyle{argument/objection}{}
+\ModelTeXDeclareStyle{argument/supportlink}{}
+\ModelTeXDeclareStyle{argument/objectlink}{}
+\ModelTeXDeclareStyle{argument/linkedsupport}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles Across All Three Profiles}
+%
+% Each shape and edge type carries an unambiguous visual signature in both color and
+% \texttt{monochrome} modes: Data uses a left accent bar via \texttt{path picture}; Claim
+% uses a bold border; Warrant is rounded; Backing is thin-dashed; Qualifier is an italic
+% pill; Rebuttal is double-bordered; Dung statuses vary border weight/dash pattern; and
+% Argument Map conclusions, premises, and objections mirror bold, standard, and dashed frames.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  arg data/.style={modeltex node,rounded corners=1.5pt,line width=0.85pt,align=center,
+    minimum width=26mm,minimum height=10mm,inner xsep=3.8mm,inner ysep=2.2mm,
+    font=\sffamily\footnotesize,draw=arg@datadraw,fill=arg@datafill,text=arg@ink,
+    path picture={
+      \fill[arg@dataaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.6pt]path picture bounding box.south west);}},
+  arg claim/.style={modeltex node,rounded corners=2pt,line width=1.45pt,align=center,
+    minimum width=26mm,minimum height=10mm,inner xsep=3.4mm,inner ysep=2.2mm,
+    font=\sffamily\bfseries\footnotesize,draw=arg@claimdraw,fill=arg@claimfill,text=arg@ink},
+  arg warrant/.style={modeltex node,rounded corners=7pt,line width=0.95pt,align=center,
+    minimum width=28mm,minimum height=9.5mm,inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=arg@warrantdraw,fill=arg@warrantfill,text=arg@ink},
+  arg backing/.style={modeltex node,rounded corners=0pt,dashed,dash pattern=on 3.2pt off 2.2pt,
+    line width=0.8pt,align=center,minimum width=28mm,minimum height=9.5mm,
+    inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=arg@backingdraw,fill=arg@backingfill,text=arg@ink},
+  arg qualifier/.style={modeltex node,rounded corners=8pt,line width=0.9pt,align=center,
+    minimum width=18mm,minimum height=6.5mm,inner xsep=2.8mm,inner ysep=1.4mm,
+    font=\sffamily\bfseries\itshape\scriptsize,draw=arg@qualdraw,fill=arg@qualfill,text=arg@qualink},
+  arg rebuttal/.style={modeltex node,rounded corners=3pt,double,double distance=1.3pt,
+    line width=0.8pt,align=center,minimum width=26mm,minimum height=9.5mm,
+    inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=arg@rebutdraw,fill=arg@rebutfill,text=arg@rebutink},
+  arg link/.style={modeltex link,draw=arg@edgedraw,text=arg@ink,line width=0.95pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize}},
+  arg since/.style={arg link,arrows={-},draw=arg@warrantdraw,text=arg@ink},
+  arg unless/.style={arg link,dashed,dash pattern=on 4pt off 2.5pt,
+    draw=arg@rebutdraw,text=arg@rebutink},
+  arg node/.style={modeltex node,circle,minimum size=10.5mm,inner sep=2.2pt,align=center,
+    font=\sffamily\bfseries\small},
+  arg node in/.style={arg node,line width=1.6pt,draw=arg@indraw,fill=arg@infill,text=arg@inink},
+  arg node out/.style={arg node,dashed,dash pattern=on 3.5pt off 2pt,line width=0.95pt,
+    draw=arg@outdraw,fill=arg@outfill,text=arg@outink},
+  arg node undec/.style={arg node,dotted,line width=1.35pt,
+    draw=arg@undecdraw,fill=arg@undecfill,text=arg@undecink},
+  arg node neutral/.style={arg node,line width=0.9pt,
+    draw=arg@neutraldraw,fill=arg@neutralfill,text=arg@ink},
+  arg status tag/.style={draw=arg@outdraw,fill=white,text=arg@outink,
+    rounded corners=1.5pt,line width=0.45pt,inner xsep=1.6pt,inner ysep=0.6pt,
+    font=\sffamily\bfseries\tiny},
+  arg attack/.style={modeltex link,draw=arg@attackdraw,text=arg@ink,line width=0.95pt,
+    -{Stealth[length=2.3mm,width=1.8mm]},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  arg support/.style={modeltex link,dashed,dash pattern=on 4pt off 2.4pt,
+    draw=arg@supportdraw,text=arg@supportdraw,line width=0.95pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,draw=arg@supportdraw,line width=0.45pt,
+      inner xsep=1.8pt,inner ysep=0.8pt,rounded corners=2pt,font=\sffamily\bfseries\scriptsize}},
+  arg conclusion/.style={modeltex node,rounded corners=3pt,line width=1.4pt,align=center,
+    minimum width=30mm,minimum height=10mm,inner xsep=3.6mm,inner ysep=2.2mm,
+    font=\sffamily\bfseries\footnotesize,draw=arg@concdraw,fill=arg@concfill,text=arg@ink},
+  arg premise/.style={modeltex node,rounded corners=2.5pt,line width=0.9pt,align=center,
+    minimum width=26mm,minimum height=9.5mm,inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=arg@premdraw,fill=arg@premfill,text=arg@ink},
+  arg objection/.style={modeltex node,rounded corners=2.5pt,dashed,dash pattern=on 4.5pt off 2.5pt,
+    line width=1.0pt,align=center,minimum width=26mm,minimum height=9.5mm,
+    inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=arg@objdraw,fill=arg@objfill,text=arg@objink},
+  arg supportlink/.style={modeltex link,draw=arg@mapsupdraw,text=arg@mapsupdraw,line width=1.0pt,
+    -{Stealth[length=2.3mm,width=1.8mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  arg objectlink/.style={modeltex link,dashed,dash pattern=on 4.5pt off 2.5pt,
+    draw=arg@mapobjdraw,text=arg@mapobjdraw,line width=1.0pt,
+    -{Stealth[length=2.3mm,width=1.8mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize}},
+  arg plus badge/.style={circle,draw=arg@mapsupdraw,fill=white,text=arg@mapsupdraw,
+    line width=0.85pt,minimum size=4.6mm,inner sep=0.5pt,font=\sffamily\bfseries\scriptsize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environments: \texttt{toulmindiagram}, \texttt{dungdiagram}, \texttt{argumentmap}}
+%
+% \cs{arg@begin@diagram} opens a local TeX group, extracts \texttt{name=},
+% \texttt{monochrome}, and TikZ keys, and delegates to \texttt{modeltexdiagram}.
+%
+%    \begin{modeltexmanualcode}
+\def\arg@dname{}\def\arg@drest{}
+\pgfqkeys{/arg/diagram}{
+  name/.store in=\arg@dname,
+  monochrome/.code={\arg@apply@mono},
+  .unknown/.code={\modeltex@appendopt\arg@drest{#1}}}
+\def\arg@begin@diagram#1#2{% #1=kind, #2=opts
+  \begingroup
+  \def\arg@dname{}\def\arg@dmono{0}\def\arg@drest{}%
+  \pgfqkeys{/arg/diagram}{#2}%
+  \edef\arg@mtargs{kind=#1%
+    \ifx\arg@dname\@empty\else,name=\arg@dname\fi
+    \ifnum\arg@dmono=1 ,monochrome\fi
+    \ifx\arg@drest\@empty\else\unexpanded\expandafter{\arg@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\arg@mtargs]}
+\NewDocumentEnvironment{toulmindiagram}{O{}}
+  {\arg@begin@diagram{argument/toulmin}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{dungdiagram}{O{}}
+  {\arg@begin@diagram{argument/dung}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{argumentmap}{O{}}
+  {\arg@begin@diagram{argument/map}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{aifdiagram}{O{}}
+  {\arg@begin@diagram{argument/aif}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{carneadesdiagram}{O{}}
+  {\arg@begin@diagram{argument/carneades}{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Shared Shape Renderer and Profile 1 \& 3 Shapes}
+%
+% \cs{arg@render@shape} handles \cs{ArgData}, \cs{ArgClaim}, \cs{ArgWarrant}, \cs{ArgBacking},
+% \cs{ArgQualifier}, \cs{ArgRebuttal}, \cs{ArgConclusion}, \cs{ArgPremise}, and
+% \cs{ArgObjection} uniformly, applying \cs{ModelTeXSetStyle}, per-element
+% \texttt{shared style=}, \texttt{monochrome} B\&W enforcement, and explicit TikZ overrides.
+%
+%    \begin{modeltexmanualcode}
+\def\arg@at{(0,0)}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}
+\def\arg@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\arg@at{(#1,#2)}%
+  \def\arg@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/arg/shape}{
+  at/.store in=\arg@at,
+  bounds/.code={\arg@parse@bounds#1\@nil},
+  shared style/.store in=\arg@shared,
+  model/.code={},
+  color/.store in=\arg@col,
+  .unknown/.code={\modeltex@appendopt\arg@rest{#1}}}
+\def\arg@render@shape#1#2#3#4#5{% #1=style-id, #2=tikz-base, #3=opts, #4=id, #5=label
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/shape}{#3}%
+  \def\arg@st{#1}\modeltex@resolve@shared\arg@st\arg@sh
+  \modeltex@resolve@shared\arg@shared\arg@ush
+  \edef\arg@opts{#2%
+    \ifx\arg@sh\@empty\else,\unexpanded\expandafter{\arg@sh}\fi
+    \ifx\arg@ush\@empty\else,\unexpanded\expandafter{\arg@ush}\fi
+    \arg@bdims
+    \ifnum\arg@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\arg@col\@empty\else,fill=\arg@col\fi
+    \fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#4) at \arg@at {\unexpanded{#5}};}%
+  \arg@do
+  \endgroup}
+\def\arg@define@shape#1#2#3{% #1=cmd, #2=style-id, #3=tikz-base
+  \expandafter\def\csname arg@ren@#2\endcsname##1##2##3{\arg@render@shape{#2}{#3}{##1}{##2}{##3}}%
+  \ModelTeXDeclareShapeMapping{#2}{\csname arg@ren@#2\endcsname}%
+  \NewDocumentCommand#1{O{} m +m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
+      {\arg@render@shape{#2}{#3}{##1}{##2}{##3}}}}
+\arg@define@shape\ArgData{argument/data}{arg data}
+\arg@define@shape\ArgClaim{argument/claim}{arg claim}
+\arg@define@shape\ArgWarrant{argument/warrant}{arg warrant}
+\arg@define@shape\ArgBacking{argument/backing}{arg backing}
+\arg@define@shape\ArgQualifier{argument/qualifier}{arg qualifier}
+\arg@define@shape\ArgRebuttal{argument/rebuttal}{arg rebuttal}
+\arg@define@shape\ArgConclusion{argument/conclusion}{arg conclusion}
+\arg@define@shape\ArgPremise{argument/premise}{arg premise}
+\arg@define@shape\ArgObjection{argument/objection}{arg objection}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Shared Smart-Route Connector Helper}
+%
+% \cs{arg@draw@edge} extends \cs{modeltexLink} with \texttt{label=}, \texttt{bend left=},
+% \texttt{bend right=}, and automatic self-loop routing when \meta{fromId} equals
+% \meta{toId}. Because \texttt{modeltex-base}'s \texttt{route=straight} uses \texttt{--}
+% (which ignores TikZ \texttt{bend left}/\texttt{bend right}), intercepting those keys and
+% translating them to \texttt{route=curved,bend=...} guarantees curved edges work out of the
+% box across all profiles.
+%
+%    \begin{modeltexmanualcode}
+\def\arg@e@lbl{}\def\arg@e@rest{}\def\arg@e@bend{}\def\arg@e@loop{0}\def\arg@e@shared{}
+\def\arg@e@noval{\pgfkeysnovalue}
+\pgfqkeys{/arg/edge}{
+  label/.store in=\arg@e@lbl,
+  shared style/.store in=\arg@e@shared,
+  bend left/.code={%
+    \def\arg@e@tmp{#1}%
+    \ifx\arg@e@tmp\arg@e@noval
+      \def\arg@e@bend{,route=curved,bend=22}%
+    \else
+      \def\arg@e@bend{,route=curved,bend=#1}%
+    \fi},
+  bend right/.code={%
+    \def\arg@e@tmp{#1}%
+    \ifx\arg@e@tmp\arg@e@noval
+      \def\arg@e@bend{,route=curved,bend=-22}%
+    \else
+      \def\arg@e@bend{,route=curved,bend=-#1}%
+    \fi},
+  loop/.code={\def\arg@e@loop{1}},
+  .unknown/.code={\modeltex@appendopt\arg@e@rest{#1}}}
+\modeltexLabelInstall{/arg/edge}
+\def\arg@draw@selfloop#1#2#3#4{% #1=opts, #2=node, #3=lbl, #4=lkeys
+  \ifx\arg@e@lbl\@empty
+    \draw[#1] (#2) to[out=125,in=55,looseness=6] (#2);%
+  \else
+    \draw[#1] (#2) to[out=125,in=55,looseness=6] node[modeltex label,above,#4]{#3} (#2);%
+  \fi}
+\ExplSyntaxOn
+\tl_new:N \l__arg_src_tl
+\tl_new:N \l__arg_dst_tl
+\tl_new:N \l__arg_st_tl
+\tl_new:N \l__arg_sh_tl
+\cs_new_protected:Npn \arg_draw_edge:nnnnnn #1#2#3#4#5#6
+  % #1=style-id, #2=tikz-base, #3=default-label, #4=opts, #5=src, #6=dst
+  {
+    \group_begin:
+      \arg@sync@mono
+      \modeltexLabelReset
+      \def\arg@e@lbl{#3}
+      \def\arg@e@rest{}
+      \def\arg@e@bend{}
+      \def\arg@e@loop{0}
+      \def\arg@e@shared{}
+      \pgfqkeys{/arg/edge}{#4}
+      \ModelTeXResolveEndpoint \l__arg_src_tl {#5}
+      \ModelTeXResolveEndpoint \l__arg_dst_tl {#6}
+      \tl_set:Nn \l__arg_st_tl {#1}
+      \modeltex@resolve@shared \l__arg_st_tl \l__arg_sh_tl
+      \modeltex@resolve@shared \arg@e@shared \l_tmpa_tl
+      \bool_lazy_or:nnTF { \int_compare_p:n { \arg@e@loop = 1 } } { \tl_if_eq_p:NN \l__arg_src_tl \l__arg_dst_tl }
+        {
+          \modeltexAnchor \arg@loop@node {\l__arg_src_tl}
+          \edef\arg@lopts{#2
+            \ifx\l__arg_sh_tl\@empty\else,\unexpanded\expandafter{\l__arg_sh_tl}\fi
+            \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+            \ifnum\arg@dmono=1 ,draw=black,text=black\fi
+            \unexpanded\expandafter{\arg@e@rest}}
+          \use:e
+            {
+              \exp_not:N \arg@draw@selfloop
+                {\exp_not:V \arg@lopts}
+                {\exp_not:V \arg@loop@node}
+                {\unexpanded\expandafter{\arg@e@lbl}}
+                {\modeltexLabelKeys}
+            }
+        }
+        {
+          \edef\arg@lopts{style={#2}%
+            \ifx\l__arg_sh_tl\@empty\else,\unexpanded\expandafter{\l__arg_sh_tl}\fi
+            \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+            \ifnum\arg@dmono=1 ,draw=black,text=black\fi
+            \arg@e@bend
+            \unexpanded\expandafter{\arg@e@rest}}
+          \use:e
+            {
+              \exp_not:N \modeltexLink[\exp_not:V \arg@lopts]
+                {\exp_not:V \l__arg_src_tl}
+                {\exp_not:V \l__arg_dst_tl}
+                {\unexpanded\expandafter{\arg@e@lbl}}
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \arg@draw@edge \arg_draw_edge:nnnnnn
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1 Connectors: \cs{ArgSo}, \cs{ArgSince}, \cs{ArgOnAccountOf}, \cs{ArgUnless}}
+%
+% \cs{ArgSo} determines whether \meta{dataId} and \meta{claimId} lie horizontally (connecting
+% facing borders \texttt{.east} and \texttt{.west} when neither endpoint names a port),
+% places the named midpoint coordinate \texttt{(<baseData>-<baseClaim>-mid)}, and optionally
+% draws an inline modal qualifier pill along the stem. \cs{ArgSince} attaches from
+% \meta{warrantId} up to that midpoint coordinate (or falls back to the geometric midpoint
+% between \meta{dataId} and \meta{claimId} if called out of order).
+%
+%    \begin{modeltexmanualcode}
+\def\arg@so@qual{}\def\arg@so@midpos{}\def\arg@so@qpos{0.64}\def\arg@so@lbl{}
+\def\arg@so@shared{}\def\arg@so@rest{}
+\pgfqkeys{/arg/so}{
+  qualifier/.store in=\arg@so@qual,
+  mid pos/.store in=\arg@so@midpos,
+  qualifier pos/.store in=\arg@so@qpos,
+  label/.store in=\arg@so@lbl,
+  shared style/.store in=\arg@so@shared,
+  .unknown/.code={\modeltex@appendopt\arg@so@rest{#1}}}
+\modeltexLabelInstall{/arg/so}
+\def\arg@stroke@so#1#2#3#4#5#6#7#8{%
+  % #1=lineopts, #2=srcAnchor, #3=dstAnchor, #4=midName, #5=midPos, #6=qualOpts, #7=qualPos, #8=qualName
+  \coordinate (#4) at ($(#2)!#5!(#3)$);
+  \ifx\arg@so@lbl\@empty
+    \draw[#1] (#2) -- (#3);%
+  \else
+    \edef\arg@do{\noexpand\draw[\unexpanded{#1}] (#2) -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded\expandafter{\arg@so@lbl}} (#3);}%
+    \arg@do
+  \fi
+  \ifx\arg@so@qual\@empty\else
+    \node[#6] (#8) at ($(#2)!#7!(#3)$) {\arg@so@qual};%
+  \fi}
+\def\arg@stroke@since#1#2#3#4#5{%
+  % #1=lineopts, #2=srcAnchor, #3=midCoord, #4=fallbackA, #5=fallbackB
+  \@ifundefined{pgf@sh@ns@#3}%
+    {\coordinate (arg@since@tgt) at ($(#4)!0.5!(#5)$);}%
+    {\coordinate (arg@since@tgt) at (#3);}%
+  \ifx\arg@e@lbl\@empty
+    \draw[#1] (#2) -- (arg@since@tgt);%
+  \else
+    \edef\arg@do{\noexpand\draw[\unexpanded{#1}] (#2) -- node[modeltex label,\modeltexLabelKeys]{\unexpanded\expandafter{\arg@e@lbl}} (arg@since@tgt);}%
+    \arg@do
+  \fi}
+\ExplSyntaxOn
+\tl_new:N \l__arg_base_a_tl
+\tl_new:N \l__arg_base_b_tl
+\cs_new_protected:Npn \arg_draw_so:nnn #1#2#3
+  {
+    \group_begin:
+      \arg@sync@mono
+      \modeltexLabelReset
+      \def\arg@so@qual{}
+      \def\arg@so@midpos{}
+      \def\arg@so@qpos{0.64}
+      \def\arg@so@lbl{}
+      \def\arg@so@shared{}
+      \def\arg@so@rest{}
+      \pgfqkeys{/arg/so}{#1}
+      \ifx\arg@so@midpos\@empty
+        \ifx\arg@so@qual\@empty
+          \def\arg@so@midpos{0.5}
+        \else
+          \def\arg@so@midpos{0.28}
+        \fi
+      \fi
+      \ModelTeXResolveEndpoint \l__arg_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__arg_dst_tl {#3}
+      \modeltexAnchorName \l__arg_base_a_tl {\l__arg_src_tl}
+      \modeltexAnchorName \l__arg_base_b_tl {\l__arg_dst_tl}
+      \path (\l__arg_base_a_tl); \pgfgetlastxy{\arg@ax}{\arg@ay}
+      \path (\l__arg_base_b_tl); \pgfgetlastxy{\arg@bx}{\arg@by}
+      \fp_compare:nTF
+        { abs(\dim_to_fp:n {\arg@bx} - \dim_to_fp:n {\arg@ax}) < abs(\dim_to_fp:n {\arg@by} - \dim_to_fp:n {\arg@ay}) }
+        {}
+        {
+          \tl_if_in:NnF \l__arg_src_tl {.}
+            {
+              \dim_compare:nNnTF {\arg@bx} < {\arg@ax}
+                {\tl_put_right:Nn \l__arg_src_tl {.west}}
+                {\tl_put_right:Nn \l__arg_src_tl {.east}}
+            }
+          \tl_if_in:NnF \l__arg_dst_tl {.}
+            {
+              \dim_compare:nNnTF {\arg@bx} < {\arg@ax}
+                {\tl_put_right:Nn \l__arg_dst_tl {.east}}
+                {\tl_put_right:Nn \l__arg_dst_tl {.west}}
+            }
+        }
+      \modeltexAnchor \arg@so@a {\l__arg_src_tl}
+      \modeltexAnchor \arg@so@b {\l__arg_dst_tl}
+      \tl_set:Nn \l__arg_st_tl {argument/so}
+      \modeltex@resolve@shared \l__arg_st_tl \l__arg_sh_tl
+      \modeltex@resolve@shared \arg@so@shared \l_tmpa_tl
+      \edef\arg@lineopts{arg~link
+        \ifx\l__arg_sh_tl\@empty\else,\unexpanded\expandafter{\l__arg_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\arg@dmono=1 ,draw=black,text=black\fi
+        \unexpanded\expandafter{\arg@so@rest}}
+      \tl_set:Nn \l__arg_st_tl {argument/qualifier}
+      \modeltex@resolve@shared \l__arg_st_tl \l_tmpb_tl
+      \edef\arg@qopts{arg~qualifier
+        \ifx\l_tmpb_tl\@empty\else,\unexpanded\expandafter{\l_tmpb_tl}\fi
+        \ifnum\arg@dmono=1 ,fill=white,draw=black,text=black\fi}
+      \use:e
+        {
+          \exp_not:N \arg@stroke@so
+            {\exp_not:V \arg@lineopts}
+            {\exp_not:V \arg@so@a}
+            {\exp_not:V \arg@so@b}
+            {\exp_not:V \l__arg_base_a_tl - \exp_not:V \l__arg_base_b_tl -mid}
+            {\exp_not:V \arg@so@midpos}
+            {\exp_not:V \arg@qopts}
+            {\exp_not:V \arg@so@qpos}
+            {\exp_not:V \l__arg_base_a_tl - \exp_not:V \l__arg_base_b_tl -qual}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \arg@draw@so \arg_draw_so:nnn
+\cs_new_protected:Npn \arg_draw_since:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \arg@sync@mono
+      \modeltexLabelReset
+      \def\arg@e@lbl{Since}
+      \def\arg@e@rest{}
+      \def\arg@e@bend{}
+      \def\arg@e@loop{0}
+      \def\arg@e@shared{}
+      \pgfqkeys{/arg/edge}{#1}
+      \ModelTeXResolveEndpoint \l__arg_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__arg_dst_tl {#3}
+      \ModelTeXResolveEndpoint \l_tmpb_tl {#4}
+      \modeltexAnchorName \l__arg_base_a_tl {\l__arg_dst_tl}
+      \modeltexAnchorName \l__arg_base_b_tl {\l_tmpb_tl}
+      \tl_if_in:NnF \l__arg_src_tl {.}
+        {
+          \path (\l__arg_src_tl); \pgfgetlastxy{\arg@wx}{\arg@wy}
+          \path (\l__arg_base_a_tl); \pgfgetlastxy{\arg@ax}{\arg@ay}
+          \dim_compare:nNnTF {\arg@wy} > {\arg@ay}
+            {\tl_put_right:Nn \l__arg_src_tl {.south}}
+            {\tl_put_right:Nn \l__arg_src_tl {.north}}
+        }
+      \modeltexAnchor \arg@w@a {\l__arg_src_tl}
+      \modeltexAnchor \arg@fa@a {\l__arg_base_a_tl}
+      \modeltexAnchor \arg@fb@a {\l__arg_base_b_tl}
+      \tl_set:Nn \l__arg_st_tl {argument/since}
+      \modeltex@resolve@shared \l__arg_st_tl \l__arg_sh_tl
+      \modeltex@resolve@shared \arg@e@shared \l_tmpa_tl
+      \edef\arg@lopts{arg~since
+        \ifx\l__arg_sh_tl\@empty\else,\unexpanded\expandafter{\l__arg_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\arg@dmono=1 ,draw=black,text=black\fi
+        \unexpanded\expandafter{\arg@e@rest}}
+      \use:e
+        {
+          \exp_not:N \arg@stroke@since
+            {\exp_not:V \arg@lopts}
+            {\exp_not:V \arg@w@a}
+            {\exp_not:V \l__arg_base_a_tl - \exp_not:V \l__arg_base_b_tl -mid}
+            {\exp_not:V \arg@fa@a}
+            {\exp_not:V \arg@fb@a}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \arg@draw@since \arg_draw_since:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\ArgSo{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@so{#1}{#2}{#3}}}
+    {\arg@draw@so{#1}{#2}{#3}}}
+\NewDocumentCommand\ArgSince{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3,#4}{\arg@draw@since{#1}{#2}{#3}{#4}}}
+    {\arg@draw@since{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\ArgOnAccountOf{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@edge{argument/onaccountof}{arg link}{On account of}{#1}{#2}{#3}}}
+    {\arg@draw@edge{argument/onaccountof}{arg link}{On account of}{#1}{#2}{#3}}}
+\NewDocumentCommand\ArgUnless{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@edge{argument/unless}{arg unless}{Unless}{#1}{#2}{#3}}}
+    {\arg@draw@edge{argument/unless}{arg unless}{Unless}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 2: Dung Abstract \& Bipolar Argumentation Nodes and Links}
+%
+% \cs{ArgNode} parses \texttt{status=in\textbar out\textbar undec\textbar neutral} and \texttt{status tag=auto\textbar true\textbar false}.
+% In \texttt{monochrome}, \texttt{status=out} renders with a dashed border and a subtle
+% \texttt{out} micro-tag on its lower rim so all four extension labels remain unmistakable in
+% pure black and white. \cs{ArgAttack} and \cs{ArgSupport} delegate to \cs{arg@draw@edge}.
+%
+%    \begin{modeltexmanualcode}
+\def\arg@status{neutral}\def\arg@stag{auto}
+\def\arg@status@in{1}\def\arg@status@out{2}\def\arg@status@undec{3}\def\arg@status@neutral{4}
+\def\arg@stag@auto{1}\def\arg@stag@true{2}\def\arg@stag@false{3}
+\pgfqkeys{/arg/node}{
+  at/.store in=\arg@at,
+  bounds/.code={\arg@parse@bounds#1\@nil},
+  shared style/.store in=\arg@shared,
+  model/.code={},
+  color/.store in=\arg@col,
+  status/.store in=\arg@status,
+  status tag/.store in=\arg@stag,
+  .unknown/.code={\modeltex@appendopt\arg@rest{#1}}}
+\def\arg@render@node#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \def\arg@status{neutral}\def\arg@stag{auto}%
+  \pgfqkeys{/arg/node}{#1}%
+  \@ifundefined{arg@status@\arg@status}%
+    {\PackageError{modeltex-argument}{Unknown status `\arg@status' (use in, out, undec, neutral)}{}}%
+    {}%
+  \@ifundefined{arg@stag@\arg@stag}%
+    {\PackageError{modeltex-argument}{Unknown status tag `\arg@stag' (use auto, true, false)}{}}%
+    {}%
+  \def\arg@st{argument/node}\modeltex@resolve@shared\arg@st\arg@sh
+  \modeltex@resolve@shared\arg@shared\arg@ush
+  \edef\arg@opts{arg node \arg@status
+    \ifx\arg@sh\@empty\else,\unexpanded\expandafter{\arg@sh}\fi
+    \ifx\arg@ush\@empty\else,\unexpanded\expandafter{\arg@ush}\fi
+    \arg@bdims
+    \ifnum\arg@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\arg@col\@empty\else,fill=\arg@col\fi
+    \fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#2) at \arg@at {\unexpanded{#3}};}%
+  \arg@do
+  \def\arg@showtag{0}%
+  \expandafter\ifnum\csname arg@stag@\arg@stag\endcsname=2
+    \ifnum\csname arg@status@\arg@status\endcsname=4\else\def\arg@showtag{1}\fi
+  \else\expandafter\ifnum\csname arg@stag@\arg@stag\endcsname=1
+    \ifnum\arg@dmono=1
+      \ifnum\csname arg@status@\arg@status\endcsname=2 \def\arg@showtag{1}\fi
+    \fi
+  \fi\fi
+  \ifnum\arg@showtag=1
+    \edef\arg@topts{arg status tag%
+      \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\fi}%
+    \edef\arg@dot{\noexpand\node[\unexpanded\expandafter{\arg@topts},anchor=center] (#2-tag) at (#2.south) {\arg@status};}%
+    \arg@dot
+  \fi
+  \endgroup}
+\ModelTeXDeclareShapeMapping{argument/node}{\arg@render@node}
+\NewDocumentCommand\ArgNode{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{argument/node}{#2}{#3}}
+    {\arg@render@node{#1}{#2}{#3}}}
+\NewDocumentCommand\ArgAttack{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@edge{argument/attack}{arg attack}{}{#1}{#2}{#3}}}
+    {\arg@draw@edge{argument/attack}{arg attack}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\ArgSupport{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@edge{argument/support}{arg support}{+}{#1}{#2}{#3}}}
+    {\arg@draw@edge{argument/support}{arg support}{+}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 3 Connectors: \cs{ArgSupportLink}, \cs{ArgObjectLink}, and \cs{ArgLinkedSupport}}
+%
+% \cs{ArgLinkedSupport} resolves all co-premises \meta{p1,p2,...} and \meta{targetId}, computes
+% the horizontal bracket bar span and vertical offset (automatically adapting whether
+% \meta{targetId} sits above or below the co-premises), places a circular \texttt{+} badge at
+% the horizontal midpoint, and draws a single inferential arrow to \meta{targetId}.
+%
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand\ArgSupportLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@edge{argument/supportlink}{arg supportlink}{}{#1}{#2}{#3}}}
+    {\arg@draw@edge{argument/supportlink}{arg supportlink}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\ArgObjectLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@edge{argument/objectlink}{arg objectlink}{}{#1}{#2}{#3}}}
+    {\arg@draw@edge{argument/objectlink}{arg objectlink}{}{#1}{#2}{#3}}}
+\def\arg@ls@bpos{0.42}\def\arg@ls@lbl{}\def\arg@ls@shared{}\def\arg@ls@rest{}
+\pgfqkeys{/arg/linked}{
+  bracket pos/.store in=\arg@ls@bpos,
+  label/.store in=\arg@ls@lbl,
+  shared style/.store in=\arg@ls@shared,
+  .unknown/.code={\modeltex@appendopt\arg@ls@rest{#1}}}
+\modeltexLabelInstall{/arg/linked}
+\ExplSyntaxOn
+\fp_new:N \l__arg_minx_fp
+\fp_new:N \l__arg_maxx_fp
+\fp_new:N \l__arg_avgx_fp
+\fp_new:N \l__arg_avgy_fp
+\fp_new:N \l__arg_edgey_fp
+\fp_new:N \l__arg_cury_fp
+\fp_new:N \l__arg_bary_fp
+\cs_new_protected:Npn \arg_draw_linked:nnn #1#2#3
+  {
+    \group_begin:
+      \arg@sync@mono
+      \modeltexLabelReset
+      \def\arg@ls@bpos{0.42}
+      \def\arg@ls@lbl{}
+      \def\arg@ls@shared{}
+      \def\arg@ls@rest{}
+      \pgfqkeys{/arg/linked}{#1}
+      \ModelTeXResolveEndpoint \l__arg_dst_tl {#3}
+      \modeltexAnchor \arg@tgt@anchor {\l__arg_dst_tl}
+      \path (\arg@tgt@anchor);
+      \pgfgetlastxy{\arg@tx}{\arg@ty}
+      \clist_set:Nn \l_tmpa_clist {#2}
+      \fp_zero:N \l__arg_avgy_fp
+      \clist_map_inline:Nn \l_tmpa_clist
+        {
+          \ModelTeXResolveEndpoint \l__arg_src_tl {##1}
+          \modeltexAnchor \arg@p@anchor {\l__arg_src_tl}
+          \path (\arg@p@anchor);
+          \pgfgetlastxy{\arg@px}{\arg@py}
+          \fp_add:Nn \l__arg_avgy_fp {\dim_to_fp:n {\arg@py}}
+        }
+      \fp_set:Nn \l__arg_avgy_fp {\l__arg_avgy_fp / \clist_count:N \l_tmpa_clist}
+      \fp_compare:nNnTF {\dim_to_fp:n {\arg@ty}} < {\l__arg_avgy_fp}
+        {\def\arg@ls@up{0}}
+        {\def\arg@ls@up{1}}
+      \tl_if_in:NnF \l__arg_dst_tl {.}
+        {
+          \ifnum\arg@ls@up=1
+            \tl_put_right:Nn \l__arg_dst_tl {.south}
+          \else
+            \tl_put_right:Nn \l__arg_dst_tl {.north}
+          \fi
+        }
+      \modeltexAnchor \arg@tgt@anchor {\l__arg_dst_tl}
+      \path (\arg@tgt@anchor);
+      \pgfgetlastxy{\arg@tx}{\arg@ty}
+      \fp_set:Nn \l__arg_minx_fp { 999999 }
+      \fp_set:Nn \l__arg_maxx_fp { -999999 }
+      \ifnum\arg@ls@up=1
+        \fp_set:Nn \l__arg_edgey_fp { -999999 }
+      \else
+        \fp_set:Nn \l__arg_edgey_fp { 999999 }
+      \fi
+      \seq_clear:N \l_tmpa_seq
+      \clist_map_inline:Nn \l_tmpa_clist
+        {
+          \ModelTeXResolveEndpoint \l__arg_src_tl {##1}
+          \tl_if_in:NnF \l__arg_src_tl {.}
+            {
+              \ifnum\arg@ls@up=1
+                \tl_put_right:Nn \l__arg_src_tl {.north}
+              \else
+                \tl_put_right:Nn \l__arg_src_tl {.south}
+              \fi
+            }
+          \modeltexAnchor \arg@p@anchor {\l__arg_src_tl}
+          \seq_put_right:NV \l_tmpa_seq \arg@p@anchor
+          \path (\arg@p@anchor);
+          \pgfgetlastxy{\arg@px}{\arg@py}
+          \fp_set:Nn \l__arg_minx_fp { min(\l__arg_minx_fp, \dim_to_fp:n {\arg@px}) }
+          \fp_set:Nn \l__arg_maxx_fp { max(\l__arg_maxx_fp, \dim_to_fp:n {\arg@px}) }
+          \fp_set:Nn \l__arg_cury_fp {\dim_to_fp:n {\arg@py}}
+          \ifnum\arg@ls@up=1
+            \fp_set:Nn \l__arg_edgey_fp { max(\l__arg_edgey_fp, \l__arg_cury_fp) }
+          \else
+            \fp_set:Nn \l__arg_edgey_fp { min(\l__arg_edgey_fp, \l__arg_cury_fp) }
+          \fi
+        }
+      \fp_set:Nn \l__arg_bary_fp
+        { \l__arg_edgey_fp + (\arg@ls@bpos) * (\dim_to_fp:n {\arg@ty} - \l__arg_edgey_fp) }
+      \fp_set:Nn \l__arg_avgx_fp { 0.5 * (\l__arg_minx_fp + \l__arg_maxx_fp) }
+      \tl_set:Nn \l__arg_st_tl {argument/linkedsupport}
+      \modeltex@resolve@shared \l__arg_st_tl \l__arg_sh_tl
+      \modeltex@resolve@shared \arg@ls@shared \l_tmpa_tl
+      \edef\arg@lineopts{arg~supportlink
+        \ifx\l__arg_sh_tl\@empty\else,\unexpanded\expandafter{\l__arg_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\arg@dmono=1 ,draw=black,text=black\fi
+        \unexpanded\expandafter{\arg@ls@rest}}
+      \edef\arg@baropts{draw=arg@mapsupdraw,line~width=1.0pt
+        \ifx\l__arg_sh_tl\@empty\else,\unexpanded\expandafter{\l__arg_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\arg@dmono=1 ,draw=black\fi
+        \unexpanded\expandafter{\arg@ls@rest}}
+      \edef\arg@plusopts{arg~plus~badge
+        \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\fi}
+      \edef\arg@bary{\fp_use:N \l__arg_bary_fp pt}
+      \edef\arg@minx{\fp_use:N \l__arg_minx_fp pt}
+      \edef\arg@maxx{\fp_use:N \l__arg_maxx_fp pt}
+      \edef\arg@midx{\fp_use:N \l__arg_avgx_fp pt}
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \path (##1); \pgfgetlastxy{\arg@sx}{\arg@sy}
+          \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@baropts}]
+            (\arg@sx,\arg@sy) -- (\arg@sx,\arg@bary);}
+          \arg@do
+        }
+      \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@baropts}]
+        (\arg@minx,\arg@bary) -- (\arg@maxx,\arg@bary);}
+      \arg@do
+      \edef\arg@dop{\noexpand\node[\unexpanded\expandafter{\arg@plusopts}]
+        (arg@linked@plus) at (\arg@midx,\arg@bary) {+};}
+      \arg@dop
+      \ifnum\arg@ls@up=1
+        \def\arg@panchor{arg@linked@plus.north}
+      \else
+        \def\arg@panchor{arg@linked@plus.south}
+      \fi
+      \ifx\arg@ls@lbl\@empty
+        \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@lineopts}]
+          (\arg@panchor) -- (\arg@tgt@anchor);}
+      \else
+        \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@lineopts}]
+          (\arg@panchor) -- node[modeltex~label,right=2pt,\modeltexLabelKeys]{\unexpanded\expandafter{\arg@ls@lbl}} (\arg@tgt@anchor);}
+      \fi
+      \arg@do
+    \group_end:
+  }
+\cs_new_eq:NN \arg@draw@linked \arg_draw_linked:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\ArgLinkedSupport{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\arg@draw@linked{#1}{#2}{#3}}}
+    {\arg@draw@linked{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 4: Argument Interchange Format (AIF, Ches\~nevar et al., 2006)}
+%
+% Implements I-nodes (\cs{AIFInfo}) and S-nodes (\cs{AIFRule} RA,
+% \cs{AIFConflict} CA, \cs{AIFPreference} PA, \cs{AIFTransition} TA) with
+% directed \cs{AIFEdge} connectors.
+%
+%    \begin{modeltexmanualcode}
+\usetikzlibrary{shapes.geometric}
+\ModelTeXDeclareStyle{argument/aif-info}{}
+\ModelTeXDeclareStyle{argument/aif-rule}{}
+\ModelTeXDeclareStyle{argument/aif-conflict}{}
+\ModelTeXDeclareStyle{argument/aif-pref}{}
+\ModelTeXDeclareStyle{argument/aif-trans}{}
+\ModelTeXDeclareStyle{argument/aif-edge}{}
+
+\tikzset{
+  arg aif info/.style={
+    rounded corners=4pt,draw=blue!70!black,fill=blue!8,line width=0.85pt,
+    minimum width=2.8cm,minimum height=1.0cm,inner xsep=5pt,inner ysep=4pt,
+    align=center,font=\sffamily\footnotesize,text=black
+  },
+  arg aif snode/.style={
+    diamond,aspect=1.65,line width=0.85pt,minimum width=1.8cm,minimum height=1.05cm,
+    inner sep=2pt,align=center,font=\sffamily\bfseries\scriptsize,text=black
+  },
+  arg aif ra/.style={arg aif snode,draw=green!55!black,fill=green!10},
+  arg aif ca/.style={arg aif snode,draw=red!70!black,fill=red!10},
+  arg aif pa/.style={arg aif snode,draw=orange!80!black,fill=orange!12},
+  arg aif ta/.style={arg aif snode,draw=violet!75!black,fill=violet!10},
+  arg aif edge/.style={draw=black!80,line width=0.85pt,-{Stealth[length=2.2mm,width=1.6mm]}}
+}
+\def\arg@render@aifnode#1#2#3#4#5#6{% #1=style, #2=stkey, #3=badge, #4=opts, #5=id, #6=text
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/shape}{#4}%
+  \def\arg@st{#2}\modeltex@resolve@shared\arg@st\arg@sh
+  \modeltex@resolve@shared\arg@shared\arg@ush
+  \edef\arg@opts{#1%
+    \ifx\arg@sh\@empty\else,\unexpanded\expandafter{\arg@sh}\fi
+    \ifx\arg@ush\@empty\else,\unexpanded\expandafter{\arg@ush}\fi
+    \arg@bdims
+    \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\else
+      \ifx\arg@col\@empty\else,fill=\arg@col\fi
+    \fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#5) at \arg@at {%
+    {\noexpand\tiny\noexpand\bfseries #3}\noexpand\\[1pt]\unexpanded{#6}};}%
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\AIFInfo{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif info}{argument/aif-info}{I-node}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif info}{argument/aif-info}{I-node}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFRule{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif ra}{argument/aif-rule}{RA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif ra}{argument/aif-rule}{RA}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFConflict{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif ca}{argument/aif-conflict}{CA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif ca}{argument/aif-conflict}{CA}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFPreference{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif pa}{argument/aif-pref}{PA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif pa}{argument/aif-pref}{PA}{#1}{#2}{#3}}}
+\NewDocumentCommand\AIFTransition{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@aifnode{arg aif ta}{argument/aif-trans}{TA}{#1}{#2}{#3}}}{\arg@render@aifnode{arg aif ta}{argument/aif-trans}{TA}{#1}{#2}{#3}}}
+\def\arg@aif@lbl{}\def\arg@aif@rest{}
+\pgfqkeys{/arg/aifedge}{
+  label/.store in=\arg@aif@lbl,
+  .unknown/.code={\modeltex@appendopt\arg@aif@rest{#1}}}
+\def\arg@render@aifedge#1#2#3{%
+  \begingroup
+  \arg@sync@mono
+  \def\arg@aif@lbl{}\def\arg@aif@rest{}%
+  \pgfqkeys{/arg/aifedge}{#1}%
+  \edef\arg@opts{arg aif edge\ifnum\arg@dmono=1 ,draw=black\fi\unexpanded\expandafter{\arg@aif@rest}}%
+  \ifx\arg@aif@lbl\@empty
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#2) to (#3);}%
+  \else
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#2) to node[font=\noexpand\sffamily\noexpand\scriptsize,fill=white,inner sep=1.4pt] {\unexpanded\expandafter{\arg@aif@lbl}} (#3);}%
+  \fi
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\AIFEdge{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@aifedge{#1}{#2}{#3}}}{\arg@render@aifedge{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 5: Carneades Argumentation Model (Gordon, Prakken \& Walton, 2007)}
+%
+% Implements statements with dialectical status (\texttt{stated},
+% \texttt{questioned}, \texttt{accepted}, \texttt{rejected}) and proof
+% standards (\texttt{SE}, \texttt{PE}, \texttt{CCE}, \texttt{BRD}), pro/con
+% argument nodes, and typed premise, assumption, exception, and conclusion
+% edges.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDeclareStyle{argument/carn-stmt}{}
+\ModelTeXDeclareStyle{argument/carn-arg}{}
+\tikzset{
+  arg carn base/.style={
+    rounded corners=3pt,line width=0.9pt,minimum width=2.8cm,minimum height=1.05cm,
+    inner xsep=5pt,inner ysep=4pt,align=center,font=\sffamily\footnotesize,text=black
+  },
+  arg carn stated/.style={arg carn base,draw=black!65,fill=black!4},
+  arg carn questioned/.style={arg carn base,densely dotted,draw=orange!80!black,fill=orange!10},
+  arg carn accepted/.style={arg carn base,double,double distance=1.2pt,draw=green!55!black,fill=green!10},
+  arg carn rejected/.style={arg carn base,dashed,draw=red!70!black,fill=red!10},
+  arg carn pro/.style={circle,draw=green!55!black,fill=green!12,line width=0.9pt,minimum size=8.5mm,inner sep=1pt,font=\sffamily\bfseries\scriptsize,text=black},
+  arg carn con/.style={circle,draw=red!70!black,fill=red!12,line width=0.9pt,minimum size=8.5mm,inner sep=1pt,font=\sffamily\bfseries\scriptsize,text=black}
+}
+\def\arg@cstatus{stated}\def\arg@cstd{}\def\arg@ckind{pro}
+\pgfqkeys{/arg/carn}{
+  at/.store in=\arg@at,
+  bounds/.code={\arg@parse@bounds#1\@nil},
+  status/.store in=\arg@cstatus,
+  standard/.store in=\arg@cstd,
+  kind/.store in=\arg@ckind,
+  shared style/.store in=\arg@shared,
+  model/.code={},
+  color/.store in=\arg@col,
+  .unknown/.code={\modeltex@appendopt\arg@rest{#1}}}
+\def\arg@cst@stated{arg carn stated}\def\arg@cst@questioned{arg carn questioned}
+\def\arg@cst@accepted{arg carn accepted}\def\arg@cst@rejected{arg carn rejected}
+\def\arg@cslbl@stated{STATED}\def\arg@cslbl@questioned{QUESTIONED}
+\def\arg@cslbl@accepted{ACCEPTED}\def\arg@cslbl@rejected{REJECTED}
+\def\arg@render@carnstmt#1#2#3{%
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@cstatus{stated}\def\arg@cstd{}\def\arg@col{}%
+  \def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/carn}{#1}%
+  \@ifundefined{arg@cst@\arg@cstatus}{\PackageError{modeltex-argument}{Unknown Carneades status `\arg@cstatus'}{}}{}%
+  \edef\arg@cs{\csname arg@cst@\arg@cstatus\endcsname}%
+  \edef\arg@cl{\csname arg@cslbl@\arg@cstatus\endcsname}%
+  \edef\arg@opts{\arg@cs\arg@bdims
+    \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\else\ifx\arg@col\@empty\else,fill=\arg@col\fi\fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@hdr{\arg@cl\ifx\arg@cstd\@empty\else\ [\unexpanded\expandafter{\arg@cstd}]\fi}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#2) at \arg@at {%
+    {\noexpand\tiny\noexpand\bfseries \unexpanded\expandafter{\arg@hdr}}\noexpand\\[1.5pt]\unexpanded{#3}};}%
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\CarnStatement{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@carnstmt{#1}{#2}{#3}}}{\arg@render@carnstmt{#1}{#2}{#3}}}
+\def\arg@ck@pro{arg carn pro}\def\arg@ck@con{arg carn con}
+\def\arg@render@carnarg#1#2#3{%
+  \begingroup
+  \arg@sync@mono
+  \def\arg@at{(0,0)}\def\arg@ckind{pro}\def\arg@col{}\def\arg@shared{}\def\arg@bdims{}\def\arg@rest{}%
+  \pgfqkeys{/arg/carn}{#1}%
+  \@ifundefined{arg@ck@\arg@ckind}{\PackageError{modeltex-argument}{Unknown Carneades argument kind `\arg@ckind'}{}}{}%
+  \edef\arg@cs{\csname arg@ck@\arg@ckind\endcsname}%
+  \edef\arg@opts{\arg@cs\arg@bdims
+    \ifnum\arg@dmono=1 ,draw=black,fill=white,text=black\fi
+    \unexpanded\expandafter{\arg@rest}}%
+  \edef\arg@do{\noexpand\node[\unexpanded\expandafter{\arg@opts}] (#2) at \arg@at {\unexpanded{#3}};}%
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\CarnArgument{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\arg@render@carnarg{#1}{#2}{#3}}}{\arg@render@carnarg{#1}{#2}{#3}}}
+
+\def\arg@render@carnedge#1#2#3#4#5{% #1=style, #2=default lbl, #3=opts, #4=src, #5=dst
+  \begingroup
+  \arg@sync@mono
+  \def\arg@aif@lbl{#2}\def\arg@aif@rest{}%
+  \pgfqkeys{/arg/aifedge}{#3}%
+  \edef\arg@opts{#1\ifnum\arg@dmono=1 ,draw=black\fi\unexpanded\expandafter{\arg@aif@rest}}%
+  \ifx\arg@aif@lbl\@empty
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#4) to (#5);}%
+  \else
+    \edef\arg@do{\noexpand\draw[\unexpanded\expandafter{\arg@opts}] (#4) to node[font=\noexpand\sffamily\noexpand\scriptsize,fill=white,inner sep=1.4pt] {\unexpanded\expandafter{\arg@aif@lbl}} (#5);}%
+  \fi
+  \arg@do
+  \endgroup}
+\NewDocumentCommand\CarnPremise{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge}{}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\CarnAssumption{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge,dashed}{assump.}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge,dashed}{assump.}{#1}{#2}{#3}}}
+\NewDocumentCommand\CarnException{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge,densely dotted,draw=red!70!black}{except.}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge,densely dotted,draw=red!70!black}{except.}{#1}{#2}{#3}}}
+\NewDocumentCommand\CarnConcludes{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\arg@render@carnedge{arg aif edge,line width=1.0pt}{}{#1}{#2}{#3}}}{\arg@render@carnedge{arg aif edge,line width=1.0pt}{}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-argument}
+\begin{document}
+% Test 1: Toulmin diagram with all 6 block types and all 4 canonical connectors
+\begin{toulmindiagram}[name=arg-toulmin]
+  \ArgData[at={(0,0)},text width=3.1cm]{d}{Harry was born in Bermuda}
+  \ArgClaim[at={(8.6,0)},text width=3.1cm]{c}{Harry is a British subject}
+  \ArgWarrant[at={(3.1,-2.3)},text width=3.8cm]{w}{A man born in Bermuda will generally be a British subject}
+  \ArgBacking[at={(3.1,-4.5)},text width=3.8cm]{b}{Statutes and legal provisions}
+  \ArgQualifier[at={(5.9,-1.2)}]{q}{Presumably}
+  \ArgRebuttal[at={(8.6,-2.3)},text width=3.2cm]{r}{Both parents were aliens}
+  \ArgSo[qualifier={Presumably}]{d}{c}
+  \ArgSince{w}{d}{c}
+  \ArgOnAccountOf{b}{w}
+  \ArgUnless{r}{q}
+\end{toulmindiagram}
+\typeout{ARGUMENT TEST toulmin passed}
+
+% Test 2: Dung Abstract & Bipolar Argumentation Framework
+\begin{dungdiagram}[name=arg-dung]
+  \ArgNode[at={(0,0)},status=in]{a}{$a$}
+  \ArgNode[at={(2.4,0)},status=out]{b}{$b$}
+  \ArgNode[at={(4.8,0)},status=in]{c}{$c$}
+  \ArgNode[at={(7.2,1.1)},status=undec]{d}{$d$}
+  \ArgNode[at={(7.2,-1.1)},status=undec]{e}{$e$}
+  \ArgNode[at={(9.6,0)},status=neutral]{f}{$f$}
+  \ArgNode[at={(2.4,-2.0)},status=in]{s}{$s$}
+  \ArgAttack{a}{b}
+  \ArgAttack{b}{c}
+  \ArgAttack{c}{d}
+  \ArgAttack[bend left=24]{d}{e}
+  \ArgAttack[bend left=24]{e}{d}
+  \ArgAttack{f}{f}
+  \ArgSupport{s}{c}
+\end{dungdiagram}
+\typeout{ARGUMENT TEST dung passed}
+
+% Test 3: Structured Argument Map with linked co-premises, support, and objection
+\begin{argumentmap}[name=arg-map]
+  \ArgConclusion[at={(0,0)},text width=4.4cm]{c1}{Deploy Automated Verification}
+  \ArgPremise[at={(-4.0,-2.6)},text width=3.0cm]{p1}{Tests catch regressions early}
+  \ArgPremise[at={(-0.6,-2.6)},text width=3.0cm]{p2}{CI runs on every commit}
+  \ArgPremise[at={(3.2,-2.6)},text width=3.0cm]{p3}{Dual-engine builds remain fast}
+  \ArgObjection[at={(3.2,-4.9)},text width=3.0cm]{o1}{Large suites increase latency}
+  \ArgLinkedSupport{p1,p2}{c1}
+  \ArgSupportLink{p3}{c1}
+  \ArgObjectLink[label={objects}]{o1}{p3}
+\end{argumentmap}
+\typeout{ARGUMENT TEST map passed}
+
+% Test 4: Strict pure black-and-white monochrome across all 3 profiles
+\begin{toulmindiagram}[monochrome,name=arg-mono-toulmin]
+  \ArgData[at={(0,0)}]{md}{Fact $D$}
+  \ArgClaim[at={(6.8,0)}]{mc}{Claim $C$}
+  \ArgWarrant[at={(2.6,-2.1)}]{mw}{Warrant $W$}
+  \ArgBacking[at={(2.6,-4.0)}]{mb}{Backing $B$}
+  \ArgRebuttal[at={(6.8,-2.1)}]{mr}{Rebuttal $R$}
+  \ArgSo[qualifier={Probably}]{md}{mc}
+  \ArgSince{mw}{md}{mc}
+  \ArgOnAccountOf{mb}{mw}
+  \ArgUnless{mr}{mc}
+\end{toulmindiagram}
+\begin{dungdiagram}[monochrome,name=arg-mono-dung]
+  \ArgNode[at={(0,0)},status=in]{ma}{$a$}
+  \ArgNode[at={(2.4,0)},status=out]{mb}{$b$}
+  \ArgNode[at={(4.8,0)},status=undec]{mc}{$c$}
+  \ArgNode[at={(7.2,0)},status=neutral]{md}{$d$}
+  \ArgAttack{ma}{mb}
+  \ArgSupport{ma}{mc}
+\end{dungdiagram}
+\begin{argumentmap}[monochrome,name=arg-mono-map]
+  \ArgConclusion[at={(0,0)}]{mcon}{Main Conclusion}
+  \ArgPremise[at={(-2.6,-2.4)}]{mp1}{Premise 1}
+  \ArgPremise[at={(0.6,-2.4)}]{mp2}{Premise 2}
+  \ArgObjection[at={(3.4,-2.4)}]{mo1}{Objection 1}
+  \ArgLinkedSupport{mp1,mp2}{mcon}
+  \ArgObjectLink{mo1}{mcon}
+\end{argumentmap}
+\typeout{ARGUMENT TEST monochrome passed}
+
+% Test 5: OMG DD 1.1 validation, domain binding, ports, scoped restyling, and isolation
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{toulmindiagram}[name=arg-invalid-toulmin]
+  \ArgData[at={(0,0)}]{dup}{Data 1}
+  \ArgClaim[at={(5,0)}]{dup}{Duplicate ID}
+  \ArgSince{dup}{dup}{missing_claim}
+\end{toulmindiagram}
+\begin{argumentmap}[name=arg-invalid-map]
+  \ArgConclusion[at={(0,0)}]{c0}{Thesis}
+  \ArgLinkedSupport{c0,missing_prem}{c0}
+\end{argumentmap}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{argument/claim}{fill=yellow!20,draw=orange!80!black}
+\begin{toulmindiagram}[name=arg-restyle]
+  \ArgClaim[at={(0,0)}]{cs}{Styled Claim}
+\end{toulmindiagram}
+\endgroup
+\begin{argumentmap}[name=arg-omgdd]
+  \ModelTeXModelElement{dom-c}{Conclusion}{Thesis}
+  \ModelTeXModelElement{dom-p}{Premise}{Evidence}
+  \ArgConclusion[model=dom-c,bounds={0,0,3.2cm,1.0cm}]{gc}{Thesis}
+  \ArgPremise[model=dom-p,at={(0,-2.4)}]{gp}{Evidence}
+  \ModelTeXViewPort{gp}{topport}{north}
+  \ModelTeXViewPort{gc}{botport}{south}
+  \ArgSupportLink[waypoints={(0.9,-1.2)},label={supports}]{gp.topport}{gc.botport}
+\end{argumentmap}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+% Test 6: AIF and Carneades profiles (v0.2.0)
+\begin{aifdiagram}[name=arg-aif]
+  \AIFInfo[at={(0,1.2)}]{i1}{Expert testified\\$X$ is safe}
+  \AIFInfo[at={(0,-1.2)}]{i2}{Expert is in\\domain $D$}
+  \AIFRule[at={(4.4,0)}]{ra1}{Expert\\Opinion}
+  \AIFInfo[at={(8.8,0)}]{i3}{$X$ is safe}
+  \AIFConflict[at={(8.8,-2.4)}]{ca1}{Bias\\Conflict}
+  \AIFInfo[at={(4.4,-2.4)}]{i4}{Expert has\\financial tie}
+  \AIFEdge{i1}{ra1}
+  \AIFEdge{i2}{ra1}
+  \AIFEdge{ra1}{i3}
+  \AIFEdge{i4}{ca1}
+  \AIFEdge{ca1}{ra1}
+\end{aifdiagram}
+\begin{carneadesdiagram}[monochrome,name=arg-carn]
+  \CarnStatement[at={(0,1.6)},status=accepted]{p1}{Signed contract}
+  \CarnStatement[at={(0,0)},status=questioned]{p2}{Mental capacity}
+  \CarnStatement[at={(0,-1.6)},status=rejected]{p3}{Coercion present}
+  \CarnArgument[at={(4.6,0)},kind=pro]{a1}{$a_1$ (+)}
+  \CarnStatement[at={(8.8,0)},status=accepted,standard=PE]{c1}{Contract is\\valid}
+  \CarnPremise{p1}{a1}
+  \CarnAssumption{p2}{a1}
+  \CarnException{p3}{a1}
+  \CarnConcludes{a1}{c1}
+\end{carneadesdiagram}
+\typeout{ARGUMENT TEST aif-carneades passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
