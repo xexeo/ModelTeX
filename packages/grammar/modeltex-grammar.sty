@@ -1,0 +1,291 @@
+%%
+%% This is file `modeltex-grammar.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-grammar.dtx  (with options: `package')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-grammar.sty.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-grammar.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-grammar}[2026/12/20 v0.1.0 Syntax and railroad diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{grtrack}{HTML}{1B2540}
+\definecolor{grtermfill}{HTML}{4338CA}
+\definecolor{grtermdraw}{HTML}{312E81}
+\definecolor{grnontermfill}{HTML}{E0E7FF}
+\definecolor{grnontermdraw}{HTML}{4338CA}
+\definecolor{grtext}{HTML}{182032}
+\definecolor{grcomment}{HTML}{4F5D75}
+\colorlet{gr@track}{grtrack}
+\colorlet{gr@tfill}{grtermfill}    \colorlet{gr@tdraw}{grtermdraw}    \colorlet{gr@ttext}{white}
+\colorlet{gr@nfill}{grnontermfill} \colorlet{gr@ndraw}{grnontermdraw} \colorlet{gr@ntext}{grtext}
+\colorlet{gr@ctext}{grcomment}
+\ModelTeXDeclareStyle{grammar/term}{}
+\ModelTeXDeclareStyle{grammar/nonterm}{}
+\ModelTeXDeclareStyle{grammar/track}{}
+\ModelTeXDeclareStyle{grammar/comment}{}
+\tikzset{
+  gr-rail/.style={draw=gr@track,line width=0.85pt,line cap=rect},
+  gr term/.style={draw=gr@tdraw,fill=gr@tfill,text=gr@ttext,line width=0.8pt,
+    rounded corners=7.5pt,minimum height=6.4mm,minimum width=6.4mm,
+    inner xsep=2.6mm,inner ysep=1.2mm,font=\ttfamily\bfseries\footnotesize},
+  gr nonterm/.style={draw=gr@ndraw,fill=gr@nfill,text=gr@ntext,line width=0.8pt,
+    rounded corners=1.5pt,minimum height=6.4mm,minimum width=8mm,
+    inner xsep=2.6mm,inner ysep=1.2mm,font=\sffamily\footnotesize},
+  gr comment/.style={draw=none,fill=none,text=gr@ctext,inner xsep=2mm,inner ysep=1mm,
+    font=\sffamily\itshape\scriptsize}}
+\newdimen\gr@gap \gr@gap=4mm
+\newdimen\gr@rad \gr@rad=2.4mm
+\newdimen\gr@vgap \gr@vgap=3.2mm
+\def\gr@col{}\def\gr@rest{}
+\pgfqkeys{/grammar/elem}{
+  color/.store in=\gr@col,
+  .unknown/.code={\modeltex@appendopt\gr@rest{#1}}}
+\def\gr@resolve#1#2#3{% #1=style id, #2=base tikz style, #3=out macro
+  \def\gr@st{#1}\modeltex@resolve@shared\gr@st\gr@sh
+  \edef#3{#2\ifx\gr@sh\@empty\else,\unexpanded\expandafter{\gr@sh}\fi
+    \ifx\gr@col\@empty\else,fill=\gr@col\fi\unexpanded\expandafter{\gr@rest}}}
+\newif\ifgr@first
+\def\gr@emit#1{%
+  \ifgr@first\gr@firstfalse\else
+    \begin{tikzpicture}[baseline=0pt]\draw[gr-rail] (0,0) -- (\gr@gap,0);\end{tikzpicture}%
+  \fi
+  #1\ignorespaces}
+\NewDocumentCommand\GTerm{O{} m}{%
+  \gr@emit{%
+    \begingroup\def\gr@col{}\def\gr@rest{}\pgfqkeys{/grammar/elem}{#1}%
+    \gr@resolve{grammar/term}{gr term}\gr@opts
+    \begin{tikzpicture}[baseline=0pt]
+      \edef\gr@do{\noexpand\node[\unexpanded\expandafter{\gr@opts},anchor=west] (n) at (0,0) {\unexpanded{#2}};}\gr@do
+    \end{tikzpicture}\endgroup}}
+\NewDocumentCommand\GNonTerm{O{} m}{%
+  \gr@emit{%
+    \begingroup\def\gr@col{}\def\gr@rest{}\pgfqkeys{/grammar/elem}{#1}%
+    \gr@resolve{grammar/nonterm}{gr nonterm}\gr@opts
+    \begin{tikzpicture}[baseline=0pt]
+      \edef\gr@do{\noexpand\node[\unexpanded\expandafter{\gr@opts},anchor=west] (n) at (0,0) {\unexpanded{#2}};}\gr@do
+    \end{tikzpicture}\endgroup}}
+\NewDocumentCommand\GComment{O{} m}{%
+  \gr@emit{%
+    \begingroup\def\gr@col{}\def\gr@rest{}\pgfqkeys{/grammar/elem}{#1}%
+    \gr@resolve{grammar/comment}{gr comment}\gr@opts
+    \begin{tikzpicture}[baseline=0pt]
+      \edef\gr@do{\noexpand\node[\unexpanded\expandafter{\gr@opts},anchor=west] (n) at (0,0) {\unexpanded{#2}};}\gr@do
+    \end{tikzpicture}\endgroup}}
+\NewDocumentCommand\GSkip{}{%
+  \gr@emit{\begin{tikzpicture}[baseline=0pt]\draw[gr-rail] (0,0) -- (5mm,0);\end{tikzpicture}}}
+\ExplSyntaxOn
+\int_new:N \g_gr_uid_int
+\dim_new:N \l_gr_tmpc_dim
+\dim_new:N \l_gr_tmpd_dim
+\cs_new_protected:Npn \gr_new_box_id:N #1
+  {
+    \int_gincr:N \g_gr_uid_int
+    \tl_set:Nx #1 { gr_box_\int_use:N \g_gr_uid_int }
+    \box_new:c { l_#1_box }
+  }
+\cs_new_protected:Npn \gr_build_seq:nn #1#2
+  {
+    \hbox_set:cn { l_#1_box } { \gr@firsttrue #2 }
+  }
+\NewDocumentCommand\GSeq{m}{%
+  \gr@emit{%
+    \group_begin:
+      \gr_new_box_id:N \l_tmpa_tl
+      \gr_build_seq:nn { \l_tmpa_tl } {#1}
+      \box_use:c { l_\l_tmpa_tl _box }
+    \group_end:}}
+
+\NewDocumentCommand\GOpt{m}{%
+  \gr@emit{%
+    \group_begin:
+      \gr_new_box_id:N \l_tmpa_tl
+      \gr_build_seq:nn { \l_tmpa_tl } {#1}
+      \dim_set:Nn \l_tmpa_dim { \box_wd:c { l_\l_tmpa_tl _box } }
+      \dim_set:Nn \l_tmpb_dim { \box_ht:c { l_\l_tmpa_tl _box } }
+      \dim_set:Nn \l_gr_tmpc_dim { \l_tmpb_dim + \gr@vgap + 1.5mm }
+      \dim_set:Nn \l_gr_tmpd_dim { 5.5mm }
+      \begin{tikzpicture}[baseline=0pt]
+        \draw[gr-rail] (0,0) -- (\l_gr_tmpd_dim,0);
+        \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_tmpd_dim,0)
+          {\box_use:c { l_\l_tmpa_tl _box }};
+        \draw[gr-rail] (\dim_eval:n{\l_gr_tmpd_dim+\l_tmpa_dim},0) -- (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim},0);
+        % Smooth bypass arc above body
+        \draw[gr-rail,rounded~corners=\gr@rad]
+          (0.6mm,0) -- (2.6mm,0) -- (2.6mm,\l_gr_tmpc_dim) --
+          (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim-2.6mm},\l_gr_tmpc_dim) --
+          (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim-2.6mm},0) --
+          (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim-0.6mm},0);
+      \end{tikzpicture}
+    \group_end:}}
+
+\NewDocumentCommand\GLoop{m m}{%
+  \gr@emit{%
+    \group_begin:
+      \gr_new_box_id:N \l_gr_body_tl
+      \gr_build_seq:nn { \l_gr_body_tl } {#1}
+      \dim_set:Nn \l_tmpa_dim { \box_wd:c { l_\l_gr_body_tl _box } }
+      \dim_set:Nn \l_tmpb_dim { \box_dp:c { l_\l_gr_body_tl _box } }
+      \tl_if_blank:nTF {#2}
+        {
+          \dim_zero:N \l_gr_sw_dim
+          \dim_zero:N \l_gr_su_dim
+          \dim_set:Nn \l_gr_sd_dim { 1mm }
+          \bool_set_false:N \l_gr_hassep_bool
+        }
+        {
+          \gr_new_box_id:N \l_gr_sep_tl
+          \gr_build_seq:nn { \l_gr_sep_tl } {#2}
+          \dim_set:Nn \l_gr_sw_dim { \box_wd:c { l_\l_gr_sep_tl _box } }
+          \dim_set:Nn \l_gr_su_dim { \box_ht:c { l_\l_gr_sep_tl _box } }
+          \dim_set:Nn \l_gr_sd_dim { \box_dp:c { l_\l_gr_sep_tl _box } }
+          \bool_set_true:N \l_gr_hassep_bool
+        }
+      \dim_set:Nn \l_gr_maxw_dim { \dim_max:nn { \l_tmpa_dim } { \l_gr_sw_dim } }
+      \dim_set:Nn \l_gr_arm_dim { 5.5mm }
+      \dim_set:Nn \l_gr_yret_dim { 0pt - (\l_tmpb_dim + \gr@vgap + \l_gr_su_dim + 1mm) }
+      \dim_set:Nn \l_gr_bx_dim { \l_gr_arm_dim + (\l_gr_maxw_dim - \l_tmpa_dim)/2 }
+      \dim_set:Nn \l_gr_sx_dim { \l_gr_arm_dim + (\l_gr_maxw_dim - \l_gr_sw_dim)/2 }
+      \begin{tikzpicture}[baseline=0pt]
+        \draw[gr-rail] (0,0) -- (\l_gr_bx_dim,0);
+        \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_bx_dim,0)
+          {\box_use:c { l_\l_gr_body_tl _box }};
+        \draw[gr-rail] (\dim_eval:n{\l_gr_bx_dim+\l_tmpa_dim},0) -- (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim},0);
+        % Return loop track below body
+        \bool_if:NTF \l_gr_hassep_bool
+          {
+            \draw[gr-rail,rounded~corners=\gr@rad]
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},0) --
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},\l_gr_yret_dim) --
+              (\dim_eval:n{\l_gr_sx_dim+\l_gr_sw_dim},\l_gr_yret_dim);
+            \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_sx_dim,\l_gr_yret_dim)
+              {\box_use:c { l_\l_gr_sep_tl _box }};
+            \draw[gr-rail,rounded~corners=\gr@rad]
+              (\l_gr_sx_dim,\l_gr_yret_dim) --
+              (2.4mm,\l_gr_yret_dim) -- (2.4mm,0);
+            \draw[gr-rail,-{Stealth[length=2mm]}]
+              (\dim_eval:n{\l_gr_sx_dim-0.5mm},\l_gr_yret_dim) -- (\dim_eval:n{\l_gr_sx_dim-2.2mm},\l_gr_yret_dim);
+          }
+          {
+            \draw[gr-rail,rounded~corners=\gr@rad]
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},0) --
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},\l_gr_yret_dim) --
+              (2.4mm,\l_gr_yret_dim) -- (2.4mm,0);
+            \draw[gr-rail,-{Stealth[length=2mm]}]
+              (\dim_eval:n{\l_gr_arm_dim+\l_gr_maxw_dim/2+1.2mm},\l_gr_yret_dim) --
+              (\dim_eval:n{\l_gr_arm_dim+\l_gr_maxw_dim/2-1.2mm},\l_gr_yret_dim);
+          }
+      \end{tikzpicture}
+    \group_end:}}
+\dim_new:N \l_gr_sw_dim \dim_new:N \l_gr_su_dim \dim_new:N \l_gr_sd_dim
+\dim_new:N \l_gr_maxw_dim \dim_new:N \l_gr_arm_dim \dim_new:N \l_gr_yret_dim
+\dim_new:N \l_gr_bx_dim \dim_new:N \l_gr_sx_dim
+\bool_new:N \l_gr_hassep_bool
+
+\NewDocumentCommand\GZeroOrMore{m m}{\GOpt{\GLoop{#1}{#2}}}
+
+\seq_new:N \l_gr_alts_seq
+\dim_new:N \l_gr_cur_y_dim
+\dim_new:N \l_gr_prev_dp_dim
+\NewDocumentCommand\GAlt{m}{%
+  \gr_new_box_id:N \l_gr_alt_tl
+  \gr_build_seq:nn { \l_gr_alt_tl } {#1}
+  \seq_put_right:NV \l_gr_alts_seq \l_gr_alt_tl}
+\NewDocumentCommand\GChoice{m}{%
+  \gr@emit{%
+    \group_begin:
+      \seq_clear:N \l_gr_alts_seq
+      #1
+      \dim_zero:N \l_gr_maxw_dim
+      \seq_map_inline:Nn \l_gr_alts_seq
+        {
+          \dim_set:Nn \l_gr_maxw_dim { \dim_max:nn { \l_gr_maxw_dim } { \box_wd:c { l_##1_box } } }
+        }
+      \dim_set:Nn \l_gr_arm_dim { 5.5mm }
+      \dim_zero:N \l_gr_cur_y_dim
+      \dim_zero:N \l_gr_prev_dp_dim
+      \int_zero:N \l_tmpa_int
+      \begin{tikzpicture}[baseline=0pt]
+        \seq_map_inline:Nn \l_gr_alts_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \dim_set:Nn \l_tmpa_dim { \box_wd:c { l_##1_box } }
+            \dim_set:Nn \l_tmpb_dim { \box_ht:c { l_##1_box } }
+            \dim_set:Nn \l_gr_tmpc_dim { \box_dp:c { l_##1_box } }
+            \int_compare:nNnTF { \l_tmpa_int } = { 1 }
+              { \dim_zero:N \l_gr_cur_y_dim }
+              { \dim_sub:Nn \l_gr_cur_y_dim { \l_gr_prev_dp_dim + \gr@vgap + \l_tmpb_dim } }
+            \dim_set:Nn \l_gr_bx_dim { \l_gr_arm_dim + (\l_gr_maxw_dim - \l_tmpa_dim)/2 }
+            \int_compare:nNnTF { \l_tmpa_int } = { 1 }
+              {
+                \draw[gr-rail] (0,0) -- (\l_gr_bx_dim,0);
+                \draw[gr-rail] (\dim_eval:n{\l_gr_bx_dim+\l_tmpa_dim},0) -- (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim},0);
+              }
+              {
+                \draw[gr-rail,rounded~corners=\gr@rad]
+                  (0.6mm,0) -- (2.6mm,0) -- (2.6mm,\l_gr_cur_y_dim) -- (\l_gr_bx_dim,\l_gr_cur_y_dim);
+                \draw[gr-rail,rounded~corners=\gr@rad]
+                  (\dim_eval:n{\l_gr_bx_dim+\l_tmpa_dim},\l_gr_cur_y_dim) --
+                  (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.6mm},\l_gr_cur_y_dim) --
+                  (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.6mm},0) --
+                  (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-0.6mm},0);
+              }
+            \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_bx_dim,\l_gr_cur_y_dim)
+              {\box_use:c { l_##1_box }};
+            \dim_set:Nn \l_gr_prev_dp_dim { \l_gr_tmpc_dim }
+          }
+      \end{tikzpicture}
+    \group_end:}}
+\ExplSyntaxOff
+\def\gr@dtitle{}\def\gr@dmono{0}
+\pgfqkeys{/grammar/diagram}{
+  title/.store in=\gr@dtitle,
+  gap/.code={\gr@gap=#1\relax},
+  monochrome/.code={\def\gr@dmono{1}%
+    \colorlet{gr@track}{black}%
+    \colorlet{gr@tfill}{white}\colorlet{gr@tdraw}{black}\colorlet{gr@ttext}{black}%
+    \colorlet{gr@nfill}{white}\colorlet{gr@ndraw}{black}\colorlet{gr@ntext}{black}%
+    \colorlet{gr@ctext}{black}}}
+\newbox\gr@mainbox
+\NewDocumentEnvironment{grammardiagram}{O{}}{%
+  \begingroup
+  \def\gr@dtitle{}\def\gr@dmono{0}%
+  \pgfqkeys{/grammar/diagram}{#1}%
+  \setbox\gr@mainbox=\hbox\bgroup\gr@firsttrue\ignorespaces
+}{%
+  \unskip\egroup
+  \begin{tikzpicture}[baseline=0pt]
+    % Start terminal marker
+    \filldraw[gr-rail,fill=gr@track] (0,0) circle (1.2mm);
+    \draw[gr-rail,-{Stealth[length=2mm]}] (1.2mm,0) -- (6.5mm,0);
+    % Production body
+    \node[inner sep=0pt,outer sep=0pt,anchor=base west] (grbody) at (6.5mm,0) {\usebox\gr@mainbox};
+    % End terminal marker
+    \draw[gr-rail,-{Stealth[length=2mm]}] (\dimexpr6.5mm+\wd\gr@mainbox\relax,0) -- (\dimexpr12.5mm+\wd\gr@mainbox\relax,0);
+    \draw[gr-rail,fill=white] (\dimexpr13.7mm+\wd\gr@mainbox\relax,0) circle (1.2mm);
+    \fill[gr@track] (\dimexpr13.7mm+\wd\gr@mainbox\relax,0) circle (0.6mm);
+    % Optional production title
+    \ifx\gr@dtitle\@empty\else
+      \node[anchor=south west,inner sep=0pt,font=\sffamily\bfseries\small,text=gr@track]
+        at (-1mm,\dimexpr\ht\gr@mainbox+3.2mm\relax) {\gr@dtitle\space::=};
+    \fi
+  \end{tikzpicture}%
+  \endgroup}
+\endinput
+%%
+%% End of file `modeltex-grammar.sty'.
