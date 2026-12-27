@@ -1,0 +1,82 @@
+name: Archive legacy ModelTeX repositories (read only)
+on:
+  push:
+    branches: [ops/legacy-archive-20261227]
+    paths:
+      - '.github/workflows/legacy-backup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shard:
+    if: github.ref == 'refs/heads/ops/legacy-archive-20261227'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Mirror, bundle, restore and export metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/backup_legacy.py --shards 6 --shard ${{ matrix.shard }} --out backup
+      - name: Check every file and package the shard
+        run: |
+          (cd backup && sha256sum -c --quiet SHA256SUMS)
+          mkdir archive
+          cp backup/manifest.json archive/manifest-${{ matrix.shard }}.json
+          tar -C backup -czf archive/modeltex-legacy-${{ matrix.shard }}.tar.gz .
+          (cd archive && sha256sum modeltex-legacy-${{ matrix.shard }}.tar.gz > sha256-${{ matrix.shard }}.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modeltex-legacy-${{ matrix.shard }}
+          path: archive/
+          compression-level: 0
+          retention-days: 90
+  durable-copy:
+    if: github.ref == 'refs/heads/ops/legacy-archive-20261227' && ${{ !cancelled() }}
+    needs: shard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modeltex-legacy-*
+          merge-multiple: true
+          path: archive
+      - name: Verify inventory and create a non-public draft archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          cd archive
+          for f in sha256-*.txt; do sha256sum -c "$f"; done
+          python3 - <<'PY'
+          import glob,json
+          entries=[]
+          for f in glob.glob('manifest-*.json'):
+              entries.extend(json.load(open(f)))
+          summary={
+             'repositories':len(entries),
+             'verified_git':sum(bool(e.get('git_verified')) for e in entries),
+             'metadata_complete':sum(bool(e.get('metadata_complete')) for e in entries),
+             'lfs_complete':sum(bool(e.get('git',{}).get('lfs_complete')) for e in entries),
+             'head_changes':[e['slug'] for e in entries if e.get('git',{}).get('head_changed')],
+             'pages_unavailable':[e['slug'] for e in entries if not e.get('pages_exported')],
+             'wiki_unknown':[e['slug'] for e in entries if e.get('wiki') not in ('verified','disabled')],
+             'entries':entries}
+          json.dump(summary,open('backup-inventory.json','w'),indent=2)
+          print(json.dumps({k:v for k,v in summary.items() if k!='entries'},indent=2))
+          PY
+          gh release create "legacy-backup-20261227-${RUN_ID}" --repo "$GITHUB_REPOSITORY" --draft --target main --title "Legacy ModelTeX archive — verified bundles and metadata (draft, not a package release)" --notes "Non-public draft archive, independent of the Actions artifact retention. Original repositories remain untouched. Read backup-inventory.json and verify each shard SHA-256 before retirement; incomplete metadata, unknown wikis or Pages, changed heads, and LFS gaps block retirement." ./*
+          python3 - <<'PY'
+          import json
+          d=json.load(open('backup-inventory.json'))
+          if d['repositories']!=110 or d['verified_git']!=110 or d['lfs_complete']!=110 or d['metadata_complete']!=110 or d['head_changes']:
+              raise SystemExit('Incomplete or changed archive; no old repositories may be retired')
+          PY
