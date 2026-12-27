@@ -1,0 +1,127 @@
+\documentclass{article}
+\usepackage{modeltex-basic,modeltex-petri,modeltex-multiview}
+\newdimen\conceptX
+\newdimen\processX
+\newdimen\doneX
+\pagestyle{empty}
+\begin{document}
+
+\begin{MVModel}{system}
+  \MVNode{a}{A}{\BasicNode[at={(0,0)}]{a}}
+  \MVNode[from=2,until=2]{b}{B}{\BasicNode[at={(2,0)}]{b}}
+  \MVNode[from=3,level=2,views={detail}]{c}{C}{\BasicNode[at={(2,0)}]{c}}
+  \MVEdge{ab}{a}{b}{}{\BasicEdge{ab}{a}{b}}
+  \MVEdge{ac}{a}{c}{}{\BasicEdge{ac}{a}{c}}
+  \MVNode[only={2,3},except={3},level=2]{d}{D}{\BasicNode[at={(0,-2)}]{d}}
+\end{MVModel}
+\MVStageLabel{system}{a}{2}{\textbf{A, v2}}
+\section*{One definition, multiple views}
+Stage 3, level 2, detail
+\par\MVRender[stage=3,level=2,view=detail]{system}
+\MVAssertCount{nodes}{2}\MVAssertCount{edges}{1}
+\par Stage 1
+\par\MVRender[stage=1]{system}
+\MVAssertCount{nodes}{1}\MVAssertCount{edges}{0}
+\par Stage 2, level 2
+\par\MVRender[stage=2,level=2]{system}
+\MVAssertCount{nodes}{3}\MVAssertCount{edges}{1}
+\par Stage 3, default view
+\par\MVRender[stage=3,level=2]{system}
+\MVAssertCount{nodes}{1}\MVAssertCount{edges}{0}
+\par Stage 3, level 2, detail (again)
+\par\MVRender[stage=3,level=2,view=detail]{system}
+\MVAssertCount{nodes}{2}\MVAssertCount{edges}{1}
+\newpage
+\section*{Explicitly positioned panels}
+\begin{MVCompose}
+  \MVPanel[stage=1]{before}{system}{(0,0)}
+  \MVPanel[stage=3,level=2,view=detail]{after}{system}{(5,0)}
+  \MVCorrespond[route=straight]{before}{after}{same ID}
+\end{MVCompose}
+\par
+\MVCompare[level=2,view=detail]{system}{2}{3}
+\MVAssertDiff{added}{2}\MVAssertDiff{removed}{3}\MVAssertDiff{changed}{0}\MVAssertDiff{unchanged}{1}
+From 2 to 3: added \MVDiffCount{added}, removed \MVDiffCount{removed},
+changed \MVDiffCount{changed}, unchanged \MVDiffCount{unchanged}.
+\par
+\MVCompare[level=2,view=detail]{system}{1}{2}
+\MVAssertDiff{added}{3}\MVAssertDiff{removed}{0}\MVAssertDiff{changed}{1}\MVAssertDiff{unchanged}{0}
+From 1 to 2: added \MVDiffCount{added}, removed \MVDiffCount{removed},
+changed \MVDiffCount{changed}, unchanged \MVDiffCount{unchanged}.
+\typeout{MULTIVIEW ACCEPTANCE PASS}
+\section*{Petri net: marking and visibility}
+\begin{MVModel}{net}
+  \MVNode{a}{Waiting}{\PetriPlace[at={(0,0)},tokens=1]{a}}
+  \MVNode{t}{Serve}{\PetriTransition[at={(1.7,0)}]{t}}
+  \MVNode{done}{Done}{\PetriPlace[at={(3.4,0)}]{done}}
+  \MVEdge{at}{a}{t}{}{\PetriArc{a}{t}}
+  \MVEdge{td}{t}{done}{}{\PetriArc{t}{done}}
+  \MVNode[from=3,level=2]{r}{Retry}{\PetriTransition[at={(1.7,-1.8)}]{r}}
+  \MVEdge{dr}{done}{r}{}{\PetriArc{done}{r}}
+  \MVEdge{ra}{r}{a}{}{\PetriArc{r}{a}}
+\end{MVModel}
+\MVStageRenderer{net}{a}{2}{\PetriPlace[at={(0,0)},tokens=0]{a}}
+\MVStageRenderer{net}{done}{2}{\PetriPlace[at={(3.4,0)},tokens=1]{done}}
+\textbf{Stage 1: initial marking}
+\par\MVRender[stage=1]{net}
+\MVAssertCount{nodes}{3}\MVAssertCount{edges}{2}
+\par\bigskip
+\textbf{Stage 2: after firing (explicitly supplied marking)}
+\par\MVRender[stage=2]{net}
+\MVAssertCount{nodes}{3}\MVAssertCount{edges}{2}
+\par\bigskip
+\textbf{Stage 3, level 2: optional retry path}
+\par\MVRender[stage=3,level=2]{net}
+\MVAssertCount{nodes}{4}\MVAssertCount{edges}{4}
+\par\bigskip
+\MVCompare{net}{1}{2}
+\MVAssertDiff{changed}{2}\MVAssertDiff{unchanged}{3}
+Changed renderer prefixes: \MVDiffIDs{changed}.
+\section*{Composition across notations}
+\begin{MVModel}{concept}
+  \MVNode{a}{Request}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\begin{MVCompose}
+  \MVPanel{conceptual}{concept}{(0,0)}
+  \MVPanel[stage=2]{process}{net}{(4,0)}[0.8]
+  % Assert the transformed center distance and panel separation (in pt).
+  \pgfextractx{\conceptX}{\pgfpointanchor{mvp-conceptual@a}{center}}
+  \pgfextractx{\processX}{\pgfpointanchor{mvp-process@a}{center}}
+  \pgfextractx{\doneX}{\pgfpointanchor{mvp-process@done}{center}}
+  \advance\doneX by -\processX
+  \ifdim\doneX<77pt\errmessage{Scaled panel too short}\fi
+  \ifdim\doneX>78pt\errmessage{Scaled panel too long}\fi
+  \advance\processX by -\conceptX
+  \ifdim\processX<113pt\errmessage{Panel shift too short}\fi
+  \ifdim\processX>114pt\errmessage{Panel shift too long}\fi
+  \MVLink[route=straight]{conceptual::a.east}{process::a.west}{refined into}
+\end{MVCompose}
+\par Two different models use the same identifier \texttt{a}.
+The explicit cross-link identifies both the panel and the node.
+\MVForget{concept}
+\begin{MVModel}{concept}
+  \MVNode{a}{New definition}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\par\medskip Recreated model after explicit discard:\par\MVRender{concept}
+\MVAssertCount{nodes}{1}
+\typeout{MULTIVIEW PETRI PASS}
+\begin{MVModel}{m}
+\MVNode{a}{A^^c3^^a7^^c3^^a3o: $x_1$, \textit{teste}}{\BasicNode[at={(0,0)}]{a}}
+\end{MVModel}
+\MVStageLabel{m}{a}{2}{Revis^^c3^^a3o: $x_2$, \textbf{teste}}
+\MVRender[stage=2]{m}
+\MVRender[stage=1]{m}
+\MVCompare{m}{1}{2}\MVAssertDiff{changed}{1}
+\typeout{MULTIVIEW UTF8 PASS}
+\par\begin{tikzpicture}
+\node (a) at (0,0) {Plain TikZ};
+\draw (a.east) -- ++(1,0);
+\end{tikzpicture}
+
+\par\begin{MVCompose}
+  \MVPanel[stage=1]{upper}{system}{(0,0)}
+  \MVPanel[stage=1]{lower}{system}{(0,-2)}
+  \MVCorrespond[route=straight]{upper}{lower}{}[south][north]
+\end{MVCompose}
+\typeout{MULTIVIEW ALL TESTS PASS}
+\end{document}
