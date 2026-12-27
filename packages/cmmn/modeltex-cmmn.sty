@@ -1,0 +1,60 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-cmmn}[2026/12/21 v0.1.0 Case management diagrams]
+\RequirePackage{modeltex-basic}[2026/12/20]
+\usetikzlibrary{shapes.misc,shapes.geometric}
+\definecolor{cmmn ink}{HTML}{4654A0}
+\tikzset{
+  cmmn plan item/.style={modeltex node,draw=cmmn ink,fill=cmmn ink!7},
+  cmmn task/.style={cmmn plan item,rounded corners=3pt,inner xsep=6pt,
+    minimum width=20mm},
+  cmmn milestone/.style={cmmn plan item,rounded rectangle,inner xsep=7pt,
+    minimum width=20mm},
+  cmmn event/.style={circle,draw=cmmn ink,fill=white,double=white,
+    double distance=1pt,minimum size=8mm,inner sep=1pt},
+  cmmn file/.style={cmmn plan item,chamfered rectangle,
+    chamfered rectangle corners=north east,chamfered rectangle xsep=4pt,
+    chamfered rectangle ysep=4pt,path picture={
+      \draw ([xshift=-4pt]path picture bounding box.north east)
+        -- ++(0,-4pt) -- ++(4pt,0);}},
+  cmmn case frame/.style={rectangle,solid,draw=black,inner sep=8pt},
+  cmmn case tab/.style={rectangle,draw=black,fill=white,anchor=south west,
+    font=\small,inner xsep=4pt,inner ysep=2pt},
+  cmmn stage shape/.style={chamfered rectangle,
+    chamfered rectangle xsep=4pt,chamfered rectangle ysep=4pt},
+  cmmn stage frame/.style={cmmn stage shape,draw=black,solid,inner sep=10pt},
+  cmmn marker/.style={rectangle,draw=black,fill=white,minimum size=7pt,
+    inner sep=0pt,font=\scriptsize},
+  cmmn criterion/.style={diamond,aspect=1.45,draw=black,inner sep=0pt,
+    minimum width=9pt,minimum height=6pt}}
+\ModelTeXDefineShapeCommand\CMMNTask{cmmn/task}{cmmn task}
+\ModelTeXDefineShapeCommand\CMMNMilestone{cmmn/milestone}{cmmn milestone}
+\ModelTeXDefineShapeCommand\CMMNEvent{cmmn/event}{cmmn event}
+\ModelTeXDefineShapeCommand\CMMNCaseFileItem{cmmn/file}{cmmn file}
+\ModelTeXDefineShapeCommand\cmmnCollapsedShape{cmmn/collapsed-stage}
+  {cmmn plan item,cmmn stage shape,minimum width=22mm,minimum height=9mm}
+\ModelTeXDefineConnectorCommand\CMMNOnPart{cmmn/on-part}{draw=cmmn ink,dotted,-}
+\ModelTeXDefineConnectorCommand\CMMNAssociation{cmmn/association}
+  {draw=cmmn ink,densely dotted,-}
+\ModelTeXDeclareDiagramKind{cmmn/case}{%
+  \tikzset{discretionary/.style={dash pattern=on 2pt off 1.5pt}}}
+\NewDocumentEnvironment{cmmncase}{O{}}
+  {\begin{modeltexdiagram}[#1,kind=cmmn/case]}
+  {\end{modeltexdiagram}}
+\NewDocumentCommand\CMMNCase{O{} m m +m}{%
+  \ModelTeXViewGroup[cmmn case frame,#1]{#2}{#3}{}%
+  \ModelTeXViewAnnotation{%
+    \node[cmmn case tab] at (#2.north west) {#4};}}
+\NewDocumentCommand\CMMNStage{O{} m m +m}{%
+  \ModelTeXViewGroup[cmmn stage frame,#1]{#2}{#3}{}%
+  \ModelTeXViewAnnotation{%
+    \node[font=\small,anchor=north,inner sep=2pt] at (#2.north) {#4};%
+    \node[cmmn marker] at (#2.south) {$-$};}}
+\NewDocumentCommand\CMMNCollapsedStage{O{} m +m}{%
+  \cmmnCollapsedShape[#1]{#2}{#3}%
+  \ModelTeXViewAnnotation{\node[cmmn marker] at (#2.south) {$+$};}}
+\newcommand\cmmnCriterion[4]{%
+  \ModelTeXViewPort{#1}{#2}{#3}%
+  \ModelTeXViewAnnotation{%
+    \node[cmmn criterion,fill=#4] at (#1.#3) {};}}
+\NewDocumentCommand\CMMNEntry{m m m}{\cmmnCriterion{#1}{#2}{#3}{white}}
+\NewDocumentCommand\CMMNExit{m m m}{\cmmnCriterion{#1}{#2}{#3}{black}}

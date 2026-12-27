@@ -1,0 +1,42 @@
+\documentclass{article}
+\usepackage{modeltex-cmmn}
+\makeatletter
+\newcount\CMMNTestPaint
+\tikzset{cmmn test paint/.code={\global\advance\CMMNTestPaint by1}}
+\newcommand\CMMNTestCheck{%
+  \ModelTeXResolveEndpoint\actual{review.ready}%
+  \def\expected{review.west}%
+  \ifx\actual\expected\else
+    \PackageError{cmmn-test}{Unexpected port resolution}{}\fi
+  \pgfextractx{\dimen@}{\pgfpointdiff
+    {\pgfpointanchor{stage}{west}}{\pgfpointanchor{review}{west}}}%
+  \ifdim\dimen@>0pt\else
+    \PackageError{cmmn-test}{Stage should enclose the review task}{}\fi
+}
+\makeatother
+\begin{document}
+\input{cmmn-minimal.tex}\par
+\input{cmmn-service.tex}\par
+\input{cmmn-monochrome.tex}\par
+\begin{cmmncase}[monochrome]
+  \CMMNEntry{review}{ready}{west}
+  \CMMNStage{stage}{review,sub}{Review}
+  \CMMNTask[at={(1,0)}]{review}{Review}
+  \CMMNCollapsedStage[at={(4.5,0)},discretionary]{sub}{Audit}
+  \CMMNAssociation{review.east}{sub.west}{}
+  \ModelTeXViewAnnotation{\CMMNTestCheck}
+\end{cmmncase}\par
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex} {unknown-endpoint} {warning}
+\ExplSyntaxOff
+\begin{cmmncase}
+  \CMMNTask[cmmn test paint]{review}{Must not render}
+  \CMMNOnPart{missing}{review}{}
+\end{cmmncase}
+\ifnum\CMMNTestPaint=0\else
+  \PackageError{cmmn-test}{Invalid view rendered paint}{}\fi
+\begin{tikzpicture}
+  \node[draw=red,fill=yellow] (review) {Plain TikZ};
+\end{tikzpicture}
+\typeout{MODELTeX-CMMN TESTS PASSED}
+\end{document}

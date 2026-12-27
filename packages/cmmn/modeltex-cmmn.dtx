@@ -1,0 +1,314 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage{modeltex-cmmn}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\usepackage[hidelinks]{hyperref}
+\DefineVerbatimEnvironment{CMMNManualCode}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere}
+\begin{document}
+\DocInput{modeltex-cmmn.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{ModelTeX-cmmn}
+% \author{Geraldo Xexéo}
+% \date{21 December 2026}
+% \maketitle
+% \tableofcontents
+%
+% \section{Introduction}
+% Case Management Model and Notation (CMMN) documents work driven by
+% events, information and practitioner decisions. The case plan defines
+% which work can take place and which milestones it can achieve.
+% This package draws an initial subset of
+% \href{https://www.omg.org/spec/CMMN/1.1/}{OMG CMMN 1.1}.
+% CMMN supplies the notation vocabulary and diagram grammar.
+% ModelTeX-base supplies DC placement, DI collection, validation and
+% containment, and DG styling and connectors.
+%
+% \section{Case plan diagrams}
+% The minimal example shows an ordinary task and a milestone inside a case
+% plan model using the default blue-ink palette.
+% The task's completion event contributes to the milestone's entry
+% criterion. The dotted OnPart connector reaches the open diamond.
+% \VerbatimInput[fontsize=\footnotesize,breaklines]{cmmn-minimal.tex}
+% \begin{center}\input{cmmn-minimal.tex}\end{center}
+%
+% The service case adds a file item, a discretionary task, and an event
+% listener. Receipt of the case file enables review. The stage's solid
+% exit diamond shows an independent deadline contribution.
+% \VerbatimInput[fontsize=\footnotesize,breaklines]{cmmn-service.tex}
+% \begin{center}\input{cmmn-service.tex}\end{center}
+%
+% The monochrome claim-handling example exercises the pure black-and-white
+% \texttt{[monochrome]} option (\texttt{fill=white}, \texttt{draw=black},
+% \texttt{text=black}, zero accent colors) alongside a collapsed
+% discretionary stage and an undirected association connector for
+% print-ready academic figures.
+% \VerbatimInput[fontsize=\footnotesize,breaklines]{cmmn-monochrome.tex}
+% \begin{center}\diagramfit{\input{cmmn-monochrome.tex}}\end{center}
+%
+% \section{Reference}
+% \texttt{cmmncase} takes optional \texttt{modeltexdiagram} keys such as
+% \texttt{monochrome}, \texttt{name} and TikZ picture options.
+% Passing \texttt{monochrome} (or calling \cs{ModelTeXMonochrome}) forces
+% \texttt{fill=white}, \texttt{draw=black} and \texttt{text=black} on all
+% shapes and \texttt{draw=black}, \texttt{text=black} on all connectors
+% for pure black-and-white output.
+% Commands can appear before their target shapes. Use unique alphanumeric
+% identifiers with optional hyphens and underscores. Core diagnostics report
+% duplicate IDs, unresolved endpoints or model bindings and invalid group
+% membership before drawing.
+%
+% \paragraph{Plan items and case file.}
+% \cs{CMMNTask}, \cs{CMMNMilestone}, \cs{CMMNEvent} and
+% \cs{CMMNCaseFileItem} accept optional shape keys, then an ID and label.
+% Tasks accept \texttt{discretionary} for the dashed outline.
+% Keep the event label empty for the generic event symbol. An external
+% caption can use \verb|label=above:Deadline|. Core shape keys include
+% \texttt{at}, \texttt{bounds}, \texttt{shared style} and \texttt{model}.
+% The default location is the origin. Local TikZ keys can override styling.
+%
+% \paragraph{Case and stages.}
+% \cs{CMMNCase} and \cs{CMMNStage} take optional fit node keys, an ID,
+% a comma-separated member list and a title.
+% Declare nested stages before their parents. The case draws a folder tab
+% and the expanded stage draws a minus marker. A stage also accepts
+% \texttt{discretionary} for a dashed outline.
+% \cs{CMMNCollapsedStage} takes optional shape keys, ID and label and
+% draws the plus marker. Its contents are implicit.
+%
+% \paragraph{Criteria and connectors.}
+% \cs{CMMNEntry} and \cs{CMMNExit} take an owner ID, a local criterion
+% ID and a TikZ anchor such as \texttt{west} or \texttt{south}.
+% Put entry criteria on eligible plan items and exit criteria on tasks,
+% stages or a case. The port is addressable as \texttt{owner.criterion}.
+% \cs{CMMNOnPart} and \cs{CMMNAssociation} take optional link keys, two
+% endpoints and a label (use an empty label where omitted). Use OnPart
+% for a dotted event contribution to a criterion and Association for a
+% general undirected dotted association. Routing and waypoints follow
+% the core. This drawing API validates references, while the author
+% assigns CMMN roles to the endpoints and supplies any event text.
+%
+% \paragraph{Coverage.}
+% The package covers generic tasks and event listeners, case file items,
+% milestones, stages, entry and exit criteria, OnPart connectors, and
+% associations. Typed task and listener markers, planning tables,
+% serialization of CMMNDI, expressions and case execution are outside
+% this release.
+%
+% \subsection{Verification}
+% Extract the suite and examples with \texttt{latex modeltex-cmmn.ins}.
+% The suite compiles the minimal, service and monochrome examples, then
+% checks forward references, stage containment, collapsed stages,
+% associations and named ports.
+% The tests assert the resolved anchor, case geometry and suppression of
+% render operations for an unknown endpoint. They reuse identifiers in a
+% second view and draw plain TikZ after the views. The baseline skeleton
+% failed at the first example because \texttt{cmmncase} is undefined.
+% Compile the tests and manual with pdfLaTeX and LuaLaTeX.
+%
+% \iffalse
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-cmmn}
+\makeatletter
+\newcount\CMMNTestPaint
+\tikzset{cmmn test paint/.code={\global\advance\CMMNTestPaint by1}}
+\newcommand\CMMNTestCheck{%
+  \ModelTeXResolveEndpoint\actual{review.ready}%
+  \def\expected{review.west}%
+  \ifx\actual\expected\else
+    \PackageError{cmmn-test}{Unexpected port resolution}{}\fi
+  \pgfextractx{\dimen@}{\pgfpointdiff
+    {\pgfpointanchor{stage}{west}}{\pgfpointanchor{review}{west}}}%
+  \ifdim\dimen@>0pt\else
+    \PackageError{cmmn-test}{Stage should enclose the review task}{}\fi
+}
+\makeatother
+\begin{document}
+\input{cmmn-minimal.tex}\par
+\input{cmmn-service.tex}\par
+\input{cmmn-monochrome.tex}\par
+\begin{cmmncase}[monochrome]
+  \CMMNEntry{review}{ready}{west}
+  \CMMNStage{stage}{review,sub}{Review}
+  \CMMNTask[at={(1,0)}]{review}{Review}
+  \CMMNCollapsedStage[at={(4.5,0)},discretionary]{sub}{Audit}
+  \CMMNAssociation{review.east}{sub.west}{}
+  \ModelTeXViewAnnotation{\CMMNTestCheck}
+\end{cmmncase}\par
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex} {unknown-endpoint} {warning}
+\ExplSyntaxOff
+\begin{cmmncase}
+  \CMMNTask[cmmn test paint]{review}{Must not render}
+  \CMMNOnPart{missing}{review}{}
+\end{cmmncase}
+\ifnum\CMMNTestPaint=0\else
+  \PackageError{cmmn-test}{Invalid view rendered paint}{}\fi
+\begin{tikzpicture}
+  \node[draw=red,fill=yellow] (review) {Plain TikZ};
+\end{tikzpicture}
+\typeout{MODELTeX-CMMN TESTS PASSED}
+\end{document}
+%</test>
+% \fi
+% \iffalse
+%<*minimal>
+\begin{cmmncase}
+  \CMMNCase{case}{review,accepted}{Service request}
+  \CMMNOnPart{review.east}{accepted.ready}{complete}
+  \CMMNEntry{accepted}{ready}{west}
+  \CMMNTask[at={(0,0)}]{review}{Review request}
+  \CMMNMilestone[at={(5,0)}]{accepted}{Request accepted}
+\end{cmmncase}
+%</minimal>
+% \fi
+% \iffalse
+%<*complex>
+\begin{cmmncase}
+  \CMMNOnPart{record.east}{review.ready}{create}
+  \CMMNOnPart{review.east}{approved.done}{complete}
+  \CMMNOnPart[route=hv]{deadline.east}{work.close}{occur}
+  \CMMNEntry{review}{ready}{west}
+  \CMMNEntry{approved}{done}{west}
+  \CMMNExit{work}{close}{south west}
+  \CMMNCaseFileItem[at={(0,0)}]{record}{Request}
+  \CMMNTask[at={(3,0)}]{review}{Review}
+  \CMMNTask[at={(5.8,-1.4)},discretionary]{verify}{Verify evidence}
+  \CMMNMilestone[at={(6.8,0)},minimum width=28mm]{approved}{Approved}
+  \CMMNEvent[at={(0,-3)},label=above:Deadline]{deadline}{}
+  \CMMNStage{work}{review,verify,approved}{Assessment}
+  \CMMNCase{case}{record,work,deadline}{Service request}
+\end{cmmncase}
+%</complex>
+% \fi
+% \iffalse
+%<*monochrome>
+\begin{cmmncase}[monochrome]
+  \CMMNOnPart{claim.east}{triage.in}{file}
+  \CMMNOnPart{triage.east}{assess.ready}{complete}
+  \CMMNOnPart{assess.east}{decision.done}{complete}
+  \CMMNOnPart[route=hv]{esc.east}{investigate.timeout}{occur}
+  \CMMNAssociation{assess.south}{consult.north}{}
+  \CMMNEntry{triage}{in}{west}
+  \CMMNEntry{assess}{ready}{west}
+  \CMMNEntry{decision}{done}{west}
+  \CMMNExit{investigate}{timeout}{south west}
+  \CMMNCaseFileItem[at={(0,0.4)}]{claim}{Claim file}
+  \CMMNTask[at={(3.2,0.4)}]{triage}{Triage claim}
+  \CMMNTask[at={(6.8,0.4)}]{assess}{Assess loss}
+  \CMMNCollapsedStage[at={(6.8,-1.8)},discretionary]{consult}{Specialist review}
+  \CMMNMilestone[at={(10.5,0.4)},minimum width=24mm]{decision}{Settled}
+  \CMMNEvent[at={(0,-3.6)},label=above:Timeout]{esc}{}
+  \CMMNStage{investigate}{assess,consult,decision}{Investigation}
+  \CMMNCase{case}{claim,triage,investigate,esc}{Insurance claim}
+\end{cmmncase}
+%</monochrome>
+% \fi
+% \section{Annotated implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{CMMNManualCode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-cmmn}[2026/12/21 v0.1.0 Case management diagrams]
+\RequirePackage{modeltex-basic}[2026/12/20]
+%    \end{CMMNManualCode}
+%
+% Each style maps one CMMN symbol onto a TikZ shape. Core factories stage
+% the shapes and connectors and honor diagram style and DC keys. Task and
+% stage callers select the dashed variant with a local key.
+%    \begin{CMMNManualCode}
+\usetikzlibrary{shapes.misc,shapes.geometric}
+\definecolor{cmmn ink}{HTML}{4654A0}
+\tikzset{
+  cmmn plan item/.style={modeltex node,draw=cmmn ink,fill=cmmn ink!7},
+  cmmn task/.style={cmmn plan item,rounded corners=3pt,inner xsep=6pt,
+    minimum width=20mm},
+  cmmn milestone/.style={cmmn plan item,rounded rectangle,inner xsep=7pt,
+    minimum width=20mm},
+  cmmn event/.style={circle,draw=cmmn ink,fill=white,double=white,
+    double distance=1pt,minimum size=8mm,inner sep=1pt},
+  cmmn file/.style={cmmn plan item,chamfered rectangle,
+    chamfered rectangle corners=north east,chamfered rectangle xsep=4pt,
+    chamfered rectangle ysep=4pt,path picture={
+      \draw ([xshift=-4pt]path picture bounding box.north east)
+        -- ++(0,-4pt) -- ++(4pt,0);}},
+  cmmn case frame/.style={rectangle,solid,draw=black,inner sep=8pt},
+  cmmn case tab/.style={rectangle,draw=black,fill=white,anchor=south west,
+    font=\small,inner xsep=4pt,inner ysep=2pt},
+  cmmn stage shape/.style={chamfered rectangle,
+    chamfered rectangle xsep=4pt,chamfered rectangle ysep=4pt},
+  cmmn stage frame/.style={cmmn stage shape,draw=black,solid,inner sep=10pt},
+  cmmn marker/.style={rectangle,draw=black,fill=white,minimum size=7pt,
+    inner sep=0pt,font=\scriptsize},
+  cmmn criterion/.style={diamond,aspect=1.45,draw=black,inner sep=0pt,
+    minimum width=9pt,minimum height=6pt}}
+\ModelTeXDefineShapeCommand\CMMNTask{cmmn/task}{cmmn task}
+\ModelTeXDefineShapeCommand\CMMNMilestone{cmmn/milestone}{cmmn milestone}
+\ModelTeXDefineShapeCommand\CMMNEvent{cmmn/event}{cmmn event}
+\ModelTeXDefineShapeCommand\CMMNCaseFileItem{cmmn/file}{cmmn file}
+\ModelTeXDefineShapeCommand\cmmnCollapsedShape{cmmn/collapsed-stage}
+  {cmmn plan item,cmmn stage shape,minimum width=22mm,minimum height=9mm}
+\ModelTeXDefineConnectorCommand\CMMNOnPart{cmmn/on-part}{draw=cmmn ink,dotted,-}
+\ModelTeXDefineConnectorCommand\CMMNAssociation{cmmn/association}
+  {draw=cmmn ink,densely dotted,-}
+%    \end{CMMNManualCode}
+%
+% The notation environment keeps shorthand options local while the core
+% controls the life of the diagram. Case and expanded-stage commands use
+% group containment so valid forward references can resolve before placement.
+% The tab and stage markers are drawn as annotations after the anchors exist.
+%    \begin{CMMNManualCode}
+\ModelTeXDeclareDiagramKind{cmmn/case}{%
+  \tikzset{discretionary/.style={dash pattern=on 2pt off 1.5pt}}}
+\NewDocumentEnvironment{cmmncase}{O{}}
+  {\begin{modeltexdiagram}[#1,kind=cmmn/case]}
+  {\end{modeltexdiagram}}
+\NewDocumentCommand\CMMNCase{O{} m m +m}{%
+  \ModelTeXViewGroup[cmmn case frame,#1]{#2}{#3}{}%
+  \ModelTeXViewAnnotation{%
+    \node[cmmn case tab] at (#2.north west) {#4};}}
+\NewDocumentCommand\CMMNStage{O{} m m +m}{%
+  \ModelTeXViewGroup[cmmn stage frame,#1]{#2}{#3}{}%
+  \ModelTeXViewAnnotation{%
+    \node[font=\small,anchor=north,inner sep=2pt] at (#2.north) {#4};%
+    \node[cmmn marker] at (#2.south) {$-$};}}
+\NewDocumentCommand\CMMNCollapsedStage{O{} m +m}{%
+  \cmmnCollapsedShape[#1]{#2}{#3}%
+  \ModelTeXViewAnnotation{\node[cmmn marker] at (#2.south) {$+$};}}
+%    \end{CMMNManualCode}
+%
+% Entry and exit criteria register the same kind of semantic port. Drawing
+% the symbol after the edges keeps its center on the boundary and prevents
+% the incoming dotted link from showing through the entry diamond. The owner,
+% ID and anchor are queued as tokens so forward owners are available at render time.
+%    \begin{CMMNManualCode}
+\newcommand\cmmnCriterion[4]{%
+  \ModelTeXViewPort{#1}{#2}{#3}%
+  \ModelTeXViewAnnotation{%
+    \node[cmmn criterion,fill=#4] at (#1.#3) {};}}
+\NewDocumentCommand\CMMNEntry{m m m}{\cmmnCriterion{#1}{#2}{#3}{white}}
+\NewDocumentCommand\CMMNExit{m m m}{\cmmnCriterion{#1}{#2}{#3}{black}}
+%    \end{CMMNManualCode}
+% \iffalse
+%</package>
+% \fi
+% \Finale
