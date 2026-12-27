@@ -114,7 +114,8 @@
     { slug: 'modeltex-uml',        short: 'UML',             full: 'modeltex-uml',        url: 'https://xexeo.github.io/ModelTeX-uml/',        hasPt: true },
     { slug: 'modeltex-usecasemap', short: 'Use Case Map',    full: 'modeltex-usecasemap', url: 'https://xexeo.github.io/ModelTeX-usecasemap/', hasPt: true },
     { slug: 'modeltex-vsm',        short: 'VSM',             full: 'modeltex-vsm',        url: 'https://xexeo.github.io/ModelTeX-vsm/',        hasPt: true },
-    { slug: 'modeltex-wardley',    short: 'Wardley',         full: 'modeltex-wardley',    url: 'https://xexeo.github.io/ModelTeX-wardley/',    hasPt: true }
+    { slug: 'modeltex-wardley',    short: 'Wardley',         full: 'modeltex-wardley',    url: 'https://xexeo.github.io/ModelTeX-wardley/',    hasPt: true },
+    { slug: 'modeltex-yang',       short: 'YANG',            full: 'modeltex-yang',       url: 'https://xexeo.github.io/ModelTeX-yang/',       hasPt: true }
   ];
 
   function packagesByLabel(label) {
