@@ -1,0 +1,276 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xexeo
+% Licensed under the LaTeX Project Public License, version 1.3c or later.
+%
+%<*driver>
+\documentclass[11pt,a4paper]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{hyperref}
+\usepackage{modeltex-psychometrics}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={modeltex-psychometrics Manual},
+  pdfauthor={Geraldo Xexeo}
+}
+
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  firstnumber=last
+}
+
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  gobble=2
+}
+
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+
+\begin{document}
+  \DocInput{modeltex-psychometrics.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-psychometrics} Package\\[4pt]
+%   \large Radar / Spider Charts and Psychometric Trait Profiles (Big Five OCEAN, HEXACO, Bipolar Scales) for \textsf{ModelTeX}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 \quad v0.1.0}
+%
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-psychometrics} provides declarative \LaTeX/TikZ notation for
+% multi-axis radar (spider) charts and psychometric trait profiles, including
+% Big Five (OCEAN) personality profiles, HEXACO 6-factor radars, and bipolar
+% percentile/Likert trait bars. Built on \textsf{modeltex-base}, every diagram
+% compiles cleanly under pdf\LaTeX{} and Lua\LaTeX{} with a strict
+% \texttt{monochrome} mode for print publications.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{p{0.36\textwidth} p{0.59\textwidth}}
+% \toprule
+% \textbf{Environment / Command} & \textbf{Purpose and Key Options} \\
+% \midrule
+% \endhead
+% \texttt{radarchart} & Multi-axis spider/radar chart. Keys: \texttt{monochrome}, \texttt{radius}, \texttt{rings}, \texttt{max}, \texttt{title}, \texttt{axes=\{...\}}. \\
+% \texttt{\textbackslash RadarSeries[series=,label=]\{v1,v2,...\}} & Plots a filled polygon overlay (\texttt{series}=\texttt{A}, \texttt{B}, \texttt{C}) across the radar axes. \\
+% \texttt{traitprofile} & Horizontal bipolar psychometric trait profile (e.g., OCEAN / MBTI / Likert). Keys: \texttt{monochrome}, \texttt{width}, \texttt{max}, \texttt{title}. \\
+% \texttt{\textbackslash TraitBar[score=,low=,high=]\{trait\}} & Draws a bipolar trait bar with midpoint reference line and score marker. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Goldberg, Lewis R. (1990). An alternative ``description of personality'': The Big-Five factor structure.
+%     \emph{Journal of Personality and Social Psychology}, 59(6), 1216--1229.
+%     DOI: \href{https://doi.org/10.1037/0022-3514.59.6.1216}{10.1037/0022-3514.59.6.1216}.
+%   \item Ashton, Michael C.; Lee, Kibeom (2007). Empirical, Theoretical, and Practical Advantages of the HEXACO Model of Personality Structure.
+%     \emph{Personality and Social Psychology Review}, 11(2), 150--166.
+%     DOI: \href{https://doi.org/10.1177/1088868306294907}{10.1177/1088868306294907}.
+%   \item Costa, Paul T.; McCrae, Robert R. (1992). \emph{Revised NEO Personality Inventory (NEO-PI-R) and NEO Five-Factor Inventory (NEO-FFI) Professional Manual}. Odessa, FL: Psychological Assessment Resources (no DOI).
+% \end{itemize}
+%
+% \section{Implementation}
+%
+% \begin{modeltexmanualcode}[firstnumber=1]
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-psychometrics}[2026/12/27 v0.1.0 Radar Charts and Psychometric Profiles for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxpsy@mono
+\mtxpsy@monofalse
+\DeclareOption{monochrome}{\mtxpsy@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\mtxpsy@setcolors{%
+  \ifmtxpsy@mono
+    \definecolor{MTPsyInk}{HTML}{111111}
+    \definecolor{MTPsyMuted}{HTML}{555555}
+    \definecolor{MTPsyGrid}{HTML}{999999}
+    \definecolor{MTPsySerA}{HTML}{111111}
+    \definecolor{MTPsySerB}{HTML}{555555}
+    \definecolor{MTPsySerC}{HTML}{333333}
+    \definecolor{MTPsyBarBg}{HTML}{F2F2F2}
+  \else
+    \definecolor{MTPsyInk}{HTML}{1E293B}
+    \definecolor{MTPsyMuted}{HTML}{64748B}
+    \definecolor{MTPsyGrid}{HTML}{CBD5E1}
+    \definecolor{MTPsySerA}{HTML}{7C3AED}
+    \definecolor{MTPsySerB}{HTML}{0F766E}
+    \definecolor{MTPsySerC}{HTML}{D97706}
+    \definecolor{MTPsyBarBg}{HTML}{F1F5F9}
+  \fi
+}
+
+\newlength\mtxpsy@rad\newlength\mtxpsy@w
+\newcount\mtxpsy@naxes\newcount\mtxpsy@trow\newcount\mtxpsy@scnt
+\pgfkeys{
+  /mtxpsy/radar/.is family, /mtxpsy/radar,
+  monochrome/.is if=mtxpsy@mono, monochrome/.default=true,
+  radius/.code={\setlength\mtxpsy@rad{#1}},
+  rings/.store in=\mtxpsy@rings,
+  max/.store in=\mtxpsy@max,
+  title/.store in=\mtxpsy@title,
+  axes/.store in=\mtxpsy@axes,
+  series/.store in=\mtxpsy@ser,
+  label/.store in=\mtxpsy@slbl,
+  /mtxpsy/trait/.is family, /mtxpsy/trait,
+  monochrome/.is if=mtxpsy@mono, monochrome/.default=true,
+  width/.code={\setlength\mtxpsy@w{#1}},
+  max/.store in=\mtxpsy@max,
+  title/.store in=\mtxpsy@title,
+  score/.store in=\mtxpsy@score,
+  low/.store in=\mtxpsy@low,
+  high/.store in=\mtxpsy@high,
+}
+
+% ------------------------------------------------------------------
+% 1. Multi-Axis Radar / Spider Chart (OCEAN, HEXACO, Custom N-Axis)
+% ------------------------------------------------------------------
+\newenvironment{radarchart}[1][]{%
+  \begingroup
+  \setlength\mtxpsy@rad{3.6cm}%
+  \def\mtxpsy@rings{5}\def\mtxpsy@max{100}%
+  \def\mtxpsy@title{Psychometric Radar Profile}%
+  \def\mtxpsy@axes{Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism}%
+  \mtxpsy@naxes=0\mtxpsy@scnt=0%
+  \pgfkeys{/mtxpsy/radar, #1}%
+  \mtxpsy@setcolors
+  % Count axes
+  \foreach \ax [count=\ai from 1] in \mtxpsy@axes {\global\mtxpsy@naxes=\ai}%
+  \begin{tikzpicture}
+    % Concentric web polygons
+    \foreach \r in {1,...,\mtxpsy@rings}{%
+      \pgfmathsetmacro{\rfac}{\r/\mtxpsy@rings}%
+      \pgfmathsetmacro{\rtick}{int(\r*\mtxpsy@max/\mtxpsy@rings)}%
+      \draw[MTPsyGrid, line width=0.65pt]
+        \foreach \i in {1,...,\the\mtxpsy@naxes}{%
+          \ifnum\i=1\else -- \fi ({90 - (\i-1)*360/\the\mtxpsy@naxes}:\rfac*\mtxpsy@rad)%
+        } -- cycle;
+      \node[font=\sffamily\tiny, text=MTPsyMuted, fill=white, inner sep=0.8pt]
+        at (90:\rfac*\mtxpsy@rad) {\rtick};
+    }
+    % Spokes and axis labels
+    \foreach \ax [count=\i from 1] in \mtxpsy@axes {%
+      \pgfmathsetmacro{\ang}{90 - (\i-1)*360/\the\mtxpsy@naxes}%
+      \draw[MTPsyGrid, line width=0.7pt] (0,0) -- (\ang:\mtxpsy@rad);
+      \node[font=\sffamily\scriptsize\bfseries, text=MTPsyInk, align=center]
+        at (\ang:\mtxpsy@rad+0.68cm) {\ax};
+    }
+    \node[above=26pt, font=\sffamily\small\bfseries, text=MTPsyInk] at (0,\mtxpsy@rad) {\mtxpsy@title};
+}{%
+  \end{tikzpicture}\endgroup%
+}
+\newcommand{\RadarSeries}[2][]{%
+  \def\mtxpsy@ser{A}\def\mtxpsy@slbl{}%
+  \pgfkeys{/mtxpsy/radar, #1}%
+  \global\advance\mtxpsy@scnt by 1\relax
+  \def\mtxpsy@sa{A}\def\mtxpsy@sb{B}%
+  \ifx\mtxpsy@ser\mtxpsy@sa
+    \def\mtxpsy@col{MTPsySerA}\def\mtxpsy@lsty{solid}%
+  \else\ifx\mtxpsy@ser\mtxpsy@sb
+    \def\mtxpsy@col{MTPsySerB}\def\mtxpsy@lsty{dashed}%
+  \else
+    \def\mtxpsy@col{MTPsySerC}\def\mtxpsy@lsty{dotted}%
+  \fi\fi
+  \foreach \v [count=\i from 1] in {#2}{%
+    \pgfmathsetmacro{\ang}{90 - (\i-1)*360/\the\mtxpsy@naxes}%
+    \pgfmathsetlengthmacro{\rr}{(\v/\mtxpsy@max)*\mtxpsy@rad}%
+    \coordinate (psy-pt-\i) at (\ang:\rr);%
+  }%
+  \fill[\mtxpsy@col, fill opacity=0.18]
+    (psy-pt-1) \foreach \i in {2,...,\the\mtxpsy@naxes}{ -- (psy-pt-\i) } -- cycle;
+  \draw[\mtxpsy@col, \mtxpsy@lsty, line width=1.4pt]
+    (psy-pt-1) \foreach \i in {2,...,\the\mtxpsy@naxes}{ -- (psy-pt-\i) } -- cycle;
+  \foreach \i in {1,...,\the\mtxpsy@naxes}{%
+    \fill[\mtxpsy@col] (psy-pt-\i) circle (2.6pt);
+    \draw[white, line width=0.6pt] (psy-pt-\i) circle (2.6pt);
+  }%
+  \ifx\mtxpsy@slbl\@empty\else
+    \pgfmathsetlengthmacro{\mtxpsy@lx}{-2.8cm + (\the\mtxpsy@scnt-1)*3.0cm}%
+    \draw[\mtxpsy@col, \mtxpsy@lsty, line width=1.5pt] (\mtxpsy@lx,-\mtxpsy@rad-1.05cm) -- ++(0.55cm,0);
+    \node[anchor=west, font=\sffamily\scriptsize, text=MTPsyInk] at (\mtxpsy@lx+0.62cm,-\mtxpsy@rad-1.05cm) {\mtxpsy@slbl};
+  \fi
+}
+
+% ------------------------------------------------------------------
+% 2. Bipolar Psychometric Trait Profile (OCEAN / Percentile Bars)
+% ------------------------------------------------------------------
+\newenvironment{traitprofile}[1][]{%
+  \begingroup
+  \setlength\mtxpsy@w{7.2cm}%
+  \def\mtxpsy@max{100}\def\mtxpsy@title{Big Five (OCEAN) Percentile Profile}%
+  \mtxpsy@trow=0%
+  \pgfkeys{/mtxpsy/trait, #1}%
+  \mtxpsy@setcolors
+  \begin{tikzpicture}
+    \node[anchor=west, font=\sffamily\small\bfseries, text=MTPsyInk] at (0,0.8cm) {\mtxpsy@title};
+}{%
+    % Midpoint vertical reference line (50%)
+    \pgfmathsetlengthmacro{\mtxpsy@bot}{-(\the\mtxpsy@trow-0.5)*0.95cm}%
+    \draw[MTPsyMuted, dashed, line width=0.7pt] (3.2cm+0.5\mtxpsy@w,0.35cm) -- (3.2cm+0.5\mtxpsy@w,\mtxpsy@bot);
+    \node[below=2pt, font=\sffamily\tiny, text=MTPsyMuted] at (3.2cm+0.5\mtxpsy@w,\mtxpsy@bot) {50\% (Norm)};
+  \end{tikzpicture}\endgroup%
+}
+\newcommand{\TraitBar}[2][]{%
+  \def\mtxpsy@score{50}\def\mtxpsy@low{Low}\def\mtxpsy@high{High}%
+  \pgfkeys{/mtxpsy/trait, #1}%
+  \global\advance\mtxpsy@trow by 1\relax
+  \pgfmathsetlengthmacro{\mtxpsy@y}{-(\the\mtxpsy@trow-1)*0.95cm}%
+  \pgfmathsetlengthmacro{\mtxpsy@px}{3.2cm + (\mtxpsy@score/\mtxpsy@max)*\mtxpsy@w}%
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=MTPsyInk] at (2.95cm,\mtxpsy@y) {#2};
+  \draw[MTPsyGrid, fill=MTPsyBarBg, rounded corners=2.5pt, line width=0.65pt]
+    (3.2cm,\mtxpsy@y-0.18cm) rectangle (3.2cm+\mtxpsy@w,\mtxpsy@y+0.18cm);
+  \fill[MTPsySerA, fill opacity=0.75, rounded corners=2pt]
+    (3.2cm,\mtxpsy@y-0.18cm) rectangle (\mtxpsy@px,\mtxpsy@y+0.18cm);
+  \fill[MTPsySerA] (\mtxpsy@px,\mtxpsy@y) circle (3.5pt);
+  \draw[white, line width=0.7pt] (\mtxpsy@px,\mtxpsy@y) circle (3.5pt);
+  \node[above=4pt, font=\sffamily\tiny\bfseries, text=MTPsySerA] at (\mtxpsy@px,\mtxpsy@y) {\mtxpsy@score};
+  \node[anchor=west, font=\sffamily\tiny, text=MTPsyMuted] at (3.2cm,\mtxpsy@y-0.34cm) {\mtxpsy@low};
+  \node[anchor=east, font=\sffamily\tiny, text=MTPsyMuted] at (3.2cm+\mtxpsy@w,\mtxpsy@y-0.34cm) {\mtxpsy@high};
+}
+%</package>
+% \end{modeltexmanualcode}
+%
+% \Finale
+\endinput

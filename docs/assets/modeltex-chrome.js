@@ -112,6 +112,7 @@
     { slug: 'modeltex-ppmn',         short: 'PPMN',            full: 'modeltex-ppmn',         url: 'https://xexeo.github.io/ModelTeX-ppmn/',         hasPt: true },
     { slug: 'modeltex-problemframes', short: 'Problem Frames', full: 'modeltex-problemframes', url: 'https://xexeo.github.io/ModelTeX/problemframes/', hasPt: true },
     { slug: 'modeltex-provenance',   short: 'Provenance',      full: 'modeltex-provenance',   url: 'https://xexeo.github.io/ModelTeX-provenance/',   hasPt: true },
+    { slug: 'modeltex-psychometrics', short: 'Psychometrics', full: 'modeltex-psychometrics', url: 'https://xexeo.github.io/ModelTeX/psychometrics/', hasPt: true },
     { slug: 'modeltex-quadrants',    short: 'Quadrants',       full: 'modeltex-quadrants',    url: 'https://xexeo.github.io/ModelTeX-quadrants/',    hasPt: true },
     { slug: 'modeltex-queueing',     short: 'Queueing',        full: 'modeltex-queueing',     url: 'https://xexeo.github.io/ModelTeX-queueing/',     hasPt: true },
     { slug: 'modeltex-raaml',        short: 'RAAML',           full: 'modeltex-raaml',        url: 'https://xexeo.github.io/ModelTeX-raaml/',        hasPt: true },
