@@ -84,6 +84,7 @@
     { slug: 'modeltex-idef',         short: 'IDEF',            full: 'modeltex-idef',         url: 'https://xexeo.github.io/ModelTeX-idef/',         hasPt: true },
     { slug: 'modeltex-iec61499',     short: 'IEC 61499',       full: 'modeltex-iec61499',     url: 'https://xexeo.github.io/ModelTeX-iec61499/',     hasPt: true },
     { slug: 'modeltex-ifml',         short: 'IFML',            full: 'modeltex-ifml',         url: 'https://xexeo.github.io/ModelTeX-ifml/',         hasPt: true },
+    { slug: 'modeltex-ir', short: 'Info Retrieval', full: 'modeltex-ir', url: 'https://xexeo.github.io/ModelTeX/ir/', hasPt: true },
     { slug: 'modeltex-ishikawa',     short: 'Ishikawa',        full: 'modeltex-ishikawa',     url: 'https://xexeo.github.io/ModelTeX-ishikawa/',     hasPt: true },
     { slug: 'modeltex-jackson',      short: 'Jackson',         full: 'modeltex-jackson',      url: 'https://xexeo.github.io/ModelTeX-jackson/',      hasPt: true },
     { slug: 'modeltex-kg',           short: 'Knowledge Graph', full: 'modeltex-kg',           url: 'https://xexeo.github.io/ModelTeX-kg/',           hasPt: true },

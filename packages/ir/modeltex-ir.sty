@@ -1,0 +1,186 @@
+%%
+%% This is file `modeltex-ir.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-ir.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ir}[2026/12/27 v0.1.0 Information Retrieval Structures for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxir@mono
+\mtxir@monofalse
+\DeclareOption{monochrome}{\mtxir@monotrue}
+\ProcessOptions\relax
+
+\ifmtxir@mono
+  \definecolor{MTXIRDictFill}{HTML}{EFEFEF}
+  \definecolor{MTXIRDictStroke}{HTML}{111111}
+  \definecolor{MTXIRPostFill}{HTML}{FFFFFF}
+  \definecolor{MTXIRPostStroke}{HTML}{222222}
+  \definecolor{MTXIRMatchFill}{HTML}{DCDCDC}
+  \definecolor{MTXIRMatchStroke}{HTML}{111111}
+  \definecolor{MTXIRActFill}{HTML}{EAEAEA}
+  \definecolor{MTXIRActStroke}{HTML}{111111}
+  \definecolor{MTXIRSkipStroke}{HTML}{333333}
+  \definecolor{MTXIRLinkStroke}{HTML}{111111}
+  \definecolor{MTXIRPosFill}{HTML}{F7F7F7}
+  \definecolor{MTXIRPtrStroke}{HTML}{111111}
+\else
+  \definecolor{MTXIRDictFill}{HTML}{DBEAFE}
+  \definecolor{MTXIRDictStroke}{HTML}{1D4ED8}
+  \definecolor{MTXIRPostFill}{HTML}{FEFCE8}
+  \definecolor{MTXIRPostStroke}{HTML}{B45309}
+  \definecolor{MTXIRMatchFill}{HTML}{DCFCE7}
+  \definecolor{MTXIRMatchStroke}{HTML}{15803D}
+  \definecolor{MTXIRActFill}{HTML}{FCE7F3}
+  \definecolor{MTXIRActStroke}{HTML}{BE185D}
+  \definecolor{MTXIRSkipStroke}{HTML}{0F766E}
+  \definecolor{MTXIRLinkStroke}{HTML}{1E293B}
+  \definecolor{MTXIRPosFill}{HTML}{F8FAFC}
+  \definecolor{MTXIRPtrStroke}{HTML}{DC2626}
+\fi
+
+\tikzset{
+  mtx ir dict/.style={
+    rectangle split, rectangle split horizontal, rectangle split parts=2,
+    rounded corners=2.5pt, draw=MTXIRDictStroke, line width=0.95pt,
+    rectangle split part fill={MTXIRDictFill, white},
+    font=\ttfamily\footnotesize, inner sep=4pt, minimum height=0.72cm
+  },
+  mtx ir post normal/.style={
+    rectangle, rounded corners=2pt, draw=MTXIRPostStroke, fill=MTXIRPostFill,
+    line width=0.9pt, font=\ttfamily\footnotesize\bfseries, align=center,
+    inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx ir post match/.style={
+    rectangle, rounded corners=2pt, draw=MTXIRMatchStroke, fill=MTXIRMatchFill,
+    line width=1.15pt, font=\ttfamily\footnotesize\bfseries, align=center,
+    inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx ir post active/.style={
+    rectangle, rounded corners=2pt, draw=MTXIRActStroke, fill=MTXIRActFill,
+    line width=1.15pt, font=\ttfamily\footnotesize\bfseries, align=center,
+    inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx ir link/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=0.95pt, draw=MTXIRLinkStroke
+  },
+  mtx ir skip/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=1.0pt, dashed, draw=MTXIRSkipStroke
+  },
+  mtx ir ptr/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=1.0pt, draw=MTXIRPtrStroke
+  },
+  mtx ir matrix/.style={
+    rectangle, rounded corners=4pt, draw=MTXIRDictStroke!70, fill=MTXIRPosFill,
+    line width=0.85pt, inner sep=6pt, font=\sffamily\footnotesize
+  }
+}
+
+\newenvironment{irdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxir/dict/.is family, /mtxir/dict,
+  at/.store in=\mtxir@at,
+  df/.store in=\mtxir@df,
+  width/.store in=\mtxir@w,
+  /mtxir/post/.is family, /mtxir/post,
+  at/.store in=\mtxir@at,
+  tf/.store in=\mtxir@tf,
+  positions/.store in=\mtxir@poslist,
+  state/.store in=\mtxir@state,
+  width/.store in=\mtxir@w,
+  /mtxir/skip/.is family, /mtxir/skip,
+  bend/.store in=\mtxir@bend,
+  label/.store in=\mtxir@lbl,
+  /mtxir/ptr/.is family, /mtxir/ptr,
+  side/.store in=\mtxir@side,
+  label/.store in=\mtxir@lbl,
+  /mtxir/mat/.is family, /mtxir/mat,
+  at/.store in=\mtxir@at,
+  title/.store in=\mtxir@title,
+}
+
+\newcommand{\IRDictEntry}[3][]{%
+  \def\mtxir@at{(0,0)}%
+  \def\mtxir@df{1}%
+  \def\mtxir@w{1.8cm}%
+  \pgfkeys{/mtxir/dict, #1}%
+  \node[mtx ir dict] (#2) at \mtxir@at {%
+    \makebox[\mtxir@w][l]{\textbf{#3}}%
+    \nodepart{two}%
+    {\scriptsize df=\mtxir@df}%
+  };%
+}
+
+\newcommand{\IRPosting}[3][]{%
+  \def\mtxir@at{(0,0)}%
+  \def\mtxir@tf{}%
+  \def\mtxir@poslist{}%
+  \def\mtxir@state{normal}%
+  \def\mtxir@w{0.95cm}%
+  \pgfkeys{/mtxir/post, #1}%
+  \ifx\mtxir@poslist\@empty
+    \ifx\mtxir@tf\@empty
+      \node[mtx ir post \mtxir@state, minimum width=\mtxir@w] (#2) at \mtxir@at {#3};%
+    \else
+      \node[mtx ir post \mtxir@state, minimum width=\mtxir@w] (#2) at \mtxir@at {#3\\{\normalfont\scriptsize tf:\mtxir@tf}};%
+    \fi
+  \else
+    \node[mtx ir post \mtxir@state, minimum width=\mtxir@w] (#2) at \mtxir@at {#3\\{\normalfont\scriptsize $\langle$\mtxir@poslist$\rangle$}};%
+  \fi
+}
+
+\newcommand{\IRLink}[2]{%
+  \draw[mtx ir link] (#1.east) -- (#2.west);%
+}
+
+\newcommand{\IRSkip}[3][]{%
+  \def\mtxir@bend{35}%
+  \def\mtxir@lbl{}%
+  \pgfkeys{/mtxir/skip, #1}%
+  \ifx\mtxir@lbl\@empty
+    \draw[mtx ir skip] (#2.north) to[bend left=\mtxir@bend] (#3.north);%
+  \else
+    \draw[mtx ir skip] (#2.north) to[bend left=\mtxir@bend]
+      node[above, font=\sffamily\scriptsize, text=MTXIRSkipStroke, inner sep=1.5pt] {\mtxir@lbl}
+      (#3.north);%
+  \fi
+}
+
+\newcommand{\IRPointer}[2][]{%
+  \def\mtxir@side{below}%
+  \def\mtxir@lbl{$p$}%
+  \pgfkeys{/mtxir/ptr, #1}%
+  \def\mtxir@sab{above}%
+  \ifx\mtxir@side\mtxir@sab
+    \draw[mtx ir ptr] ($(#2.north)+(0,0.65cm)$) node[above, font=\sffamily\scriptsize\bfseries, text=MTXIRPtrStroke] {\mtxir@lbl} -- (#2.north);%
+  \else
+    \draw[mtx ir ptr] ($(#2.south)+(0,-0.65cm)$) node[below, font=\sffamily\scriptsize\bfseries, text=MTXIRPtrStroke] {\mtxir@lbl} -- (#2.south);%
+  \fi
+}
+
+\newcommand{\IRMatrixBox}[3][]{%
+  \def\mtxir@at{(0,0)}%
+  \def\mtxir@title{}%
+  \pgfkeys{/mtxir/mat, #1}%
+  \node[mtx ir matrix] (#2) at \mtxir@at {#3};%
+  \ifx\mtxir@title\@empty\else
+    \node[above=3pt, font=\sffamily\scriptsize\bfseries, text=MTXIRDictStroke] at (#2.north) {\mtxir@title};%
+  \fi
+}
+\endinput
+%%
+%% End of file `modeltex-ir.sty'.

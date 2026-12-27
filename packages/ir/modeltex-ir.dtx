@@ -1,0 +1,356 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xexeo
+% Licensed under the LaTeX Project Public License, version 1.3c or later.
+%
+%<*driver>
+\documentclass[11pt,a4paper]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{hyperref}
+\usepackage{modeltex-ir}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={modeltex-ir Manual},
+  pdfauthor={Geraldo Xexeo}
+}
+
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  firstnumber=last
+}
+
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  gobble=2
+}
+
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+
+\begin{document}
+  \DocInput{modeltex-ir.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-ir} Package\\[4pt]
+%   \large Information Retrieval Data Structures (Inverted \& Positional Indexes, Skip Pointers, Intersection, Term--Document Matrices) for \textsf{ModelTeX}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 \quad v0.1.0}
+%
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-ir} provides declarative \LaTeX{} notation for Information
+% Retrieval (IR) indexing and query-evaluation diagrams: inverted indexes,
+% positional postings lists, skip pointers, postings-list intersection steps,
+% and term--document incidence or TF-IDF matrices. Built on
+% \textsf{modeltex-base} and TikZ, every diagram compiles under pdf\LaTeX{} and
+% Lua\LaTeX{} and supports a pure \texttt{monochrome} print mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{p{0.35\textwidth} p{0.60\textwidth}}
+% \toprule
+% \textbf{Command / Environment} & \textbf{Purpose and Key Options} \\
+% \midrule
+% \endhead
+% \texttt{irdiagram} & Top-level TikZ environment wrapping an IR structure diagram. \\
+% \texttt{\textbackslash IRDictEntry[opts]\{id\}\{term\}} & Dictionary entry with term and document frequency (\texttt{df}). Keys: \texttt{at}, \texttt{df}, \texttt{width}. \\
+% \texttt{\textbackslash IRPosting[opts]\{id\}\{docID\}} & Posting box with optional term frequency (\texttt{tf}), positional list (\texttt{positions}), and highlight state (\texttt{state}=\texttt{normal}, \texttt{match}, \texttt{active}). Keys: \texttt{at}, \texttt{tf}, \texttt{positions}, \texttt{state}, \texttt{width}. \\
+% \texttt{\textbackslash IRLink\{from\}\{to\}} & Solid pointer arrow connecting dictionary entries and postings. \\
+% \texttt{\textbackslash IRSkip[opts]\{from\}\{to\}} & Curved skip-pointer arc over postings. Keys: \texttt{bend}, \texttt{label}. \\
+% \texttt{\textbackslash IRPointer[opts]\{target\}} & Traversal pointer (\texttt{p1}, \texttt{p2}) during postings intersection. Keys: \texttt{side} (\texttt{above}, \texttt{below}), \texttt{label}. \\
+% \texttt{\textbackslash IRMatrixBox[opts]\{id\}\{tabular\}} & Framed container for term--document incidence or TF-IDF matrices. Keys: \texttt{at}, \texttt{title}. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Worked Example: Inverted Index with Skip Pointers}
+%
+% \begin{center}
+% \begin{irdiagram}
+%   \IRDictEntry[at={(0,0)}, df=5]{t1}{brutus}
+%   \IRPosting[at={(2.7,0)}]{p1}{2}
+%   \IRPosting[at={(4.1,0)}]{p2}{4}
+%   \IRPosting[at={(5.5,0)}, state=match]{p3}{8}
+%   \IRPosting[at={(6.9,0)}]{p4}{16}
+%   \IRPosting[at={(8.3,0)}, state=match]{p5}{32}
+%
+%   \IRLink{t1}{p1} \IRLink{p1}{p2} \IRLink{p2}{p3} \IRLink{p3}{p4} \IRLink{p4}{p5}
+%   \IRSkip[bend=38, label={skip}]{p1}{p3}
+%   \IRSkip[bend=38, label={skip}]{p3}{p5}
+%   \IRPointer[side=below, label={$p_1$}]{p3}
+% \end{irdiagram}
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+%   \begin{irdiagram}
+%     \IRDictEntry[at={(0,0)}, df=5]{t1}{brutus}
+%     \IRPosting[at={(2.7,0)}]{p1}{2}
+%     \IRPosting[at={(4.1,0)}]{p2}{4}
+%     \IRPosting[at={(5.5,0)}, state=match]{p3}{8}
+%     \IRPosting[at={(6.9,0)}]{p4}{16}
+%     \IRPosting[at={(8.3,0)}, state=match]{p5}{32}
+%     \IRLink{t1}{p1} \IRLink{p1}{p2} \IRLink{p2}{p3} \IRLink{p3}{p4} \IRLink{p4}{p5}
+%     \IRSkip[bend=38, label={skip}]{p1}{p3}
+%     \IRSkip[bend=38, label={skip}]{p3}{p5}
+%     \IRPointer[side=below, label={$p_1$}]{p3}
+%   \end{irdiagram}
+% \end{modeltexexamplecode}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Manning, Christopher D.; Raghavan, Prabhakar; Sch\"utze, Hinrich (2008).
+%     \emph{Introduction to Information Retrieval}. Cambridge University Press.
+%     DOI: \href{https://doi.org/10.1017/CBO9780511809071}{10.1017/CBO9780511809071}.
+%   \item Zobel, Justin; Moffat, Alistair (2006).
+%     Inverted files for text search engines.
+%     \emph{ACM Computing Surveys}, 38(2), 6.
+%     DOI: \href{https://doi.org/10.1145/1132956.1132959}{10.1145/1132956.1132959}.
+% \end{itemize}
+%
+% \section{Implementation}
+%
+% \begin{modeltexmanualcode}[firstnumber=1]
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ir}[2026/12/27 v0.1.0 Information Retrieval Structures for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxir@mono
+\mtxir@monofalse
+\DeclareOption{monochrome}{\mtxir@monotrue}
+\ProcessOptions\relax
+
+% ------------------------------------------------------------------
+% Color Palette
+% ------------------------------------------------------------------
+\ifmtxir@mono
+  \definecolor{MTXIRDictFill}{HTML}{EFEFEF}
+  \definecolor{MTXIRDictStroke}{HTML}{111111}
+  \definecolor{MTXIRPostFill}{HTML}{FFFFFF}
+  \definecolor{MTXIRPostStroke}{HTML}{222222}
+  \definecolor{MTXIRMatchFill}{HTML}{DCDCDC}
+  \definecolor{MTXIRMatchStroke}{HTML}{111111}
+  \definecolor{MTXIRActFill}{HTML}{EAEAEA}
+  \definecolor{MTXIRActStroke}{HTML}{111111}
+  \definecolor{MTXIRSkipStroke}{HTML}{333333}
+  \definecolor{MTXIRLinkStroke}{HTML}{111111}
+  \definecolor{MTXIRPosFill}{HTML}{F7F7F7}
+  \definecolor{MTXIRPtrStroke}{HTML}{111111}
+\else
+  \definecolor{MTXIRDictFill}{HTML}{DBEAFE}
+  \definecolor{MTXIRDictStroke}{HTML}{1D4ED8}
+  \definecolor{MTXIRPostFill}{HTML}{FEFCE8}
+  \definecolor{MTXIRPostStroke}{HTML}{B45309}
+  \definecolor{MTXIRMatchFill}{HTML}{DCFCE7}
+  \definecolor{MTXIRMatchStroke}{HTML}{15803D}
+  \definecolor{MTXIRActFill}{HTML}{FCE7F3}
+  \definecolor{MTXIRActStroke}{HTML}{BE185D}
+  \definecolor{MTXIRSkipStroke}{HTML}{0F766E}
+  \definecolor{MTXIRLinkStroke}{HTML}{1E293B}
+  \definecolor{MTXIRPosFill}{HTML}{F8FAFC}
+  \definecolor{MTXIRPtrStroke}{HTML}{DC2626}
+\fi
+
+% ------------------------------------------------------------------
+% Named TikZ Styles
+% ------------------------------------------------------------------
+\tikzset{
+  mtx ir dict/.style={
+    rectangle split, rectangle split horizontal, rectangle split parts=2,
+    rounded corners=2.5pt, draw=MTXIRDictStroke, line width=0.95pt,
+    rectangle split part fill={MTXIRDictFill, white},
+    font=\ttfamily\footnotesize, inner sep=4pt, minimum height=0.72cm
+  },
+  mtx ir post normal/.style={
+    rectangle, rounded corners=2pt, draw=MTXIRPostStroke, fill=MTXIRPostFill,
+    line width=0.9pt, font=\ttfamily\footnotesize\bfseries, align=center,
+    inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx ir post match/.style={
+    rectangle, rounded corners=2pt, draw=MTXIRMatchStroke, fill=MTXIRMatchFill,
+    line width=1.15pt, font=\ttfamily\footnotesize\bfseries, align=center,
+    inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx ir post active/.style={
+    rectangle, rounded corners=2pt, draw=MTXIRActStroke, fill=MTXIRActFill,
+    line width=1.15pt, font=\ttfamily\footnotesize\bfseries, align=center,
+    inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx ir link/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=0.95pt, draw=MTXIRLinkStroke
+  },
+  mtx ir skip/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=1.0pt, dashed, draw=MTXIRSkipStroke
+  },
+  mtx ir ptr/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=1.0pt, draw=MTXIRPtrStroke
+  },
+  mtx ir matrix/.style={
+    rectangle, rounded corners=4pt, draw=MTXIRDictStroke!70, fill=MTXIRPosFill,
+    line width=0.85pt, inner sep=6pt, font=\sffamily\footnotesize
+  }
+}
+
+% ------------------------------------------------------------------
+% Environment
+% ------------------------------------------------------------------
+\newenvironment{irdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+% ------------------------------------------------------------------
+% Keys
+% ------------------------------------------------------------------
+\pgfkeys{
+  /mtxir/dict/.is family, /mtxir/dict,
+  at/.store in=\mtxir@at,
+  df/.store in=\mtxir@df,
+  width/.store in=\mtxir@w,
+  /mtxir/post/.is family, /mtxir/post,
+  at/.store in=\mtxir@at,
+  tf/.store in=\mtxir@tf,
+  positions/.store in=\mtxir@poslist,
+  state/.store in=\mtxir@state,
+  width/.store in=\mtxir@w,
+  /mtxir/skip/.is family, /mtxir/skip,
+  bend/.store in=\mtxir@bend,
+  label/.store in=\mtxir@lbl,
+  /mtxir/ptr/.is family, /mtxir/ptr,
+  side/.store in=\mtxir@side,
+  label/.store in=\mtxir@lbl,
+  /mtxir/mat/.is family, /mtxir/mat,
+  at/.store in=\mtxir@at,
+  title/.store in=\mtxir@title,
+}
+
+% ------------------------------------------------------------------
+% \IRDictEntry[opts]{id}{term}
+% ------------------------------------------------------------------
+\newcommand{\IRDictEntry}[3][]{%
+  \def\mtxir@at{(0,0)}%
+  \def\mtxir@df{1}%
+  \def\mtxir@w{1.8cm}%
+  \pgfkeys{/mtxir/dict, #1}%
+  \node[mtx ir dict] (#2) at \mtxir@at {%
+    \makebox[\mtxir@w][l]{\textbf{#3}}%
+    \nodepart{two}%
+    {\scriptsize df=\mtxir@df}%
+  };%
+}
+
+% ------------------------------------------------------------------
+% \IRPosting[opts]{id}{docID}
+% ------------------------------------------------------------------
+\newcommand{\IRPosting}[3][]{%
+  \def\mtxir@at{(0,0)}%
+  \def\mtxir@tf{}%
+  \def\mtxir@poslist{}%
+  \def\mtxir@state{normal}%
+  \def\mtxir@w{0.95cm}%
+  \pgfkeys{/mtxir/post, #1}%
+  \ifx\mtxir@poslist\@empty
+    \ifx\mtxir@tf\@empty
+      \node[mtx ir post \mtxir@state, minimum width=\mtxir@w] (#2) at \mtxir@at {#3};%
+    \else
+      \node[mtx ir post \mtxir@state, minimum width=\mtxir@w] (#2) at \mtxir@at {#3\\{\normalfont\scriptsize tf:\mtxir@tf}};%
+    \fi
+  \else
+    \node[mtx ir post \mtxir@state, minimum width=\mtxir@w] (#2) at \mtxir@at {#3\\{\normalfont\scriptsize $\langle$\mtxir@poslist$\rangle$}};%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \IRLink{from}{to}
+% ------------------------------------------------------------------
+\newcommand{\IRLink}[2]{%
+  \draw[mtx ir link] (#1.east) -- (#2.west);%
+}
+
+% ------------------------------------------------------------------
+% \IRSkip[opts]{from}{to}
+% ------------------------------------------------------------------
+\newcommand{\IRSkip}[3][]{%
+  \def\mtxir@bend{35}%
+  \def\mtxir@lbl{}%
+  \pgfkeys{/mtxir/skip, #1}%
+  \ifx\mtxir@lbl\@empty
+    \draw[mtx ir skip] (#2.north) to[bend left=\mtxir@bend] (#3.north);%
+  \else
+    \draw[mtx ir skip] (#2.north) to[bend left=\mtxir@bend]
+      node[above, font=\sffamily\scriptsize, text=MTXIRSkipStroke, inner sep=1.5pt] {\mtxir@lbl}
+      (#3.north);%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \IRPointer[opts]{target}
+% ------------------------------------------------------------------
+\newcommand{\IRPointer}[2][]{%
+  \def\mtxir@side{below}%
+  \def\mtxir@lbl{$p$}%
+  \pgfkeys{/mtxir/ptr, #1}%
+  \def\mtxir@sab{above}%
+  \ifx\mtxir@side\mtxir@sab
+    \draw[mtx ir ptr] ($(#2.north)+(0,0.65cm)$) node[above, font=\sffamily\scriptsize\bfseries, text=MTXIRPtrStroke] {\mtxir@lbl} -- (#2.north);%
+  \else
+    \draw[mtx ir ptr] ($(#2.south)+(0,-0.65cm)$) node[below, font=\sffamily\scriptsize\bfseries, text=MTXIRPtrStroke] {\mtxir@lbl} -- (#2.south);%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \IRMatrixBox[opts]{id}{tabular}
+% ------------------------------------------------------------------
+\newcommand{\IRMatrixBox}[3][]{%
+  \def\mtxir@at{(0,0)}%
+  \def\mtxir@title{}%
+  \pgfkeys{/mtxir/mat, #1}%
+  \node[mtx ir matrix] (#2) at \mtxir@at {#3};%
+  \ifx\mtxir@title\@empty\else
+    \node[above=3pt, font=\sffamily\scriptsize\bfseries, text=MTXIRDictStroke] at (#2.north) {\mtxir@title};%
+  \fi
+}
+%</package>
+% \end{modeltexmanualcode}
+%
+% \Finale
+\endinput
