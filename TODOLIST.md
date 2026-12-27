@@ -1,6 +1,6 @@
 # TODOLIST — expansão da família ModelTeX
 
-Backlog de novas linguagens e extensões, revisado em 2026-12-21. Complementa [TODO.md](TODO.md), que permanece como roteiro dos pacotes existentes.
+Backlog de novas linguagens e extensões, revisado em 2026-12-27. Complementa [TODO.md](TODO.md), que permanece como roteiro dos pacotes existentes.
 
 ## Critérios de prioridade
 
@@ -56,6 +56,53 @@ O autor solicitou incluir as propostas abaixo no backlog. A ordem é inicial, su
 - `modeltex-uml`, `modeltex-trace` e `modeltex-msc`: avaliar AUML/FIPA, diferenças evolutivas e protocolos distribuídos; ICONIX apenas se houver lacuna além dos estereótipos existentes.
 
 A especificação de 27/12/2026 contém os contratos, validações, exemplos e referências de partida para cada item (documento de trabalho `ModelTeX_Especificacao_Expansao.md`).
+
+## Backlog fundamentado na auditoria dos livros — 2026-12-27
+
+O autor aprovou a inclusão das propostas derivadas da auditoria de [xexeo/Livros](https://github.com/xexeo/Livros/tree/318104991c03d94648860e74e0c5e644787515ab). Foram examinados 362 ambientes de figura nos fontes alcançáveis pelos livros e apostilas, incluindo 40 figuras TikZ no estudo de caso de empréstimos, além de imagens externas e tabelas. A auditoria de fontes e legendas não equivale a uma inspeção visual de todas as imagens binárias; seis capítulos de representações de texto referenciados estavam ausentes. A prioridade decorre do uso efetivo nos livros, não de uma avaliação abstrata do número de diagramas possíveis. Confirmar API e lacunas no catálogo atual antes de implementar. O nome de cada novo pacote é candidato, não promessa de implementação.
+
+### Novos pacotes / perfis a especificar
+
+| Prioridade | Candidato | Evidência nos livros e escopo | Delimitação |
+|---|---|---|---|
+| Muito alta | `modeltex-pyramid` | DIKW (`120_dikw.tex`), pirâmides de Maslow, de valor B2C/B2B, do escopo de Engenharia de Software e de testes. Níveis ordenados, subdivisões de níveis, rótulos internos/externos, legenda e opção monocromática. | Diferenciar pirâmide hierárquica de triângulo de restrições (prazo, custo, escopo); avaliar este último como perfil de `basic`, não impor hierarquia inexistente. |
+| Muito alta | `modeltex-projectcharts` | EVM (PV, EV, AC, data de corte, valores e variâncias fornecidos), burndown e burnup (escopo variável, referência, realizado, restante), nos capítulos de gerência e de empréstimos. | Usar PGFPlots ou renderizador equivalente como infraestrutura; não reconstruí-lo. Explicitar unidades, calendários e convenções, preservar dados reais e não inventar medidas. |
+| Alta | `modeltex-lifecycle` | Modelo em V (relações de verificação/validação), espiral de Boehm, RUP, prototipagem, Scrum, XP, CRISP-DM e ciclos de vida de dados (Wing). | Comparar `spem`, `flowchart`, `bpmn` e `basic` primeiro. Fazer perfis tipados apenas quando houver semântica e visualização distintas; não criar biblioteca de padrões de projeto. |
+| Alta | Perfil Pareto | `ParetoSimples.tex` e `ParetoCusto.tex`: categorias, valores, ordenação, percentual acumulado, duas escalas e critérios de empate. | Avaliar módulo próprio ou perfil de gráficos; usar PGFPlots, não duplicar a infraestrutura de plotagem. |
+| Média | Perfil de curvas qualitativas | OLTP/OLAP, custo e influência de partes interessadas, curvas de falha de hardware/software, dívida técnica, complexidade de Lehman, COCOMO II, TCO, barras comparativas. | Distinguir curvas conceituais sem dados de gráficos quantitativos; não inventar escalas/dados. Histogramas, pizza e treemap só justificam perfil se houver ganho semântico; preservar exemplos de Tableau/Excel. |
+
+### Extensões e casos de validação de módulos existentes
+
+| Prioridade | Módulo | Tarefa sustentada pelos livros |
+|---|---|---|
+| Alta | `gantt` | Verificar e, se faltar, especificar linha de base, execução realizada e previsão restante sobrepostas na mesma linha, datas de corte, progresso, resumos, marcos, calendários de dias úteis e caminho crítico. Confrontar cronogramas e redes `pertcpm` dos exemplos reais, preservando as convenções de datas. |
+| Alta | `uml`, `bpmn`, `er`, `c4`, `trace` | Usar os 40 desenhos do caso de empréstimos para verificar cobertura: 16 sequências (UC01–UC16, mensagens, retornos, fragmentos/alternativas, lifelines), casos de uso, classes, BCE, estados, componentes, implantação, BPMN, contexto, modelo lógico e rastreabilidade. Converter em primeiro lugar o que já está coberto; registrar lacunas comprovadas, sem duplicar notações. |
+| Alta | `dimensional` + `multiview` | BEAM*: reconstruir tabelas de histórias e dimensões, hierarquias, matriz de eventos e sequência de descoberta das informações a partir de um modelo e etapas/IDs estáveis. Usar as vistas nativas de dimensional quando suficientes. Avaliar composição e deltas com multiview apenas no documento, sem dependência obrigatória ou recíproca; sem layout automático. |
+| Alta | `ishikawa`, `causal`, `multiview` | Converter os três diagramas de espinha de peixe (completo, resumido, expandido) e a causa raiz vertical; investigar vistas por níveis com IDs compartilhados. Preservar a distinção entre hipótese causal e causalidade demonstrada. |
+| Média | `organogram` | Perfil radial/circular com grupos de direção colegiada; avaliar orientação invertida com o organograma do Poder Judiciário. Subordinação e assessoria convencionais já têm fontes ModelTeX no livro. |
+| Média | `graph` | Perfil de histórico Git: commits identificáveis, arestas de precedência, ramos, merge, referências, forma linear ou divergente; preservar sentido das arestas e permitir posições manuais. Validar com o fluxo de integração do caso de empréstimos. |
+| Média | `sets` / `quadrants` | Modelo de saliência de partes interessadas de Mitchell, Agle e Wood (poder, legitimidade, urgência), com interseções rotuladas; matriz de tratamento/interesse/poder. Reusar Venn de três conjuntos e quadrantes existentes antes de criar extensões. |
+| Média | `tables` / `table-basic` | Matriz arquitetural de Zachman, níveis/áreas CMMI e planilha de pontos de função. Definir rótulos, eixos, células, legenda e impressão monocromática; não duplicar tabelas já suportadas. |
+| Média | `essence` | Kernel, espaços de atividades e competências SEMAT: confrontar com as figuras do livro e o catálogo atual, verificar se é possível produzir as vistas completas sem recriação manual. |
+| Média | `concept`, `basic`, `goals`, `bmm`, `flowchart`, `aris`, `archimate`, `nassi`, `pipeline` | Testar modelos conceituais, hierarquias de qualidade (McCall, ISO 25010, SWEBOK), virtualização, modelos de requisitos, objetivos aspiracionais, regras, cadeia de valor, componentes/fontes de DW, arquitetura, fluxogramas e Nassi–Shneiderman com exemplos reais. Não criar pacote de mapa mental. |
+| Baixa | `storymap` e cartões | Cartões Volere, história de usuário e anotações didáticas; testar suporte existente antes de propor uma extensão. Story Map e Kanban já pertencem a storymap. |
+| Baixa | `wireframe` | Avaliar apenas esboços conceituais de baixa fidelidade quando desejado; preservar capturas de tela das implementações reais. |
+
+### Migração e validação em Livros (trabalho de aplicação, não novos pacotes)
+
+- [ ] [Aplicação de empréstimos](https://github.com/xexeo/Livros/blob/main/ConteudoNovo/appemprestimo.tex): 40 figuras TikZ, incluindo 16 sequências UML e 24 outras (rastreabilidade, contexto, ciclo de trabalho, Story Map, PERT/CPM, Gantt de base e acompanhamento, Kanban, EVM, Canvas, causas, circulação, BPMN, caso de uso parcial, banco lógico, BCE, duas máquinas de estados, classes, duas vistas de componentes/implantação, integração Git, manutenção e encerramento). Preservar as figuras ER, EAP e UC já feitas com ModelTeX. 
+- [ ] [Gerência de projetos](https://github.com/xexeo/Livros/blob/main/ConteudoNovo/GerenciaDeProjetos_revisao_cronogramas.tex): substituir redes de precedência, Gantt, marcos, resumos/calendários, acompanhamento, EVM, Kanban, burndown e burnup por fontes declarativas quando houver cobertura. Manter capturas de MS Project e ProjectLibre que ensinam as ferramentas.
+- [ ] [BEAM*](https://github.com/xexeo/Livros/blob/main/Conteudo/Beam.tex): cerca de 30 imagens distintas (7W, modelstorming, processos de descoberta e modelagem, tabelas de histórias e dimensões, hierarquias, matriz de eventos), separar original documental de desenho didático; favorecer um modelo reutilizável e vistas por etapa.
+- [ ] [Organização das figuras TikZ](https://github.com/xexeo/Livros/tree/main/FigurasTikz): 45 arquivos referenciados, dos quais 32 já usam comandos/estilos ModelTeX; reclassificar sem duplicar. Dos 13 restantes, reapontar as chamadas de `430_orgsimpleshie1.tikz` para `org-vendas.tex`, `430_orgsimpls2.tikz` para `org-operacoes.tex`, e `ch003_3dolappivot.tikz` para `dim-cubo-8-15.tex`, após comparação visual e correção dos caminhos absolutos. Converter os dez restantes quando o pacote suportar a notação: DIKW, dois Pareto, causa raiz, cadeia de valor, duas cargas OLTP/OLAP, influência/custo, modelo fuzzy de Rocha e triângulo de restrições.
+- [ ] Converter figuras TikZ internas dos capítulos de situação de DW, qualidade, processo de software, gestão de riscos, testes, manutenção e equipes: pizza, curvas qualitativas, modelo em V, estrutura de riscos de Boehm, propagação de falha, pirâmide de testes, reengenharia, esforço de manutenção e paradigmas de equipes. Mapa do grêmio somente com `concept` ou `graph` se adequado.
+- [ ] Converter imagens conceituais externas onde houver ganho: qualidade/SEMAT/SWEBOK, processo de software, arquitetura, organizações, valor, partes interessadas, requisitos, casos de uso, análise de problemas, estimativas, análise de dados e DW; testar nos capítulos correspondentes. Considerar fluxos de elicitação, cartões, diagramas de regras, saliência, curvas, pirâmides e diagramas hierárquicos com base nos arquivos já auditados.
+- [ ] Converter as tabelas de símbolos BPMN (41 PDFs distintos) em exemplares gerados pelo pacote e avaliar os catálogos eEPC; preservar exemplos históricos e específicos de ferramentas quando documentalmente relevantes.
+- [ ] Vincular o Canvas e as vistas parciais de preenchimento a [canvaskit](https://github.com/xexeo/latex-canvas), conforme README de `modeltex-tables`; não criar um pacote de Canvas duplicado.
+- [ ] Auditar as referências das figuras antigas, corrigir caminhos absolutos (ex.: `D:/GitHub/Livros` em `dim-cubo-8-15.tex`) e manter builds reproduzíveis em caminhos relativos. Os PDFs `figm-*.pdf` e os quadrantes gerados pelos scripts já são saídas ModelTeX; não tratar como pendências de conversão.
+- [ ] Validar todas as substituições com compilação do fonte e do trecho/capítulo usando pdfLaTeX e LuaLaTeX quando aplicável; inspecionar os desenhos renderizados em tamanho de impressão, checar rótulos, cardinalidades, mensagens, setas, dados e legibilidade; preservar legendas, rótulos, citações, significado e versões originais pertinentes. Relatar por figura qualquer opção ausente, com módulo, exemplo mínimo reproduzível, comportamento esperado e impacto. Não modificar pacotes automaticamente para contornar lacunas.
+
+A regra de arquitetura continua sendo a de [OMGDD.md](OMGDD.md) e [AGENTS.md](AGENTS.md): sem funcionalidades específicas no núcleo OMG DD, sem codependências entre pacotes, sem layout automático. Alterações em módulos futuros devem seguir a programação literária, exemplos, testes, verificação dual-engine e documentação EN/PT, incluindo exemplo estritamente monocromático. Na ausência de uma opção, primeiro demonstrar a lacuna e propor a menor mudança no módulo apropriado. O backlog registra necessidades e não inicia ou reserva desenvolvimento simultâneo.
+
 
 ## Notas do ModelTeX-dimensional
 
