@@ -1,0 +1,29 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{cloudarch}[profile=gcp,name=gcp-analytics]
+  \CloudClient[at={(0,2.2)}]{app}{Mobile \& Web}
+  \GCPCloudArmor[at={(4.4,2.2)},sub={DDoS / WAF}]{armor}{Cloud Armor}
+  \GCPLB[at={(8.8,2.2)},sub={Global Anycast}]{lb}{Cloud Load Balancing}
+
+  \GCPCloudRun[at={(13.6,3.2)},sub={Stateless API}]{cr}{Ingestion API}
+  \GCPPubSub[at={(13.6,1.0)},sub={orders-topic}]{ps}{Pub/Sub}
+
+  \GCPDataflow[at={(18.4,1.0)},sub={Apache Beam}]{df}{Stream ETL}
+  \GCPBigQuery[at={(23.2,2.2)},sub={Partitioned}]{bq}{BigQuery DW}
+  \GCPVertexAI[at={(23.2,0.0)},sub={Online Pred.}]{ai}{Vertex AI}
+
+  \CloudZone[kind=project,provider=gcp,label={Google Cloud Project · prod-data-platform (us-central1)},members={armor,lb,cr,ps,df,bq,ai}]{zgcp}
+
+  \CloudLink[step=1,encrypted]{app}{armor}{HTTPS}
+  \CloudLink[step=2]{armor}{lb}{}
+  \CloudLink[step=3,route=hvh]{lb}{cr}{}
+  \CloudLink[step=4]{cr}{ps}{publish}
+  \CloudLink[step=5]{ps}{df}{subscribe}
+  \CloudLink[step=6,route=hvh]{df}{bq}{load}
+  \CloudLink[dashed,route=hvh]{df}{ai}{features}
+\end{cloudarch}
+\end{document}
