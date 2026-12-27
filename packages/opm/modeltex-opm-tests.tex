@@ -1,0 +1,136 @@
+%%
+%% This is file `modeltex-opm-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-opm.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-opm-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-opm.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-opm}
+\begin{document}
+\begin{opmdiagram}[kind=sd,name=opm-sd-basic,title={SD: Water Boiling}]
+  \OPMObject[physical,environmental,at={(-4.3,1.4)}]{person}{Person}
+  \OPMObject[physical,at={(-4.3,-1.2)}]{kettle}{Kettle}
+  \OPMProcess[physical,at={(0,0)}]{heating}{Water Heating}
+  \OPMObjectWithStates[physical,at={(4.8,0.4)}]{water}{Water}{cold/cold/initial,hot/hot/final}
+  \OPMObject[at={(0,-2.6)},minimum width=3.4cm,minimum height=1.5cm]{mode}{Kettle Mode}
+  \OPMState[default]{off}{mode}{off}
+  \OPMAgent{person}{heating}
+  \OPMInstrument{kettle}{heating}
+  \OPMConsume{cold}{heating}
+  \OPMResult{heating}{hot}
+  \OPMEffect{heating}{off}
+  \OPMOPL{Person handles Water Heating.\\Water Heating changes Water from cold to hot.}
+\end{opmdiagram}
+\typeout{OPM TEST sd-basic passed}
+
+\begin{opmdiagram}[kind=unfold,name=opm-structural,title={Unfolded: Structural Links}]
+  \OPMObject[at={(-5.0,2.2)}]{sys}{System}
+  \OPMObject[at={(-6.4,0)}]{modA}{Module A}
+  \OPMObject[at={(-3.6,0)}]{modB}{Module B}
+  \OPMObject[at={(-0.2,2.2)}]{sensor}{Sensor}
+  \OPMObject[at={(-1.5,0)}]{range}{Range}
+  \OPMObject[at={(1.1,0)}]{temp}{Temp}
+  \OPMObject[at={(4.4,2.2)}]{base}{Protocol}
+  \OPMObject[at={(3.1,0)}]{http}{HTTP}
+  \OPMObject[at={(5.7,0)}]{mqtt}{MQTT}
+  \OPMObject[at={(5.7,-2.2)}]{inst1}{MQTT \#1}
+  \OPMAggregate{sys}{modA,modB}
+  \OPMExhibit{sensor}{range,temp}
+  \OPMGeneralize{base}{http,mqtt}
+  \OPMInstantiate{mqtt}{inst1}
+  \OPMTaggedLink[uni,label pos=n]{modB}{sensor}{reads}
+  \OPMTaggedLink[bi,label pos=s]{temp}{http}{publishes}
+  \OPMTaggedLink[reciprocal,label pos=s]{modA}{modB}{syncs}
+\end{opmdiagram}
+\typeout{OPM TEST structural passed}
+
+\begin{opmdiagram}[kind=sd1,name=opm-sd1-inzoom,title={SD1: Automated Braking}]
+  \OPMObject[physical,at={(-5.2,1.5)}]{car}{Vehicle}
+  \OPMObject[physical,at={(-6.3,-0.8)}]{radar}{Radar}
+  \OPMObject[physical,at={(-4.1,-0.8)}]{brake}{Caliper}
+  \OPMProcess[at={(0,1.4)}]{sense}{Sensing}
+  \OPMProcess[at={(0,-0.2)}]{decide}{Deciding}
+  \OPMProcess[at={(0,-1.8)}]{act}{Braking}
+  \OPMState[initial,at={(4.3,0.2)}]{moving}{grp_speed}{moving}
+  \OPMState[final,at={(6.2,0.2)}]{stopped}{grp_speed}{stopped}
+  \OPMStateGroup{grp_speed}{Speed}{moving,stopped}
+  \OPMInZoom[process]{braking}{sense,decide,act}{Automated Braking}
+  \OPMAggregate{car}{radar,brake}
+  \OPMInstrument[event]{radar}{sense}
+  \OPMInstrument[condition]{brake}{act}
+  \OPMInvoke{sense}{decide}
+  \OPMInvoke{decide}{act}
+  \OPMEffect{act}{grp_speed}
+\end{opmdiagram}
+\typeout{OPM TEST sd1-inzoom passed}
+
+\begin{opmdiagram}[kind=sd,monochrome,name=opm-mono,title={Monochrome Check}]
+  \OPMObject[physical,environmental,at={(-4,1)}]{op}{Operator}
+  \OPMObject[at={(-4,-1)}]{db}{Database}
+  \OPMProcess[physical,at={(0,0)}]{run}{Backup}
+  \OPMObjectWithStates[at={(4.5,0)}]{arch}{Archive}{empty/empty/initial,full/full/final}
+  \OPMAgent{op}{run}
+  \OPMInstrument{db}{run}
+  \OPMConsume{empty}{run}
+  \OPMResult{run}{full}
+  \OPMOPL{Operator handles Backup.}
+\end{opmdiagram}
+\begingroup
+\ModelTeXSetStyle{opm/process}{fill=yellow!20,draw=orange!80!black}
+\begin{opmdiagram}[kind=sd,name=opm-restyle]
+  \OPMProcess[at={(0,0)}]{p_styled}{Styled Process}
+\end{opmdiagram}
+\endgroup
+\begin{opmdiagram}[kind=sd,name=opm-default-after]
+  \OPMProcess[at={(0,0)}]{p_default}{Default Process}
+\end{opmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{OPM TEST monochrome-iso passed}
+
+\begin{opmdiagram}[kind=sd,name=opm-omgdd]
+  \ModelTeXModelElement{dom-u}{OPMObject}{User}
+  \ModelTeXModelElement{dom-p}{OPMProcess}{Authenticate}
+  \OPMObject[model=dom-u,bounds={-3.5,0,2.6cm,1.1cm}]{u1}{User}
+  \OPMProcess[model=dom-p,bounds={2.0,0,3.0cm,1.3cm}]{p1}{Authenticate}
+  \ModelTeXViewPort{u1}{out}{east}
+  \ModelTeXViewPort{p1}{in}{west}
+  \OPMAgent[waypoints={(-0.7,0.8)}]{u1.out}{p1.in}
+\end{opmdiagram}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{opmdiagram}[kind=sd,name=opm-invalid]
+  \OPMObject[at={(0,0)}]{dup}{Obj}
+  \OPMProcess[at={(2,0)}]{dup}{DupProc}
+  \OPMState{badst}{missing_parent}{bad}
+  \OPMAgent{dup}{missing_proc}
+  \OPMInZoom{badiz}{dup,missing_member}{Broken}
+\end{opmdiagram}
+\endgroup
+\typeout{OPM TEST omgdd-invalid passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-opm-tests.tex'.
