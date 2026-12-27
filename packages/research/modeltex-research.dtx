@@ -1,0 +1,620 @@
+% \iffalse meta-comment
+%
+% modeltex-research.dtx -- PRISMA 2020, PRISMA-ScR, ROSES, CONSORT 2025, and STROBE
+% Copyright (C) 2026 Geraldo Xexéo
+% Programa de Engenharia de Sistemas e Computação, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+% Run  tex modeltex-research.ins  to generate modeltex-research.sty and modeltex-research-tests.tex.
+% Run  pdflatex modeltex-research.dtx  (or lualatex) twice to typeset this manual.
+%
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\usepackage{modeltex-research}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  gobble=2,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=1,
+  xleftmargin=2.4em,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25}
+}
+\begin{document}
+\DocInput{modeltex-research.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-research} Package\\
+%   \large Version 0.1.0 --- PRISMA 2020 (Multi-Pathway), PRISMA-ScR, ROSES, CONSORT 2025, and STROBE Research Flow Diagrams on OMG DD 1.1}
+% \author{Geraldo Xexéo\\
+%   Programa de Engenharia de Sistemas e Computação, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{27 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% The \textsf{modeltex-research} package renders publication-ready systematic
+% review, evidence synthesis, randomized trial, and observational study flow
+% diagrams natively over \textsf{modeltex-base} (OMG Diagram Definition~1.1).
+% It supports single- and multi-pathway \textbf{PRISMA~2020} (including
+% updated reviews combining previous studies, databases/registers, and other
+% methods), \textbf{PRISMA-ScR} scoping reviews, \textbf{ROSES} environmental
+% evidence syntheses, \textbf{CONSORT~2025} multi-arm randomized controlled
+% trials, and \textbf{STROBE} observational cohort flows. Unlike pure drawing
+% templates, every \cs{ResearchBox} stores its integer count ($n$) and unit so
+% authors can run compile-time conservation checks (\cs{ResearchCheckDiff} and
+% \cs{ResearchCheckSum}) that warn immediately whenever exclusion or arm totals
+% fail to reconcile.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and Architecture}
+%
+% \section{Scope and OMG DD 1.1 Mapping}
+%
+% Research reporting guidelines prescribe structured flow diagrams that track
+% records, reports, studies, or participants across sequential stages and
+% parallel pathways:
+% \begin{itemize}
+%   \item \textbf{PRISMA 2020} (Page et al., 2021): supports 1-pathway
+%     (databases/registers), 2-pathway (databases/registers + other methods),
+%     and 3-pathway updated reviews (previous studies + databases/registers +
+%     other methods) converging into the final included synthesis.
+%   \item \textbf{PRISMA-ScR} (Tricco et al., 2018) and \textbf{ROSES}
+%     (Haddaway et al., 2018): extend PRISMA with scoping charting, gray
+%     literature pathways, and explicit critical appraisal stages.
+%   \item \textbf{CONSORT 2025} (Hopewell et al., 2025): tracks participants
+%     across Enrollment, Allocation (2 or more parallel arms), Follow-Up
+%     (lost to follow-up, discontinued intervention), and Analysis.
+%   \item \textbf{STROBE} (von Elm et al., 2007): tracks observational cohort
+%     eligibility, enrollment, follow-up, and analytical sample size.
+% \end{itemize}
+%
+% Every diagram element maps cleanly to OMG~DD~1.1:
+% \begin{itemize}
+%   \item \cs{ResearchPhase}, \cs{ResearchHeader}, and \cs{ResearchBox} are
+%     OMG~DD \texttt{Shape}s with deterministic anchors (\texttt{north},
+%     \texttt{south}, \texttt{east}, \texttt{west}) and stored numeric counts.
+%   \item \cs{ResearchFlow} is an OMG~DD \texttt{Edge} connecting boxes with
+%     straight or orthogonal (\texttt{hv}, \texttt{vh}, \texttt{hvh},
+%     \texttt{vhv}) routing.
+%   \item \cs{ResearchCheckDiff} and \cs{ResearchCheckSum} validate arithmetic
+%     conservation across splits and multi-pathway merges at compile time.
+% \end{itemize}
+%
+% \section{Package Options and Profiles}
+%
+% \begin{modeltexexamplecode}
+% \usepackage{modeltex-research}              % PRISMA 2020 palette (default)
+% \usepackage[prismascr]{modeltex-research}   % PRISMA-ScR teal palette
+% \usepackage[roses]{modeltex-research}       % ROSES green palette
+% \usepackage[consort2025]{modeltex-research} % CONSORT 2025 indigo palette
+% \usepackage[strobe]{modeltex-research}      % STROBE slate palette
+% \usepackage[monochrome]{modeltex-research}  % Pure black-and-white print mode
+% \end{modeltexexamplecode}
+%
+% \part{Models and Rendered Examples}
+%
+% \section{Example 1: Multi-Pathway PRISMA 2020 (Updated Review, 3 Pathways)}
+%
+% Demonstrates three parallel identification pathways (\emph{Previous studies},
+% \emph{Databases and registers}, and \emph{Other methods}) converging into the
+% final included box, with automatic compile-time count checks.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{researchdiagram}
+%   \ResearchPhase[at={(-1.1,-0.9)}, height=3.1cm]{ph-id}{Identification}
+%   \ResearchPhase[at={(-1.1,-5.0)}, height=4.4cm]{ph-sc}{Screening}
+%   \ResearchPhase[at={(-1.1,-8.3)}, height=1.7cm]{ph-in}{Included}
+%
+%   \ResearchHeader[at={(2.2,1.2)}, width=4.2cm, style=previous]{h-prev}{Previous studies}
+%   \ResearchHeader[at={(8.8,1.2)}, width=8.2cm, style=primary]{h-db}{Identification of new studies via databases and registers}
+%   \ResearchHeader[at={(16.6,1.2)}, width=6.4cm, style=secondary]{h-oth}{Identification via other methods}
+%
+%   \ResearchBox[at={(2.2,-0.6)}, width=4.2cm, n=12, unit=studies, items={Reports of previous studies (n=15)}]{prev}{Studies in previous review}
+%
+%   \ResearchBox[at={(6.8,-0.6)}, width=4.4cm, n=840, unit=records, items={IEEE Xplore (n=320), ACM DL (n=290), Scopus (n=230)}]{db-id}{Records identified}
+%   \ResearchBox[at={(11.6,-0.6)}, width=4.2cm, n=210, unit=records, kind=exclude, items={Duplicates removed (n=185), Automation marked ineligible (n=25)}]{db-rem}{Removed before screening}
+%
+%   \ResearchBox[at={(6.8,-3.5)}, width=4.4cm, n=630, unit=records]{db-scr}{Records screened}
+%   \ResearchBox[at={(11.6,-3.5)}, width=4.2cm, n=540, unit=records, kind=exclude]{db-exc1}{Records excluded}
+%   \ResearchBox[at={(6.8,-5.8)}, width=4.4cm, n=90, unit=reports]{db-elig}{Reports assessed for eligibility}
+%   \ResearchBox[at={(11.6,-5.8)}, width=4.2cm, n=62, unit=reports, kind=exclude, items={Wrong domain (n=34), No empirical data (n=28)}]{db-exc2}{Reports excluded}
+%
+%   \ResearchBox[at={(16.6,-0.6)}, width=4.6cm, n=45, unit=records, items={Websites (n=15), Citation searching (n=30)}]{oth-id}{Records identified}
+%   \ResearchBox[at={(16.6,-3.5)}, width=4.6cm, n=18, unit=reports]{oth-elig}{Reports assessed for eligibility}
+%   \ResearchBox[at={(16.6,-5.8)}, width=4.6cm, n=10, unit=reports, kind=exclude, items={Duplicate of DB (n=6), Full text unavailable (n=4)}]{oth-exc}{Reports excluded}
+%
+%   \ResearchBox[at={(6.8,-8.3)}, width=6.2cm, n=48, unit=studies, kind=include, items={Previous (n=12), New via databases (n=28), New via other methods (n=8)}]{inc}{Total studies included in review}
+%
+%   \ResearchFlow{db-id.east}{db-rem.west}
+%   \ResearchFlow{db-id.south}{db-scr.north}
+%   \ResearchFlow{db-scr.east}{db-exc1.west}
+%   \ResearchFlow{db-scr.south}{db-elig.north}
+%   \ResearchFlow{db-elig.east}{db-exc2.west}
+%   \ResearchFlow{db-elig.south}{inc.north}
+%   \ResearchFlow[route=vh]{prev.south}{inc.west}
+%   \ResearchFlow{oth-id.south}{oth-elig.north}
+%   \ResearchFlow{oth-elig.south}{oth-exc.north}
+%   \ResearchFlow[route=hvh, offset=-0.45cm, kind=merge]{oth-elig.west}{inc.east}
+%
+%   \ResearchCheckDiff{db-id}{db-scr}{db-rem}
+%   \ResearchCheckDiff{db-scr}{db-elig}{db-exc1}
+% \end{researchdiagram}%
+% }
+% \end{center}
+%
+% \section{Example 2: CONSORT 2025 Two-Arm Randomized Trial}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{researchdiagram}
+%   \ResearchPhase[at={(-1.1,0.0)}, height=2.2cm]{ph-enr}{Enrollment}
+%   \ResearchPhase[at={(-1.1,-3.1)}, height=2.2cm]{ph-all}{Allocation}
+%   \ResearchPhase[at={(-1.1,-5.9)}, height=2.1cm]{ph-fup}{Follow-Up}
+%   \ResearchPhase[at={(-1.1,-8.5)}, height=1.8cm, style=include]{ph-ana}{Analysis}
+%
+%   \ResearchBox[at={(5.2,0.0)}, width=5.4cm, n=320, unit=participants]{ass}{Assessed for eligibility}
+%   \ResearchBox[at={(11.4,0.0)}, width=4.6cm, n=80, unit=participants, kind=exclude, items={Not meeting criteria (n=52), Declined (n=28)}]{exc}{Excluded}
+%   \ResearchBox[at={(5.2,-1.6)}, width=4.4cm, n=240, unit=participants, style=primary]{rand}{Randomized}
+%
+%   \ResearchBox[at={(2.2,-3.4)}, width=5.2cm, n=120, unit=participants, kind=arm, items={Received intervention (n=116), Did not receive (n=4)}]{arm1}{Allocated to Intervention}
+%   \ResearchBox[at={(8.2,-3.4)}, width=5.2cm, n=120, unit=participants, kind=arm, items={Received control (n=118), Did not receive (n=2)}]{arm2}{Allocated to Control}
+%
+%   \ResearchBox[at={(2.2,-5.9)}, width=5.2cm, n=10, unit=participants, kind=exclude, items={Lost to follow-up (n=6), Discontinued (n=4)}]{fup1}{Follow-Up Losses (Arm A)}
+%   \ResearchBox[at={(8.2,-5.9)}, width=5.2cm, n=8, unit=participants, kind=exclude, items={Lost to follow-up (n=5), Discontinued (n=3)}]{fup2}{Follow-Up Losses (Arm B)}
+%
+%   \ResearchBox[at={(2.2,-8.5)}, width=5.2cm, n=110, unit=participants, kind=include]{ana1}{Analysed (Intervention)}
+%   \ResearchBox[at={(8.2,-8.5)}, width=5.2cm, n=112, unit=participants, kind=include]{ana2}{Analysed (Control)}
+%
+%   \ResearchFlow{ass.east}{exc.west}
+%   \ResearchFlow{ass.south}{rand.north}
+%   \ResearchFlow[route=vhv, offset=-0.45cm]{rand.south}{arm1.north}
+%   \ResearchFlow[route=vhv, offset=-0.45cm]{rand.south}{arm2.north}
+%   \ResearchFlow{arm1.south}{fup1.north}
+%   \ResearchFlow{arm2.south}{fup2.north}
+%   \ResearchFlow{fup1.south}{ana1.north}
+%   \ResearchFlow{fup2.south}{ana2.north}
+%
+%   \ResearchCheckDiff{ass}{rand}{exc}
+%   \ResearchCheckSum{rand}{arm1,arm2}
+%   \ResearchCheckDiff{arm1}{ana1}{fup1}
+%   \ResearchCheckDiff{arm2}{ana2}{fup2}
+% \end{researchdiagram}%
+% }
+% \end{center}
+%
+% \part{Command Reference, Verification, and References}
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{@{}p{3.6cm}p{5.5cm}p{5.8cm}@{}}
+% \caption{Public commands of \textsf{modeltex-research}.}\\
+% \toprule
+% \textbf{Command} & \textbf{Options} & \textbf{Purpose and Anchors} \\
+% \midrule
+% \endfirsthead
+% \cs{ResearchPhase} & \texttt{at=}, \texttt{height=2.4cm}, \texttt{width=0.65cm}, \texttt{style=primary, secondary, include} & Vertical rotated stage bar on the left margin; node \texttt{(id)}. \\
+% \cs{ResearchHeader} & \texttt{at=}, \texttt{width=5.2cm}, \texttt{style=primary, secondary, previous, arm} & Column/pathway banner for multi-pathway PRISMA or trial arms; node \texttt{(id)}. \\
+% \cs{ResearchBox} & \texttt{at=}, \texttt{width=4.8cm}, \texttt{n=}, \texttt{unit=}, \texttt{kind=normal, exclude, include, arm, appraisal}, \texttt{items=\{...\}}, \texttt{note=} & Counted OMG~DD shape storing integer \texttt{n}; anchors \texttt{(id.north)}, \texttt{(id.south)}, \texttt{(id.east)}, \texttt{(id.west)}. \\
+% \cs{ResearchFlow} & \texttt{route=straight, hv, vh, hvh, vhv}, \texttt{offset=0.45cm}, \texttt{kind=flow, exclude, merge}, \texttt{label=}, \texttt{pos=0.5}, \texttt{swap} & OMG~DD edge connecting any two anchors. \\
+% \cs{ResearchCheckDiff} & \texttt{\{parent\}\{kept\}\{excluded\}} & Compile-time check: verifies $n(\mathrm{parent}) = n(\mathrm{kept}) + n(\mathrm{excluded})$. \\
+% \cs{ResearchCheckSum} & \texttt{\{target\}\{src1,src2,...\}} & Compile-time check: verifies $n(\mathrm{target}) = \sum_i n(\mathrm{src}_i)$ across pathways or arms. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Automated Verification Suite}
+% The DocStrip guard \texttt{test} extracts \texttt{modeltex-research-tests.tex},
+% verifying multi-pathway PRISMA~2020, CONSORT~2025, PRISMA-ScR/ROSES, STROBE,
+% strict \texttt{[monochrome]}, and both arithmetic reconciliation macros
+% (\cs{ResearchCheckDiff} and \cs{ResearchCheckSum}) under \textsf{pdfLaTeX}
+% and \textsf{LuaLaTeX}.
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item Page, Matthew J., Joanne E. McKenzie, Patrick M. Bossuyt, et al. (2021). ``The PRISMA 2020 statement: an updated guideline for reporting systematic reviews.'' \emph{BMJ}: n71. \url{https://doi.org/10.1136/bmj.n71}.
+%   \item Tricco, Andrea C., Erin Lillie, Wasifa Zarin, et al. (2018). ``PRISMA Extension for Scoping Reviews (PRISMA-ScR): Checklist and Explanation.'' \emph{Annals of Internal Medicine} 169, no.~7: 467--473. \url{https://doi.org/10.7326/M18-0850}.
+%   \item Haddaway, Neal R., Biljana Macura, Paul Whaley, et al. (2018). ``ROSES RepOrting standards for Systematic Evidence Syntheses: pro forma, flow-diagram and descriptive summary of the plan and conduct of environmental systematic reviews and systematic maps.'' \emph{Environmental Evidence} 7, no.~1. \url{https://doi.org/10.1186/s13750-018-0121-7}.
+%   \item Hopewell, Sally, An-Wen Chan, Gary S. Collins, et al. (2025). ``CONSORT 2025 statement: updated guideline for reporting randomised trials.'' \emph{BMJ}: e081123. \url{https://doi.org/10.1136/bmj-2024-081123}.
+%   \item Schulz, K. F., D. G. Altman, D. Moher, et al. (2010). ``CONSORT 2010 Statement: updated guidelines for reporting parallel group randomised trials.'' \emph{BMJ} 340: c332. \url{https://doi.org/10.1136/bmj.c332}.
+%   \item von Elm, Erik, Douglas G. Altman, Matthias Egger, et al. (2007). ``Strengthening the reporting of observational studies in epidemiology (STROBE) statement: guidelines for reporting observational studies.'' \emph{BMJ} 335, no.~7624: 806--808. \url{https://doi.org/10.1136/bmj.39335.541782.AD}.
+%   \item Object Management Group (2015). \emph{Diagram Definition (DD)}, Version~1.1 (\texttt{formal/2015-06-01}) (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+% \end{itemize}
+%
+% \clearpage
+% \part{Literate Implementation}
+%
+% \section{Package Header, Profile Options, and Color Palettes}
+% \textbf{Purpose:} Declares package metadata, loads \textsf{modeltex-base} and
+% TikZ libraries, processes profile options (\texttt{prisma2020},
+% \texttt{prismascr}, \texttt{roses}, \texttt{consort2025}, \texttt{strobe},
+% \texttt{monochrome}), and initializes the semantic color tokens.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}[firstnumber=1]
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-research}[2026/12/27 v0.1.0 ModelTeX PRISMA 2020, PRISMA-ScR, ROSES, CONSORT 2025, and STROBE]
+
+\RequirePackage{modeltex-base}[2026/12/27]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+\newif\ifres@monochrome
+\res@monochromefalse
+\def\res@profile{prisma2020}
+
+\DeclareOption{prisma2020}{\def\res@profile{prisma2020}}
+\DeclareOption{prismascr}{\def\res@profile{prismascr}}
+\DeclareOption{roses}{\def\res@profile{roses}}
+\DeclareOption{consort2025}{\def\res@profile{consort2025}}
+\DeclareOption{strobe}{\def\res@profile{strobe}}
+\DeclareOption{monochrome}{\res@monochrometrue}
+\ProcessOptions\relax
+
+% Default PRISMA 2020 palette
+\definecolor{resPhaseFill}{HTML}{DBEAFE}
+\definecolor{resPhaseBorder}{HTML}{1D4ED8}
+\definecolor{resPhaseInk}{HTML}{1E3A8A}
+\definecolor{resHeadPriFill}{HTML}{FDE68A}
+\definecolor{resHeadPriBorder}{HTML}{D97706}
+\definecolor{resHeadSecFill}{HTML}{FEF3C7}
+\definecolor{resHeadSecBorder}{HTML}{B45309}
+\definecolor{resHeadPrevFill}{HTML}{E2E8F0}
+\definecolor{resHeadPrevBorder}{HTML}{475569}
+\definecolor{resBoxFill}{HTML}{FFFFFF}
+\definecolor{resBoxBorder}{HTML}{1E293B}
+\definecolor{resExcFill}{HTML}{FEF2F2}
+\definecolor{resExcBorder}{HTML}{DC2626}
+\definecolor{resIncFill}{HTML}{ECFDF5}
+\definecolor{resIncBorder}{HTML}{059669}
+\definecolor{resArmFill}{HTML}{EEF2FF}
+\definecolor{resArmBorder}{HTML}{4338CA}
+\definecolor{resAppFill}{HTML}{F0FDFA}
+\definecolor{resAppBorder}{HTML}{0F766E}
+\definecolor{resInk}{HTML}{0F172A}
+\definecolor{resMuted}{HTML}{475569}
+\definecolor{resEdge}{HTML}{334155}
+
+% Profile palette overrides
+\def\res@p@scr{prismascr}
+\def\res@p@ros{roses}
+\def\res@p@con{consort2025}
+\def\res@p@str{strobe}
+\ifx\res@profile\res@p@scr
+  \definecolor{resPhaseFill}{HTML}{CCFBF1}
+  \definecolor{resPhaseBorder}{HTML}{0F766E}
+  \definecolor{resPhaseInk}{HTML}{134E4A}
+  \definecolor{resHeadPriFill}{HTML}{99F6E4}
+  \definecolor{resHeadPriBorder}{HTML}{0D9488}
+\else\ifx\res@profile\res@p@ros
+  \definecolor{resPhaseFill}{HTML}{DCFCE7}
+  \definecolor{resPhaseBorder}{HTML}{15803D}
+  \definecolor{resPhaseInk}{HTML}{14532D}
+  \definecolor{resHeadPriFill}{HTML}{BBF7D0}
+  \definecolor{resHeadPriBorder}{HTML}{16A34A}
+\else\ifx\res@profile\res@p@con
+  \definecolor{resPhaseFill}{HTML}{E0E7FF}
+  \definecolor{resPhaseBorder}{HTML}{4338CA}
+  \definecolor{resPhaseInk}{HTML}{312E81}
+  \definecolor{resHeadPriFill}{HTML}{C7D2FE}
+  \definecolor{resHeadPriBorder}{HTML}{4F46E5}
+\else\ifx\res@profile\res@p@str
+  \definecolor{resPhaseFill}{HTML}{F1F5F9}
+  \definecolor{resPhaseBorder}{HTML}{334155}
+  \definecolor{resPhaseInk}{HTML}{0F172A}
+  \definecolor{resHeadPriFill}{HTML}{E2E8F0}
+  \definecolor{resHeadPriBorder}{HTML}{475569}
+\fi\fi\fi\fi
+
+\ifres@monochrome
+  \definecolor{resPhaseFill}{HTML}{F3F4F6}
+  \definecolor{resPhaseBorder}{HTML}{000000}
+  \definecolor{resPhaseInk}{HTML}{000000}
+  \definecolor{resHeadPriFill}{HTML}{E5E7EB}
+  \definecolor{resHeadPriBorder}{HTML}{000000}
+  \definecolor{resHeadSecFill}{HTML}{F3F4F6}
+  \definecolor{resHeadSecBorder}{HTML}{000000}
+  \definecolor{resHeadPrevFill}{HTML}{F9FAFB}
+  \definecolor{resHeadPrevBorder}{HTML}{000000}
+  \definecolor{resBoxFill}{HTML}{FFFFFF}
+  \definecolor{resBoxBorder}{HTML}{000000}
+  \definecolor{resExcFill}{HTML}{FFFFFF}
+  \definecolor{resExcBorder}{HTML}{000000}
+  \definecolor{resIncFill}{HTML}{F3F4F6}
+  \definecolor{resIncBorder}{HTML}{000000}
+  \definecolor{resArmFill}{HTML}{FFFFFF}
+  \definecolor{resArmBorder}{HTML}{000000}
+  \definecolor{resAppFill}{HTML}{FFFFFF}
+  \definecolor{resAppBorder}{HTML}{000000}
+  \definecolor{resInk}{HTML}{000000}
+  \definecolor{resMuted}{HTML}{000000}
+  \definecolor{resEdge}{HTML}{000000}
+\fi
+%    \end{modeltexmanualcode}
+%
+% \section{Key Families and OMG DD Shapes}
+% \textbf{Purpose:} Defines \texttt{/res/shape} and \texttt{/res/edge} key
+% families, vertical stage bars (\cs{ResearchPhase}), multi-pathway headers
+% (\cs{ResearchHeader}), and counted study/record boxes (\cs{ResearchBox}).
+% \textbf{Invariants:} Coordinates expand safely via
+% \cs{ModelTeXPlaceCoordinate} from \textsf{modeltex-base}. Every
+% \cs{ResearchBox} with a non-empty \texttt{n=} stores its integer count in
+% \cs{res@n@<id>} for downstream conservation checks.
+%    \begin{modeltexmanualcode}
+\pgfkeys{
+  /res/shape/.is family, /res/shape,
+  at/.store in=\res@at,
+  at={(0,0)},
+  width/.store in=\res@w,
+  width=4.8cm,
+  height/.store in=\res@h,
+  height=2.4cm,
+  style/.store in=\res@st,
+  style=primary,
+  kind/.store in=\res@kind,
+  kind=normal,
+  n/.store in=\res@n,
+  n={},
+  unit/.store in=\res@unit,
+  unit={},
+  items/.store in=\res@items,
+  items={},
+  note/.store in=\res@note,
+  note={}
+}
+
+\newcommand{\ResearchPhase}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/res/shape, at={(0,0)}, width=0.68cm, height=2.6cm, style=primary}%
+  \pgfkeys{/res/shape, #1}%
+  \ModelTeXPlaceCoordinate{\res@at}{res@pt@#2}%
+  \def\res@s@inc{include}\edef\res@s@cur{\res@st}%
+  \ifx\res@s@cur\res@s@inc
+    \def\res@pf{resIncFill}\def\res@pb{resIncBorder}\def\res@pi{resInk}%
+  \else
+    \def\res@pf{resPhaseFill}\def\res@pb{resPhaseBorder}\def\res@pi{resPhaseInk}%
+  \fi
+  \node[rectangle, rounded corners=4pt, draw=\res@pb, fill=\res@pf, line width=1pt,
+    minimum width=\res@w, minimum height=\res@h, inner sep=2pt] (#2) at (res@pt@#2)
+    {\rotatebox{90}{\sffamily\footnotesize\bfseries\textcolor{\res@pi}{#3}}};
+}
+
+\newcommand{\ResearchHeader}[3][]{% #1=opts, #2=id, #3=Title
+  \pgfkeys{/res/shape, at={(0,0)}, width=5.2cm, style=primary}%
+  \pgfkeys{/res/shape, #1}%
+  \ModelTeXPlaceCoordinate{\res@at}{res@pt@#2}%
+  \def\res@s@sec{secondary}\def\res@s@prev{previous}\def\res@s@arm{arm}%
+  \edef\res@s@cur{\res@st}%
+  \ifx\res@s@cur\res@s@sec
+    \def\res@hf{resHeadSecFill}\def\res@hb{resHeadSecBorder}%
+  \else\ifx\res@s@cur\res@s@prev
+    \def\res@hf{resHeadPrevFill}\def\res@hb{resHeadPrevBorder}%
+  \else\ifx\res@s@cur\res@s@arm
+    \def\res@hf{resArmFill}\def\res@hb{resArmBorder}%
+  \else
+    \def\res@hf{resHeadPriFill}\def\res@hb{resHeadPriBorder}%
+  \fi\fi\fi
+  \node[rectangle, rounded corners=4pt, draw=\res@hb, fill=\res@hf, line width=1pt,
+    text width=\res@w-12pt, align=center, font=\sffamily\footnotesize\bfseries,
+    text=resInk, inner xsep=6pt, inner ysep=5pt] (#2) at (res@pt@#2) {#3};
+}
+
+\newcommand{\ResearchBox}[3][]{% #1=opts, #2=id, #3=Title
+  \pgfkeys{/res/shape, at={(0,0)}, width=4.8cm, kind=normal, style=primary, n={}, unit={}, items={}, note={}}%
+  \pgfkeys{/res/shape, #1}%
+  \ModelTeXPlaceCoordinate{\res@at}{res@pt@#2}%
+  % Store integer count for conservation validation
+  \ifx\res@n\@empty\else
+    \expandafter\xdef\csname res@n@#2\endcsname{\res@n}%
+  \fi
+  \def\res@k@exc{exclude}\def\res@k@inc{include}\def\res@k@arm{arm}\def\res@k@app{appraisal}%
+  \edef\res@k@cur{\res@kind}%
+  \def\res@blw{0.95pt}%
+  \ifx\res@k@cur\res@k@exc
+    \def\res@bf{resExcFill}\def\res@bb{resExcBorder}%
+  \else\ifx\res@k@cur\res@k@inc
+    \def\res@bf{resIncFill}\def\res@bb{resIncBorder}\def\res@blw{1.3pt}%
+  \else\ifx\res@k@cur\res@k@arm
+    \def\res@bf{resArmFill}\def\res@bb{resArmBorder}\def\res@blw{1.1pt}%
+  \else\ifx\res@k@cur\res@k@app
+    \def\res@bf{resAppFill}\def\res@bb{resAppBorder}\def\res@blw{1.1pt}%
+  \else
+    \def\res@bf{resBoxFill}\def\res@bb{resBoxBorder}%
+  \fi\fi\fi\fi
+  \node[rectangle, rounded corners=3.5pt, draw=\res@bb, fill=\res@bf, line width=\res@blw,
+    text width=\res@w-12pt, align=left, font=\sffamily\scriptsize, text=resInk,
+    inner xsep=6pt, inner ysep=5pt] (#2) at (res@pt@#2) {%
+    {\bfseries #3}%
+    \ifx\res@n\@empty\else
+      \ifx\res@unit\@empty
+        \ ($n = \res@n$)%
+      \else
+        \ ($n = \res@n$ \res@unit)%
+      \fi
+    \fi
+    \ifx\res@items\@empty\else
+      \\[2pt]\begingroup\color{resMuted}\fontsize{6.5pt}{8pt}\selectfont
+      \@for\res@it:=\res@items\do{$\bullet$\ \res@it\\}%
+      \endgroup
+    \fi
+    \ifx\res@note\@empty\else
+      \\[1.5pt]{\itshape\fontsize{6.5pt}{8pt}\selectfont\textcolor{resMuted}{\res@note}}%
+    \fi
+  };
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Flows, Arithmetic Conservation Checks, and Environment}
+% \textbf{Purpose:} Implements OMG~DD \texttt{Edge} connectors
+% (\cs{ResearchFlow}) and compile-time integer reconciliation checks
+% (\cs{ResearchCheckDiff} and \cs{ResearchCheckSum}).
+% \textbf{Diagnostics:} If counts fail to reconcile, LaTeX emits a clear
+% \cs{PackageWarning}\verb|{modeltex-research}| showing expected versus actual
+% totals without aborting document typesetting.
+%    \begin{modeltexmanualcode}
+\newif\ifres@swap
+\pgfkeys{
+  /res/edge/.is family, /res/edge,
+  route/.store in=\res@route,
+  route=straight,
+  offset/.store in=\res@off,
+  offset=0.45cm,
+  kind/.store in=\res@ekind,
+  kind=flow,
+  label/.store in=\res@elbl,
+  label={},
+  pos/.store in=\res@epos,
+  pos=0.5,
+  swap/.is if=res@swap,
+  swap=false
+}
+
+\tikzset{
+  res flow/.style={draw=resEdge, line width=0.95pt, -{Stealth[length=4.5pt]}},
+  res flow exclude/.style={draw=resExcBorder, line width=0.9pt, -{Stealth[length=4.5pt]}},
+  res flow merge/.style={draw=resIncBorder, line width=1pt, -{Stealth[length=4.5pt]}}
+}
+
+\newcommand{\ResearchFlow}[3][]{% #1=opts, #2=from, #3=to
+  \pgfkeys{/res/edge, route=straight, offset=0.45cm, kind=flow, label={}, pos=0.5, swap=false}%
+  \pgfkeys{/res/edge, #1}%
+  \ifres@swap\def\res@side{below}\else\def\res@side{above}\fi
+  \def\res@ek@exc{exclude}\def\res@ek@mrg{merge}\edef\res@ek@cur{\res@ekind}%
+  \ifx\res@ek@cur\res@ek@exc
+    \def\res@est{res flow exclude}%
+  \else\ifx\res@ek@cur\res@ek@mrg
+    \def\res@est{res flow merge}%
+  \else
+    \def\res@est{res flow}%
+  \fi\fi
+  \def\res@r@hv{hv}\def\res@r@vh{vh}\def\res@r@hvh{hvh}\def\res@r@vhv{vhv}%
+  \ifx\res@elbl\@empty
+    \ifx\res@route\res@r@hv
+      \draw[\res@est] (#2) -| (#3);
+    \else\ifx\res@route\res@r@vh
+      \draw[\res@est] (#2) |- (#3);
+    \else\ifx\res@route\res@r@hvh
+      \draw[\res@est] (#2) -- ++(\res@off,0) |- (#3);
+    \else\ifx\res@route\res@r@vhv
+      \draw[\res@est] (#2) -- ++(0,\res@off) -| (#3);
+    \else
+      \draw[\res@est] (#2) -- (#3);
+    \fi\fi\fi\fi
+  \else
+    \ifx\res@route\res@r@hv
+      \draw[\res@est] (#2) -| node[pos=\res@epos, \res@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\res@elbl} (#3);
+    \else\ifx\res@route\res@r@vh
+      \draw[\res@est] (#2) |- node[pos=\res@epos, \res@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\res@elbl} (#3);
+    \else\ifx\res@route\res@r@hvh
+      \draw[\res@est] (#2) -- ++(\res@off,0) |- node[pos=\res@epos, \res@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\res@elbl} (#3);
+    \else\ifx\res@route\res@r@vhv
+      \draw[\res@est] (#2) -- ++(0,\res@off) -| node[pos=\res@epos, \res@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\res@elbl} (#3);
+    \else
+      \draw[\res@est] (#2) -- node[pos=\res@epos, \res@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\res@elbl} (#3);
+    \fi\fi\fi\fi
+  \fi
+}
+
+\newcount\res@chk@a
+\newcount\res@chk@b
+
+\newcommand{\ResearchCheckDiff}[3]{% #1=parent, #2=kept, #3=excluded
+  \ifcsname res@n@#1\endcsname\ifcsname res@n@#2\endcsname\ifcsname res@n@#3\endcsname
+    \res@chk@a=\csname res@n@#1\endcsname\relax
+    \res@chk@b=\csname res@n@#2\endcsname\relax
+    \advance\res@chk@b by \csname res@n@#3\endcsname\relax
+    \ifnum\res@chk@a=\res@chk@b\else
+      \PackageWarning{modeltex-research}{Count mismatch: #1 (\the\res@chk@a) != #2 + #3 (\the\res@chk@b)}%
+    \fi
+  \fi\fi\fi
+}
+
+\newcommand{\ResearchCheckSum}[2]{% #1=target, #2=csv sources
+  \ifcsname res@n@#1\endcsname
+    \res@chk@a=\csname res@n@#1\endcsname\relax
+    \res@chk@b=0\relax
+    \@for\res@src:=#2\do{%
+      \ifcsname res@n@\res@src\endcsname
+        \advance\res@chk@b by \csname res@n@\res@src\endcsname\relax
+      \fi
+    }%
+    \ifnum\res@chk@a=\res@chk@b\else
+      \PackageWarning{modeltex-research}{Sum mismatch: #1 (\the\res@chk@a) != sum(#2) (\the\res@chk@b)}%
+    \fi
+  \fi
+}
+
+\newenvironment{researchdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-research}
+\begin{document}
+\begin{researchdiagram}
+  \ResearchPhase[at={(-1,0)}, height=2cm]{p1}{Identification}
+  \ResearchHeader[at={(2,1.2)}, width=4cm]{h1}{Databases}
+  \ResearchBox[at={(2,0)}, width=4cm, n=100, unit=records, items={PubMed (n=60), Scopus (n=40)}]{b1}{Identified}
+  \ResearchBox[at={(7,0)}, width=4cm, n=25, unit=records, kind=exclude]{b2}{Duplicates}
+  \ResearchBox[at={(2,-2.2)}, width=4cm, n=75, unit=records, kind=include]{b3}{Screened}
+  \ResearchFlow{b1.east}{b2.west}
+  \ResearchFlow{b1.south}{b3.north}
+  \ResearchCheckDiff{b1}{b3}{b2}
+  \ResearchCheckSum{b1}{b2,b3}
+\end{researchdiagram}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

@@ -107,6 +107,7 @@
     { slug: 'modeltex-queueing',     short: 'Queueing',        full: 'modeltex-queueing',     url: 'https://xexeo.github.io/ModelTeX-queueing/',     hasPt: true },
     { slug: 'modeltex-raaml',        short: 'RAAML',           full: 'modeltex-raaml',        url: 'https://xexeo.github.io/ModelTeX-raaml/',        hasPt: true },
     { slug: 'modeltex-rbd',          short: 'RBD',             full: 'modeltex-rbd',          url: 'https://xexeo.github.io/ModelTeX-rbd/',          hasPt: true },
+    { slug: 'modeltex-research',   short: 'Research',        full: 'modeltex-research',   url: 'https://xexeo.github.io/ModelTeX/research/',   hasPt: true },
     { slug: 'modeltex-sacm',         short: 'SACM',            full: 'modeltex-sacm',         url: 'https://xexeo.github.io/ModelTeX-sacm/',         hasPt: true },
     { slug: 'modeltex-sankey',       short: 'Sankey',          full: 'modeltex-sankey',       url: 'https://xexeo.github.io/ModelTeX-sankey/',       hasPt: true },
     { slug: 'modeltex-sd',         short: 'System Dynamics', full: 'modeltex-sd',         url: 'https://xexeo.github.io/ModelTeX-sd/',         hasPt: true },
