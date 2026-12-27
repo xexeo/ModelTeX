@@ -1093,7 +1093,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/26 v0.7.1 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/27 v0.8.0 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -1991,6 +1991,61 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
     \begin{scope}[shift={(modeltex@shift)},#1]
   }
 \NewDocumentCommand \ModelTeXEndShiftedScope {}
+  { \end{scope} }
+% OMG DD 1.1 DG::Transform (rotate, scale, xscale, yscale, mirror x/y, flip h/v)
+\tl_new:N \l__modeltex_xf_rot_tl
+\tl_new:N \l__modeltex_xf_scale_tl
+\tl_new:N \l__modeltex_xf_xscale_tl
+\tl_new:N \l__modeltex_xf_yscale_tl
+\bool_new:N \l__modeltex_xf_mx_bool
+\bool_new:N \l__modeltex_xf_my_bool
+\NewDocumentCommand \ModelTeXTransformReset {}
+  {
+    \tl_set:Nn \l__modeltex_xf_rot_tl { 0 }
+    \tl_set:Nn \l__modeltex_xf_scale_tl { 1 }
+    \tl_set:Nn \l__modeltex_xf_xscale_tl { 1 }
+    \tl_set:Nn \l__modeltex_xf_yscale_tl { 1 }
+    \bool_set_false:N \l__modeltex_xf_mx_bool
+    \bool_set_false:N \l__modeltex_xf_my_bool
+  }
+\ModelTeXTransformReset
+\NewDocumentCommand \ModelTeXTransformInstall {m}
+  {
+    \pgfkeys{
+      #1/.cd,
+      rotate/.code={ \tl_set:Nn \l__modeltex_xf_rot_tl {##1} },
+      scale/.code={ \tl_set:Nn \l__modeltex_xf_scale_tl {##1} },
+      xscale/.code={ \tl_set:Nn \l__modeltex_xf_xscale_tl {##1} },
+      yscale/.code={ \tl_set:Nn \l__modeltex_xf_yscale_tl {##1} },
+      mirror~x/.code={ \bool_set_true:N \l__modeltex_xf_mx_bool },
+      mirror~y/.code={ \bool_set_true:N \l__modeltex_xf_my_bool },
+      flip~h/.code={ \bool_set_true:N \l__modeltex_xf_mx_bool },
+      flip~v/.code={ \bool_set_true:N \l__modeltex_xf_my_bool },
+    }
+  }
+\NewDocumentCommand \ModelTeXBeginTransformScope {O{} m}
+  {
+    \__modeltex_place_coord:en {#2} {modeltex@xform}
+    \fp_set:Nn \l_tmpa_fp
+      {
+        (\l__modeltex_xf_scale_tl) * (\l__modeltex_xf_xscale_tl)
+        * (\bool_if:NTF \l__modeltex_xf_mx_bool { -1 } { 1 })
+      }
+    \fp_set:Nn \l_tmpb_fp
+      {
+        (\l__modeltex_xf_scale_tl) * (\l__modeltex_xf_yscale_tl)
+        * (\bool_if:NTF \l__modeltex_xf_my_bool { -1 } { 1 })
+      }
+    \exp_args:Nnx \begin{scope}
+      [
+        shift={(modeltex@xform)},
+        rotate=\l__modeltex_xf_rot_tl,
+        xscale=\fp_use:N \l_tmpa_fp,
+        yscale=\fp_use:N \l_tmpb_fp,
+        \exp_not:n {#1}
+      ]
+  }
+\NewDocumentCommand \ModelTeXEndTransformScope {}
   { \end{scope} }
 \ExplSyntaxOff
 %    \end{modeltexmanualcode}
