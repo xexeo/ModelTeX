@@ -1,0 +1,318 @@
+%%
+%% This is file `modeltex-usecasemap.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-usecasemap.dtx  (with options: `package')
+%% This is a generated file.
+%% Copyright (C) 2026 by Geraldo Xex^^c3^^a9o
+%% Programa de Engenharia de Sistemas e Computa^^c3^^a7^^c3^^a3o, COPPE
+%% Universidade Federal do Rio de Janeiro
+%% 
+%% This file may be distributed and/or modified under the conditions of
+%% the LaTeX Project Public License, either version 1.3c of this license
+%% or (at your option) any later version.
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-usecasemap}[2026/12/26 v0.1.0 ITU-T Z.151 Use Case Maps (UCM) for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric}
+\pgfdeclarelayer{ucmouter}
+\pgfsetlayers{ucmouter,background,main}
+
+\newif\if@ucm@mono
+\@ucm@monofalse
+\DeclareOption{monochrome}{\@ucm@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\ucm@set@colors{%
+  \if@ucm@mono
+    \definecolor{ucmInk}{HTML}{000000}%
+    \definecolor{ucmMuted}{HTML}{333333}%
+    \definecolor{ucmPath}{HTML}{000000}%
+    \definecolor{ucmResp}{HTML}{000000}%
+    \definecolor{ucmStubDraw}{HTML}{000000}\definecolor{ucmStubFill}{HTML}{F2F2F2}%
+    \definecolor{ucmCompDraw}{HTML}{000000}\definecolor{ucmCompFill}{HTML}{FAFAFA}%
+    \definecolor{ucmActorDraw}{HTML}{000000}\definecolor{ucmActorFill}{HTML}{F4F4F4}%
+    \definecolor{ucmTimeout}{HTML}{000000}%
+    \definecolor{ucmTitleBg}{HTML}{FFFFFF}\definecolor{ucmTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{ucmInk}{HTML}{0F172A}%
+    \definecolor{ucmMuted}{HTML}{475569}%
+    \definecolor{ucmPath}{HTML}{1E293B}%
+    \definecolor{ucmResp}{HTML}{0369A1}%
+    \definecolor{ucmStubDraw}{HTML}{4F46E5}\definecolor{ucmStubFill}{HTML}{EEF2FF}%
+    \definecolor{ucmCompDraw}{HTML}{0369A1}\definecolor{ucmCompFill}{HTML}{F0F9FF}%
+    \definecolor{ucmActorDraw}{HTML}{0F766E}\definecolor{ucmActorFill}{HTML}{F0FDFA}%
+    \definecolor{ucmTimeout}{HTML}{B91C1C}%
+    \definecolor{ucmTitleBg}{HTML}{F1F5F9}\definecolor{ucmTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\ucm@set@colors
+
+\tikzset{
+  ucm/path/.style={draw=ucmPath, line width=1.35pt},
+  ucm/path arrow/.style={draw=ucmPath, line width=1.35pt, -{Stealth[length=6pt,width=4.4pt]}},
+  ucm/timeout/.style={draw=ucmTimeout, line width=1.15pt, dashed, -{Stealth[length=6pt,width=4.4pt]}},
+  ucm/trigger/.style={draw=ucmStubDraw, line width=1pt, densely dotted, -{Stealth[length=5.5pt,width=4pt]}},
+  ucm/edge label/.style={
+    font=\sffamily\scriptsize, text=ucmInk, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.6pt, align=center
+  }
+}
+
+\def\ucm@title{}
+\def\ucm@scale{1}
+\def\ucm@xunit{1cm}
+\def\ucm@yunit{1cm}
+\def\ucm@path@list{}
+\newif\ifucm@localmono
+
+\pgfkeys{
+  /ucm/diagram/.is family, /ucm/diagram,
+  title/.store in=\ucm@title,
+  scale/.store in=\ucm@scale,
+  x/.store in=\ucm@xunit,
+  y/.store in=\ucm@yunit,
+  monochrome/.is if=ucm@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{ucmdiagram}{O{}}{%
+  \begingroup
+  \def\ucm@title{}%
+  \def\ucm@scale{1}%
+  \def\ucm@xunit{1cm}%
+  \def\ucm@yunit{1cm}%
+  \ucm@localmonofalse
+  \gdef\ucm@path@list{}%
+  \pgfkeys{/ucm/diagram, #1}%
+  \ifucm@localmono\@ucm@monotrue\fi
+  \ucm@set@colors
+  \begin{tikzpicture}[
+    scale=\ucm@scale, transform shape,
+    x=\ucm@xunit, y=\ucm@yunit,
+    >=Stealth
+  ]%
+}{%
+  \ucm@path@list
+  \ifx\ucm@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=ucmTitleDraw, fill=ucmTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=ucmInk
+    ] {\ucm@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+\def\ucm@n@at{(0,0)}
+\def\ucm@n@lpos{above}
+\def\ucm@n@type{static}
+\def\ucm@n@ang{0}
+\def\ucm@n@fit{}
+\def\ucm@n@w{4.0cm}
+\def\ucm@n@h{2.4cm}
+\def\ucm@n@sep{16pt}
+\newif\ifucm@n@outer
+
+\pgfkeys{
+  /ucm/node/.is family, /ucm/node,
+  at/.store in=\ucm@n@at,
+  label pos/.store in=\ucm@n@lpos,
+  type/.store in=\ucm@n@type,
+  angle/.store in=\ucm@n@ang,
+  fit/.store in=\ucm@n@fit,
+  width/.store in=\ucm@n@w,
+  height/.store in=\ucm@n@h,
+  inner sep/.store in=\ucm@n@sep,
+  outer/.is if=ucm@n@outer, outer/.default=true,
+}
+
+\newcommand*\ucm@place@label[2]{%
+  \if\relax\detokenize{#2}\relax\else
+    \tikzset{ucm@lbl/.style/.expanded={\ucm@n@lpos=3pt of #1}}%
+    \node[ucm@lbl, font=\sffamily\scriptsize, text=ucmInk, inner sep=1pt, align=center] {#2};
+  \fi
+}
+
+\NewDocumentCommand{\UCMStart}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@lpos{below}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[circle, minimum size=4.0mm, inner sep=0pt, draw=ucmPath, fill=ucmPath] (#2) at (ucm@pt) {};
+  \ucm@place@label{#2}{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMEnd}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@lpos{below}\def\ucm@n@ang{0}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[rectangle, minimum width=1.6mm, minimum height=5.8mm, inner sep=0pt,
+    rotate=\ucm@n@ang, draw=ucmPath, fill=ucmPath] (#2) at (ucm@pt) {};
+  \ucm@place@label{#2}{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMResp}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@lpos{above}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[circle, minimum size=4.6mm, inner sep=0pt, draw=none, fill=white, fill opacity=0.85] (#2) at (ucm@pt) {};
+  \draw[ucmResp, line width=1.8pt, line cap=round]
+    ([xshift=-2.3mm,yshift=-2.3mm]#2.center) -- ([xshift=2.3mm,yshift=2.3mm]#2.center)
+    ([xshift=-2.3mm,yshift=2.3mm]#2.center) -- ([xshift=2.3mm,yshift=-2.3mm]#2.center);
+  \ucm@place@label{#2}{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMStub}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@type{static}\def\ucm@n@lpos{above}%
+  \pgfkeys{/ucm/node, #1}%
+  \def\ucm@kd{dynamic}%
+  \ifx\ucm@n@type\ucm@kd\def\ucm@sst{dashed}\else\def\ucm@sst{solid}\fi
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[diamond, aspect=1.1, draw=ucmStubDraw, fill=ucmStubFill, \ucm@sst,
+    line width=1.1pt, minimum size=8.5mm, inner sep=1pt,
+    font=\sffamily\bfseries\tiny, text=ucmStubDraw] (#2) at (ucm@pt) {%
+    \ifx\ucm@n@type\ucm@kd D\else S\fi
+  };
+  \ucm@place@label{#2}{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMAndBar}{O{} m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@ang{0}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[rectangle, minimum width=1.8mm, minimum height=9.5mm, inner sep=0pt,
+    rotate=\ucm@n@ang, draw=ucmPath, fill=ucmPath] (#2) at (ucm@pt) {};
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMOr}{O{} m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[circle, minimum size=2.4mm, inner sep=0pt, draw=ucmPath, fill=ucmPath] (#2) at (ucm@pt) {};
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMWait}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@lpos{above}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[circle, minimum size=5.8mm, inner sep=0pt, draw=ucmPath, fill=white, line width=1pt] (#2) at (ucm@pt) {};
+  \fill[ucmPath] (#2.center) circle (1.6mm);
+  \ucm@place@label{#2}{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMTimer}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@lpos{above}%
+  \pgfkeys{/ucm/node, #1}%
+  \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+  \node[circle, minimum size=6.2mm, inner sep=0pt, draw=ucmTimeout, fill=white, line width=1pt] (#2) at (ucm@pt) {};
+  \draw[ucmTimeout, line width=0.9pt] (#2.center) -- ([yshift=2.1mm]#2.center) (#2.center) -- ([xshift=1.9mm]#2.center);
+  \ucm@place@label{#2}{#3}%
+  \endgroup
+}
+
+\NewDocumentCommand{\UCMComponent}{O{} m m}{%
+  \begingroup
+  \def\ucm@n@at{(0,0)}\def\ucm@n@fit{}\def\ucm@n@w{4.0cm}\def\ucm@n@h{2.4cm}\def\ucm@n@sep{16pt}%
+  \def\ucm@n@type{team}\ucm@n@outerfalse
+  \pgfkeys{/ucm/node, #1}%
+  \ifucm@n@outer\def\ucm@ly{ucmouter}\else\def\ucm@ly{background}\fi
+  \def\ucm@cd{ucmCompDraw}\def\ucm@cf{ucmCompFill}\def\ucm@rnd{2pt}\def\ucm@ctag{Team}%
+  \def\ucm@kobj{object}\def\ucm@kprc{process}\def\ucm@kagt{agent}\def\ucm@kact{actor}%
+  \ifx\ucm@n@type\ucm@kobj\def\ucm@rnd{7pt}\def\ucm@ctag{Object}\fi
+  \ifx\ucm@n@type\ucm@kprc\def\ucm@ctag{Process}\fi
+  \ifx\ucm@n@type\ucm@kagt\def\ucm@ctag{Agent}\fi
+  \ifx\ucm@n@type\ucm@kact\def\ucm@cd{ucmActorDraw}\def\ucm@cf{ucmActorFill}\def\ucm@ctag{Actor}\fi
+  \begin{pgfonlayer}{\ucm@ly}
+    \ifx\ucm@n@fit\@empty
+      \ModelTeXPlaceCoordinate{\ucm@n@at}{ucm@pt}%
+      \node[rectangle, rounded corners=\ucm@rnd, draw=\ucm@cd, fill=\ucm@cf, line width=1pt,
+        minimum width=\ucm@n@w, minimum height=\ucm@n@h] (#2) at (ucm@pt) {};
+    \else
+      \node[rectangle, draw=none, fill=none, fit=\ucm@n@fit,
+        inner xsep=\ucm@n@sep, inner ysep=\ucm@n@sep, yshift=5mm] (#2@r) {};
+      \node[rectangle, rounded corners=\ucm@rnd, draw=\ucm@cd, fill=\ucm@cf,
+        fill opacity=0.55, text opacity=1, line width=1pt,
+        fit=(#2@r) \ucm@n@fit, inner xsep=5pt, inner ysep=5pt] (#2) {};
+    \fi
+    \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\ucm@cd, inner sep=4.5pt]
+      at (#2.north west) {{\normalfont\sffamily\tiny[\ucm@ctag]\space}#3};
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\def\ucm@p@type{normal}
+\def\ucm@p@label{}
+\def\ucm@p@guard{}
+\def\ucm@p@bend{0}
+\def\ucm@p@route{straight}
+\def\ucm@p@pos{0.5}
+\newif\ifucm@p@swap
+\newif\ifucm@p@arrow
+
+\pgfkeys{
+  /ucm/path/.is family, /ucm/path,
+  type/.store in=\ucm@p@type,
+  label/.store in=\ucm@p@label,
+  guard/.store in=\ucm@p@guard,
+  bend/.store in=\ucm@p@bend,
+  route/.store in=\ucm@p@route,
+  pos/.store in=\ucm@p@pos,
+  swap/.is if=ucm@p@swap, swap/.default=true,
+  arrow/.is if=ucm@p@arrow, arrow/.default=true,
+}
+
+\NewDocumentCommand{\UCMPath}{O{} m m}{%
+  \def\ucm@p@type{normal}\def\ucm@p@label{}\def\ucm@p@guard{}\def\ucm@p@bend{0}\def\ucm@p@route{straight}\def\ucm@p@pos{0.5}%
+  \ucm@p@swapfalse\ucm@p@arrowfalse
+  \pgfkeys{/ucm/path, #1}%
+  \def\ucm@pst{ucm/path}%
+  \ifucm@p@arrow\def\ucm@pst{ucm/path arrow}\fi
+  \def\ucm@kto{timeout}\def\ucm@ktr{trigger}%
+  \ifx\ucm@p@type\ucm@kto\def\ucm@pst{ucm/timeout}\fi
+  \ifx\ucm@p@type\ucm@ktr\def\ucm@pst{ucm/trigger}\fi
+  \def\ucm@rhv{hv}\def\ucm@rvh{vh}%
+  \ifx\ucm@p@route\ucm@rhv\def\ucm@op{-|}%
+  \else\ifx\ucm@p@route\ucm@rvh\def\ucm@op{|-}%
+  \else
+    \ifnum\ucm@p@bend=0\relax\def\ucm@op{--}%
+    \else\ifnum\ucm@p@bend>0\relax\edef\ucm@op{to[bend left=\ucm@p@bend]}%
+    \else\edef\ucm@op{to[bend right=\the\numexpr-\ucm@p@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifucm@p@swap\def\ucm@side{below}\else\def\ucm@side{above}\fi
+  \ifx\ucm@p@guard\@empty
+    \ifx\ucm@p@label\@empty
+      \edef\ucm@cmd{\noexpand\draw[\ucm@pst] (#2) \ucm@op\space (#3);}%
+    \else
+      \edef\ucm@cmd{\noexpand\draw[\ucm@pst] (#2) \ucm@op\space node[pos=\ucm@p@pos,\ucm@side=2.5pt,ucm/edge label]{\unexpanded\expandafter{\ucm@p@label}} (#3);}%
+    \fi
+  \else
+    \edef\ucm@cmd{\noexpand\draw[\ucm@pst] (#2) \ucm@op\space node[pos=\ucm@p@pos,\ucm@side=2.5pt,ucm/edge label]{[\unexpanded\expandafter{\ucm@p@guard}]} (#3);}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\ucm@path@list\expandafter{\ucm@cmd}%
+}
+
+\endinput
+%%
+%% End of file `modeltex-usecasemap.sty'.
