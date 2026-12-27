@@ -1,0 +1,414 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-iec61499}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+\DocInput{modeltex-iec61499.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-iec61499} Package\\
+%   \large IEC 61499 Distributed Function Block Networks and ECC in \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-iec61499} package implements IEC 61499-1 distributed
+% automation diagrams in \LaTeX{} using TikZ and \textsf{modeltex-base}.
+% It provides the normative waisted Function Block symbol with named Event
+% and Data input/output pins, colored Event and Data connection routing,
+% Execution Control Charts (ECC) with paired algorithm/event action boxes,
+% Device and Resource allocation containers, and a print-ready
+% \texttt{monochrome} option.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% IEC 61499 defines a component-based architecture for distributed industrial
+% control systems. Each Function Block (FB) separates its execution control
+% interface (Event Inputs and Event Outputs in the upper head) from its data
+% interface (Data Inputs and Data Outputs in the lower body) via a distinct
+% waisted contour. Basic Function Blocks specify internal event-driven
+% behavior through an Execution Control Chart (ECC).
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-iec61499}
+% \usepackage[monochrome]{modeltex-iec61499}
+% \end{verbatim}
+%
+% \section{User Commands}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{iec61499\}[tikz opts] ... \textbackslash end\{iec61499\}}: Main diagram environment.
+%   \item \texttt{\textbackslash FBBlock[at=(x,y), width=3.2cm, ei=\{INIT,REQ\}, eo=\{INITO,CNF\}, di=\{PV,SP\}, do=\{OUT\}, instance=fb1]\{id\}\{TYPE\}}: Draws a waisted IEC 61499 Function Block and registers anchors \texttt{(id-ei-1)}, \texttt{(id-eo-1)}, \texttt{(id-di-1)}, \texttt{(id-do-1)} as well as named anchors \texttt{(id-INIT)}, \texttt{(id-OUT)}, etc.
+%   \item \texttt{\textbackslash FBEventFlow[opts]\{from-pin\}\{to-pin\}\{label\}}: Event connection line (default crimson/green per IEC 61499 conventions).
+%   \item \texttt{\textbackslash FBDataFlow[opts]\{from-pin\}\{to-pin\}\{label\}}: Data connection line (default navy blue).
+%   \item \texttt{\textbackslash FBDevice[opts]\{id\}\{name\}} and \texttt{\textbackslash FBResource[opts]\{id\}\{name\}}: Distributed hardware/resource deployment containers on background layers.
+%   \item \texttt{\textbackslash ECCState[at=(x,y), initial]\{id\}\{name\}}: ECC state box (double border for \texttt{initial}).
+%   \item \texttt{\textbackslash ECCAction[at=(x,y), state=id, side=right, offset=0.6cm]\{id\}\{Algorithm\}\{Event\}}: Paired ECC action box attached to an EC state.
+%   \item \texttt{\textbackslash ECCTrans[opts]\{from\}\{to\}\{guard\}}: Directed ECC state transition.
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-iec61499}[2026/12/27 v0.1.0 ModelTeX IEC 61499 Function Blocks and ECC]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\pgfdeclarelayer{iecouter}
+\pgfsetlayers{iecouter,background,main}
+
+\newif\ifiec@monochrome
+\iec@monochromefalse
+\DeclareOption{monochrome}{\iec@monochrometrue}
+\ProcessOptions\relax
+
+% Color palette (4diac / IEC 61499 standard conventions)
+\definecolor{iecFbFill}{HTML}{FFFFFF}
+\definecolor{iecFbHeadFill}{HTML}{FEF2F2}
+\definecolor{iecFbBodyFill}{HTML}{EFF6FF}
+\definecolor{iecFbBorder}{HTML}{1E3A8A}
+\definecolor{iecEventLine}{HTML}{B91C1C}
+\definecolor{iecDataLine}{HTML}{0369A1}
+\definecolor{iecPinText}{HTML}{0F172A}
+\definecolor{iecInstText}{HTML}{475569}
+\definecolor{iecEccFill}{HTML}{F0F9FF}
+\definecolor{iecEccBorder}{HTML}{0369A1}
+\definecolor{iecActAlgFill}{HTML}{FEF3C7}
+\definecolor{iecActEvtFill}{HTML}{DCFCE7}
+\definecolor{iecActBorder}{HTML}{334155}
+\definecolor{iecDevFill}{HTML}{F8FAFC}
+\definecolor{iecDevBorder}{HTML}{334155}
+\definecolor{iecResFill}{HTML}{ECFEFF}
+\definecolor{iecResBorder}{HTML}{0E7490}
+
+\ifiec@monochrome
+  \definecolor{iecFbFill}{HTML}{FFFFFF}
+  \definecolor{iecFbHeadFill}{HTML}{FFFFFF}
+  \definecolor{iecFbBodyFill}{HTML}{FFFFFF}
+  \definecolor{iecFbBorder}{HTML}{000000}
+  \definecolor{iecEventLine}{HTML}{000000}
+  \definecolor{iecDataLine}{HTML}{000000}
+  \definecolor{iecPinText}{HTML}{000000}
+  \definecolor{iecInstText}{HTML}{000000}
+  \definecolor{iecEccFill}{HTML}{FFFFFF}
+  \definecolor{iecEccBorder}{HTML}{000000}
+  \definecolor{iecActAlgFill}{HTML}{FFFFFF}
+  \definecolor{iecActEvtFill}{HTML}{FFFFFF}
+  \definecolor{iecActBorder}{HTML}{000000}
+  \definecolor{iecDevFill}{HTML}{FFFFFF}
+  \definecolor{iecDevBorder}{HTML}{000000}
+  \definecolor{iecResFill}{HTML}{FFFFFF}
+  \definecolor{iecResBorder}{HTML}{000000}
+\fi
+
+% Keys for FBBlock
+\pgfkeys{
+  /iec/fb/.is family, /iec/fb,
+  at/.store in=\iec@at,
+  at={(0,0)},
+  width/.store in=\iec@width,
+  width=3.2cm,
+  ei/.store in=\iec@ei,
+  ei={},
+  eo/.store in=\iec@eo,
+  eo={},
+  di/.store in=\iec@di,
+  di={},
+  do/.store in=\iec@do,
+  do={},
+  instance/.store in=\iec@instance,
+  instance={},
+  pinsep/.store in=\iec@pinsep,
+  pinsep=0.42cm
+}
+
+% Keys for flows & transitions
+\newif\ifiec@swap
+\pgfkeys{
+  /iec/link/.is family, /iec/link,
+  route/.store in=\iec@route,
+  route=straight,
+  bend/.store in=\iec@bend,
+  bend=20,
+  pos/.store in=\iec@pos,
+  pos=0.5,
+  swap/.is if=iec@swap,
+  swap=false,
+  offset/.store in=\iec@offset,
+  offset=0.5cm,
+  extra/.store in=\iec@linkextra,
+  extra={}
+}
+
+% Keys for ECC
+\newif\ifiec@initial
+\pgfkeys{
+  /iec/ecc/.is family, /iec/ecc,
+  at/.store in=\iec@ecc@at,
+  at={(0,0)},
+  initial/.is if=iec@initial,
+  initial=false,
+  width/.store in=\iec@ecc@w,
+  width=2.1cm,
+  state/.store in=\iec@ecc@state,
+  state={},
+  yshift/.store in=\iec@ecc@yshift,
+  yshift=0cm,
+  xshift/.store in=\iec@ecc@xshift,
+  xshift=2.4cm,
+  fit/.store in=\iec@fit,
+  fit={},
+  extra/.store in=\iec@eccextra,
+  extra={}
+}
+
+\newcount\iec@cnt@ei
+\newcount\iec@cnt@eo
+\newcount\iec@cnt@di
+\newcount\iec@cnt@do
+\newcount\iec@max@e
+\newcount\iec@max@d
+\newcount\iec@idx
+
+\newcommand{\iec@count@csv}[2]{% #1=macro holding csv, #2=counter
+  #2=0\relax
+  \ifx#1\@empty\else
+    \@for\iec@tmp:=#1\do{\advance#2 by 1\relax}%
+  \fi
+}
+
+\newcommand{\FBBlock}[3][]{% #1=opts, #2=id, #3=TYPE
+  \pgfkeys{/iec/fb, at={(0,0)}, width=3.2cm, ei={}, eo={}, di={}, do={}, instance={}, pinsep=0.42cm}%
+  \pgfkeys{/iec/fb, #1}%
+  \ModelTeXPlaceCoordinate{\iec@at}{iec@fb@#2}%
+  \iec@count@csv{\iec@ei}{\iec@cnt@ei}%
+  \iec@count@csv{\iec@eo}{\iec@cnt@eo}%
+  \iec@count@csv{\iec@di}{\iec@cnt@di}%
+  \iec@count@csv{\iec@do}{\iec@cnt@do}%
+  \iec@max@e=\iec@cnt@ei
+  \ifnum\iec@cnt@eo>\iec@max@e \iec@max@e=\iec@cnt@eo\fi
+  \ifnum\iec@max@e<1 \iec@max@e=1\fi
+  \iec@max@d=\iec@cnt@di
+  \ifnum\iec@cnt@do>\iec@max@d \iec@max@d=\iec@cnt@do\fi
+  \ifnum\iec@max@d<1 \iec@max@d=1\fi
+  \pgfmathsetlengthmacro{\iec@hw}{0.5*(\iec@width)}%
+  \pgfmathsetlengthmacro{\iec@eh}{\the\iec@max@e * \iec@pinsep + 0.34cm}%
+  \pgfmathsetlengthmacro{\iec@dh}{\the\iec@max@d * \iec@pinsep + 0.62cm}%
+  \pgfmathsetlengthmacro{\iec@wh}{0.26cm}% waist height
+  \pgfmathsetlengthmacro{\iec@wi}{0.32cm}% waist indent
+  \coordinate (#2) at (iec@fb@#2);
+  % Draw waisted IEC 61499 Function Block polygon centered at (iec@fb@#2) where y=0 is top of head
+  \coordinate (#2-nw) at ([xshift=-\iec@hw, yshift=0cm]#2);
+  \coordinate (#2-ne) at ([xshift=\iec@hw, yshift=0cm]#2);
+  \coordinate (#2-ew-l) at ([xshift=-\iec@hw, yshift=-\iec@eh]#2);
+  \coordinate (#2-ew-r) at ([xshift=\iec@hw, yshift=-\iec@eh]#2);
+  \coordinate (#2-wi-l1) at ([xshift=-\iec@hw+\iec@wi, yshift=-\iec@eh]#2);
+  \coordinate (#2-wi-r1) at ([xshift=\iec@hw-\iec@wi, yshift=-\iec@eh]#2);
+  \coordinate (#2-wi-l2) at ([xshift=-\iec@hw+\iec@wi, yshift=-\iec@eh-\iec@wh]#2);
+  \coordinate (#2-wi-r2) at ([xshift=\iec@hw-\iec@wi, yshift=-\iec@eh-\iec@wh]#2);
+  \coordinate (#2-dw-l) at ([xshift=-\iec@hw, yshift=-\iec@eh-\iec@wh]#2);
+  \coordinate (#2-dw-r) at ([xshift=\iec@hw, yshift=-\iec@eh-\iec@wh]#2);
+  \coordinate (#2-sw) at ([xshift=-\iec@hw, yshift=-\iec@eh-\iec@wh-\iec@dh]#2);
+  \coordinate (#2-se) at ([xshift=\iec@hw, yshift=-\iec@eh-\iec@wh-\iec@dh]#2);
+  % Fill head and body subtly
+  \fill[iecFbHeadFill] (#2-nw) -- (#2-ne) -- (#2-ew-r) -- (#2-wi-r1) -- (#2-wi-l1) -- (#2-ew-l) -- cycle;
+  \fill[iecFbBodyFill] (#2-wi-l1) -- (#2-wi-r1) -- (#2-wi-r2) -- (#2-dw-r) -- (#2-se) -- (#2-sw) -- (#2-dw-l) -- (#2-wi-l2) -- cycle;
+  % Outer border
+  \draw[iecFbBorder, line width=1pt, line join=round]
+    (#2-nw) -- (#2-ne) -- (#2-ew-r) -- (#2-wi-r1) -- (#2-wi-r2) -- (#2-dw-r)
+    -- (#2-se) -- (#2-sw) -- (#2-dw-l) -- (#2-wi-l2) -- (#2-wi-l1) -- (#2-ew-l) -- cycle;
+  % Bounding node for fit containers
+  \node[fit=(#2-nw)(#2-se), inner sep=0pt] (#2-box) {};
+  % Optional instance name above block
+  \ifx\iec@instance\@empty\else
+    \node[anchor=south, font=\sffamily\scriptsize\itshape, text=iecInstText] at ([yshift=2pt]#2) {\iec@instance};
+  \fi
+  % Type name in waist/body center
+  \node[anchor=center, font=\sffamily\footnotesize\bfseries, text=iecFbBorder] at ([yshift=-\iec@eh-0.5*\iec@wh-0.16cm]#2) {#3};
+  % Event Inputs (left of head)
+  \ifx\iec@ei\@empty\else
+    \iec@idx=0\relax
+    \@for\iec@pin:=\iec@ei\do{%
+      \advance\iec@idx by 1\relax
+      \pgfmathsetlengthmacro{\iec@py}{-\the\iec@idx * \iec@pinsep + 0.12cm}%
+      \coordinate (#2-ei-\the\iec@idx) at ([xshift=-\iec@hw-0.22cm, yshift=\iec@py]#2);
+      \coordinate (#2-\iec@pin) at (#2-ei-\the\iec@idx);
+      \draw[iecEventLine, line width=0.9pt] (#2-ei-\the\iec@idx) -- ++(0.22cm,0);
+      \node[anchor=west, font=\ttfamily\tiny\bfseries, text=iecEventLine, inner sep=2pt] at ([xshift=-\iec@hw+0.03cm, yshift=\iec@py]#2) {\iec@pin};
+    }%
+  \fi
+  % Event Outputs (right of head)
+  \ifx\iec@eo\@empty\else
+    \iec@idx=0\relax
+    \@for\iec@pin:=\iec@eo\do{%
+      \advance\iec@idx by 1\relax
+      \pgfmathsetlengthmacro{\iec@py}{-\the\iec@idx * \iec@pinsep + 0.12cm}%
+      \coordinate (#2-eo-\the\iec@idx) at ([xshift=\iec@hw+0.22cm, yshift=\iec@py]#2);
+      \coordinate (#2-\iec@pin) at (#2-eo-\the\iec@idx);
+      \draw[iecEventLine, line width=0.9pt] ([xshift=\iec@hw, yshift=\iec@py]#2) -- (#2-eo-\the\iec@idx);
+      \node[anchor=east, font=\ttfamily\tiny\bfseries, text=iecEventLine, inner sep=2pt] at ([xshift=\iec@hw-0.03cm, yshift=\iec@py]#2) {\iec@pin};
+    }%
+  \fi
+  % Data Inputs (left of body)
+  \ifx\iec@di\@empty\else
+    \iec@idx=0\relax
+    \@for\iec@pin:=\iec@di\do{%
+      \advance\iec@idx by 1\relax
+      \pgfmathsetlengthmacro{\iec@py}{-\iec@eh-\iec@wh-0.36cm-(\the\iec@idx-1)*\iec@pinsep}%
+      \coordinate (#2-di-\the\iec@idx) at ([xshift=-\iec@hw-0.22cm, yshift=\iec@py]#2);
+      \coordinate (#2-\iec@pin) at (#2-di-\the\iec@idx);
+      \draw[iecDataLine, line width=0.9pt] (#2-di-\the\iec@idx) -- ++(0.22cm,0);
+      \node[anchor=west, font=\ttfamily\tiny, text=iecDataLine, inner sep=2pt] at ([xshift=-\iec@hw+0.03cm, yshift=\iec@py]#2) {\iec@pin};
+    }%
+  \fi
+  % Data Outputs (right of body)
+  \ifx\iec@do\@empty\else
+    \iec@idx=0\relax
+    \@for\iec@pin:=\iec@do\do{%
+      \advance\iec@idx by 1\relax
+      \pgfmathsetlengthmacro{\iec@py}{-\iec@eh-\iec@wh-0.36cm-(\the\iec@idx-1)*\iec@pinsep}%
+      \coordinate (#2-do-\the\iec@idx) at ([xshift=\iec@hw+0.22cm, yshift=\iec@py]#2);
+      \coordinate (#2-\iec@pin) at (#2-do-\the\iec@idx);
+      \draw[iecDataLine, line width=0.9pt] ([xshift=\iec@hw, yshift=\iec@py]#2) -- (#2-do-\the\iec@idx);
+      \node[anchor=east, font=\ttfamily\tiny, text=iecDataLine, inner sep=2pt] at ([xshift=\iec@hw-0.03cm, yshift=\iec@py]#2) {\iec@pin};
+    }%
+  \fi
+}
+
+\newcommand{\iec@draw@wire}[5]{% #1=opts, #2=color, #3=from, #4=to, #5=label
+  \pgfkeys{/iec/link, route=straight, bend=20, pos=0.5, swap=false, offset=0.5cm, extra={}}%
+  \pgfkeys{/iec/link, #1}%
+  \ifiec@swap\def\iec@side{below}\else\def\iec@side{above}\fi
+  \def\iec@r@hv{hv}\def\iec@r@vh{vh}\def\iec@r@hvh{hvh}\def\iec@r@bl{bendleft}\def\iec@r@br{bendright}%
+  \def\iec@lbl{#5}%
+  \ifx\iec@route\iec@r@hvh
+    \ifx\iec@lbl\@empty
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) -- ++(\iec@offset,0) |- (#4);
+    \else
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) -- ++(\iec@offset,0) |- node[pos=\iec@pos, \iec@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\iec@lbl} (#4);
+    \fi
+  \else\ifx\iec@route\iec@r@hv
+    \ifx\iec@lbl\@empty
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) -| (#4);
+    \else
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) -| node[pos=\iec@pos, \iec@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\iec@lbl} (#4);
+    \fi
+  \else\ifx\iec@route\iec@r@vh
+    \ifx\iec@lbl\@empty
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) |- (#4);
+    \else
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) |- node[pos=\iec@pos, \iec@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\iec@lbl} (#4);
+    \fi
+  \else\ifx\iec@route\iec@r@bl
+    \ifx\iec@lbl\@empty
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) to[bend left=\iec@bend] (#4);
+    \else
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) to[bend left=\iec@bend] node[pos=\iec@pos, \iec@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\iec@lbl} (#4);
+    \fi
+  \else\ifx\iec@route\iec@r@br
+    \ifx\iec@lbl\@empty
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) to[bend right=\iec@bend] (#4);
+    \else
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) to[bend right=\iec@bend] node[pos=\iec@pos, \iec@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\iec@lbl} (#4);
+    \fi
+  \else
+    \ifx\iec@lbl\@empty
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) -- (#4);
+    \else
+      \draw[#2, line width=0.95pt, -{Stealth[length=4.5pt]}, \iec@linkextra] (#3) -- node[pos=\iec@pos, \iec@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\iec@lbl} (#4);
+    \fi
+  \fi\fi\fi\fi\fi
+}
+
+\newcommand{\FBEventFlow}[4][]{%
+  \iec@draw@wire{#1}{iecEventLine}{#2}{#3}{#4}%
+}
+
+\newcommand{\FBDataFlow}[4][]{%
+  \iec@draw@wire{#1}{iecDataLine}{#2}{#3}{#4}%
+}
+
+% ECC primitives
+\newcommand{\ECCState}[3][]{% #1=opts, #2=id, #3=name
+  \pgfkeys{/iec/ecc, at={(0,0)}, initial=false, width=2.1cm, extra={}}%
+  \pgfkeys{/iec/ecc, #1}%
+  \ModelTeXPlaceCoordinate{\iec@ecc@at}{iec@ecc@#2}%
+  \ifiec@initial
+    \node[rectangle, draw=iecEccBorder, fill=iecEccFill, double, double distance=1.5pt, line width=0.9pt, minimum width=\iec@ecc@w, minimum height=0.8cm, font=\sffamily\footnotesize\bfseries, text=iecPinText] (#2) at (iec@ecc@#2) {#3};
+  \else
+    \node[rectangle, draw=iecEccBorder, fill=iecEccFill, line width=1pt, minimum width=\iec@ecc@w, minimum height=0.8cm, font=\sffamily\footnotesize\bfseries, text=iecPinText] (#2) at (iec@ecc@#2) {#3};
+  \fi
+}
+
+\newcommand{\ECCAction}[4][]{% #1=opts (state=, xshift=, yshift=), #2=id, #3=Algorithm, #4=OutputEvent
+  \pgfkeys{/iec/ecc, state={}, xshift=2.3cm, yshift=0cm, extra={}}%
+  \pgfkeys{/iec/ecc, #1}%
+  \node[anchor=west, inner sep=0pt] (#2) at ([xshift=\iec@ecc@xshift, yshift=\iec@ecc@yshift]\iec@ecc@state.east) {%
+    \begin{tikzpicture}[baseline]
+      \node[rectangle, draw=iecActBorder, fill=iecActAlgFill, minimum width=1.65cm, minimum height=0.56cm, font=\ttfamily\scriptsize, text=iecPinText, inner sep=3pt] (a) {#3};
+      \node[rectangle, draw=iecActBorder, fill=iecActEvtFill, minimum width=1.25cm, minimum height=0.56cm, font=\ttfamily\scriptsize\bfseries, text=iecPinText, inner sep=3pt, right=-0.5pt of a] (e) {#4};
+    \end{tikzpicture}%
+  };
+  \draw[iecActBorder, line width=0.85pt] (\iec@ecc@state.east) -- (#2.west);
+}
+
+\newcommand{\ECCTrans}[4][]{% #1=opts, #2=from, #3=to, #4=guard
+  \iec@draw@wire{#1}{iecPinText}{#2}{#3}{#4}%
+}
+
+% Distributed Device & Resource containers
+\newcommand{\FBDevice}[3][]{% #1=fit=..., #2=id, #3=title
+  \pgfkeys{/iec/ecc, fit={}, extra={}}%
+  \pgfkeys{/iec/ecc, #1}%
+  \begin{pgfonlayer}{iecouter}
+    \edef\iec@dcmd{\noexpand\node[draw=iecDevBorder, fill=iecDevFill, line width=1pt, rounded corners=4pt, inner xsep=14pt, inner ysep=20pt, fit=\iec@fit, \iec@eccextra] (#2) {};}%
+    \iec@dcmd
+    \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=iecDevBorder] at ([xshift=6pt, yshift=-4pt]#2.north west) {DEVICE: #3};
+  \end{pgfonlayer}
+}
+
+\newcommand{\FBResource}[3][]{% #1=fit=..., #2=id, #3=title
+  \pgfkeys{/iec/ecc, fit={}, extra={}}%
+  \pgfkeys{/iec/ecc, #1}%
+  \begin{pgfonlayer}{background}
+    \edef\iec@rcmd{\noexpand\node[draw=iecResBorder, fill=iecResFill, dashed, line width=0.9pt, rounded corners=3pt, inner xsep=14pt, inner ysep=24pt, fit=\iec@fit, \iec@eccextra] (#2) {};}%
+    \iec@rcmd
+    \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=iecResBorder] at ([xshift=5pt, yshift=-3pt]#2.north west) {RESOURCE: #3};
+  \end{pgfonlayer}
+}
+
+\newenvironment{iec61499}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{macrocode}
+%
+% \Finale
+\endinput
