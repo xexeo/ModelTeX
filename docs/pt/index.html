@@ -10,6 +10,13 @@
   <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-aris/pt/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -90,57 +97,274 @@
             <span class="pill-tag">EPC Clássico</span>
             <h3>Processamento de pedido com XOR</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-epc.png" alt="Exemplo clássico de EPC para processamento de pedido" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \EpcEvent[at={(0,0)}]{e1}{Order received}
+  \EpcFunction[at={(0,-1.8)}]{f1}{Check stock\\and credit}
+  \EpcXor[at={(0,-3.4)}]{x1}
+
+  \EpcEvent[at={(-3.8,-4.8)}]{e2}{In local stock}
+  \EpcFunction[at={(-3.8,-6.5)}]{f2}{Reserve\\local stock}
+
+  \EpcEvent[at={(0,-4.8)}]{e3}{Hub transfer\\needed}
+  \EpcFunction[at={(0,-6.5)}]{f3}{Transfer\\from hub}
+
+  \EpcEvent[at={(3.8,-4.8)}]{e4}{Order rejected}
+  \EpcFunction[at={(3.8,-6.5)}]{f4}{Notify and\\refund}
+  \EpcEvent[at={(3.8,-8.3)}]{e6}{Order cancelled}
+
+  \EpcXor[at={(-1.9,-8.1)}]{x2}
+  \EpcEvent[at={(-1.9,-9.6)}]{e5}{Stock allocated}
+  \EpcFunction[at={(-1.9,-11.3)}]{f5}{Dispatch\\shipment}
+  \EpcEvent[at={(-1.9,-13.0)}]{e7}{Order shipped}
+
+  \EpcFlow{e1}{f1}{}
+  \EpcFlow{f1}{x1}{}
+  \EpcFlow[route=hv]{x1.west}{e2.north}{}
+  \EpcFlow{x1.south}{e3.north}{}
+  \EpcFlow[route=hv]{x1.east}{e4.north}{}
+
+  \EpcFlow{e2}{f2}{}
+  \EpcFlow{e3}{f3}{}
+  \EpcFlow{e4}{f4}{}
+  \EpcFlow{f4}{e6}{}
+
+  \EpcFlow[route=vh]{f2.south}{x2.west}{}
+  \EpcFlow[route=vh]{f3.south}{x2.east}{}
+  \EpcFlow{x2}{e5}{}
+  \EpcFlow{e5}{f5}{}
+  \EpcFlow{f5}{e7}{}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">EPC Estendido (eEPC)</span>
             <h3>Unidades, sistemas e documentos</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-eepc.png" alt="Exemplo de eEPC com unidades organizacionais, sistemas de TI e documentos" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{eepc}
+  \EpcEvent[at={(0,0)}]{e1}{Purchase\\request received}
+  \EpcFunction[at={(0,-1.8)}]{f1}{Review\\requisition}
+
+  \ArisOrg[at={(-4.4,-1.8)}]{o1}{Procurement\\Dept.}
+  \ArisDoc[at={(4.4,-1.8)}]{doc1}{Requisition\\Form}
+
+  \EpcXor[at={(0,-3.4)}]{x1}
+
+  \EpcEvent[at={(-1.5,-4.8)}]{e2}{Budget\\approved}
+  \EpcFunction[at={(-1.5,-6.6)}]{f2}{Create\\purchase order}
+  \EpcEvent[at={(-1.5,-8.4)}]{e4}{Purchase\\order issued}
+
+  \ArisSystem[at={(-6.4,-5.4)}]{s1}{ERP Purchasing}
+  \ArisData[at={(-6.4,-7.1)}]{d1}{Vendor Master}
+  \ArisDoc[at={(-6.4,-9.1)}]{doc2}{Purchase Order}
+
+  \EpcEvent[at={(2.7,-4.8)}]{e3}{Budget\\exceeded}
+  \EpcFunction[at={(2.7,-6.6)}]{f3}{Reject request}
+  \EpcEvent[at={(2.7,-8.4)}]{e5}{Request rejected}
+
+  \EpcFlow{e1}{f1}{}
+  \EpcFlow{f1}{x1}{}
+  \EpcFlow[route=hv]{x1.west}{e2.north}{}
+  \EpcFlow[route=hv]{x1.east}{e3.north}{}
+  \EpcFlow{e2}{f2}{}
+  \EpcFlow{f2}{e4}{}
+  \EpcFlow{e3}{f3}{}
+  \EpcFlow{f3}{e5}{}
+
+  \ArisAssign{o1.east}{f1.west}
+  \ArisInput[label pos=n]{doc1.west}{f1.east}{reads}
+  \ArisAssoc[label pos=ne,label at=0.42]{s1.east}{f2.north west}{supports}
+  \ArisInput[label pos=nw,label at=0.45]{d1.east}{f2.west}{reads}
+  \ArisOutput[route=vh,label pos=s,label at=0.72]{f2.south west}{doc2.east}{creates}
+\end{eepc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Interfaces de Processo</span>
             <h3>Ramos AND/OR e handoffs</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-interface.png" alt="Exemplo de EPC multi-ramo com conectores AND/OR e interfaces de processo" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \EpcInterface[at={(0,0)}]{p0}{Order Intake\\EPC}
+  \EpcEvent[at={(0,-1.6)}]{e1}{Order released}
+  \EpcAnd[at={(0,-3.0)}]{a1}
+
+  \EpcEvent[at={(-2.8,-4.3)}]{e2}{Picking\\required}
+  \EpcFunction[at={(-2.8,-6.0)}]{f1}{Pick and\\pack items}
+  \EpcEvent[at={(-2.8,-7.7)}]{e4}{Goods packed}
+
+  \EpcEvent[at={(2.8,-4.3)}]{e3}{Billing\\required}
+  \EpcFunction[at={(2.8,-6.0)}]{f2}{Prepare\\invoice}
+  \EpcEvent[at={(2.8,-7.7)}]{e5}{Invoice ready}
+
+  \EpcAnd[at={(0,-9.1)}]{a2}
+  \EpcFunction[at={(0,-10.6)}]{f3}{Authorize\\dispatch \&amp; billing}
+  \EpcOr[at={(0,-12.1)}]{o1}
+
+  \EpcInterface[at={(-2.8,-13.5)}]{p1}{Shipping EPC}
+  \EpcInterface[at={(2.8,-13.5)}]{p2}{Billing EPC}
+
+  \EpcFlow{p0}{e1}{}
+  \EpcFlow{e1}{a1}{}
+  \EpcFlow[route=hv]{a1.west}{e2.north}{}
+  \EpcFlow[route=hv]{a1.east}{e3.north}{}
+  \EpcFlow{e2}{f1}{}
+  \EpcFlow{f1}{e4}{}
+  \EpcFlow{e3}{f2}{}
+  \EpcFlow{f2}{e5}{}
+  \EpcFlow[route=vh]{e4.south}{a2.west}{}
+  \EpcFlow[route=vh]{e5.south}{a2.east}{}
+  \EpcFlow{a2}{f3}{}
+  \EpcFlow{f3}{o1}{}
+  \EpcFlow[route=hv,label pos=nw]{o1.west}{p1.north}{physical}
+  \EpcFlow[route=hv,label pos=ne]{o1.east}{p2.north}{digital}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Temas de notação</span>
             <h3>Original, ARIS Express, Business Architect</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-themes.png" alt="O mesmo EPC desenhado em três temas" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\newcommand\demo[1]{%
+\begin{epc}[aris theme=#1]
+  \EpcEvent[at={(0,0)}]{e1}{Order\\received}
+  \EpcFunction[at={(0,-1.9)}]{f1}{Check\\order}
+  \EpcXor[at={(0,-3.4)}]{x}
+  \EpcInterface[at={(0,-4.9)}]{i}{Billing\\process}
+  \EpcFlow{e1}{f1}{}\EpcFlow{f1}{x}{}\EpcFlow{x}{i}{}
+\end{epc}}
+\begin{document}
+\demo{original}\quad\demo{express}\quad\demo{architect}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Organograma</span>
             <h3>Árvore ARIS de unidades organizacionais</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-orgchart.png" alt="Árvore ARIS de unidades organizacionais" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}[aris tree line/.append style={draw=blue!60!black}]
+  \ArisOrg[at={(0,0)},minimum width=2.9cm]{r}{Gerência\\Executiva}
+  \ArisSubFunctions[dir=row,dx=8,dy=1.9,node=aris sub org]{r}{a}{Vendas/\\Marketing, Produção}
+  \ArisSubFunctions[dir=row,dx=3.4,dy=1.9,node=aris sub org]{a1}{b}{Planejamento\\de Vendas, Pesquisa de\\Mercado, Canais}
+  \ArisSubFunctions[dir=col,indent=2.4,dy=1.5,node=aris sub org]{b3}{c}{Grandes Contas, Web, PME, Governo}
+  \ArisSubFunctions[dir=col,indent=2.4,dy=1.5,node=aris sub org]{a2}{d}{Produção, Compras, Planejamento\\de Produção, Estocagem}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Casa ARIS</span>
             <h3>Cinco vistas e seus modelos</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-house.png" alt="Cinco vistas e seus modelos" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\renewcommand\ArisHouseOrg{Organization\\[2pt]\normalfont\footnotesize organizational chart}
+\renewcommand\ArisHouseData{Data\\[2pt]\normalfont\footnotesize eERM, terms model}
+\renewcommand\ArisHouseControl{Control\\[2pt]\normalfont\footnotesize EPC, eEPC}
+\renewcommand\ArisHouseFunction{Function\\[2pt]\normalfont\footnotesize function tree, FAD}
+\renewcommand\ArisHouseOutput{Output\\[2pt]\normalfont\footnotesize product tree, product allocation diagram}
+\begin{arishouse}\end{arishouse}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Objetivos</span>
             <h3>Hierarquia de objetivos</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-goals.png" alt="Hierarquia de objetivos" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \ArisGoal[at={(0,0)}]{g}{Increase\\profit}
+  \ArisSubFunctions[dir=right,dx=4,dy=3.2,node=aris sub goal]{g}{a}{Reduce costs, Grow revenue}
+  \ArisSubFunctions[dir=right,dx=3.6,dy=1.2,node=aris sub goal]{a1}{b}{Cut waste, Renegotiate\\contracts}
+  \ArisSubFunctions[dir=right,dx=3.6,dy=1.2,node=aris sub goal]{a2}{c}{New markets, Retain\\customers}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Produtos e serviços</span>
             <h3>Árvore, alocação e troca</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-product.png" alt="Árvore, alocação e troca" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \ArisProduct[at={(0,0)}]{p}{Insurance}
+  \ArisSubFunctions[dir=right,dx=4,dy=1.4,node=aris sub product]{p}{q}{Life, Health, Car}
+  \ArisPAD[at={(13,0)},org={o1/Claims\\Dept.,o2/Sales\\Dept.},goal={g1/Grow\\share},dx=4.6]{pp}{Car\\insurance}
+  \ArisOrg[at={(0,-6)}]{u1}{Customer}
+  \ArisOrg[at={(8,-6)}]{u2}{Insurer}
+  \ArisExchange[bend left=14]{u1}{u2}{Premium}
+  \ArisExchange[bend left=14]{u2}{u1}{Policy}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Cadeia de valor</span>
             <h3>Chevrons com decomposição</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-chain.png" alt="Cadeia de valor agregado com subfunções e barra de apoio" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \ArisChainRow[at={(0,0)}]{v}{Procure, Produce, Sell, Service}
+  \ArisSubFunctions[dir=down]{v1}{p}{Select supplier, Order goods, Receive goods}
+  \ArisSubFunctions[dir=down]{v2}{q}{Plan production, Assemble product}
+  \ArisSubFunctions[dir=down]{v3}{s}{Quote, Take order}
+  \ArisSubFunctions[dir=down]{v4}{t}{Install, Repair}
+  \ArisSupport[at={(4.95,-6.3)},minimum width=13.4cm]{m}{Management and support processes}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Alocação de funções (FAD)</span>
             <h3>Objetos em torno de uma função</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-fad.png" alt="Diagrama de alocação de funções" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \ArisFAD[org={o1/Sales\\Dept., o2/Credit\\Dept.}, goal={g1/Deliver\\in 48~h, g2/Keep\\margin},
+           sys={s1/ERP\\Sales}, data={d1/Customer, d2/Stock}, doc={dc1/Invoice}]{f}{Process\\order}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Árvore de funções</span>
             <h3>Decomposição da esquerda para a direita</h3>
             <figure style="margin:12px 0 0;"><img src="../ex-ftree.png" alt="Árvore de funções" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #d6dbe0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{epc}
+  \EpcFunction[at={(0,0)}]{r}{Sales}
+  \ArisSubFunctions[dir=right,dx=4.2]{r}{a}{Order handling, Delivery, Billing}
+  \ArisSubFunctions[dir=right,dx=4.2,dy=1.2]{a1}{b}{Check order, Confirm order}
+\end{epc}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">Monocromático · Preto e Branco</span>
             <h3>Modo Preto e Branco Puro (<code>\begin{eepc}[monochrome]</code>)</h3>
@@ -221,6 +445,17 @@ lualatex modeltex-aris.dtx</code></pre>
   \EpcFlow{e5}{f5}{}
   \EpcFlow{f5}{e7}{}
 \end{epc}</code></pre>
+      </div>
+    </section>
+  
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">Referências, Padrões e Ferramentas</h2>
+        <ul>
+          <li><strong>Scheer, August-Wilhelm (2000)</strong>. <em>ARIS — Business Process Modeling</em>, 3rd ed. Berlin: Springer (no DOI).</li>
+          <li><strong>Software AG</strong>. ARIS Business Process Analysis Platform &mdash; <a href="https://www.ariscommunity.com/" target="_blank" rel="noopener">ARIS Community &#x2197;</a></li>
+          <li><strong>Object Management Group (2015)</strong>. <em>Diagram Definition (DD)</em>, Versão 1.1 (<code>formal/2015-06-01</code>) (sem DOI) &mdash; <a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">Especificação OMG DD 1.1 &#x2197;</a></li>
+        </ul>
       </div>
     </section>
   </main>
