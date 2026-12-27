@@ -90,9 +90,9 @@ Todos os itens 16–35 do backlog priorizado foram concluídos, verificados em p
 - Antes de iniciar cada pacote: confirmar referência e acesso, delimitar sintaxe gráfica, inventariar elementos e relações, verificar sobreposição e preparar exemplos mínimos e complexos. Manter compatibilidade pdfLaTeX/LuaLaTeX, integração com ModelTeX-base e documentação conforme o README da família.
 - Nenhum candidato nesta lista implica autorização para criar repositórios ou iniciar implementação.
 
-## Repositórios preparados, sem implementação
+## Repositórios OMG preparados (concluídos — v0.1.0)
 
-`ModelTeX-odm`, `ModelTeX-raaml`, `ModelTeX-sacm`, `ModelTeX-smm`, `ModelTeX-sysml2` e `ModelTeX-utp2` têm apenas o `README.md` e não estão no catálogo. Ainda sem posição na fila; ver [TODO.md](TODO.md). `ModelTeX-ifml` está na mesma situação e é o item 12.
+Todos os 6 pacotes OMG (`ModelTeX-odm`, `ModelTeX-raaml`, `ModelTeX-sacm`, `ModelTeX-smm`, `ModelTeX-sysml2`, `ModelTeX-utp2`) foram verificados em `pdfLaTeX` e `LuaLaTeX`, publicados no GitHub Pages e registrados no catálogo (**104/104 lançados**).
 
 ## Possibilidades futuras em discussão
 
