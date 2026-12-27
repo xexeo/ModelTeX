@@ -151,38 +151,54 @@
 
   var css =
     '#modeltex-bar{all:initial;display:block;box-sizing:border-box;width:100%;background:#1B2540;' +
-    'border-bottom:1px solid rgba(224,138,46,.35);color:#E2E8F0;' +
+    'border-bottom:1px solid rgba(224,138,46,.35);color:#E2E8F0;position:relative;z-index:900;' +
     'font:12.5px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
     '#modeltex-bar *{box-sizing:border-box}' +
-    '#modeltex-bar .mc-wrap{max-width:1180px;margin:0 auto;padding:6px 20px;display:flex;align-items:center;' +
+    '#modeltex-bar .mc-wrap{max-width:1180px;margin:0 auto;padding:7px 20px;display:flex;align-items:center;' +
     'gap:10px 14px;flex-wrap:wrap}' +
     '#modeltex-bar .mc-brand{color:#FFFFFF;font-weight:800;font-size:13.5px;text-decoration:none;' +
     'letter-spacing:.01em;border-bottom:2px solid #E08A2E;padding-bottom:1px}' +
     '#modeltex-bar .mc-brand:hover{color:#F5B763}' +
     '#modeltex-bar .mc-tag{color:#94A3B8;font-size:12px;margin-right:auto}' +
-    '#modeltex-bar .mc-links{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}' +
-    '#modeltex-bar .mc-links a{color:#CBD5E1;text-decoration:none;font-size:12px;font-weight:600;' +
-    'padding:2px 6px;border-radius:4px;transition:background .15s,color .15s}' +
-    '#modeltex-bar .mc-links a:hover{background:rgba(255,255,255,.1);color:#FFFFFF}' +
-    '#modeltex-bar .mc-links a.mc-active{background:rgba(224,138,46,.22);color:#FDE68A}' +
+    '#modeltex-bar .mc-nav{display:flex;align-items:center;gap:10px;position:relative}' +
+    '#modeltex-bar .mc-nav>a{color:#CBD5E1;text-decoration:none;font-size:12.5px;font-weight:600;' +
+    'padding:4px 8px;border-radius:5px;transition:background .15s,color .15s}' +
+    '#modeltex-bar .mc-nav>a:hover{background:rgba(255,255,255,.1);color:#FFFFFF}' +
+    '#modeltex-bar .mc-menu{position:relative}' +
+    '#modeltex-bar .mc-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;' +
+    'background:rgba(224,138,46,.18);border:1px solid rgba(224,138,46,.45);color:#FDE68A;' +
+    'font-size:12.5px;font-weight:700;padding:4px 11px;border-radius:6px;user-select:none;transition:background .15s}' +
+    '#modeltex-bar .mc-menu>summary::-webkit-details-marker{display:none}' +
+    '#modeltex-bar .mc-menu>summary:hover,#modeltex-bar .mc-menu[open]>summary{background:rgba(224,138,46,.3);color:#FFFFFF}' +
+    '#modeltex-bar .mc-dropdown{position:absolute;right:0;top:calc(100% + 8px);width:min(760px,92vw);' +
+    'background:#0F172A;border:1px solid #334155;border-radius:10px;box-shadow:0 18px 42px rgba(0,0,0,.45);' +
+    'padding:12px;z-index:999}' +
+    '#modeltex-bar .mc-search{width:100%;padding:7px 10px;margin-bottom:10px;border-radius:6px;' +
+    'border:1px solid #334155;background:#1E293B;color:#F8FAFC;font-size:13px;outline:none}' +
+    '#modeltex-bar .mc-search:focus{border-color:#E08A2E}' +
+    '#modeltex-bar .mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:4px 8px;' +
+    'max-height:58vh;overflow-y:auto;padding-right:4px}' +
+    '#modeltex-bar .mc-grid a{display:block;color:#CBD5E1;text-decoration:none;font-size:12px;font-weight:600;' +
+    'padding:4px 8px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#modeltex-bar .mc-grid a:hover{background:rgba(255,255,255,.1);color:#FFFFFF}' +
+    '#modeltex-bar .mc-grid a.mc-active{background:rgba(224,138,46,.24);color:#FDE68A}' +
 
-    '#modeltex-family-prefooter{all:initial;display:block;box-sizing:border-box;width:100%;background:#F8FAFC;' +
-    'border-top:1px solid #E2E8F0;padding:40px 20px 36px;color:#1E293B;' +
-    'font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '#modeltex-family-prefooter{all:initial;display:block;box-sizing:border-box;width:100%;background:#1B2540;' +
+    'border-top:2px solid rgba(224,138,46,.45);padding:26px 20px 24px;color:#E2E8F0;' +
+    'font:13px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
     '#modeltex-family-prefooter *{box-sizing:border-box}' +
-    '#modeltex-family-prefooter .mf-wrap{max-width:1080px;margin:0 auto}' +
-    '#modeltex-family-prefooter h2{margin:0 0 6px;font-size:24px;line-height:1.25;font-weight:800;color:#0F172A}' +
-    '#modeltex-family-prefooter p{margin:0 0 18px;font-size:14.5px;color:#475569}' +
-    '#modeltex-family-prefooter code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;' +
-    'background:#E2E8F0;color:#0F172A;padding:1px 5px;border-radius:4px}' +
-    '#modeltex-family-prefooter .mf-pills{display:flex;flex-wrap:wrap;gap:9px}' +
-    '#modeltex-family-prefooter .mf-pill{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;' +
-    'border:1px solid #CBD5E1;background:#FFFFFF;color:#1E293B;text-decoration:none;font-size:13.5px;font-weight:600;' +
-    'transition:border-color .15s,background .15s,color .15s,transform .12s}' +
-    '#modeltex-family-prefooter .mf-pill:hover{border-color:#1B2540;background:#EEF2FF;color:#1B2540;transform:translateY(-1px)}' +
-    '#modeltex-family-prefooter .mf-pill.mf-hub{background:#1B2540;border-color:#1B2540;color:#FFFFFF}' +
-    '#modeltex-family-prefooter .mf-pill.mf-hub:hover{background:#2B3A63;color:#FDE68A}' +
-    '#modeltex-family-prefooter .mf-pill.mf-cur{border-color:#E08A2E;background:#FFF7ED;color:#9A3412}' +
+    '#modeltex-family-prefooter .mf-wrap{max-width:1180px;margin:0 auto}' +
+    '#modeltex-family-prefooter .mf-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}' +
+    '#modeltex-family-prefooter h2{margin:0;font-size:15px;line-height:1.25;font-weight:800;color:#FFFFFF;letter-spacing:.01em}' +
+    '#modeltex-family-prefooter .mf-sub{margin:0;font-size:12.5px;color:#94A3B8}' +
+    '#modeltex-family-prefooter code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;' +
+    'background:rgba(255,255,255,.1);color:#FDE68A;padding:1px 5px;border-radius:4px}' +
+    '#modeltex-family-prefooter .mf-links{display:flex;flex-wrap:wrap;gap:4px 8px}' +
+    '#modeltex-family-prefooter .mf-links a{color:#CBD5E1;text-decoration:none;font-size:12px;font-weight:600;' +
+    'padding:2px 6px;border-radius:4px;transition:background .15s,color .15s}' +
+    '#modeltex-family-prefooter .mf-links a:hover{background:rgba(255,255,255,.12);color:#FFFFFF}' +
+    '#modeltex-family-prefooter .mf-links a.mf-hub{background:rgba(224,138,46,.22);color:#FDE68A}' +
+    '#modeltex-family-prefooter .mf-links a.mf-cur{background:#E08A2E;color:#0F172A}' +
 
     '#modeltex-id-note{all:initial;display:block;box-sizing:border-box;width:100%;background:#F1F5F9;' +
     'border-top:1px solid #E2E8F0;padding:14px 20px;color:#475569;text-align:center;' +
@@ -198,16 +214,43 @@
     bar.id = 'modeltex-bar';
     bar.setAttribute('role', 'navigation');
     bar.setAttribute('aria-label', pt ? 'Navegação da família ModelTeX' : 'ModelTeX family navigation');
-    var linksHtml = packagesByLabel('short').filter(function (p) { return p.slug !== 'modeltex-base'; }).map(function (p) {
+    var sorted = packagesByLabel('short');
+    var linksHtml = sorted.map(function (p) {
       var cls = isCurrent(p) ? ' class="mc-active" aria-current="page"' : '';
-      return '<a href="' + pkgHref(p) + '"' + cls + '>' + p.short + '</a>';
+      return '<a href="' + pkgHref(p) + '"' + cls + ' data-q="' + (p.short + ' ' + p.full).toLowerCase() + '">' + p.short + '</a>';
     }).join('');
     bar.innerHTML =
       '<div class="mc-wrap">' +
         '<a class="mc-brand" href="' + hubHref + '">ModelTeX</a>' +
         '<span class="mc-tag">' + (pt ? 'Diagramas para LaTeX e TikZ' : 'Diagrams for LaTeX &amp; TikZ') + '</span>' +
-        '<span class="mc-links">' + linksHtml + '</span>' +
+        '<div class="mc-nav">' +
+          '<a href="' + hubHref + '">' + (pt ? 'Catálogo' : 'Catalog') + '</a>' +
+          '<a href="https://xexeo.github.io/ModelTeX-base/' + (pt ? 'pt/' : '') + '">Base</a>' +
+          '<details class="mc-menu">' +
+            '<summary>' + (pt ? 'Modelos (' + sorted.length + ') ▾' : 'Models (' + sorted.length + ') ▾') + '</summary>' +
+            '<div class="mc-dropdown">' +
+              '<input class="mc-search" type="search" placeholder="' + (pt ? 'Filtrar modelos...' : 'Filter models...') + '" aria-label="' + (pt ? 'Filtrar modelos' : 'Filter models') + '">' +
+              '<div class="mc-grid">' + linksHtml + '</div>' +
+            '</div>' +
+          '</details>' +
+        '</div>' +
       '</div>';
+    var inp = bar.querySelector('.mc-search');
+    var items = bar.querySelectorAll('.mc-grid a');
+    if (inp) {
+      inp.addEventListener('input', function () {
+        var q = inp.value.trim().toLowerCase();
+        Array.prototype.forEach.call(items, function (a) {
+          a.style.display = (!q || a.getAttribute('data-q').indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+    var det = bar.querySelector('.mc-menu');
+    if (det) {
+      document.addEventListener('click', function (ev) {
+        if (det.open && !det.contains(ev.target)) { det.open = false; }
+      });
+    }
     return bar;
   }
 
@@ -215,19 +258,20 @@
     var sec = document.createElement('section');
     sec.id = 'modeltex-family-prefooter';
     sec.setAttribute('aria-label', pt ? 'A família ModelTeX' : 'The ModelTeX family');
-    var pillsHtml = '<a class="mf-pill mf-hub" href="' + hubHref + '">ModelTeX</a>' +
-      packagesByLabel('full').map(function (p) {
-        var cls = isCurrent(p) ? 'mf-pill mf-cur' : 'mf-pill';
-        var cur = isCurrent(p) ? ' aria-current="page"' : '';
-        return '<a class="' + cls + '" href="' + pkgHref(p) + '"' + cur + '>' + p.full + '</a>';
+    var linksHtml = '<a class="mf-hub" href="' + hubHref + '">ModelTeX</a>' +
+      packagesByLabel('short').map(function (p) {
+        var cls = isCurrent(p) ? ' class="mf-cur" aria-current="page"' : '';
+        return '<a href="' + pkgHref(p) + '"' + cls + '>' + p.short + '</a>';
       }).join('');
     sec.innerHTML =
       '<div class="mf-wrap">' +
-        '<h2>' + (pt ? 'A família ModelTeX' : 'The ModelTeX family') + '</h2>' +
-        '<p>' + (pt
-          ? 'Todos os pacotes compartilham a mesma linguagem visual e o núcleo comum <code>modeltex-base</code>.'
-          : 'All packages share the same visual design language and the common <code>modeltex-base</code> core.') + '</p>' +
-        '<div class="mf-pills">' + pillsHtml + '</div>' +
+        '<div class="mf-head">' +
+          '<h2>' + (pt ? 'Família ModelTeX' : 'ModelTeX Family') + '</h2>' +
+          '<p class="mf-sub">' + (pt
+            ? 'Todos os modelos compartilham o núcleo <code>modeltex-base</code> (OMG DD 1.1).'
+            : 'All models share the common <code>modeltex-base</code> (OMG DD 1.1) core.') + '</p>' +
+        '</div>' +
+        '<div class="mf-links">' + linksHtml + '</div>' +
       '</div>';
     return sec;
   }
