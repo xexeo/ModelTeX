@@ -1,0 +1,1281 @@
+%%
+%% This is file `modeltex-circuits.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-circuits.dtx  (with options: `package')
+%% This is a generated file from ModelTeX-circuits.
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Programa de Engenharia de Sistemas e Computacao, COPPE,
+%% Universidade Federal do Rio de Janeiro.
+%% Licensed under the MIT License.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-circuits}[2026/12/27 v0.1.0 ModelTeX OMG DD 1.1 Electrical and Electronic Circuits]
+
+\RequirePackage{modeltex-base}[2026/12/27]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+\newif\ifcir@iec
+\cir@iecfalse
+\newif\ifcir@monochrome
+\cir@monochromefalse
+\DeclareOption{iec}{\cir@iectrue}
+\DeclareOption{ieee}{\cir@iecfalse}
+\DeclareOption{monochrome}{\cir@monochrometrue}
+\ProcessOptions\relax
+
+\definecolor{cirStroke}{HTML}{0F172A}
+\definecolor{cirCompFill}{HTML}{FFFFFF}
+\definecolor{cirLedFill}{HTML}{FCA5A5}
+\definecolor{cirLedBorder}{HTML}{DC2626}
+\definecolor{cirPower}{HTML}{DC2626}
+\definecolor{cirGnd}{HTML}{334155}
+\definecolor{cirSignal}{HTML}{0369A1}
+\definecolor{cirAnalog}{HTML}{D97706}
+\definecolor{cirBus}{HTML}{6D28D9}
+\definecolor{cirMcuBg}{HTML}{0F172A}
+\definecolor{cirMcuHead}{HTML}{0F766E}
+\definecolor{cirMcuFg}{HTML}{F8FAFC}
+\definecolor{cirProbeBg}{HTML}{0F172A}
+\definecolor{cirProbeGrid}{HTML}{1E293B}
+\definecolor{cirProbeWave}{HTML}{34D399}
+\definecolor{cirNetBg}{HTML}{EFF6FF}
+\definecolor{cirInk}{HTML}{0F172A}
+
+\ifcir@monochrome
+  \definecolor{cirStroke}{HTML}{000000}
+  \definecolor{cirCompFill}{HTML}{FFFFFF}
+  \definecolor{cirLedFill}{HTML}{FFFFFF}
+  \definecolor{cirLedBorder}{HTML}{000000}
+  \definecolor{cirPower}{HTML}{000000}
+  \definecolor{cirGnd}{HTML}{000000}
+  \definecolor{cirSignal}{HTML}{000000}
+  \definecolor{cirAnalog}{HTML}{000000}
+  \definecolor{cirBus}{HTML}{000000}
+  \definecolor{cirMcuBg}{HTML}{FFFFFF}
+  \definecolor{cirMcuHead}{HTML}{E5E7EB}
+  \definecolor{cirMcuFg}{HTML}{000000}
+  \definecolor{cirProbeBg}{HTML}{FFFFFF}
+  \definecolor{cirProbeGrid}{HTML}{E5E7EB}
+  \definecolor{cirProbeWave}{HTML}{000000}
+  \definecolor{cirNetBg}{HTML}{FFFFFF}
+  \definecolor{cirInk}{HTML}{000000}
+\fi
+
+\newif\ifcir@pol
+\newif\ifcir@zener
+\newif\ifcir@closed
+\newif\ifcir@dots
+\newif\ifcir@rails
+\pgfkeys{
+  /cir/comp/.is family, /cir/comp,
+  at/.store in=\cir@at,
+  at={(0,0)},
+  value/.store in=\cir@val,
+  value={},
+  type/.store in=\cir@type,
+  type=fixed,
+  label pos/.store in=\cir@lpos,
+  label pos=above,
+  label dist/.store in=\cir@ldist,
+  label dist=0.38cm,
+  polarized/.is if=cir@pol,
+  polarized=false,
+  zener/.is if=cir@zener,
+  zener=false,
+  closed/.is if=cir@closed,
+  closed=false,
+  dots/.is if=cir@dots,
+  dots=false,
+  rails/.is if=cir@rails,
+  rails=false,
+  color/.store in=\cir@ccol,
+  color=cirLedBorder,
+  wave/.store in=\cir@wave,
+  wave=sine
+}
+\ModelTeXTransformInstall{/cir/comp}
+
+\newcommand{\cir@reset@comp}{%
+  \ModelTeXTransformReset
+  \pgfkeys{/cir/comp, at={(0,0)}, value={}, type=fixed, label pos=above, label dist=0.38cm, polarized=false, zener=false, closed=false, dots=false, rails=false, color=cirLedBorder, wave=sine}%
+}
+
+\newcommand{\cir@place@label}[2]{% #1=id, #2=refdes
+  \def\cir@ref{#2}%
+  \ifx\cir@ref\@empty
+    \ifx\cir@val\@empty\else
+      \node[\cir@lpos=\cir@ldist of #1, align=center, font=\sffamily\scriptsize, text=cirInk, inner sep=1.5pt] (#1-lbl) {\cir@val};
+    \fi
+  \else
+    \ifx\cir@val\@empty
+      \node[\cir@lpos=\cir@ldist of #1, align=center, font=\sffamily\scriptsize\bfseries, text=cirInk, inner sep=1.5pt] (#1-lbl) {#2};
+    \else
+      \node[\cir@lpos=\cir@ldist of #1, align=center, font=\sffamily\scriptsize, text=cirInk, inner sep=1.5pt] (#1-lbl) {{\bfseries #2}\\[-1pt]\cir@val};
+    \fi
+  \fi
+}
+
+
+\newcommand{\CircuitResistor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=fixed, #1}%
+  \def\cir@t@var{variable}\def\cir@t@ldr{ldr}\def\cir@t@th{thermistor}\def\cir@t@vdr{varistor}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.42,0);
+    \draw[cirStroke, line width=0.95pt] (0.42,0) -- (0.75,0);
+    \ifcir@iec
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.16) rectangle (0.42,0.16);
+    \else
+      \draw[cirStroke, line width=1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16) -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+    \fi
+    \ifx\cir@t@cur\cir@t@var
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=4pt]}] (-0.32,-0.32) -- (0.34,0.34);
+    \else\ifx\cir@t@cur\cir@t@ldr
+      \draw[cirStroke, line width=0.75pt] (0,0) circle (0.48);
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.38,0.58) -- (-0.14,0.34);
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,0.62) -- (0.06,0.38);
+    \else\ifx\cir@t@cur\cir@t@th
+      \draw[cirStroke, line width=0.9pt] (-0.36,-0.30) -- (-0.18,-0.30) -- (0.30,0.30);
+    \else\ifx\cir@t@cur\cir@t@vdr
+      \draw[cirStroke, line width=0.9pt] (-0.36,-0.30) -- (-0.18,-0.30) -- (0.18,0.30) -- (0.36,0.30);
+    \fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitPotentiometer}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=below, label dist=0.38cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \coordinate (#2-w) at (0,0.60);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.42,0);
+    \draw[cirStroke, line width=0.95pt] (0.42,0) -- (0.75,0);
+    \ifcir@iec
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.16) rectangle (0.42,0.16);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (0,0.60) -- (0,0.16);
+    \else
+      \draw[cirStroke, line width=1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16) -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (0,0.60) -- (0,0.14);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitCapacitor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=fixed, #1}%
+  \def\cir@t@pol{polarized}\def\cir@t@var{variable}\def\cir@t@trim{trimmer}%
+  \edef\cir@t@cur{\cir@type}%
+  \ifx\cir@t@cur\cir@t@pol\cir@poltrue\fi
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.11,0);
+    \draw[cirStroke, line width=0.95pt] (0.11,0) -- (0.65,0);
+    \draw[cirStroke, line width=1.25pt] (-0.11,-0.32) -- (-0.11,0.32);
+    \ifcir@pol
+      \draw[cirStroke, line width=1.25pt] (0.14,-0.32) .. controls (0.04,-0.14) and (0.04,0.14) .. (0.14,0.32);
+      \draw[cirStroke, line width=0.75pt] (-0.32,0.22) -- (-0.20,0.22) (-0.26,0.16) -- (-0.26,0.28);
+    \else
+      \draw[cirStroke, line width=1.25pt] (0.11,-0.32) -- (0.11,0.32);
+    \fi
+    \ifx\cir@t@cur\cir@t@var
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=4pt]}] (-0.34,-0.34) -- (0.36,0.36);
+    \else\ifx\cir@t@cur\cir@t@trim
+      \draw[cirStroke, line width=0.85pt] (-0.32,-0.32) -- (0.32,0.32);
+      \draw[cirStroke, line width=0.95pt] (0.24,0.40) -- (0.40,0.24);
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitInductor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=air, #1}%
+  \def\cir@t@iron{iron}\def\cir@t@fer{ferrite}\def\cir@t@var{variable}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.48,0);
+    \draw[cirStroke, line width=0.95pt] (0.48,0) -- (0.75,0);
+    \draw[cirStroke, line width=1pt]
+      (-0.48,0) arc (180:0:0.12 and 0.20)
+                arc (180:0:0.12 and 0.20)
+                arc (180:0:0.12 and 0.20)
+                arc (180:0:0.12 and 0.20);
+    \ifx\cir@t@cur\cir@t@iron
+      \draw[cirStroke, line width=0.85pt] (-0.48,0.27) -- (0.48,0.27);
+      \draw[cirStroke, line width=0.85pt] (-0.48,0.34) -- (0.48,0.34);
+    \else\ifx\cir@t@cur\cir@t@fer
+      \draw[cirStroke, line width=0.85pt, dashed] (-0.48,0.27) -- (0.48,0.27);
+      \draw[cirStroke, line width=0.85pt, dashed] (-0.48,0.34) -- (0.48,0.34);
+    \else\ifx\cir@t@cur\cir@t@var
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=4pt]}] (-0.34,-0.22) -- (0.36,0.36);
+    \fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitTransformer}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=iron, label pos=above, label dist=0.72cm, #1}%
+  \def\cir@t@air{air}\def\cir@t@fer{ferrite}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-p1) at (-0.75,0.48);
+    \coordinate (#2-p2) at (-0.75,-0.48);
+    \coordinate (#2-s1) at (0.75,0.48);
+    \coordinate (#2-s2) at (0.75,-0.48);
+    \coordinate (#2-ct) at (0.75,0);
+    % Primary winding (left)
+    \draw[cirStroke, line width=0.95pt] (-0.75,0.48) -- (-0.32,0.48);
+    \draw[cirStroke, line width=0.95pt] (-0.75,-0.48) -- (-0.32,-0.48);
+    \draw[cirStroke, line width=1pt]
+      (-0.32,0.48) arc (90:-90:0.16 and 0.12)
+                   arc (90:-90:0.16 and 0.12)
+                   arc (90:-90:0.16 and 0.12)
+                   arc (90:-90:0.16 and 0.12);
+    % Secondary winding (right)
+    \draw[cirStroke, line width=0.95pt] (0.75,0.48) -- (0.32,0.48);
+    \draw[cirStroke, line width=0.95pt] (0.75,-0.48) -- (0.32,-0.48);
+    \draw[cirStroke, line width=1pt]
+      (0.32,0.48) arc (90:270:0.16 and 0.12)
+                  arc (90:270:0.16 and 0.12)
+                  arc (90:270:0.16 and 0.12)
+                  arc (90:270:0.16 and 0.12);
+    % Core lines
+    \ifx\cir@t@cur\cir@t@air\else
+      \ifx\cir@t@cur\cir@t@fer
+        \draw[cirStroke, line width=0.9pt, dashed] (-0.05,-0.50) -- (-0.05,0.50);
+        \draw[cirStroke, line width=0.9pt, dashed] (0.05,-0.50) -- (0.05,0.50);
+      \else
+        \draw[cirStroke, line width=0.9pt] (-0.05,-0.50) -- (-0.05,0.50);
+        \draw[cirStroke, line width=0.9pt] (0.05,-0.50) -- (0.05,0.50);
+      \fi
+    \fi
+    \ifcir@dots
+      \fill[cirStroke] (-0.42,0.34) circle (1.6pt);
+      \fill[cirStroke] (0.42,0.34) circle (1.6pt);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitCrystal}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.24,0);
+    \draw[cirStroke, line width=0.95pt] (0.24,0) -- (0.65,0);
+    \draw[cirStroke, line width=1.15pt] (-0.24,-0.26) -- (-0.24,0.26);
+    \draw[cirStroke, line width=1.15pt] (0.24,-0.26) -- (0.24,0.26);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.14,-0.28) rectangle (0.14,0.28);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitFuse}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.70,0);
+    \coordinate (#2-b) at (0.70,0);
+    \ifcir@iec
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.38,-0.15) rectangle (0.38,0.15);
+      \draw[cirStroke, line width=0.95pt] (-0.70,0) -- (0.70,0);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.70,0) -- (-0.36,0);
+      \draw[cirStroke, line width=0.95pt] (0.36,0) -- (0.70,0);
+      \draw[cirStroke, line width=1pt] (-0.36,0) .. controls (-0.20,0.28) and (-0.06,0.28) .. (0,0)
+        .. controls (0.06,-0.28) and (0.20,-0.28) .. (0.36,0);
+      \fill[cirStroke] (-0.36,0) circle (1.5pt) (0.36,0) circle (1.5pt);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitMemristor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.42,0);
+    \draw[cirStroke, line width=0.95pt] (0.42,0) -- (0.75,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.18) rectangle (0.42,0.18);
+    \fill[cirStroke] (-0.42,-0.18) rectangle (-0.30,0.18);
+    \draw[cirStroke, line width=0.95pt] (-0.30,0) -- (-0.20,0) -- (-0.20,0.10) -- (-0.04,0.10)
+      -- (-0.04,-0.10) -- (0.12,-0.10) -- (0.12,0.10) -- (0.28,0.10) -- (0.28,0) -- (0.42,0);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+
+\newcommand{\CircuitDiode}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=rectifier, #1}%
+  \def\cir@t@zen{zener}\def\cir@t@sch{schottky}\def\cir@t@var{varactor}%
+  \def\cir@t@tun{tunnel}\def\cir@t@tvs{tvs}\def\cir@t@pd{photodiode}%
+  \edef\cir@t@cur{\cir@type}%
+  \ifx\cir@t@cur\cir@t@zen\cir@zenertrue\fi
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \coordinate (#2-anode) at (-0.65,0);
+    \coordinate (#2-cathode) at (0.65,0);
+    \ifx\cir@t@cur\cir@t@tvs
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.34,0);
+      \draw[cirStroke, line width=0.95pt] (0.34,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt, line join=round] (-0.34,-0.20) -- (-0.34,0.20) -- (0,0) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt, line join=round] (0.34,-0.20) -- (0.34,0.20) -- (0,0) -- cycle;
+      \draw[cirStroke, line width=1.1pt] (-0.08,-0.26) -- (0,-0.22) -- (0,0.22) -- (0.08,0.26);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0);
+      \draw[cirStroke, line width=0.95pt] (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt, line join=round] (-0.22,-0.24) -- (-0.22,0.24) -- (0.22,0) -- cycle;
+      \ifcir@zener
+        \draw[cirStroke, line width=1.15pt] (0.14,-0.28) -- (0.22,-0.24) -- (0.22,0.24) -- (0.30,0.28);
+      \else\ifx\cir@t@cur\cir@t@sch
+        \draw[cirStroke, line width=1.1pt] (0.14,-0.20) -- (0.14,-0.26) -- (0.22,-0.26) -- (0.22,0.26) -- (0.30,0.26) -- (0.30,0.20);
+      \else\ifx\cir@t@cur\cir@t@var
+        \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+        \draw[cirStroke, line width=1.15pt] (0.31,-0.24) -- (0.31,0.24);
+      \else\ifx\cir@t@cur\cir@t@tun
+        \draw[cirStroke, line width=1.15pt] (0.14,-0.24) -- (0.22,-0.24) -- (0.22,0.24) -- (0.14,0.24);
+      \else\ifx\cir@t@cur\cir@t@pd
+        \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.22,0.52) -- (0.00,0.28);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.04,0.56) -- (0.18,0.32);
+      \else
+        \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+      \fi\fi\fi\fi\fi
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitLED}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \coordinate (#2-anode) at (-0.65,0);
+    \coordinate (#2-cathode) at (0.65,0);
+    \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0);
+    \draw[cirStroke, line width=0.95pt] (0.22,0) -- (0.65,0);
+    \draw[\cir@ccol, fill=cirLedFill, line width=1pt, line join=round] (-0.22,-0.24) -- (-0.22,0.24) -- (0.22,0) -- cycle;
+    \draw[\cir@ccol, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+    \draw[\cir@ccol, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.02,0.26) -- (0.20,0.48);
+    \draw[\cir@ccol, line width=0.75pt, -{Stealth[length=3.2pt]}] (0.14,0.22) -- (0.36,0.44);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitOptocoupler}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.68cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in1) at (-0.95,0.34);
+    \coordinate (#2-in2) at (-0.95,-0.34);
+    \coordinate (#2-C) at (0.95,0.34);
+    \coordinate (#2-E) at (0.95,-0.34);
+    \draw[cirStroke, fill=cirCompFill, rounded corners=4pt, line width=0.95pt] (-0.72,-0.52) rectangle (0.72,0.52);
+    % Internal LED
+    \draw[cirStroke, line width=0.9pt] (-0.95,0.34) -- (-0.44,0.34) -- (-0.44,0.16);
+    \draw[cirStroke, line width=0.9pt] (-0.95,-0.34) -- (-0.44,-0.34) -- (-0.44,-0.16);
+    \draw[cirStroke, fill=cirLedFill, line width=0.9pt] (-0.60,0.16) -- (-0.28,0.16) -- (-0.44,-0.14) -- cycle;
+    \draw[cirStroke, line width=1pt] (-0.60,-0.14) -- (-0.28,-0.14);
+    % Optical arrows
+    \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,0.10) -- (0.14,-0.02);
+    \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,-0.06) -- (0.14,-0.18);
+    % Internal phototransistor
+    \draw[cirStroke, line width=1.2pt] (0.24,-0.22) -- (0.24,0.22);
+    \draw[cirStroke, line width=0.9pt] (0.24,0.12) -- (0.52,0.34) -- (0.95,0.34);
+    \draw[cirStroke, line width=0.9pt, -{Stealth[length=3.5pt]}] (0.24,-0.12) -- (0.52,-0.34);
+    \draw[cirStroke, line width=0.9pt] (0.52,-0.34) -- (0.95,-0.34);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitBridgeRectifier}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.76cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-ac1) at (0,0.75);
+    \coordinate (#2-ac2) at (0,-0.75);
+    \coordinate (#2-pos) at (0.75,0);
+    \coordinate (#2-neg) at (-0.75,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.58) -- (0.58,0) -- (0,-0.58) -- (-0.58,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (0,0.58) -- (0,0.75) (0,-0.58) -- (0,-0.75) (0.58,0) -- (0.75,0) (-0.58,0) -- (-0.75,0);
+    % Inner diode symbol
+    \draw[cirStroke, line width=0.9pt] (-0.16,-0.14) -- (-0.16,0.14) -- (0.14,0) -- cycle;
+    \draw[cirStroke, line width=1.05pt] (0.14,-0.14) -- (0.14,0.14);
+    % Polarity labels
+    \node[font=\sffamily\tiny\bfseries, text=cirPower] at (0.40,0) {$+$};
+    \node[font=\sffamily\tiny\bfseries, text=cirStroke] at (-0.40,0) {$-$};
+    \node[font=\sffamily\tiny\bfseries, text=cirSignal] at (0,0.38) {$\sim$};
+    \node[font=\sffamily\tiny\bfseries, text=cirSignal] at (0,-0.38) {$\sim$};
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+
+\newcommand{\CircuitBJT}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=npn, label pos=right, label dist=0.55cm, #1}%
+  \def\cir@t@pnp{pnp}\def\cir@t@pt{phototransistor}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-B) at (-0.65,0);
+    \coordinate (#2-C) at (0.38,0.68);
+    \coordinate (#2-E) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.4pt] (-0.14,-0.28) -- (-0.14,0.28);
+    \ifx\cir@t@cur\cir@t@pt
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.72,0.28) -- (-0.44,0.12);
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.72,0.06) -- (-0.44,-0.10);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.14,0);
+    \fi
+    \draw[cirStroke, line width=0.95pt] (-0.14,0.14) -- (0.38,0.42) -- (0.38,0.68);
+    \ifx\cir@t@cur\cir@t@pnp
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (0.38,-0.42) -- (-0.14,-0.14);
+      \draw[cirStroke, line width=0.95pt] (0.38,-0.42) -- (0.38,-0.68);
+    \else
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (-0.14,-0.14) -- (0.38,-0.42);
+      \draw[cirStroke, line width=0.95pt] (0.38,-0.42) -- (0.38,-0.68);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitMOSFET}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=nmos, label pos=right, label dist=0.55cm, #1}%
+  \def\cir@t@pmos{pmos}\def\cir@t@dn{dnmos}\def\cir@t@dp{dpmos}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-G) at (-0.65,-0.24);
+    \coordinate (#2-D) at (0.38,0.68);
+    \coordinate (#2-S) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.2pt] (-0.22,-0.26) -- (-0.22,0.26);
+    \draw[cirStroke, line width=0.95pt] (-0.65,-0.24) -- (-0.22,-0.24);
+    % Channel: solid for depletion, broken for enhancement
+    \ifx\cir@t@cur\cir@t@dn
+      \draw[cirStroke, line width=1.25pt] (-0.06,-0.32) -- (-0.06,0.32);
+    \else\ifx\cir@t@cur\cir@t@dp
+      \draw[cirStroke, line width=1.25pt] (-0.06,-0.32) -- (-0.06,0.32);
+    \else
+      \draw[cirStroke, line width=1.2pt] (-0.06,0.16) -- (-0.06,0.32);
+      \draw[cirStroke, line width=1.2pt] (-0.06,-0.08) -- (-0.06,0.08);
+      \draw[cirStroke, line width=1.2pt] (-0.06,-0.32) -- (-0.06,-0.16);
+    \fi\fi
+    \draw[cirStroke, line width=0.95pt] (-0.06,0.24) -- (0.38,0.24) -- (0.38,0.68);
+    \draw[cirStroke, line width=0.95pt] (-0.06,-0.24) -- (0.38,-0.24) -- (0.38,-0.68);
+    \ifx\cir@t@cur\cir@t@pmos
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=3.6pt]}] (-0.06,0) -- (0.38,0);
+    \else\ifx\cir@t@cur\cir@t@dp
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=3.6pt]}] (-0.06,0) -- (0.38,0);
+    \else
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=3.6pt]}] (0.38,0) -- (-0.06,0);
+    \fi\fi
+    \draw[cirStroke, line width=0.9pt] (0.38,0) -- (0.38,-0.24);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitJFET}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=njfet, label pos=right, label dist=0.55cm, #1}%
+  \def\cir@t@pj{pjfet}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-G) at (-0.65,-0.20);
+    \coordinate (#2-D) at (0.38,0.68);
+    \coordinate (#2-S) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.4pt] (-0.12,-0.30) -- (-0.12,0.30);
+    \draw[cirStroke, line width=0.95pt] (-0.12,0.22) -- (0.38,0.22) -- (0.38,0.68);
+    \draw[cirStroke, line width=0.95pt] (-0.12,-0.22) -- (0.38,-0.22) -- (0.38,-0.68);
+    \ifx\cir@t@cur\cir@t@pj
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=3.8pt]}] (-0.12,-0.20) -- (-0.65,-0.20);
+    \else
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=3.8pt]}] (-0.65,-0.20) -- (-0.12,-0.20);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitIGBT}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=right, label dist=0.55cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-G) at (-0.65,-0.24);
+    \coordinate (#2-C) at (0.38,0.68);
+    \coordinate (#2-E) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.2pt] (-0.22,-0.26) -- (-0.22,0.26);
+    \draw[cirStroke, line width=0.95pt] (-0.65,-0.24) -- (-0.22,-0.24);
+    \draw[cirStroke, line width=1.4pt] (-0.06,-0.28) -- (-0.06,0.28);
+    \draw[cirStroke, line width=0.95pt] (-0.06,0.14) -- (0.38,0.42) -- (0.38,0.68);
+    \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (-0.06,-0.14) -- (0.38,-0.42);
+    \draw[cirStroke, line width=0.95pt] (0.38,-0.42) -- (0.38,-0.68);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitThyristor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=scr, #1}%
+  \def\cir@t@tri{triac}\def\cir@t@dia{diac}\def\cir@t@gto{gto}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-A) at (-0.65,0);
+    \coordinate (#2-K) at (0.65,0);
+    \coordinate (#2-G) at (0.50,-0.46);
+    \ifx\cir@t@cur\cir@t@tri
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0) (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (-0.22,0.02) -- (-0.22,0.28) -- (0.22,0.15) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.22,-0.02) -- (0.22,-0.28) -- (-0.22,-0.15) -- cycle;
+      \draw[cirStroke, line width=1.1pt] (-0.22,-0.28) -- (-0.22,0.28) (0.22,-0.28) -- (0.22,0.28);
+      \draw[cirStroke, line width=0.95pt] (0.22,-0.22) -- (0.38,-0.46) -- (0.50,-0.46);
+    \else\ifx\cir@t@cur\cir@t@dia
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0) (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (-0.22,0.02) -- (-0.22,0.28) -- (0.22,0.15) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.22,-0.02) -- (0.22,-0.28) -- (-0.22,-0.15) -- cycle;
+      \draw[cirStroke, line width=1.1pt] (-0.22,-0.28) -- (-0.22,0.28) (0.22,-0.28) -- (0.22,0.28);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0) (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.22,-0.24) -- (-0.22,0.24) -- (0.22,0) -- cycle;
+      \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+      \draw[cirStroke, line width=0.95pt] (0.22,-0.18) -- (0.38,-0.46) -- (0.50,-0.46);
+      \ifx\cir@t@cur\cir@t@gto
+        \draw[cirStroke, line width=0.8pt] (0.28,-0.38) -- (0.42,-0.30);
+      \fi
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+
+\newcommand{\CircuitOpAmp}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.72cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-plus) at (-0.85,0.34);
+    \coordinate (#2-minus) at (-0.85,-0.34);
+    \coordinate (#2-out) at (0.85,0);
+    \coordinate (#2-vpos) at (0,0.68);
+    \coordinate (#2-vneg) at (0,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=1.05pt, line join=round] (-0.60,-0.64) -- (-0.60,0.64) -- (0.62,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (-0.85,0.34) -- (-0.60,0.34);
+    \draw[cirStroke, line width=0.95pt] (-0.85,-0.34) -- (-0.60,-0.34);
+    \draw[cirStroke, line width=0.95pt] (0.62,0) -- (0.85,0);
+    \ifcir@rails
+      \draw[cirPower, line width=0.9pt] (0,0.32) -- (0,0.68);
+      \draw[cirGnd, line width=0.9pt] (0,-0.32) -- (0,-0.68);
+    \fi
+    \draw[cirStroke, line width=0.8pt] (-0.48,0.34) -- (-0.34,0.34) (-0.41,0.27) -- (-0.41,0.41);
+    \draw[cirStroke, line width=0.8pt] (-0.48,-0.34) -- (-0.34,-0.34);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitComparator}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=std, label pos=above, label dist=0.72cm, #1}%
+  \def\cir@t@sch{schmitt}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-plus) at (-0.85,0.34);
+    \coordinate (#2-minus) at (-0.85,-0.34);
+    \coordinate (#2-out) at (0.85,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1.05pt, line join=round] (-0.60,-0.64) -- (-0.60,0.64) -- (0.62,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (-0.85,0.34) -- (-0.60,0.34) (-0.85,-0.34) -- (-0.60,-0.34) (0.62,0) -- (0.85,0);
+    \draw[cirStroke, line width=0.8pt] (-0.48,0.34) -- (-0.34,0.34) (-0.41,0.27) -- (-0.41,0.41);
+    \draw[cirStroke, line width=0.8pt] (-0.48,-0.34) -- (-0.34,-0.34);
+    \ifx\cir@t@cur\cir@t@sch
+      \draw[cirStroke, line width=0.75pt] (-0.18,-0.12) -- (0.04,-0.12) -- (0.04,0.12) -- (0.18,0.12);
+      \draw[cirStroke, line width=0.75pt] (-0.18,-0.12) -- (-0.04,-0.12) -- (-0.04,0.12) -- (0.18,0.12);
+    \else
+      \draw[cirStroke, line width=0.75pt] (-0.12,-0.10) -- (0.00,-0.10) -- (0.00,0.10) -- (0.14,0.10);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitBuffer}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=buffer, label pos=above, label dist=0.52cm, #1}%
+  \def\cir@t@inv{inverter}\def\cir@t@sch{schmitt}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in) at (-0.68,0);
+    \coordinate (#2-out) at (0.68,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt, line join=round] (-0.42,-0.36) -- (-0.42,0.36) -- (0.34,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.42,0);
+    \ifx\cir@t@cur\cir@t@inv
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.42,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (0.50,0) -- (0.68,0);
+    \else
+      \draw[cirStroke, line width=0.95pt] (0.34,0) -- (0.68,0);
+      \ifx\cir@t@cur\cir@t@sch
+        \draw[cirStroke, line width=0.75pt] (-0.30,-0.10) -- (-0.10,-0.10) -- (-0.10,0.10) -- (0.02,0.10);
+        \draw[cirStroke, line width=0.75pt] (-0.30,-0.10) -- (-0.20,-0.10) -- (-0.20,0.10) -- (0.02,0.10);
+      \fi
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitConverter}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=adc, label pos=above, label dist=0.55cm, #1}%
+  \def\cir@t@dac{dac}\def\cir@t@amp{amp}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in) at (-0.80,0);
+    \coordinate (#2-out) at (0.80,0);
+    \coordinate (#2-clk) at (0,-0.58);
+    \ifx\cir@t@cur\cir@t@amp
+      \draw[cirStroke, fill=cirCompFill, line width=1pt, line join=round] (-0.50,-0.44) -- (-0.50,0.44) -- (0.52,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.80,0) -- (-0.50,0) (0.52,0) -- (0.80,0);
+    \else
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.54,-0.38) rectangle (0.54,0.38);
+      \draw[cirStroke, line width=0.75pt] (-0.54,-0.38) -- (0.54,0.38);
+      \draw[cirStroke, line width=0.95pt] (-0.80,0) -- (-0.54,0) (0.54,0) -- (0.80,0);
+      \ifx\cir@t@cur\cir@t@dac
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (-0.26,0.16) {D};
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (0.26,-0.16) {A};
+      \else
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (-0.26,0.16) {A};
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (0.26,-0.16) {D};
+      \fi
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitRegulator}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.52cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in) at (-0.85,0);
+    \coordinate (#2-out) at (0.85,0);
+    \coordinate (#2-gnd) at (0,-0.62);
+    \draw[cirStroke, fill=cirCompFill, rounded corners=2pt, line width=1pt] (-0.58,-0.34) rectangle (0.58,0.34);
+    \draw[cirStroke, line width=0.95pt] (-0.85,0) -- (-0.58,0) (0.58,0) -- (0.85,0) (0,-0.34) -- (0,-0.62);
+    \node[font=\ttfamily\tiny\bfseries, text=cirInk] at (-0.36,0) {IN};
+    \node[font=\ttfamily\tiny\bfseries, text=cirInk] at (0.34,0) {OUT};
+    \node[font=\ttfamily\tiny, text=cirInk] at (0,-0.20) {GND};
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+
+\newcommand{\CircuitSource}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=dc, label pos=left, label dist=0.52cm, #1}%
+  \def\cir@t@ac{ac}\def\cir@t@cursrc{current}\def\cir@t@bat{battery}%
+  \def\cir@t@pul{pulse}\def\cir@t@sol{solar}%
+  \def\cir@t@vcvs{vcvs}\def\cir@t@vccs{vccs}\def\cir@t@ccvs{ccvs}\def\cir@t@cccs{cccs}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-pos) at (0,0.68);
+    \coordinate (#2-neg) at (0,-0.68);
+    \ifx\cir@t@cur\cir@t@bat
+      \draw[cirStroke, line width=0.95pt] (0,0.68) -- (0,0.22);
+      \draw[cirStroke, line width=0.95pt] (0,-0.68) -- (0,-0.22);
+      \draw[cirStroke, line width=1.1pt] (-0.34,0.22) -- (0.34,0.22);
+      \draw[cirStroke, line width=1.8pt] (-0.18,0.08) -- (0.18,0.08);
+      \draw[cirStroke, line width=1.1pt] (-0.34,-0.08) -- (0.34,-0.08);
+      \draw[cirStroke, line width=1.8pt] (-0.18,-0.22) -- (0.18,-0.22);
+      \draw[cirStroke, line width=0.75pt] (0.26,0.34) -- (0.38,0.34) (0.32,0.28) -- (0.32,0.40);
+    \else\ifx\cir@t@cur\cir@t@vcvs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.85pt] (-0.09,0.16) -- (0.09,0.16) (0,0.07) -- (0,0.25) (-0.09,-0.16) -- (0.09,-0.16);
+    \else\ifx\cir@t@cur\cir@t@ccvs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.85pt] (-0.09,0.16) -- (0.09,0.16) (0,0.07) -- (0,0.25) (-0.09,-0.16) -- (0.09,-0.16);
+    \else\ifx\cir@t@cur\cir@t@vccs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4.2pt]}] (0,-0.24) -- (0,0.26);
+    \else\ifx\cir@t@cur\cir@t@cccs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4.2pt]}] (0,-0.24) -- (0,0.26);
+    \else
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.42);
+      \draw[cirStroke, line width=0.95pt] (0,0.42) -- (0,0.68) (0,-0.42) -- (0,-0.68);
+      \ifx\cir@t@cur\cir@t@ac
+        \draw[cirStroke, line width=0.95pt] (-0.22,0) sin (-0.11,0.14) cos (0,0) sin (0.11,-0.14) cos (0.22,0);
+      \else\ifx\cir@t@cur\cir@t@cursrc
+        \draw[cirStroke, line width=0.95pt, -{Stealth[length=4.5pt]}] (0,-0.24) -- (0,0.26);
+      \else\ifx\cir@t@cur\cir@t@pul
+        \draw[cirStroke, line width=0.9pt] (-0.24,-0.12) -- (-0.12,-0.12) -- (-0.12,0.14) -- (0.12,0.14) -- (0.12,-0.12) -- (0.24,-0.12);
+      \else\ifx\cir@t@cur\cir@t@sol
+        \draw[cirStroke, line width=1.1pt] (-0.24,0.08) -- (0.24,0.08);
+        \draw[cirStroke, line width=1.7pt] (-0.14,-0.08) -- (0.14,-0.08);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3pt]}] (-0.54,0.44) -- (-0.32,0.26);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3pt]}] (-0.42,0.56) -- (-0.20,0.38);
+      \else
+        \draw[cirStroke, line width=0.85pt] (-0.09,0.18) -- (0.09,0.18) (0,0.09) -- (0,0.27);
+        \draw[cirStroke, line width=0.85pt] (-0.09,-0.18) -- (0.09,-0.18);
+      \fi\fi\fi\fi
+    \fi\fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitVCC}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \draw[cirPower, line width=1pt] (0,0) -- (0,0.28);
+    \draw[cirPower, line width=1.4pt] (-0.22,0.28) -- (0.22,0.28);
+  \ModelTeXEndTransformScope
+  \node[above=0.30cm of #2, font=\sffamily\scriptsize\bfseries, text=cirPower, inner sep=1pt] {#3};
+}
+
+\newcommand{\CircuitGND}[2][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=earth, #1}%
+  \def\cir@t@ch{chassis}\def\cir@t@sig{signal}\def\cir@t@dig{digital}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \draw[cirGnd, line width=1pt] (0,0) -- (0,-0.24);
+    \ifx\cir@t@cur\cir@t@ch
+      \draw[cirGnd, line width=1.1pt] (-0.24,-0.24) -- (0.24,-0.24);
+      \draw[cirGnd, line width=0.95pt] (-0.24,-0.24) -- (-0.34,-0.40) (0,-0.24) -- (-0.10,-0.40) (0.24,-0.24) -- (0.14,-0.40);
+    \else\ifx\cir@t@cur\cir@t@sig
+      \draw[cirGnd, fill=cirCompFill, line width=1pt] (-0.22,-0.24) -- (0.22,-0.24) -- (0,-0.46) -- cycle;
+    \else\ifx\cir@t@cur\cir@t@dig
+      \draw[cirGnd, line width=1.25pt] (-0.24,-0.24) -- (0.24,-0.24);
+      \draw[cirGnd, line width=1pt] (-0.14,-0.24) -- (0,-0.42) -- (0.14,-0.24);
+    \else
+      \draw[cirGnd, line width=1.2pt] (-0.26,-0.24) -- (0.26,-0.24);
+      \draw[cirGnd, line width=1.05pt] (-0.17,-0.34) -- (0.17,-0.34);
+      \draw[cirGnd, line width=0.95pt] (-0.08,-0.44) -- (0.08,-0.44);
+    \fi\fi\fi
+  \ModelTeXEndTransformScope
+}
+
+\newcommand{\CircuitJunction}[2][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXPlaceCoordinate{\cir@at}{cir@j@#2}%
+  \node[circle, fill=cirStroke, minimum size=4pt, inner sep=0pt] (#2) at (cir@j@#2) {};
+}
+
+\newcommand{\CircuitNet}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXPlaceCoordinate{\cir@at}{cir@net@#2}%
+  \node[rectangle, rounded corners=2.5pt, draw=cirSignal, fill=cirNetBg, line width=0.85pt,
+    font=\ttfamily\tiny\bfseries, text=cirSignal, inner xsep=4pt, inner ysep=2pt] (#2) at (cir@net@#2) {#3};
+}
+
+
+\newcommand{\CircuitSwitch}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=spst, #1}%
+  \def\cir@t@spdt{spdt}\def\cir@t@push{push}\def\cir@t@pnc{pushnc}\def\cir@t@brk{breaker}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \coordinate (#2-c) at (0.65,-0.36);
+    \ifx\cir@t@cur\cir@t@spdt
+      \coordinate (#2-b) at (0.65,0.24);
+      \coordinate (#2-c) at (0.65,-0.24);
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.30,0);
+      \draw[cirStroke, line width=0.95pt] (0.30,0.24) -- (0.65,0.24);
+      \draw[cirStroke, line width=0.95pt] (0.30,-0.24) -- (0.65,-0.24);
+      \draw[cirStroke, line width=1.1pt] (-0.30,0) -- (0.28,0.22);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.30,0) circle (2pt);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (0.30,0.24) circle (2pt);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (0.30,-0.24) circle (2pt);
+    \else\ifx\cir@t@cur\cir@t@push
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.28,0) (0.28,0) -- (0.65,0);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.28,0) circle (2pt) (0.28,0) circle (2pt);
+      \draw[cirStroke, line width=1.15pt] (-0.32,0.18) -- (0.32,0.18);
+      \draw[cirStroke, line width=0.95pt] (0,0.18) -- (0,0.36);
+    \else\ifx\cir@t@cur\cir@t@pnc
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.28,0) (0.28,0) -- (0.65,0);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.28,0) circle (2pt) (0.28,0) circle (2pt);
+      \draw[cirStroke, line width=1.15pt] (-0.32,-0.12) -- (0.32,-0.12);
+      \draw[cirStroke, line width=0.95pt] (0,-0.12) -- (0,0.28);
+    \else\ifx\cir@t@cur\cir@t@brk
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.30,0) (0.30,0) -- (0.65,0);
+      \draw[cirStroke, line width=1.1pt] (-0.30,0) .. controls (-0.12,0.34) and (0.12,0.34) .. (0.30,0);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.30,0) circle (2pt) (0.30,0) circle (2pt);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.30,0) (0.30,0) -- (0.65,0);
+      \ifcir@closed
+        \draw[cirStroke, line width=1.1pt] (-0.30,0) -- (0.30,0);
+      \else
+        \draw[cirStroke, line width=1.1pt] (-0.30,0) -- (0.26,0.26);
+      \fi
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.30,0) circle (2pt) (0.30,0) circle (2pt);
+    \fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitRelay}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.72cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-coil1) at (-0.90,0.34);
+    \coordinate (#2-coil2) at (-0.90,-0.34);
+    \coordinate (#2-com) at (0.90,-0.34);
+    \coordinate (#2-no) at (0.90,0.34);
+    \coordinate (#2-nc) at (0.90,0.00);
+    \draw[cirStroke, fill=cirCompFill, dashed, rounded corners=3pt, line width=0.8pt] (-0.68,-0.54) rectangle (0.68,0.54);
+    % Coil rectangle with IEC diagonal
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.54,-0.34) rectangle (-0.22,0.34);
+    \draw[cirStroke, line width=0.8pt] (-0.54,-0.34) -- (-0.22,0.34);
+    \draw[cirStroke, line width=0.95pt] (-0.90,0.34) -- (-0.54,0.34) (-0.90,-0.34) -- (-0.54,-0.34);
+    % Mechanical coupling dashed line
+    \draw[cirStroke, dashed, line width=0.75pt] (-0.22,0) -- (0.26,0);
+    % SPDT contacts
+    \draw[cirStroke, line width=0.95pt] (0.38,-0.34) -- (0.90,-0.34);
+    \draw[cirStroke, line width=0.95pt] (0.50,0.34) -- (0.90,0.34);
+    \draw[cirStroke, line width=0.95pt] (0.50,0.00) -- (0.90,0.00);
+    \draw[cirStroke, line width=1.1pt] (0.38,-0.34) -- (0.48,0.02);
+    \filldraw[fill=white, draw=cirStroke, line width=0.8pt] (0.38,-0.34) circle (1.8pt) (0.50,0.34) circle (1.8pt) (0.50,0.00) circle (1.8pt);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitMotor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=motor, label pos=above, label dist=0.58cm, #1}%
+  \def\cir@t@gen{generator}\def\cir@t@stp{stepper}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.48,0) (0.48,0) -- (0.75,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.38);
+    \fill[cirStroke] (-0.48,-0.10) rectangle (-0.36,0.10);
+    \fill[cirStroke] (0.36,-0.10) rectangle (0.48,0.10);
+    \ifx\cir@t@cur\cir@t@gen
+      \node[font=\sffamily\small\bfseries, text=cirInk] at (0,0) {G};
+    \else\ifx\cir@t@cur\cir@t@stp
+      \node[font=\sffamily\scriptsize\bfseries, text=cirInk] at (0,0) {M};
+      \draw[cirStroke, line width=0.8pt] (-0.14,-0.22) -- (-0.06,-0.22) -- (-0.06,-0.14) -- (0.06,-0.14) -- (0.06,-0.22) -- (0.14,-0.22);
+    \else
+      \node[font=\sffamily\small\bfseries, text=cirInk] at (0,0) {M};
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitSpeaker}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=speaker, label pos=above, label dist=0.54cm, #1}%
+  \def\cir@t@buz{buzzer}\def\cir@t@mic{mic}\def\cir@t@lamp{lamp}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \ifx\cir@t@cur\cir@t@lamp
+      \coordinate (#2-a) at (-0.68,0);
+      \coordinate (#2-b) at (0.68,0);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.34,0) (0.34,0) -- (0.68,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.34);
+      \draw[cirStroke, line width=0.95pt] (-0.24,-0.24) -- (0.24,0.24) (-0.24,0.24) -- (0.24,-0.24);
+    \else\ifx\cir@t@cur\cir@t@mic
+      \coordinate (#2-a) at (-0.55,0.18);
+      \coordinate (#2-b) at (-0.55,-0.18);
+      \draw[cirStroke, line width=0.95pt] (-0.55,0.18) -- (-0.22,0.18) (-0.55,-0.18) -- (-0.22,-0.18);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0.04,0) circle (0.30);
+      \draw[cirStroke, line width=1.4pt] (0.38,-0.32) -- (0.38,0.32);
+    \else\ifx\cir@t@cur\cir@t@buz
+      \coordinate (#2-a) at (-0.55,0.18);
+      \coordinate (#2-b) at (-0.55,-0.18);
+      \draw[cirStroke, line width=0.95pt] (-0.55,0.18) -- (-0.18,0.18) (-0.55,-0.18) -- (-0.18,-0.18);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.18,-0.32) -- (-0.18,0.32) arc (90:-90:0.36 and 0.32) -- cycle;
+    \else
+      \coordinate (#2-a) at (-0.55,0.18);
+      \coordinate (#2-b) at (-0.55,-0.18);
+      \draw[cirStroke, line width=0.95pt] (-0.55,0.18) -- (-0.22,0.18) (-0.55,-0.18) -- (-0.22,-0.18);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.22,-0.20) rectangle (0.04,0.20);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0.04,-0.20) -- (0.34,-0.42) -- (0.34,0.42) -- (0.04,0.20) -- cycle;
+    \fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+
+\newcommand{\CircuitMeter}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=voltmeter, label pos=above, label dist=0.52cm, #1}%
+  \def\cir@t@amp{ammeter}\def\cir@t@ohm{ohmmeter}\def\cir@t@wat{wattmeter}\def\cir@t@gal{galvanometer}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.68,0);
+    \coordinate (#2-b) at (0.68,0);
+    \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.36,0) (0.36,0) -- (0.68,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.36);
+    \ifx\cir@t@cur\cir@t@amp
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {A};
+    \else\ifx\cir@t@cur\cir@t@ohm
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {$\Omega$};
+    \else\ifx\cir@t@cur\cir@t@wat
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {W};
+    \else\ifx\cir@t@cur\cir@t@gal
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {G};
+    \else
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {V};
+    \fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitAntenna}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=dipole, label pos=right, label dist=0.36cm, #1}%
+  \def\cir@t@mono{monopole}\def\cir@t@loop{loop}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (0,0);
+    \ifx\cir@t@cur\cir@t@loop
+      \draw[cirStroke, line width=1pt] (0,0) -- (0,0.22);
+      \draw[cirStroke, line width=1pt] (0,0.48) circle (0.26);
+    \else\ifx\cir@t@cur\cir@t@mono
+      \draw[cirStroke, line width=1pt] (0,0) -- (0,0.68);
+      \draw[cirStroke, line width=1pt] (-0.28,0.68) -- (0.28,0.68);
+    \else
+      \draw[cirStroke, line width=1pt] (0,0) -- (0,0.68);
+      \draw[cirStroke, line width=1pt] (-0.30,0.68) -- (0,0.34) -- (0.30,0.68);
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitConnector}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=terminal, label pos=above, label dist=0.28cm, #1}%
+  \def\cir@t@tp{testpoint}\def\cir@t@coax{coax}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (0,0);
+    \coordinate (#2-b) at (0.45,0);
+    \ifx\cir@t@cur\cir@t@tp
+      \draw[cirSignal, line width=1pt] (0,0) -- (0,0.30);
+      \filldraw[fill=cirNetBg, draw=cirSignal, line width=1pt] (0,0.36) circle (3pt);
+    \else\ifx\cir@t@cur\cir@t@coax
+      \coordinate (#2-a) at (-0.50,0);
+      \coordinate (#2-b) at (0.50,0);
+      \draw[cirStroke, line width=0.95pt] (-0.50,0) -- (0.50,0);
+      \draw[cirStroke, line width=0.95pt] (0,0) ellipse (0.14 and 0.28);
+    \else
+      \filldraw[fill=white, draw=cirStroke, line width=1.1pt] (0,0) circle (3pt);
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+\newcommand{\CircuitGate}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=and, label pos=above, label dist=0.46cm, #1}%
+  \def\cir@t@nand{nand}\def\cir@t@or{or}\def\cir@t@nor{nor}%
+  \def\cir@t@xor{xor}\def\cir@t@xnor{xnor}\def\cir@t@not{not}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.68,0.18);
+    \coordinate (#2-b) at (-0.68,-0.18);
+    \coordinate (#2-out) at (0.68,0);
+    \ifx\cir@t@cur\cir@t@not
+      \coordinate (#2-a) at (-0.68,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.38,-0.28) -- (-0.38,0.28) -- (0.28,0) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.36,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.38,0) (0.44,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@or
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.42,-0.32) .. controls (-0.26,-0.12) and (-0.26,0.12) .. (-0.42,0.32)
+        -- (-0.06,0.32) .. controls (0.22,0.30) and (0.36,0.14) .. (0.44,0)
+        .. controls (0.36,-0.14) and (0.22,-0.30) .. (-0.06,-0.32) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.34,0.18) (-0.68,-0.18) -- (-0.34,-0.18) (0.44,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@nor
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.42,-0.32) .. controls (-0.26,-0.12) and (-0.26,0.12) .. (-0.42,0.32)
+        -- (-0.08,0.32) .. controls (0.18,0.30) and (0.30,0.14) .. (0.38,0)
+        .. controls (0.30,-0.14) and (0.18,-0.30) .. (-0.08,-0.32) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.46,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.34,0.18) (-0.68,-0.18) -- (-0.34,-0.18) (0.54,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@xor
+      \draw[cirStroke, line width=1pt] (-0.50,-0.32) .. controls (-0.34,-0.12) and (-0.34,0.12) .. (-0.50,0.32);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.38,-0.32) .. controls (-0.22,-0.12) and (-0.22,0.12) .. (-0.38,0.32)
+        -- (-0.04,0.32) .. controls (0.22,0.30) and (0.36,0.14) .. (0.44,0)
+        .. controls (0.36,-0.14) and (0.22,-0.30) .. (-0.04,-0.32) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.44,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@xnor
+      \draw[cirStroke, line width=1pt] (-0.50,-0.32) .. controls (-0.34,-0.12) and (-0.34,0.12) .. (-0.50,0.32);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.38,-0.32) .. controls (-0.22,-0.12) and (-0.22,0.12) .. (-0.38,0.32)
+        -- (-0.08,0.32) .. controls (0.18,0.30) and (0.30,0.14) .. (0.38,0)
+        .. controls (0.30,-0.14) and (0.18,-0.30) .. (-0.08,-0.32) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.46,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.54,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@nand
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.32) -- (0.02,-0.32) arc (-90:90:0.32) -- (-0.42,0.32) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.42,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.50,0) -- (0.68,0);
+    \else
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.32) -- (0.06,-0.32) arc (-90:90:0.32) -- (-0.42,0.32) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.38,0) -- (0.68,0);
+    \fi\fi\fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+
+\pgfkeys{
+  /cir/mcu/.is family, /cir/mcu,
+  at/.store in=\cir@mcu@at,
+  at={(0,0)},
+  width/.store in=\cir@mcu@w,
+  width=3.2cm,
+  subtitle/.store in=\cir@mcu@sub,
+  subtitle={},
+  left/.store in=\cir@mcu@left,
+  left={},
+  right/.store in=\cir@mcu@right,
+  right={},
+  pinsep/.store in=\cir@mcu@psep,
+  pinsep=0.46cm
+}
+\newcount\cir@cnt@l
+\newcount\cir@cnt@r
+\newcount\cir@cnt@m
+\newcount\cir@pidx
+
+\newcommand{\MCUBoard}[3][]{%
+  \pgfkeys{/cir/mcu, at={(0,0)}, width=3.2cm, subtitle={}, left={}, right={}, pinsep=0.46cm}%
+  \pgfkeys{/cir/mcu, #1}%
+  \ModelTeXPlaceCoordinate{\cir@mcu@at}{cir@mcu@#2}%
+  \cir@cnt@l=0\relax
+  \ifx\cir@mcu@left\@empty\else\@for\cir@tmp:=\cir@mcu@left\do{\advance\cir@cnt@l by 1\relax}\fi
+  \cir@cnt@r=0\relax
+  \ifx\cir@mcu@right\@empty\else\@for\cir@tmp:=\cir@mcu@right\do{\advance\cir@cnt@r by 1\relax}\fi
+  \cir@cnt@m=\cir@cnt@l
+  \ifnum\cir@cnt@r>\cir@cnt@m \cir@cnt@m=\cir@cnt@r\fi
+  \ifnum\cir@cnt@m<2 \cir@cnt@m=2\fi
+  \pgfmathsetlengthmacro{\cir@mh}{\the\cir@cnt@m * \cir@mcu@psep + 0.95cm}%
+  \pgfmathsetlengthmacro{\cir@mhw}{0.5*(\cir@mcu@w)}%
+  \coordinate (#2) at (cir@mcu@#2);
+  \node[rectangle, rounded corners=4pt, draw=cirStroke, fill=cirMcuBg, line width=1.1pt,
+    minimum width=\cir@mcu@w, minimum height=\cir@mh, inner sep=0pt] (#2-body) at (#2) {};
+  \fill[cirMcuHead, rounded corners=3pt] ([xshift=0.5pt,yshift=-0.5pt]#2-body.north west) rectangle ([xshift=-0.5pt,yshift=-0.62cm]#2-body.north east);
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=cirMcuFg, inner sep=3.5pt] at (#2-body.north) {#3};
+  \ifx\cir@mcu@sub\@empty\else
+    \node[anchor=north, font=\ttfamily\tiny, text=cirMcuFg!80, inner sep=1pt] at ([yshift=-0.40cm]#2-body.north) {\cir@mcu@sub};
+  \fi
+  \ifx\cir@mcu@left\@empty\else
+    \cir@pidx=0\relax
+    \@for\cir@pin:=\cir@mcu@left\do{%
+      \advance\cir@pidx by 1\relax
+      \pgfmathsetlengthmacro{\cir@py}{0.5*\cir@mh - 0.82cm - (\the\cir@pidx-1)*\cir@mcu@psep}%
+      \coordinate (#2-\cir@pin) at ([xshift=-\cir@mhw-0.25cm, yshift=\cir@py]#2);
+      \draw[cirStroke, line width=1.05pt] (#2-\cir@pin) -- ++(0.25cm,0);
+      \filldraw[fill=cirAnalog, draw=cirStroke, line width=0.5pt] ([xshift=-\cir@mhw, yshift=\cir@py]#2) circle (1.8pt);
+      \node[anchor=west, font=\ttfamily\tiny\bfseries, text=cirMcuFg, inner sep=3pt] at ([xshift=-\cir@mhw+0.04cm, yshift=\cir@py]#2) {\cir@pin};
+    }%
+  \fi
+  \ifx\cir@mcu@right\@empty\else
+    \cir@pidx=0\relax
+    \@for\cir@pin:=\cir@mcu@right\do{%
+      \advance\cir@pidx by 1\relax
+      \pgfmathsetlengthmacro{\cir@py}{0.5*\cir@mh - 0.82cm - (\the\cir@pidx-1)*\cir@mcu@psep}%
+      \coordinate (#2-\cir@pin) at ([xshift=\cir@mhw+0.25cm, yshift=\cir@py]#2);
+      \draw[cirStroke, line width=1.05pt] ([xshift=\cir@mhw, yshift=\cir@py]#2) -- (#2-\cir@pin);
+      \filldraw[fill=cirProbeWave, draw=cirStroke, line width=0.5pt] ([xshift=\cir@mhw, yshift=\cir@py]#2) circle (1.8pt);
+      \node[anchor=east, font=\ttfamily\tiny\bfseries, text=cirMcuFg, inner sep=3pt] at ([xshift=\cir@mhw-0.04cm, yshift=\cir@py]#2) {\cir@pin};
+    }%
+  \fi
+}
+
+\newcommand{\SignalProbe}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, wave=sine, #1}%
+  \ModelTeXPlaceCoordinate{\cir@at}{cir@pr@#2}%
+  \coordinate (#2) at (cir@pr@#2);
+  \node[rectangle, rounded corners=3pt, draw=cirStroke, fill=cirProbeBg, line width=0.95pt,
+    minimum width=1.75cm, minimum height=0.88cm, inner sep=0pt] (#2-scr) at (#2) {};
+  \coordinate (#2-in) at (#2-scr.west);
+  \coordinate (#2-south) at (#2-scr.south);
+  \draw[cirProbeGrid, line width=0.35pt] ([xshift=-0.75cm]#2) -- ([xshift=0.75cm]#2);
+  \draw[cirProbeGrid, line width=0.35pt] ([yshift=-0.34cm]#2) -- ([yshift=0.34cm]#2);
+  \def\cir@w@pwm{pwm}\def\cir@w@sq{square}\def\cir@w@step{step}\def\cir@w@saw{saw}%
+  \def\cir@w@tri{triangle}\def\cir@w@exp{exp}\def\cir@w@noi{noise}\def\cir@w@dig{digital}%
+  \edef\cir@w@cur{\cir@wave}%
+  \begin{scope}[shift={(#2)}]
+    \ifx\cir@w@cur\cir@w@pwm
+      \draw[cirProbeWave, line width=1pt]
+        (-0.72,-0.22) -- (-0.58,-0.22) -- (-0.58,0.22) -- (-0.36,0.22) -- (-0.36,-0.22)
+        -- (-0.02,-0.22) -- (-0.02,0.22) -- (0.20,0.22) -- (0.20,-0.22)
+        -- (0.54,-0.22) -- (0.54,0.22) -- (0.72,0.22);
+    \else\ifx\cir@w@cur\cir@w@sq
+      \draw[cirProbeWave, line width=1pt]
+        (-0.72,-0.22) -- (-0.48,-0.22) -- (-0.48,0.22) -- (-0.16,0.22) -- (-0.16,-0.22)
+        -- (0.16,-0.22) -- (0.16,0.22) -- (0.48,0.22) -- (0.48,-0.22) -- (0.72,-0.22);
+    \else\ifx\cir@w@cur\cir@w@step
+      \draw[cirProbeWave, line width=1pt] (-0.72,-0.22) -- (-0.15,-0.22) -- (-0.15,0.22) -- (0.72,0.22);
+    \else\ifx\cir@w@cur\cir@w@saw
+      \draw[cirProbeWave, line width=1pt] (-0.72,-0.22) -- (-0.24,0.22) -- (-0.24,-0.22) -- (0.24,0.22) -- (0.24,-0.22) -- (0.72,0.22);
+    \else\ifx\cir@w@cur\cir@w@tri
+      \draw[cirProbeWave, line width=1pt] (-0.72,0) -- (-0.54,0.22) -- (-0.18,-0.22) -- (0.18,0.22) -- (0.54,-0.22) -- (0.72,0);
+    \else\ifx\cir@w@cur\cir@w@exp
+      \draw[cirProbeWave, line width=1pt] (-0.72,-0.24) -- (-0.45,-0.24) .. controls (-0.30,0.16) and (0.05,0.22) .. (0.72,0.23);
+    \else\ifx\cir@w@cur\cir@w@noi
+      \draw[cirProbeWave, line width=0.85pt] (-0.72,0) -- (-0.60,0.16) -- (-0.48,-0.14) -- (-0.36,0.22) -- (-0.24,-0.08) -- (-0.12,0.12) -- (0,-0.22) -- (0.12,0.18) -- (0.24,-0.16) -- (0.36,0.10) -- (0.48,-0.20) -- (0.60,0.14) -- (0.72,-0.04);
+    \else\ifx\cir@w@cur\cir@w@dig
+      \draw[cirProbeWave, line width=0.9pt]
+        (-0.72,-0.18) -- (-0.42,-0.18) -- (-0.30,0.18) -- (0.18,0.18) -- (0.30,-0.18) -- (0.72,-0.18);
+      \draw[cirProbeWave, line width=0.9pt]
+        (-0.72,0.18) -- (-0.42,0.18) -- (-0.30,-0.18) -- (0.18,-0.18) -- (0.30,0.18) -- (0.72,0.18);
+    \else
+      \draw[cirProbeWave, line width=1pt]
+        (-0.72,0) sin (-0.54,0.24) cos (-0.36,0) sin (-0.18,-0.24) cos (0,0)
+                  sin (0.18,0.24) cos (0.36,0) sin (0.54,-0.24) cos (0.72,0);
+    \fi\fi\fi\fi\fi\fi\fi\fi
+  \end{scope}
+  \node[above=1.5pt of #2-scr, font=\sffamily\tiny\bfseries, text=cirInk] (#2-lbl) {#3};
+}
+
+
+\newif\ifcir@swap
+\pgfkeys{
+  /cir/wire/.is family, /cir/wire,
+  route/.store in=\cir@wroute,
+  route=straight,
+  offset/.store in=\cir@woff,
+  offset=0.5cm,
+  pos/.store in=\cir@wpos,
+  pos=0.5,
+  swap/.is if=cir@swap,
+  swap=false,
+  kind/.store in=\cir@wkind,
+  kind=signal,
+  buswidth/.store in=\cir@wbus,
+  buswidth={},
+  extra/.store in=\cir@wextra,
+  extra={}
+}
+
+\tikzset{
+  cir wire signal/.style={draw=cirStroke, line width=0.95pt},
+  cir wire power/.style={draw=cirPower, line width=1.15pt},
+  cir wire gnd/.style={draw=cirGnd, line width=1.05pt},
+  cir wire bus/.style={draw=cirBus, line width=1.6pt},
+  cir wire analog/.style={draw=cirAnalog, line width=1.0pt},
+  cir wire probe/.style={draw=cirSignal, dashed, line width=0.8pt, -{Stealth[length=4pt]}}
+}
+
+\newcommand{\CircuitWire}[4][]{%
+  \pgfkeys{/cir/wire, route=straight, offset=0.5cm, pos=0.5, swap=false, kind=signal, buswidth={}, extra={}}%
+  \pgfkeys{/cir/wire, #1}%
+  \ifcir@swap\def\cir@side{below}\else\def\cir@side{above}\fi
+  \def\cir@k@pow{power}\def\cir@k@gnd{gnd}\def\cir@k@bus{bus}\def\cir@k@pr{probe}\def\cir@k@an{analog}%
+  \edef\cir@k@cur{\cir@wkind}%
+  \ifx\cir@k@cur\cir@k@pow
+    \def\cir@wst{cir wire power}%
+  \else\ifx\cir@k@cur\cir@k@gnd
+    \def\cir@wst{cir wire gnd}%
+  \else\ifx\cir@k@cur\cir@k@bus
+    \def\cir@wst{cir wire bus}%
+  \else\ifx\cir@k@cur\cir@k@an
+    \def\cir@wst{cir wire analog}%
+  \else\ifx\cir@k@cur\cir@k@pr
+    \def\cir@wst{cir wire probe}%
+  \else
+    \def\cir@wst{cir wire signal}%
+  \fi\fi\fi\fi\fi
+  \def\cir@r@hv{hv}\def\cir@r@vh{vh}\def\cir@r@hvh{hvh}\def\cir@r@vhv{vhv}%
+  \def\cir@lbl{#4}%
+  \ifx\cir@wroute\cir@r@hvh
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(\cir@woff,0) |- (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(\cir@woff,0) |- node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else\ifx\cir@wroute\cir@r@vhv
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(0,\cir@woff) -| (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(0,\cir@woff) -| node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else\ifx\cir@wroute\cir@r@hv
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -| (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -| node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else\ifx\cir@wroute\cir@r@vh
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) |- (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) |- node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -- (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -- node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \fi\fi\fi\fi
+  \ifx\cir@wbus\@empty\else
+    \path (#2) -- (#3) coordinate[pos=\cir@wpos] (cir@bus@mid);
+    \draw[cirBus, line width=0.95pt] ([xshift=-3pt,yshift=-4pt]cir@bus@mid) -- ([xshift=3pt,yshift=4pt]cir@bus@mid);
+    \node[above right=1pt and 1pt of cir@bus@mid, font=\ttfamily\tiny\bfseries, text=cirBus, inner sep=0.5pt] {\cir@wbus};
+  \fi
+}
+
+\newenvironment{circuitdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+\endinput
+%%
+%% End of file `modeltex-circuits.sty'.
