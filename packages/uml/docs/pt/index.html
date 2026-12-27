@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>modeltex-uml: diagramas UML 2.5.1 para LaTeX e TikZ</title>
+<meta name="description" content="O modeltex-uml desenha diagramas UML 2.5.1 com TikZ, a partir de uma sintaxe curta ou de modelos XMI.">
+<style>
+:root{--ink:#1b2a4a;--accent:#5b3fc4;--gold:#e08a2e;--bg:#fafaff;--line:#dcdcee}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header,main,footer{max-width:920px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;text-align:center}
+header img{max-width:420px;width:80%}
+.tag{font-size:1.25rem;margin:.6rem 0 1.2rem}
+.btn{display:inline-block;margin:.3rem;padding:.6rem 1.1rem;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+.btn.alt{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+h2{margin-top:2.4rem;border-bottom:2px solid var(--line);padding-bottom:.2rem}
+pre{background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);padding:14px;overflow:auto;border-radius:6px;font-size:.88rem}
+code{font-family:Consolas,Menlo,monospace}
+.fig{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.fig img{max-width:100%}
+table{border-collapse:collapse;width:100%;background:#fff}
+td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#eeeafc}
+footer{padding:30px 20px 50px;font-size:.9rem;color:#555}
+
+/* ModelTeX top header (family bar) and flags */
+.mtx-bar{background:#1B2540;color:#fff;font-size:.82rem}
+.mtx-inner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:7px 0}
+.mtx-brand{color:#fff;font-weight:800;letter-spacing:.02em;font-size:.95rem;text-decoration:none}
+.mtx-brand::first-letter{color:#E08A2E}
+.mtx-tag{color:#C9D1E6}
+.mtx-links{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 14px}
+.mtx-links a{color:#E8ECF7;text-decoration:none}
+.mtx-links a:hover{color:#E08A2E}
+.flag{display:inline-block;width:18px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px;background-size:cover;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.flag-us{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 13'><rect width='19' height='13' fill='%23fff'/><g fill='%23B22234'><rect width='19' height='1'/><rect y='2' width='19' height='1'/><rect y='4' width='19' height='1'/><rect y='6' width='19' height='1'/><rect y='8' width='19' height='1'/><rect y='10' width='19' height='1'/><rect y='12' width='19' height='1'/></g><rect width='8' height='7' fill='%233C3B6E'/></svg>")}
+.flag-br{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'><rect width='20' height='14' fill='%23009C3B'/><path d='M10 1.6 18.2 7 10 12.4 1.8 7z' fill='%23FFDF00'/><circle cx='10' cy='7' r='3.1' fill='%23002776'/></svg>")}
+
+.mtx-lang{display:inline-flex;gap:3px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px;font-weight:700;font-size:.78rem}
+.mtx-lang a{padding:2px 10px;border-radius:999px;color:#E8ECF7;text-decoration:none}
+.mtx-lang a[aria-current="page"]{background:#fff;color:#1B2540}
+</style>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
+</head>
+<body>
+<header>
+<div style="text-align:right;margin-bottom:12px;"><span class="mtx-lang" style="background:#1B2540;" aria-label="Idioma"><a href="../"><span class="flag flag-us"></span>EN</a><a href="./" aria-current="page"><span class="flag flag-br"></span>PT-BR</a></span></div>
+<img src="../logo.png" alt="modeltex-uml logo">
+<p class="tag">Diagramas UML 2.5.1 para LaTeX, desenhados com TikZ.</p>
+<a class="btn" href="https://github.com/xexeo/ModelTeX-uml">GitHub</a>
+<a class="btn alt" href="../modeltex-uml.pdf">Manual</a>
+<a class="btn alt" href="../modeltex-uml-quickref.pdf">Referência rápida</a>
+<a class="btn alt" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
+</header>
+<main>
+<h2>O que é</h2>
+<p>Um único pacote LaTeX em que cada símbolo UML é definido uma vez e reutilizado por todos os tipos de diagrama. A versão <b>1.0.0</b> cobre os catorze diagramas: classes, casos de uso, sequência, pacotes, máquinas de estados, atividades, componentes, estrutura composta, implantação, comunicação, temporização, visão geral de interação, objetos e perfis, com os exemplos da especificação OMG, além dos estereótipos de Jacobson (fronteira, controle, entidade). Cada novo tipo de diagrama é uma nova versão menor; a UML completa é a <b>1.0.0</b>.</p>
+
+<h2>Uma sintaxe curta e segura</h2>
+<p>Os nós se encadeiam automaticamente com um cursor implícito, as relações são escritas como cadeias e o TikZ puro continua funcionando por dentro. Os comandos curtos existem somente dentro do ambiente <code>umldiagram</code>, portanto nunca entram em conflito com beamer, amsmath ou todonotes.</p>
+<pre><code>\usepackage[colors]{modeltex-uml}
+
+\begin{umldiagram}[LR,gap=2.4cm]
+  \Class{Order}{Order}{\umlpri\ date : Date}{\umlpub\ total() : Real}
+  \Class{Line}{OrderLine}{\umlpub\ quantity : Integer}{}
+  \Interface[below=of Order]{Bill}{Billable}{}{\umlpub\ total() : Real}
+  \relate[role 2=lines,mult 2={1..*}]{Order -> Line}
+  \Realization{Order -> Bill}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-class.png" alt="Class diagram produced by the code above">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{tikzpicture}[uml diagram]
+\umlclass[at={(0,0)},name=P1]{Person}{}{}
+\umlclass[at={(6.5,0)},name=Co1]{Company}{}{}
+\umlclass[at={(3.25,-2.3)},name=J1]{Job}{salary}{}
+\umlassoc[mid=m1]{P1.east}{Co1.west}{person}{*}{company}{1..*}{Job}
+\umlassocclass{J1}{m1}
+\umlclass[at={(10,0)},name=P2]{Person}{}{}
+\umlclass[at={(16.5,0)},name=Co2]{Company}{}{}
+\umlclass[at={(13.25,-2.6)},name=J2]{Job}{salary}{}
+\umlassocdiamond[at={(13.25,0)}]{D2}
+\umlassoc{P2.east}{D2.west}{}{}{person}{*}{}
+\umlassoc{D2.east}{Co2.west}{}{}{company}{1..*}{}
+\umlassocclass{J2}{D2}
+\end{tikzpicture}</code></pre></details></div>
+
+<h2>Diagrama de classes em preto e branco</h2>
+<p>A versão 1.1.0 usa o ModelTeX-basic para montar a vista. A associação pode aparecer antes das duas classes. A opção monochrome produz traços pretos sobre fundo branco.</p>
+<pre><code>\begin{umlview}[monochrome]
+  \umlrel{source.east}{target.west}{uses}
+  \umlclass{source}{}{}
+  \umlclass[right=of source]{target}{status : Boolean}{}
+\end{umlview}</code></pre>
+<div class="fig"><img src="../ex-monochrome.png" alt="Diagrama em preto e branco com duas classes ligadas por uma associação">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umlview}[monochrome]
+  \umlrel{source.east}{target.west}{uses}
+  \umlclass{source}{}{}
+  \umlclass[right=of source]{target}{status : Boolean}{}
+\end{umlview}</code></pre></details></div>
+<p><a href="../ex-monochrome.tex">Código LaTeX</a></p>
+<h2>Diagramas de casos de uso</h2>
+<p>Atores, casos de uso, a fronteira do sistema, inclusão e extensão, nas três notações do capítulo 18. A chave <code>straight</code> traça linhas entre âncoras que se defrontam.</p>
+<div class="fig"><img src="../ex-usecase.png" alt="ATM use case diagram"></div>
+<h2>Diagramas de sequência</h2>
+<p>O tempo corre para baixo e as linhas de vida vão da esquerda para a direita, de modo que o diagrama é escrito na ordem de leitura. Mensagens (<code>-&gt;</code> chamada, <code>-&gt;&gt;</code> assíncrona, <code>--&gt;</code> resposta), ativações aninhadas, criação, destruição, fragmentos combinados e usos de interação.</p>
+<pre><code>\begin{umlsequence}[colors,frame=Order]
+  \Lifeline{c}{:Customer}  \Lifeline{o}{:Order}  \Lifeline{s}{:Stock}
+  \Message{c -&gt; o}{place()}
+  \CombinedFragment{alt}{c,o,s}{in stock}
+    \Message[activate]{o -&gt; s}{reserve()}
+    \Message[deactivate]{s --&gt; o}{ok}
+  \InteractionOperand{else}
+    \Message{o --&gt; c}{rejected}
+  \EndCombinedFragment
+\end{umlsequence}</code></pre>
+<div class="fig"><img src="../ex-sequence.png" alt="Sequence diagram with an alt fragment"></div>
+<h2>Diagramas de pacotes</h2>
+<p>Os pacotes envolvem seus membros, os possuem com a notação do círculo com cruz e se relacionam por <code>import</code>, <code>access</code> e <code>merge</code>, com modelos e perfis (cláusulas 7.4 e 12.2 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Class[at={(0,0)}]{PA}{A}   \Class[at={(0,-1.9)}]{PB}{B}
+  \Class[at={(4.4,0)}]{QA}{A} \Class[at={(6.6,0)}]{QC}{C}
+  \Generalization{PB -|&gt; PA}  \Association{QA -- QC}
+  \PackageFit{P}{P}{PA,PB}    \PackageFit{Q}{Q}{QA,QC}
+  \Package[at={(0,-5.4)}]{R}{R}
+  \PackageMerge{R -&gt; P}      \PackageMerge{R -&gt; Q}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-package-merge.png" alt="Package merge"></div>
+<div class="fig"><img src="../ex-package-import.png" alt="Public and private package imports"></div>
+<h2>Diagramas de máquina de estados</h2>
+<p>Estados com compartimentos, estados compostos com regiões, pseudoestados, submáquinas, a notação gráfica de transição e máquinas de estados de protocolo (capítulo 14 do OMG). Uma moldura com a aba de título é uma única chave.</p>
+<pre><code>\begin{umldiagram}[colors,straight,frame={stm Door \guillemotleft protocol\guillemotright}]
+  \Initial[at={(0,1.4)}]{i}{}
+  \State[at={(0,0)}]{op}{opened}  \State[at={(6.2,0)}]{cl}{closed}
+  \Transition{i -&gt; |create| op}
+  \Transition[offset=1.4mm]{op -&gt; |close/| cl}
+  \Transition[offset=-1.4mm]{cl -&gt; |open /| op}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-state-phone.png" alt="Telephone state machine"></div>
+<div class="fig"><img src="../ex-state-regions.png" alt="Composite state with two regions"></div>
+<div class="fig"><img src="../ex-state-fork.png" alt="Fork and join around a composite state"></div>
+<div class="fig"><img src="../ex-state-submachine.png" alt="Submachine state with an exit point"></div>
+<div class="fig"><img src="../ex-state-pseudo.png" alt="Pseudostates and a choice"></div>
+<div class="fig"><img src="../ex-state-graphic.png" alt="Graphical notation of a transition"></div>
+<h2>Diagramas de atividades</h2>
+<p>Ações, nós de controle e de objeto, pinos, fluxos, raias, regiões interrompíveis e de expansão, tratadores de exceção e a borda da atividade (capítulos 15 e 16 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,frame={act Fulfil order}]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(2.8,0)}]{reg}{Register Order}
+  \DecisionNode[at={(6.2,0)}]{d}{}
+  \ActionNode[at={(9.6,0)}]{ship}{Ship Order}
+  \ActionNode[at={(6.2,-2.6)}]{fix}{Restock Item}
+  \ControlFlow{i -&gt; reg}   \ControlFlow{reg -&gt; d}
+  \ControlFlow{d -&gt; |[in stock]| ship}   \ControlFlow{d -&gt; |[else]| fix}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-activity-flow.png" alt="Activity with a decision and a merge"></div>
+<div class="fig"><img src="../ex-activity-swim.png" alt="Swimlanes with fork and join"></div>
+<div class="fig"><img src="../ex-activity-nodes.png" alt="Activity nodes"></div>
+<div class="fig"><img src="../ex-activity-regions.png" alt="Interruptible region, expansion region and exception handler"></div>
+<p>Os pinos aparecem em todas as notações da cláusula 16: nomes, setas internas, fluxo contínuo (preenchidos), triângulos de exceção, isolados, pinos de valor e de controle, conjuntos de parâmetros e condições locais.</p>
+<div class="fig"><img src="../ex-activity-pins.png" alt="Pin notations"></div>
+<h2>Componentes e estrutura composta</h2>
+<p>Componentes com portas, interfaces providas e requeridas na notação de bola e soquete, conectores de montagem, estrutura interna, partes e colaborações (cláusulas 11.2 a 11.7 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,frame={cmp Ports}]
+  \Component[at={(0,0)},minimum width=34mm,minimum height=18mm]{ord}{OrderProcess}
+  \Port[at={(ord.west)}]{pw}{}
+  \ProvidedInterface[at={(pw.west)},uml dir=left,uml pos=above]{ioe}{OrderEntry}
+  \Port[at={(ord.east)}]{pe}{}
+  \RequiredInterface[at={(pe.east)},uml dir=right,uml pos=above]{ipa}{Payment}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-component-ports.png" alt="Ports and interfaces"></div>
+<div class="fig"><img src="../ex-component-wiring.png" alt="Internal structure of a component"></div>
+<div class="fig"><img src="../ex-component-notation.png" alt="Component notations"></div>
+<div class="fig"><img src="../ex-component-structure.png" alt="A class with internal structure"></div>
+<div class="fig"><img src="../ex-component-collab.png" alt="Collaborations"></div>
+<h2>Implantação</h2>
+<p>Nós desenhados como cubos, dispositivos, ambientes de execução, artefatos, especificações de implantação e caminhos de comunicação (cláusula 19 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,straight,frame={dep Network}]
+  \Artifact[at={(0.5,0)}]{a}{app.ear}
+  \NodeFit[uml keyword=device]{app}{:AppServer}{a}
+  \Device[at={(10,0)}]{dbs}{:DBServer}
+  \CommunicationPath{app -- |JDBC| dbs}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-deployment-nodes.png" alt="Nested nodes"></div>
+<div class="fig"><img src="../ex-deployment-network.png" alt="Network topology"></div>
+<div class="fig"><img src="../ex-deployment-artifacts.png" alt="Deployed artifacts"></div>
+<div class="fig"><img src="../ex-deployment-spec.png" alt="Deployment specification"></div>
+<h2>Comunicação</h2>
+<p>Linhas de vida unidas por conectores; as mensagens são pequenas setas ao lado dos conectores, numeradas com a expressão de sequência (cláusula 17.9 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Lifeline[at={(0,0)}]{c}{c : Customer}
+  \Lifeline[at={(9,0)}]{o}{o : Order}
+  \PartConnector{c -- o}
+  \Message{c}{o}{1: place(items)}
+  \Message[uml reply]{o}{c}{1.4: confirmation}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-comm-basic.png" alt="Numbered messages">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight,frame={comm Figure 17.26}]
+  \Lifeline[at={(0,0)}]{r}{:r}
+  \Lifeline[at={(8,2.6)}]{s1}{s[1] : S}
+  \Lifeline[at={(8,-2.6)}]{s2}{s[2] : S}
+  \Lifeline[at={(16,-2.6)}]{t}{:T}
+  \PartConnector{r -- s1}
+  \PartConnector{r -- s2}
+  \PartConnector{s1 -- s2}
+  \PartConnector{s2 -- t}
+  \Message{r}{s1}{1a: m1()}
+  \Message{r}{s2}{1b: m3()}
+  \Message{s2}{t}{1b.1: m4()}
+  \Message[uml reply]{t}{s2}{1b.1.1: m5()}
+  \Message[uml side=right]{s1}{s2}{2: m2()}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-comm-order.png" alt="Branches and iterations">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \Lifeline[at={(0,0)}]{c}{c : Customer}
+  \Lifeline[at={(9,0)}]{o}{o : Order}
+  \Lifeline[at={(18,0)}]{l}{l : OrderLine}
+  \Lifeline[at={(9,-4.4)}]{p}{p : Payment}
+  \PartConnector{c -- o}
+  \PartConnector{o -- l}
+  \PartConnector{o -- p}
+  \Message{c}{o}{1: place(items)}
+  \Message[uml reply]{o}{c}{1.4: confirmation}
+  \Message{o}{l}{1.1*[i := 1..n]: add(item[i])}
+  \Message[uml reply]{l}{o}{1.1.1: ok}
+  \Message{o}{p}{1.2[total &gt; 0]: charge(total)}
+  \Message[uml async]{p}{o}{1.3: paid()}
+  \InitialNode[at={(18,-4.4)}]{lost}{}
+  \PartConnector{p -- lost}
+  \Message{p}{lost}{1.3.1: notify()}
+\end{umldiagram}</code></pre></details></div>
+<h2>Temporização e visão geral de interação</h2>
+<p>Linhas em degraus de estados ao longo de um eixo de tempo, linhas de vida compactas de valor e usos de interação em um fluxo semelhante ao de atividades (cláusulas 17.10 e 17.11 do OMG).</p>
+<pre><code>\begin{umltiming}[unit=0.8,frame={sd UserAcc\_User}]
+  \TValue{u}{:User}{0/Idle, 3/WaitCard, 6/WaitAccess, 9/Idle, 12}
+  \TDuration{3}{6}{\{d..3*d\}}
+  \TTicks{0/0, 3/t, 6/t+3}
+\end{umltiming}</code></pre>
+<div class="fig"><img src="../ex-tm-user.png" alt="Timing diagram">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umltiming}[unit=0.8,frame={sd UserAccepted}]
+  \TLifeline{u}{:User}{WaitAccess,WaitCard,Idle}
+  \Timing{u}{0/Idle, 2/WaitCard, 5/WaitAccess, 9/Idle, 13}
+  \TEvent{u}{9}{Idle}{OK \{t..t+3\}}
+  \TLifeline{a}{:ACSystem}{NoCard,HasCard}
+  \Timing{a}{0/NoCard, 3/HasCard, 8/NoCard, 11}
+  \TMessage{u}{2}{WaitCard}{a}{3}{HasCard}{Code}
+  \TDuration{2}{5}{\{d..3*d\}}
+  \TDestroy{a}{11}{NoCard}
+  \TTicks{0/0, 1/1, 2/2, 5/t, 9/t+3}
+\end{umltiming}</code></pre></details></div>
+<div class="fig"><img src="../ex-tm-compact.png" alt="Compact lifeline">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umltiming}[unit=0.8,frame={sd UserAcc\_User}]
+  \TValue{u}{:User}{0/Idle, 3/WaitCard, 6/WaitAccess, 9/Idle, 12}
+  \TDuration{3}{6}{\{d..3*d\}}
+  \TTicks{0/0, 3/t, 6/t+3}
+\end{umltiming}</code></pre></details></div>
+<div class="fig"><img src="../ex-tm-overview.png" alt="Interaction overview">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight,frame={sd AccessSystem}]
+  \InitialNode[at={(0,0)}]{i}{}
+  \InteractionUse[at={(3,0)}]{u1}{EstablishAccess(``Illegal PIN&#x27;&#x27;)}
+  \InlineInteraction[at={(9.2,0)}]{c1}{CardOut}{:User \quad :ACSystem}
+  \DecisionNode[at={(14,0)}]{d}{}
+  \InteractionUse[at={(18,2.2)}]{u2}{OpenDoor}
+  \InteractionUse[at={(18,-2.2)}]{u3}{Alarm}
+  \MergeNode[at={(22,0)}]{m}{}
+  \ActivityFinalNode[at={(24,0)}]{f}{}
+  \ControlFlow{i -&gt; u1 -&gt; c1 -&gt; d}
+  \ControlFlow{d -&gt; |[valid]| u2}
+  \ControlFlow{d -&gt; |[else]| u3}
+  \ControlFlow{u2 -&gt; m}
+  \ControlFlow{u3 -&gt; m}
+  \ControlFlow{m -&gt; f}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-tm-parallel.png" alt="Parallel interactions">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ForkNode[at={(2.4,0)},uml vertical,minimum height=30mm]{f}{}
+  \InteractionUse[at={(6.6,2.2)}]{a}{Authenticate}
+  \InteractionUse[at={(6.6,-2.2)}]{b}{Log}
+  \JoinNode[at={(11,0)},uml vertical,minimum height=30mm]{j}{}
+  \ActivityFinalNode[at={(13,0)}]{e}{}
+  \ControlFlow{i -&gt; f}
+  \ControlFlow{f -&gt; a -&gt; j}
+  \ControlFlow{f -&gt; b -&gt; j}
+  \ControlFlow{j -&gt; e}
+\end{umldiagram}</code></pre></details></div>
+<h2>Objetos</h2>
+<p>Instâncias com atributos e valores, ligações, atributos desenhados como ligações e instâncias com papéis aninhados (cláusulas 9.8 e 11.4 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Instance[at={(0,0)}]{don}{Don : Person}{}
+  \Instance[at={(8,0)}]{josh}{Josh : Person}{}
+  \Link[role 1=father,role 2=son]{don -- josh}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-obj-values.png" alt="Instances with values and slots">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \InstanceValue[at={(0,0)}]{st}{streetName : String}{``S. Crown Street&#x27;&#x27;}
+  \Instance[at={(6.5,0)},minimum width=44mm]{ad}{myAddress : Address}{streetName = ``S. Crown Street&#x27;&#x27;\\ streetNumber : Integer = 381}
+  \Instance[at={(14,0)},minimum width=30mm]{win}{:Window}{size = medium}
+  \Instance[at={(19.5,0)}]{med}{medium : Area}{}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-obj-links.png" alt="Links">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \Instance[at={(0,0)}]{don}{Don : Person}{}
+  \Instance[at={(8,0)}]{josh}{Josh : Person}{}
+  \Link[role 1=father,role 2=son]{don -- josh}
+  \Instance[at={(0,-3)}]{w}{:Window}{}
+  \Instance[at={(8,-3)}]{m}{medium : Area}{}
+  \SlotLink{w -&gt; |size| m}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-obj-struct.png" alt="Nested roles">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight,frame={obj myCar}]
+  \Instance[at={(0,0)}]{rl}{/rear : Wheel}{pressure = 2.2}
+  \Instance[at={(6.6,0)}]{eng}{/e : Engine}{power = 90}
+  \Instance[at={(3.3,-3)}]{ax}{a : Axle}{}
+  \Link{rl -- |axle| ax}
+  \Link{eng -- |shaft| ax}
+  \InstanceFit{car}{myCar : Car}{rl,eng,ax}
+\end{umldiagram}</code></pre></details></div>
+<h2>Complementos da 1.0.0</h2>
+<p>O pino isolado como retângulo, a partição em duas dimensões, a porta de comportamento, instâncias de artefatos e de nós, a ordenação geral e o valor contínuo no diagrama de temporização, e a notação alternativa do caso de uso (o nome abaixo de uma elipse fixa, chave <code>uml name below</code>).</p>
+<div class="fig"><img src="../ex-act-bigpin.png" alt="Standalone pins">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(0,0)}]{a1}{Fill Order}
+  \StandalonePin[at={(4.6,0)}]{p1}{Order}
+  \ActionNode[at={(9.2,0)}]{a2}{Ship Order}
+  \ObjectFlow{a1 -&gt; p1 -&gt; a2}
+  \ActionNode[at={(0,-3)}]{b1}{Pack}
+  \Pin[at={(3.4,-3)},uml pos=above]{p2}{Parcel}
+  \ActionNode[at={(6.8,-3)}]{b2}{Label}
+  \ObjectFlow{b1 -&gt; p2 -&gt; b2}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-act-grid.png" alt="Grid of swimlanes">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \ActionNode[at={(0,0)}]{a}{Place Order}
+  \ActionNode[at={(5,0)}]{b}{Pay}
+  \ActionNode[at={(0,-3)}]{c}{Pick Items}
+  \ActionNode[at={(5,-3)}]{d}{Ship}
+  \ControlFlow{a -&gt; b}
+  \ControlFlow{c -&gt; d}
+  \SwimlaneGrid{g}{Customer, Warehouse}{Order, Delivery}{a,b|c,d}{a,c|b,d}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-cmp-behavior.png" alt="Behavior port">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,frame={cmp Wiring}]
+  \Component[at={(0,0)},minimum width=46mm,minimum height=18mm]{eng}{Engine}
+  \Port[at={(eng.west)},uml pos=above]{p}{p : PowerTrain}
+  \BehaviorPort[uml dir=right]{p}
+  \Port[at={(eng.east)}]{pe}{}
+  \RequiredInterface[at={(pe.east)},uml dir=right,uml pos=above]{sk}{IFeedback}
+  \Component[at={(15,0)},minimum width=30mm,minimum height=18mm]{whl}{Wheel}
+  \Port[at={(whl.west)}]{pw}{}
+  \ProvidedInterface[at={(pw.west)},uml dir=left,uml pos=above]{bl}{IFeedback}
+  \Dependency{sk ..&gt; bl}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-dep-instances.png" alt="Instances">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight,frame={dep Instances}]
+  \ArtifactInstance[at={(0.4,0)}]{ws}{web : webapp.war}
+  \NodeInstance[at={(10,0)},minimum width=34mm]{srv}{srv1 : AppServer}{}
+  \Deploy{ws -&gt; srv}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-tm-general.png" alt="Timing: ordering and curve">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umltiming}[unit=0.8,frame={sd Ordering}]
+  \TLifeline{u}{:User}{Idle,Busy}
+  \Timing{u}{0/Idle, 2/Busy, 7/Idle, 12}
+  \TLifeline{a}{:Sensor}{Off,On}
+  \Timing{a}{0/Off, 4/On, 9/Off, 12}
+  \TOrder{u}{2}{Busy}{a}{4}{On}
+  \TCurve{c}{Load}{0/10}{0/1, 2/3, 4/8, 6/6, 8/2, 10/4, 12/1}
+  \TTicks{0/0, 4/t, 8/t+4}
+\end{umltiming}</code></pre></details></div>
+<div class="fig"><img src="../ex-uc-below.png" alt="Use case with the name below">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \Actor[at={(0,0)}]{cust}{Customer}
+  \UseCase[at={(5,0)},uml name below]{pay}{Pay bill}
+  \UseCase[at={(10,0)},uml name below]{ship}{Ship order}
+  \Association{cust -- pay}
+  \Include{pay -&gt; ship}
+\end{umldiagram}</code></pre></details></div>
+<h2>Modelos a partir de XMI</h2>
+<p>Os leitores em Lua e Python desenham classes, casos de uso, componentes, implantações e pacotes a partir de um modelo XMI, com layout automático.</p>
+<h2>Perfis</h2>
+<p>Metaclasses, estereótipos, extensões, aplicação e referência de perfis, estereótipos aplicados e ícones (cláusula 12.3 do OMG).</p>
+<pre><code>\begin{umldiagram}[colors,straight]
+  \Stereotype[at={(0,0)}]{bean}{Bean}{}
+  \Metaclass[at={(8,0)}]{comp}{Component}
+  \Extension{bean -&gt; |\{required\}| comp}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-prof-extension.png" alt="Extensions">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \Stereotype[at={(0,0)}]{home}{Home}{}
+  \Metaclass[at={(8,0)}]{iface}{Interface}
+  \Extension{home -&gt; iface}
+  \Stereotype[at={(0,-3.2)}]{bean}{Bean}{}
+  \Metaclass[at={(8,-3.2)}]{comp}{Component}
+  \Extension{bean -&gt; |\{required\}| comp}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-prof-ejb.png" alt="A simple profile">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \Metaclass[at={(0,0)}]{comp}{Component}
+  \Stereotype[at={(0,-4)}]{bean}{Bean}{}
+  \Stereotype[at={(-3.6,-8)}]{ent}{Entity}{persistent : Boolean}
+  \Stereotype[at={(3.6,-8)}]{ses}{Session}{stateful : Boolean}
+  \Extension{bean -&gt; |\{required\}| comp}
+  \Generalization{ent -&gt; bean}
+  \Generalization{ses -&gt; bean}
+  \ProfileFit{ejb}{EJB}{comp,bean,ent,ses}
+\end{umldiagram}</code></pre></details></div>
+<div class="fig"><img src="../ex-prof-apply.png" alt="Applying a profile">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\begin{umldiagram}[colors,straight]
+  \Package[at={(0,0)}]{shop}{Shop}
+  \Profile[at={(8,0)}]{ejb}{EJB}
+  \ProfileApplication{shop -&gt; ejb}
+  \Metaclass[at={(16,0)}]{comp}{Component}
+  \MetaclassReference{ejb -&gt; comp}
+  \StereotypedClass[at={(0,-3.6)}]{ord}{Entity}{Order}{date : Date\\ persistent = true}
+  \StereotypeIcon[at={(8,-3.6)}]{ico}{Order}{\tikz[uml diagram]\draw[uml line,fill=green!25] (0,0) circle (4mm) node{\textbf{E}};}
+\end{umldiagram}</code></pre></details></div>
+<h2>Estereótipos de Jacobson</h2>
+<pre><code>\begin{umldiagram}[LR,gap=2.4cm]
+  \Actor{u}{User}  \Boundary{b}{LoginForm}
+  \Control{c}{Authenticator}  \Entity{e}{Account}
+  \relate{u -- b -> c -> e}
+\end{umldiagram}</code></pre>
+<div class="fig"><img src="../ex-robustness.png" alt="Robustness diagram"></div>
+
+<h2>Cor e estereótipos próprios</h2>
+<p>Todo elemento aceita uma cor, e um estereótipo é declarado em uma linha. Os quatro arquétipos de <i>UML in Color</i> (momento-intervalo, papel, parte/lugar/coisa, descrição) já vêm declarados.</p>
+<pre><code>\declarestereotype[color=orange!35,stereotypename=company]{class}{company}
+\company[at={(5,-3)}]{supp}{Supplier}
+\Association[color=red!70!black]{supp -- sale}</code></pre>
+<div class="fig"><img src="../ex-color.png" alt="UML in Color example">
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\declarestereotype[color=orange!35,stereotypename=company]{class}{company}
+\begin{umldiagram}[LR,straight]
+  \PartyPlaceThing[at={(0,0)}]{cust}{Customer}
+  \MomentInterval[at={(5,0)}]{sale}{Sale}{\umlpub\ date : Date}
+  \PartyPlaceThing[at={(10,0)}]{item}{Item}
+  \Description[at={(10,3)}]{desc}{ItemDescription}
+  \Role[at={(0,-3)}]{buyer}{Buyer}
+  \company[at={(5,-3)}]{supp}{Supplier}
+  \Association[mult 1=1,mult 2=*]{cust -- sale}
+  \Association[mult 1=*,mult 2=1]{sale -- item}
+  \Association[color=blue!60!black]{item -- desc}
+  \Association{buyer -- cust}
+  \Association[color=red!70!black]{supp -- sale}
+  \Comment[at={(0,3)}]{n1}{colour is a key}
+\end{umldiagram}</code></pre></details></div>
+
+<h2>Operadores</h2>
+<table>
+<tr><th>Operador</th><th>Significado</th></tr>
+<tr><td><code>--</code> &nbsp; <code>-&gt;</code> &nbsp; <code>&lt;-&gt;</code> &nbsp; <code>-x</code></td><td>associação, direcionada, ambas as pontas navegáveis, ponta não navegável</td></tr>
+<tr><td><code>o--</code> &nbsp; <code>*--</code></td><td>agregação, composição</td></tr>
+<tr><td><code>-|&gt;</code> &nbsp; <code>.|&gt;</code> &nbsp; <code>..&gt;</code></td><td>generalização, realização, dependência</td></tr>
+</table>
+
+<h2>A partir de ferramentas UML</h2>
+<p>Leia um modelo XMI diretamente, com layout e roteamento automáticos, em Lua (sem shell escape) ou em Python:</p>
+<pre><code>\includeuml[max width=\linewidth]{model.xmi}</code></pre>
+
+<h2>Instalação</h2>
+<p>Tudo é gerado de um único fonte literato, <code>modeltex-uml.dtx</code>. Execute <code>lualatex modeltex-uml.dtx</code> para produzir o pacote, o manual e os exemplos. O Babel não é carregado nem modificado; para idiomas que tornam <code>&lt;</code>, <code>&gt;</code> ou <code>|</code> ativos, desative esses atalhos ou use opções como <code>es-noquoting</code>.</p>
+<p>Licença: LPPL 1.3c.</p>
+
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">Referências, Padrões e Ferramentas</h2>
+        <ul>
+          <li><strong>Object Management Group (2017)</strong>. <em>OMG Unified Modeling Language (OMG UML)</em>, Version 2.5.1 (<code>formal/2017-12-05</code>) (no DOI) &mdash; <a href="https://www.omg.org/spec/UML/2.5.1/" target="_blank" rel="noopener">OMG UML 2.5.1 &#x2197;</a></li>
+          <li><strong>Object Management Group (2015)</strong>. <em>Diagram Definition (DD)</em>, Versão 1.1 (<code>formal/2015-06-01</code>) (sem DOI) &mdash; <a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">Especificação OMG DD 1.1 &#x2197;</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>
