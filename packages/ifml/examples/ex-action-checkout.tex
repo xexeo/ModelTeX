@@ -1,0 +1,29 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+\begin{ifmldiagram}[title={Checkout Action, ActionEvents, and Modal Dialog (OMG IFML 1.0)}]
+  \IFMLComponent[at={(0,0)}, type=form, width=3.2cm, fields={cardNo : String\\amount : Decimal}]{cart}{Checkout Form}
+  \IFMLEvent[on=cart, side=east, type=submit, label pos=above]{evPay}{pay}
+  \IFMLContainer[fit=(cart), window, landmark, inner sep=13pt]{cCart}{Shopping Cart}
+
+  \IFMLAction[at={(5.6,0)}, width=2.9cm]{actPay}{Process Payment}
+  \IFMLEvent[on=actPay, side=east, yshift=7pt, type=action, label pos=above]{evOk}{ok}
+  \IFMLEvent[on=actPay, side=east, yshift=-7pt, type=action, label pos=below]{evErr}{error}
+  \IFMLEvent[on=actPay, side=south, type=timer, label pos=below]{evTm}{timeout (30s)}
+
+  \IFMLComponent[at={(11.4,1.75)}, type=details, width=3.2cm, binding={Receipt}]{rec}{Order Receipt}
+  \IFMLContainer[fit=(rec), window, inner sep=12pt]{cConf}{Confirmation}
+
+  \IFMLComponent[at={(11.4,-1.75)}, type=details, width=3.2cm, fields={code : Int\\message : String}]{err}{Payment Error}
+  \IFMLContainer[fit=(err), modal, inner sep=12pt]{cErr}{Error Alert}
+
+  \IFMLNavFlow[params={cardNo, amount}]{evPay}{actPay}
+  \IFMLNavFlow[params={txId $\to$ receiptId}]{evOk}{rec}
+  \IFMLNavFlow[params={reason $\to$ message}]{evErr}{err}
+  \IFMLNavFlow[bend=32, label={retry}, swap]{evTm}{cart.south}
+\end{ifmldiagram}
+\end{document}

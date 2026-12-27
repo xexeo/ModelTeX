@@ -1,0 +1,43 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+% Test 1: OMG IFML 1.0 Search-Select-Detail with ParameterBindings
+\begin{ifmldiagram}[title={IFML 1.0 Core Test}]
+  \IFMLComponent[at={(0,0)}, type=form, fields={query : String}]{srch}{Search Form}
+  \IFMLEvent[on=srch, side=east, type=submit, label pos=above]{evS}{submit}
+  \IFMLComponent[at={(5.2,0)}, type=list, binding={Product}, cond={name contains q}]{lst}{Product List}
+  \IFMLEvent[on=lst, side=east, type=select, label pos=above]{evSel}{select}
+  \IFMLComponent[at={(10.6,0)}, type=details, binding={Product}, cond={id = pId}]{det}{Product Details}
+  \IFMLContainer[fit=(srch)(lst), landmark, default, window]{cCat}{Catalog}
+  \IFMLContainer[fit=(det), window]{cDet}{Detail View}
+  \IFMLNavFlow[params={query $\to$ q}]{evS}{lst}
+  \IFMLNavFlow[params={selected.id $\to$ pId}]{evSel}{det}
+  \IFMLDataFlow[bend=-25, label={filter}]{srch}{lst}
+\end{ifmldiagram}
+\quad
+% Test 2: Action, Events, Module, Port, Note
+\begin{ifmldiagram}[title={IFML Action \& Module Test}]
+  \IFMLAction[at={(0,0)}]{act}{Process Order}
+  \IFMLEvent[on=act, side=east, type=action, label pos=above]{evOk}{ok}
+  \IFMLEvent[on=act, side=south, type=timer, label pos=below]{evT}{timeout}
+  \IFMLModule[at={(4.8,0)}]{mod}{Billing Module}
+  \IFMLPort[on=mod, side=west, label pos=below]{pIn}{orderIn}
+  \IFMLNavFlow{evOk}{pIn}
+  \IFMLNote[at={(2.4,-2.2)}, attach=act]{nt}{Validates stock and charges card.}
+\end{ifmldiagram}
+\quad
+% Test 3: WebML Profile + Monochrome
+\begin{webmldiagram}[title={WebML Monochrome Test}, monochrome]
+  \WebMLUnit[at={(0,0)}, type=entry, entity={Book}]{uE}{Search}
+  \WebMLUnit[at={(4.6,0)}, type=index, entity={Book}, selector={title contains k}]{uI}{Books}
+  \WebMLUnit[at={(9.2,0)}, type=modify, entity={Book}]{uM}{Update Book}
+  \WebMLPage[fit=(uE)(uI), home, landmark]{p1}{Catalog Page}
+  \WebMLLink[type=normal, params={k $\to$ title}]{uE}{uI}
+  \WebMLLink[type=ok, bend=25]{uM}{uI}
+  \WebMLLink[type=ko, bend=-25]{uM}{uE}
+\end{webmldiagram}
+\end{document}
