@@ -1,0 +1,178 @@
+%%
+%% This is file `modeltex-faulttree-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-faulttree.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-faulttree-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-faulttree.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-faulttree}
+\ExplSyntaxOn
+\msg_new:nnn {ft-test} {failed} {#1}
+\NewDocumentCommand \FTTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {ft-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \FTTestAssertAnchorY {m m m}
+  {
+    \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.5pt}
+      {\msg_fatal:nnn {ft-test} {failed} {Unexpected~y~coordinate~for~'#1.#2'.}}
+  }
+\NewDocumentCommand \FTTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {ft-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \FTTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {ft-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{faulttree}[name=ft-basic-tree,title={Loss of Backup Power}]
+  \FTTopEvent[at={(0,0)},code={TOP},prob={1.2e-5}]{top}{Loss of Backup Power}
+  \FTAnd[at={(0,-1.8)},label={G1}]{g1}
+  \FTIntermediate[at={(-2.6,-3.6)},code={IE1},rate={2.0e-4/h}]{ie1}{Generator Subsystem Fault}
+  \FTUndeveloped[at={(2.6,-3.6)},code={U1},prob={4.0e-3}]{u1}{Battery Bank Depleted}
+  \FTConnect{top}{g1}{ie1,u1}
+  \FTOr[at={(-2.6,-5.4)},label={G2}]{g2}
+  \FTBasic[at={(-4.3,-7.4)},code={B1},prob={1.5e-3}]{b1}{Starter Relay Fails}
+  \FTBasic[at={(-0.9,-7.4)},box,code={B2},prob={8.0e-4}]{b2}{Fuel Line Clogged}
+  \FTConnect{ie1}{g2}{b1,b2}
+  \ModelTeXViewAnnotation{%
+    \FTTestAssertExists{top}%
+    \FTTestAssertExists{g1}%
+    \FTTestAssertExists{b2-box}%
+    \FTTestAssertExists{b2-circ}%
+  }
+\end{faulttree}
+\typeout{FAULTTREE TEST basic-tree passed}
+
+\begin{faulttree}[name=ft-all-gates]
+  \FTTopEvent[at={(0,0)}]{t0}{Top Anomaly}
+  \FTOr[at={(0,-1.7)}]{gor}
+  \FTAnd[at={(-5,-3.6)}]{gand}
+  \FTPand[at={(-2.5,-3.6)}]{gpand}
+  \FTXor[at={(0,-3.6)}]{gxor}
+  \FTVote[at={(2.5,-3.6)}]{gvote}{2/3}
+  \FTInhibit[at={(5,-3.6)}]{ginh}
+  \FTCondition[at={(8.0,-3.6)}]{cond}{Env Condition}
+  \FTConnect{t0}{gor}{gand,gpand,gxor,gvote,ginh}
+  \FTConditionLink{ginh}{cond}
+  \FTHouse[at={(-5,-5.8)}]{h1}{Normal Mode}
+  \FTBasic[at={(-2.5,-5.8)}]{b1}{Event A}
+  \FTBasic[at={(0,-5.8)}]{b2}{Event B}
+  \FTTransferIn[at={(2.5,-5.8)}]{tin}{T1}
+  \FTTransferOut[at={(5,-5.8)}]{tout}{T2}
+  \FTConnect{}{gand}{h1}
+  \FTConnect{}{gpand}{b1}
+  \FTConnect{}{gxor}{b2}
+  \FTConnect{}{gvote}{tin}
+  \FTLink{ginh.south}{tout.west}
+  \ModelTeXViewAnnotation{%
+    \FTTestAssertExists{gand}%
+    \FTTestAssertExists{gor}%
+    \FTTestAssertExists{gpand}%
+    \FTTestAssertExists{gxor}%
+    \FTTestAssertExists{gvote}%
+    \FTTestAssertExists{ginh}%
+    \FTTestAssertExists{h1}%
+    \FTTestAssertExists{cond}%
+    \FTTestAssertExists{tin}%
+    \FTTestAssertExists{tout}%
+  }
+\end{faulttree}
+\typeout{FAULTTREE TEST all-gates passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{faulttree}[name=ft-invalid]
+  \FTTopEvent[at={(0,0)},model=missing_model]{e1}{First}
+  \FTBasic[at={(0,-2)}]{e1}{Duplicate}
+  \FTAnd[at={(0,-1)}]{g1}
+  \FTConnect{e1}{missing_gate}{missing_child}
+  \FTLink{e1}{missing_target}
+  \FTConditionLink{g1}{missing_cond}
+\end{faulttree}
+\endgroup
+\typeout{FAULTTREE TEST invalid passed}
+
+\begin{faulttree}[monochrome,name=ft-mono-opt]
+  \FTTopEvent[at={(0,0)},code={TOP},prob={1.0e-4}]{mt}{Mono Top}
+  \FTAnd[at={(0,-1.8)},label={G1}]{mg1}
+  \FTBasic[at={(-2,-3.8)},prob={1.0e-2}]{mb1}{Mono Basic}
+  \FTInhibit[at={(2,-3.8)}]{mg2}
+  \FTCondition[at={(5.2,-3.8)}]{mc}{Mono Cond}
+  \FTTransferIn[at={(2,-5.8)}]{mtin}{T1}
+  \FTConnect{mt}{mg1}{mb1,mg2}
+  \FTConditionLink{mg2}{mc}
+  \FTConnect{}{mg2}{mtin}
+\end{faulttree}
+\begin{faulttree}[name=ft-mono-macro]
+  \ModelTeXMonochrome
+  \FTTopEvent[at={(0,0)}]{mt2}{Mono Macro}
+  \FTOr[at={(0,-1.7)}]{mo2}
+  \FTUndeveloped[at={(0,-3.6)}]{mu2}{Undev}
+  \FTConnect{mt2}{mo2}{mu2}
+\end{faulttree}
+\typeout{FAULTTREE TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{ft/top}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{ft/connect}{draw=blue,thick}
+\begin{faulttree}[name=ft-restyle]
+  \FTTopEvent[at={(0,0)}]{r1}{Restyled Top}
+  \FTAnd[at={(0,-1.8)}]{rg1}
+  \FTBasic[at={(0,-3.8)}]{rb1}{Restyled Basic}
+  \FTConnect{r1}{rg1}{rb1}
+\end{faulttree}
+\endgroup
+\begin{faulttree}[name=ft-omgdd]
+  \ModelTeXModelElement{dom-top}{FTTopEvent}{System Loss}
+  \ModelTeXModelElement{dom-b1}{FTBasic}{Valve Failure}
+  \FTTopEvent[model=dom-top,bounds={1,0,3.6cm,1.2cm}]{o1}{System Loss}
+  \FTBasic[model=dom-b1,bounds={5,-3,1.8cm,1.8cm}]{ob1}{Valve Failure}
+  \FTLink[waypoints={(1,-1.5),(5,-1.5)}]{o1.south}{ob1.north}
+  \ModelTeXViewAnnotation{%
+    \FTTestAssertModel{o1}{dom-top}%
+    \FTTestAssertModel{ob1}{dom-b1}%
+    \FTTestAssertX{o1}{1cm}%
+    \FTTestAssertX{ob1}{5cm}%
+  }
+\end{faulttree}
+\begin{tikzpicture}
+  \FTTopEvent[at={(0,0)}]{imm1}{Immediate Top}
+  \FTPand[at={(0,-1.8)}]{immg}
+  \FTBasic[at={(-1.8,-3.8)}]{immb1}{Basic A}
+  \FTBasic[at={(1.8,-3.8)}]{immb2}{Basic B}
+  \FTConnect{imm1}{immg}{immb1,immb2}
+\end{tikzpicture}
+\typeout{FAULTTREE TEST omgdd-iso passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-faulttree-tests.tex'.
