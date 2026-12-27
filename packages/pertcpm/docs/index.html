@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modeltex-pertcpm — PERT/CPM Network Diagrams for LaTeX &amp; TikZ</title>
+  <meta name="description" content="PERT and CPM project scheduling network diagrams for LaTeX and TikZ: AON/PDM boxes, milestones, FS/SS/FF/SF lag dependencies, AOA event networks, and automatic critical path highlighting.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-pertcpm/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-pertcpm/pt/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-languages">
+          <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
+        </span>
+        </div>
+        <div class="hero-logo-wrap">
+          <img class="hero-logo" src="logo.png" alt="modeltex-pertcpm logo">
+        </div>
+        <h1>PERT/CPM network diagrams for LaTeX, drawn with TikZ</h1>
+        <p class="lead">Draw AON/PDM and Activity-on-Arrow (AOA) project scheduling networks with automatic forward/backward passes, early/late dates, total slack, milestones, lag dependencies and critical path highlighting.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-pertcpm">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+        </div>
+        <div class="badges">
+          <span class="badge stable">v0.2.0</span>
+          <span class="badge neutral">LaTeX / TikZ</span>
+          <span class="badge neutral">LPPL 1.3c</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="overview">
+      <div class="wrap">
+        <h2 class="sec-title">What it is</h2>
+        <p class="sec-sub">Part of the ModelTeX family, built on <code>modeltex-base</code> for shared arrow routing and label positioning.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">AON / PDM</span>
+            <h3>Activity boxes &amp; lags</h3>
+            <p>Classic 7-cell (ES/Dur/EF, LS/Slack/LF) and 6-cell CPM boxes inside <code>pertnet</code>, with <code>FS</code>, <code>SS</code>, <code>FF</code>, and <code>SF</code> dependencies plus integer lags.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">AOA PERT</span>
+            <h3>Events &amp; dummy arrows</h3>
+            <p>Classical <code>pertaoa</code> networks with 3-compartment event circles (ID, earliest $E_i$, latest $L_i$), activity durations, and dashed <code>\PertDummy</code> arrows.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Critical Path</span>
+            <h3>Milestones &amp; emphasis</h3>
+            <p>Zero-duration <code>\Milestone</code> diamonds and automatic zero-slack critical path calculation with customizable <code>critical color</code> and <code>critical fill</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Examples</h2>
+        <p class="sec-sub">Rendered directly from the standalone LaTeX sources in <code>examples/</code>.</p>
+
+        <h3>AON / PDM software project network</h3>
+        <pre><code>\begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+  \PertActivity[at={(0,0)}]{A}{Requirements}{4}{}
+  \PertActivity[at={(4.7,1.55)}]{B}{Architecture}{5}{A}
+  \PertActivity[at={(4.7,-1.55)}]{C}{UI Prototype}{3}{A}
+  \PertActivity[at={(9.4,1.55)}]{D}{Backend API}{7}{B}
+  \PertActivity[at={(9.4,-1.55)}]{E}{Frontend App}{5}{B,C}
+  \PertActivity[at={(14.1,0)}]{F}{Integration}{4}{D,E}
+  \PertActivity[at={(18.8,0)}]{G}{Deployment}{2}{F}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="ex-aon.png" alt="AON/PDM software project network with ES/EF/LS/LF/slack and critical path">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-pertcpm}
+\begin{document}
+\begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+  \PertActivity[at={(0,0)}]{A}{Requirements}{4}{}
+  \PertActivity[at={(4.7,1.55)}]{B}{Architecture}{5}{A}
+  \PertActivity[at={(4.7,-1.55)}]{C}{UI Prototype}{3}{A}
+  \PertActivity[at={(9.4,1.55)}]{D}{Backend API}{7}{B}
+  \PertActivity[at={(9.4,-1.55)}]{E}{Frontend App}{5}{B,C}
+  \PertActivity[at={(14.1,0)}]{F}{Integration}{4}{D,E}
+  \PertActivity[at={(18.8,0)}]{G}{Deployment}{2}{F}
+\end{pertnet}
+\end{document}</code></pre></details></div>
+
+        <h3 style="margin-top:32px;">Classic PERT Activity-on-Arrow network</h3>
+        <pre><code>\begin{pertaoa}[critical color=red!65!orange!90!black,critical fill=orange!8]
+  \PertEvent[at={(0,0)}]{1}{}
+  \PertEvent[at={(3.8,2.0)}]{2}{}
+  \PertEvent[at={(3.8,-2.0)}]{3}{}
+  \PertEvent[at={(8.0,2.0)}]{4}{}
+  \PertEvent[at={(8.0,-2.0)}]{5}{}
+  \PertEvent[at={(11.8,0)}]{6}{}
+
+  \PertArrow[label pos=nw]{1}{2}{A}{4}
+  \PertArrow[label pos=sw]{1}{3}{B}{5}
+  \PertDummy[label=\textit{dummy},label pos=e]{2}{3}
+  \PertArrow[label pos=n]{2}{4}{C}{6}
+  \PertArrow[label pos=s]{3}{5}{D}{6}
+  \PertArrow[label pos=ne]{4}{6}{E}{3}
+  \PertArrow[label pos=se]{5}{6}{F}{4}
+\end{pertaoa}</code></pre>
+        <div class="fig"><img src="ex-aoa.png" alt="Classic PERT Activity-on-Arrow network with numbered events, durations, dummy activity, and critical path">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-pertcpm}
+\begin{document}
+\begin{pertaoa}[critical color=red!65!orange!90!black,critical fill=orange!8]
+  \PertEvent[at={(0,0)}]{1}{}
+  \PertEvent[at={(3.8,2.0)}]{2}{}
+  \PertEvent[at={(3.8,-2.0)}]{3}{}
+  \PertEvent[at={(8.0,2.0)}]{4}{}
+  \PertEvent[at={(8.0,-2.0)}]{5}{}
+  \PertEvent[at={(11.8,0)}]{6}{}
+
+  \PertArrow[label pos=nw]{1}{2}{A}{4}
+  \PertArrow[label pos=sw]{1}{3}{B}{5}
+  \PertDummy[label=\textit{dummy},label pos=e]{2}{3}
+  \PertArrow[label pos=n]{2}{4}{C}{6}
+  \PertArrow[label pos=s]{3}{5}{D}{6}
+  \PertArrow[label pos=ne]{4}{6}{E}{3}
+  \PertArrow[label pos=se]{5}{6}{F}{4}
+\end{pertaoa}
+\end{document}</code></pre></details></div>
+
+        <h3 style="margin-top:32px;">Schedule network with milestones and PDM lags</h3>
+        <pre><code>\begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+  \Milestone[at={(0,0)}]{M0}{Kickoff}{}
+  \PertActivity[at={(4.1,1.65)}]{A}{Design}{6}{M0}
+  \PertActivity[at={(9.2,1.65)}]{B}{Backend}{8}{}
+  \PertActivity[at={(4.1,-1.65)}]{C}{Docs}{5}{M0}
+  \PertActivity[at={(9.2,-1.65)}]{D}{QA Sign-off}{4}{C}
+  \Milestone[at={(14.2,0)}]{M1}{Release}{D}
+
+  \PertDepends[type=SS,lag=3,offset=5mm]{A}{B}{}
+  \PertDepends[type=FF,lag=2,offset=5.5mm]{B}{D}{}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="ex-milestones.png" alt="Project schedule network with milestones, SS and FF lags, and critical path">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-pertcpm}
+\begin{document}
+\begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+  \Milestone[at={(0,0)}]{M0}{Kickoff}{}
+  \PertActivity[at={(4.1,1.65)}]{A}{Design}{6}{M0}
+  \PertActivity[at={(9.2,1.65)}]{B}{Backend}{8}{}
+  \PertActivity[at={(4.1,-1.65)}]{C}{Docs}{5}{M0}
+  \PertActivity[at={(9.2,-1.65)}]{D}{QA Sign-off}{4}{C}
+  \Milestone[at={(14.2,0)}]{M1}{Release}{D}
+
+  \PertDepends[type=SS,lag=3,offset=5mm]{A}{B}{}
+  \PertDepends[type=FF,lag=2,offset=5.5mm]{B}{D}{}
+\end{pertnet}
+\end{document}</code></pre></details></div>
+
+        <h3 style="margin-top:32px;">Pure black-and-white (<code>monochrome</code>)</h3>
+        <pre><code>\begin{pertnet}[monochrome]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+  \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+\end{pertnet}</code></pre>
+        <div class="fig"><img src="ex-monochrome.png" alt="Pure black-and-white PERT/CPM network with critical path shown by line weight">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pertcpm}
+\begin{document}
+\begin{pertnet}[monochrome]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+  \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+\end{pertnet}
+\end{document}</code></pre></details></div>
+      </div>
+    </section>
+
+    <section class="alt" id="languages">
+      <div class="wrap">
+        <h2 class="sec-title">Two-language architecture</h2>
+        <p class="sec-sub">Write concise activity, milestone, and event declarations in the easy language (<code>pertnet</code>, <code>pertaoa</code>), or use the underlying TikZ styles (<code>pert box</code>, <code>pert box 6</code>, <code>pert milestone</code>, <code>pert event</code>, <code>pert critical</code>, <code>pert dummy</code>) directly.</p>
+        <div class="cards-2">
+          <article class="card">
+            <span class="pill-tag">Layer 1</span>
+            <h3>Easy language</h3>
+            <p>Declarative <code>pertnet</code> and <code>pertaoa</code> environments automatically compute forward/backward passes, total slack, and critical path edges.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">Layer 2</span>
+            <h3>TikZ language</h3>
+            <p>Populated with <code>\PertBoxValues</code> and <code>\PertEventValues</code>, every node and arrow style works inside any plain <code>tikzpicture</code> for full layout control.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Install &amp; source</h2>
+        <p class="sec-sub">Everything comes from one literate source, <code>modeltex-pertcpm.dtx</code>. Run <code>latex modeltex-pertcpm.ins</code> to generate <code>modeltex-pertcpm.sty</code>, and <code>lualatex modeltex-pertcpm.dtx</code> to typeset the manual. Requires <code>modeltex-base</code>. License: LPPL 1.3c.</p>
+        <pre><code>latex modeltex-pertcpm.ins
+lualatex modeltex-pertcpm.dtx</code></pre>
+      </div>
+    </section>
+
+    <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Load the package in the preamble. The example below uses <code>\Milestone</code>, <code>\PertActivity</code>, <code>\PertDepends</code>, <code>lag</code>.</p>
+        <pre><code>\usepackage{modeltex-pertcpm}
+
+\begin{pertnet}[monochrome]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+  \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+\end{pertnet}</code></pre>
+        <p><a href="manual.pdf">Full command list in the manual</a></p>
+      </div>
+    </section>
+  
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">References, Standards &amp; Tools</h2>
+        <ul>
+          <li><strong>Project Management Institute (2021)</strong>. <em>A Guide to the Project Management Body of Knowledge (PMBOK Guide)</em>, 7th ed. Newtown Square, PA: PMI (no DOI) &mdash; <a href="https://www.pmi.org/pmbok-guide-standards" target="_blank" rel="noopener">PMI Standards &#x2197;</a></li>
+          <li><strong>Kelley, James E., Jr., and Morgan R. Walker (1959)</strong>. &ldquo;Critical-Path Planning and Scheduling.&rdquo; <em>Proceedings of the Eastern Joint IRE-AIEE-ACM Computer Conference</em>: 160&ndash;173 (no DOI).</li>
+          <li><strong>Object Management Group (2015)</strong>. <em>Diagram Definition (DD)</em>, Version 1.1 (<code>formal/2015-06-01</code>) (no DOI) &mdash; <a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG DD 1.1 Specification &#x2197;</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>
