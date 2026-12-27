@@ -25,10 +25,11 @@ ModelTeX maintains all packages as independent modules in [packages/](packages/)
 - [Development instructions](AGENTS.md) · [OMG DD architecture](OMGDD.md) · [Backlog](TODOLIST.md)
 - [Build and verification tools](tools/)
 - [Source provenance and migration lock](migration/source-lock.json)
+- [Verified legacy archive and central Pages cutover](migration/LEGACY_BACKUP.md).
 
 ## Local development
 
-Clone the monorepository, switch to a short feature branch, and modify only the appropriate package directory. Run the shared verification tools; each module retains its own source, tests, examples and documentation. The migration branch is experimental; only merge after validation and review.
+Clone the monorepository, switch to a short feature branch, and modify only the appropriate package directory. Run the shared verification tools; each module retains its own source, tests, examples and documentation. The monorepository is the canonical source. Merge feature and fix branches only after validation and review.
 
 ```sh
 python tools/build_site.py --output .build/preview/ModelTeX --preview --strict
@@ -37,7 +38,7 @@ python tools/verify_packages.py --engine pdflatex
 python tools/verify_packages.py --engine lualatex
 ```
 
-Build preview: open `http://localhost:8765/ModelTeX/` after starting the local server (see the migration document). The production website is deployed centrally from main after approval.
+Build preview: open `http://localhost:8765/ModelTeX/` after starting the local server (see the migration document). The production website is built and deployed automatically from main following relevant changes.
 
 ## Author
 
