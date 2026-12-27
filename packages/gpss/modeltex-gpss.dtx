@@ -1,0 +1,430 @@
+% \iffalse meta-comment
+%
+% modeltex-gpss.dtx -- GPSS Block Diagrams (Gordon 1961 / Schriber 1974) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  tex -interaction=nonstopmode modeltex-gpss.ins
+%      to generate modeltex-gpss.sty and modeltex-gpss-tests.tex.
+% Run  pdflatex -interaction=nonstopmode modeltex-gpss.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-gpss}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-gpss.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-gpss.sty}
+% \title{The \textsf{modeltex-gpss} package\\\large GPSS Discrete-Event Simulation Block Diagrams over OMG DD 1.1, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-gpss} implements \textbf{GPSS (General Purpose Simulation
+% System)} block diagrams in LaTeX and TikZ on top of \textsf{modeltex-base}
+% (OMG Diagram Definition~1.1, v0.7.1+). Grounded in Geoffrey Gordon's seminal
+% paper (\emph{A General Purpose Systems Simulation Program}, AFIPS EJCC 1961,
+% DOI \texttt{10.1145/1460764.1460768}) and Thomas J.~Schriber's classic
+% \emph{Simulation Using GPSS} (1974), it provides authentic GPSS block shapes
+% for \texttt{GENERATE}, \texttt{QUEUE}, \texttt{DEPART}, \texttt{SEIZE},
+% \texttt{RELEASE}, \texttt{ADVANCE}, \texttt{ENTER}, \texttt{LEAVE},
+% \texttt{TRANSFER}, \texttt{TEST}, \texttt{GATE}, \texttt{SPLIT},
+% \texttt{ASSIGN}, \texttt{TABULATE}, and \texttt{TERMINATE}, with symbolic
+% location labels (\texttt{loc=}), side comments (\texttt{comment=}),
+% sequential chains (\cs{GPSSChain}), routed flows (\cs{GPSSFlow}), local/global
+% color customization, and strict \texttt{monochrome} print output on both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Models and Examples}
+%
+% \subsection{Classic Barbershop (Joe's Barber Shop — Single-Server Facility)}
+%
+% \begin{center}
+% \diagramfit[0.52\linewidth]{%
+% \begin{gpssdiagram}[title={Joe's Barber Shop --- Classic GPSS Single-Server Model}]
+%   \GPSSGenerate[at={(0,0)},operands={18,6},comment={Customers arrive}]{g1}
+%   \GPSSQueue[at={(0,-1.35)},operands={JOEQ},comment={Wait in line}]{q1}
+%   \GPSSSeize[at={(0,-2.70)},operands={JOE},comment={Engage barber}]{s1}
+%   \GPSSDepart[at={(0,-4.05)},operands={JOEQ},comment={Leave waiting line}]{d1}
+%   \GPSSAdvance[at={(0,-5.40)},operands={16,4},comment={Haircut duration}]{a1}
+%   \GPSSRelease[at={(0,-6.75)},operands={JOE},comment={Free barber}]{r1}
+%   \GPSSTerminate[at={(0,-8.10)},operands={1},comment={Customer leaves}]{t1}
+%   \GPSSChain{g1,q1,s1,d1,a1,r1,t1}
+% \end{gpssdiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Print Edition (Pure Black and White)}
+%
+% \begin{center}
+% \diagramfit[0.64\linewidth]{%
+% \begin{gpssdiagram}[monochrome,title={Monochrome GPSS Multi-Server Storage (Print Edition)}]
+%   \GPSSGenerate[at={(0,0)},operands={10,3}]{g1}
+%   \GPSSEnter[at={(0,-1.35)},operands={TUGS,2}]{e1}
+%   \GPSSAdvance[at={(0,-2.70)},operands={25,5}]{a1}
+%   \GPSSLeave[at={(0,-4.05)},operands={TUGS,2}]{l1}
+%   \GPSSTerminate[at={(0,-5.40)},operands={1}]{t1}
+%   \GPSSChain{g1,e1,a1,l1,t1}
+% \end{gpssdiagram}}
+% \end{center}
+%
+% \section{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and OMG DD Registration}
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-gpss}[2026/12/26 v0.1.0 GPSS Block Diagrams for ModelTeX]
+\RequirePackage{modeltex-base}[2026/12/26]
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.symbols,shapes.misc}
+
+\definecolor{gpss@ink}{HTML}{0F172A}
+\definecolor{gpss@edge}{HTML}{334155}
+\definecolor{gpss@gen}{HTML}{059669}
+\definecolor{gpss@term}{HTML}{DC2626}
+\definecolor{gpss@queue}{HTML}{0284C7}
+\definecolor{gpss@fac}{HTML}{D97706}
+\definecolor{gpss@stor}{HTML}{7C3AED}
+\definecolor{gpss@adv}{HTML}{0F766E}
+\definecolor{gpss@ctrl}{HTML}{BE123C}
+\definecolor{gpss@stat}{HTML}{475569}
+\definecolor{gpss@titledraw}{HTML}{CBD5E1}
+\definecolor{gpss@titlefill}{HTML}{F8FAFC}
+
+\def\gpss@dmono{0}
+\def\gpss@apply@mono{\def\gpss@dmono{1}}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \gpss_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\gpss@apply@mono} }
+\cs_new_eq:NN \gpss@sync@mono \gpss_sync_mono:
+\ModelTeXDeclareDiagramKind{gpss/blocks}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\gpss@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{gpss/block}{}
+\ModelTeXDeclareStyle{gpss/flow}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Styles and Environment (\texttt{gpssdiagram})}
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  gpss title/.style={
+    draw=gpss@titledraw,fill=gpss@titlefill,text=gpss@ink,rounded corners=3pt,
+    line width=0.75pt,inner xsep=6pt,inner ysep=2.5pt,
+    font=\sffamily\bfseries\footnotesize
+  },
+  gpss flow/.style={
+    line width=1.05pt,draw=gpss@edge,-{Stealth[length=2.4mm,width=1.8mm]},
+    rounded corners=3pt
+  },
+  gpss op/.style={font=\ttfamily\bfseries\scriptsize,text=gpss@ink},
+  gpss arg/.style={font=\ttfamily\scriptsize,text=gpss@ink!85},
+  gpss loc/.style={
+    font=\ttfamily\bfseries\scriptsize,text=gpss@ink,
+    draw=gpss@ink!45,fill=white,rounded corners=2pt,inner xsep=3pt,inner ysep=1.5pt
+  },
+  gpss cmt/.style={font=\sffamily\scriptsize\itshape,text=gpss@ink!75},
+  gpss elbl/.style={
+    font=\sffamily\scriptsize,text=gpss@ink,
+    fill=white,fill opacity=0.9,text opacity=1,inner sep=1.5pt,rounded corners=1.5pt
+  }
+}
+
+\def\gpss@dname{}\def\gpss@dtitle{}\def\gpss@drest{}
+\pgfqkeys{/gpss/diagram}{
+  name/.store in=\gpss@dname,
+  title/.store in=\gpss@dtitle,
+  monochrome/.code={\gpss@apply@mono},
+  .unknown/.code={\modeltex@appendopt\gpss@drest{#1}}}
+\def\gpss@begin@env#1{%
+  \begingroup
+  \def\gpss@dname{}\def\gpss@dtitle{}\def\gpss@dmono{0}\def\gpss@drest{}%
+  \pgfqkeys{/gpss/diagram}{#1}%
+  \edef\gpss@mtargs{kind=gpss/blocks%
+    \ifx\gpss@dname\@empty\else,name=\gpss@dname\fi
+    \ifnum\gpss@dmono=1 ,monochrome\fi
+    \ifx\gpss@drest\@empty\else\unexpanded\expandafter{\gpss@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\gpss@mtargs]}
+\def\gpss@end@env{%
+  \ifx\gpss@dtitle\@empty\else
+    \edef\gpss@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\gpss@draw@title{\unexpanded\expandafter{\gpss@dtitle}}}}%
+    \gpss@mktitle
+  \fi
+  \endmodeltexdiagram\endgroup}
+\def\gpss@draw@title#1{%
+  \gpss@sync@mono
+  \ifnum\gpss@dmono=1\relax
+    \node[gpss title,anchor=south,yshift=9pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[gpss title,anchor=south,yshift=9pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{gpssdiagram}{O{}}
+  {\gpss@begin@env{#1}}
+  {\gpss@end@env}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Canonical GPSS Block Shapes (15 Standard Blocks)}
+%
+%    \begin{modeltexmanualcode}
+\def\gpss@bat{(0,0)}\def\gpss@bops{}\def\gpss@bloc{}\def\gpss@bcmt{}
+\def\gpss@bcol{}\def\gpss@bfill{}\def\gpss@bw{2.65cm}\def\gpss@bh{0.82cm}
+\pgfqkeys{/gpss/block}{
+  at/.store in=\gpss@bat,
+  operands/.store in=\gpss@bops,
+  args/.store in=\gpss@bops,
+  loc/.store in=\gpss@bloc,
+  label/.store in=\gpss@bloc,
+  comment/.store in=\gpss@bcmt,
+  color/.store in=\gpss@bcol,
+  fill/.store in=\gpss@bfill,
+  width/.store in=\gpss@bw,
+  height/.store in=\gpss@bh}
+
+% Generic GPSS block renderer: #1=kind, #2=keyword, #3=default color, #4=opts, #5=id
+\def\gpss@draw@block#1#2#3#4#5{%
+  \begingroup
+  \gpss@sync@mono
+  \def\gpss@bat{(0,0)}\def\gpss@bops{}\def\gpss@bloc{}\def\gpss@bcmt{}%
+  \def\gpss@bcol{}\def\gpss@bfill{}\def\gpss@bw{2.65cm}\def\gpss@bh{0.82cm}%
+  \pgfqkeys{/gpss/block}{#4}%
+  \edef\gpss@dc{\ifnum\gpss@dmono=1 black\else\ifx\gpss@bcol\@empty #3\else\gpss@bcol\fi\fi}%
+  \edef\gpss@fc{\ifnum\gpss@dmono=1 white\else\ifx\gpss@bfill\@empty \gpss@dc!10\else\gpss@bfill\fi\fi}%
+  \edef\gpss@tc{\ifnum\gpss@dmono=1 black\else gpss@ink\fi}%
+  \ModelTeXPlaceCoordinate{\gpss@bat}{gpss@pos}%
+  \edef\gpss@shapeopt{\csname gpss@sh@#1\endcsname}%
+  \tikzset{gpss@tmpb/.style/.expanded={draw=\gpss@dc,fill=\gpss@fc,line width=1.0pt,
+    minimum width=\gpss@bw,minimum height=\gpss@bh,inner xsep=5pt,inner ysep=3pt,
+    align=center,\gpss@shapeopt}}%
+  \node[gpss@tmpb] (#5) at (gpss@pos) {%
+    {\ttfamily\bfseries\scriptsize\color{\gpss@dc}#2}%
+    \ifx\gpss@bops\@empty\else\\[-1pt]{\ttfamily\scriptsize\color{\gpss@tc}\gpss@bops}\fi};
+  % Extra decorative bars for ENTER/LEAVE (Storage) and TABULATE
+  \csname gpss@dec@#1\endcsname{#5}{\gpss@dc}%
+  % Optional symbolic GPSS location label on the left
+  \ifx\gpss@bloc\@empty\else
+    \node[gpss loc,text=\gpss@tc,draw=\gpss@dc!60,left=7pt of #5.west] (#5@loc) {\gpss@bloc};
+    \draw[\gpss@dc!60,line width=0.65pt] (#5@loc.east) -- (#5.west);
+  \fi
+  % Optional side comment on the right
+  \ifx\gpss@bcmt\@empty\else
+    \node[gpss cmt,text=\gpss@tc,right=8pt of #5.east] {\gpss@bcmt};
+  \fi
+  \endgroup}
+
+% Shape mappings per GPSS block category
+\def\gpss@sh@generate{trapezium,trapezium left angle=72,trapezium right angle=72,trapezium stretches=true}
+\def\gpss@sh@terminate{trapezium,trapezium left angle=108,trapezium right angle=108,trapezium stretches=true}
+\def\gpss@sh@queue{signal,signal to=east,signal pointer angle=120}
+\def\gpss@sh@depart{signal,signal to=west,signal pointer angle=120}
+\def\gpss@sh@seize{rounded rectangle}
+\def\gpss@sh@release{rounded rectangle}
+\def\gpss@sh@advance{chamfered rectangle,chamfered rectangle xsep=7pt,chamfered rectangle ysep=4pt}
+\def\gpss@sh@enter{rectangle,rounded corners=1.5pt}
+\def\gpss@sh@leave{rectangle,rounded corners=1.5pt}
+\def\gpss@sh@transfer{diamond,aspect=2.3,inner xsep=2pt,inner ysep=1pt}
+\def\gpss@sh@test{chamfered rectangle,chamfered rectangle xsep=9pt,chamfered rectangle ysep=5pt}
+\def\gpss@sh@gate{chamfered rectangle,chamfered rectangle xsep=9pt,chamfered rectangle ysep=5pt}
+\def\gpss@sh@split{rectangle,rounded corners=3pt}
+\def\gpss@sh@assign{signal,signal to=east,signal pointer angle=105}
+\def\gpss@sh@tabulate{rectangle,rounded corners=1pt}
+
+% Optional internal decorations (double side bars for Storage ENTER/LEAVE, bottom rule for TABULATE)
+\def\gpss@dec@generate#1#2{}
+\def\gpss@dec@terminate#1#2{}
+\def\gpss@dec@queue#1#2{}
+\def\gpss@dec@depart#1#2{}
+\def\gpss@dec@seize#1#2{}
+\def\gpss@dec@release#1#2{}
+\def\gpss@dec@advance#1#2{}
+\def\gpss@dec@enter#1#2{%
+  \draw[#2,line width=0.8pt] ($(#1.north west)+(4pt,0)$) -- ($(#1.south west)+(4pt,0)$)
+    ($(#1.north east)+(-4pt,0)$) -- ($(#1.south east)+(-4pt,0)$);}
+\let\gpss@dec@leave\gpss@dec@enter
+\def\gpss@dec@transfer#1#2{}
+\def\gpss@dec@test#1#2{}
+\def\gpss@dec@gate#1#2{}
+\def\gpss@dec@split#1#2{%
+  \draw[#2,line width=0.75pt] ($(#1.north west)+(0,-2pt)$) -- ($(#1.north east)+(0,-2pt)$);}
+\def\gpss@dec@assign#1#2{}
+\def\gpss@dec@tabulate#1#2{%
+  \draw[#2,line width=0.75pt] ($(#1.south west)+(0,2.2pt)$) -- ($(#1.south east)+(0,2.2pt)$);}
+
+% Public block commands
+\def\gpss@mkblock#1#2#3#4{% #1=cmd, #2=kind, #3=keyword, #4=defcolor
+  \NewDocumentCommand#1{O{} m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageNode{##2}{\gpss@draw@block{#2}{#3}{#4}{##1}{##2}}}
+      {\gpss@draw@block{#2}{#3}{#4}{##1}{##2}}}}
+
+\gpss@mkblock\GPSSGenerate{generate}{GENERATE}{gpss@gen}
+\gpss@mkblock\GPSSTerminate{terminate}{TERMINATE}{gpss@term}
+\gpss@mkblock\GPSSQueue{queue}{QUEUE}{gpss@queue}
+\gpss@mkblock\GPSSDepart{depart}{DEPART}{gpss@queue}
+\gpss@mkblock\GPSSSeize{seize}{SEIZE}{gpss@fac}
+\gpss@mkblock\GPSSRelease{release}{RELEASE}{gpss@fac}
+\gpss@mkblock\GPSSAdvance{advance}{ADVANCE}{gpss@adv}
+\gpss@mkblock\GPSSEnter{enter}{ENTER}{gpss@stor}
+\gpss@mkblock\GPSSLeave{leave}{LEAVE}{gpss@stor}
+\gpss@mkblock\GPSSTransfer{transfer}{TRANSFER}{gpss@ctrl}
+\gpss@mkblock\GPSSTest{test}{TEST}{gpss@ctrl}
+\gpss@mkblock\GPSSGate{gate}{GATE}{gpss@ctrl}
+\gpss@mkblock\GPSSSplit{split}{SPLIT}{gpss@stor}
+\gpss@mkblock\GPSSAssign{assign}{ASSIGN}{gpss@stat}
+\gpss@mkblock\GPSSTabulate{tabulate}{TABULATE}{gpss@stat}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Transaction Flows (\cs{GPSSFlow}) and Chains (\cs{GPSSChain})}
+%
+%    \begin{modeltexmanualcode}
+\def\gpss@frt{straight}\def\gpss@flbl{}\def\gpss@fpos{0.5}\def\gpss@fcol{}\def\gpss@fdash{0}\def\gpss@frest{}
+\pgfqkeys{/gpss/flow}{
+  route/.store in=\gpss@frt,
+  label/.store in=\gpss@flbl,
+  pos/.store in=\gpss@fpos,
+  color/.store in=\gpss@fcol,
+  dashed/.code={\def\gpss@fdash{1}},
+  .unknown/.code={\modeltex@appendopt\gpss@frest{#1}}}
+\def\gpss@rt@hv{hv}\def\gpss@rt@vh{vh}
+
+\def\gpss@draw@flow#1#2#3{% #1=opts, #2=from, #3=to
+  \begingroup
+  \gpss@sync@mono
+  \def\gpss@frt{straight}\def\gpss@flbl{}\def\gpss@fpos{0.5}\def\gpss@fcol{}\def\gpss@fdash{0}\def\gpss@frest{}%
+  \pgfqkeys{/gpss/flow}{#1}%
+  \edef\gpss@ec{\ifnum\gpss@dmono=1 black\else\ifx\gpss@fcol\@empty gpss@edge\else\gpss@fcol\fi\fi}%
+  \edef\gpss@tc{\ifnum\gpss@dmono=1 black\else gpss@ink\fi}%
+  \tikzset{gpss@tmpf/.style/.expanded={gpss flow,draw=\gpss@ec\ifnum\gpss@fdash=1 ,dashed\fi\unexpanded\expandafter{\gpss@frest}}}%
+  \ifx\gpss@frt\gpss@rt@hv
+    \ifx\gpss@flbl\@empty
+      \draw[gpss@tmpf] (#2) -| (#3);
+    \else
+      \draw[gpss@tmpf] (#2) -| node[gpss elbl,text=\gpss@tc,pos=\gpss@fpos] {\gpss@flbl} (#3);
+    \fi
+  \else\ifx\gpss@frt\gpss@rt@vh
+    \ifx\gpss@flbl\@empty
+      \draw[gpss@tmpf] (#2) |- (#3);
+    \else
+      \draw[gpss@tmpf] (#2) |- node[gpss elbl,text=\gpss@tc,pos=\gpss@fpos] {\gpss@flbl} (#3);
+    \fi
+  \else
+    \ifx\gpss@flbl\@empty
+      \draw[gpss@tmpf] (#2) -- (#3);
+    \else
+      \draw[gpss@tmpf] (#2) -- node[gpss elbl,text=\gpss@tc,pos=\gpss@fpos] {\gpss@flbl} (#3);
+    \fi
+  \fi\fi
+  \endgroup}
+\NewDocumentCommand\GPSSFlow{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\gpss@draw@flow{#1}{#2}{#3}}}
+    {\gpss@draw@flow{#1}{#2}{#3}}}
+
+\ExplSyntaxOn
+\tl_new:N \l__gpss_prev_tl
+\cs_new_protected:Npn \gpss_draw_chain:nn #1#2
+  {
+    \tl_clear:N \l__gpss_prev_tl
+    \clist_map_inline:nn {#2}
+      {
+        \tl_if_empty:NF \l__gpss_prev_tl
+          {
+            \use:x { \exp_not:N \GPSSFlow [#1] {\l__gpss_prev_tl} {##1} }
+          }
+        \tl_set:Nn \l__gpss_prev_tl {##1}
+      }
+    \tl_clear:N \l__gpss_prev_tl
+  }
+\cs_new_eq:NN \gpss@draw@chain \gpss_draw_chain:nn
+\ExplSyntaxOff
+\NewDocumentCommand\GPSSChain{O{} m}{\gpss@draw@chain{#1}{#2}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+% \fi
+%
+% \section{Regression Test Suite}
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{modeltex-gpss}
+\begin{document}
+
+\section*{Test 1: Joe's Barber Shop (Single-Server Facility)}
+\begin{gpssdiagram}[title={Test 1: Single-Server Facility}]
+  \GPSSGenerate[at={(0,0)},operands={18,6},comment={Arrive}]{g1}
+  \GPSSQueue[at={(0,-1.35)},operands={JOEQ}]{q1}
+  \GPSSSeize[at={(0,-2.70)},operands={JOE}]{s1}
+  \GPSSDepart[at={(0,-4.05)},operands={JOEQ}]{d1}
+  \GPSSAdvance[at={(0,-5.40)},operands={16,4}]{a1}
+  \GPSSRelease[at={(0,-6.75)},operands={JOE}]{r1}
+  \GPSSTerminate[at={(0,-8.10)},operands={1}]{t1}
+  \GPSSChain{g1,q1,s1,d1,a1,r1,t1}
+\end{gpssdiagram}
+
+\section*{Test 2: Storage, Transfer, Split, Assign, Tabulate \& Monochrome}
+\begin{gpssdiagram}[monochrome,title={Test 2: Monochrome Storage \& Branching}]
+  \GPSSGenerate[at={(0,0)},operands={10,3}]{g1}
+  \GPSSEnter[at={(0,-1.35)},operands={TUGS,2}]{e1}
+  \GPSSAdvance[at={(0,-2.70)},operands={25,5}]{a1}
+  \GPSSLeave[at={(0,-4.05)},operands={TUGS,2}]{l1}
+  \GPSSTransfer[at={(0,-5.50)},operands={.2,,REWK}]{tr1}
+  \GPSSTabulate[at={(0,-7.0)},operands={TIME}]{tb1}
+  \GPSSTerminate[at={(0,-8.35)},operands={1}]{t1}
+  \GPSSAssign[at={(4.0,-5.50)},loc={REWK},operands={1,1}]{as1}
+  \GPSSChain{g1,e1,a1,l1,tr1,tb1,t1}
+  \GPSSFlow[label={20\%}]{tr1.east}{as1.west}
+  \GPSSFlow[route=vh]{as1.north}{a1.east}
+\end{gpssdiagram}
+
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

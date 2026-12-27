@@ -1,0 +1,115 @@
+%%
+%% This is file `modeltex-timing-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-timing.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-timing-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-timing.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-timing}
+\begin{document}
+\begin{timingdiagram}[name=timing-basic-bus,ticks=8,title={Basic Bus \& Sub-Anchor Check}]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{8}
+  \TimingSignal[row=1]{req}{REQ}{0,0,1,1,1,0,0,0}
+  \TimingSignal[row=2]{ack}{ACK}{0/3, 1/3, 0/2}
+  \TimingBus[row=3]{data}{DATA[7:0]}{x/2, 0xA4/3, 0x5F/2, z/1}
+  \ModelTeXViewAnnotation{%
+    \draw[opacity=0] (clk-t2) -- (req-t3) -- (data-t4);%
+  }
+\end{timingdiagram}
+\typeout{TIMING TEST basic-bus passed}
+
+\begin{timingdiagram}[name=timing-hz-x,ticks=6,unit=1.1cm,row sep=1.35cm,wave height=0.66cm,slope=0.14cm,guides=false,tick labels=bottom]
+  \TimingClock[row=0,edge=down]{clk}{CLK}{6}
+  \TimingSignal[row=1]{sig}{SIG}{0, z, Z, x, X, 1}
+  \TimingBus[row=2]{bus}{BUS[15:0]}{Z/1, X/1, ADDR0/2, x/1, z/1}
+  \TimingGuide[label={$t_{\text{sample}}$},label pos=top]{3.5}
+\end{timingdiagram}
+\typeout{TIMING TEST hz-x passed}
+
+\begin{timingdiagram}[name=timing-measure-trigger,ticks=6,unit=1.15cm,row sep=1.35cm]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{6}
+  \TimingSignal[row=1]{d}{D}{0/2.2, 1/1.5, x/0.8, 0/1.5}
+  \TimingSignal[row=2]{q}{Q}{x/1.0, 0/2.4, 1/2.6}
+  \TimingMeasure[pos=above,from=d,to=clk]{2.2}{3.0}{$t_{\text{su}}$}
+  \TimingMeasure[pos=above,from=clk,to=d]{3.0}{3.7}{$t_{\text{h}}$}
+  \TimingMeasure[pos=below,from=clk,to=q]{3.0}{3.4}{$t_{\text{cq}}$}
+  \TimingMeasure[y=-1.95]{1.0}{2.2}{$t_{\text{idle}}$}
+  \TimingTrigger[bend left=22]{clk}{3.0}{q}{3.4}{}
+  \TimingTrigger[bend right=18]{d}{2.2}{q}{3.4}{prop}
+  \TimingTrigger[straight]{clk}{1.0}{q}{1.0}{}
+\end{timingdiagram}
+\typeout{TIMING TEST measure-trigger passed}
+
+\begin{timingdiagram}[monochrome,name=timing-mono,ticks=7]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{7}
+  \TimingSignal[row=1]{req}{REQ}{0/1, 1/3, x/1, z/2}
+  \TimingBus[row=2]{dat}{DATA}{z/1, x/1.4, 0x3C/2.6, z/2}
+  \TimingGuide[label={edge}]{1}
+  \TimingTrigger[bend left=18]{clk}{1.0}{dat}{2.4}{launch}
+  \TimingMeasure[pos=below,from=clk,to=dat]{1.0}{2.4}{$t_{\text{pd}}$}
+\end{timingdiagram}
+\begingroup
+\ModelTeXSetStyle{timing/bus}{fill=yellow!15,draw=orange!80!black}
+\ModelTeXSetStyle{timing/trigger}{draw=purple,thick}
+\begin{timingdiagram}[name=timing-restyle,ticks=4]
+  \TimingClock[row=0,edge=up]{clk}{CLK}{4}
+  \TimingBus[row=1]{b}{B}{x/1, D0/2, z/1}
+  \TimingTrigger{clk}{1}{b}{1}{go}
+\end{timingdiagram}
+\endgroup
+\begin{timingdiagram}[name=timing-default-after,ticks=4]
+  \TimingClock[row=0]{clk}{CLK}{4}
+  \TimingBus[row=1]{b}{B}{D0/2, D1/2}
+\end{timingdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{TIMING TEST mono-iso passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{timingdiagram}[name=timing-invalid,ticks=4]
+  \TimingClock[row=0]{clk}{CLK}{4}
+  \TimingSignal[row=1]{clk}{DupLane}{0,1,0,1}
+  \TimingSignal[row=2]{bad!id}{BadID}{0,1,0,1}
+  \TimingSignal[row=3,model=missing_dom]{s1}{S1}{0,1,0,1}
+  \TimingTrigger{clk}{1}{missing_lane}{2}{bad}
+  \TimingMeasure[from=missing_lane,to=clk]{1}{2}{$t$}
+\end{timingdiagram}
+\endgroup
+\begin{timingdiagram}[name=timing-omgdd,ticks=5]
+  \ModelTeXModelElement{dom-clk}{ClockSource}{SystemClock}
+  \ModelTeXModelElement{dom-bus}{DataBus}{MemData}
+  \TimingClock[model=dom-clk,row=0,edge=up]{clk}{CLK}{5}
+  \TimingBus[model=dom-bus,row=1]{dbus}{DBUS}{z/1, 0xFF/3, z/1}
+  \ModelTeXViewPort{clk}{out}{east}
+  \ModelTeXViewPort{dbus}{in}{west}
+  \TimingTrigger[bend left=18]{clk}{1.0}{dbus}{1.0}{latch}
+\end{timingdiagram}
+\typeout{TIMING TEST validation-omgdd passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-timing-tests.tex'.

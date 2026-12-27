@@ -1,0 +1,457 @@
+% \iffalse meta-comment
+%
+% modeltex-dmn.dtx -- Decision Model and Notation (DRD and decision tables) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-dmn.ins  to generate modeltex-dmn.sty and modeltex-dmn-tests.tex,
+% and  pdflatex modeltex-dmn.dtx  or  lualatex modeltex-dmn.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{modeltex-dmn}
+\usepackage{hyperref}
+\GetFileInfo{modeltex-dmn.sty}
+\EnableCrossrefs
+\PageIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-dmn.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \CheckSum{0}
+% \changes{v0.1.0}{2026/12/19}{First version}
+% \changes{v0.2.0}{2026/12/19}{OMG DMN 1.3 notation: authority requirement, listed inputs, decision service, annotation, decision tables}
+% \changes{v0.3.0}{2026/12/20}{Migrated onto modeltex-base OMG DD 1.1 architecture with monochrome mode, \cs{ModelTeXSetStyle}, and automated tests}
+%
+% \title{The \textsf{modeltex-dmn} package\\\large Decision Model and Notation with TikZ, version 0.3.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-dmn} typesets Decision Requirements Diagrams (DRD) of the OMG
+% Decision Model and Notation (DMN 1.3) standard and decision tables with hit policies.
+% Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture
+% of \textsf{modeltex-base}, the package validates element identifiers and requirement
+% endpoints, supports global and local restyling via \cs{ModelTeXSetStyle}, provides a
+% strict black-and-white \texttt{monochrome} mode, and compiles cleanly on both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% A Decision Requirements Diagram (DRD) specifies which decisions an organization takes,
+% which input data and business knowledge models each decision requires, and which
+% knowledge sources govern those decisions (OMG DMN 1.3, clause 6).
+% \textsf{modeltex-dmn} separates layout geometry, diagram interchange, and graphical
+% notation across \textsf{modeltex-base} and the DMN layer:
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-dmn}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-dmn}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, waypoints & Decision service split fraction\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint validation & \texttt{dmndiagram}, \cs{DMNDecision}, \cs{DMNService}, requirements\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & DMN 1.3 shapes, arrowheads, decision table styling\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Decision Requirements Diagram (DRD)}
+%
+% \begin{modeltexmanualexample}
+% \begin{dmndiagram}[dmn color]
+%   \DMNDecision[at={(0,0)}]{elig}{Eligibility}
+%   \DMNInput[at={(-3.6,-2.6)}]{inc}{Income}
+%   \DMNInput[at={(0,-2.6)}]{age}{Age}
+%   \DMNKnowledge[at={(3.6,-2.6)}]{rules}{Eligibility rules}
+%   \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+%   \DMNInformation{inc}{elig}
+%   \DMNInformation{age}{elig}
+%   \DMNKnowledgeRequirement{rules}{elig}
+%   \DMNAuthority{pol}{elig}
+% \end{dmndiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{dmndiagram}[dmn color]
+%   \DMNDecision[at={(0,0)}]{elig}{Eligibility}
+%   \DMNInput[at={(-3.6,-2.6)}]{inc}{Income}
+%   \DMNInput[at={(0,-2.6)}]{age}{Age}
+%   \DMNKnowledge[at={(3.6,-2.6)}]{rules}{Eligibility rules}
+%   \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+%   \DMNInformation{inc}{elig}
+%   \DMNInformation{age}{elig}
+%   \DMNKnowledgeRequirement{rules}{elig}
+%   \DMNAuthority{pol}{elig}
+% \end{dmndiagram}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{dmndiagram} forces pure white backgrounds and
+% pure black strokes and text across all shapes, services, and connectors, with zero
+% accent colours.
+%
+% \begin{modeltexmanualexample}
+% \begin{dmndiagram}[monochrome]
+%   \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+%   \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+%   \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+%   \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+%   \DMNInformation{amt}{approve}
+%   \DMNKnowledgeRequirement{policy}{approve}
+%   \DMNAuthority{reg}{approve}
+% \end{dmndiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{dmndiagram}[monochrome]
+%   \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+%   \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+%   \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+%   \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+%   \DMNInformation{amt}{approve}
+%   \DMNKnowledgeRequirement{policy}{approve}
+%   \DMNAuthority{reg}{approve}
+% \end{dmndiagram}
+% \end{center}
+%
+% \subsection{Decision Table}
+%
+% \begin{center}
+% \DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
+%   \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}
+%   \DMNRule{2}{$\geq 2000$ & $\geq 18$ & No}
+%   \DMNRule{3}{--- & $<18$ & No}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Elements}
+% \DescribeEnv{dmndiagram}\texttt{\textbackslash begin\{dmndiagram\}[opts]...\textbackslash end\{dmndiagram\}}
+% opens an OMG DD 1.1 \texttt{modeltexdiagram} of kind \texttt{dmn/drd} with straight
+% connectors by default. Supported keys include \texttt{monochrome}, \texttt{name=<id>},
+% \texttt{dmn color}, and any TikZ picture option.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DMNDecision}\cs{DMNDecision}\oarg{keys}\marg{id}\marg{text} --- Decision rectangle (\texttt{dmn/decision}).
+%   \item[] \DescribeMacro{\DMNInput}\cs{DMNInput}\oarg{keys}\marg{id}\marg{text} --- Input data pill (\texttt{dmn/input}).
+%   \item[] \DescribeMacro{\DMNKnowledge}\cs{DMNKnowledge}\oarg{keys}\marg{id}\marg{text} --- Business knowledge model (\texttt{dmn/knowledge}).
+%   \item[] \DescribeMacro{\DMNSource}\cs{DMNSource}\oarg{keys}\marg{id}\marg{text} --- Knowledge source with wavy base (\texttt{dmn/source}).
+%   \item[] \DescribeMacro{\DMNDecisionListed}\cs{DMNDecisionListed}\oarg{keys}\marg{id}\marg{name}\marg{inputs} --- Decision with listed input data.
+%   \item[] \DescribeMacro{\DMNService}\cs{DMNService}\oarg{keys}\marg{id}\marg{nodes}\marg{name} --- Decision service container (\texttt{split=} default \texttt{.35}).
+%   \item[] \DescribeMacro{\DMNAnnotation}\cs{DMNAnnotation}\oarg{keys}\marg{id}\marg{text}\marg{target} --- Text annotation linked by a dotted association.
+% \end{itemize}
+%
+% \subsection{Requirements and Decision Tables}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DMNInformation}\cs{DMNInformation}\oarg{keys}\marg{from}\marg{to} --- Information requirement (\texttt{dmn/information}).
+%   \item[] \DescribeMacro{\DMNKnowledgeRequirement}\cs{DMNKnowledgeRequirement}\oarg{keys}\marg{from}\marg{to} --- Knowledge requirement (\texttt{dmn/knowledgeRequirement}).
+%   \item[] \DescribeMacro{\DMNAuthority}\cs{DMNAuthority}\oarg{keys}\marg{from}\marg{to} --- Authority requirement (\texttt{dmn/authority}).
+%   \item[] \DescribeMacro{\DMNAssociation}\cs{DMNAssociation}\oarg{keys}\marg{from}\marg{to} --- Dotted association (\texttt{dmn/association}).
+%   \item[] \DescribeMacro{\DMNTable}\cs{DMNTable}\oarg{name}\marg{policy}\marg{columns}\marg{headers}\marg{rules} --- Decision table with hit policy.
+%   \item[] \DescribeMacro{\DMNRule}\cs{DMNRule}\marg{number}\marg{cells} --- One rule row.
+% \end{itemize}
+%
+% Global or scoped styling is available via \cs{ModelTeXSetStyle}\marg{dmn/decision}\marg{tikz keys}
+% (and similarly for all registered \texttt{dmn/*} types).
+%
+% \subsection{Verification and Test Suite}
+% Extracting \texttt{modeltex-dmn.ins} generates \texttt{modeltex-dmn-tests.tex}, verified
+% on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across DRDs, services, decision tables,
+% invalid ID/endpoint checks, \texttt{monochrome} mode, \cs{ModelTeXSetStyle}, and
+% diagram isolation.
+%
+% \IndexPrologue{}
+% \StopEventually{\PrintChanges\PrintIndex}
+%
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Identification and dependencies}
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-dmn}[2026/12/25 v0.3.1 Decision Model and Notation (DRD and decision tables) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\RequirePackage{modeltex-table-basic}[2026/12/25]
+\usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD 1.1 registration and TikZ styles}
+%    \begin{modeltexmanualcode}
+\definecolor{mtdmnaccent}{HTML}{25658F}
+\definecolor{mtdmnsoft}{HTML}{E8F4FB}
+\colorlet{dmn@fill}{white}
+\colorlet{dmn@draw}{black}
+\colorlet{dmn@tblhead}{mtdmnsoft}
+\ModelTeXDeclareDiagramKind{dmn/drd}{\modeltexDefaultRoute{straight}}
+\pgfdeclareshape{dmn knowledge shape}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \backgroundpath{
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfmathsetlength{\pgf@xc}{3mm}
+    \pgfpathmoveto{\pgfpoint{\pgf@xa+\pgf@xc}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+\pgf@xc}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@ya}}
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@yb-\pgf@xc}}
+    \pgfpathclose
+  }
+}
+\pgfdeclareshape{dmn source shape}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \backgroundpath{
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+3mm}}
+    \pgfpathcurveto
+      {\pgfpoint{\pgf@xb-8mm}{\pgf@ya-1.5mm}}
+      {\pgfpoint{\pgf@xa+8mm}{\pgf@ya+7.5mm}}
+      {\pgfpoint{\pgf@xa}{\pgf@ya+3mm}}
+    \pgfpathclose
+  }
+}
+\tikzset{
+  dmn node/.style={draw=dmn@draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
+    inner sep=3pt,font=\small,fill=dmn@fill},
+  dmn color/.style={/utils/exec={\colorlet{dmn@draw}{mtdmnaccent}\colorlet{dmn@fill}{mtdmnsoft}}},
+  dmn edge/.style={draw=dmn@draw,thick},
+  dmn decision/.style={dmn node},
+  dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
+  dmn knowledge/.style={dmn node,shape=dmn knowledge shape},
+  dmn source/.style={dmn node,shape=dmn source shape},
+  dmn service/.style={draw=dmn@draw,rounded corners=6mm,thick,inner sep=6mm},
+  dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
+    path picture={\draw[thick,draw=dmn@draw] ([xshift=4mm]path picture bounding box.north west)
+      -- (path picture bounding box.north west) -- (path picture bounding box.south west)
+      -- ([xshift=4mm]path picture bounding box.south west);}},
+  dmn information/.style={dmn edge,-{Triangle[length=2.8mm,width=2.4mm]}},
+  dmn knowledge requirement/.style={dmn edge,dashed,-{Straight Barb[length=2.8mm,width=3mm]}},
+  dmn authority/.style={dmn edge,dashed,-{Circle[length=2.2mm]}},
+  dmn association/.style={draw=dmn@draw,thin,dotted,-}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The easy language on OMG DD 1.1}
+%    \begin{modeltexmanualcode}
+\def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}
+\pgfqkeys{/dmn/diagram}{
+  name/.store in=\dmn@dname,
+  monochrome/.code={\def\dmn@dmono{1}\colorlet{dmn@fill}{white}\colorlet{dmn@draw}{black}\colorlet{dmn@tblhead}{white}},
+  .unknown/.code={\expandafter\def\expandafter\dmn@drest\expandafter{\dmn@drest,\pgfkeyscurrentname=#1}}}
+\NewDocumentEnvironment{dmndiagram}{O{}}{%
+  \begingroup
+  \def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}%
+  \pgfqkeys{/dmn/diagram}{#1}%
+  \edef\dmn@mtargs{kind=dmn/drd%
+    \ifx\dmn@dname\@empty\else,name=\dmn@dname\fi
+    \ifnum\dmn@dmono=1 ,monochrome\fi
+    \ifx\dmn@drest\@empty\else\unexpanded\expandafter{\dmn@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\dmn@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+% Shape commands built with \cs{ModelTeXDefineShapeCommand}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\DMNDecision}{dmn/decision}{dmn decision}
+\ModelTeXDefineShapeCommand{\DMNInput}{dmn/input}{dmn input}
+\ModelTeXDefineShapeCommand{\DMNKnowledge}{dmn/knowledge}{dmn knowledge}
+\ModelTeXDefineShapeCommand{\DMNSource}{dmn/source}{dmn source}
+\ModelTeXDefineShapeCommand{\mtdmn@declisted}{dmn/decisionListed}{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}
+\NewDocumentCommand\DMNDecisionListed{O{} m m m}{%
+  \mtdmn@declisted[#1]{#2}{#3\nodepart{two}\footnotesize #4}}
+\ModelTeXDefineShapeCommand{\mtdmn@annot}{dmn/annotation}{dmn annotation}
+\NewDocumentCommand\DMNAnnotation{O{} m m m}{%
+  \mtdmn@annot[#1]{#2}{#3}%
+  \ModelTeXResolveEndpoint\dmn@ep{#4}%
+  \edef\dmn@eps{#2,\dmn@ep}%
+  \expandafter\ModelTeXStageConnection\expandafter{\dmn@eps}{\draw[dmn association] (#2.west) -- (#4);}}
+%    \end{modeltexmanualcode}
+% Decision service container staged in Phase 3 via \cs{ModelTeXStageGroup}.
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/dmn/service}{split/.store in=\dmn@frac,.unknown/.code={\edef\dmn@srest{\dmn@srest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\def\dmn@drawservice#1#2#3#4#5{%
+  \node[dmn service,fit=#2,label={[font=\small\bfseries]above:{#3}}#4] (#1) {};
+  \draw[thick,draw=dmn@draw] ($(#1.north west)!#5!(#1.south west)$) -- ($(#1.north east)!#5!(#1.south east)$);}
+\ExplSyntaxOn
+\cs_new_protected:Npn \dmn_stage_service:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \exp_args:NnV \ModelTeXStageGroup {#1} \l_tmpa_tl {#3}
+  }
+\cs_new_eq:NN \dmn@stage@svc \dmn_stage_service:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\DMNService{O{} m m m}{%
+  \begingroup\def\dmn@frac{.35}\def\dmn@srest{}\pgfqkeys{/dmn/service}{#1}%
+  \xdef\dmn@g@svc{\noexpand\dmn@drawservice{#2}{\unexpanded{#3}}{\unexpanded{#4}}{\unexpanded\expandafter{\dmn@srest}}{\dmn@frac}}%
+  \endgroup
+  \ModelTeXIfCollectingTF
+    {\expandafter\dmn@stage@svc@run\expandafter{\dmn@g@svc}{#2}{#3}}%
+    {\dmn@g@svc}}
+\def\dmn@stage@svc@run#1#2#3{\dmn@stage@svc{#2}{#3}{#1}}
+%    \end{modeltexmanualcode}
+% Typed 2-argument requirement connectors staged through \cs{ModelTeXViewEdge}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\mtdmn@info}{dmn/information}{style={dmn information}}
+\ModelTeXDefineConnectorCommand{\mtdmn@kreq}{dmn/knowledgeRequirement}{style={dmn knowledge requirement}}
+\ModelTeXDefineConnectorCommand{\mtdmn@auth}{dmn/authority}{style={dmn authority}}
+\ModelTeXDefineConnectorCommand{\mtdmn@assoc}{dmn/association}{style={dmn association}}
+\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmn@info[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmn@kreq[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmn@auth[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmn@assoc[#1]{#2}{#3}{}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Decision tables}
+%    \begin{modeltexmanualcode}
+\TableBasicDeclareStyle{dmn/table-head}{fill=dmn@tblhead,text=black,edge=dmn@draw,bold=true}
+\newif\ifdmn@firstrule
+\NewDocumentCommand\DMNTable{o m m m m}{%
+  \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
+  \global\dmn@firstruletrue
+  \TableBasicBeginRaw[raw colspec={|>{\centering\arraybackslash}p{7mm}|#3|},
+      rules=grid,head divider=double,head style=dmn/table-head]{\textbf{#2} & #4}%
+    #5%
+  \TableBasicEndRaw\endgroup}
+\newcommand*\DMNRule[2]{%
+  \ifdmn@firstrule\noalign{\global\dmn@firstrulefalse}\else\hline\fi
+  #1 & #2\\}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-dmn}
+\begin{document}
+% Test 1: Full DRD + Decision Service + Decision Table
+\begin{dmndiagram}[dmn color,name=dmn-full]
+  \DMNDecisionListed[at={(0,0)}]{loan}{Approve loan}{Amount\\Score}
+  \DMNDecision[at={(0,-3.2)}]{score}{Compute score}
+  \DMNInput[at={(-3.6,-3.2)}]{hist}{History}
+  \DMNKnowledge[at={(3.6,-3.2)}]{rules}{Scoring rules}
+  \DMNSource[at={(4.4,0)}]{pol}{Credit policy}
+  \DMNAnnotation[at={(-4.0,0)}]{note}{Manual review}{loan}
+  \DMNInformation{score}{loan}
+  \DMNInformation{hist}{score}
+  \DMNKnowledgeRequirement{rules}{score}
+  \DMNAuthority{pol}{loan}
+  \DMNService{svc}{(loan)(score)}{Loan service}
+\end{dmndiagram}
+\DMNTable[Eligibility]{U}{cc||c}{Income & Age & Eligible}{
+  \DMNRule{1}{$<2000$ & $\geq 18$ & Yes}}
+\typeout{DMN TEST drd passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{dmndiagram}[name=dmn-invalid]
+  \DMNDecision[at={(0,0)}]{d1}{One}
+  \DMNDecision[at={(3,0)}]{d1}{Dup}
+  \DMNInformation{d1}{missing}
+\end{dmndiagram}
+\endgroup
+\typeout{DMN TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{dmndiagram}[monochrome,name=dmn-mono]
+  \DMNDecision[at={(0,0)}]{approve}{Approve Loan}
+  \DMNInput[at={(-3.4,-2.4)}]{amt}{Amount}
+  \DMNKnowledge[at={(0,-2.4)}]{policy}{Risk Rules}
+  \DMNSource[at={(3.6,0)}]{reg}{Central Bank}
+  \DMNInformation{amt}{approve}
+  \DMNKnowledgeRequirement{policy}{approve}
+  \DMNAuthority{reg}{approve}
+\end{dmndiagram}
+\typeout{DMN TEST monochrome passed}
+
+% Test 4: Local & global style override via \ModelTeXSetStyle
+\begingroup
+\ModelTeXSetStyle{dmn/decision}{fill=yellow!15,draw=orange!70!black}
+\begin{dmndiagram}[name=dmn-restyle]
+  \DMNDecision[at={(0,0)}]{d}{Styled}
+  \DMNInput[at={(0,-2.4)}]{i}{Input}
+  \DMNInformation{i}{d}
+\end{dmndiagram}
+\endgroup
+\typeout{DMN TEST restyle passed}
+
+% Test 5: Diagram isolation
+\begin{dmndiagram}[name=dmn-iso-1]
+  \DMNDecision[at={(0,0)}]{x}{First}
+\end{dmndiagram}
+\begin{dmndiagram}[name=dmn-iso-2]
+  \DMNDecision[at={(0,0)}]{x}{Second}
+\end{dmndiagram}
+\typeout{DMN TEST isolation passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

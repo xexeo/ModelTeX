@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modeltex-bpmn — BPMN 2.0 Diagrams with TikZ for LaTeX</title>
+  <meta name="description" content="Open-source LaTeX/TikZ package for OMG BPMN 2.0 process and collaboration diagrams, with LuaLaTeX .bpmn/.bpm import and Python converter.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="author" href="https://xexeo.net">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+    :root {
+      --ink: #16474D;
+      --ink-dark: #0E3136;
+      --muted: #303C40;
+      --soft: #5B6B70;
+      --amber: #9A6B16;
+      --amber-light: #FBF4E4;
+      --warm: #8C3B2B;
+      --tint: #EAF2F3;
+      --gray: #F5F7F8;
+      --border: #D6E1E3;
+      --white: #FFFFFF;
+      --radius: 10px;
+      --shadow: 0 8px 24px rgba(22, 71, 77, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--muted);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--ink); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-brand img { height: 30px; width: auto; display: block; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.94rem; font-weight: 500; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      background: linear-gradient(180deg, var(--gray) 0%, var(--white) 100%);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .hero-logo { max-width: 390px; width: 85%; height: auto; margin: 0 auto 24px; display: block; }
+    .hero h1 {
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      color: var(--ink-dark);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .hero p.lead {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: 1.08rem;
+      color: var(--soft);
+    }
+    .badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .badge.amber { background: var(--amber-light); color: var(--amber); border-color: #EBD4A0; }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--white);
+      box-shadow: var(--shadow);
+    }
+    .btn-primary:hover { background: var(--ink-dark); text-decoration: none; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--white);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--tint); text-decoration: none; transform: translateY(-1px); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    section.alt { background: var(--gray); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    h2 {
+      font-size: 1.55rem;
+      color: var(--ink-dark);
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
+    }
+    .section-sub { color: var(--soft); margin-bottom: 30px; max-width: 720px; }
+
+    /* Feature cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 2px 8px rgba(22, 71, 77, 0.04);
+    }
+    .card h3 {
+      font-size: 1.02rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .card p { font-size: 0.92rem; color: var(--soft); }
+
+    /* Code block */
+    .code-wrap {
+      position: relative;
+      background: #102528;
+      color: #E7F1F2;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow);
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.12);
+      color: #E7F1F2;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* Diagram preview box */
+    .preview-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .preview-box svg { max-width: 100%; height: auto; }
+
+    /* Distribution table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.92rem;
+    }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--tint); color: var(--ink-dark); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+
+    /* FAQ accordion */
+    .faq-list { display: grid; gap: 12px; }
+    details.faq-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      transition: border-color .15s;
+    }
+    details.faq-item[open] { border-color: var(--ink); }
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-dark);
+      list-style: none;
+      display: block;
+      position: relative;
+      padding-right: 28px;
+      text-align: left;
+      line-height: 1.45;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "+";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--amber);
+      line-height: 1;
+    }
+    details.faq-item[open] summary::after { content: "\2212"; }
+    details.faq-item .faq-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    details.faq-item .faq-body p + p { margin-top: 8px; }
+    details.faq-item code {
+      background: var(--tint);
+      color: var(--ink-dark);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--soft);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    @media (max-width: 640px) {
+      .nav-links { gap: 12px; font-size: 0.85rem; }
+      .hero { padding: 44px 0 38px; }
+    }
+  
+/* ModelTeX top header (family bar) and flags */
+.mtx-bar{background:#1B2540;color:#fff;font-size:.82rem}
+.mtx-inner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:7px 0}
+.mtx-brand{color:#fff;font-weight:800;letter-spacing:.02em;font-size:.95rem;text-decoration:none}
+.mtx-brand::first-letter{color:#E08A2E}
+.mtx-tag{color:#C9D1E6}
+.mtx-links{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 14px}
+.mtx-links a{color:#E8ECF7;text-decoration:none}
+.mtx-links a:hover{color:#E08A2E}
+.flag{display:inline-block;width:18px;height:12px;margin-right:5px;vertical-align:-1px;border-radius:2px;background-size:cover;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.flag-us{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 13'><rect width='19' height='13' fill='%23fff'/><g fill='%23B22234'><rect width='19' height='1'/><rect y='2' width='19' height='1'/><rect y='4' width='19' height='1'/><rect y='6' width='19' height='1'/><rect y='8' width='19' height='1'/><rect y='10' width='19' height='1'/><rect y='12' width='19' height='1'/></g><rect width='8' height='7' fill='%233C3B6E'/></svg>")}
+.flag-br{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14'><rect width='20' height='14' fill='%23009C3B'/><path d='M10 1.6 18.2 7 10 12.4 1.8 7z' fill='%23FFDF00'/><circle cx='10' cy='7' r='3.1' fill='%23002776'/></svg>")}
+
+.mtx-lang{display:inline-flex;gap:3px;background:rgba(255,255,255,.12);border-radius:999px;padding:2px;font-weight:700;font-size:.78rem}
+.mtx-lang a{padding:2px 10px;border-radius:999px;color:#E8ECF7;text-decoration:none}
+.mtx-lang a[aria-current="page"]{background:#fff;color:#1B2540}
+
+    /* mtx-gallery */
+    .gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:22px; margin-top:28px; }
+    .shot { background:var(--white,#fff); border:1px solid var(--border,#d6e1e3); border-radius:var(--radius,10px); box-shadow:var(--shadow,0 8px 24px rgba(0,0,0,.06)); overflow:hidden; display:flex; flex-direction:column; }
+    .shot .art { background:#fff; padding:20px; display:flex; align-items:center; justify-content:center; min-height:170px; border-bottom:1px solid var(--border,#d6e1e3); }
+    .shot .art img { max-width:100%; height:auto; max-height:300px; }
+    .shot .cap { padding:14px 18px 6px; }
+    .shot .cap h3 { font-size:1.02rem; color:var(--ink,#16474d); margin:0 0 4px; }
+    .shot .cap p { font-size:.9rem; color:var(--soft,#5b6b70); margin:0; }
+    .shot details { padding:6px 18px 16px; }
+    .shot summary { cursor:pointer; font-size:.85rem; font-weight:600; color:var(--ink,#16474d); padding:6px 0; }
+    .shot pre { background:#0e3136; color:#e8f1f2; border-radius:8px; padding:12px 14px; font-size:.78rem; line-height:1.5; overflow:auto; max-height:320px; margin-top:6px; }
+    .shot pre code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+.lang-switch { display:inline-flex; gap:4px; border-radius:999px; padding:2px; background:#edf1f7; white-space:nowrap; }
+.lang-switch a { padding:4px 9px; border-radius:999px; }
+.lang-switch a[aria-current="page"] { background:#1b2540; color:white; }
+.flag { display:inline-block; margin-right:4px; }
+.flag-us::before { content:"🇺🇸"; }
+.flag-br::before { content:"🇧🇷"; }
+  </style>
+</head>
+<body>
+<header>
+    <div class="container nav">
+      <a class="nav-brand" href="#">
+        <img src="assets/modeltex-bpmn-logo.png" alt="modeltex-bpmn">
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#examples">Examples</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#docs">Documentation</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/xexeo/ModelTeX-bpmn" target="_blank" rel="noopener">GitHub</a>
+        <span class="lang-switch" aria-label="Language"><a href="./" aria-current="page"><span class="flag flag-us" aria-hidden="true"></span>EN</a><a href="pt/"><span class="flag flag-br" aria-hidden="true"></span>PT-BR</a></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <img class="hero-logo" src="assets/modeltex-bpmn-logo.png" alt="modeltex-bpmn — BPMN 2.0 diagrams with TikZ">
+        <h1>OMG BPMN 2.0 diagrams natively in LaTeX &amp; TikZ</h1>
+        <p class="lead">
+          Draw publication-quality process and collaboration models with swimlanes, all 13 event triggers,
+          gateways, boundary events, automatic checks, and direct <code>.bpmn</code> / <code>.bpm</code> import in LuaLaTeX.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-bpmn">GitHub</a>
+          <a class="btn btn-secondary" href="modeltex-bpmn.pdf">Manual</a>
+          <a class="btn btn-secondary" href="modeltex-bpmn-quickref.pdf">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
+        </div>
+        <div class="badges">
+          <span class="badge">v1.0</span>
+          <span class="badge">BPMN 2.0.2</span>
+          <span class="badge">LuaLaTeX · pdfLaTeX</span>
+          <span class="badge amber">LPPL 1.3c+</span>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <h2>Everything you need for BPMN 2.0 in LaTeX</h2>
+        <p class="section-sub">
+          Engineered as a single literate <code>modeltex-bpmn.dtx</code> source that generates the LaTeX package,
+          TikZ library, LuaLaTeX model reader, standalone Python converter, and full documentation.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <h3>Full OMG BPMN 2.0 Palette</h3>
+            <p>Activities and task types, start/intermediate/boundary/end events with all 13 triggers, all gateways, data objects/stores, pools, swimlanes, choreographies and conversations.</p>
+          </div>
+          <div class="card">
+            <h3>Clean Placement &amp; Routing</h3>
+            <p>Place nodes by coordinates, relative anchors, grid (<code>bpmn cell</code>) or lane (<code>bpmn in lane</code>); attach boundary events cleanly and route orthogonal connectors.</p>
+          </div>
+          <div class="card">
+            <h3>Built-in Quality Checks</h3>
+            <p>Automatic warnings for oversized task labels, flow-crossing detection (<code>bpmn check crossings</code>), and OMG BPMN 2.0.2 trigger-position validation.</p>
+          </div>
+          <div class="card">
+            <h3>Import .bpmn &amp; .bpm Models</h3>
+            <p>Use <code>\includebpmn{model.bpmn}</code> in LuaLaTeX to render diagrams exported from bpmn.io, Camunda, Bizagi or XPDL 2.2 — or convert to editable TikZ via <code>bpmn2tikz.py</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="container">
+        <h2>Examples</h2>
+        <p class="section-sub">Every figure below is generated by the package; open Code to see the source.</p>
+        <div class="gallery">
+        <figure class="shot">
+          <div class="art"><img src="ex-pizza.png" alt="Event-based gateway" loading="lazy"></div>
+          <div class="cap"><h3>Event-based gateway</h3><p>The classic pizza ordering process: message and timer events, two event-based gateways and the full end-event set.</p></div>
+          <details><summary>Code</summary><pre><code>\begin{tikzpicture}
+\node[bpmn start event, bpmn caption={Pizza\\wanted}] (s) at (0,0) {};
+\node[bpmn task] (order) at (1.9,0) {Order Pizza};
+\node[bpmn event-based gateway] (g1) at (3.8,0) {};
+\node[bpmn intermediate catch event, bpmn trigger=message, bpmn caption={Pizza received}] (r1) at (5.1,0) {};
+\node[bpmn intermediate catch event, bpmn trigger=timer, bpmn caption={30 minutes}] (t1) at (5.1,-2.2) {};
+\node[bpmn task] (compl) at (7.2,-2.2) {Complain to Delivery Service};
+\node[bpmn event-based gateway] (g2) at (9.1,-2.2) {};
+\node[bpmn intermediate catch event, bpmn trigger=message, bpmn caption={Pizza received}] (r2) at (10.4,-2.2) {};
+\node[bpmn intermediate catch event, bpmn trigger=timer, bpmn caption={20 minutes}] (t2) at (10.4,-4.2) {};
+\node[bpmn task] (eat) at (12.8,0) {Eat Pizza};
+\node[bpmn task] (cancel) at (12.8,-4.2) {Cancel Order};
+\node[bpmn end event, bpmn caption={Pizza\\eaten}] (e1) at (14.7,0) {};
+\node[bpmn end event, bpmn caption={Order\\cancelled}] (e2) at (14.7,-4.2) {};
+\draw[bpmn sequence flow] (s) -- (order);
+\draw[bpmn sequence flow] (order) -- (g1);
+\draw[bpmn sequence flow] (g1) -- (r1);
+\draw[bpmn sequence flow] (r1) -- (eat);
+\draw[bpmn sequence flow] (g1) |- (t1);
+\draw[bpmn sequence flow] (t1) -- (compl);
+\draw[bpmn sequence flow] (compl) -- (g2);
+\draw[bpmn sequence flow] (g2) -- (r2);
+\draw[bpmn sequence flow] (r2) -| (eat);
+\draw[bpmn sequence flow] (g2) |- (t2);
+\draw[bpmn sequence flow] (t2) -- (cancel);
+\draw[bpmn sequence flow] (eat) -- (e1);
+\draw[bpmn sequence flow] (cancel) -- (e2);
+\end{tikzpicture}</code></pre></details>
+        </figure>
+        <figure class="shot">
+          <div class="art"><img src="ex-lanes.png" alt="Pools and lanes" loading="lazy"></div>
+          <div class="cap"><h3>Pools and lanes</h3><p>A pool with two lanes; nodes are placed by lane and elbow flows cross the lane boundary.</p></div>
+          <details><summary>Code</summary><pre><code>\begin{tikzpicture}
+\bpmnpool{Shop}{0,0}{11}{cli/Customer/2.2, ven/Seller/2.2}
+\node[bpmn start event, bpmn in lane={cli}{2.2}] (s) {};
+\node[bpmn task, bpmn in lane={cli}{4.2}] (p) {Place order};
+\node[bpmn task, bpmn in lane={ven}{7}] (a) {Handle order};
+\node[bpmn end event, bpmn in lane={ven}{9.8}] (e) {};
+\draw[bpmn sequence flow] (s) -- (p);
+\draw[bpmn sequence flow] (p) -| (a);
+\draw[bpmn sequence flow] (a) -- (e);
+\end{tikzpicture}</code></pre></details>
+        </figure>
+        <figure class="shot">
+          <div class="art"><img src="ex-boundary.png" alt="Boundary events" loading="lazy"></div>
+          <div class="cap"><h3>Boundary events</h3><p>Timer (interrupting) and message (non-interrupting) events attached to a user task, with captions.</p></div>
+          <details><summary>Code</summary><pre><code>\begin{tikzpicture}
+\node[bpmn user task] (t) at (0,0) {Analyse proposal};
+\node[bpmn boundary event, bpmn trigger=timer, bpmn attach={t at bottom 0.75},
+      bpmn caption right={2 days}] (b1) {};
+\node[bpmn boundary event non-interrupting, bpmn trigger=message,
+      bpmn attach={t at top 0.8}, bpmn caption right={customer question}] (b2) {};
+\node[bpmn task] (r) at (4,-1.9) {Cancel proposal};
+\node[bpmn task] (q) at (4,1.9) {Answer question};
+\draw[bpmn sequence flow] (b1) |- (r);
+\draw[bpmn sequence flow] (b2) |- (q);
+\end{tikzpicture}</code></pre></details>
+        </figure>
+        <figure class="shot">
+          <div class="art"><img src="ex-colors.png" alt="Colours and themes" loading="lazy"></div>
+          <div class="cap"><h3>Colours and themes</h3><p>Global colours, a per-element override and redefined task types.</p></div>
+          <details><summary>Code</summary><pre><code>\begin{tikzpicture}
+\bpmnset{colors}
+\node[bpmn start event] (s) at (0,0) {};
+\node[bpmn user task] (a) at (2,0) {Default};
+\node[bpmn exclusive gateway] (g) at (4,0) {};
+\node[bpmn task, fill=purple!15, draw=purple!60!black] (b) at (6,0.9) {Only this box};
+\begin{scope}
+\bpmnset{task fill=teal!15, task draw=teal!60!black}
+\node[bpmn service task] (c) at (6,-0.9) {Redefined type};
+\end{scope}
+\node[bpmn end event] (e) at (8,0) {};
+\draw[bpmn sequence flow] (s) -- (a);
+\draw[bpmn sequence flow] (a) -- (g);
+\draw[bpmn sequence flow] (g) |- (b);
+\draw[bpmn sequence flow] (g) |- (c);
+\draw[bpmn sequence flow] (b) -| (e);
+\draw[bpmn sequence flow] (c) -| (e);
+\end{tikzpicture}</code></pre></details>
+        </figure>
+        <figure class="shot">
+          <div class="art"><img src="ex-monochrome.png" alt="Pure black-and-white (monochrome)" loading="lazy"></div>
+          <div class="cap"><h3>Pure black-and-white (monochrome)</h3><p>Strict black-and-white OMG DD 1.1 diagram using <code>[monochrome]</code>: white background, black strokes and text, zero accent colours.</p></div>
+          <details><summary>Code</summary><pre><code>\begin{modeltexdiagram}[kind=bpmn/process,name=bpmn-mono,monochrome]
+  \BpmnStart[at={(0,0)}]{s}{}
+  \BpmnUserTask[at={(2.4,0)}]{t1}{Review\\Request}
+  \BpmnXor[at={(5.0,0)}]{g1}{}
+  \BpmnServiceTask[at={(7.6,0.9)}]{t2}{Approve}
+  \BpmnTask[at={(7.6,-0.9)}]{t3}{Reject}
+  \BpmnEnd[at={(10.0,0)}]{e1}{}
+  \BpmnSeqFlow{s}{t1}{}
+  \BpmnSeqFlow{t1}{g1}{}
+  \BpmnSeqFlow{g1}{t2}{OK}
+  \BpmnSeqFlow{g1}{t3}{No}
+  \BpmnSeqFlow{t2}{e1}{}
+  \BpmnSeqFlow{t3}{e1}{}
+\end{modeltexdiagram}</code></pre></details>
+        </figure>
+        <figure class="shot">
+          <div class="art"><img src="ex-dsl.png" alt="Easy language" loading="lazy"></div>
+          <div class="cap"><h3>Easy language</h3><p>The surface syntax: one line per flow, inline labels with pipes, automatic chaining.</p></div>
+          <details><summary>Code</summary><pre><code>\begin{bpmndiagram}[LR, colors, fit]
+  \start[message]{s}{Order\\received}
+  \usertask{t1}{Verify order}
+  \xor[caption right]{g}{In stock?}
+  \servicetask[above right=0.5cm and 1.2cm of g]{t2}{Ship goods}
+  \endevent{e1}{Shipped}
+  \sendtask[below right=0.5cm and 1.2cm of g]{t3}{Notify delay}
+  \endevent[error]{e2}{Backorder}
+  \flow{s -&gt; t1 -&gt; g}
+  \flow{g |-&gt;|Yes| t2 -&gt; e1}
+  \flow[pos=0.75, below]{g |=&gt;|No| t3 -&gt; e2}
+\end{bpmndiagram}</code></pre></details>
+        </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="alt">
+      <div class="container">
+        <h2>Quick Start</h2>
+        <p class="section-sub">
+          Copy <code>modeltex-bpmn.sty</code> and <code>tikzlibrarymodeltex-bpmn.code.tex</code> from <code>dist/</code> into your LaTeX or Overleaf project and start modeling immediately.
+        </p>
+
+        <div class="preview-box" aria-label="Sample BPMN 2.0 swimlane diagram">
+          <svg viewBox="0 0 820 265" width="760" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+            <!-- Pool & lanes -->
+            <rect x="10" y="10" width="800" height="245" fill="#FFFFFF" stroke="#303C40" stroke-width="1.6"/>
+            <rect x="10" y="10" width="32" height="245" fill="#EAF2F3" stroke="#303C40" stroke-width="1.2"/>
+            <text x="26" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#16474D" transform="rotate(-90 26 132)">Order Process</text>
+            <rect x="42" y="10" width="28" height="96" fill="#F5F7F8" stroke="#303C40" stroke-width="1"/>
+            <text x="56" y="58" text-anchor="middle" font-size="10" fill="#303C40" transform="rotate(-90 56 58)">Customer</text>
+            <rect x="42" y="106" width="28" height="149" fill="#F5F7F8" stroke="#303C40" stroke-width="1"/>
+            <text x="56" y="180" text-anchor="middle" font-size="10" fill="#303C40" transform="rotate(-90 56 180)">Store</text>
+            <line x1="70" y1="106" x2="810" y2="106" stroke="#303C40" stroke-width="1"/>
+
+            <!-- Start event -->
+            <circle cx="115" cy="58" r="15" fill="#EAF2F3" stroke="#16474D" stroke-width="1.8"/>
+            <text x="115" y="90" text-anchor="middle" font-size="10" fill="#303C40">Start</text>
+
+            <!-- Task 1 -->
+            <rect x="180" y="32" width="120" height="52" rx="7" fill="#EAF2F3" stroke="#16474D" stroke-width="1.6"/>
+            <text x="240" y="55" text-anchor="middle" font-size="11" font-weight="600" fill="#16474D">Submit</text>
+            <text x="240" y="70" text-anchor="middle" font-size="11" font-weight="600" fill="#16474D">order</text>
+
+            <!-- Task 2 -->
+            <rect x="355" y="131" width="125" height="52" rx="7" fill="#EAF2F3" stroke="#16474D" stroke-width="1.6"/>
+            <text x="417" y="154" text-anchor="middle" font-size="11" font-weight="600" fill="#16474D">Process</text>
+            <text x="417" y="169" text-anchor="middle" font-size="11" font-weight="600" fill="#16474D">payment</text>
+
+            <!-- Gateway (unlabelled; conditions on outgoing flows) -->
+            <polygon points="545,135 567,157 545,179 523,157" fill="#FBF4E4" stroke="#9A6B16" stroke-width="1.6"/>
+            <path d="M538,150 L552,164 M552,150 L538,164" stroke="#16474D" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- End event 1: Done -->
+            <circle cx="740" cy="157" r="15" fill="#FBF0EE" stroke="#8C3B2B" stroke-width="3.6"/>
+            <text x="740" y="187" text-anchor="middle" font-size="10" fill="#303C40">Done</text>
+
+            <!-- End event 2: Rejected -->
+            <circle cx="740" cy="218" r="15" fill="#FBF0EE" stroke="#8C3B2B" stroke-width="3.6"/>
+            <text x="740" y="248" text-anchor="middle" font-size="10" fill="#303C40">Rejected</text>
+
+            <!-- Sequence flows -->
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,1 L9,5 L0,9 z" fill="#303C40"/>
+              </marker>
+            </defs>
+            <line x1="130" y1="58" x2="177" y2="58" stroke="#303C40" stroke-width="1.4" marker-end="url(#arr)"/>
+            <polyline points="300,58 328,58 328,157 352,157" fill="none" stroke="#303C40" stroke-width="1.4" marker-end="url(#arr)"/>
+            <line x1="480" y1="157" x2="520" y2="157" stroke="#303C40" stroke-width="1.4" marker-end="url(#arr)"/>
+            <line x1="567" y1="157" x2="721" y2="157" stroke="#303C40" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="644" y="149" text-anchor="middle" font-size="10" fill="#303C40">Approved</text>
+            <polyline points="545,179 545,218 721,218" fill="none" stroke="#303C40" stroke-width="1.4" marker-end="url(#arr)"/>
+            <text x="644" y="210" text-anchor="middle" font-size="10" fill="#303C40">Not approved</text>
+          </svg>
+        </div>
+
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copySnippet(this)">Copy</button>
+<pre id="snippet">\documentclass{article}
+\usepackage[colors]{modeltex-bpmn}
+
+\begin{document}
+\begin{bpmndiagram}[fit]
+  \pool{Order Process}{0,5.6}{15.5}{
+    cust/Customer/2.2,
+    shop/Store/3.4
+  }
+  \start[lane={cust}{2.2}]{s}{Start}
+  \usertask[lane={cust}{5.2}]{t1}{Submit\\order}
+  \servicetask[lane={shop}{8.5}, yshift=4mm]{t2}{Process\\payment}
+  \xor[right=1.1cm of t2]{g}
+  \endevent[right=2.4cm of g]{e1}{Done}
+  \endevent[below=1.1cm of e1]{e2}{Rejected}
+
+  \flow{s -> t1 -|> t2 -> g}
+  \flow{g ->|Approved| e1}
+  \flow[pos=0.75, above]{g |->|Not approved| e2}
+\end{bpmndiagram}
+\end{document}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="docs">
+      <div class="container">
+        <h2>Distribution &amp; Documentation</h2>
+        <p class="section-sub">
+          Everything is generated reproducibly from <code>modeltex-bpmn.dtx</code> and packaged in <code>dist/</code> for direct drop-in use in Overleaf, TeX Live, or MiKTeX.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Resource</th>
+              <th>Purpose</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>modeltex-bpmn.pdf</code></td>
+              <td>Complete user manual, gallery of examples, and literate implementation</td>
+              <td><a href="modeltex-bpmn.pdf">Download PDF</a></td>
+            </tr>
+            <tr>
+              <td><code>modeltex-bpmn-quickref.pdf</code></td>
+              <td>One-page landscape cheat sheet of all BPMN 2.0 elements &amp; commands</td>
+              <td><a href="modeltex-bpmn-quickref.pdf">Download PDF</a></td>
+            </tr>
+            <tr>
+              <td><code>dist/</code></td>
+              <td>Ready-to-use bundle (<code>modeltex-bpmn.sty</code>, <code>tikzlibrarymodeltex-bpmn.code.tex</code>, <code>modeltex-bpmn.lua</code>, <code>bpmn2tikz.py</code>)</td>
+              <td><a href="https://github.com/xexeo/ModelTeX-bpmn/tree/main/dist" target="_blank" rel="noopener">Browse dist/</a></td>
+            </tr>
+            <tr>
+              <td><code>modeltex-bpmn.dtx</code></td>
+              <td>Unique literate source file (LPPL 1.3c+)</td>
+              <td><a href="https://github.com/xexeo/ModelTeX-bpmn/blob/main/modeltex-bpmn.dtx" target="_blank" rel="noopener">View source</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="faq" class="alt">
+      <div class="container">
+        <h2>Compatibility, Notations &amp; FAQ</h2>
+        <p class="section-sub">
+          Practical answers on notation layers, mixing syntax, <code>babel</code> compatibility, package-clash safety, and TeX engines.
+        </p>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How do the Core TikZ API and the Mermaid-inspired surface syntax relate, and can they be mixed?</summary>
+            <div class="faq-body">
+              <p>
+                In language-engineering terms, <code>modeltex-bpmn</code> separates three layers inside a single package and single manual: the <strong>abstract syntax</strong> (OMG BPMN 2.0.2 metamodel), the <strong>core TikZ API</strong> (<code>\node[bpmn ...]</code>, <code>\draw[bpmn ...]</code>, <code>\bpmnpool</code>), and the <strong>surface concrete syntax</strong> (<code>bpmndiagram</code>, included in <code>modeltex-bpmn.sty</code>) with human-friendly commands like <code>\start</code>, <code>\usertask</code>, <code>\xor</code>, and chained <code>\flow{a -&gt; b -&gt; c}</code>.
+              </p>
+              <p>
+                Because every surface command desugars 1-to-1 into standard <code>\node[bpmn ...]</code> and <code>\draw[bpmn ...]</code> calls, both notations can be mixed freely inside the same <code>bpmndiagram</code> or inside <code>\begin{tikzpicture}[bpmn dsl]</code>.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item" open>
+            <summary>Does <code>modeltex-bpmn</code> work with and without <code>babel</code>?</summary>
+            <div class="faq-body">
+              <p>
+                Yes. <code>modeltex-bpmn</code> hardcodes no natural-language text inside diagrams—all node captions and edge labels are user-supplied and inherit your document's active language and hyphenation rules. It works out of the box without <code>babel</code> and with <code>babel</code> languages that do not activate <code>&lt;</code>, <code>&gt;</code>, or <code>|</code> (such as <code>english</code>, <code>portuguese</code>, and <code>brazilian</code>). Message-flow arrows (<code>~&gt;</code>) accept both active and inactive tildes.
+              </p>
+              <p>
+                TikZ's <code>babel</code> library (<code>\usetikzlibrary{babel}</code>) is intentionally <strong>not</strong> loaded automatically, because its node-label re-tokenization changes the category code of <code>@</code> and conflicts with internal <code>\bpmn@</code> macros in <code>tikzlibrarymodeltex-bpmn.code.tex</code>. If you use a <code>babel</code> language with active <code>&lt;</code> or <code>&gt;</code> shorthands (such as <code>spanish</code>), simply disable the conflicting shorthands—for example with <code>\usepackage[spanish,es-noquoting]{babel}</code> or <code>\shorthandoff{&lt;&gt;}</code> around the diagram.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will short DSL commands like <code>\start</code>, <code>\task</code>, <code>\note</code>, or <code>\flow</code> clash with other packages?</summary>
+            <div class="faq-body">
+              <p>
+                No. Globally, the surface layer defines only the <code>bpmndiagram</code> environment and the <code>bpmn dsl</code> TikZ style, while all internal helpers use <code>\modeltexbpmn@dsl@</code> and <code>\modeltexbpmn_dsl_</code> prefixes.
+              </p>
+              <p>
+                Short commands (<code>\start</code>, <code>\task</code>, <code>\note</code>, <code>\flow</code>, etc.) are bound strictly inside the local group of <code>bpmndiagram</code> (or <code>tikzpicture[bpmn dsl]</code>) and are restored automatically when the environment ends—so packages such as <code>beamer</code>, <code>amsmath</code>, or <code>todonotes</code> are unaffected.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Which TeX engines are supported?</summary>
+            <div class="faq-body">
+              <p>
+                Drawing diagrams natively (both Core TikZ API and <code>bpmndiagram</code>) works in <strong>pdfLaTeX</strong>, <strong>XeLaTeX</strong>, and <strong>LuaLaTeX</strong> with no external tools or <code>shell-escape</code>.
+              </p>
+              <p>
+                Direct <code>\includebpmn{model.bpmn}</code> / <code>.bpm</code> / <code>.xpdl</code> import runs natively inside <strong>LuaLaTeX</strong> via <code>modeltex-bpmn.lua</code>. For pdfLaTeX or XeLaTeX workflows, run <code>texlua modeltex-bpmn.lua model.bpmn --cache</code> or <code>python bpmn2tikz.py model.bpmn</code> once to generate the cached TikZ file.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How do I use <code>modeltex-bpmn</code> on Overleaf?</summary>
+            <div class="faq-body">
+              <p>
+                Copy <code>modeltex-bpmn.sty</code> and <code>tikzlibrarymodeltex-bpmn.code.tex</code> (plus <code>modeltex-bpmn.lua</code> if you use <code>\includebpmn</code>) from <a href="https://github.com/xexeo/ModelTeX-bpmn/tree/main/dist" target="_blank" rel="noopener"><code>dist/</code></a> into the root of your Overleaf project, then load <code>\usepackage[colors]{modeltex-bpmn}</code> in your preamble.
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What license does <code>modeltex-bpmn</code> use?</summary>
+            <div class="faq-body">
+              <p>
+                <code>modeltex-bpmn</code> is distributed under the <a href="https://github.com/xexeo/ModelTeX-bpmn/blob/main/LICENSE" target="_blank" rel="noopener">LaTeX Project Public License (LPPL) 1.3c or later</a>, allowing free use in academic papers, theses, books, presentations, and commercial documents.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">References, Standards &amp; Tools</h2>
+        <ul>
+          <li><strong>Object Management Group (2014)</strong>. <em>Business Process Model and Notation (BPMN)</em>, Version 2.0.2 (<code>formal/2013-12-09</code>) (no DOI) &mdash; <a href="https://www.omg.org/spec/BPMN/2.0.2/" target="_blank" rel="noopener">OMG BPMN 2.0.2 &#x2197;</a></li>
+          <li><strong>ISO/IEC (2013)</strong>. <em>ISO/IEC 19510:2013 — Information technology — Object Management Group Business Process Model and Notation</em> (no DOI) &mdash; <a href="https://www.iso.org/standard/62652.html" target="_blank" rel="noopener">ISO/IEC 19510:2013 &#x2197;</a></li>
+          <li><strong>bpmn.io</strong>. Web-based BPMN 2.0 modeling toolkit &mdash; <a href="https://bpmn.io/" target="_blank" rel="noopener">bpmn.io &#x2197;</a></li>
+          <li><strong>Object Management Group (2015)</strong>. <em>Diagram Definition (DD)</em>, Version 1.1 (<code>formal/2015-06-01</code>) (no DOI) &mdash; <a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG DD 1.1 Specification &#x2197;</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>modeltex-bpmn</strong> — <a href="https://xexeo.net" target="_blank" rel="noopener">Geraldo Xexéo</a> · <a href="https://xexeo.github.io/">xexeo.github.io</a> · Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro.
+      </div>
+      <div>
+        Licensed under <a href="https://github.com/xexeo/ModelTeX-bpmn/blob/main/LICENSE" target="_blank" rel="noopener">LPPL 1.3c+</a> ·
+        <a href="https://github.com/xexeo/ModelTeX-bpmn" target="_blank" rel="noopener">github.com/xexeo/ModelTeX-bpmn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function copySnippet(btn) {
+      const text = document.getElementById('snippet').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+      });
+    }
+  </script>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>

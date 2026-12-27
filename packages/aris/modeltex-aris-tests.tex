@@ -1,0 +1,68 @@
+\documentclass{article}
+\usepackage{modeltex-aris}
+\ExplSyntaxOn
+\msg_new:nnn {aris-test} {failed} {#1}
+\cs_new_protected:Npn \__aris_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {aris-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \ArisTestAssertModel {m m}
+  {\__aris_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \ArisTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{eepc}
+  \EpcFlow{e1.out}{f1.in}{starts}
+  \ModelTeXViewPort{e1}{out}{south}
+  \ModelTeXViewPort{f1}{in}{north}
+  \EpcEvent[at={(0,2)}]{e1}{Order received}
+  \EpcFunction[at={(0,0)}]{f1}{Verify order}
+\end{eepc}
+\typeout{ARIS TEST forward passed}
+
+\begingroup
+\ArisTestExpectedErrors
+\begin{epc}
+  \EpcEvent[at={(0,0)}]{e1}{A}
+  \EpcEvent[at={(4,0)}]{e1}{Dup}
+  \EpcFlow{e1}{missing}{bad}
+\end{epc}
+\endgroup
+\typeout{ARIS TEST invalid passed}
+
+\begin{epc}
+  \ModelTeXModelElement{dom-fn}{Function}{Verify Order}
+  \EpcFunction[model=dom-fn,bounds={0,0,3.2cm,1.2cm}]{f1}{Verify A}
+  \EpcFunction[model=dom-fn,bounds={6,0,3.2cm,1.2cm}]{f2}{Verify B}
+  \EpcFlow[waypoints={(3,1.2)},label pos=n]{f1.n}{f2.n}{handoff}
+  \ModelTeXViewAnnotation{\ArisTestAssertModel{f1}{dom-fn}\ArisTestAssertModel{f2}{dom-fn}}
+\end{epc}
+\typeout{ARIS TEST omgdd passed}
+
+\begin{epc}[aris theme=express]
+  \ArisChainRow[at={(0,0)}]{v}{Procure, Produce}
+  \ArisSubFunctions[dir=down]{v1}{p}{Select, Order}
+  \ArisSupport[at={(2,-4)},minimum width=8cm]{m}{Support}
+\end{epc}
+\begin{epc}[aris theme=architect]
+  \ArisFAD[org={o1/Sales},goal={g1/Fast},sys={s1/ERP},data={d1/Order},doc={dc1/PDF}]{f}{Process}
+\end{epc}
+\begin{epc}
+  \ArisOrg[at={(0,0)}]{u1}{Unit A}
+  \ArisOrg[at={(7,0)}]{u2}{Unit B}
+  \ArisExchange{u1.e}{u2.w}{Policy}
+\end{epc}
+\begin{arishouse}\end{arishouse}
+\typeout{ARIS TEST composites passed}
+
+\begin{tikzpicture}
+  \EpcEvent[at={(0,2)}]{ie}{Immediate}
+  \EpcFunction[at={(0,0)}]{ifn}{Func}
+  \EpcFlow{ie}{ifn}{}
+\end{tikzpicture}
+\begin{epc}\EpcEvent{e}{First}\end{epc}
+\begin{epc}\EpcEvent{e}{Second}\end{epc}
+\typeout{ARIS TEST isolation passed}
+\end{document}

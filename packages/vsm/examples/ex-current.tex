@@ -1,0 +1,33 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=current,name=vsm-current-example]
+  \VSMSupplier[at={(0,3.0)}]{sup}{Midwest Steel}
+  \VSMControl[at={(6.6,3.2)}]{pc}{Production Control}
+  \VSMCustomer[at={(13.4,3.0)}]{cust}{State Motors}
+
+  \VSMInventory[at={(0.8,0)}]{inv1}{5 d}
+  \VSMProcess[operators=1,at={(4.0,0)}]{stamp}{Stamping}{C/T = 45 s \\ C/O = 15 min \\ Uptime = 85\%}
+  \VSMInventory[at={(7.2,0)}]{inv2}{7 d}
+  \VSMProcess[operators=2,at={(10.4,0)}]{weld}{Welding}{C/T = 60 s \\ C/O = 10 min \\ Uptime = 95\%}
+  \VSMInventory[at={(13.4,0)}]{inv3}{3.5 d}
+
+  \VSMElectronicInfo[label pos=n]{cust}{pc}{Daily Order}
+  \VSMElectronicInfo[label pos=n]{pc}{sup}{Weekly Forecast}
+  \VSMManualInfo[label pos=w,label at=0.55]{pc.south}{stamp.north}{Weekly Sched.}
+  \VSMManualInfo[label pos=e,label at=0.55]{pc.south}{weld.north}{Weekly Sched.}
+
+  \VSMTruck[freq={1x/wk}]{sup}{inv1}
+  \VSMPush{inv1}{stamp}
+  \VSMPush{stamp}{inv2}
+  \VSMPush{inv2}{weld}
+  \VSMPush{weld}{inv3}
+  \VSMFinishedGoods[freq={Daily}]{inv3}{cust}
+
+  \VSMTimeline[total={PLT=15.5 d, VA=105 s}]%
+    {inv1/high/5 d, stamp/low/45 s, inv2/high/7 d, weld/low/60 s, inv3/high/3.5 d}
+\end{vsmdiagram}
+\end{document}

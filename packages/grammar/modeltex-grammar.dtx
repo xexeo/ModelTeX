@@ -1,0 +1,493 @@
+% \iffalse meta-comment
+%
+% modeltex-grammar.dtx -- Syntax and railroad diagrams (Wirth/EBNF/SQLite) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-grammar.ins  to generate modeltex-grammar.sty and modeltex-grammar-tests.tex.
+% Run  pdflatex modeltex-grammar.dtx  or  lualatex modeltex-grammar.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-grammar}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-grammar.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-grammar.sty}
+% \title{The \textsf{modeltex-grammar} package\\\large Syntax and Railroad Diagrams (Wirth / EBNF / SQLite Style) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-grammar} typesets syntax (railroad) diagrams following Niklaus Wirth's
+% graphical EBNF conventions (1977), ISO/IEC 14977, and SQLite-style track diagrams.
+% Because railroad diagrams are compositional recursive box-and-track trees rather than
+% free-form node-and-edge graphs, \texttt{grammardiagram} composes baseline-aligned TikZ
+% boxes directly while reusing \textsf{modeltex-base} for the shared \texttt{DG::Style}
+% registry (\cs{ModelTeXDeclareStyle} / \cs{ModelTeXSetStyle}) and \cs{diagramfit}. The
+% package provides terminals, non-terminals, inline comments, sequences, optional bypasses,
+% multi-way choices, one-or-more and zero-or-more separator loops, and strict
+% black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and Architecture}
+%
+% Syntax diagrams (railroad diagrams) depict context-free grammar productions as directed
+% left-to-right tracks through rounded terminal pills and rectangular non-terminal boxes.
+% \textsf{modeltex-grammar} aligns every primitive and combinator on a shared horizontal
+% track baseline (\texttt{y=0}):
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-grammar}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-grammar}}\\
+% \midrule
+% DC (Common) & Scaling (\cs{diagramfit}) & Baseline-aligned recursive box/rail geometry\\
+% DI (Interchange) & Not used (compositional track tree) & \texttt{grammardiagram}, \cs{GSeq}, \cs{GOpt}, \cs{GChoice}, \cs{GLoop}\\
+% DG (Graphics) & \cs{ModelTeXDeclareStyle}, \cs{ModelTeXSetStyle} & Terminal pills, non-terminal boxes, rounded tracks, \texttt{monochrome}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Arithmetic Expression Grammar (Wirth Style)}
+%
+% \begin{modeltexmanualexample}
+% \begin{grammardiagram}[title=expression]
+%   \GOpt{\GChoice{\GAlt{\GTerm{+}}\GAlt{\GTerm{-}}}}
+%   \GLoop{\GNonTerm{term}}{\GChoice{\GAlt{\GTerm{+}}\GAlt{\GTerm{-}}}}
+% \end{grammardiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{grammardiagram}[title=expression]
+%   \GOpt{\GChoice{\GAlt{\GTerm{+}}\GAlt{\GTerm{-}}}}
+%   \GLoop{\GNonTerm{term}}{\GChoice{\GAlt{\GTerm{+}}\GAlt{\GTerm{-}}}}
+% \end{grammardiagram}}
+% \end{center}
+%
+% \subsection{SQLite-Style \texttt{SELECT} Statement}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{grammardiagram}[title=select-stmt]
+%   \GTerm{SELECT}
+%   \GOpt{\GChoice{\GAlt{\GTerm{DISTINCT}}\GAlt{\GTerm{ALL}}}}
+%   \GLoop{\GNonTerm{result-column}}{\GTerm{,}}
+%   \GOpt{\GSeq{\GTerm{FROM}\GNonTerm{table-name}}}
+%   \GOpt{\GSeq{\GTerm{WHERE}\GNonTerm{expr}}}
+% \end{grammardiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{grammardiagram} switches all fills to pure white
+% with pure black lines and black text, ready for monochrome academic printing.
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{grammardiagram}[monochrome,title=json-array]
+%   \GTerm{[}
+%   \GZeroOrMore{\GNonTerm{value}}{\GTerm{,}}
+%   \GTerm{]}
+% \end{grammardiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{grammardiagram}\texttt{\textbackslash begin\{grammardiagram\}[opts]...\textbackslash end\{grammardiagram\}} renders a syntax production with start/end track markers. Options: \texttt{title=<name>}, \texttt{monochrome}, \texttt{gap=<len>} (default \texttt{4mm}).
+%   \item[] \DescribeMacro{\GTerm}\cs{GTerm}\oarg{opts}\marg{text} --- Terminal token rendered as a rounded stadium pill.
+%   \item[] \DescribeMacro{\GNonTerm}\cs{GNonTerm}\oarg{opts}\marg{text} --- Non-terminal production reference rendered as a rectangle.
+%   \item[] \DescribeMacro{\GComment}\cs{GComment}\oarg{opts}\marg{text} --- Italic inline grammar comment on the track.
+%   \item[] \DescribeMacro{\GSkip}\cs{GSkip} --- Empty pass-through track segment.
+%   \item[] \DescribeMacro{\GSeq}\cs{GSeq}\marg{items} --- Horizontal sequence of grammar items connected by rails.
+%   \item[] \DescribeMacro{\GOpt}\cs{GOpt}\marg{body} --- Optional bypass track arching smoothly over \meta{body}.
+%   \item[] \DescribeMacro{\GChoice}\cs{GChoice}\marg{alts} --- Multi-way vertical choice containing \cs{GAlt}\marg{body} branches.
+%   \item[] \DescribeMacro{\GLoop}\cs{GLoop}\marg{body}\marg{sep} --- One-or-more repetition loop with optional return-track separator \meta{sep}.
+%   \item[] \DescribeMacro{\GZeroOrMore}\cs{GZeroOrMore}\marg{body}\marg{sep} --- Zero-or-more repetition (\cs{GOpt}\{\cs{GLoop}\{\meta{body}\}\{\meta{sep}\}\}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-grammar.ins} extracts \texttt{modeltex-grammar-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across all primitives, nested
+% combinators, \texttt{monochrome} mode, \cs{ModelTeXSetStyle}, and diagram isolation.
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item N.~Wirth, ``What can we do about the unnecessary diversity of notation for
+%     syntactic definitions?,'' \emph{Communications of the ACM}, vol.~20, no.~11,
+%     pp.~822--823, 1977.
+%     DOI: \href{https://doi.org/10.1145/359863.359883}{\texttt{10.1145/359863.359883}}.
+%   \item ISO/IEC, \emph{ISO/IEC 14977:1996 --- Information technology --- Syntactic
+%     metalanguage --- Extended BNF}, 1996 (international standard; no DOI).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-grammar}[2026/12/20 v0.1.0 Syntax and railroad diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{grtrack}{HTML}{1B2540}
+\definecolor{grtermfill}{HTML}{4338CA}
+\definecolor{grtermdraw}{HTML}{312E81}
+\definecolor{grnontermfill}{HTML}{E0E7FF}
+\definecolor{grnontermdraw}{HTML}{4338CA}
+\definecolor{grtext}{HTML}{182032}
+\definecolor{grcomment}{HTML}{4F5D75}
+\colorlet{gr@track}{grtrack}
+\colorlet{gr@tfill}{grtermfill}    \colorlet{gr@tdraw}{grtermdraw}    \colorlet{gr@ttext}{white}
+\colorlet{gr@nfill}{grnontermfill} \colorlet{gr@ndraw}{grnontermdraw} \colorlet{gr@ntext}{grtext}
+\colorlet{gr@ctext}{grcomment}
+\ModelTeXDeclareStyle{grammar/term}{}
+\ModelTeXDeclareStyle{grammar/nonterm}{}
+\ModelTeXDeclareStyle{grammar/track}{}
+\ModelTeXDeclareStyle{grammar/comment}{}
+\tikzset{
+  gr-rail/.style={draw=gr@track,line width=0.85pt,line cap=rect},
+  gr term/.style={draw=gr@tdraw,fill=gr@tfill,text=gr@ttext,line width=0.8pt,
+    rounded corners=7.5pt,minimum height=6.4mm,minimum width=6.4mm,
+    inner xsep=2.6mm,inner ysep=1.2mm,font=\ttfamily\bfseries\footnotesize},
+  gr nonterm/.style={draw=gr@ndraw,fill=gr@nfill,text=gr@ntext,line width=0.8pt,
+    rounded corners=1.5pt,minimum height=6.4mm,minimum width=8mm,
+    inner xsep=2.6mm,inner ysep=1.2mm,font=\sffamily\footnotesize},
+  gr comment/.style={draw=none,fill=none,text=gr@ctext,inner xsep=2mm,inner ysep=1mm,
+    font=\sffamily\itshape\scriptsize}}
+%    \end{modeltexmanualcode}
+% Private dimensions, option keys, and \LaTeX3 box pool for collision-free nesting.
+%    \begin{modeltexmanualcode}
+\newdimen\gr@gap \gr@gap=4mm
+\newdimen\gr@rad \gr@rad=2.4mm
+\newdimen\gr@vgap \gr@vgap=3.2mm
+\def\gr@col{}\def\gr@rest{}
+\pgfqkeys{/grammar/elem}{
+  color/.store in=\gr@col,
+  .unknown/.code={\modeltex@appendopt\gr@rest{#1}}}
+\def\gr@resolve#1#2#3{% #1=style id, #2=base tikz style, #3=out macro
+  \def\gr@st{#1}\modeltex@resolve@shared\gr@st\gr@sh
+  \edef#3{#2\ifx\gr@sh\@empty\else,\unexpanded\expandafter{\gr@sh}\fi
+    \ifx\gr@col\@empty\else,fill=\gr@col\fi\unexpanded\expandafter{\gr@rest}}}
+%    \end{modeltexmanualcode}
+% Track connector inserted automatically between adjacent items in a sequence.
+%    \begin{modeltexmanualcode}
+\newif\ifgr@first
+\def\gr@emit#1{%
+  \ifgr@first\gr@firstfalse\else
+    \begin{tikzpicture}[baseline=0pt]\draw[gr-rail] (0,0) -- (\gr@gap,0);\end{tikzpicture}%
+  \fi
+  #1\ignorespaces}
+\NewDocumentCommand\GTerm{O{} m}{%
+  \gr@emit{%
+    \begingroup\def\gr@col{}\def\gr@rest{}\pgfqkeys{/grammar/elem}{#1}%
+    \gr@resolve{grammar/term}{gr term}\gr@opts
+    \begin{tikzpicture}[baseline=0pt]
+      \edef\gr@do{\noexpand\node[\unexpanded\expandafter{\gr@opts},anchor=west] (n) at (0,0) {\unexpanded{#2}};}\gr@do
+    \end{tikzpicture}\endgroup}}
+\NewDocumentCommand\GNonTerm{O{} m}{%
+  \gr@emit{%
+    \begingroup\def\gr@col{}\def\gr@rest{}\pgfqkeys{/grammar/elem}{#1}%
+    \gr@resolve{grammar/nonterm}{gr nonterm}\gr@opts
+    \begin{tikzpicture}[baseline=0pt]
+      \edef\gr@do{\noexpand\node[\unexpanded\expandafter{\gr@opts},anchor=west] (n) at (0,0) {\unexpanded{#2}};}\gr@do
+    \end{tikzpicture}\endgroup}}
+\NewDocumentCommand\GComment{O{} m}{%
+  \gr@emit{%
+    \begingroup\def\gr@col{}\def\gr@rest{}\pgfqkeys{/grammar/elem}{#1}%
+    \gr@resolve{grammar/comment}{gr comment}\gr@opts
+    \begin{tikzpicture}[baseline=0pt]
+      \edef\gr@do{\noexpand\node[\unexpanded\expandafter{\gr@opts},anchor=west] (n) at (0,0) {\unexpanded{#2}};}\gr@do
+    \end{tikzpicture}\endgroup}}
+\NewDocumentCommand\GSkip{}{%
+  \gr@emit{\begin{tikzpicture}[baseline=0pt]\draw[gr-rail] (0,0) -- (5mm,0);\end{tikzpicture}}}
+%    \end{modeltexmanualcode}
+% Compositional combinators (\cs{GSeq}, \cs{GOpt}, \cs{GChoice}/\cs{GAlt}, \cs{GLoop}, \cs{GZeroOrMore}) using \LaTeX3 depth-indexed boxes so arbitrary nesting has zero collisions.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\int_new:N \g_gr_uid_int
+\dim_new:N \l_gr_tmpc_dim
+\dim_new:N \l_gr_tmpd_dim
+\cs_new_protected:Npn \gr_new_box_id:N #1
+  {
+    \int_gincr:N \g_gr_uid_int
+    \tl_set:Nx #1 { gr_box_\int_use:N \g_gr_uid_int }
+    \box_new:c { l_#1_box }
+  }
+\cs_new_protected:Npn \gr_build_seq:nn #1#2
+  {
+    \hbox_set:cn { l_#1_box } { \gr@firsttrue #2 }
+  }
+\NewDocumentCommand\GSeq{m}{%
+  \gr@emit{%
+    \group_begin:
+      \gr_new_box_id:N \l_tmpa_tl
+      \gr_build_seq:nn { \l_tmpa_tl } {#1}
+      \box_use:c { l_\l_tmpa_tl _box }
+    \group_end:}}
+
+\NewDocumentCommand\GOpt{m}{%
+  \gr@emit{%
+    \group_begin:
+      \gr_new_box_id:N \l_tmpa_tl
+      \gr_build_seq:nn { \l_tmpa_tl } {#1}
+      \dim_set:Nn \l_tmpa_dim { \box_wd:c { l_\l_tmpa_tl _box } }
+      \dim_set:Nn \l_tmpb_dim { \box_ht:c { l_\l_tmpa_tl _box } }
+      \dim_set:Nn \l_gr_tmpc_dim { \l_tmpb_dim + \gr@vgap + 1.5mm }
+      \dim_set:Nn \l_gr_tmpd_dim { 5.5mm }
+      \begin{tikzpicture}[baseline=0pt]
+        \draw[gr-rail] (0,0) -- (\l_gr_tmpd_dim,0);
+        \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_tmpd_dim,0)
+          {\box_use:c { l_\l_tmpa_tl _box }};
+        \draw[gr-rail] (\dim_eval:n{\l_gr_tmpd_dim+\l_tmpa_dim},0) -- (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim},0);
+        % Smooth bypass arc above body
+        \draw[gr-rail,rounded~corners=\gr@rad]
+          (0.6mm,0) -- (2.6mm,0) -- (2.6mm,\l_gr_tmpc_dim) --
+          (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim-2.6mm},\l_gr_tmpc_dim) --
+          (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim-2.6mm},0) --
+          (\dim_eval:n{2\l_gr_tmpd_dim+\l_tmpa_dim-0.6mm},0);
+      \end{tikzpicture}
+    \group_end:}}
+
+\NewDocumentCommand\GLoop{m m}{%
+  \gr@emit{%
+    \group_begin:
+      \gr_new_box_id:N \l_gr_body_tl
+      \gr_build_seq:nn { \l_gr_body_tl } {#1}
+      \dim_set:Nn \l_tmpa_dim { \box_wd:c { l_\l_gr_body_tl _box } }
+      \dim_set:Nn \l_tmpb_dim { \box_dp:c { l_\l_gr_body_tl _box } }
+      \tl_if_blank:nTF {#2}
+        {
+          \dim_zero:N \l_gr_sw_dim
+          \dim_zero:N \l_gr_su_dim
+          \dim_set:Nn \l_gr_sd_dim { 1mm }
+          \bool_set_false:N \l_gr_hassep_bool
+        }
+        {
+          \gr_new_box_id:N \l_gr_sep_tl
+          \gr_build_seq:nn { \l_gr_sep_tl } {#2}
+          \dim_set:Nn \l_gr_sw_dim { \box_wd:c { l_\l_gr_sep_tl _box } }
+          \dim_set:Nn \l_gr_su_dim { \box_ht:c { l_\l_gr_sep_tl _box } }
+          \dim_set:Nn \l_gr_sd_dim { \box_dp:c { l_\l_gr_sep_tl _box } }
+          \bool_set_true:N \l_gr_hassep_bool
+        }
+      \dim_set:Nn \l_gr_maxw_dim { \dim_max:nn { \l_tmpa_dim } { \l_gr_sw_dim } }
+      \dim_set:Nn \l_gr_arm_dim { 5.5mm }
+      \dim_set:Nn \l_gr_yret_dim { 0pt - (\l_tmpb_dim + \gr@vgap + \l_gr_su_dim + 1mm) }
+      \dim_set:Nn \l_gr_bx_dim { \l_gr_arm_dim + (\l_gr_maxw_dim - \l_tmpa_dim)/2 }
+      \dim_set:Nn \l_gr_sx_dim { \l_gr_arm_dim + (\l_gr_maxw_dim - \l_gr_sw_dim)/2 }
+      \begin{tikzpicture}[baseline=0pt]
+        \draw[gr-rail] (0,0) -- (\l_gr_bx_dim,0);
+        \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_bx_dim,0)
+          {\box_use:c { l_\l_gr_body_tl _box }};
+        \draw[gr-rail] (\dim_eval:n{\l_gr_bx_dim+\l_tmpa_dim},0) -- (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim},0);
+        % Return loop track below body
+        \bool_if:NTF \l_gr_hassep_bool
+          {
+            \draw[gr-rail,rounded~corners=\gr@rad]
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},0) --
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},\l_gr_yret_dim) --
+              (\dim_eval:n{\l_gr_sx_dim+\l_gr_sw_dim},\l_gr_yret_dim);
+            \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_sx_dim,\l_gr_yret_dim)
+              {\box_use:c { l_\l_gr_sep_tl _box }};
+            \draw[gr-rail,rounded~corners=\gr@rad]
+              (\l_gr_sx_dim,\l_gr_yret_dim) --
+              (2.4mm,\l_gr_yret_dim) -- (2.4mm,0);
+            \draw[gr-rail,-{Stealth[length=2mm]}]
+              (\dim_eval:n{\l_gr_sx_dim-0.5mm},\l_gr_yret_dim) -- (\dim_eval:n{\l_gr_sx_dim-2.2mm},\l_gr_yret_dim);
+          }
+          {
+            \draw[gr-rail,rounded~corners=\gr@rad]
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},0) --
+              (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.4mm},\l_gr_yret_dim) --
+              (2.4mm,\l_gr_yret_dim) -- (2.4mm,0);
+            \draw[gr-rail,-{Stealth[length=2mm]}]
+              (\dim_eval:n{\l_gr_arm_dim+\l_gr_maxw_dim/2+1.2mm},\l_gr_yret_dim) --
+              (\dim_eval:n{\l_gr_arm_dim+\l_gr_maxw_dim/2-1.2mm},\l_gr_yret_dim);
+          }
+      \end{tikzpicture}
+    \group_end:}}
+\dim_new:N \l_gr_sw_dim \dim_new:N \l_gr_su_dim \dim_new:N \l_gr_sd_dim
+\dim_new:N \l_gr_maxw_dim \dim_new:N \l_gr_arm_dim \dim_new:N \l_gr_yret_dim
+\dim_new:N \l_gr_bx_dim \dim_new:N \l_gr_sx_dim
+\bool_new:N \l_gr_hassep_bool
+
+\NewDocumentCommand\GZeroOrMore{m m}{\GOpt{\GLoop{#1}{#2}}}
+
+% Multi-way choice \GChoice{ \GAlt{...} \GAlt{...} }
+\seq_new:N \l_gr_alts_seq
+\dim_new:N \l_gr_cur_y_dim
+\dim_new:N \l_gr_prev_dp_dim
+\NewDocumentCommand\GAlt{m}{%
+  \gr_new_box_id:N \l_gr_alt_tl
+  \gr_build_seq:nn { \l_gr_alt_tl } {#1}
+  \seq_put_right:NV \l_gr_alts_seq \l_gr_alt_tl}
+\NewDocumentCommand\GChoice{m}{%
+  \gr@emit{%
+    \group_begin:
+      \seq_clear:N \l_gr_alts_seq
+      #1
+      \dim_zero:N \l_gr_maxw_dim
+      \seq_map_inline:Nn \l_gr_alts_seq
+        {
+          \dim_set:Nn \l_gr_maxw_dim { \dim_max:nn { \l_gr_maxw_dim } { \box_wd:c { l_##1_box } } }
+        }
+      \dim_set:Nn \l_gr_arm_dim { 5.5mm }
+      \dim_zero:N \l_gr_cur_y_dim
+      \dim_zero:N \l_gr_prev_dp_dim
+      \int_zero:N \l_tmpa_int
+      \begin{tikzpicture}[baseline=0pt]
+        \seq_map_inline:Nn \l_gr_alts_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \dim_set:Nn \l_tmpa_dim { \box_wd:c { l_##1_box } }
+            \dim_set:Nn \l_tmpb_dim { \box_ht:c { l_##1_box } }
+            \dim_set:Nn \l_gr_tmpc_dim { \box_dp:c { l_##1_box } }
+            \int_compare:nNnTF { \l_tmpa_int } = { 1 }
+              { \dim_zero:N \l_gr_cur_y_dim }
+              { \dim_sub:Nn \l_gr_cur_y_dim { \l_gr_prev_dp_dim + \gr@vgap + \l_tmpb_dim } }
+            \dim_set:Nn \l_gr_bx_dim { \l_gr_arm_dim + (\l_gr_maxw_dim - \l_tmpa_dim)/2 }
+            \int_compare:nNnTF { \l_tmpa_int } = { 1 }
+              {
+                \draw[gr-rail] (0,0) -- (\l_gr_bx_dim,0);
+                \draw[gr-rail] (\dim_eval:n{\l_gr_bx_dim+\l_tmpa_dim},0) -- (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim},0);
+              }
+              {
+                \draw[gr-rail,rounded~corners=\gr@rad]
+                  (0.6mm,0) -- (2.6mm,0) -- (2.6mm,\l_gr_cur_y_dim) -- (\l_gr_bx_dim,\l_gr_cur_y_dim);
+                \draw[gr-rail,rounded~corners=\gr@rad]
+                  (\dim_eval:n{\l_gr_bx_dim+\l_tmpa_dim},\l_gr_cur_y_dim) --
+                  (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.6mm},\l_gr_cur_y_dim) --
+                  (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-2.6mm},0) --
+                  (\dim_eval:n{2\l_gr_arm_dim+\l_gr_maxw_dim-0.6mm},0);
+              }
+            \node[inner~sep=0pt,outer~sep=0pt,anchor=base~west] at (\l_gr_bx_dim,\l_gr_cur_y_dim)
+              {\box_use:c { l_##1_box }};
+            \dim_set:Nn \l_gr_prev_dp_dim { \l_gr_tmpc_dim }
+          }
+      \end{tikzpicture}
+    \group_end:}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% Environment \texttt{grammardiagram} wrapping the production with start/end markers and optional rule title.
+%    \begin{modeltexmanualcode}
+\def\gr@dtitle{}\def\gr@dmono{0}
+\pgfqkeys{/grammar/diagram}{
+  title/.store in=\gr@dtitle,
+  gap/.code={\gr@gap=#1\relax},
+  monochrome/.code={\def\gr@dmono{1}%
+    \colorlet{gr@track}{black}%
+    \colorlet{gr@tfill}{white}\colorlet{gr@tdraw}{black}\colorlet{gr@ttext}{black}%
+    \colorlet{gr@nfill}{white}\colorlet{gr@ndraw}{black}\colorlet{gr@ntext}{black}%
+    \colorlet{gr@ctext}{black}}}
+\newbox\gr@mainbox
+\NewDocumentEnvironment{grammardiagram}{O{}}{%
+  \begingroup
+  \def\gr@dtitle{}\def\gr@dmono{0}%
+  \pgfqkeys{/grammar/diagram}{#1}%
+  \setbox\gr@mainbox=\hbox\bgroup\gr@firsttrue\ignorespaces
+}{%
+  \unskip\egroup
+  \begin{tikzpicture}[baseline=0pt]
+    % Start terminal marker
+    \filldraw[gr-rail,fill=gr@track] (0,0) circle (1.2mm);
+    \draw[gr-rail,-{Stealth[length=2mm]}] (1.2mm,0) -- (6.5mm,0);
+    % Production body
+    \node[inner sep=0pt,outer sep=0pt,anchor=base west] (grbody) at (6.5mm,0) {\usebox\gr@mainbox};
+    % End terminal marker
+    \draw[gr-rail,-{Stealth[length=2mm]}] (\dimexpr6.5mm+\wd\gr@mainbox\relax,0) -- (\dimexpr12.5mm+\wd\gr@mainbox\relax,0);
+    \draw[gr-rail,fill=white] (\dimexpr13.7mm+\wd\gr@mainbox\relax,0) circle (1.2mm);
+    \fill[gr@track] (\dimexpr13.7mm+\wd\gr@mainbox\relax,0) circle (0.6mm);
+    % Optional production title
+    \ifx\gr@dtitle\@empty\else
+      \node[anchor=south west,inner sep=0pt,font=\sffamily\bfseries\small,text=gr@track]
+        at (-1mm,\dimexpr\ht\gr@mainbox+3.2mm\relax) {\gr@dtitle\space::=};
+    \fi
+  \end{tikzpicture}%
+  \endgroup}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-grammar}
+\begin{document}
+% Test 1: Full railroad combinators + deep nesting
+\begin{grammardiagram}[title=expression]
+  \GOpt{\GChoice{\GAlt{\GTerm{+}}\GAlt{\GTerm{-}}}}
+  \GLoop{\GNonTerm{term}}{\GChoice{\GAlt{\GTerm{+}}\GAlt{\GTerm{-}}}}
+  \GComment{arithmetic}
+\end{grammardiagram}
+\typeout{GRAMMAR TEST full passed}
+
+% Test 2: Zero-or-more + sequences + skip
+\begin{grammardiagram}[title=list]
+  \GTerm{[}
+  \GZeroOrMore{\GSeq{\GNonTerm{key}\GTerm{:}\GNonTerm{val}}}{\GTerm{,}}
+  \GTerm{]}
+\end{grammardiagram}
+\typeout{GRAMMAR TEST zero-or-more passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{grammardiagram}[monochrome,title=json-array]
+  \GTerm{[}
+  \GZeroOrMore{\GNonTerm{value}}{\GTerm{,}}
+  \GTerm{]}
+\end{grammardiagram}
+\typeout{GRAMMAR TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{grammar/term}{fill=teal!75!black,draw=teal!90!black}
+\begin{grammardiagram}[title=styled]
+  \GTerm{BEGIN}\GNonTerm{stmt}\GTerm{END}
+\end{grammardiagram}
+\endgroup
+\begin{grammardiagram}[title=isolated]
+  \GTerm{BEGIN}\GNonTerm{stmt}\GTerm{END}
+\end{grammardiagram}
+\typeout{GRAMMAR TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

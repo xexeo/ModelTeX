@@ -1,0 +1,140 @@
+%%
+%% This is file `modeltex-vsm-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-vsm.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-vsm-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-vsm.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=current,name=vsm-current]
+  \VSMSupplier[at={(0,2.8)}]{sup}{Midwest Steel}
+  \VSMControl[at={(6.4,3.0)}]{pc}{Production Control}
+  \VSMCustomer[at={(13.0,2.8)}]{cust}{State Motors}
+  \VSMInventory[at={(0.8,0)}]{inv1}{5 d}
+  \VSMProcess[operators=1,at={(4.0,0)}]{stamp}{Stamping}{C/T = 45 s \\ C/O = 15 min \\ Uptime = 85\%}
+  \VSMInventory[at={(7.0,0)}]{inv2}{7 d}
+  \VSMProcess[operators=2,at={(10.0,0)}]{weld}{Welding}{C/T = 60 s \\ C/O = 10 min \\ Uptime = 95\%}
+  \VSMInventory[at={(12.8,0)}]{inv3}{3.5 d}
+  \VSMElectronicInfo[label pos=n]{cust}{pc}{Daily Order}
+  \VSMElectronicInfo[label pos=n]{pc}{sup}{Weekly Forecast}
+  \VSMManualInfo[label pos=w]{pc.south}{stamp.north}{Weekly}
+  \VSMManualInfo[label pos=e]{pc.south}{weld.north}{Weekly}
+  \VSMTruck[freq={1x/wk}]{sup}{inv1}
+  \VSMPush{inv1}{stamp}
+  \VSMPush{stamp}{inv2}
+  \VSMPush{inv2}{weld}
+  \VSMPush{weld}{inv3}
+  \VSMFinishedGoods[freq={Daily}]{inv3}{cust}
+  \VSMTimeline[total={PLT=15.5 d, VA=105 s}]%
+    {inv1/high/5 d, stamp/low/45 s, inv2/high/7 d, weld/low/60 s, inv3/high/3.5 d}
+\end{vsmdiagram}
+\typeout{VSM TEST current passed}
+
+\begin{vsmdiagram}[kind=future,name=vsm-future]
+  \VSMSupplier[at={(0,3.2)}]{sup}{Steel Co.}
+  \VSMControl[at={(6.8,3.4)}]{pc}{Production Control}
+  \VSMCustomer[at={(13.8,3.2)}]{cust}{Acme Auto}
+  \VSMHeijunka[at={(10.0,2.2)}]{heij}{Heijunka}
+  \VSMKanbanPost[at={(2.6,1.8)}]{kpost}{Post}
+  \VSMKanban[production,at={(4.8,1.8)}]{kp}{Prod.}
+  \VSMKanban[withdrawal,at={(7.6,1.8)}]{kw}{Withdr.}
+  \VSMKanban[signal,at={(1.2,1.8)}]{ksig}{Signal}
+  \VSMKaizen[at={(5.3,-2.2)}]{kz}{SMED\\C/O < 5m}
+  \VSMSupermarket[open=right,at={(1.2,0)}]{sm1}{Coils}
+  \VSMProcess[operators=1,at={(4.5,0)}]{stamp}{Stamping}{C/T = 42 s \\ C/O = 4 min \\ Uptime = 96\%}
+  \VSMProcess[operators=2,at={(8.8,0)}]{cell}{Weld + Assy}{C/T = 58 s \\ C/O = 2 min \\ Uptime = 98\%}
+  \VSMSupermarket[open=left,at={(12.2,0)}]{sm2}{Finished}
+  \VSMElectronicInfo[label pos=n]{cust}{pc}{Daily Order}
+  \VSMElectronicInfo[label pos=n]{pc}{sup}{Daily EDI}
+  \VSMManualInfo[label pos=n]{pc}{heij}{Pitch}
+  \VSMManualInfo[label pos=w]{heij.south}{kw.north}{}
+  \VSMManualInfo[label pos=s]{kw}{kp}{}
+  \VSMManualInfo[label pos=e]{kp.south}{stamp.north}{}
+  \VSMTruck[milkrun,freq={Daily Milk Run}]{sup}{sm1}
+  \VSMPull[bend=32]{sm1}{stamp}
+  \VSMFifo[max=15]{stamp}{cell}
+  \VSMPull[bend=32]{cell}{sm2}
+  \VSMFinishedGoods[freq={Daily}]{sm2}{cust}
+  \VSMTimeline[y=-3.2,total={PLT=3.5 d, VA=100 s}]%
+    {sm1/high/1.5 d, stamp/low/42 s, cell/low/58 s, sm2/high/2.0 d}
+\end{vsmdiagram}
+\typeout{VSM TEST future passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{vsmdiagram}[kind=current,name=vsm-invalid-1]
+  \VSMProcess[at={(0,0)},model=missing_dom]{dup}{A}{C/T = 10 s}
+  \VSMInventory[at={(3,0)}]{dup}{2 d}
+  \VSMPush{dup}{missing_node}
+  \VSMTimeline{dup/low/10 s, missing_node/high/2 d}
+\end{vsmdiagram}
+\begin{vsmdiagram}[kind=vsm/nonexistent,name=vsm-invalid-2]
+  \VSMControl[at={(0,0)}]{pc}{Control}
+\end{vsmdiagram}
+\endgroup
+\typeout{VSM TEST invalid passed}
+
+\begin{vsmdiagram}[kind=current,monochrome,name=vsm-mono]
+  \VSMControl[at={(5.2,2.4)}]{pc}{Schedule}
+  \VSMGoSee[at={(2.2,2.4)}]{gs}{Go See}
+  \VSMSafetyStock[safety,at={(0,0)}]{ss}{2 d}
+  \VSMProcess[shared,operators=2,at={(3.4,0)}]{heat}{Heat Treat}{C/T = 90 s \\ Batch = 50}
+  \VSMSafetyStock[buffer,at={(6.8,0)}]{buf}{1 d}
+  \VSMProcess[operators=1,at={(10.0,0)}]{pack}{Pack}{C/T = 30 s \\ Uptime = 99\%}
+  \VSMManualInfo[label pos=n]{pc}{gs}{Check}
+  \VSMManualInfo[label pos=e]{pc.south}{heat.north}{Batch List}
+  \VSMPush{ss}{heat}
+  \VSMPush{heat}{buf}
+  \VSMPush{buf}{pack}
+  \VSMTimeline[total={PLT=3 d, VA=120 s}]{ss/high/2 d, heat/low/90 s, buf/high/1 d, pack/low/30 s}
+\end{vsmdiagram}
+\typeout{VSM TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{vsm/supplier}{fill=yellow!25,draw=orange!80!black}
+\ModelTeXSetStyle{vsm/process}{draw=teal!80!black}
+\begin{vsmdiagram}[kind=current,name=vsm-restyle]
+  \VSMSupplier[at={(0,0)}]{s1}{Restyled Supplier}
+  \VSMProcess[at={(4,0)}]{p1}{Restyled}{C/T = 20 s}
+  \VSMPush{s1}{p1}
+\end{vsmdiagram}
+\endgroup
+\begin{vsmdiagram}[kind=vsm/future,name=vsm-omgdd]
+  \ModelTeXModelElement{dom-sup}{Supplier}{Steel Mill}
+  \ModelTeXModelElement{dom-proc}{Process}{Assembly}
+  \VSMSupplier[model=dom-sup,bounds={0,0,2.8cm,1.6cm}]{s2}{Steel Mill}
+  \VSMProcess[model=dom-proc,at={(5.0,0)}]{p2}{Assembly}{C/T = 30 s}
+  \ModelTeXViewPort{s2}{out}{east}
+  \ModelTeXViewPort{p2}{in}{west}
+  \VSMManualInfo[waypoints={(2.5,1.2)},label pos=n]{s2.out}{p2.in}{Dispatch}
+\end{vsmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{VSM TEST omgdd-iso passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-vsm-tests.tex'.

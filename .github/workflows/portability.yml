@@ -1,0 +1,35 @@
+name: ModelTeX checkout portability
+on:
+  push:
+    branches: [main, migration/monorepo]
+    paths:
+      - '.github/workflows/portability.yml'
+      - 'tools/check_portability.py'
+      - 'tools/verify_packages.py'
+      - 'packages/**'
+      - 'packages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit the ordinary checkout
+        run: python3 tools/check_portability.py
+  dfd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [pdflatex, lualatex]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX Live
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended texlive-science texlive-lang-portuguese texlive-games poppler-utils
+      - name: Verify all DFD standalone documents and manual
+        run: python3 tools/verify_packages.py --engine ${{ matrix.engine }} --only dfd

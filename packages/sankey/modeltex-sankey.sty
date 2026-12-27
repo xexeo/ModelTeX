@@ -1,0 +1,790 @@
+%%
+%% This is file `modeltex-sankey.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-sankey.dtx  (with options: `package')
+%%
+%% IMPORTANT NOTICE:
+%%
+%% For the copyright see the source file.
+%%
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-sankey.sty.
+%%
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-sankey.dtx.
+%%
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sankey}[2026/12/21 v0.1.0 Sankey Proportional Flow Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{patterns}
+\definecolor{skink}{HTML}{1B2540}
+\definecolor{skteal}{HTML}{1F7A72}
+\definecolor{sktealsoft}{HTML}{E8F6F4}
+\definecolor{skblue}{HTML}{2B5B84}
+\definecolor{skamber}{HTML}{D97706}
+\definecolor{skplum}{HTML}{7A3E65}
+\definecolor{skemerald}{HTML}{15803D}
+\definecolor{skcoral}{HTML}{C2410C}
+\definecolor{skslate}{HTML}{475569}
+\colorlet{sk@ink}{skink}
+\colorlet{sk@loss}{skcoral}
+\colorlet{sk@titlefill}{sktealsoft}
+\colorlet{sk@titledraw}{skteal}
+\colorlet{sk@nodedraw}{skink}
+\colorlet{sk@pillfill}{white}
+\def\sk@dmono{0}
+\def\sk@apply@mono{%
+  \def\sk@dmono{1}%
+  \colorlet{sk@ink}{black}%
+  \colorlet{sk@loss}{black}%
+  \colorlet{sk@titlefill}{white}%
+  \colorlet{sk@titledraw}{black}%
+  \colorlet{sk@nodedraw}{black}%
+  \colorlet{sk@pillfill}{white}}
+\ExplSyntaxOn
+\msg_new:nnn {modeltex} {sankey-value}
+  {Sankey~element~'#1'~requires~a~positive~numeric~value;~got~'#2'.}
+\cs_new_protected:Npn \sk_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool { \sk@apply@mono } }
+\cs_new_eq:NN \sk@sync@mono \sk_sync_mono:
+\ModelTeXDeclareDiagramKind{sankey/flow}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool { \sk@apply@mono }}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{sankey/node}{}
+\ModelTeXDeclareStyle{sankey/flow}{}
+\ModelTeXDeclareStyle{sankey/loss}{}
+\ModelTeXDeclareStyle{sankey/label}{}
+\tikzset{
+  sankey node/.style={rectangle,inner sep=0pt,outer sep=0pt,line width=0.5pt},
+  sankey node label/.style={font=\sffamily\footnotesize,text=sk@ink,
+    fill=white,fill opacity=0.88,text opacity=1,rounded corners=2pt,
+    inner xsep=2.2pt,inner ysep=1.2pt},
+  sankey flow/.style={draw=none},
+  sankey loss/.style={draw=none},
+  sankey pill/.style={font=\sffamily\scriptsize,text=sk@ink,
+    fill=sk@pillfill,fill opacity=0.92,text opacity=1,rounded corners=2pt,
+    inner xsep=2.4pt,inner ysep=1.2pt,align=center},
+  sankey loss label/.style={font=\sffamily\scriptsize,text=sk@ink,
+    fill=white,fill opacity=0.9,text opacity=1,rounded corners=2pt,
+    inner xsep=2pt,inner ysep=1pt,align=center},
+  sankey title/.style={draw=sk@titledraw,fill=sk@titlefill,text=sk@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5pt,inner ysep=2.2pt,
+    font=\sffamily\bfseries\footnotesize}}
+\ExplSyntaxOn
+\fp_new:N \l__sk_scale_fp
+\fp_new:N \l__sk_curviness_fp
+\dim_new:N \l__sk_barwidth_dim
+\tl_new:N \l__sk_unit_tl
+\tl_new:N \l__sk_conserve_tl
+\int_new:N \l__sk_node_idx_int
+\int_new:N \l__sk_mono_pat_int
+\seq_new:N \l__sk_nodes_seq
+\prop_new:N \l__sk_node_in_prop
+\prop_new:N \l__sk_node_out_prop
+\prop_new:N \l__sk_node_height_prop
+\prop_new:N \l__sk_node_in_cursor_prop
+\prop_new:N \l__sk_node_out_cursor_prop
+\prop_new:N \l__sk_node_color_prop
+\tl_new:N \l__sk_tmpa_tl
+\tl_new:N \l__sk_tmpb_tl
+\fp_new:N \l__sk_tmpa_fp
+\fp_new:N \l__sk_tmpb_fp
+\fp_new:N \l__sk_tmpc_fp
+
+\cs_new_protected:Npn \sk_reset_view:
+  {
+    \fp_set:Nn \l__sk_scale_fp {0.04}
+    \fp_set:Nn \l__sk_curviness_fp {0.45}
+    \dim_set:Nn \l__sk_barwidth_dim {0.38cm}
+    \tl_clear:N \l__sk_unit_tl
+    \tl_set:Nn \l__sk_conserve_tl {warn}
+    \int_zero:N \l__sk_node_idx_int
+    \int_zero:N \l__sk_mono_pat_int
+    \seq_clear:N \l__sk_nodes_seq
+    \prop_clear:N \l__sk_node_in_prop
+    \prop_clear:N \l__sk_node_out_prop
+    \prop_clear:N \l__sk_node_height_prop
+    \prop_clear:N \l__sk_node_in_cursor_prop
+    \prop_clear:N \l__sk_node_out_cursor_prop
+    \prop_clear:N \l__sk_node_color_prop
+  }
+\cs_new_eq:NN \sk@reset@view \sk_reset_view:
+
+\cs_new_protected:Npn \sk_set_scale:n #1
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#1} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_scale_fp {\l__sk_tmpa_tl} }
+      { \fp_set:Nn \l__sk_scale_fp { \dim_to_decimal_in_unit:nn {\l__sk_tmpa_tl} {1cm} } }
+  }
+\regex_const:Nn \c__sk_num_regex
+  { \A [\-+]? (?: [0-9]+ (?:\.[0-9]*)? | \.[0-9]+ ) \Z }
+
+\cs_new_protected:Npn \sk_to_dim:nN #1#2
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#1} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      { \dim_set:Nn #2 {\l__sk_tmpa_tl cm} }
+      { \dim_set:Nn #2 {\l__sk_tmpa_tl} }
+  }
+
+\cs_new_protected:Npn \sk_set_conserve:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {warn} {\tl_set:Nn \l__sk_conserve_tl {warn}}
+        {off}  {\tl_set:Nn \l__sk_conserve_tl {off}}
+      }
+      {\PackageError{modeltex-sankey}{Unknown~conserve~mode~`#1'~(use~warn~or~off)}{}}
+  }
+
+\cs_new:Npn \sk_palette_color:n #1
+  {
+    \int_case:nnF { \int_mod:nn {#1} {6} }
+      {
+        {0} {skteal}
+        {1} {skblue}
+        {2} {skamber}
+        {3} {skplum}
+        {4} {skemerald}
+        {5} {skslate}
+      }
+      {skteal}
+  }
+
+\cs_new_protected:Npn \sk_strip_port:nN #1#2
+  {
+    \tl_set:Nx #2 {\tl_to_str:n {#1}}
+    \regex_replace_once:nnN {\..*\Z} {} #2
+  }
+
+\cs_new_protected:Npn \sk_add_prop_fp:Nnn #1#2#3
+  {
+    \prop_get:NxNTF #1 {#2} \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl + #3} }
+      { \fp_set:Nn \l__sk_tmpa_fp {#3} }
+    \prop_put:Nxx #1 {#2} {\fp_use:N \l__sk_tmpa_fp}
+  }
+
+\cs_new_protected:Npn \sk_bad_value:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnnn {modeltex} {sankey-value} {#1} {#2}
+  }
+
+\tl_new:N \l__sk_scan_col_tl
+\pgfqkeys{/sankey/nodescan}{%
+  color/.code={\tl_set:Nn \l__sk_scan_col_tl {#1}},
+  .unknown/.code={}}
+
+\cs_new_protected:Npn \sk_record_node:nn #1#2
+  {
+    \seq_put_right:Nn \l__sk_nodes_seq {#2}
+    \tl_clear:N \l__sk_scan_col_tl
+    \pgfqkeys{/sankey/nodescan}{#1}
+    \tl_if_empty:NTF \l__sk_scan_col_tl
+      {
+        \prop_put:Nnx \l__sk_node_color_prop {#2}
+          {\sk_palette_color:n {\l__sk_node_idx_int}}
+        \int_incr:N \l__sk_node_idx_int
+      }
+      { \prop_put:NnV \l__sk_node_color_prop {#2} \l__sk_scan_col_tl }
+  }
+
+\cs_new_protected:Npn \sk_record_flow:nnn #1#2#3
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#3} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      {
+        \fp_compare:nNnTF {\l__sk_tmpa_tl} > {0}
+          {
+            \sk_strip_port:nN {#1} \l__sk_tmpb_tl
+            \sk_add_prop_fp:Nnn \l__sk_node_out_prop {\l__sk_tmpb_tl} {#3}
+            \sk_strip_port:nN {#2} \l__sk_tmpb_tl
+            \sk_add_prop_fp:Nnn \l__sk_node_in_prop {\l__sk_tmpb_tl} {#3}
+          }
+          {
+            \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+              {\exp_not:N \sk_bad_value:nn {#1->#2} {\exp_not:V \l__sk_tmpa_tl}}
+          }
+      }
+      {
+        \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+          {\exp_not:N \sk_bad_value:nn {#1->#2} {\exp_not:V \l__sk_tmpa_tl}}
+      }
+  }
+
+\cs_new_protected:Npn \sk_record_loss:nn #1#2
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#2} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      {
+        \fp_compare:nNnTF {\l__sk_tmpa_tl} > {0}
+          {
+            \sk_strip_port:nN {#1} \l__sk_tmpb_tl
+            \sk_add_prop_fp:Nnn \l__sk_node_out_prop {\l__sk_tmpb_tl} {#2}
+          }
+          {
+            \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+              {\exp_not:N \sk_bad_value:nn {#1} {\exp_not:V \l__sk_tmpa_tl}}
+          }
+      }
+      {
+        \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+          {\exp_not:N \sk_bad_value:nn {#1} {\exp_not:V \l__sk_tmpa_tl}}
+      }
+  }
+
+\cs_new_protected:Npn \sk_compute_layout:
+  {
+    \seq_map_inline:Nn \l__sk_nodes_seq
+      {
+        \prop_get:NnNTF \l__sk_node_in_prop {##1} \l__sk_tmpa_tl
+          { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl} }
+          { \fp_zero:N \l__sk_tmpa_fp }
+        \prop_get:NnNTF \l__sk_node_out_prop {##1} \l__sk_tmpb_tl
+          { \fp_set:Nn \l__sk_tmpb_fp {\l__sk_tmpb_tl} }
+          { \fp_zero:N \l__sk_tmpb_fp }
+        \tl_if_eq:NnT \l__sk_conserve_tl {warn}
+          {
+            \bool_lazy_and:nnT
+              { \fp_compare_p:n {\l__sk_tmpa_fp > 0} }
+              { \fp_compare_p:n {\l__sk_tmpb_fp > 0} }
+              {
+                \fp_compare:nNnT { abs(\l__sk_tmpa_fp - \l__sk_tmpb_fp) } > {0.0001}
+                  {
+                    \PackageWarning{modeltex-sankey}
+                      {Flow~conservation~mismatch~at~node~'##1':~
+                       incoming~=~\fp_eval:n{round(\l__sk_tmpa_fp,4)},~
+                       outgoing~=~\fp_eval:n{round(\l__sk_tmpb_fp,4)}}
+                  }
+              }
+          }
+        \fp_set:Nn \l__sk_tmpc_fp { max(\l__sk_tmpa_fp, \l__sk_tmpb_fp) }
+        \fp_compare:nNnTF {\l__sk_tmpc_fp} > {0}
+          { \fp_set:Nn \l__sk_tmpc_fp { \l__sk_tmpc_fp * \l__sk_scale_fp } }
+          { \fp_set:Nn \l__sk_tmpc_fp { 1 * \l__sk_scale_fp } }
+        \prop_put:Nnx \l__sk_node_height_prop {##1} {\fp_use:N \l__sk_tmpc_fp}
+        \prop_put:Nnn \l__sk_node_in_cursor_prop {##1} {0}
+        \prop_put:Nnn \l__sk_node_out_cursor_prop {##1} {0}
+      }
+  }
+\cs_new_eq:NN \sk@compute@layout \sk_compute_layout:
+
+\cs_new_protected:Npn \sk_alloc_slice:Nnnn #1#2#3#4
+  {
+    % #1 = cursor prop, #2 = node id, #3 = value, #4 = macro suffix (s or t)
+    \prop_get:NxNTF #1 {#2} \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl} }
+      { \fp_zero:N \l__sk_tmpa_fp }
+    \fp_set:Nn \l__sk_tmpb_fp { #3 * \l__sk_scale_fp }
+    \fp_set:Nn \l__sk_tmpc_fp { \l__sk_tmpa_fp + \l__sk_tmpb_fp }
+    \prop_put:Nxx #1 {#2} {\fp_use:N \l__sk_tmpc_fp}
+    \cs_set:cpx {sk@#4top} {\fp_use:N \l__sk_tmpa_fp}
+    \cs_set:cpx {sk@#4bot} {\fp_use:N \l__sk_tmpc_fp}
+    \cs_set:cpx {sk@#4height} {\fp_use:N \l__sk_tmpb_fp}
+  }
+
+\cs_new:Npn \sk_format_val:n #1
+  {
+    \fp_eval:n { round(#1, 4) }
+    \tl_if_empty:NF \l__sk_unit_tl
+      { \,\exp_not:V \l__sk_unit_tl }
+  }
+\cs_new_eq:NN \sk@format@val \sk_format_val:n
+
+\cs_new:Npn \sk_mono_pattern:n #1
+  {
+    \int_case:nnF { \int_mod:nn {#1} {4} }
+      {
+        {0} {none}
+        {1} {north~east~lines}
+        {2} {north~west~lines}
+        {3} {dots}
+      }
+      {none}
+  }
+\ExplSyntaxOff
+\def\sk@dname{}\def\sk@dtitle{}\def\sk@drest{}
+\ExplSyntaxOn
+\pgfqkeys{/sankey/diagram}{
+  name/.store~in=\sk@dname,
+  title/.store~in=\sk@dtitle,
+  monochrome/.code={\sk@apply@mono},
+  scale/.code={\sk_set_scale:n {#1}},
+  bar~width/.code={\sk_to_dim:nN {#1} \l__sk_barwidth_dim},
+  curviness/.code={\fp_set:Nn \l__sk_curviness_fp {#1}},
+  unit/.code={\tl_set:Nn \l__sk_unit_tl {#1}},
+  conserve/.code={\sk_set_conserve:n {#1}},
+  .unknown/.code={\modeltex@appendopt\sk@drest{#1}}}
+\ExplSyntaxOff
+\def\sk@begin@diagram#1{%
+  \begingroup
+  \sk@reset@view
+  \def\sk@dname{}\def\sk@dtitle{}\def\sk@dmono{0}\def\sk@drest{}%
+  \pgfqkeys{/sankey/diagram}{#1}%
+  \edef\sk@mtargs{kind=sankey/flow%
+    \ifx\sk@dname\@empty\else,name=\sk@dname\fi
+    \ifnum\sk@dmono=1 ,monochrome\fi
+    \ifx\sk@drest\@empty\else\unexpanded\expandafter{\sk@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\sk@mtargs]%
+  \ModelTeXViewLayout{\sk@compute@layout}%
+  \ifx\sk@dtitle\@empty\else
+    \edef\sk@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\sk@draw@title{\unexpanded\expandafter{\sk@dtitle}}}}%
+    \sk@mktitle
+  \fi}
+\def\sk@draw@title#1{%
+  \sk@sync@mono
+  \ifnum\sk@dmono=1\relax
+    \node[sankey title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[sankey title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{sankeydiagram}{O{}}
+  {\sk@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+\def\sk@at{(0,0)}\def\sk@col{}\def\sk@lpos{auto}\def\sk@showtot{true}
+\def\sk@shared{}\def\sk@bwidth{}\def\sk@rest{}
+\def\sk@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\sk@at{(#1,#2)}%
+  \def\sk@bwidth{#3}}
+\pgfqkeys{/sankey/node}{
+  at/.store in=\sk@at,
+  bounds/.code={\sk@parse@bounds#1\@nil},
+  color/.store in=\sk@col,
+  label pos/.store in=\sk@lpos,
+  show total/.store in=\sk@showtot,
+  shared style/.store in=\sk@shared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sk@rest{#1}}}
+\def\sk@lp@auto{0}\def\sk@lp@left{1}\def\sk@lp@right{2}
+\def\sk@lp@above{3}\def\sk@lp@below{4}
+\def\sk@bool@true{1}\def\sk@bool@false{0}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sk_render_node:nnn #1#2#3
+  {
+    \begingroup
+    \sk@sync@mono
+    \def\sk@at{(0,0)}\def\sk@col{}\def\sk@lpos{auto}\def\sk@showtot{true}
+    \def\sk@shared{}\def\sk@bwidth{}\def\sk@rest{}
+    \pgfqkeys{/sankey/node}{#1}
+    \@ifundefined{sk@lp@\sk@lpos}
+      {\PackageError{modeltex-sankey}{Unknown~label~pos~`\sk@lpos'~(use~left,~right,~above,~below,~or~auto)}{}}{}
+    \@ifundefined{sk@bool@\sk@showtot}
+      {\PackageError{modeltex-sankey}{Unknown~show~total~`\sk@showtot'~(use~true~or~false)}{}}{}
+    \prop_get:NnNTF \l__sk_node_height_prop {#2} \l__sk_tmpa_tl
+      { \tl_set_eq:NN \sk@nodeh \l__sk_tmpa_tl }
+      { \tl_set:Nx \sk@nodeh { \fp_eval:n { 1 * \l__sk_scale_fp } } }
+    \prop_get:NnNTF \l__sk_node_in_prop {#2} \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl} }
+      { \fp_zero:N \l__sk_tmpa_fp }
+    \prop_get:NnNTF \l__sk_node_out_prop {#2} \l__sk_tmpb_tl
+      { \fp_set:Nn \l__sk_tmpb_fp {\l__sk_tmpb_tl} }
+      { \fp_zero:N \l__sk_tmpb_fp }
+    \fp_set:Nn \l__sk_tmpc_fp { max(\l__sk_tmpa_fp, \l__sk_tmpb_fp) }
+    \ifx\sk@col\@empty
+      \prop_get:NnNTF \l__sk_node_color_prop {#2} \l__sk_tmpa_tl
+        { \edef\sk@effcol{\l__sk_tmpa_tl} }
+        { \def\sk@effcol{skteal} }
+    \else
+      \let\sk@effcol\sk@col
+    \fi
+    \ifx\sk@bwidth\@empty
+      \edef\sk@effbw{\dim_use:N \l__sk_barwidth_dim}
+    \else
+      \let\sk@effbw\sk@bwidth
+    \fi
+    \def\sk@st{sankey/node}\modeltex@resolve@shared\sk@st\sk@sh
+    \modeltex@resolve@shared\sk@shared\sk@ush
+    \edef\sk@opts{sankey~node,
+      minimum~width=\sk@effbw,
+      minimum~height=\sk@nodeh cm
+      \ifnum\sk@dmono=1~
+        ,fill=black,draw=black,line~width=0.6pt
+      \else
+        ,fill=\sk@effcol,draw=\sk@effcol!70!black
+      \fi
+      \ifx\sk@sh\@empty\else,\unexpanded\expandafter{\sk@sh}\fi
+      \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+      \unexpanded\expandafter{\sk@rest}}
+    \edef\sk@do{\noexpand\node[\unexpanded\expandafter{\sk@opts}]~(#2)~at~\sk@at~{};}
+    \sk@do
+    % Resolve label position
+    \edef\sk@effpos{\sk@lpos}
+    \str_if_eq:eeT {\sk@effpos} {auto}
+      {
+        \fp_compare:nNnTF {\l__sk_tmpa_fp} = {0}
+          {
+            \fp_compare:nNnTF {\l__sk_tmpb_fp} > {0}
+              { \def\sk@effpos{left} }
+              { \def\sk@effpos{above} }
+          }
+          {
+            \fp_compare:nNnTF {\l__sk_tmpb_fp} = {0}
+              { \def\sk@effpos{right} }
+              { \def\sk@effpos{above} }
+          }
+      }
+    % Build label text
+    \tl_set:Nn \l__sk_tmpa_tl {#3}
+    \tl_clear:N \l__sk_tmpb_tl
+    \str_if_eq:eeT {\sk@showtot} {true}
+      {
+        \fp_compare:nNnT {\l__sk_tmpc_fp} > {0}
+          { \tl_set:Nx \l__sk_tmpb_tl { \sk_format_val:n {\fp_use:N \l__sk_tmpc_fp} } }
+      }
+    \tl_if_empty:NTF \l__sk_tmpa_tl
+      {
+        \tl_if_empty:NF \l__sk_tmpb_tl
+          { \edef\sk@lbltxt{{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \edef\sk@lbltxt{{\noexpand\bfseries\unexpanded{#3}}} }
+          { \edef\sk@lbltxt{{\noexpand\bfseries\unexpanded{#3}}\noexpand\\{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+    \bool_lazy_or:nnT
+      { !\tl_if_empty_p:N \l__sk_tmpa_tl }
+      { !\tl_if_empty_p:N \l__sk_tmpb_tl }
+      {
+        \def\sk@lblst{sankey/label}\modeltex@resolve@shared\sk@lblst\sk@lblsh
+        \str_case:Vn \sk@effpos
+          {
+            {left}  { \def\sk@lanch{west}  \def\sk@lopt{anchor=east,xshift=-3pt,align=right} }
+            {right} { \def\sk@lanch{east}  \def\sk@lopt{anchor=west,xshift=3pt,align=left} }
+            {above} { \def\sk@lanch{north} \def\sk@lopt{anchor=south,yshift=3pt,align=center} }
+            {below} { \def\sk@lanch{south} \def\sk@lopt{anchor=north,yshift=-3pt,align=center} }
+          }
+        \edef\sk@dolbl{\noexpand\node[sankey~node~label,\sk@lopt
+          \ifnum\sk@dmono=1~
+            ,text=black,fill=white,fill~opacity=1
+          \fi
+          \ifx\sk@lblsh\@empty\else,\unexpanded\expandafter{\sk@lblsh}\fi]~
+          (#2-label)~at~(#2.\sk@lanch)~{\unexpanded\expandafter{\sk@lbltxt}};}
+        \sk@dolbl
+      }
+    \endgroup
+  }
+\cs_new_eq:NN \sk@render@node \sk_render_node:nnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{sankey/node}{\sk@render@node}
+\NewDocumentCommand\SankeyNode{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\sk@record@node{#1}{#2}%
+     \ModelTeXViewShape[#1]{sankey/node}{#2}{#3}}
+    {\sk@render@node{#1}{#2}{#3}}}
+\ExplSyntaxOn
+\cs_new_eq:NN \sk@record@node \sk_record_node:nn
+\ExplSyntaxOff
+\def\sk@fcol{}\def\sk@fopa{0.58}\def\sk@flbl{}\def\sk@fshowval{true}
+\def\sk@flpos{0.5}\def\sk@fcurv{}\def\sk@fpat{}\def\sk@fshared{}\def\sk@frest{}
+\pgfqkeys{/sankey/flow}{
+  color/.store in=\sk@fcol,
+  opacity/.store in=\sk@fopa,
+  label/.store in=\sk@flbl,
+  show value/.store in=\sk@fshowval,
+  label pos/.store in=\sk@flpos,
+  curviness/.store in=\sk@fcurv,
+  pattern/.store in=\sk@fpat,
+  shared style/.store in=\sk@fshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sk@frest{#1}}}
+
+\def\sk@draw@flow@tikz#1#2#3#4#5{%
+  % #1=src, #2=dst, #3=curv, #4=lpos, #5=pill_text, #6=ribbon_opts
+  \path let
+    \p1 = ([yshift=-\sk@stop cm]#1.north east),
+    \p2 = ([yshift=-\sk@sbot cm]#1.north east),
+    \p3 = ([yshift=-\sk@ttop cm]#2.north west),
+    \p4 = ([yshift=-\sk@tbot cm]#2.north west),
+    \n1 = {\x1 + #3 * (\x3 - \x1)},
+    \n2 = {\x3 - #3 * (\x3 - \x1)},
+    \n3 = {(1-#4)*(1-#4)*(1-#4)},
+    \n4 = {3*(1-#4)*(1-#4)*(#4)},
+    \n5 = {3*(1-#4)*(#4)*(#4)},
+    \n6 = {(#4)*(#4)*(#4)}
+  in
+    coordinate (sk@p1) at (\p1)
+    coordinate (sk@p2) at (\p2)
+    coordinate (sk@p3) at (\p3)
+    coordinate (sk@p4) at (\p4)
+    coordinate (sk@c1t) at (\n1, \y1)
+    coordinate (sk@c2t) at (\n2, \y3)
+    coordinate (sk@c2b) at (\n2, \y4)
+    coordinate (sk@c1b) at (\n1, \y2)
+    coordinate (sk@mid) at (
+      {\n3*\x1 + \n4*\n1 + \n5*\n2 + \n6*\x3},
+      {0.5*((\n3+\n4)*\y1 + (\n5+\n6)*\y3 + (\n3+\n4)*\y2 + (\n5+\n6)*\y4)});
+  \begin{scope}[on background layer]
+    \ifnum\sk@dmono=1\relax
+      \path[fill=white,draw=none]
+        (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3)
+        -- (sk@p4) .. controls (sk@c2b) and (sk@c1b) .. (sk@p2) -- cycle;
+      \ifx\sk@effpat\sk@pat@none\else
+        \path[pattern=\sk@effpat,pattern color=black,draw=none]
+          (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3)
+          -- (sk@p4) .. controls (sk@c2b) and (sk@c1b) .. (sk@p2) -- cycle;
+      \fi
+      \draw[black,line width=0.65pt,sankey ribbon options]
+        (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3);
+      \draw[black,line width=0.65pt,sankey ribbon options]
+        (sk@p2) .. controls (sk@c1b) and (sk@c2b) .. (sk@p4);
+    \else
+      \path[sankey flow,sankey ribbon options]
+        (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3)
+        -- (sk@p4) .. controls (sk@c2b) and (sk@c1b) .. (sk@p2) -- cycle;
+    \fi
+  \end{scope}
+  \def\sk@ptmp{#5}%
+  \ifx\sk@ptmp\@empty\else
+    \ifnum\sk@dmono=1\relax
+      \node[sankey pill,fill=white,fill opacity=1,text=black] at (sk@mid) {#5};
+    \else
+      \node[sankey pill] at (sk@mid) {#5};
+    \fi
+  \fi}
+\def\sk@pat@none{none}
+\def\sk@install@ribbon@options{%
+  \edef\sk@set@ribbon@options{\noexpand\tikzset{%
+    sankey ribbon options/.style={\unexpanded\expandafter{\sk@ropts}}}}%
+  \sk@set@ribbon@options}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \sk_render_flow:nnnn #1#2#3#4
+  {
+    \sk_strip_port:nN {#2} \l__sk_tmpb_tl
+    \sk_alloc_slice:Nnnn \l__sk_node_out_cursor_prop {\l__sk_tmpb_tl} {#4} {s}
+    \sk_strip_port:nN {#3} \l__sk_tmpb_tl
+    \sk_alloc_slice:Nnnn \l__sk_node_in_cursor_prop {\l__sk_tmpb_tl} {#4} {t}
+    \begingroup
+    \sk@sync@mono
+    \def\sk@fcol{}\def\sk@fopa{0.58}\def\sk@flbl{}\def\sk@fshowval{true}
+    \def\sk@flpos{0.5}\def\sk@fcurv{}\def\sk@fpat{}\def\sk@fshared{}\def\sk@frest{}
+    \pgfqkeys{/sankey/flow}{#1}
+    \@ifundefined{sk@bool@\sk@fshowval}
+      {\PackageError{modeltex-sankey}{Unknown~show~value~`\sk@fshowval'~(use~true~or~false)}{}}{}
+    \sk_strip_port:nN {#2} \l__sk_tmpa_tl
+    \ifx\sk@fcurv\@empty
+      \edef\sk@effcurv{\fp_use:N \l__sk_curviness_fp}
+    \else
+      \let\sk@effcurv\sk@fcurv
+    \fi
+    \ifx\sk@fcol\@empty
+      \prop_get:NVNTF \l__sk_node_color_prop \l__sk_tmpa_tl \l__sk_tmpa_tl
+        { \edef\sk@effcol{\l__sk_tmpa_tl} }
+        { \def\sk@effcol{skteal} }
+    \else
+      \let\sk@effcol\sk@fcol
+    \fi
+    \ifnum\sk@dmono=1\relax
+      \ifx\sk@fpat\@empty
+        \edef\sk@effpat{\sk_mono_pattern:n {\l__sk_mono_pat_int}}
+      \else
+        \let\sk@effpat\sk@fpat
+      \fi
+    \else
+      \def\sk@effpat{none}
+    \fi
+    \def\sk@st{sankey/flow}\modeltex@resolve@shared\sk@st\sk@sh
+    \modeltex@resolve@shared\sk@fshared\sk@ush
+    \ifnum\sk@dmono=1\relax
+      \edef\sk@ropts{
+        \ifx\sk@sh\@empty\else\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@frest}}
+    \else
+      \edef\sk@ropts{fill=\sk@effcol,fill~opacity=\sk@fopa
+        \ifx\sk@sh\@empty\else,\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@frest}}
+    \fi
+    % Compose pill text
+    \tl_set:Nx \l__sk_tmpa_tl {\exp_not:o {\sk@flbl}}
+    \tl_clear:N \l__sk_tmpb_tl
+    \str_if_eq:eeT {\sk@fshowval} {true}
+      { \tl_set:Nx \l__sk_tmpb_tl { \sk_format_val:n {#4} } }
+    \tl_if_empty:NTF \l__sk_tmpa_tl
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \def\sk@pilltxt{} }
+          { \edef\sk@pilltxt{\unexpanded\expandafter{\l__sk_tmpb_tl}} }
+      }
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \edef\sk@pilltxt{\unexpanded\expandafter{\l__sk_tmpa_tl}} }
+          { \edef\sk@pilltxt{\unexpanded\expandafter{\l__sk_tmpa_tl}:~\unexpanded\expandafter{\l__sk_tmpb_tl}} }
+      }
+    \sk@install@ribbon@options
+    \sk@draw@flow@tikz{#2}{#3}{\sk@effcurv}{\sk@flpos}{\sk@pilltxt}
+    \endgroup
+    \int_incr:N \l__sk_mono_pat_int
+  }
+\cs_new_eq:NN \sk@render@flow \sk_render_flow:nnnn
+\cs_new_eq:NN \sk@record@flow \sk_record_flow:nnn
+\ExplSyntaxOff
+\ModelTeXDeclareEdgeMapping{sankey/flow}{\sk@render@flow}
+\NewDocumentCommand\SankeyFlow{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\sk@record@flow{#2}{#3}{#4}%
+     \ModelTeXStageConnection{#2,#3}{\sk@render@flow{#1}{#2}{#3}{#4}}}
+    {\sk@render@flow{#1}{#2}{#3}{#4}}}
+\def\sk@ldrop{1.6cm}\def\sk@lreach{1.4cm}\def\sk@lcol{}\def\sk@lopa{0.68}
+\def\sk@llbl{}\def\sk@lshowval{true}\def\sk@lpat{}\def\sk@lshared{}\def\sk@lrest{}
+\pgfqkeys{/sankey/loss}{
+  drop/.store in=\sk@ldrop,
+  reach/.store in=\sk@lreach,
+  color/.store in=\sk@lcol,
+  opacity/.store in=\sk@lopa,
+  label/.store in=\sk@llbl,
+  show value/.store in=\sk@lshowval,
+  pattern/.store in=\sk@lpat,
+  shared style/.store in=\sk@lshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sk@lrest{#1}}}
+
+\def\sk@draw@loss@tikz#1#2#3#4#5{%
+  % #1=src, #2=id, #3=reach dim, #4=drop dim, #5=label_text, #6=opts
+  \path let
+    \p1 = ([yshift=-\sk@stop cm]#1.north east),
+    \p2 = ([yshift=-\sk@sbot cm]#1.north east),
+    \n1 = {\sk@sheight cm},
+    \n2 = {#3},
+    \n3 = {#4},
+    \n4 = {max(\x1 + \n2, \x1 + 0.5*\n1 + 0.25cm)},
+    \n5 = {\n4 - 0.5*\n1},
+    \n6 = {\n4 + 0.5*\n1},
+    \n7 = {\y2 - \n3},
+    \n8 = {min(0.28cm, max(0.14cm, 0.42*\n1))},
+    \n9 = {min(0.11cm, 0.20*\n1)}
+  in
+    coordinate (sk@lp1) at (\p1)
+    coordinate (sk@lp2) at (\p2)
+    coordinate (sk@lo1) at ({\x1 + 0.5523*(\n6 - \x1)}, \y1)
+    coordinate (sk@lo2) at (\n6, {\n7 + 0.5523*(\y1 - \n7)})
+    coordinate (sk@lre) at (\n6, \n7)
+    coordinate (sk@lrw) at ({\n6 + \n9}, \n7)
+    coordinate (#2)     at (\n4, {\n7 - \n8})
+    coordinate (sk@llw) at ({\n5 - \n9}, \n7)
+    coordinate (sk@lle) at (\n5, \n7)
+    coordinate (sk@li2) at (\n5, {\n7 + 0.5523*(\y2 - \n7)})
+    coordinate (sk@li1) at ({\x1 + 0.5523*(\n5 - \x1)}, \y2);
+  \begin{scope}[on background layer]
+    \ifnum\sk@dmono=1\relax
+      \path[fill=white,draw=none]
+        (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+        -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+        .. controls (sk@li2) and (sk@li1) .. (sk@lp2) -- cycle;
+      \ifx\sk@effpat\sk@pat@none\else
+        \path[pattern=\sk@effpat,pattern color=black,draw=none]
+          (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+          -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+          .. controls (sk@li2) and (sk@li1) .. (sk@lp2) -- cycle;
+      \fi
+      \draw[black,line width=0.65pt,sankey ribbon options]
+        (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+        -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+        .. controls (sk@li2) and (sk@li1) .. (sk@lp2);
+    \else
+      \path[sankey loss,sankey ribbon options]
+        (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+        -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+        .. controls (sk@li2) and (sk@li1) .. (sk@lp2) -- cycle;
+    \fi
+  \end{scope}
+  \def\sk@ptmp{#5}%
+  \ifx\sk@ptmp\@empty\else
+    \ifnum\sk@dmono=1\relax
+      \node[sankey loss label,anchor=north,yshift=-2.5pt,fill=white,fill opacity=1,text=black]
+        (#2-label) at (#2) {#5};
+    \else
+      \node[sankey loss label,anchor=north,yshift=-2.5pt]
+        (#2-label) at (#2) {#5};
+    \fi
+  \fi}
+
+\ExplSyntaxOn
+\dim_new:N \l__sk_drop_dim
+\dim_new:N \l__sk_reach_dim
+\cs_new_protected:Npn \sk_render_loss:nnnn #1#2#3#4
+  {
+    \sk_strip_port:nN {#2} \l__sk_tmpb_tl
+    \sk_alloc_slice:Nnnn \l__sk_node_out_cursor_prop {\l__sk_tmpb_tl} {#4} {s}
+    \begingroup
+    \sk@sync@mono
+    \def\sk@ldrop{1.6cm}\def\sk@lreach{1.4cm}\def\sk@lcol{}\def\sk@lopa{0.68}
+    \def\sk@llbl{}\def\sk@lshowval{true}\def\sk@lpat{}\def\sk@lshared{}\def\sk@lrest{}
+    \pgfqkeys{/sankey/loss}{#1}
+    \@ifundefined{sk@bool@\sk@lshowval}
+      {\PackageError{modeltex-sankey}{Unknown~show~value~`\sk@lshowval'~(use~true~or~false)}{}}{}
+    \sk_to_dim:nN {\sk@ldrop} \l__sk_drop_dim
+    \sk_to_dim:nN {\sk@lreach} \l__sk_reach_dim
+    \ifx\sk@lcol\@empty
+      \def\sk@effcol{sk@loss}
+    \else
+      \let\sk@effcol\sk@lcol
+    \fi
+    \ifnum\sk@dmono=1\relax
+      \ifx\sk@lpat\@empty
+        \def\sk@effpat{north~west~lines}
+      \else
+        \let\sk@effpat\sk@lpat
+      \fi
+    \else
+      \def\sk@effpat{none}
+    \fi
+    \def\sk@st{sankey/loss}\modeltex@resolve@shared\sk@st\sk@sh
+    \modeltex@resolve@shared\sk@lshared\sk@ush
+    \ifnum\sk@dmono=1\relax
+      \edef\sk@ropts{
+        \ifx\sk@sh\@empty\else\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@lrest}}
+    \else
+      \edef\sk@ropts{fill=\sk@effcol,fill~opacity=\sk@lopa
+        \ifx\sk@sh\@empty\else,\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@lrest}}
+    \fi
+    % Compose loss label
+    \tl_set:Nx \l__sk_tmpa_tl {\exp_not:o {\sk@llbl}}
+    \tl_clear:N \l__sk_tmpb_tl
+    \str_if_eq:eeT {\sk@lshowval} {true}
+      { \tl_set:Nx \l__sk_tmpb_tl { \sk_format_val:n {#4} } }
+    \tl_if_empty:NTF \l__sk_tmpa_tl
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \def\sk@losstxt{} }
+          { \edef\sk@losstxt{{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \edef\sk@losstxt{{\noexpand\bfseries\unexpanded\expandafter{\l__sk_tmpa_tl}}} }
+          { \edef\sk@losstxt{{\noexpand\bfseries\unexpanded\expandafter{\l__sk_tmpa_tl}}\noexpand\\{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+    \sk@install@ribbon@options
+    \sk@draw@loss@tikz{#2}{#3}{\dim_use:N \l__sk_reach_dim}{\dim_use:N \l__sk_drop_dim}{\sk@losstxt}
+    \endgroup
+  }
+\cs_new_eq:NN \sk@render@loss \sk_render_loss:nnnn
+\cs_new_eq:NN \sk@record@loss \sk_record_loss:nn
+\ExplSyntaxOff
+\ModelTeXDeclareEdgeMapping{sankey/loss}{\sk@render@loss}
+\NewDocumentCommand\SankeyLoss{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\sk@record@loss{#2}{#4}%
+     \ModelTeXStageEdge{#3}{#2}{\sk@render@loss{#1}{#2}{#3}{#4}}}
+    {\sk@render@loss{#1}{#2}{#3}{#4}}}
+\endinput
+%%
+%% End of file `modeltex-sankey.sty'.

@@ -1,0 +1,103 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-sdl}
+\ExplSyntaxOn
+\msg_new:nnn {sdl-test} {failed} {#1}
+\cs_new_protected:Npn \__sdl_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {sdl-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \SDLTestAssertModel {m m}
+  {\__sdl_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \SDLTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {sdl-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \SDLTestExpectedErrors {}
+  {
+    \msg_redirect_module:nnn {modeltex} {error} {warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{sdldiagram}[kind=process,name=sdl-full]
+  \SDLFlow{st.out}{w.in}{}
+  \SDLPort{st}{out}{south}
+  \SDLPort{w}{in}{north}
+  \SDLStart[at={(0,6.5)}]{st}{Start}
+  \SDLState[at={(0,4.7)}]{w}{*}
+  \SDLInput[at={(-2.6,2.8)}]{inp}{SigA}
+  \SDLSave[at={(2.6,2.8)}]{sav}{SigB}
+  \SDLTask[at={(-2.6,0.9)}]{tsk}{SET(T1)}
+  \SDLDecision[at={(-2.6,-1.1)}]{dec}{ok?}
+  \SDLCall[at={(-2.6,-3.1)}]{cal}{Check()}
+  \SDLOutput[at={(-2.6,-5.0)}]{out}{Resp}
+  \SDLCreate[at={(2.6,-1.1)}]{cre}{Worker}
+  \SDLStop[at={(2.6,-3.1)}]{stp}
+  \SDLProcess{fullproc}{FullTest}{st,w,inp,sav,tsk,dec,cal,out,cre,stp}
+  \SDLBranch{w.s}{inp.n}{}
+  \SDLBranch{w.s}{sav.n}{}
+  \SDLFlow{inp.s}{tsk.n}{}
+  \SDLFlow{tsk.s}{dec.n}{}
+  \SDLFlow[label pos=e]{dec.s}{cal.n}{true}
+  \SDLFlow{cal.s}{out.n}{}
+  \SDLFlow[route=ortho,label pos=n]{dec.e}{cre.w}{false}
+  \SDLFlow[route=curved,bend=18]{cre.s}{stp.n}{halt}
+\end{sdldiagram}
+\typeout{SDL TEST full passed}
+
+\begingroup
+\SDLTestExpectedErrors
+\begin{sdldiagram}[name=sdl-invalid]
+  \SDLState[at={(0,2)}]{s1}{Idle}
+  \SDLState[at={(3,2)}]{s1}{Duplicate}
+  \SDLFlow{s1.s}{missing.n}{bad}
+  \SDLBranch{ghost.s}{s1.n}{}
+  \SDLProcess{badp}{Broken}{s1,nobody}
+\end{sdldiagram}
+\endgroup
+\typeout{SDL TEST invalid passed}
+
+\diagramfit{\input{modeltex-sdl-monochrome.tex}}\par
+\typeout{SDL TEST monochrome passed}
+
+\begingroup
+\ModelTeXModelElement{dom-state}{SDLState}{WaitingAck}
+\ModelTeXSetStyle{sdl/state}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{sdl/flow}{draw=teal!80!black,text=teal!80!black}
+\begin{sdldiagram}[kind=procedure,name=sdl-dd]
+  \SDLState[model=dom-state,bounds={1,2,2.6cm,1.0cm}]{s1}{WaitAck}
+  \SDLOutput[bounds={5.5,2,2.6cm,1.0cm}]{o1}{Ping}
+  \SDLFlow[route=ortho]{s1.e}{o1.w}{send}
+  \ModelTeXViewAnnotation{%
+    \SDLTestAssertModel{s1}{dom-state}%
+    \SDLTestPosition{s1}{1cm}%
+    \SDLTestPosition{o1}{5.5cm}}
+\end{sdldiagram}
+\endgroup
+\begin{sdldiagram}[name=sdl-iso]
+  \SDLState[at={(0,0)}]{s1}{Isolated}
+\end{sdldiagram}
+\begin{tikzpicture}
+  \node[draw] (s1) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SDL TEST omgdd-iso passed}
+
+\diagramfit{\input{modeltex-sdl-minimal.tex}}\par
+\diagramfit{\input{modeltex-sdl-protocol.tex}}\par
+\diagramfit{\input{modeltex-sdl-procedure.tex}}\par
+\diagramfit{\input{modeltex-sdl-catalog.tex}}\par
+\begin{tikzpicture}
+  \SDLStart[at={(0,3.2)}]{i1}{Start}
+  \SDLInput[at={(0,1.6)}]{i2}{In}
+  \SDLOutput[at={(0,0)}]{i3}{Out}
+  \SDLSave[at={(3.2,1.6)}]{i4}{Save}
+  \SDLStop[at={(3.2,0)}]{i5}
+  \SDLFlow{i1.s}{i2.n}{}
+  \SDLFlow{i2.s}{i3.n}{go}
+  \SDLBranch{i2.e}{i4.w}{}
+  \SDLFlow{i4.s}{i5.n}{}
+\end{tikzpicture}
+\typeout{SDL TEST examples-immediate passed}
+\end{document}

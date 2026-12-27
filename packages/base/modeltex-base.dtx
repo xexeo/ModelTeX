@@ -1,0 +1,2115 @@
+% \iffalse meta-comment
+%
+% modeltex-base.dtx -- OMG Diagram Definition 1.1 core for the ModelTeX packages
+% Copyright (C) 2026 Geraldo Xexéo
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Run  latex modeltex-base.ins  to generate modeltex-base.sty, modeltex-basic.sty,
+% the manual examples, and modeltex-base-tests.tex.
+% Run  lualatex modeltex-base.dtx  (or pdflatex) twice to typeset this manual.
+% Everything is generated from this file: do not edit the generated .sty or .tex files.
+%
+% \fi
+%
+% \iffalse
+%<*driver>
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+modeltex-base -- OMG Diagram Definition 1.1 core for the ModelTeX packages
+Copyright (C) 2026 Geraldo Xexéo
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change modeltex-base.dtx instead.
+
+\endpreamble
+\generate{
+  \file{modeltex-base.sty}{\from{modeltex-base.dtx}{package}}
+  \file{modeltex-basic.sty}{\from{modeltex-base.dtx}{basic}}
+}
+\nopreamble
+\nopostamble
+\generate{
+  \file{modeltex-base-minimal.tex}{\from{modeltex-base.dtx}{minimal}}
+  \file{modeltex-base-routes.tex}{\from{modeltex-base.dtx}{routes}}
+  \file{modeltex-base-routesbw.tex}{\from{modeltex-base.dtx}{routesbw}}
+  \file{modeltex-base-complex.tex}{\from{modeltex-base.dtx}{complex}}
+  \file{modeltex-base-layout.tex}{\from{modeltex-base.dtx}{layout}}
+  \file{modeltex-base-renderer.tex}{\from{modeltex-base.dtx}{renderer}}
+  \file{modeltex-base-omgdd.tex}{\from{modeltex-base.dtx}{omgdd}}
+  \file{modeltex-base-primitives.tex}{\from{modeltex-base.dtx}{primitives}}
+  \file{modeltex-basic-minimal.tex}{\from{modeltex-base.dtx}{basicminimal}}
+  \file{modeltex-basic-complex.tex}{\from{modeltex-base.dtx}{basiccomplex}}
+  \file{modeltex-base-tests.tex}{\from{modeltex-base.dtx}{test}}
+}
+\endgroup
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+  \InputIfFileExists{ts1lmr.fd}{}{}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage[english]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{modeltex-basic}
+\EnableCrossrefs
+\setcounter{tocdepth}{2}
+\PageIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-base.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-base.sty}
+% \title{The \textsf{modeltex-base} and \textsf{modeltex-basic} Packages\\\large Version \fileversion{} --- OMG Diagram Definition 1.1 Core for \LaTeX{} and TikZ}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-base} implements the architectural theory of Object Management Group
+% \emph{Diagram Definition} (OMG~DD~1.1) directly in \LaTeX{} and TikZ for the entire
+% ModelTeX ecosystem. It provides concrete \TeX{} realizations of OMG~DD's three normative
+% layers: \textbf{Diagram Common (DC)} geometry (\texttt{Point}, \texttt{Bounds},
+% \texttt{waypoints}), \textbf{Diagram Interchange (DI)} abstract diagram syntax
+% (\texttt{Diagram}, \texttt{Shape}, \texttt{Edge}, \texttt{modelElement} occurrences,
+% containment groups, semantic ports, shared vs.\ local \texttt{Style} inheritance, and
+% deferred validation), and \textbf{Diagram Graphics (DG)} concrete rendering mappings
+% (\texttt{Style} registries, \texttt{Marker} registries, diagram kinds, and TikZ drawing
+% primitives). This literate source generates \texttt{modeltex-base.sty},
+% \texttt{modeltex-basic.sty}, eight compilable examples, and an executable verification
+% suite tested under both pdf\LaTeX{} and Lua\LaTeX{}.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction to the Package}
+%
+% \section{Problem Statement and Motivation}
+% Technical authors writing papers, books, theses, and slides in \LaTeX{} frequently combine
+% diagrams from distinct modeling standards—UML, SysML, BPMN, ArchiMate, ER, DFD, IDEF,
+% ARIS, DMN, BMM, Essence, SPEM, PPMN, SDMN, PERT/CPM, and Organograms—inside a single
+% document. Without a shared architectural foundation, every notation package duplicates
+% figure sizing, arrow routing, label placement, container fitting, forward-reference
+% resolution, and style scoping.
+%
+% \textsf{modeltex-base} solves this duplication by implementing the OMG Diagram
+% Definition~1.1 (DD~1.1) theory as a lightweight, strictly scoped \LaTeX{}3/TikZ kernel.
+% Notation packages no longer reinvent diagram infrastructure: each package declares its
+% domain vocabulary, registers its DG styles, markers, and shape/edge mappings, and relies
+% on \textsf{modeltex-base} for collection, validation, layout scheduling, style
+% inheritance, waypoint routing, and TikZ emission.
+%
+% \section{OMG Diagram Definition 1.1 Theory in ModelTeX}
+% Clause~7 of OMG~DD~1.1 defines a clean three-part pipeline—\textbf{DC} (Diagram Common),
+% \textbf{DI} (Diagram Interchange), and \textbf{DG} (Diagram Graphics)—connected by a
+% \emph{Mapping} specification that transforms abstract diagram elements referencing a
+% domain model into concrete graphics on a canvas:
+%
+% \begin{center}
+% \begin{tikzpicture}[node distance=7mm,
+%   stage/.style={draw=blue!45!black,rounded corners=3pt,fill=blue!5,
+%     align=center,minimum height=13mm,text width=31mm,font=\small},
+%   flow/.style={-{Stealth},draw=blue!65!black,thick}]
+% \node[stage] (domain) {\textbf{Domain Model}\\\scriptsize Abstract Syntax\\(\cs{ModelTeXModelElement})};
+% \node[stage,right=of domain] (di) {\textbf{DI + DC View}\\\scriptsize Shapes, Edges, Bounds,\\Waypoints, Ports, Styles};
+% \node[stage,right=of di] (dg) {\textbf{DG Rendering}\\\scriptsize Markers, Styles, TikZ\\Canvas \& Layers};
+% \draw[flow] (domain) -- node[above,font=\scriptsize]{references} (di);
+% \draw[flow] (di) -- node[above,font=\scriptsize]{mapping} (dg);
+% \end{tikzpicture}
+% \end{center}
+%
+% \noindent The table below maps each OMG~DD~1.1 concept to its concrete owner:
+%
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}lXX@{}}
+%   \toprule
+%   \textbf{OMG DD Layer} & \textbf{Core Responsibility (\textsf{modeltex-base})} & \textbf{Notation Package (\textsf{modeltex-*})} \\
+%   \midrule
+%   \textbf{Domain Model} & Registers model elements (\cs{ModelTeXModelElement}) and binds multiple DI occurrences via \texttt{model=}. & Owns domain semantics, element kinds, relationship roles, cardinalities, and domain rules. \\
+%   \textbf{DC (Common)} & Provides coordinates (\texttt{at=}), bounding boxes (\texttt{bounds=\{x,y,w,h\}}), and explicit edge \texttt{waypoints=}. & Supplies notation-specific default dimensions and spacing constants. \\
+%   \textbf{DI (Interchange)} & Owns \texttt{Diagram} (\texttt{modeltexdiagram}/\texttt{modeltexview}), \texttt{Shape}, \texttt{Edge}, containment groups, ports, \texttt{shared style=} vs.\ local override, deferred validation, and layout execution. & Declares diagram kinds (\cs{ModelTeXDeclareDiagramKind}) and keeps lossless format parsers (XMI, BPMN~DI, ArchiMate XML). \\
+%   \textbf{DG (Graphics)} & Owns scoped \texttt{Style} (\cs{ModelTeXDeclareStyle}) and \texttt{Marker} (\cs{ModelTeXDeclareMarker}) registries, layered canvas rendering, routes, anchors, and labels. & Maps domain shapes and edges to TikZ geometry, corner icons, colors, and markers. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{Installation, Build Pipeline, and Compatibility}
+% One literate source file, \texttt{modeltex-base.dtx}, generates every distributed artifact.
+% Running \texttt{latex modeltex-base.ins} invokes DocStrip to produce:
+% \begin{itemize}
+%   \item \texttt{modeltex-base.sty} (guard \texttt{package}): the OMG~DD~1.1 shared core.
+%   \item \texttt{modeltex-basic.sty} (guard \texttt{basic}): the concise general-purpose
+%     authoring front end.
+%   \item Eight standalone example fragments (\texttt{modeltex-base-*.tex} and
+%     \texttt{modeltex-basic-*.tex}) included verbatim and rendered live in Part~II.
+%   \item \texttt{modeltex-base-tests.tex} (guard \texttt{test}): an independent executable
+%     \LaTeX{} test suite verified under both pdf\LaTeX{} and Lua\LaTeX{}.
+% \end{itemize}
+% Both packages require modern \LaTeX{}2e (with built-in \texttt{expl3}/\texttt{xparse}),
+% \textsf{tikz}, and \textsf{graphicx}, and are released under LPPL~1.3c or later.
+%
+% \clearpage
+% \part{Introduction to Diagram Models and Examples}
+%
+% \section{General-Purpose Diagrams with \textsf{modeltex-basic}}
+% Authors who want clean box-and-arrow diagrams with forward references, nested groups, and
+% semantic ports load \verb|\usepackage{modeltex-basic}|. Its \texttt{basicdiagram}
+% environment wraps \texttt{modeltexview} and provides \cs{BasicNode}, \cs{BasicEdge},
+% \cs{BasicGroup}, and \cs{BasicPort}.
+%
+% \subsection{Minimal \texttt{basicdiagram} Example}
+% Line~2 places \texttt{in} at the default origin \texttt{(0,0)}, line~3 places \texttt{out}
+% at \texttt{(4,0)}, and line~4 connects shorthand compass anchors \texttt{in.e} and
+% \texttt{out.w}. Stable IDs decouple diagram topology from printed labels.
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-basic-minimal.tex}
+% \begin{center}\input{modeltex-basic-minimal.tex}\end{center}
+%
+% \subsection{Complex \texttt{basicdiagram} Example}
+% This figure combines forward referencing (line~2 declares \texttt{issue} before any node),
+% a semantic port alias (\texttt{client.out} on line~3), nested visual containment
+% (\texttt{service} encloses \texttt{processing} on lines~9--10), orthogonal routing
+% (\texttt{route=hv} on line~14), and a post-render annotation anchored to \texttt{service}.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-basic-complex.tex}
+% \begin{center}\diagramfit{\input{modeltex-basic-complex.tex}}\end{center}
+%
+% \section{Declared Diagram Views with \textsf{modeltex-base}}
+% Package authors and advanced users author views directly with \texttt{modeltexview} or
+% \texttt{modeltexdiagram}, combining typed shapes, edges, ports, groups, and annotations.
+%
+% \subsection{Minimal \texttt{modeltexview} Example (Forward Reference)}
+% Line~2 declares edge \texttt{send} from \texttt{request.e} to \texttt{review.w} before
+% lines~3--4 declare either node. Collection defers validation and rendering until
+% \verb|\end{modeltexview}|.
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-base-minimal.tex}
+% \begin{center}\input{modeltex-base-minimal.tex}\end{center}
+%
+% \subsection{Complex \texttt{modeltexview} Example (Routes, Nested Groups, and Ports)}
+% Ten colored nodes, four nested background groups (\texttt{system} framing \texttt{triage},
+% \texttt{work}, and \texttt{outcome}), semantic ports, straight and curved connectors, an
+% orthogonal jump (\texttt{route=hv,label at=.33}), and a bottom annotation.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-base-complex.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-complex.tex}}\end{center}
+%
+% \section{OMG DD 1.1 Example: Model Elements, DC Bounds, Waypoints, Shared Styles, and DG Markers}
+% This example showcases the full OMG~DD~1.1 stack inside one scoped group:
+% \begin{itemize}
+%   \item \textbf{DG Styles \& Markers (lines~2--4):} \cs{ModelTeXDeclareStyle} registers a
+%     shared \texttt{dd/service} style; \cs{ModelTeXDeclareMarker} registers
+%     \texttt{dd/realize} (hollow triangle) and \texttt{dd/compose} (filled diamond).
+%   \item \textbf{Diagram Kind (lines~5--6):} \cs{ModelTeXDeclareDiagramKind} defines
+%     \texttt{dd/demo} and invokes it via \texttt{\textbackslash begin\{modeltexdiagram\}[kind=dd/demo]}.
+%   \item \textbf{Domain Model + Multiple Occurrences (lines~8--11):} \cs{ModelTeXModelElement}
+%     declares domain element \texttt{svc-order}; two distinct shapes (\texttt{s1} and
+%     \texttt{s2}) both reference \texttt{model=svc-order}.
+%   \item \textbf{DC Bounds \& Style Override (lines~10--11):} \texttt{bounds=\{x,y,w,h\}}
+%     sets position and minimum box dimensions together; \texttt{s2} overrides the shared
+%     style's fill color locally.
+%   \item \textbf{DI Waypoints \& DG Markers (lines~12--13):} \texttt{waypoints=\{(2.4,1.3),(4.8,1.3)\}}
+%     routes an exact polyline while \texttt{end marker=dd/realize} and
+%     \texttt{start marker=dd/compose} attach registered DG markers.
+% \end{itemize}
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-base-omgdd.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-omgdd.tex}}\end{center}
+%
+% \section{Intermediate Techniques: Layout, Custom Renderers, and Immediate Primitives}
+%
+% \subsection{Automatic Layout Callbacks and Explicit Pinning}
+% \cs{ModelTeXViewLayout} installs a layout callback executed after validation and before
+% node rendering. \cs{ModelTeXPlaceViewNode} assigns default coordinates; explicit
+% \texttt{at=} or \texttt{bounds=} keys on a node always take precedence (here \texttt{sink}
+% stays pinned at \texttt{(6,-1)}).
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-base-layout.tex}
+% \begin{center}\input{modeltex-base-layout.tex}\end{center}
+%
+% \subsection{Custom Notation Renderers with Scoped Lifetime}
+% Package-prefixed types (\texttt{review/action}, \texttt{review/handoff}) registered inside
+% \cs{begingroup}--\cs{endgroup} vanish automatically when the group closes.
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-base-renderer.tex}
+% \begin{center}\input{modeltex-base-renderer.tex}\end{center}
+%
+% \subsection{Immediate Drawing Primitives, Routes, and Arrow Labels}
+% Direct use of \cs{modeltexNode} and \cs{modeltexLink} inside \texttt{modeltexpicture},
+% exercising all four routes (\texttt{straight}, \texttt{curved}, \texttt{hv}, \texttt{vh}),
+% label keys, and valueless TikZ keys (\texttt{dashed}).
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-base-primitives.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-primitives.tex}}\end{center}
+%
+% \clearpage
+% \part{Reference Manual and Verification}
+%
+% \section{Figure Inclusion and Proportional Sizing}
+% \begin{description}
+%   \item[] \DescribeMacro{\diagramspath}\cs{diagramspath}\par
+%     Default directory prefix for \cs{diagram} (initial value: \texttt{Diagramas/}).
+%   \item[] \DescribeMacro{\setdiagramspath}\cs{setdiagramspath}\marg{folder}\par
+%     Redefines \cs{diagramspath} to \meta{folder}.
+%   \item[] \DescribeMacro{\diagramfit}\cs{diagramfit}\oarg{width}\marg{material}\par
+%     Shrinks \meta{material} proportionally to \meta{width} (default \cs{linewidth}) only
+%     when wider; never enlarges.
+%   \item[] \DescribeMacro{\diagram}\cs{diagram}\oarg{width}\marg{name}\par
+%     Inputs \texttt{\cs{diagramspath}\meta{name}.tex} inside \cs{diagramfit}\oarg{width}.
+% \end{description}
+%
+% \section{Diagram Common (DC) Geometry, Labels, Routes, and Primitives}
+%
+% \subsection{Universal Arrow-Label Keys}
+% Every connector supports \texttt{label pos} (\texttt{n}, \texttt{s}, \texttt{e},
+% \texttt{w}, \texttt{ne}, \texttt{nw}, \texttt{se}, \texttt{sw}, and \texttt{c} for a label centered on the line over a white patch), \texttt{label at}
+% ($0$--$1$, default \texttt{0.5}), \texttt{label align} (\texttt{center}, \texttt{left},
+% \texttt{right}, \texttt{up}, \texttt{down}), and \texttt{label rotate} (degrees).
+% Package authors install and query these keys with \DescribeMacro{\modeltexLabelInstall}\cs{modeltexLabelInstall}\marg{family},
+% \DescribeMacro{\modeltexLabelReset}\cs{modeltexLabelReset},
+% \DescribeMacro{\modeltexIfLabelGiven}\cs{modeltexIfLabelGiven}\marg{yes}\marg{no},
+% \DescribeMacro{\modeltexLabelKeys}\cs{modeltexLabelKeys}, and
+% \DescribeMacro{\modeltexIfLabelPos}\cs{modeltexIfLabelPos}\marg{name}\marg{yes}\marg{no}.
+%
+% \subsection{Routes and Anchors}
+% \label{sec:routes}
+% \textbf{Contract.} \cs{modeltexLink} draws one polyline from an \emph{anchor} of the first node to an anchor of the second. The shape is chosen by \texttt{route=}; \texttt{waypoints=} overrides it with an explicit DI polyline. Everything below only adds spellings and keys, so no existing document changes meaning, and an unknown route stops with an error that lists the valid names.
+%
+% \paragraph{Routes.} \texttt{detour=}\meta{length} (default \texttt{6mm}) is the overshoot of the U routes; \texttt{turn=}\meta{0--1} (default \texttt{0.5}) places the middle segment of the Z/S routes between the anchors; \texttt{bend=} (degrees, default \texttt{20}) is used only by \texttt{curved}.
+% \begin{center}\small\begin{tabular}{@{}p{3.6cm}p{8.4cm}@{}}
+% \textbf{Route} & \textbf{Shape}\\\hline
+% \texttt{straight} & one segment (default, see \cs{modeltexDefaultRoute})\\
+% \texttt{curved} & one arc, \texttt{bend=} degrees\\
+% \texttt{hv}, \texttt{L.0}, \texttt{L.180} & L: horizontal first, then vertical\\
+% \texttt{vh}, \texttt{L.90}, \texttt{L.-90} & L: vertical first, then horizontal\\
+% \texttt{hvh}, \texttt{vhv} & Z or S with three segments; the middle one at \texttt{turn=}\\
+% \texttt{uup}, \texttt{U.90} & U that overshoots upwards by \texttt{detour=}\\
+% \texttt{udown}, \texttt{U.-90}, \texttt{U.270} & U that overshoots downwards\\
+% \texttt{uleft}, \texttt{U.180} & U that overshoots to the left\\
+% \texttt{uright}, \texttt{U.0} & U that overshoots to the right
+% \end{tabular}\end{center}
+%
+% \paragraph{Directional names.} A route can also be spelled by the direction of each segment: two or three letters of the alphabet \texttt{u r d l} (up, right, down, left) or \texttt{n e s w} (north, east, south, west), or the words \texttt{up right down left} joined by hyphens. Two letters are an L; three letters are a Z/S when the first and last directions are equal and a U when they are opposite. Thus \texttt{urd}, \texttt{nes} and \texttt{up-right-down} are the route \texttt{uup} (up, across, down); \texttt{uru} is \texttt{vhv}; \texttt{dru}, \texttt{sen} and \texttt{down-right-up} are \texttt{udown}; \texttt{rdl} is \texttt{uright}; \texttt{ur} is \texttt{vh}. There are 72 spellings in all, listed in the implementation.
+%
+% \paragraph{Anchors.} An endpoint is \meta{id} or \meta{id}\texttt{.}\meta{where}:
+% \begin{center}\small\begin{tabular}{@{}p{5cm}p{7cm}@{}}
+% \textbf{Form} & \textbf{Meaning}\\\hline
+% \texttt{north} \texttt{n} \texttt{up}, \texttt{south} \texttt{s} \texttt{down}, \texttt{east} \texttt{e} \texttt{right}, \texttt{west} \texttt{w} \texttt{left} & middle of that side\\
+% \texttt{ne}, \texttt{nw}, \texttt{se}, \texttt{sw} & corners\\
+% \meta{degrees}: \texttt{45}, \texttt{-90}, \texttt{225} & the border point at that angle (\texttt{east} is \texttt{0}, \texttt{north} is \texttt{90})\\
+% \meta{side}\texttt{@}\meta{f}: \texttt{north@1/3}, \texttt{south@1/3}, \texttt{east@.25}, \texttt{west@.75} & the point at fraction \meta{f} (a number or a quotient) along that side, from the left corner (the top corner for \texttt{east} and \texttt{west}); arrows that enter one side use different fractions, such as \texttt{1/3} and \texttt{2/3}. The fraction moves along the straight segment between the two corner anchors of that side (\texttt{north west} and \texttt{north east} for \texttt{north}), so it follows the real border only for boxes; on a circle, ellipse or triangle it moves along that chord, and the angle form is the right choice. It needs a side name: \texttt{a.60@1/3} is not valid
+% \end{tabular}\end{center}
+%
+% \paragraph{Example.} The first rows show the L and U routes in all directions; below them the Z/S routes with \texttt{turn=}, the fractional anchors and the angle anchors. The second figure is the same drawing in strict black and white, ready for print.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-base-routes.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-routes.tex}}\end{center}
+% \begin{center}\diagramfit{\begingroup\color{black}\input{modeltex-base-routesbw.tex}\endgroup}\end{center}
+%
+% \subsection{DC Geometry Keys and Immediate Drawing Primitives}
+% \begin{description}
+%   \item[] \DescribeMacro{\modeltexMake}\cs{modeltexMake}\marg{base style}\marg{keys}\marg{id}\marg{text}\par
+%     Parses DC/DI keys \texttt{at=}\meta{(x,y)} (default \texttt{(0,0)}),
+%     \texttt{bounds=}\meta{\{x,y,w,h\}} (sets center coordinate \texttt{(x,y)},
+%     \texttt{minimum width=w}, and \texttt{minimum height=h}),
+%     \texttt{shared style=}\meta{name} (prepends a registered \texttt{DG::Style} before local
+%     keys), \texttt{number=}\meta{n} (bound locally as \cs{modeltexNum}),
+%     \texttt{color=}\meta{fill}, and any TikZ keys (both valueless keys such as
+%     \texttt{rounded corners} and \texttt{key=value} pairs).
+%   \item[] \DescribeMacro{\modeltexLink}\cs{modeltexLink}\oarg{keys}\marg{from}\marg{to}\marg{label}\par
+%     Draws a directed connector styled with \texttt{modeltex link}. Supported keys:
+%     \texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh\textbar{}hvh\textbar{}vhv\textbar{}uup\textbar{}udown\textbar{}uleft\textbar{}uright} (\texttt{hv} and \texttt{vh} are the two L routes, \texttt{hvh} and \texttt{vhv} the two Z routes, and \texttt{uup}, \texttt{udown}, \texttt{uleft}, \texttt{uright} the four U routes, with \texttt{detour=} the distance past the nearer anchor, default 6mm) (default from \cs{modeltexDefaultRoute}),
+%     \texttt{bend=}\meta{deg} (default \texttt{20}),
+%     \texttt{waypoints=}\meta{\{(x1,y1),(x2,y2),\dots\}} (exact DI polyline through listed
+%     coordinates, overriding \texttt{route=}),
+%     \texttt{shared style=}\meta{name}, \texttt{start marker=}\meta{name},
+%     \texttt{end marker=}\meta{name}, \texttt{style=}\meta{tikz keys}, the four label keys,
+%     and arbitrary TikZ keys (valueless or valued).
+%   \item[] \DescribeMacro{\modeltexNode}\cs{modeltexNode}\oarg{tikz keys}\marg{id}\marg{text}\par
+%     Draws a box styled with \texttt{modeltex node}.
+%   \item[] \DescribeMacro{\modeltexDefaultRoute}\cs{modeltexDefaultRoute}\marg{route}\par
+%     Sets the default route for direct calls to \cs{modeltexLink} in the current scope.
+%   \item[] \DescribeMacro{\modeltexAnchor}\cs{modeltexAnchor}\marg{cs}\marg{endpoint} and \DescribeMacro{\modeltexAnchorName}\cs{modeltexAnchorName}\marg{cs}\marg{endpoint}\par
+%     Normalizes shorthand compass anchors (\texttt{.n}--\texttt{.sw}) or extracts the base
+%     node identifier.
+%   \item[] \DescribeEnv{modeltexpicture}\texttt{modeltexpicture}\oarg{tikz keys}\par
+%     Grouped \texttt{tikzpicture}.
+%   \item[] \DescribeMacro{\modeltexSet}\cs{modeltexSet}, \DescribeMacro{\modeltexGet}\cs{modeltexGet}, \DescribeMacro{\modeltexEach}\cs{modeltexEach}\par
+%     Legacy global key-value store (retained for backward compatibility) and comma-list
+%     iterator.
+% \end{description}
+%
+% \section{Diagram Interchange (DI) View and Domain Model API}
+% \begin{description}
+%   \item[] \DescribeMacro{\ModelTeXModelElement}\cs{ModelTeXModelElement}\marg{id}\marg{kind}\marg{metadata}\par
+%     Registers a domain model element in the current \TeX{} scope (either inside a view or
+%     across multiple views in a document). Shapes and edges bind to it via
+%     \texttt{model=\meta{id}}. \DescribeMacro{\ModelTeXGetModelElement}\cs{ModelTeXGetModelElement}\marg{occurrence id}
+%     expands to the bound domain model ID of a declared diagram occurrence.
+%   \item[] \DescribeEnv{modeltexdiagram}\texttt{modeltexdiagram}\oarg{keys}\par
+%     Canonical OMG~DD diagram environment. Accepts \texttt{kind=}\meta{diagram kind}
+%     (invoking setup registered via \cs{ModelTeXDeclareDiagramKind}),
+%     \texttt{name=}\meta{title} (stored in \cs{ModelTeXDiagramName}), and any TikZ picture
+%     keys. Wraps \texttt{modeltexview}.
+%   \item[] \DescribeEnv{modeltexview}\texttt{modeltexview}\oarg{tikz keys} and \DescribeEnv{modeltexcollect}\texttt{modeltexcollect}\par
+%     Two-phase view collector. \texttt{modeltexcollect} runs inside an existing
+%     \texttt{tikzpicture}. At \verb|\end{modeltexcollect}|, executes six strict phases:
+%     (1)~deferred validation (if any error occurs, aborts drawing); (2)~layout callback;
+%     (3)~shapes in declaration order; (4)~groups on the \texttt{background} layer;
+%     (5)~edges in declaration order; (6)~annotations.
+%   \item[] \DescribeMacro{\ModelTeXViewShape}\cs{ModelTeXViewShape}\oarg{keys}\marg{type}\marg{id}\marg{content} (alias \DescribeMacro{\ModelTeXViewNode}\cs{ModelTeXViewNode})\par
+%     Declares a DI \texttt{Shape}. Recognizes \texttt{model=}\meta{ref} (validated against
+%     \cs{ModelTeXModelElement} if supplied), \texttt{bounds=}, \texttt{at=},
+%     \texttt{shared style=}, and notation keys. Explicit \texttt{at=} or \texttt{bounds=}
+%     overrides layout suggestions. Built-in type: \texttt{box}.
+%   \item[] \DescribeMacro{\ModelTeXViewEdge}\cs{ModelTeXViewEdge}\oarg{keys}\marg{type}\marg{id}\marg{source}\marg{target}\marg{label}\par
+%     Declares a DI \texttt{Edge}. Recognizes \texttt{model=}\meta{ref},
+%     \texttt{waypoints=}, \texttt{shared style=}, \texttt{start marker=},
+%     \texttt{end marker=}, routing, and label keys. Validates \meta{source} and
+%     \meta{target} after collection. Built-in type: \texttt{arrow} (isolated from legacy
+%     route/label defaults).
+%   \item[] \DescribeMacro{\ModelTeXViewPort}\cs{ModelTeXViewPort}\marg{owner}\marg{alias}\marg{anchor}\par
+%     Declares a semantic port alias \texttt{\meta{owner}.\meta{alias}} bound to
+%     \texttt{\meta{owner}.\meta{anchor}}.
+%   \item[] \DescribeMacro{\ModelTeXViewGroup}\cs{ModelTeXViewGroup}\oarg{tikz keys}\marg{id}\marg{members}\marg{label}\par
+%     Declares visual containment over nodes and strictly earlier groups (acyclic by
+%     construction).
+%   \item[] \DescribeMacro{\ModelTeXViewAnnotation}\cs{ModelTeXViewAnnotation}\marg{code}\par
+%     Queues post-render TikZ adornments.
+% \end{description}
+%
+% \section{Diagram Graphics (DG) Registries and Package Adaptation API}
+% \begin{description}
+%   \item[] \DescribeMacro{\ModelTeXDeclareStyle}\cs{ModelTeXDeclareStyle}\marg{name}\marg{tikz keys} and \DescribeMacro{\ModelTeXSetStyle}\cs{ModelTeXSetStyle}\marg{name}\marg{tikz keys}\par
+%     Registers (or, with \cs{ModelTeXSetStyle}, sets/overrides in the current \TeX{} scope)
+%     a reusable \texttt{DI::Style}/\texttt{DG::Style}. Naming a registered shape or connector
+%     type (e.g., \texttt{flowchart/process} or \texttt{archimate/serving}) in
+%     \cs{ModelTeXSetStyle} restyles every instance of that type globally (in the preamble) or
+%     locally (inside one diagram or group), while local node/edge keys (\texttt{color=},
+%     \texttt{fill=}, \texttt{draw=}) always retain highest precedence.
+%   \item[] \DescribeMacro{\ModelTeXDeclareMarker}\cs{ModelTeXDeclareMarker}\marg{name}\marg{arrows.meta tip}\par
+%     Registers a scoped \texttt{DG::Marker} (e.g., \texttt{Triangle[open,fill=white]})
+%     usable on any connector via \texttt{start marker=\meta{name}} and
+%     \texttt{end marker=\meta{name}}.
+%   \item[] \DescribeMacro{\ModelTeXDeclareDiagramKind}\cs{ModelTeXDeclareDiagramKind}\marg{kind}\marg{setup code}\par
+%     Registers a scoped diagram-kind initializer invoked automatically by
+%     \texttt{\textbackslash begin\{modeltexdiagram\}[kind=\meta{kind}]}.
+%   \item[] \DescribeMacro{\ModelTeXDeclareShapeMapping}\cs{ModelTeXDeclareShapeMapping} (alias \DescribeMacro{\ModelTeXDeclareNodeType}\cs{ModelTeXDeclareNodeType})\par
+%     Registers a 3-argument shape renderer \texttt{\meta{cb}\{keys\}\{id\}\{content\}} in
+%     the current \TeX{} scope.
+%   \item[] \DescribeMacro{\ModelTeXDeclareEdgeMapping}\cs{ModelTeXDeclareEdgeMapping} (alias \DescribeMacro{\ModelTeXDeclareEdgeType}\cs{ModelTeXDeclareEdgeType})\par
+%     Registers a 4-argument edge renderer \texttt{\meta{cb}\{keys\}\{src\}\{tgt\}\{label\}}
+%     in the current \TeX{} scope.
+%   \item[] \DescribeMacro{\ModelTeXDefineShapeCommand}\cs{ModelTeXDefineShapeCommand}\marg{cs}\marg{type}\marg{tikz style}\par
+%     One-line notation factory: registers DI$\to$DG shape mapping \meta{type} delegating to
+%     \cs{modeltexMake}\marg{tikz style} and defines \texttt{\meta{cs}[keys]\{id\}\{content\}}
+%     working automatically in both declared views and immediate \texttt{tikzpicture} mode.
+%   \item[] \DescribeMacro{\ModelTeXDefineConnectorCommand}\cs{ModelTeXDefineConnectorCommand}\marg{cs}\marg{type}\marg{default link keys}\par
+%     One-line connector factory: registers DI$\to$DG edge mapping \meta{type} and defines
+%     \texttt{\meta{cs}[keys]\{from\}\{to\}\{label\}} with automatic deferred endpoint
+%     validation (\cs{ModelTeXStageConnection}), semantic port resolution, fresh label state,
+%     and immediate \texttt{tikzpicture} fallback.
+%   \item[] \DescribeMacro{\ModelTeXResolveEndpoint}\cs{ModelTeXResolveEndpoint}\marg{cs}\marg{endpoint}\par
+%     Public port-alias resolver: stores the resolved \texttt{owner.anchor} (or unchanged
+%     \meta{endpoint}) in macro \meta{cs}.
+%   \item[] \DescribeMacro{\ModelTeXPlaceCoordinate}\cs{ModelTeXPlaceCoordinate}\marg{point}\marg{id},
+%     \DescribeMacro{\ModelTeXBeginShiftedScope}\cs{ModelTeXBeginShiftedScope}\oarg{opts}\marg{point} /
+%     \DescribeMacro{\ModelTeXEndShiftedScope}\cs{ModelTeXEndShiftedScope}\par
+%     Safe TikZ coordinate helpers: expand \meta{point} (even when stored in a \texttt{pgfkeys}
+%     macro such as \verb|\pkg@at|) before passing a literal \texttt{(...)} coordinate to
+%     \cs{coordinate} or \texttt{shift=\{(modeltex@shift)\}}.
+%   \item[] \DescribeMacro{\ModelTeXStageNode}\cs{ModelTeXStageNode}, \DescribeMacro{\ModelTeXStageGroup}\cs{ModelTeXStageGroup}, \DescribeMacro{\ModelTeXStageEdge}\cs{ModelTeXStageEdge}, \DescribeMacro{\ModelTeXStageConnection}\cs{ModelTeXStageConnection}, \DescribeMacro{\ModelTeXIfCollectingTF}\cs{ModelTeXIfCollectingTF}\par
+%     Low-level staging hooks enabling notation packages to defer custom shapes, background
+%     containers (with member validation and group-ID registration), and connections inside
+%     \texttt{modeltexcollect} while remaining callable in immediate TikZ contexts.
+%   \item[] \DescribeMacro{\ModelTeXViewLayout}\cs{ModelTeXViewLayout}, \DescribeMacro{\ModelTeXMapViewNodes}\cs{ModelTeXMapViewNodes}, \DescribeMacro{\ModelTeXPlaceViewNode}\cs{ModelTeXPlaceViewNode}\par
+%     Pluggable layout scheduling API.
+% \end{description}
+%
+% \section{General-Purpose Front End (\textsf{modeltex-basic})}
+% \textsf{modeltex-basic} requires \textsf{modeltex-base} and exposes
+% \texttt{basicdiagram}, \cs{BasicNode}, \cs{BasicEdge}, \cs{BasicGroup}, and
+% \cs{BasicPort} with zero independent view state.
+%
+% \section{Diagnostics and Error Contracts}
+% Any view-level validation error invalidates the current view and suppresses all drawing
+% phases.
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}lX@{}}
+%   \toprule
+%   \textbf{Diagnostic} & \textbf{Trigger Condition} \\
+%   \midrule
+%   \texttt{outside-view} & View declaration invoked outside \texttt{modeltexcollect}/\texttt{modeltexview}. \\
+%   \texttt{invalid-id} & Identifier or port alias violates \texttt{\^{}[A-Za-z0-9][A-Za-z0-9\_-]*\$}. \\
+%   \texttt{duplicate-id} & Duplicate element ID or port alias within one view. \\
+%   \texttt{unknown-type} & Unregistered shape or edge mapping type. \\
+%   \texttt{duplicate-type} & Duplicate registration in a scoped registry (type, style, marker, kind). \\
+%   \texttt{unknown-style} / \texttt{unknown-marker} / \texttt{unknown-kind} & Reference to an unregistered DG style, DG marker, or diagram kind. \\
+%   \texttt{unknown-model} & \texttt{model=} references an undeclared \cs{ModelTeXModelElement}. \\
+%   \texttt{unknown-endpoint} & Edge endpoint or port owner is missing or refers to an edge. \\
+%   \texttt{group-member} & Empty group, unknown member, edge member, or forward/self group. \\
+%   \texttt{outside-layout} / \texttt{unknown-placement} & \cs{ModelTeXPlaceViewNode} called outside layout or for a non-node ID. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{Verification and Executable Test Suite}
+% DocStrip extracts \texttt{modeltex-base-tests.tex} under the dedicated \texttt{test} guard.
+% Run it with \texttt{pdflatex -halt-on-error modeltex-base-tests.tex} and
+% \texttt{lualatex -halt-on-error modeltex-base-tests.tex}. Any failed assertion terminates
+% compilation immediately. The suite executes nine automated tests:
+% \begin{enumerate}
+%   \item \textbf{Forward References, Port Resolution, Render Order, and Scoped Types:}
+%     \emph{Setup:} Registers local \texttt{test/node} and \texttt{test/edge}.
+%     \emph{Execution:} Declares edge before ports and nodes. \emph{Expected:} Renders
+%     \texttt{a,b} before edge with resolved \texttt{a.e}/\texttt{b.w}; registration vanishes
+%     after \cs{endgroup}. \emph{Failure shows:} broken phase order, port resolution, or
+%     leaked registry state.
+%   \item \textbf{Invalid View Suppression:}
+%     \emph{Setup:} Redirects expected diagnostics to warnings; installs fatal fail-node.
+%     \emph{Execution:} Triggers duplicate ID, unknown type, unknown endpoint, circular group,
+%     empty group, and unknown \texttt{model=} reference. \emph{Expected:} Zero renderers run.
+%     \emph{Failure shows:} invalid view reached rendering.
+%   \item \textbf{Layout Suggestion vs.\ Explicit Pinning Geometry:}
+%     \emph{Setup:} Layout places \texttt{suggested} at \texttt{(2,0)} and \texttt{pinned} at
+%     \texttt{(3,0)}. \emph{Execution:} Pins \texttt{pinned} at \texttt{(5,0)}; asserts actual
+%     TikZ \texttt{center} $x$-coordinates. \emph{Expected:} 2\,cm and 5\,cm
+%     within 0.02\,pt. \emph{Failure shows:} inverted precedence or lost coordinates.
+%   \item \textbf{OMG DD 1.1 Stack (Model Elements, DC Bounds, Waypoints, Shared Styles, DG Markers, Diagram Kinds):}
+%     \emph{Setup:} Declares scoped DG style, DG markers, diagram kind, and domain model
+%     element. \emph{Execution:} Renders \texttt{modeltexdiagram} with two occurrences sharing
+%     \texttt{model=}, explicit \texttt{bounds=}, local override over \texttt{shared style=},
+%     and a waypointed edge with registered markers; checks bound model IDs and box position.
+%     \emph{Expected:} Exact model bindings, coordinates, and scoped cleanup after
+%     \cs{endgroup}. \emph{Failure shows:} broken DC/DI/DG wiring or style/registry leakage.
+%   \item \textbf{Package Adapter Path (\texttt{modeltexcollect}, \cs{ModelTeXIfCollectingTF}, \cs{ModelTeXStageConnection}):}
+%     \emph{Setup:} Defines adapted node and connection macros. \emph{Execution:} Runs them
+%     deferred inside \texttt{modeltexcollect} and immediately outside any view.
+%     \emph{Expected:} Exact deferred trace \texttt{step:s1,step:s2,conn:s1-s2} and clean
+%     immediate draw. \emph{Failure shows:} broken package-migration adapter contract.
+%   \item \textbf{Expansion, Special Tokens, and Valueless TikZ Keys:}
+%     \emph{Execution:} Passes valueless keys (\texttt{rounded corners}, \texttt{dashed},
+%     \texttt{thick}), comma-containing formatted labels, and braced TikZ values.
+%     \emph{Expected:} Compiles without splitting or \cs{pgfkeysnovalue} errors.
+%   \item \textbf{All Eight Published Examples:}
+%     \emph{Execution:} Inputs every generated example fragment in one document.
+%   \item \textbf{View Isolation, ID Reuse, and Ordinary TikZ Coexistence:}
+%     \emph{Execution:} Two consecutive views reuse \texttt{a} with distinct options, followed
+%     by plain TikZ reusing \texttt{request}.
+%   \item \textbf{Legacy Route and Label Default Isolation:}
+%     \emph{Setup:} Sets \cs{modeltexDefaultRoute}\texttt{\{curved\}} and \texttt{label pos=s}.
+%     \emph{Expected:} Built-in \texttt{arrow} uses \texttt{straight} and fresh labels while
+%     preserving outer legacy state.
+%   \item \textbf{Public Notation Factories (\cs{ModelTeXDefineShapeCommand}, \cs{ModelTeXDefineConnectorCommand}, \cs{ModelTeXResolveEndpoint}):}
+%     \emph{Setup:} Defines a custom shape macro and connector macro inside a scoped group
+%     using the one-line factories. \emph{Execution:} Uses them with a forward-referenced
+%     semantic port inside \texttt{modeltexview} and also immediately inside a plain
+%     \texttt{tikzpicture}. \emph{Expected:} Both deferred and immediate modes succeed cleanly.
+% \end{enumerate}
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-base-tests.tex}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Object Management Group. \emph{Diagram Definition}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. No DOI; official specification at
+%     \url{https://www.omg.org/spec/DD/1.1/}.
+%   \item Conrad Bock and Maged Elaasar. Reusing metamodels and notation with Diagram
+%     Definition. \emph{Software \& Systems Modeling}, 17(4), 1079--1103, 2016 (print issue
+%     2018). DOI: \texttt{10.1007/s10270-016-0537-x}.
+%   \item Roberto Tamassia. On Embedding a Graph in the Grid with the Minimum Number of
+%     Bends. \emph{SIAM Journal on Computing}, 16(3), 421--444, 1987.
+%     DOI: \texttt{10.1137/0216030}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \clearpage
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*routes>
+\begin{tikzpicture}[font=\footnotesize\sffamily,every node/.style={draw,minimum width=12mm,minimum height=6mm,fill=white},lab/.style={draw=none,fill=none,minimum height=0pt,font=\scriptsize\ttfamily}]
+  % L routes: L.0 = hv (horizontal first), L.90 = vh (vertical first)
+  \node (a1) at (0,0) {A}; \node (b1) at (2.6,-1.4) {B};
+  \modeltexLink[route=L.0,color=red!70!black,-{Stealth}]{a1.east}{b1.north}{}\node[lab] at (0.4,-1) {L.0};
+  \node (a2) at (4.6,0) {C}; \node (b2) at (7.2,-1.4) {D};
+  \modeltexLink[route=L.90,color=red!70!black,-{Stealth}]{a2.south}{b2.west}{}\node[lab] at (5.5,-1.2) {L.90};
+  % U routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright; detour= is the overshoot
+  \node (a3) at (0,-3) {E}; \node (b3) at (2.6,-3) {F};
+  \modeltexLink[route=U.-90,detour=5mm,color=blue!70!black,-{Stealth}]{a3.south}{b3.south}{}\node[lab] at (1.3,-4.1) {U.-90};
+  \node (a4) at (4.6,-3) {G}; \node (b4) at (7.2,-3) {H};
+  \modeltexLink[route=U.90,detour=5mm,color=blue!70!black,-{Stealth}]{a4.north}{b4.north}{}\node[lab] at (5.9,-2.3) {U.90};
+  \node (a5) at (9.4,0) {I}; \node (b5) at (9.4,-2.4) {J};
+  \modeltexLink[route=U.180,detour=5mm,color=blue!70!black,-{Stealth}]{a5.west}{b5.west}{}\node[lab] at (8.3,-1.2) {U.180};
+  \node (a6) at (11.8,0) {K}; \node (b6) at (11.8,-2.4) {L};
+  \modeltexLink[route=U.0,detour=5mm,color=blue!70!black,-{Stealth}]{a6.east}{b6.east}{}\node[lab] at (13.0,-1.2) {U.0};
+  % S/Z routes (vhv, hvh), with turn= for the middle segment; fractional and angle anchors
+  \node[minimum width=30mm,minimum height=12mm] (r) at (4,-6.6) {r};
+  \node (p1) at (0,-5) {P}; \node (p2) at (8,-5) {Q}; \node (p3) at (0.8,-8.6) {S}; \node (p4) at (7.2,-8.6) {T};
+  \modeltexLink[route=up-right-up,color=green!45!black,-{Stealth}]{p1.south}{r.north@1/3}{}\node[lab] at (1.9,-5.9) {vhv, north@1/3};
+  \modeltexLink[route=vhv,turn=.35,color=green!45!black,-{Stealth}]{p2.south}{r.north@2/3}{}\node[lab] at (6.2,-5.9) {turn=.35, north@2/3};
+  \modeltexLink[color=green!45!black,-{Stealth}]{p3.north}{r.225}{}\node[lab] at (1.0,-7.5) {r.225};
+  \modeltexLink[color=green!45!black,-{Stealth}]{p4.north}{r.-45}{}\node[lab] at (7.0,-7.5) {r.-45};
+  \node (z1) at (10.2,-5) {U}; \node (z2) at (13.6,-7.4) {V};
+  \modeltexLink[route=hvh,color=green!45!black,-{Stealth}]{z1.east}{z2.west}{}\node[lab] at (12.2,-5.6) {hvh};
+\end{tikzpicture}
+%</routes>
+%<*routesbw>
+\begin{tikzpicture}[font=\footnotesize\sffamily,every node/.style={draw,minimum width=12mm,minimum height=6mm,fill=white},lab/.style={draw=none,fill=none,minimum height=0pt,font=\scriptsize\ttfamily}]
+  % L routes: L.0 = hv (horizontal first), L.90 = vh (vertical first)
+  \node (a1) at (0,0) {A}; \node (b1) at (2.6,-1.4) {B};
+  \modeltexLink[route=L.0,color=black,-{Stealth},line width=0.6pt]{a1.east}{b1.north}{}\node[lab] at (0.4,-1) {L.0};
+  \node (a2) at (4.6,0) {C}; \node (b2) at (7.2,-1.4) {D};
+  \modeltexLink[route=L.90,color=black,-{Stealth},line width=0.6pt]{a2.south}{b2.west}{}\node[lab] at (5.5,-1.2) {L.90};
+  % U routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright; detour= is the overshoot
+  \node (a3) at (0,-3) {E}; \node (b3) at (2.6,-3) {F};
+  \modeltexLink[route=U.-90,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a3.south}{b3.south}{}\node[lab] at (1.3,-4.1) {U.-90};
+  \node (a4) at (4.6,-3) {G}; \node (b4) at (7.2,-3) {H};
+  \modeltexLink[route=U.90,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a4.north}{b4.north}{}\node[lab] at (5.9,-2.3) {U.90};
+  \node (a5) at (9.4,0) {I}; \node (b5) at (9.4,-2.4) {J};
+  \modeltexLink[route=U.180,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a5.west}{b5.west}{}\node[lab] at (8.3,-1.2) {U.180};
+  \node (a6) at (11.8,0) {K}; \node (b6) at (11.8,-2.4) {L};
+  \modeltexLink[route=U.0,detour=5mm,color=black,-{Stealth},line width=0.6pt]{a6.east}{b6.east}{}\node[lab] at (13.0,-1.2) {U.0};
+  % S/Z routes (vhv, hvh), with turn= for the middle segment; fractional and angle anchors
+  \node[minimum width=30mm,minimum height=12mm] (r) at (4,-6.6) {r};
+  \node (p1) at (0,-5) {P}; \node (p2) at (8,-5) {Q}; \node (p3) at (0.8,-8.6) {S}; \node (p4) at (7.2,-8.6) {T};
+  \modeltexLink[route=up-right-up,color=black,-{Stealth},line width=0.6pt]{p1.south}{r.north@1/3}{}\node[lab] at (1.9,-5.9) {vhv, north@1/3};
+  \modeltexLink[route=vhv,turn=.35,color=black,-{Stealth},line width=0.6pt]{p2.south}{r.north@2/3}{}\node[lab] at (6.2,-5.9) {turn=.35, north@2/3};
+  \modeltexLink[color=black,-{Stealth},line width=0.6pt]{p3.north}{r.225}{}\node[lab] at (1.0,-7.5) {r.225};
+  \modeltexLink[color=black,-{Stealth},line width=0.6pt]{p4.north}{r.-45}{}\node[lab] at (7.0,-7.5) {r.-45};
+  \node (z1) at (10.2,-5) {U}; \node (z2) at (13.6,-7.4) {V};
+  \modeltexLink[route=hvh,color=black,-{Stealth},line width=0.6pt]{z1.east}{z2.west}{}\node[lab] at (12.2,-5.6) {hvh};
+\end{tikzpicture}
+%</routesbw>
+%<*minimal>
+\begin{modeltexview}
+  \ModelTeXViewEdge{arrow}{send}{request.e}{review.w}{submit}
+  \ModelTeXViewNode[at={(0,0)}]{box}{request}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{box}{review}{Review}
+\end{modeltexview}
+%</minimal>
+%<*complex>
+\begin{modeltexview}[font=\small]
+  \ModelTeXViewNode[at={(0,0)},color=orange!12]{box}{client}{Client}
+  \ModelTeXViewNode[at={(2.8,0)},color=blue!9]{box}{intake}{Intake}
+  \ModelTeXViewNode[at={(2.8,-2)},color=orange!12]{box}{details}{Get details}
+  \ModelTeXViewNode[at={(5.6,0)},color=blue!9]{box}{queue}{Queue}
+  \ModelTeXViewNode[at={(8.4,0)},color=blue!9]{box}{review}{Review}
+  \ModelTeXViewNode[at={(8.4,-2)},color=orange!12]{box}{escalate}{Escalate}
+  \ModelTeXViewNode[at={(11.2,0)},color=green!11]{box}{resolve}{Resolve}
+  \ModelTeXViewNode[at={(11.2,-2)},color=blue!9]{box}{expert}{Expert}
+  \ModelTeXViewNode[at={(14.3,0)},color=green!11]{box}{notify}{Notify}
+  \ModelTeXViewNode[at={(14.3,-2)},color=green!11]{box}{archive}{Archive}
+  \ModelTeXViewGroup[draw=blue!55]{triage}{intake,details}{Triage}
+  \ModelTeXViewGroup[draw=blue!55]{work}{queue,review,escalate,resolve,expert}
+    {Case work}
+  \ModelTeXViewGroup[draw=green!45!black]{outcome}{notify,archive}{Outcome}
+  \ModelTeXViewGroup[draw=black!55,inner sep=19pt]{system}
+    {triage,work,outcome}{Service}
+  \ModelTeXViewPort{client}{out}{east}
+  \ModelTeXViewPort{intake}{incoming}{west}
+  \ModelTeXViewEdge{arrow}{submit}{client.out}{intake.incoming}{submit}
+  \ModelTeXViewEdge{arrow}{admit}{intake.e}{queue.w}{admit}
+  \ModelTeXViewEdge{arrow}{assign}{queue.e}{review.w}{assign}
+  \ModelTeXViewEdge{arrow}{approve}{review.e}{resolve.w}{approve}
+  \ModelTeXViewEdge{arrow}{answer}{resolve.e}{notify.w}{answer}
+  \ModelTeXViewEdge[label pos=e]{arrow}{file}{notify.s}{archive.n}{file}
+  \ModelTeXViewEdge[label pos=e]{arrow}{clarify}{intake.s}{details.n}{incomplete}
+  \ModelTeXViewEdge[route=curved,bend=-30,label pos=w]
+    {arrow}{reply}{details.w}{client.s}{request details}
+  \ModelTeXViewEdge[label pos=e]{arrow}{exception}{review.s}{escalate.n}{exception}
+  \ModelTeXViewEdge{arrow}{consult}{escalate.e}{expert.w}{consult}
+  \ModelTeXViewEdge[route=curved,bend=-32,label pos=e]
+    {arrow}{advice}{expert.n}{resolve.s}{advice}
+  \ModelTeXViewEdge[route=hv,label pos=sw,label at=.33]
+    {arrow}{resume}{details.e}{queue.s}{resubmit}
+  \ModelTeXViewAnnotation{\node[below=4pt of system,font=\scriptsize]
+    {Case resolution with alternate paths for clarification and escalation};}
+\end{modeltexview}
+%</complex>
+%<*omgdd>
+\begingroup
+\ModelTeXDeclareStyle{dd/service}{draw=blue!60!black,fill=blue!8,rounded corners=4pt}
+\ModelTeXDeclareMarker{dd/realize}{Triangle[open,length=2.6mm,width=2.4mm,fill=white]}
+\ModelTeXDeclareMarker{dd/compose}{Diamond[length=2.8mm,width=2mm,fill=black]}
+\ModelTeXDeclareDiagramKind{dd/demo}{}
+\begin{modeltexdiagram}[kind=dd/demo,name=Order Service View]
+  \ModelTeXModelElement{svc-order}{Service}{Order Management}
+  \ModelTeXModelElement{comp-api}{Component}{REST Gateway}
+  \ModelTeXViewShape[model=svc-order,shared style=dd/service,bounds={0,0,2.8cm,1.0cm}]
+    {box}{s1}{Order Service\\(Primary)}
+  \ModelTeXViewShape[model=svc-order,shared style=dd/service,fill=green!10,bounds={7.2,0,2.8cm,1.0cm}]
+    {box}{s2}{Order Service\\(Replica)}
+  \ModelTeXViewShape[model=comp-api,shared style=dd/service,fill=orange!12,bounds={3.6,-1.9,2.8cm,0.9cm}]
+    {box}{c1}{REST Gateway}
+  \ModelTeXViewEdge[dashed,end marker=dd/realize,waypoints={(2.4,1.2),(4.8,1.2)},label pos=n]
+    {arrow}{e1}{s1.north}{s2.north}{sync (waypoints)}
+  \ModelTeXViewEdge[start marker=dd/compose,end marker=dd/realize,label pos=w]
+    {arrow}{e2}{c1.north}{s1.south}{realizes}
+\end{modeltexdiagram}
+\endgroup
+%</omgdd>
+%<*layout>
+\begingroup
+\newcount\ModelTeXExampleColumn
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXExampleColumn=0
+    \ModelTeXMapViewNodes{%
+      \advance\ModelTeXExampleColumn by 1
+      \edef\PlaceExampleNode{\noexpand\ModelTeXPlaceViewNode
+        {\ModelTeXViewNodeID}{(3*\the\ModelTeXExampleColumn,0)}}%
+      \PlaceExampleNode}}
+  \ModelTeXViewNode{box}{queue}{Queue}
+  \ModelTeXViewNode[at={(6,-1)}]{box}{sink}{Sink}
+  \ModelTeXViewEdge[route=hv]{arrow}{send}{queue.e}{sink.n}{}
+\end{modeltexview}
+\endgroup
+%</layout>
+%<*renderer>
+\begingroup
+\newcommand\ReviewActionRenderer[3]{%
+  \modeltexMake{modeltex node,rounded corners,fill=blue!8}{#1}{#2}{#3}}
+\newcommand\ReviewHandoffRenderer[4]{%
+  \modeltexLink[style={dashed},#1]{#2}{#3}{#4}}
+\ModelTeXDeclareNodeType{review/action}{\ReviewActionRenderer}
+\ModelTeXDeclareEdgeType{review/handoff}{\ReviewHandoffRenderer}
+\begin{modeltexview}
+  \ModelTeXViewNode[at={(0,0)}]{review/action}{draft}{Draft}
+  \ModelTeXViewNode[at={(4,0)}]{review/action}{check}{Check}
+  \ModelTeXViewEdge{review/handoff}{send}{draft.e}{check.w}{handoff}
+\end{modeltexview}
+\endgroup
+%</renderer>
+%<*primitives>
+\begin{modeltexpicture}
+  \modeltexNode[at={(0,0)}]{a}{Start}
+  \modeltexNode[at={(4.2,0)}]{b}{Process}
+  \modeltexNode[at={(8.4,-1.8)}]{c}{Archive}
+  \modeltexLink[route=straight,label pos=n]{a.e}{b.w}{straight}
+  \modeltexLink[route=curved,bend=28,label pos=s]{b.w}{a.e}{curved}
+  \modeltexLink[route=hv,dashed,label pos=ne,label at=0.3]{b.e}{c.n}{hv (dashed)}
+  \modeltexLink[route=vh,label pos=sw,label at=0.65]{b.s}{c.w}{vh}
+\end{modeltexpicture}
+%</primitives>
+%<*basicminimal>
+\begin{basicdiagram}
+  \BasicNode{in}{Input}
+  \BasicNode[at={(4,0)}]{out}{Output}
+  \BasicEdge{send}{in.e}{out.w}{data}
+\end{basicdiagram}
+%</basicminimal>
+%<*basiccomplex>
+\begin{basicdiagram}
+  \BasicEdge{issue}{client.out}{queue.w}{submit}
+  \BasicPort{client}{out}{east}
+  \BasicNode[color=orange!12]{client}{Client}
+  \BasicNode[at={(3,0)},color=blue!9]{queue}{Queue}
+  \BasicNode[at={(6,0)},color=blue!9]{worker}{Worker}
+  \BasicNode[at={(8.8,0)},color=green!11]{archive}{Archive}
+  \BasicNode[at={(6,-2)},color=orange!12]{retry}{Retry}
+  \BasicGroup{processing}{queue,worker,retry}{Processing}
+  \BasicGroup[inner sep=10pt]{service}{processing,archive}{Service}
+  \BasicEdge{dispatch}{queue.e}{worker.w}{dispatch}
+  \BasicEdge{save}{worker.e}{archive.w}{save}
+  \BasicEdge[label pos=e]{failed}{worker.s}{retry.n}{failed}
+  \BasicEdge[route=hv,label pos=s]{again}{retry.w}{queue.s}{requeue}
+  \ModelTeXViewAnnotation{\node[below=4pt of service,font=\scriptsize]
+    {Submission and retry flow};}
+\end{basicdiagram}
+%</basiccomplex>
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-basic}
+\ExplSyntaxOn
+\seq_new:N \l__modeltex_test_trace_seq
+\msg_new:nnn {modeltex-test} {failed} {#1}
+\cs_new_protected:Npn \__modeltex_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {modeltex-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \ModelTeXTestNode {m m m}
+  {
+    \seq_put_right:Nn \l__modeltex_test_trace_seq {#2}
+    \modeltexMake{modeltex~node}{#1}{#2}{#3}
+  }
+\NewDocumentCommand \ModelTeXTestEdge {m m m m}
+  {
+    \__modeltex_test_assert:nn {#2}{a.e}
+    \__modeltex_test_assert:nn {#3}{b.w}
+    \__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{a,b}
+    \modeltexLink[#1]{#2}{#3}{#4}
+  }
+\NewDocumentCommand \ModelTeXTestFailNode {m m m}
+  {\msg_fatal:nnn {modeltex-test}{failed}{An~invalid~view~reached~the~renderer.}}
+\NewDocumentCommand \ModelTeXTestAssertLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_node_types_prop {test/node}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~renderer~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestAssertDDLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_styles_prop {ddtest/st}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~DG~style~escaped~its~group.}}
+    \prop_if_in:NnT \l__modeltex_markers_prop {ddtest/mk}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~DG~marker~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestAssertModel {m m}
+  {\__modeltex_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \ModelTeXTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {modeltex-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \ModelTeXTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+    \msg_redirect_name:nnn {modeltex}{group-member}{warning}
+    \msg_redirect_name:nnn {modeltex}{unknown-type}{warning}
+    \msg_redirect_name:nnn {modeltex}{unknown-model}{warning}
+  }
+\NewDocumentCommand \ModelTeXTestArrowDefaults {}
+  {
+    \modeltexIfLabelGiven
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~legacy~label~options.}}
+      {}
+    \str_if_eq:eeF {\use:c{modeltex@route}}{straight}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~the~legacy~route.}}
+  }
+\NewDocumentCommand \ModelTeXTestAdaptedStep {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageNode{#2}{\ModelTeXTestAdaptedStep[#1]{#2}{#3}}}
+      {\seq_put_right:Nn \l__modeltex_test_trace_seq {step:#2}\modeltexMake{modeltex~node}{#1}{#2}{#3}}
+  }
+\NewDocumentCommand \ModelTeXTestAdaptedConn {m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#1,#2}{\ModelTeXTestAdaptedConn{#1}{#2}}}
+      {\seq_put_right:Nn \l__modeltex_test_trace_seq {conn:#1-#2}\modeltexLink{#1}{#2}{}}
+  }
+\NewDocumentCommand \ModelTeXTestCheckAdapterTrace {m}
+  {\__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{#1}}
+\ExplSyntaxOff
+\begin{document}
+% 1. Forward references, port resolution, render order, and type scoping.
+\begingroup
+\ModelTeXDeclareNodeType{test/node}{\ModelTeXTestNode}
+\ModelTeXDeclareEdgeType{test/edge}{\ModelTeXTestEdge}
+\begin{modeltexview}
+  \ModelTeXViewEdge{test/edge}{link}{a.out}{b.in}{submit}
+  \ModelTeXViewPort{a}{out}{e}
+  \ModelTeXViewPort{b}{in}{w}
+  \ModelTeXViewNode{test/node}{a}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{test/node}{b}{Review}
+\end{modeltexview}
+\endgroup
+\ModelTeXTestAssertLocal
+\typeout{MODELTeX TEST positive passed}
+
+% 2. Invalid view suppresses every drawing callback.
+\begingroup
+\ModelTeXTestExpectedErrors
+\ModelTeXDeclareNodeType{test/fail}{\ModelTeXTestFailNode}
+\begin{modeltexview}
+  \ModelTeXViewNode{test/fail}{a}{This must not draw}
+  \ModelTeXViewNode{test/fail}{a}{Duplicate identifier}
+  \ModelTeXViewNode{no/such/type}{z}{Unknown type}
+  \ModelTeXViewShape[model=no-such-model]{box}{m1}{Bad model ref}
+  \ModelTeXViewEdge{arrow}{link}{a}{missing}{Unknown endpoint}
+  \ModelTeXViewGroup{cycle}{cycle}{Circular containment}
+  \ModelTeXViewGroup{empty}{}{Empty group}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST invalid view passed}
+
+% 3. Suggested geometry vs. explicit pinning.
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXPlaceViewNode{suggested}{(2,0)}%
+    \ModelTeXPlaceViewNode{pinned}{(3,0)}}
+  \ModelTeXViewNode{box}{suggested}{Suggested}
+  \ModelTeXViewNode[at={(5,0)}]{box}{pinned}{Pinned}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestPosition{suggested}{2cm}%
+    \ModelTeXTestPosition{pinned}{5cm}}
+\end{modeltexview}
+\typeout{MODELTeX TEST geometry passed}
+
+% 4. OMG DD 1.1 stack: model elements, DC bounds, waypoints, DG styles/markers, diagram kinds.
+\begingroup
+\ModelTeXDeclareStyle{ddtest/st}{draw=blue!50!black,fill=blue!8}
+\ModelTeXDeclareMarker{ddtest/mk}{Triangle[open,fill=white]}
+\ModelTeXDeclareDiagramKind{ddtest/kind}{}
+\begin{modeltexdiagram}[kind=ddtest/kind,name=DD Test]
+  \ModelTeXModelElement{dom-1}{Entity}{Order}
+  \ModelTeXViewShape[model=dom-1,shared style=ddtest/st,bounds={1,0,2.5cm,1cm}]{box}{occ1}{Occ 1}
+  \ModelTeXViewShape[model=dom-1,shared style=ddtest/st,fill=green!10,bounds={6,0,2.5cm,1cm}]{box}{occ2}{Occ 2}
+  \ModelTeXViewEdge[end marker=ddtest/mk,waypoints={(3.5,1.1)}]{arrow}{rel1}{occ1.n}{occ2.n}{link}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestAssertModel{occ1}{dom-1}%
+    \ModelTeXTestAssertModel{occ2}{dom-1}%
+    \ModelTeXTestPosition{occ1}{1cm}%
+    \ModelTeXTestPosition{occ2}{6cm}}
+\end{modeltexdiagram}
+\endgroup
+\ModelTeXTestAssertDDLocal
+\typeout{MODELTeX TEST omgdd passed}
+
+% 5. Package adapter path: modeltexcollect, ModelTeXIfCollectingTF, ModelTeXStageConnection.
+\begin{tikzpicture}
+  \begin{modeltexcollect}
+    \ModelTeXTestAdaptedConn{s1}{s2}
+    \ModelTeXTestAdaptedStep[at={(0,0)}]{s1}{First}
+    \ModelTeXTestAdaptedStep[at={(3.5,0)}]{s2}{Second}
+    \ModelTeXViewAnnotation{\ModelTeXTestCheckAdapterTrace{step:s1,step:s2,conn:s1-s2}}
+  \end{modeltexcollect}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \ModelTeXTestAdaptedStep[at={(0,0)}]{imm}{Immediate}
+\end{tikzpicture}
+\typeout{MODELTeX TEST adapter passed}
+
+% 6. Expansion, special tokens, and valueless TikZ keys.
+\begin{basicdiagram}
+  \BasicNode[rounded corners,thick]{k1}{\textbf{Alpha, Beta}}
+  \BasicNode[at={(4.5,0)},rounded corners]{k2}{\emph{Gamma, Delta}}
+  \BasicEdge[dashed,thick,label pos=n]{e1}{k1.e}{k2.w}{A, B}
+  \BasicEdge[route=curved,bend=-25,dash pattern={on 3pt off 1pt},label pos=s]{e2}{k2.w}{k1.e}{C, D}
+\end{basicdiagram}
+\typeout{MODELTeX TEST tokens passed}
+
+% 7. All eight published manual examples compile cleanly.
+\input{modeltex-base-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-base-complex.tex}}\par
+\par\noindent\diagramfit{\input{modeltex-base-omgdd.tex}}\par
+\input{modeltex-base-layout.tex}
+\input{modeltex-base-renderer.tex}
+\par\noindent\diagramfit{\input{modeltex-base-primitives.tex}}\par
+\input{modeltex-basic-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-basic-complex.tex}}\par
+
+% 8. Consecutive views reuse IDs and coexist with ordinary TikZ.
+\begin{modeltexview}
+  \ModelTeXViewNode[color=red!20]{box}{a}{First view}
+\end{modeltexview}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Second view}
+\end{modeltexview}
+\begin{tikzpicture}\node[draw] (request) {Ordinary TikZ};\end{tikzpicture}
+\typeout{MODELTeX TEST isolated view passed}
+
+% 9. Declared arrows stay isolated from legacy route and label defaults.
+\begingroup
+\modeltexDefaultRoute{curved}
+\modeltexLabelInstall{/modeltex-test/legacy}
+\pgfqkeys{/modeltex-test/legacy}{label pos=s}
+\tikzset{modeltex test arrow defaults/.code=\ModelTeXTestArrowDefaults}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Input}
+  \ModelTeXViewNode[at={(3,0)}]{box}{b}{Output}
+  \ModelTeXViewEdge[style={modeltex test arrow defaults}]{arrow}{link}{a.e}{b.w}{Check}
+\end{modeltexview}
+\modeltexIfLabelPos{s}{}{\PackageError{modeltex-test}{Legacy label state changed}{}}
+\endgroup
+\typeout{MODELTeX TEST default isolation passed}
+
+% 10. Public notation factories (shape + connector + endpoint resolution).
+\begingroup
+\ModelTeXDeclareMarker{fact/tip}{Triangle[open,fill=white]}
+\ModelTeXDefineShapeCommand\FactStep{fact/step}{modeltex node,rounded corners,fill=cyan!8}
+\ModelTeXDefineConnectorCommand\FactLink{fact/link}{dashed,end marker=fact/tip}
+\begin{modeltexview}
+  \FactLink[label pos=n]{f1.out}{f2.in}{via factory}
+  \ModelTeXViewPort{f1}{out}{east}
+  \ModelTeXViewPort{f2}{in}{west}
+  \FactStep[at={(0,0)}]{f1}{Alpha}
+  \FactStep[at={(4,0)}]{f2}{Beta}
+\end{modeltexview}
+\begin{tikzpicture}
+  \FactStep[at={(0,0)}]{i1}{Imm 1}
+  \FactStep[at={(3.5,0)}]{i2}{Imm 2}
+  \FactLink{i1.e}{i2.w}{imm}
+\end{tikzpicture}
+\endgroup
+\typeout{MODELTeX TEST factories passed}
+
+% 11. Scoped restyling via ModelTeXSetStyle (global/diagram type override + local precedence).
+\begingroup
+\ModelTeXDefineShapeCommand\RestyleBox{restyle/box}{modeltex node,fill=blue!10}
+\ModelTeXDefineConnectorCommand\RestyleLink{restyle/link}{draw=blue}
+\ModelTeXSetStyle{restyle/box}{fill=orange!15,draw=orange!70!black}
+\ModelTeXSetStyle{restyle/link}{draw=red,thick}
+\begin{modeltexview}
+  \RestyleBox[at={(0,0)}]{r1}{Restyled}
+  \RestyleBox[at={(4,0)},color=green!15]{r2}{Local Override}
+  \RestyleLink{r1.e}{r2.w}{red link}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST restyle passed}
+
+% 12. Orthogonal 3-segment routing (route=hvh, route=vhv, turn=).
+\begin{tikzpicture}
+  \modeltexNode[at={(0,0)}]{o1}{Start}
+  \modeltexNode[at={(4,1.6)}]{o2}{End}
+  \modeltexLink[route=hvh,turn=0.35]{o1.e}{o2.w}{hvh}
+  \modeltexLink[route=vhv,turn=0.65]{o2.s}{o1.s}{vhv}
+\end{tikzpicture}
+\typeout{MODELTeX TEST orthogonal passed}
+% 10. label pos=c centers the label on the line, over a white patch.
+\makeatletter
+\modeltexLabelReset\modeltex@setpos{c}
+\ifx\modeltex@lposname\@empty\PackageError{modeltex-test}{label pos=c rejected}{}\fi
+\ifx\modeltex@lpos\@empty\PackageError{modeltex-test}{label pos=c has no style}{}\fi
+\modeltexLabelReset
+\makeatother
+\typeout{BASE TEST label pos c passed}
+% 11. U routes: the detour is on the named side, at distance detour from the nearer extreme.
+\newcommand\ModelTeXTestU[3]{%
+  \begin{tikzpicture}
+    \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{ua}{ub}{}%
+    \path let \p1=(modeltex@ua), \p2=(modeltex@ub) in \pgfextra{%
+      \pgfmathsetmacro\Ugx{\x1/1pt}\pgfmathsetmacro\Ugy{\y1/1pt}\xdef\Ugx{\Ugx}\xdef\Ugy{\Ugy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Ugx-(#2))<0.5 && abs(\Ugy-(#3))<0.5 ? 1 : 0}%
+  \ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{U route #1 is wrong: got (\Ugx,\Ugy) expected (#2,#3)}{}\fi}
+\ModelTeXTestU{udown}{0}{-14.23}
+\ModelTeXTestU{uup}{0}{(1*28.4527)+14.23}
+\ModelTeXTestU{uleft}{-14.23}{0}
+\ModelTeXTestU{uright}{(3*28.4527)+14.23}{0}
+\typeout{BASE TEST u routes passed}
+% 12. Anchors by angle and by direction word: east/right = 0, north/up = 90, a.45 passes through.
+\begin{tikzpicture}
+  \node[draw,minimum size=10mm] (an) at (0,0) {};
+  \foreach \a/\b in {east/right,north/up,west/left,south/down,east/0,north/90} {%
+    \modeltexAnchor\ModelTeXAa{an.\a}\modeltexAnchor\ModelTeXAb{an.\b}%
+    \path let \p1=(\ModelTeXAa), \p2=(\ModelTeXAb) in \pgfextra{%
+      \pgfmathparse{abs(\x1-\x2)+abs(\y1-\y2)<0.5pt ? 1 : 0}%
+      \ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Anchor \a\space and \b\space differ}{}\fi};}
+\end{tikzpicture}\par
+\typeout{BASE TEST angle anchors passed}
+% 13. Rotated routes: U.90 = uup, U.-90 = udown, U.180 = uleft, U.0 = uright, L.0 = hv, L.90 = vh.
+\begin{tikzpicture}
+  \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+  \modeltexLink[route=U.-90,detour=5mm]{ua}{ub}{}
+  \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Uy{\y1/1pt}\xdef\Uy{\Uy}};
+  \modeltexLink[route=L.90]{ua}{ub}{}
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Uy+14.23)<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{Route U.-90 did not behave as udown}{}\fi
+\typeout{BASE TEST rotated routes passed}
+% 14. Fractional anchors: id.north@1/3 is one third along the top edge from the left.
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fr) at (0,0) {};
+  \modeltexAnchor\FrA{fr.north@1/3}\modeltexAnchor\FrB{fr.east@1/4}\modeltexAnchor\FrC{fr.south@0}
+  \path let \p1=(\FrA), \p2=(\FrB), \p3=(\FrC), \p4=(fr.south west) in \pgfextra{%
+    \pgfmathsetmacro\FrAx{\x1/1pt}\pgfmathsetmacro\FrAy{\y1/1pt}\pgfmathsetmacro\FrBy{\y2/1pt}\pgfmathsetmacro\FrCx{abs(\x3-\x4)/1pt}%
+    \xdef\FrAx{\FrAx}\xdef\FrAy{\FrAy}\xdef\FrBy{\FrBy}\xdef\FrCx{\FrCx}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\FrAx-(-14.2264))<0.5 && abs(\FrAy-14.2264)<0.5 && abs(\FrBy-(7.1132))<0.5 && \FrCx<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Fractional anchors wrong: \FrAx,\FrAy,\FrBy,\FrCx}{}\fi
+\typeout{BASE TEST fractional anchors passed}
+% 16. Fractions on the other sides and angle anchors on the four axes.
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fq) at (0,0) {};
+  \modeltexAnchor\FqS{fq.south@1/3}\modeltexAnchor\FqW{fq.west@.25}\modeltexAnchor\FqE{fq.0}\modeltexAnchor\FqD{fq.-90}\modeltexAnchor\FqEe{fq.east}\modeltexAnchor\FqSs{fq.south}
+  \path let \p1=(\FqS), \p2=(\FqW), \p3=(\FqE), \p4=(\FqEe), \p5=(\FqD), \p6=(\FqSs) in \pgfextra{%
+    \pgfmathsetmacro\Fa{\x1/1pt}\pgfmathsetmacro\Fb{\y1/1pt}\pgfmathsetmacro\Fc{\x2/1pt}\pgfmathsetmacro\Fd{\y2/1pt}%
+    \pgfmathsetmacro\Fe{abs(\x3-\x4)+abs(\y3-\y4)+abs(\x5-\x6)+abs(\y5-\y6)}%
+    \xdef\Fa{\Fa}\xdef\Fb{\Fb}\xdef\Fc{\Fc}\xdef\Fd{\Fd}\xdef\Fe{\Fe}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Fa-(-14.2264))<0.5 && abs(\Fb+14.23)<0.5 && abs(\Fc-(-42.68))<0.5 && abs(\Fd-7.11)<0.5 && \Fe<0.6 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Side fractions/axis angles wrong: \Fa,\Fb;\Fc,\Fd;\Fe}{}\fi
+\typeout{BASE TEST south west angle axes passed}
+% 15. Directional routes: each letter is the direction of one segment (u r d l = n e s w, or
+% the words up right down left joined by hyphens); urd = nes = up-right-down is the U route uup.
+\newcommand\ModelTeXTestDir[2]{%
+  \begin{tikzpicture}
+    \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{da}{db}{}%
+    \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Dy{\y1/1pt}\xdef\Dy{\Dy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Dy-(#2))<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{Directional route #1: corner y is \Dy, expected #2}{}\fi}
+\ModelTeXTestDir{urd}{42.68}\ModelTeXTestDir{nes}{42.68}\ModelTeXTestDir{up-right-down}{42.68}
+\ModelTeXTestDir{dru}{-14.23}\ModelTeXTestDir{sen}{-14.23}\ModelTeXTestDir{down-right-up}{-14.23}
+\begin{tikzpicture}
+  \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+  \modeltexLink[route=nen]{da}{db}{}\modeltexLink[route=uru]{da}{db}{}\modeltexLink[route=ne]{da}{db}{}\modeltexLink[route=ru]{da}{db}{}
+\end{tikzpicture}\par
+\typeout{BASE TEST directional routes passed}
+
+% 16. Safe macro-expanded coordinates (\ModelTeXPlaceCoordinate & \ModelTeXBeginShiftedScope).
+\begin{tikzpicture}
+  \def\ModelTeXTestPtA{(0,0)}\def\ModelTeXTestPtB{(2.5,1.2)}
+  \ModelTeXPlaceCoordinate{\ModelTeXTestPtA}{pA}
+  \ModelTeXPlaceCoordinate{\ModelTeXTestPtB}{pB}
+  \draw (pA) -- (pB);
+  \ModelTeXBeginShiftedScope{\ModelTeXTestPtB}
+    \coordinate (pC) at (1,0);
+  \ModelTeXEndShiftedScope
+  \draw (pB) -- (pC);
+\end{tikzpicture}\par
+\typeout{BASE TEST expanded coordinates passed}
+
+% 17. OMG DD 1.1 DG::Transform (\ModelTeXBeginTransformScope).
+\ModelTeXTransformInstall{/modeltex/xftest}
+\begin{tikzpicture}
+  \def\ModelTeXTestXfPt{(3,2)}
+  \ModelTeXTransformReset
+  \pgfkeys{/modeltex/xftest/.cd, rotate=90, mirror x}
+  \ModelTeXBeginTransformScope{\ModelTeXTestXfPt}
+    \coordinate (xfp) at (1,0);
+  \ModelTeXEndTransformScope
+  \path let \p1=(xfp) in \pgfextra{%
+    \pgfmathsetmacro\XfX{\x1/1pt}\pgfmathsetmacro\XfY{\y1/1pt}%
+    \xdef\XfX{\XfX}\xdef\XfY{\XfY}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\XfX-(3*28.4527))<0.5 && abs(\XfY-(1*28.4527))<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{DG::Transform wrong: got (\XfX,\XfY)}{}\fi
+\typeout{BASE TEST DG::Transform passed}
+\end{document}
+%</test>
+% \fi
+%
+% \section{Implementation of \textsf{modeltex-base}}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header and Required Libraries}
+% \textbf{Purpose:} Declares package metadata and loads \textsf{tikz}, \textsf{graphicx},
+% and the five core TikZ libraries shared by all ModelTeX packages.
+% \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-base}[2026/12/27 v0.8.1 OMG Diagram Definition 1.1 core for ModelTeX]
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Figure Directory and Proportional Fitting}
+% \textbf{Purpose:} Implements \cs{diagramspath}, \cs{setdiagramspath}, \cs{diagramfit},
+% and \cs{diagram}.
+% \textbf{Mechanism:} Measures the material in local savebox \cs{modeltex@box} and shrinks
+% via \cs{resizebox} only when its width exceeds the requested target.
+% \textbf{Callers:} User documents and manuals.
+%    \begin{modeltexmanualcode}
+\newcommand*\diagramspath{Diagramas/}
+\newcommand*\setdiagramspath[1]{\renewcommand*\diagramspath{#1}}
+\newsavebox\modeltex@box
+\newcommand\diagramfit[2][\linewidth]{%
+  \begingroup
+  \savebox\modeltex@box{#2}%
+  \ifdim\wd\modeltex@box>#1\relax
+    \resizebox{#1}{!}{\usebox\modeltex@box}%
+  \else
+    \usebox\modeltex@box
+  \fi
+  \endgroup}
+\newcommand\diagram[2][\linewidth]{\diagramfit[#1]{\input{\diagramspath#2.tex}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Universal Arrow-Label Key Subsystem}
+% \textbf{Purpose:} Implements the four connector-label keys (\texttt{label pos},
+% \texttt{label at}, \texttt{label align}, \texttt{label rotate}) shared by all packages.
+% \textbf{Mechanism:} Validates \texttt{label pos} and \texttt{label align} against lookup
+% tables; stores local state cleared by \cs{modeltexLabelReset}.
+% \textbf{Callers:} Installed into \texttt{/modeltex/link} and into notation-package link
+% key families via \cs{modeltexLabelInstall}.
+%    \begin{modeltexmanualcode}
+\def\modeltex@pos@n{above}\def\modeltex@pos@s{below}
+\def\modeltex@pos@e{right}\def\modeltex@pos@w{left}
+\def\modeltex@pos@ne{above right}\def\modeltex@pos@nw{above left}
+\def\modeltex@pos@se{below right}\def\modeltex@pos@sw{below left}
+\def\modeltex@pos@c{fill=white,inner sep=2pt}% on the line, over a white patch
+\def\modeltex@align@center{anchor=center}\def\modeltex@align@left{anchor=east}
+\def\modeltex@align@right{anchor=west}\def\modeltex@align@up{anchor=south}
+\def\modeltex@align@down{anchor=north}
+\def\modeltex@lpos{}\def\modeltex@lposname{}\def\modeltex@lat{}
+\def\modeltex@lalign{}\def\modeltex@lrot{}
+\newcommand\modeltexLabelReset{%
+  \def\modeltex@lpos{}\def\modeltex@lposname{}\def\modeltex@lat{}%
+  \def\modeltex@lalign{}\def\modeltex@lrot{}}
+\newcommand\modeltex@setpos[1]{%
+  \@ifundefined{modeltex@pos@#1}%
+    {\PackageError{modeltex-base}{Unknown label pos `#1' (use n, s, e, w, ne, nw, se, sw, c)}{}}%
+    {\def\modeltex@lposname{#1}%
+     \expandafter\let\expandafter\modeltex@lpos\csname modeltex@pos@#1\endcsname}}
+\newcommand\modeltex@setalign[1]{%
+  \@ifundefined{modeltex@align@#1}%
+    {\PackageError{modeltex-base}{Unknown label align `#1' (use center, left, right, up, down)}{}}%
+    {\expandafter\let\expandafter\modeltex@lalign\csname modeltex@align@#1\endcsname}}
+\newcommand\modeltexLabelInstall[1]{%
+  \pgfqkeys{#1}{%
+    label pos/.code={\modeltex@setpos{##1}},
+    label at/.store in=\modeltex@lat,
+    label align/.code={\modeltex@setalign{##1}},
+    label rotate/.store in=\modeltex@lrot}}
+\newcommand\modeltexIfLabelGiven[2]{%
+  \ifx\modeltex@lpos\@empty\ifx\modeltex@lat\@empty\ifx\modeltex@lalign\@empty
+  \ifx\modeltex@lrot\@empty#2\else#1\fi\else#1\fi\else#1\fi\else#1\fi}
+\newcommand\modeltexLabelKeys{%
+  \ifx\modeltex@lat\@empty pos=0.5\else pos=\modeltex@lat\fi
+  \ifx\modeltex@lpos\@empty\else,\modeltex@lpos\fi
+  \ifx\modeltex@lalign\@empty\else,\modeltex@lalign\fi
+  \ifx\modeltex@lrot\@empty\else,rotate=\modeltex@lrot\fi}
+\newcommand\modeltexIfLabelPos[3]{%
+  \def\modeltex@tmpa{#1}\ifx\modeltex@lposname\modeltex@tmpa#2\else#3\fi}
+%    \end{modeltexmanualcode}
+%
+% \subsection{DG Primitives: Default Styles, Anchors, Waypoints, Markers, and Connectors}
+% \textbf{Purpose:} Supplies prefixed base TikZ styles, safe option forwarding
+% (\cs{modeltex@appendopt}), anchor normalization (\cs{modeltexAnchor},
+% \cs{modeltexAnchorName}), DC waypoint polylines, DG marker/style application, and
+% immediate drawing (\cs{modeltexNode}, \cs{modeltexLink}).
+% \textbf{Mechanism:} \cs{modeltex@appendopt} distinguishes valueless TikZ keys
+% (\cs{pgfkeysnovalue}) from valued keys while protecting braced values with
+% \cs{unexpanded}. When \texttt{waypoints=} is non-empty, \cs{modeltexLink} iterates over
+% coordinate pairs and emits \texttt{-- (x,y) -- ...} directly; when \texttt{start marker=}
+% or \texttt{end marker=} is set, it looks up the registered \texttt{DG::Marker} specs and
+% constructs \texttt{arrows=\{\meta{start}-\meta{end}\}}.
+% \textbf{Callers:} Called directly by authors, notation packages, and the built-in
+% \texttt{arrow} renderer \cs{\_\_modeltex\_arrow:nnnn}.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  modeltex node/.style={draw,minimum height=7mm,minimum width=14mm,align=center,
+    inner sep=3pt,font=\small},
+  modeltex link/.style={draw,-{Stealth[length=2.2mm]}},
+  modeltex label/.style={font=\scriptsize,inner sep=1.5pt,align=center}}
+\def\modeltex@novalue{\pgfkeysnovalue}
+\newcommand\modeltex@appendopt[2]{%
+  \def\modeltex@optval{#2}%
+  \ifx\modeltex@optval\modeltex@novalue
+    \edef#1{\unexpanded\expandafter{#1},\pgfkeyscurrentname}%
+  \else
+    \edef#1{\unexpanded\expandafter{#1},\pgfkeyscurrentname=\unexpanded{{#2}}}%
+  \fi}
+\def\modeltex@defroute{straight}
+\newcommand\modeltexDefaultRoute[1]{\def\modeltex@defroute{#1}}
+\def\modeltex@detour{6mm}\def\modeltex@route{}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}
+\def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}
+% Directional routes: each letter is the direction of one segment, in the alphabet u r d l or
+% n e s w, or the words up right down left joined by hyphens; a two-letter name is an L route and
+% a three-letter name a Z (same first and last direction) or U (opposite) route. The table maps
+% every spelling to the canonical route name; \modeltex@setroute applies it.
+\expandafter\def\csname modeltex@alias@ur\endcsname{vh}
+\expandafter\def\csname modeltex@alias@up-right\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ne\endcsname{vh}
+\expandafter\def\csname modeltex@alias@nw\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ul\endcsname{vh}
+\expandafter\def\csname modeltex@alias@up-left\endcsname{vh}
+\expandafter\def\csname modeltex@alias@ru\endcsname{hv}
+\expandafter\def\csname modeltex@alias@right-up\endcsname{hv}
+\expandafter\def\csname modeltex@alias@en\endcsname{hv}
+\expandafter\def\csname modeltex@alias@es\endcsname{hv}
+\expandafter\def\csname modeltex@alias@rd\endcsname{hv}
+\expandafter\def\csname modeltex@alias@right-down\endcsname{hv}
+\expandafter\def\csname modeltex@alias@se\endcsname{vh}
+\expandafter\def\csname modeltex@alias@down-right\endcsname{vh}
+\expandafter\def\csname modeltex@alias@dr\endcsname{vh}
+\expandafter\def\csname modeltex@alias@dl\endcsname{vh}
+\expandafter\def\csname modeltex@alias@down-left\endcsname{vh}
+\expandafter\def\csname modeltex@alias@sw\endcsname{vh}
+\expandafter\def\csname modeltex@alias@left-up\endcsname{hv}
+\expandafter\def\csname modeltex@alias@wn\endcsname{hv}
+\expandafter\def\csname modeltex@alias@lu\endcsname{hv}
+\expandafter\def\csname modeltex@alias@ld\endcsname{hv}
+\expandafter\def\csname modeltex@alias@ws\endcsname{hv}
+\expandafter\def\csname modeltex@alias@left-down\endcsname{hv}
+\expandafter\def\csname modeltex@alias@up-right-up\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nen\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@uru\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nes\endcsname{uup}
+\expandafter\def\csname modeltex@alias@up-right-down\endcsname{uup}
+\expandafter\def\csname modeltex@alias@urd\endcsname{uup}
+\expandafter\def\csname modeltex@alias@up-left-up\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@ulu\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@nwn\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@up-left-down\endcsname{uup}
+\expandafter\def\csname modeltex@alias@uld\endcsname{uup}
+\expandafter\def\csname modeltex@alias@nws\endcsname{uup}
+\expandafter\def\csname modeltex@alias@right-up-right\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@ene\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rur\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rul\endcsname{uright}
+\expandafter\def\csname modeltex@alias@right-up-left\endcsname{uright}
+\expandafter\def\csname modeltex@alias@enw\endcsname{uright}
+\expandafter\def\csname modeltex@alias@ese\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@right-down-right\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rdr\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@rdl\endcsname{uright}
+\expandafter\def\csname modeltex@alias@esw\endcsname{uright}
+\expandafter\def\csname modeltex@alias@right-down-left\endcsname{uright}
+\expandafter\def\csname modeltex@alias@dru\endcsname{udown}
+\expandafter\def\csname modeltex@alias@down-right-up\endcsname{udown}
+\expandafter\def\csname modeltex@alias@sen\endcsname{udown}
+\expandafter\def\csname modeltex@alias@drd\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@down-right-down\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@ses\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@down-left-up\endcsname{udown}
+\expandafter\def\csname modeltex@alias@dlu\endcsname{udown}
+\expandafter\def\csname modeltex@alias@swn\endcsname{udown}
+\expandafter\def\csname modeltex@alias@down-left-down\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@sws\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@dld\endcsname{vhv}
+\expandafter\def\csname modeltex@alias@lur\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@wne\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@left-up-right\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@lul\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@wnw\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-up-left\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-down-right\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@ldr\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@wse\endcsname{uleft}
+\expandafter\def\csname modeltex@alias@ldl\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@wsw\endcsname{hvh}
+\expandafter\def\csname modeltex@alias@left-down-left\endcsname{hvh}
+\newcommand\modeltex@setroute[1]{\@ifundefined{modeltex@alias@#1}{\def\modeltex@route{#1}}{\edef\modeltex@route{\csname modeltex@alias@#1\endcsname}}}
+\pgfqkeys{/modeltex/link}{%
+  route/.code={\modeltex@setroute{#1}},
+  bend/.store in=\modeltex@bend,
+  turn/.store in=\modeltex@turn,
+  detour/.store in=\modeltex@detour,
+  waypoints/.store in=\modeltex@lwp,
+  shared style/.store in=\modeltex@lshared,
+  start marker/.store in=\modeltex@lsm,
+  end marker/.store in=\modeltex@lem,
+  model/.code={},
+  style/.store in=\modeltex@lstyle,
+  .unknown/.code={\modeltex@appendopt\modeltex@lstyle{#1}}}
+\modeltexLabelInstall{/modeltex/link}
+\def\modeltex@path{%
+  \@ifundefined{modeltex@r@\modeltex@route}%
+    {\PackageError{modeltex-base}{Unknown route `\modeltex@route' (use straight, curved, hv, vh, hvh, vhv, uup, udown, uleft, uright)}{}--}%
+    {\csname modeltex@r@\modeltex@route\endcsname}}
+\def\modeltex@r@straight{--}
+\def\modeltex@r@curved{to[bend left=\modeltex@bend]}
+\def\modeltex@r@hv{-|}\def\modeltex@r@vh{|-}
+% U routes: leave the first anchor towards the named side, run past the nearer extreme of
+% the two anchors by \modeltex@detour, and come back to the second anchor. They compute two
+% named corner coordinates and hand them to the waypoint machinery, so every route is in the
+% end a DI polyline. Called by \modeltexLink; example: route=udown,detour=8mm.
+\def\modeltex@ucorner#1#2#3{\path let \p1=(\modeltex@fa), \p2=(\modeltex@fb) in
+  coordinate (modeltex@ua) at (#1) coordinate (modeltex@ub) at (#2);\def\modeltex@lwp{(modeltex@ua),(modeltex@ub)}}
+\expandafter\def\csname modeltex@u@udown\endcsname{\modeltex@ucorner{\x1,{min(\y1,\y2)-\modeltex@detour}}{\x2,{min(\y1,\y2)-\modeltex@detour}}{}}
+\expandafter\def\csname modeltex@u@uup\endcsname{\modeltex@ucorner{\x1,{max(\y1,\y2)+\modeltex@detour}}{\x2,{max(\y1,\y2)+\modeltex@detour}}{}}
+\expandafter\def\csname modeltex@u@uleft\endcsname{\modeltex@ucorner{{min(\x1,\x2)-\modeltex@detour},\y1}{{min(\x1,\x2)-\modeltex@detour},\y2}{}}
+\expandafter\def\csname modeltex@u@uright\endcsname{\modeltex@ucorner{{max(\x1,\x2)+\modeltex@detour},\y1}{{max(\x1,\x2)+\modeltex@detour},\y2}{}}
+% Rotated forms: U.<angle> opens towards the angle (0 east, 90 north, 180 west, -90 south) and
+% L.0, L.90 are the horizontal-first and vertical-first L; the names above stay as aliases.
+\expandafter\let\csname modeltex@u@U.90\expandafter\endcsname\csname modeltex@u@uup\endcsname
+\expandafter\let\csname modeltex@u@U.-90\expandafter\endcsname\csname modeltex@u@udown\endcsname
+\expandafter\let\csname modeltex@u@U.270\expandafter\endcsname\csname modeltex@u@udown\endcsname
+\expandafter\let\csname modeltex@u@U.180\expandafter\endcsname\csname modeltex@u@uleft\endcsname
+\expandafter\let\csname modeltex@u@U.0\expandafter\endcsname\csname modeltex@u@uright\endcsname
+\expandafter\def\csname modeltex@r@L.0\endcsname{-|}
+\expandafter\def\csname modeltex@r@L.180\endcsname{-|}
+\expandafter\def\csname modeltex@r@L.90\endcsname{|-}
+\expandafter\def\csname modeltex@r@L.-90\endcsname{|-}
+\def\modeltex@uroute{\@ifundefined{modeltex@u@\modeltex@route}{}{\csname modeltex@u@\modeltex@route\endcsname}}
+\def\modeltex@rt@hvh{hvh}\def\modeltex@rt@vhv{vhv}
+\def\modeltex@an@right{east}\def\modeltex@an@left{west}\def\modeltex@an@up{north}\def\modeltex@an@down{south}
+\def\modeltex@an@n{north}\def\modeltex@an@s{south}\def\modeltex@an@e{east}\def\modeltex@an@w{west}
+\def\modeltex@an@ne{north east}\def\modeltex@an@nw{north west}
+\def\modeltex@an@se{south east}\def\modeltex@an@sw{south west}
+\def\modeltex@anspl#1#2.#3.#4\@nil{%
+  \def\modeltex@tmpb{#3}%
+  \ifx\modeltex@tmpb\@empty\edef#1{#2}\else
+    \@ifundefined{modeltex@an@#3}{\edef#1{#2.#3}}{\edef#1{#2.\csname modeltex@an@#3\endcsname}}\fi}
+% Fractional anchor: id.side@f is the point at fraction f (a number or a quotient such as 1/3)
+% along that side, from the left corner (top corner for east and west) to the right one.
+% It becomes a coordinate named modeltex@fc<n>, placed with calc between two corner anchors, so every
+% command that takes an anchor accepts it; without @ the behaviour is unchanged.
+\newcount\modeltex@atcount\def\modeltex@atset#1#2{\def\modeltex@atbase{#1}\def\modeltex@atfrac{#2}}
+% The @ typed by the user has category 12, so the delimiter is read with that category.
+\begingroup\catcode`\@=12
+\expandafter\gdef\csname modeltex@atchk\endcsname#1@#2@#3\relax{\csname modeltex@atset\endcsname{#1}{#2}}
+\endgroup
+\def\modeltex@atcorner@north{north west}\def\modeltex@atcorner@Nnorth{north east}
+\def\modeltex@atcorner@south{south west}\def\modeltex@atcorner@Nsouth{south east}
+\def\modeltex@atcorner@east{north east}\def\modeltex@atcorner@Neast{south east}
+\def\modeltex@atcorner@west{north west}\def\modeltex@atcorner@Nwest{south west}
+\def\modeltex@atexpr#1.#2.#3\@nil{%
+  \@ifundefined{modeltex@an@#2}{\def\modeltex@atside{#2}}{\edef\modeltex@atside{\csname modeltex@an@#2\endcsname}}%
+  \pgfmathparse{\modeltex@atfrac}\edef\modeltex@atnum{\pgfmathresult}%
+  \global\advance\modeltex@atcount by 1
+  \edef\modeltex@tmpc{modeltex@fc\the\modeltex@atcount}%
+  \edef\modeltex@tmpe{\noexpand\coordinate (\modeltex@tmpc) at ($(#1.\csname modeltex@atcorner@\modeltex@atside\endcsname)!\modeltex@atnum!(#1.\csname modeltex@atcorner@N\modeltex@atside\endcsname)$);}\modeltex@tmpe}
+\newcommand\modeltexAnchor[2]{%
+  \def\modeltex@atfrac{}\edef\modeltex@tmpe{\noexpand\csname modeltex@atchk\endcsname\unexpanded{#2}\string @\string @\noexpand\relax}\modeltex@tmpe
+  \ifx\modeltex@atfrac\@empty
+    \edef\modeltex@tmpc{#2..}\expandafter\modeltex@anspl\expandafter#1\modeltex@tmpc\@nil
+  \else
+    \edef\modeltex@tmpd{\modeltex@atbase..}\expandafter\modeltex@atexpr\modeltex@tmpd\@nil
+    \let#1\modeltex@tmpc
+  \fi}
+\def\modeltex@ansplname#1#2.#3\@nil{\edef#1{#2}}
+\newcommand\modeltexAnchorName[2]{\edef\modeltex@tmpc{#2..}\expandafter\modeltex@ansplname\expandafter#1\modeltex@tmpc\@nil}
+\newcommand\modeltexLink[4][]{%
+  \begingroup
+  \let\modeltex@route\modeltex@defroute\def\modeltex@detour{6mm}\def\modeltex@bend{20}\def\modeltex@turn{0.5}\def\modeltex@lstyle{}%
+  \def\modeltex@lshared{}\def\modeltex@lwp{}\def\modeltex@lsm{}\def\modeltex@lem{}%
+  \pgfqkeys{/modeltex/link}{#1}%
+  \modeltex@resolve@shared\modeltex@lshared\modeltex@sresolved
+  \modeltex@resolve@markers\modeltex@lsm\modeltex@lem\modeltex@mresolved
+  \modeltexAnchor\modeltex@fa{#2}\modeltexAnchor\modeltex@fb{#3}%
+  \def\modeltex@tmpa{#4}%
+  \modeltex@uroute
+  \edef\modeltex@dopts{modeltex link%
+    \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+    \ifx\modeltex@mresolved\@empty\else,\unexpanded\expandafter{\modeltex@mresolved}\fi
+    \ifx\modeltex@lstyle\@empty\else,\unexpanded\expandafter{\modeltex@lstyle}\fi}%
+  \ifx\modeltex@lwp\@empty
+    \ifx\modeltex@route\modeltex@rt@hvh
+      \coordinate (modeltex@mid) at ($(\modeltex@fa)!\modeltex@turn!(\modeltex@fb)$);
+      \ifx\modeltex@tmpa\@empty
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa -| modeltex@mid) -- (\modeltex@fb -| modeltex@mid) -- (\modeltex@fb);}%
+      \else
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa -| modeltex@mid) -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb -| modeltex@mid) -- (\modeltex@fb);}%
+      \fi
+    \else\ifx\modeltex@route\modeltex@rt@vhv
+      \coordinate (modeltex@mid) at ($(\modeltex@fa)!\modeltex@turn!(\modeltex@fb)$);
+      \ifx\modeltex@tmpa\@empty
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa |- modeltex@mid) -- (\modeltex@fb |- modeltex@mid) -- (\modeltex@fb);}%
+      \else
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) -- (\modeltex@fa |- modeltex@mid) -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb |- modeltex@mid) -- (\modeltex@fb);}%
+      \fi
+    \else
+      \ifx\modeltex@tmpa\@empty
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@path\space (\modeltex@fb);}%
+      \else
+        \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@path\space node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+      \fi
+    \fi\fi
+  \else
+    \modeltex@build@waypoints\modeltex@lwp\modeltex@wppath
+    \ifx\modeltex@tmpa\@empty
+      \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@wppath -- (\modeltex@fb);}%
+    \else
+      \edef\modeltex@do{\noexpand\draw[\unexpanded\expandafter{\modeltex@dopts}] (\modeltex@fa) \modeltex@wppath -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} (\modeltex@fb);}%
+    \fi
+  \fi
+  \modeltex@do
+  \endgroup}
+\newcommand\modeltexNode[3][]{\node[modeltex node,#1] (#2) {#3};}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Easy-Language Node Builder (with DC \texttt{bounds=} and DI \texttt{shared style=})}
+% \textbf{Purpose:} Parses node geometry (\texttt{at=} or DC \texttt{bounds=\{x,y,w,h\}}),
+% DI \texttt{shared style=}, \texttt{number=}, \texttt{color=}, and arbitrary TikZ options,
+% emitting one TikZ node.
+% \textbf{Mechanism:} \cs{modeltex@parse@bounds} splits four comma-separated values into
+% \texttt{at=(x,y)}, \texttt{minimum width=w}, and \texttt{minimum height=h}. Shared style
+% keys are placed \emph{before} local keys so local overrides always win per OMG~DD~1.1.
+% \textbf{Callers:} Called by \cs{\_\_modeltex\_box:nnn} and by every notation package's
+% shape macros.
+%    \begin{modeltexmanualcode}
+\def\modeltex@at{}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}
+\def\modeltex@nshared{}\def\modeltex@bdims{}\def\modeltexNum{}
+\def\modeltex@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\modeltex@at{(#1,#2)}%
+  \def\modeltex@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/modeltex/make}{%
+  at/.store in=\modeltex@at,
+  bounds/.code={\modeltex@parse@bounds#1\@nil},
+  shared style/.store in=\modeltex@nshared,
+  model/.code={},
+  number/.store in=\modeltex@num,
+  color/.store in=\modeltex@col,
+  .unknown/.code={\modeltex@appendopt\modeltex@rest{#1}}}
+\newcommand\modeltexMake[4]{%
+  \begingroup
+  \def\modeltex@at{(0,0)}\def\modeltex@num{}\def\modeltex@col{}\def\modeltex@rest{}%
+  \def\modeltex@nshared{}\def\modeltex@bdims{}%
+  \pgfqkeys{/modeltex/make}{#2}%
+  \modeltex@resolve@shared\modeltex@nshared\modeltex@sresolved
+  \let\modeltexNum\modeltex@num
+  \edef\modeltex@do{\noexpand\node[#1%
+    \ifx\modeltex@sresolved\@empty\else,\unexpanded\expandafter{\modeltex@sresolved}\fi
+    \modeltex@bdims
+    \ifx\modeltex@col\@empty\else,fill=\modeltex@col\fi
+    \unexpanded\expandafter{\modeltex@rest}] (#3)
+    at \modeltex@at {\unexpanded{#4}};}%
+  \modeltex@do
+  \endgroup}
+\newenvironment{modeltexpicture}[1][]{\begingroup\tikzpicture[#1]}{\endtikzpicture\endgroup}
+\def\modeltexSet#1#2{\expandafter\xdef\csname modeltex@v@#1\endcsname{#2}}
+\def\modeltexGet#1{\csname modeltex@v@#1\endcsname}
+\newcommand\modeltexEach[3]{%
+  \edef\modeltex@eachl{\zap@space#1 \@empty}%
+  \@for#2:=\modeltex@eachl\do{\ifx#2\@empty\else#3\fi}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD Core: State, Registries (DC/DI/DG), and Diagnostics}
+% \textbf{Purpose:} Allocates strictly scoped \texttt{expl3} registries for domain model
+% elements, DI occurrences, DG styles, DG markers, diagram kinds, and view queues, plus
+% all structured diagnostic messages.
+% \textbf{State lifetime:} \texttt{\textbackslash l\_\_modeltex\_view\_*} variables clear on
+% every \texttt{modeltexcollect} entry and expire on environment exit. Registries
+% (\texttt{node\_types}, \texttt{edge\_types}, \texttt{styles}, \texttt{markers},
+% \texttt{kinds}, \texttt{models}) are local to their caller's \TeX{} group.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\prop_new:N \l__modeltex_view_items_prop
+\prop_new:N \l__modeltex_view_ports_prop
+\prop_new:N \l__modeltex_view_placements_prop
+\prop_new:N \l__modeltex_view_models_prop
+\prop_new:N \l__modeltex_models_prop
+\prop_new:N \l__modeltex_styles_prop
+\prop_new:N \l__modeltex_markers_prop
+\prop_new:N \l__modeltex_kinds_prop
+\seq_new:N \l__modeltex_view_nodes_seq
+\seq_new:N \l__modeltex_view_groups_seq
+\prop_new:N \l__modeltex_view_group_order_prop
+\seq_new:N \l__modeltex_view_edges_seq
+\seq_new:N \l__modeltex_view_checks_seq
+\seq_new:N \l__modeltex_view_annotations_seq
+\prop_new:N \l__modeltex_node_types_prop
+\prop_new:N \l__modeltex_edge_types_prop
+\tl_new:N \l__modeltex_view_layout_tl
+\tl_new:N \l__modeltex_source_tl
+\tl_new:N \l__modeltex_target_tl
+\tl_new:N \l__modeltex_fit_tl
+\tl_new:N \l__modeltex_diag_kind_tl
+\tl_new:N \l__modeltex_diag_name_tl
+\tl_new:N \l__modeltex_diag_tikz_tl
+\tl_new:N \l__modeltex_model_ref_tl
+\int_new:N \l__modeltex_view_edge_int
+\bool_new:N \l__modeltex_collecting_bool
+\bool_new:N \l__modeltex_layout_running_bool
+\bool_new:N \l__modeltex_view_valid_bool
+\bool_new:N \l__modeltex_monochrome_bool
+\msg_new:nnn {modeltex} {outside-view}
+  {Declare~diagram~elements~inside~a~ModelTeX~view.}
+\msg_new:nnn {modeltex} {invalid-id}
+  {Invalid~diagram~identifier~'#1'.~Use~letters,~digits,~underscore,~or~hyphen.}
+\msg_new:nnn {modeltex} {outside-layout}
+  {Set~view~positions~inside~the~layout~callback.}
+\msg_new:nnn {modeltex} {unknown-placement}
+  {No~node~named~'#1'~exists~in~the~view.}
+\msg_new:nnn {modeltex} {duplicate-id}
+  {Diagram~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex} {unknown-endpoint}
+  {Diagram~element~'#1'~references~unknown~endpoint~'#2'.}
+\msg_new:nnn {modeltex} {unknown-type}
+  {Unknown~diagram~renderer~type~'#1'.}
+\msg_new:nnn {modeltex} {duplicate-type}
+  {Diagram~registry~entry~'#1'~is~already~registered.}
+\msg_new:nnn {modeltex} {unknown-style}
+  {Unknown~DG~shared~style~'#1'.}
+\msg_new:nnn {modeltex} {unknown-marker}
+  {Unknown~DG~marker~'#1'.}
+\msg_new:nnn {modeltex} {unknown-kind}
+  {Unknown~diagram~kind~'#1'.}
+\msg_new:nnn {modeltex} {unknown-model}
+  {Diagram~element~'#1'~references~unknown~domain~model~element~'#2'.}
+\msg_new:nnn {modeltex} {group-member}
+  {Group~'#1'~needs~a~node~or~an~earlier~group~as~member;~got~'#2'.}
+%    \end{modeltexmanualcode}
+%
+% \subsection{DG Style, Marker, Waypoint, and Domain-Model Helpers}
+% \textbf{Purpose:} Connects the \texttt{expl3} DG registries to \cs{modeltexMake} and
+% \cs{modeltexLink}, builds TikZ waypoint paths, and implements \cs{ModelTeXModelElement},
+% \cs{ModelTeXDeclareStyle}, \cs{ModelTeXDeclareMarker}, and
+% \cs{ModelTeXDeclareDiagramKind}.
+% \textbf{Callers:} \cs{modeltex@resolve@shared}, \cs{modeltex@resolve@markers}, and
+% \cs{modeltex@build@waypoints} are called internally by \cs{modeltexMake} and
+% \cs{modeltexLink}. Public registration commands are called by notation packages and user
+% documents.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__modeltex_register:Nnn #1#2#3
+  {
+    \prop_if_in:NnTF #1 {#2}
+      {\msg_error:nnn {modeltex} {duplicate-type} {#2}}
+      {\prop_put:Nnn #1 {#2} {#3}}
+  }
+\NewDocumentCommand \ModelTeXDeclareStyle {m +m}
+  {\__modeltex_register:Nnn \l__modeltex_styles_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXSetStyle {m +m}
+  {\prop_put:Nnn \l__modeltex_styles_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareMarker {m +m}
+  {\__modeltex_register:Nnn \l__modeltex_markers_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareDiagramKind {m +m}
+  {\__modeltex_register:Nnn \l__modeltex_kinds_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXModelElement {m m +m}
+  {\prop_put:Nnn \l__modeltex_models_prop {#1} {{#2}{#3}}}
+\NewExpandableDocumentCommand \ModelTeXGetModelElement {m}
+  {\prop_item:Nn \l__modeltex_view_models_prop {#1}}
+\cs_new_protected:Npn \modeltex@resolve@shared #1#2
+  {
+    \tl_if_empty:NTF #1
+      {\tl_set:Nn #2 {}}
+      {
+        \prop_get:NVNTF \l__modeltex_styles_prop #1 \l_tmpa_tl
+          {\tl_set_eq:NN #2 \l_tmpa_tl}
+          {\msg_error:nnV {modeltex} {unknown-style} #1 \tl_set:Nn #2 {}}
+      }
+  }
+\cs_new_protected:Npn \modeltex@resolve@markers #1#2#3
+  {
+    \bool_lazy_and:nnTF {\tl_if_empty_p:N #1} {\tl_if_empty_p:N #2}
+      {\tl_set:Nn #3 {}}
+      {
+        \tl_clear:N \l_tmpa_tl
+        \tl_clear:N \l_tmpb_tl
+        \tl_if_empty:NF #1
+          {
+            \prop_get:NVNTF \l__modeltex_markers_prop #1 \l_tmpa_tl
+              {} {\msg_error:nnV {modeltex} {unknown-marker} #1}
+          }
+        \tl_if_empty:NF #2
+          {
+            \prop_get:NVNTF \l__modeltex_markers_prop #2 \l_tmpb_tl
+              {} {\msg_error:nnV {modeltex} {unknown-marker} #2}
+          }
+        \tl_set:Nx #3
+          {arrows={{\exp_not:V \l_tmpa_tl}-{\exp_not:V \l_tmpb_tl}}}
+      }
+  }
+\cs_new_protected:Npn \modeltex@build@waypoints #1#2
+  {
+    \tl_set_eq:NN #2 #1
+    \regex_replace_all:nnN { \) \s* , \s* \( } { )~--~( } #2
+    \tl_put_left:Nn #2 {--~}
+    \tl_put_right:Nn #2 {~}
+  }
+%    \end{modeltexmanualcode}
+%
+% \subsection{View Lifecycle: \texttt{modeltexcollect}, \texttt{modeltexview}, and \texttt{modeltexdiagram}}
+% \textbf{Purpose:} Controls the two-phase view lifecycle and provides the canonical
+% \texttt{modeltexdiagram} environment supporting \texttt{kind=} and \texttt{name=}.
+% \textbf{Mechanism:} \texttt{modeltexdiagram} parses \texttt{kind=} and \texttt{name=}
+% via \texttt{/modeltex/diagram}, forwards all remaining keys to \texttt{modeltexview},
+% exposes \cs{ModelTeXDiagramName}, and invokes the registered diagram-kind setup inside
+% the active collector.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__modeltex_view_begin:
+  {
+    \prop_clear:N \l__modeltex_view_items_prop
+    \prop_clear:N \l__modeltex_view_ports_prop
+    \prop_clear:N \l__modeltex_view_placements_prop
+    \prop_clear:N \l__modeltex_view_models_prop
+    \seq_clear:N \l__modeltex_view_nodes_seq
+    \seq_clear:N \l__modeltex_view_groups_seq
+    \prop_clear:N \l__modeltex_view_group_order_prop
+    \seq_clear:N \l__modeltex_view_edges_seq
+    \seq_clear:N \l__modeltex_view_checks_seq
+    \seq_clear:N \l__modeltex_view_annotations_seq
+    \tl_clear:N \l__modeltex_view_layout_tl
+    \int_zero:N \l__modeltex_view_edge_int
+    \bool_set_false:N \l__modeltex_layout_running_bool
+    \bool_set_true:N \l__modeltex_collecting_bool
+    \bool_set_true:N \l__modeltex_view_valid_bool
+  }
+\cs_new_protected:Npn \__modeltex_view_render:
+  {
+    \bool_set_false:N \l__modeltex_collecting_bool
+    \seq_map_inline:Nn \l__modeltex_view_checks_seq {##1}
+    \bool_if:NT \l__modeltex_view_valid_bool
+      {
+        \bool_set_true:N \l__modeltex_layout_running_bool
+        \tl_use:N \l__modeltex_view_layout_tl
+        \bool_set_false:N \l__modeltex_layout_running_bool
+        \seq_map_inline:Nn \l__modeltex_view_nodes_seq {\use_ii:nn ##1}
+        \seq_map_inline:Nn \l__modeltex_view_groups_seq {##1}
+        \seq_map_inline:Nn \l__modeltex_view_edges_seq {##1}
+        \seq_map_inline:Nn \l__modeltex_view_annotations_seq {##1}
+      }
+  }
+\NewDocumentEnvironment{modeltexcollect}{}
+  {\__modeltex_view_begin:}
+  {\__modeltex_view_render:}
+\NewDocumentEnvironment{modeltexview}{O{}}
+  {\begin{tikzpicture}[#1]\begin{modeltexcollect}}
+  {\end{modeltexcollect}\end{tikzpicture}}
+\newcommand*\ModelTeXDiagramName{}
+\NewDocumentCommand \ModelTeXMonochrome {}
+  {\bool_set_true:N \l__modeltex_monochrome_bool}
+\pgfqkeys{/modeltex/diagram}{%
+  kind/.code={\tl_set:Nn \l__modeltex_diag_kind_tl {#1}},
+  name/.code={\tl_set:Nn \l__modeltex_diag_name_tl {#1}},
+  monochrome/.code={\bool_set_true:N \l__modeltex_monochrome_bool},
+  .unknown/.code={\modeltex@appendopt\l__modeltex_diag_tikz_tl{#1}}}
+\NewDocumentEnvironment{modeltexdiagram}{O{}}
+  {
+    \bool_set_false:N \l__modeltex_monochrome_bool
+    \tl_clear:N \l__modeltex_diag_kind_tl
+    \tl_clear:N \l__modeltex_diag_name_tl
+    \tl_clear:N \l__modeltex_diag_tikz_tl
+    \pgfqkeys{/modeltex/diagram}{#1}
+    \cs_set:Npx \ModelTeXDiagramName {\exp_not:V \l__modeltex_diag_name_tl}
+    \use:e {\exp_not:N \begin{modeltexview}[\exp_not:V \l__modeltex_diag_tikz_tl]}
+    \tl_if_empty:NF \l__modeltex_diag_kind_tl
+      {
+        \prop_get:NVNTF \l__modeltex_kinds_prop \l__modeltex_diag_kind_tl \l_tmpa_tl
+          {\tl_use:N \l_tmpa_tl}
+          {\__modeltex_view_error:nV {unknown-kind} \l__modeltex_diag_kind_tl}
+      }
+  }
+  {\end{modeltexview}}
+\NewDocumentCommand \ModelTeXIfCollectingTF {+m +m}
+  {\bool_if:NTF \l__modeltex_collecting_bool {#1} {#2}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Declaration and Deferred Validation Helpers}
+% \textbf{Purpose:} Enforces identifier syntax, uniqueness, endpoint existence, model
+% reference integrity, and acyclic group containment before drawing.
+% \textbf{Callers:} Invoked via \cs{ModelTeXStageNode}, \cs{ModelTeXStageEdge},
+% \cs{ModelTeXViewShape}, \cs{ModelTeXViewEdge}, and \cs{ModelTeXViewGroup}.
+%    \begin{modeltexmanualcode}
+\cs_new_protected:Npn \__modeltex_declare:nnn #1#2#3
+  {
+    \bool_if:NTF \l__modeltex_collecting_bool
+      {
+        \regex_match:nnTF {\A [A-Za-z0-9] [A-Za-z0-9_\-]* \Z} {#1}
+          {
+            \prop_if_in:NnTF \l__modeltex_view_items_prop {#1}
+              {\__modeltex_view_error:nn {duplicate-id} {#1}}
+              {\prop_put:Nnn \l__modeltex_view_items_prop {#1} {#2} #3}
+          }
+          {\__modeltex_view_error:nn {invalid-id} {#1}}
+      }
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\cs_new_protected:Npn \__modeltex_view_error:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnn {modeltex} {#1} {#2}
+  }
+\cs_generate_variant:Nn \__modeltex_view_error:nn {nV}
+\cs_new_protected:Npn \__modeltex_view_check:nn #1#2
+  {
+    \tl_set:Nx \l_tmpa_tl {\tl_to_str:n {#2}}
+    \regex_replace_once:nnN {\..*\Z} {} \l_tmpa_tl
+    \prop_get:NVNTF \l__modeltex_view_items_prop \l_tmpa_tl \l_tmpb_tl
+      {\tl_if_eq:NnT \l_tmpb_tl {edge} {\__modeltex_bad_endpoint:nn {#1} {#2}}}
+      {\__modeltex_bad_endpoint:nn {#1} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_bad_endpoint:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnnn {modeltex} {unknown-endpoint} {#1} {#2}
+  }
+\cs_new_protected:Npn \__modeltex_model_check:nn #1#2
+  {
+    \prop_if_in:NnF \l__modeltex_models_prop {#2}
+      {
+        \bool_set_false:N \l__modeltex_view_valid_bool
+        \msg_error:nnnn {modeltex} {unknown-model} {#1} {#2}
+      }
+  }
+\pgfqkeys{/modeltex/modelscan}{%
+  model/.code={\tl_set:Nn \l__modeltex_model_ref_tl {#1}},
+  .unknown/.code={}}
+\cs_new_protected:Npn \__modeltex_bind_model:nn #1#2
+  {
+    \tl_clear:N \l__modeltex_model_ref_tl
+    \pgfqkeys{/modeltex/modelscan}{#2}
+    \tl_if_empty:NF \l__modeltex_model_ref_tl
+      {
+        \prop_put:NnV \l__modeltex_view_models_prop {#1} \l__modeltex_model_ref_tl
+        \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+          {\exp_not:N \__modeltex_model_check:nn {\exp_not:n {#1}}{\exp_not:V \l__modeltex_model_ref_tl}}
+      }
+  }
+\cs_new_protected:Npn \__modeltex_group_check:nn #1#2
+  {
+    \prop_get:NnNTF \l__modeltex_view_items_prop {#2} \l_tmpa_tl
+      {
+        \str_case:VnF \l_tmpa_tl
+          {
+            {node} {}
+            {group}
+              {
+                \prop_get:NnN \l__modeltex_view_group_order_prop {#1} \l_tmpa_tl
+                \prop_get:NnN \l__modeltex_view_group_order_prop {#2} \l_tmpb_tl
+                \int_compare:nNnF {\l_tmpb_tl} < {\l_tmpa_tl}
+                  {\__modeltex_bad_group:nn {#1} {#2}}
+              }
+          }
+          {\__modeltex_bad_group:nn {#1} {#2}}
+      }
+      {\__modeltex_bad_group:nn {#1} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_bad_group:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnnn {modeltex} {group-member} {#1} {#2}
+  }
+%    \end{modeltexmanualcode}
+%
+% \subsection{Staging, Layout, Mapping Registries, Containment, Ports, and Defaults}
+% \textbf{Purpose:} Completes the public OMG~DD API: low-level staging, layout scheduling,
+% shape/edge mapping registries (with OMG~DD canonical names and legacy aliases), visual
+% containment, semantic ports, and built-in \texttt{box}/\texttt{arrow} renderers.
+% \textbf{Callers:} Used by \textsf{modeltex-basic}, all migrated notation packages, and
+% direct view authors.
+%    \begin{modeltexmanualcode}
+\NewDocumentCommand \ModelTeXStageNode {m +m}
+  {
+    \__modeltex_declare:nnn {#1} {node}
+      {\seq_put_right:Nn \l__modeltex_view_nodes_seq {{#1}{#2}}}
+  }
+\NewDocumentCommand \ModelTeXStageEdge {m m +m}
+  {
+    \__modeltex_declare:nnn {#1} {edge}
+      {
+        \clist_map_inline:nn {#2}
+          {\seq_put_right:Nn \l__modeltex_view_checks_seq {\__modeltex_view_check:nn {#1}{##1}}}
+        \seq_put_right:Nn \l__modeltex_view_edges_seq {#3}
+      }
+  }
+\NewDocumentCommand \ModelTeXStageConnection {m +m}
+  {
+    \int_incr:N \l__modeltex_view_edge_int
+    \exp_args:Ne \ModelTeXStageEdge
+      {mt-view-edge-\int_use:N \l__modeltex_view_edge_int}{#1}{#2}
+  }
+\NewDocumentCommand \ModelTeXViewLayout {+m}
+  {
+    \ModelTeXIfCollectingTF
+      {\tl_set:Nn \l__modeltex_view_layout_tl {#1}}
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\NewDocumentCommand \ModelTeXMapViewNodes {+m}
+  {\seq_map_inline:Nn \l__modeltex_view_nodes_seq {\__modeltex_map_node:nnn {#1} ##1}}
+\cs_new_protected:Npn \__modeltex_map_node:nnn #1#2#3
+  {\cs_set:Npn \ModelTeXViewNodeID {#2} #1}
+\NewDocumentCommand \ModelTeXPlaceViewNode {m m}
+  {
+    \bool_if:NTF \l__modeltex_layout_running_bool
+      {
+        \prop_get:NnNTF \l__modeltex_view_items_prop {#1} \l_tmpa_tl
+          {
+            \tl_if_eq:NnTF \l_tmpa_tl {node}
+              {\prop_put:Nnn \l__modeltex_view_placements_prop {#1} {#2}}
+              {\msg_error:nnn {modeltex} {unknown-placement} {#1}}
+          }
+          {\msg_error:nnn {modeltex} {unknown-placement} {#1}}
+      }
+      {\msg_error:nn {modeltex} {outside-layout}}
+  }
+\NewDocumentCommand \ModelTeXViewAnnotation {+m}
+  {
+    \ModelTeXIfCollectingTF
+      {\seq_put_right:Nn \l__modeltex_view_annotations_seq {#1}}
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\NewDocumentCommand \ModelTeXDeclareNodeType {m m}
+  {\__modeltex_register:Nnn \l__modeltex_node_types_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareEdgeType {m m}
+  {\__modeltex_register:Nnn \l__modeltex_edge_types_prop {#1} {#2}}
+\NewDocumentCommand \ModelTeXDeclareShapeMapping {m m}
+  {\ModelTeXDeclareNodeType{#1}{#2}}
+\NewDocumentCommand \ModelTeXDeclareEdgeMapping {m m}
+  {\ModelTeXDeclareEdgeType{#1}{#2}}
+\NewDocumentCommand \ModelTeXViewNode {O{} m m +m}
+  {
+    \prop_if_in:NnTF \l__modeltex_node_types_prop {#2}
+      {
+        \__modeltex_bind_model:nn {#3}{#1}
+        \ModelTeXStageNode{#3}{\__modeltex_render_node:nnnn {#1}{#2}{#3}{#4}}
+      }
+      {\__modeltex_view_error:nn {unknown-type} {#2}}
+  }
+\NewDocumentCommand \ModelTeXViewShape {O{} m m +m}
+  {\ModelTeXViewNode[#1]{#2}{#3}{#4}}
+\cs_new_protected:Npn \__modeltex_render_node:nnnn #1#2#3#4
+  {
+    \prop_get:NnN \l__modeltex_node_types_prop {#2} \l_tmpa_tl
+    \prop_get:NnNTF \l__modeltex_view_placements_prop {#3} \l_tmpb_tl
+      {
+        \use:e
+          {
+            \exp_not:V \l_tmpa_tl
+              {at={\exp_not:V \l_tmpb_tl},\exp_not:n {#1}}
+              {\exp_not:n {#3}} {\exp_not:n {#4}}
+          }
+      }
+      {\tl_use:N \l_tmpa_tl {#1}{#3}{#4}}
+  }
+\NewDocumentCommand \ModelTeXStageGroup {m m +m}
+  {
+    \__modeltex_declare:nnn {#1} {group}
+      {
+        \prop_put:Nne \l__modeltex_view_group_order_prop {#1}
+          {\int_eval:n {\seq_count:N \l__modeltex_view_groups_seq + 1}}
+        \clist_if_empty:nT {#2} {\__modeltex_bad_group:nn {#1}{(empty)}}
+        \clist_map_inline:nn {#2}
+          {\seq_put_right:Nn \l__modeltex_view_checks_seq {\__modeltex_group_check:nn {#1}{##1}}}
+        \seq_put_right:Nn \l__modeltex_view_groups_seq {#3}
+      }
+  }
+\NewDocumentCommand \ModelTeXViewGroup {O{} m m +m}
+  {\ModelTeXStageGroup{#2}{#3}{\__modeltex_render_group:nnnn {#1}{#2}{#3}{#4}}}
+\cs_new_protected:Npn \__modeltex_render_group:nnnn #1#2#3#4
+  {
+    \tl_clear:N \l__modeltex_fit_tl
+    \clist_map_inline:nn {#3} {\tl_put_right:Nn \l__modeltex_fit_tl {(##1)}}
+    \begin{scope}[on~background~layer]
+      \node[draw,dashed,inner~sep=5pt,fit/.expanded={\l__modeltex_fit_tl},#1] (#2) {};
+      \tl_if_blank:nF {#4} {\node[above=1pt,font=\small] at (#2.north) {#4};}
+    \end{scope}
+  }
+\NewDocumentCommand \ModelTeXViewPort {m m m}
+  {
+    \ModelTeXIfCollectingTF
+      {
+        \prop_if_in:NnTF \l__modeltex_view_ports_prop {#1.#2}
+          {\__modeltex_view_error:nn {duplicate-id} {#1.#2}}
+          {
+            \regex_match:nnTF {\A [A-Za-z0-9] [A-Za-z0-9_\-]* \Z} {#2}
+              {
+                \prop_put:Nnn \l__modeltex_view_ports_prop {#1.#2} {#1.#3}
+                \seq_put_right:Nn \l__modeltex_view_checks_seq
+                  {\__modeltex_view_check:nn {#1.#2}{#1}}
+              }
+              {\__modeltex_view_error:nn {invalid-id} {#2}}
+          }
+      }
+      {\msg_error:nn {modeltex} {outside-view}}
+  }
+\cs_new_protected:Npn \__modeltex_view_endpoint:Nn #1#2
+  {
+    \prop_get:NnNTF \l__modeltex_view_ports_prop {#2} #1
+      {} {\tl_set:Nn #1 {#2}}
+  }
+\NewDocumentCommand \ModelTeXResolveEndpoint {m m}
+  {\__modeltex_view_endpoint:Nn #1 {#2}}
+\NewDocumentCommand \ModelTeXViewEdge {O{} m m m m +m}
+  {
+    \prop_if_in:NnTF \l__modeltex_edge_types_prop {#2}
+      {
+        \__modeltex_bind_model:nn {#3}{#1}
+        \ModelTeXStageEdge{#3}{#4,#5}{\__modeltex_render_edge:nnnnn {#1}{#2}{#4}{#5}{#6}}
+      }
+      {\__modeltex_view_error:nn {unknown-type} {#2}}
+  }
+\cs_new_protected:Npn \__modeltex_render_edge:nnnnn #1#2#3#4#5
+  {
+    \prop_get:NnN \l__modeltex_edge_types_prop {#2} \l_tmpa_tl
+    \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#3}
+    \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#4}
+    \use:e
+      {
+        \exp_not:V \l_tmpa_tl {\exp_not:n {#1}}
+        {\exp_not:V \l__modeltex_source_tl}
+        {\exp_not:V \l__modeltex_target_tl} {\exp_not:n {#5}}
+      }
+  }
+\cs_new_protected:Npn \__modeltex_box:nnn #1#2#3
+  {\modeltexMake{modeltex~node}{#1}{#2}{#3}}
+\cs_new_protected:Npn \__modeltex_arrow:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \modeltexLabelReset
+      \modeltexLink[route=straight,#1]{#2}{#3}{#4}
+    \group_end:
+  }
+\ModelTeXDeclareNodeType{box}{\__modeltex_box:nnn}
+\ModelTeXDeclareEdgeType{arrow}{\__modeltex_arrow:nnnn}
+
+% One-line public notation factories (DI->DG mapping + dual-mode command + ModelTeXSetStyle hook)
+\cs_new_protected:Npn \__modeltex_make_typed:nnnnn #1#2#3#4#5
+  {
+    \tl_set:Nn \l_tmpb_tl {#2}
+    \prop_get:NnNT \l__modeltex_styles_prop {#1} \l_tmpa_tl
+      {\tl_put_right:Nx \l_tmpb_tl {,\exp_not:V \l_tmpa_tl}}
+    \bool_if:NT \l__modeltex_monochrome_bool
+      {\tl_put_right:Nn \l_tmpb_tl {,fill=white,draw=black,text=black}}
+    \use:e
+      {
+        \exp_not:N \modeltexMake
+          {\exp_not:V \l_tmpb_tl}
+          {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
+      }
+  }
+\cs_new_protected:Npn \__modeltex_draw_connector:nnnnnn #1#2#3#4#5#6
+  {
+    \group_begin:
+      \modeltexLabelReset
+      \__modeltex_view_endpoint:Nn \l__modeltex_source_tl {#4}
+      \__modeltex_view_endpoint:Nn \l__modeltex_target_tl {#5}
+      \tl_set:Nn \l_tmpb_tl {route=straight,#2}
+      \prop_get:NnNT \l__modeltex_styles_prop {#1} \l_tmpa_tl
+        {\tl_put_right:Nx \l_tmpb_tl {,\exp_not:V \l_tmpa_tl}}
+      \bool_if:NT \l__modeltex_monochrome_bool
+        {\tl_put_right:Nn \l_tmpb_tl {,draw=black,text=black}}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \l_tmpb_tl,\exp_not:n {#3}]
+            {\exp_not:V \l__modeltex_source_tl}
+            {\exp_not:V \l__modeltex_target_tl}
+            {\exp_not:n {#6}}
+        }
+    \group_end:
+  }
+\NewDocumentCommand \ModelTeXDefineShapeCommand {m m +m}
+  {
+    \cs_set_protected:cpn {__modeltex_shape_ren_#2:nnn} ##1##2##3
+      {\__modeltex_make_typed:nnnnn {#2}{#3}{##1}{##2}{##3}}
+    \exp_args:Nnc \ModelTeXDeclareShapeMapping {#2} {__modeltex_shape_ren_#2:nnn}
+    \DeclareDocumentCommand #1 {O{} m +m}
+      {
+        \ModelTeXIfCollectingTF
+          {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
+          {\__modeltex_make_typed:nnnnn {#2}{#3}{##1}{##2}{##3}}
+      }
+  }
+\NewDocumentCommand \ModelTeXDefineConnectorCommand {m m +m}
+  {
+    \cs_set_protected:cpn {__modeltex_edge_ren_#2:nnnn} ##1##2##3##4
+      {\__modeltex_draw_connector:nnnnnn {#2}{#3}{##1}{##2}{##3}{##4}}
+    \exp_args:Nnc \ModelTeXDeclareEdgeMapping {#2} {__modeltex_edge_ren_#2:nnnn}
+    \DeclareDocumentCommand #1 {O{} m m +m}
+      {
+        \ModelTeXIfCollectingTF
+          {\ModelTeXStageConnection{##2,##3}{#1[##1]{##2}{##3}{##4}}}
+          {\__modeltex_draw_connector:nnnnnn {#2}{#3}{##1}{##2}{##3}{##4}}
+      }
+  }
+\cs_new_protected:Npn \__modeltex_place_coord:nn #1#2
+  { \coordinate (#2) at #1; }
+\cs_generate_variant:Nn \__modeltex_place_coord:nn { en }
+\NewDocumentCommand \ModelTeXPlaceCoordinate {m m}
+  { \__modeltex_place_coord:en {#1} {#2} }
+\NewDocumentCommand \ModelTeXBeginShiftedScope {O{} m}
+  {
+    \__modeltex_place_coord:en {#2} {modeltex@shift}
+    \begin{scope}[shift={(modeltex@shift)},#1]
+  }
+\NewDocumentCommand \ModelTeXEndShiftedScope {}
+  { \end{scope} }
+% OMG DD 1.1 DG::Transform (rotate, scale, xscale, yscale, mirror x/y, flip h/v)
+\tl_new:N \l__modeltex_xf_rot_tl
+\tl_new:N \l__modeltex_xf_scale_tl
+\tl_new:N \l__modeltex_xf_xscale_tl
+\tl_new:N \l__modeltex_xf_yscale_tl
+\bool_new:N \l__modeltex_xf_mx_bool
+\bool_new:N \l__modeltex_xf_my_bool
+\NewDocumentCommand \ModelTeXTransformReset {}
+  {
+    \tl_set:Nn \l__modeltex_xf_rot_tl { 0 }
+    \tl_set:Nn \l__modeltex_xf_scale_tl { 1 }
+    \tl_set:Nn \l__modeltex_xf_xscale_tl { 1 }
+    \tl_set:Nn \l__modeltex_xf_yscale_tl { 1 }
+    \bool_set_false:N \l__modeltex_xf_mx_bool
+    \bool_set_false:N \l__modeltex_xf_my_bool
+  }
+\ModelTeXTransformReset
+\NewDocumentCommand \ModelTeXTransformInstall {m}
+  {
+    \pgfkeys{
+      #1/.cd,
+      rotate/.code={ \tl_set:Nn \l__modeltex_xf_rot_tl {##1} },
+      scale/.code={ \tl_set:Nn \l__modeltex_xf_scale_tl {##1} },
+      xscale/.code={ \tl_set:Nn \l__modeltex_xf_xscale_tl {##1} },
+      yscale/.code={ \tl_set:Nn \l__modeltex_xf_yscale_tl {##1} },
+      mirror~x/.code={ \bool_set_true:N \l__modeltex_xf_mx_bool },
+      mirror~y/.code={ \bool_set_true:N \l__modeltex_xf_my_bool },
+      flip~h/.code={ \bool_set_true:N \l__modeltex_xf_mx_bool },
+      flip~v/.code={ \bool_set_true:N \l__modeltex_xf_my_bool },
+    }
+  }
+\cs_new_protected:Npn \__modeltex_open_xform_scope:n #1
+  { \begin{scope}[#1] }
+\cs_generate_variant:Nn \__modeltex_open_xform_scope:n { x }
+\NewDocumentCommand \ModelTeXBeginTransformScope {O{} m}
+  {
+    \__modeltex_place_coord:en {#2} {modeltex@xform}
+    \fp_set:Nn \l_tmpa_fp
+      {
+        (\l__modeltex_xf_scale_tl) * (\l__modeltex_xf_xscale_tl)
+        * (\bool_if:NTF \l__modeltex_xf_mx_bool { -1 } { 1 })
+      }
+    \fp_set:Nn \l_tmpb_fp
+      {
+        (\l__modeltex_xf_scale_tl) * (\l__modeltex_xf_yscale_tl)
+        * (\bool_if:NTF \l__modeltex_xf_my_bool { -1 } { 1 })
+      }
+    \__modeltex_open_xform_scope:x
+      {
+        shift={(modeltex@xform)},
+        rotate=\l__modeltex_xf_rot_tl,
+        xscale=\fp_use:N \l_tmpa_fp,
+        yscale=\fp_use:N \l_tmpb_fp,
+        \exp_not:n {#1}
+      }
+  }
+\NewDocumentCommand \ModelTeXEndTransformScope {}
+  { \end{scope} }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \section{Implementation of \textsf{modeltex-basic}}
+% \textbf{Purpose:} Concise, zero-state general-purpose front end over \textsf{modeltex-base}.
+% \textbf{Callers:} Loaded directly by authors via \verb|\usepackage{modeltex-basic}|.
+% \iffalse
+%<*basic>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-basic}[2026/12/20 v0.2.0 ModelTeX general-purpose views]
+\RequirePackage{modeltex-base}[2026/12/20]
+\NewDocumentEnvironment{basicdiagram}{O{}}
+  {\begin{modeltexview}[#1]}
+  {\end{modeltexview}}
+\NewDocumentCommand\BasicNode{O{} m +m}
+  {\ModelTeXViewNode[#1]{box}{#2}{#3}}
+\NewDocumentCommand\BasicEdge{O{} m m m +m}
+  {\ModelTeXViewEdge[#1]{arrow}{#2}{#3}{#4}{#5}}
+\NewDocumentCommand\BasicGroup{O{} m m +m}
+  {\ModelTeXViewGroup[#1]{#2}{#3}{#4}}
+\NewDocumentCommand\BasicPort{m m m}
+  {\ModelTeXViewPort{#1}{#2}{#3}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</basic>
+% \fi
+% \Finale
+\endinput

@@ -1,0 +1,32 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{nettopology}[name=enterprise-net]
+  \CloudInternet[at={(0,2.4)}]{inet}{Public Internet}
+  \CloudFirewall[at={(4.8,2.4)},sub={HA Pair · NGFW}]{fw}{Perimeter Firewall}
+  \CloudRouter[at={(9.6,2.4)},sub={BGP / OSPF}]{core}{Core Router}
+
+  % DMZ Zone
+  \CloudLB[at={(14.4,4.3)},sub={TLS 1.3}]{lb}{Edge Load Balancer}
+  \CloudServer[at={(19.2,4.3)},sub={Nginx Cluster}]{web}{Web Frontends}
+
+  % Internal Corporate / Data Zone
+  \CloudSwitch[at={(14.4,0.8)},sub={L3 · VLAN 20}]{sw}{Core L3 Switch}
+  \CloudDB[at={(19.2,1.6)},sub={Primary / Replica}]{db}{ERP Database}
+  \CloudStorage[at={(19.2,0.0)},sub={SAN · NFSv4}]{nas}{Backup NAS}
+
+  \CloudZone[kind=dmz,label={DMZ · 192.168.10.0/24},members={lb,web}]{zdmz}
+  \CloudZone[kind=onprem,label={Internal LAN · 10.20.0.0/16},members={sw,db,nas}]{zlan}
+
+  \CloudLink[bidirectional,encrypted]{inet}{fw}{HTTPS}
+  \CloudLink[redundant]{fw}{core}{10 Gbps}
+  \CloudLink{core}{lb}{TCP 443}
+  \CloudLink{lb}{web}{HTTP/2}
+  \CloudLink{core}{sw}{Trunk}
+  \CloudLink[encrypted]{sw}{db}{5432}
+  \CloudLink[dashed]{sw}{nas}{rsync}
+\end{nettopology}
+\end{document}

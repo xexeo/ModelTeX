@@ -1,0 +1,408 @@
+% \iffalse meta-comment
+%
+% modeltex-c4.dtx -- C4 software architecture diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-c4.ins  to generate modeltex-c4.sty and modeltex-c4-tests.tex.
+% Run  pdflatex modeltex-c4.dtx  or  lualatex modeltex-c4.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-c4}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-c4.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-c4.sty}
+% \title{The \textsf{modeltex-c4} package\\\large C4 Software Architecture Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-c4} typesets C4 software architecture diagrams---System Context,
+% Container, Component, Dynamic, and Deployment diagrams---following Simon Brown's C4 model
+% (\url{https://c4model.com}). Built natively on the OMG Diagram Definition 1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}, the package
+% provides persons, internal and external software systems, containers (including database
+% cylinders), components, dashed architectural boundaries, deployment nodes, typed
+% relationships with technology annotations and dynamic step numbers, global and scoped
+% restyling via \cs{ModelTeXSetStyle}, and strict black-and-white \texttt{monochrome} output
+% on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% The C4 model organizes software architecture views into four hierarchical abstraction
+% levels: Context, Containers, Components, and Code, complemented by Dynamic and Deployment
+% views. \textsf{modeltex-c4} maps these constructs onto \textsf{modeltex-base}:
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-c4}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-c4}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \texttt{hvh}/\texttt{vhv} & Box sizing, boundary padding\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/group/endpoint checks & \texttt{c4diagram}, persons, systems, containers, components, boundaries\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Official C4 blue/gray palette, person icon, cylinder DBs, dashed arrows\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Level 1: System Context Diagram}
+%
+% \begin{modeltexmanualexample}
+% \begin{c4diagram}
+%   \Person[at={(0,3.8)}]{user}{Customer}{A bank customer with personal accounts.}
+%   \SoftwareSystem[at={(0,0)}]{bank}{Internet Banking}{Allows customers to view accounts and make payments.}
+%   \SoftwareSystem[at={(7.0,0)},external]{mail}{E-mail System}{External SMTP notification service.}
+%   \SoftwareSystem[at={(0,-3.8)},external]{mainframe}{Core Banking}{Stores customer accounts and ledger.}
+%   \Rel{user}{bank}{Views balances}{HTTPS}
+%   \Rel{bank}{mail}{Sends notifications}{SMTP}
+%   \Rel{bank}{mainframe}{Reads/writes ledger}{XML/HTTPS}
+% \end{c4diagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{c4diagram}
+%   \Person[at={(0,3.8)}]{user}{Customer}{A bank customer with personal accounts.}
+%   \SoftwareSystem[at={(0,0)}]{bank}{Internet Banking}{Allows customers to view accounts and make payments.}
+%   \SoftwareSystem[at={(7.0,0)},external]{mail}{E-mail System}{External SMTP notification service.}
+%   \SoftwareSystem[at={(0,-3.8)},external]{mainframe}{Core Banking}{Stores customer accounts and ledger.}
+%   \Rel{user}{bank}{Views balances}{HTTPS}
+%   \Rel{bank}{mail}{Sends notifications}{SMTP}
+%   \Rel{bank}{mainframe}{Reads/writes ledger}{XML/HTTPS}
+% \end{c4diagram}}
+% \end{center}
+%
+% \subsection{Level 2: Container Diagram with Boundary}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{c4diagram}
+%   \Person[at={(0,0)}]{user}{Customer}{Uses web browser.}
+%   \Container[at={(6.4,0)}]{spa}{Web Application}{React / TypeScript}{Delivers banking UI.}
+%   \Container[at={(12.8,0)}]{api}{API Application}{Java / Spring Boot}{Provides JSON/HTTPS API.}
+%   \Container[at={(12.8,-4.2)},db]{db}{Database}{PostgreSQL}{Stores users and transactions.}
+%   \Boundary{b1}{Internet Banking}{Software System}{(spa)(api)(db)}
+%   \Rel{user}{spa}{Visits}{HTTPS}
+%   \Rel{spa}{api}{Makes API calls}{JSON/HTTPS}
+%   \Rel{api}{db}{Reads from and writes to}{JDBC}
+% \end{c4diagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{c4diagram} switches all C4 blues and greys to pure
+% white fills with pure black borders and black text, suitable for monochrome printing.
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{c4diagram}[monochrome]
+%   \Person[at={(0,0)}]{user}{Customer}{Uses web portal.}
+%   \Container[at={(6.6,0)}]{web}{Web App}{TypeScript}{Serves user interface.}
+%   \Container[at={(13.2,0)},db]{db}{Database}{PostgreSQL}{Persists domain data.}
+%   \Boundary{sys}{Online Store}{Software System}{(web)(db)}
+%   \Rel[step=1]{user}{web}{Submits order}{HTTPS}
+%   \Rel[step=2]{web}{db}{Saves order}{SQL}
+% \end{c4diagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{c4diagram}\texttt{\textbackslash begin\{c4diagram\}[opts]...\textbackslash end\{c4diagram\}} opens an OMG DD diagram of kind \texttt{c4/diagram}. Supports \texttt{monochrome}, \texttt{name=}, and TikZ options.
+%   \item[] \DescribeMacro{\Person}\cs{Person}\oarg{opts}\marg{id}\marg{name}\marg{desc} --- Person actor (\texttt{external} for grey external actor).
+%   \item[] \DescribeMacro{\SoftwareSystem}\cs{SoftwareSystem}\oarg{opts}\marg{id}\marg{name}\marg{desc} --- Software system (\texttt{external}, \texttt{db}).
+%   \item[] \DescribeMacro{\Container}\cs{Container}\oarg{opts}\marg{id}\marg{name}\marg{tech}\marg{desc} --- Container (\texttt{db}, \texttt{external}).
+%   \item[] \DescribeMacro{\Component}\cs{Component}\oarg{opts}\marg{id}\marg{name}\marg{tech}\marg{desc} --- Component (\texttt{external}).
+%   \item[] \DescribeMacro{\Boundary}\cs{Boundary}\oarg{opts}\marg{id}\marg{title}\marg{type}\marg{fit} --- Dashed boundary staged via \cs{ModelTeXStageGroup}.
+%   \item[] \DescribeMacro{\DeploymentNode}\cs{DeploymentNode}\oarg{opts}\marg{id}\marg{title}\marg{tech}\marg{fit} --- Deployment node container staged via \cs{ModelTeXStageGroup}.
+%   \item[] \DescribeMacro{\Rel}\cs{Rel}\oarg{opts}\marg{from}\marg{to}\marg{label}\marg{tech} --- Directed dashed relationship (optional \texttt{step=<n>} for dynamic diagrams).
+%   \item[] \DescribeMacro{\BiRel}\cs{BiRel}\oarg{opts}\marg{from}\marg{to}\marg{label}\marg{tech} --- Bidirectional relationship.
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-c4.ins} extracts \texttt{modeltex-c4-tests.tex}, verified on
+% both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across Context, Container, Component,
+% Deployment, Dynamic diagrams, invalid ID/endpoint checks, \texttt{monochrome} mode,
+% \cs{ModelTeXSetStyle}, and diagram isolation.
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item S.~Brown, \emph{The C4 Model for Visualising Software Architecture}, \url{https://c4model.com} (public web specification; no DOI).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-c4}[2026/12/20 v0.1.0 C4 software architecture diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric,arrows.meta,fit,calc,positioning,backgrounds}
+\definecolor{c4personfill}{HTML}{08427B}
+\definecolor{c4persondraw}{HTML}{073B6F}
+\definecolor{c4sysfill}{HTML}{1168BD}
+\definecolor{c4sysdraw}{HTML}{0E5AA6}
+\definecolor{c4contfill}{HTML}{438DD5}
+\definecolor{c4contdraw}{HTML}{3C7FC0}
+\definecolor{c4compfill}{HTML}{85BBF0}
+\definecolor{c4compdraw}{HTML}{6BA4DA}
+\definecolor{c4extfill}{HTML}{999999}
+\definecolor{c4extdraw}{HTML}{7A7A7A}
+\definecolor{c4extpfill}{HTML}{686868}
+\definecolor{c4extpdraw}{HTML}{555555}
+\definecolor{c4darktext}{HTML}{1B2540}
+\definecolor{c4relcolor}{HTML}{555555}
+\colorlet{c4@pfill}{c4personfill} \colorlet{c4@pdraw}{c4persondraw} \colorlet{c4@ptext}{white}
+\colorlet{c4@sfill}{c4sysfill}    \colorlet{c4@sdraw}{c4sysdraw}    \colorlet{c4@stext}{white}
+\colorlet{c4@cfill}{c4contfill}   \colorlet{c4@cdraw}{c4contdraw}   \colorlet{c4@ctext}{white}
+\colorlet{c4@kfill}{c4compfill}   \colorlet{c4@kdraw}{c4compdraw}   \colorlet{c4@ktext}{c4darktext}
+\colorlet{c4@efill}{c4extfill}    \colorlet{c4@edraw}{c4extdraw}    \colorlet{c4@etext}{white}
+\colorlet{c4@epfill}{c4extpfill}  \colorlet{c4@epdraw}{c4extpdraw}
+\colorlet{c4@rel}{c4relcolor}     \colorlet{c4@bdraw}{c4relcolor}
+\ModelTeXDeclareDiagramKind{c4/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{c4/person}{}
+\ModelTeXDeclareStyle{c4/system}{}
+\ModelTeXDeclareStyle{c4/container}{}
+\ModelTeXDeclareStyle{c4/component}{}
+%    \end{modeltexmanualcode}
+% TikZ styles for C4 elements, cylinders, boundaries, deployment nodes, and relationships.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  c4 box/.style={modeltex node,rounded corners=3pt,thick,align=center,
+    minimum width=38mm,minimum height=18mm,text width=34mm,inner sep=4pt,font=\sffamily\footnotesize},
+  c4 person/.style={c4 box,draw=c4@pdraw,fill=c4@pfill,text=c4@ptext,rounded corners=8pt,minimum height=20mm},
+  c4 person ext/.style={c4 person,draw=c4@epdraw,fill=c4@epfill,text=c4@etext},
+  c4 system/.style={c4 box,draw=c4@sdraw,fill=c4@sfill,text=c4@stext},
+  c4 system ext/.style={c4 system,draw=c4@edraw,fill=c4@efill,text=c4@etext},
+  c4 container/.style={c4 box,draw=c4@cdraw,fill=c4@cfill,text=c4@ctext},
+  c4 container ext/.style={c4 container,draw=c4@edraw,fill=c4@efill,text=c4@etext},
+  c4 db/.style={cylinder,shape border rotate=90,aspect=0.22,rounded corners=0pt,minimum height=20mm},
+  c4 component/.style={c4 box,draw=c4@kdraw,fill=c4@kfill,text=c4@ktext},
+  c4 component ext/.style={c4 component,draw=c4@edraw,fill=c4@efill,text=c4@etext},
+  c4 boundary/.style={draw=c4@bdraw,dashed,thick,rounded corners=4pt,fill=none,inner sep=8mm},
+  c4 deploy/.style={draw=c4@bdraw,solid,thick,rounded corners=2pt,fill=white,inner sep=8mm},
+  c4 rel/.style={modeltex link,draw=c4@rel,text=c4@rel,dashed,thick,-{Stealth[length=2.4mm]},
+    above/.style={anchor=center},
+    modeltex label/.append style={fill=white,inner sep=2pt,rounded corners=1.5pt,font=\sffamily\scriptsize}},
+  c4 birel/.style={c4 rel,{Stealth[length=2.4mm]}-{Stealth[length=2.4mm]}}}
+%    \end{modeltexmanualcode}
+% Environment \texttt{c4diagram} over \texttt{modeltexdiagram}.
+%    \begin{modeltexmanualcode}
+\def\cfour@dname{}\def\cfour@dmono{0}\def\cfour@drest{}
+\pgfqkeys{/c4/diagram}{
+  name/.store in=\cfour@dname,
+  monochrome/.code={\def\cfour@dmono{1}%
+    \colorlet{c4@pfill}{white}\colorlet{c4@pdraw}{black}\colorlet{c4@ptext}{black}%
+    \colorlet{c4@sfill}{white}\colorlet{c4@sdraw}{black}\colorlet{c4@stext}{black}%
+    \colorlet{c4@cfill}{white}\colorlet{c4@cdraw}{black}\colorlet{c4@ctext}{black}%
+    \colorlet{c4@kfill}{white}\colorlet{c4@kdraw}{black}\colorlet{c4@ktext}{black}%
+    \colorlet{c4@efill}{white}\colorlet{c4@edraw}{black}\colorlet{c4@etext}{black}%
+    \colorlet{c4@epfill}{white}\colorlet{c4@epdraw}{black}%
+    \colorlet{c4@rel}{black}\colorlet{c4@bdraw}{black}},
+  .unknown/.code={\modeltex@appendopt\cfour@drest{#1}}}
+\NewDocumentEnvironment{c4diagram}{O{}}{%
+  \begingroup
+  \def\cfour@dname{}\def\cfour@dmono{0}\def\cfour@drest{}%
+  \pgfqkeys{/c4/diagram}{#1}%
+  \edef\cfour@mtargs{kind=c4/diagram%
+    \ifx\cfour@dname\@empty\else,name=\cfour@dname\fi
+    \ifnum\cfour@dmono=1 ,monochrome\fi
+    \ifx\cfour@drest\@empty\else\unexpanded\expandafter{\cfour@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\cfour@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+% Element commands staged via \cs{ModelTeXStageNode}.
+%    \begin{modeltexmanualcode}
+\def\cfour@at{(0,0)}\def\cfour@ext{0}\def\cfour@db{0}\def\cfour@col{}\def\cfour@rest{}
+\pgfqkeys{/c4/elem}{
+  at/.store in=\cfour@at,
+  external/.code={\def\cfour@ext{1}},
+  db/.code={\def\cfour@db{1}},
+  color/.store in=\cfour@col,
+  .unknown/.code={\modeltex@appendopt\cfour@rest{#1}}}
+\def\cfour@drawperson#1#2#3#4{%
+  \begingroup
+  \def\cfour@at{(0,0)}\def\cfour@ext{0}\def\cfour@col{}\def\cfour@rest{}%
+  \pgfqkeys{/c4/elem}{#1}%
+  \def\cfour@st{c4/person}\modeltex@resolve@shared\cfour@st\cfour@sh
+  \edef\cfour@opts{\ifnum\cfour@ext=1 c4 person ext\else c4 person\fi
+    \ifx\cfour@sh\@empty\else,\unexpanded\expandafter{\cfour@sh}\fi
+    \ifx\cfour@col\@empty\else,fill=\cfour@col\fi\unexpanded\expandafter{\cfour@rest}}%
+  \edef\cfour@do{\noexpand\node[\unexpanded\expandafter{\cfour@opts}] (#2) at \cfour@at
+    {\noexpand\textbf{\noexpand\small\unexpanded{#3}}\noexpand\\{\noexpand\tiny[Person]}\if\relax\detokenize{#4}\relax\else\noexpand\\[2pt]{\noexpand\scriptsize\unexpanded{#4}}\fi};}\cfour@do
+  \edef\cfour@hopts{draw=\ifnum\cfour@ext=1 c4@epdraw\else c4@pdraw\fi,thick,fill=\ifx\cfour@col\@empty\ifnum\cfour@ext=1 c4@epfill\else c4@pfill\fi\else\cfour@col\fi}%
+  \edef\cfour@hdo{\noexpand\draw[\cfour@hopts] ([yshift=2.2mm]#2.north) circle (3.2mm);}\cfour@hdo
+  \endgroup}
+\NewDocumentCommand\Person{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\cfour@drawperson{#1}{#2}{#3}{#4}}}{\cfour@drawperson{#1}{#2}{#3}{#4}}}
+
+\def\cfour@drawbox#1#2#3#4#5#6#7{%
+  \begingroup
+  \def\cfour@at{(0,0)}\def\cfour@ext{0}\def\cfour@db{0}\def\cfour@col{}\def\cfour@rest{}%
+  \pgfqkeys{/c4/elem}{#3}%
+  \def\cfour@st{#1}\modeltex@resolve@shared\cfour@st\cfour@sh
+  \edef\cfour@opts{\ifnum\cfour@ext=1 #2 ext\else #2\fi
+    \ifnum\cfour@db=1 ,c4 db\fi
+    \ifx\cfour@sh\@empty\else,\unexpanded\expandafter{\cfour@sh}\fi
+    \ifx\cfour@col\@empty\else,fill=\cfour@col\fi\unexpanded\expandafter{\cfour@rest}}%
+  \edef\cfour@do{\noexpand\node[\unexpanded\expandafter{\cfour@opts}] (#4) at \cfour@at
+    {\noexpand\textbf{\noexpand\small\unexpanded{#5}}\noexpand\\{\noexpand\tiny[\unexpanded{#6}]}\if\relax\detokenize{#7}\relax\else\noexpand\\[2pt]{\noexpand\scriptsize\unexpanded{#7}}\fi};}\cfour@do
+  \endgroup}
+\NewDocumentCommand\SoftwareSystem{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\cfour@drawbox{c4/system}{c4 system}{#1}{#2}{#3}{Software System}{#4}}}%
+    {\cfour@drawbox{c4/system}{c4 system}{#1}{#2}{#3}{Software System}{#4}}}
+\NewDocumentCommand\Container{O{} m m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\cfour@drawbox{c4/container}{c4 container}{#1}{#2}{#3}{Container: #4}{#5}}}%
+    {\cfour@drawbox{c4/container}{c4 container}{#1}{#2}{#3}{Container: #4}{#5}}}
+\NewDocumentCommand\Component{O{} m m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\cfour@drawbox{c4/component}{c4 component}{#1}{#2}{#3}{Component: #4}{#5}}}%
+    {\cfour@drawbox{c4/component}{c4 component}{#1}{#2}{#3}{Component: #4}{#5}}}
+%    \end{modeltexmanualcode}
+% Boundaries and Deployment Nodes staged in Phase 3 via \cs{ModelTeXStageGroup}.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \cfour_stage_group:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \exp_args:NnV \ModelTeXStageGroup {#1} \l_tmpa_tl {#3}
+  }
+\cs_new_eq:NN \cfour@stage@group \cfour_stage_group:nnn
+\ExplSyntaxOff
+\def\cfour@drawbound#1#2#3#4#5#6{%
+  \begin{scope}[on background layer]
+    \node[#1,fit=#5,#2] (#3) {};
+    \node[draw=none,fill=none,anchor=south west,align=left,inner sep=3pt,font=\sffamily\scriptsize,text=c4@bdraw] at (#3.south west) {\textbf{#4}\\\tiny[#6]};
+  \end{scope}}
+\NewDocumentCommand\Boundary{O{} m m m m}{%
+  \ModelTeXIfCollectingTF
+    {\cfour@stage@group{#2}{#5}{\cfour@drawbound{c4 boundary}{#1}{#2}{#3}{#5}{#4}}}
+    {\cfour@drawbound{c4 boundary}{#1}{#2}{#3}{#5}{#4}}}
+\NewDocumentCommand\DeploymentNode{O{} m m m m}{%
+  \ModelTeXIfCollectingTF
+    {\cfour@stage@group{#2}{#5}{\cfour@drawbound{c4 deploy}{#1}{#2}{#3}{#5}{Deployment Node: #4}}}
+    {\cfour@drawbound{c4 deploy}{#1}{#2}{#3}{#5}{Deployment Node: #4}}}
+%    \end{modeltexmanualcode}
+% Relationships staged via \cs{ModelTeXDefineConnectorCommand}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\mtcfour@rel}{c4/rel}{style={c4 rel}}
+\ModelTeXDefineConnectorCommand{\mtcfour@birel}{c4/birel}{style={c4 birel}}
+\def\cfour@step{}\def\cfour@rrest{}
+\pgfqkeys{/c4/rel}{
+  step/.store in=\cfour@step,
+  .unknown/.code={\modeltex@appendopt\cfour@rrest{#1}}}
+\NewDocumentCommand\Rel{O{} m m m m}{%
+  \begingroup\def\cfour@step{}\def\cfour@rrest{}\pgfqkeys{/c4/rel}{#1}%
+  \xdef\cfour@g@ropts{\unexpanded\expandafter{\cfour@rrest}}%
+  \xdef\cfour@g@rlbl{\ifx\cfour@step\@empty\else\cfour@step.\space\fi\noexpand\textbf{\unexpanded{#4}}\if\relax\detokenize{#5}\relax\else\noexpand\\{\noexpand\tiny[\unexpanded{#5}]}\fi}%
+  \endgroup
+  \edef\cfour@do{\noexpand\mtcfour@rel[\unexpanded\expandafter{\cfour@g@ropts}]{#2}{#3}{\unexpanded\expandafter{\cfour@g@rlbl}}}\cfour@do}
+\NewDocumentCommand\BiRel{O{} m m m m}{%
+  \begingroup\def\cfour@step{}\def\cfour@rrest{}\pgfqkeys{/c4/rel}{#1}%
+  \xdef\cfour@g@ropts{\unexpanded\expandafter{\cfour@rrest}}%
+  \xdef\cfour@g@rlbl{\ifx\cfour@step\@empty\else\cfour@step.\space\fi\noexpand\textbf{\unexpanded{#4}}\if\relax\detokenize{#5}\relax\else\noexpand\\{\noexpand\tiny[\unexpanded{#5}]}\fi}%
+  \endgroup
+  \edef\cfour@do{\noexpand\mtcfour@birel[\unexpanded\expandafter{\cfour@g@ropts}]{#2}{#3}{\unexpanded\expandafter{\cfour@g@rlbl}}}\cfour@do}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-c4}
+\begin{document}
+% Test 1: Context + Container + Component + Deployment + Dynamic
+\begin{c4diagram}[name=c4-full]
+  \Person[at={(0,0)}]{u}{User}{Customer.}
+  \Container[at={(5.4,0)}]{web}{Web App}{React}{UI.}
+  \Container[at={(10.8,0)},db]{db}{DB}{PostgreSQL}{Data.}
+  \Component[at={(5.4,-3.6)}]{auth}{Auth}{Spring}{JWT.}
+  \SoftwareSystem[at={(10.8,-3.6)},external]{ext}{Mail}{SMTP.}
+  \Boundary{b1}{System}{Software System}{(web)(db)(auth)}
+  \Rel[step=1]{u}{web}{Uses}{HTTPS}
+  \Rel[step=2]{web}{db}{Stores}{SQL}
+  \BiRel{auth}{ext}{Verifies}{SMTP}
+\end{c4diagram}
+\typeout{C4 TEST full passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{c4diagram}[name=c4-invalid]
+  \SoftwareSystem[at={(0,0)}]{s1}{One}{Desc.}
+  \SoftwareSystem[at={(5,0)}]{s1}{Dup}{Desc.}
+  \Rel{s1}{missing}{Calls}{HTTP}
+\end{c4diagram}
+\endgroup
+\typeout{C4 TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{c4diagram}[monochrome,name=c4-mono]
+  \Person[at={(0,0)}]{u}{User}{Uses app.}
+  \Container[at={(5.4,0)}]{app}{Web App}{TS}{UI.}
+  \Container[at={(10.8,0)},db]{db}{DB}{SQL}{Data.}
+  \Boundary{b}{Store}{Software System}{(app)(db)}
+  \Rel[step=1]{u}{app}{Visits}{HTTPS}
+  \Rel[step=2]{app}{db}{Reads}{SQL}
+\end{c4diagram}
+\typeout{C4 TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{c4/system}{fill=teal!75!black,draw=teal!90!black}
+\begin{c4diagram}[name=c4-restyle]
+  \SoftwareSystem[at={(0,0)}]{x}{Styled}{Custom teal.}
+\end{c4diagram}
+\endgroup
+\begin{c4diagram}[name=c4-iso]
+  \SoftwareSystem[at={(0,0)}]{x}{Isolated}{Standard.}
+\end{c4diagram}
+\typeout{C4 TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

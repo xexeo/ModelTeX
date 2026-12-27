@@ -1,0 +1,132 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-er}
+\begin{document}
+\begin{ermodel}[notation=crow,icons=true,name=er-crow]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title}
+  \Entity[at={(6,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}
+\begin{ermodel}[notation=chen,name=er-chen]
+  \Entity[at={(0,0)}]{a}{Person}{*id, name}
+  \Entity[at={(6,0)}]{b}{Student}{major}
+  \Entity[at={(3,-3)}]{c}{Staff}{role}
+  \ISA[d,total]{g}{a}{b,c}
+\end{ermodel}
+\begin{ermodel}[notation=idef1x,name=er-idef]
+  \Entity[at={(0,0)}]{p}{Order}{*order\_id, date}
+  \Entity[at={(6,0)},weak]{q}{LineItem}{*line\_no, qty}
+  \Relationship[identifying]{p}{1}{q}{1..N}{has}
+\end{ermodel}
+\typeout{ER TEST notations passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ermodel}[notation=crow,name=er-invalid]
+  \Entity[at={(0,0)}]{e1}{One}{*id}
+  \Entity[at={(4,0)}]{e1}{Dup}{*id}
+  \Relationship{e1}{1}{missing}{0..N}{bad}
+\end{ermodel}
+\endgroup
+\typeout{ER TEST invalid passed}
+
+\begin{ermodel}[notation=crow,icons=true,monochrome,name=er-mono]
+  \Entity[at={(0,0)}]{book}{Book}{*!isbn, title, year}
+  \Entity[at={(6.2,0)}]{auth}{Author}{*!id, name}
+  \Relationship{book}{1..N}{auth}{0..N}{written by}
+\end{ermodel}
+\typeout{ER TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{er/entity}{fill=yellow!15,draw=orange!70!black}
+\begin{ermodel}[notation=uml,name=er-restyle]
+  \Entity[at={(0,0)}]{u}{User}{*id, email}
+  \Entity[at={(5,0)}]{r}{Role}{*id, name}
+  \Relationship{u}{0..N}{r}{1..N}{has}
+\end{ermodel}
+\endgroup
+\typeout{ER TEST restyle passed}
+
+\makeatletter
+\def\ERtestspec#1#2{\def\mtermpA{#2}\ifx\modeltexer@sa\mtermpA\else
+  \PackageError{modeltex-er-tests}{Start tip of #1 is \meaning\modeltexer@sa, expected #2}{}\fi}
+\def\ERtestend#1#2{\def\mtermpA{#2}\ifx\modeltexer@sb\mtermpA\else
+  \PackageError{modeltex-er-tests}{End tip of #1 is \meaning\modeltexer@sb, expected #2}{}\fi}
+\modeltexer@cards{0..N}{0..N}
+\ERtestspec{0..N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}\ERtestend{0..N}{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\modeltexer@cards{0..1}{0..1}
+\ERtestspec{0..1}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERzero[length=\modeltexertipsize,width=\modeltexertipsize]}\ERtestend{0..1}{ERzero[length=\modeltexertipsize,width=\modeltexertipsize]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}
+\modeltexer@cards{1..N}{1..N}
+\ERtestspec{1..N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}\ERtestend{1..N}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\modeltexer@cards{1}{N}
+\ERtestspec{1}{ERbar[length=\modeltexertipbar,width=\modeltexertipmany]ERbar[length=\modeltexertipbar,width=\modeltexertipmany]}\ERtestend{N}{ERmany[length=\modeltexertipmany,width=\modeltexertipmany]}
+\makeatother
+\typeout{ER TEST tip order passed}
+
+\begin{ermodel}[notation=crow]
+  \Entity[at={(0,0)}]{wa}{WA}{}
+  \Entity[at={(4,-3)}]{wb}{WB}{}
+  \Relationship[waypoints={(-1.5,-1.5)},dashed]{wa.west}{1}{wb.west}{0..N}{}
+\end{ermodel}\par
+\typeout{ER TEST waypoints passed}
+\begin{ermodel}[notation=crow,tip size=1.5mm]
+  \Entity[at={(0,0)}]{ta}{TA}{}
+  \Entity[at={(4,-3)}]{tb}{TB}{}
+  \Relationship[route=uup,detour=4mm,turn=.4]{ta.north}{1}{tb.north@1/3}{0..N}{}
+\end{ermodel}\par
+\typeout{ER TEST tip size passed}
+\begin{ermodel}[notation=crow]
+  \Entity[at={(0,0)},associative]{as}{AS}{}
+  \Entity[at={(4,0)},style={fill=gray!20}]{at}{AT}{}
+\end{ermodel}\par
+\typeout{ER TEST associative passed}
+\makeatletter
+\def\ERtestcolor#1#2{\edef\mtermpA{#2}\ifx\modeltexer@e@color\mtermpA\else
+  \PackageError{modeltex-er-tests}{Archetype colour of #1 is `\modeltexer@e@color', expected `\mtermpA'}{}\fi}
+\begingroup
+  \def\modeltexer@e@color{}\def\modeltexer@e@arch{role}\modeltexer@useArchetype\ERtestcolor{role without profile}{}
+  \modeltexerset{profile=uml in color}
+  \modeltexer@useArchetype\ERtestcolor{role}{ercoad-role}
+  \def\modeltexer@e@color{}\def\modeltexer@e@arch{moment-interval}\modeltexer@useArchetype\ERtestcolor{moment-interval}{ercoad-mi}
+  \def\modeltexer@e@color{red}\modeltexer@useArchetype\ERtestcolor{explicit colour}{red}
+  \def\modeltexer@e@color{}\def\modeltexer@dmono{1}\modeltexer@useArchetype\ERtestcolor{monochrome}{}
+\endgroup
+\makeatother
+\providecommand\Role{user role}
+\begin{ermodel}[notation=crow,profile=uml in color,name=er-coad]
+  \PartyPlaceThing[at={(0,0)}]{per}{Person}{*id, name}
+  \Role[at={(5,0)}]{ten}{Tenant}{}
+  \MomentInterval[at={(10,0)}]{ren}{Rental}{*id, start}
+  \Description[at={(10,-3)},color=blue!10]{pla}{Plan}{*id}
+  \Relationship{per}{1}{ten}{0..N}{}
+  \Relationship{ten}{1}{ren}{0..N}{}
+  \Relationship{pla}{1}{ren}{0..N}{}
+  \ArchetypeLegend[at={(0,-3)}]
+\end{ermodel}\par
+\begin{ermodel}[notation=chen,profile=uml in color,stereotypes=false,name=er-coad-chen]
+  \MomentInterval[at={(0,0)}]{a}{Sale}{*id}
+\end{ermodel}
+\begin{ermodel}[notation=idef1x,profile=uml in color,monochrome,name=er-coad-mono]
+  \MomentInterval[at={(0,0)}]{a}{Sale}{*id, day}
+\end{ermodel}
+{\fontencoding{OT1}\selectfont
+\begin{ermodel}[notation=crow,profile=uml in color,name=er-coad-ot1]
+  \Description[at={(0,0)}]{a}{Plan}{*id}
+\end{ermodel}}
+\begin{ermodel}[notation=crow,name=er-coad-off]
+  \Entity[at={(0,0)},archetype=role]{a}{Plain}{*id}
+\end{ermodel}
+\def\mtermpA{user role}\ifx\Role\mtermpA\else\PackageError{modeltex-er-tests}{The profile leaked \string\Role}{}\fi
+\typeout{ER TEST uml in color passed}
+\begin{ermodel}[notation=crow,name=er-iso-1]
+  \Entity[at={(0,0)}]{x}{First}{*id}
+\end{ermodel}
+\begin{ermodel}[notation=crow,name=er-iso-2]
+  \Entity[at={(0,0)}]{x}{Second}{*id}
+\end{ermodel}
+\typeout{ER TEST isolation passed}
+\end{document}

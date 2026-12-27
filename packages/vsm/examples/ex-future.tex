@@ -1,0 +1,39 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=future,name=vsm-future-example]
+  \VSMSupplier[at={(0,3.4)}]{sup}{Steel Co.}
+  \VSMControl[at={(7.4,3.6)}]{pc}{Production Control}
+  \VSMCustomer[at={(15.2,3.4)}]{cust}{Acme Auto}
+  \VSMHeijunka[at={(11.2,1.9)}]{heij}{Heijunka}
+  \VSMKanban[signal,at={(2.3,2.0)}]{ksig}{Signal}
+  \VSMKanbanPost[at={(3.5,2.0)}]{kpost}{Post}
+  \VSMKanban[production,at={(4.9,1.9)}]{kp}{Prod.}
+  \VSMKanban[withdrawal,at={(8.0,1.9)}]{kw}{Withdr.}
+  \VSMKaizen[at={(7.6,-1.75)}]{kz}{SMED\\C/O < 5m}
+
+  \VSMSupermarket[open=right,at={(1.2,0)}]{sm1}{Coils}
+  \VSMProcess[operators=1,at={(4.9,0)}]{stamp}{Stamping}{C/T = 42 s \\ C/O = 4 min \\ Uptime = 96\%}
+  \VSMProcess[operators=2,at={(10.3,0)}]{cell}{Weld + Assy}{C/T = 58 s \\ C/O = 2 min \\ Uptime = 98\%}
+  \VSMSupermarket[open=left,at={(13.6,0)}]{sm2}{Finished}
+
+  \VSMElectronicInfo[label pos=n]{cust}{pc}{Daily Order}
+  \VSMElectronicInfo[label pos=n]{pc}{sup}{Daily EDI}
+  \VSMManualInfo[label pos=ne]{pc}{heij}{Pitch}
+  \VSMManualInfo{heij.west}{kw.east}{}
+  \VSMManualInfo{kw}{kp}{}
+  \VSMManualInfo{kp.south}{stamp.north}{}
+
+  \VSMTruck[milkrun,freq={Daily Milk Run}]{sup}{sm1}
+  \VSMPull[bend=32]{sm1}{stamp}
+  \VSMFifo[max=15]{stamp}{cell}
+  \VSMPull[bend=32]{cell}{sm2}
+  \VSMFinishedGoods[freq={Daily}]{sm2}{cust}
+
+  \VSMTimeline[total={PLT=3.5 d, VA=100 s}]%
+    {sm1/high/1.5 d, stamp/low/42 s, cell/low/58 s, sm2/high/2.0 d}
+\end{vsmdiagram}
+\end{document}

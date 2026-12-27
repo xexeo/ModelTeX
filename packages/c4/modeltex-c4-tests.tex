@@ -1,0 +1,52 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-c4}
+\begin{document}
+\begin{c4diagram}[name=c4-full]
+  \Person[at={(0,0)}]{u}{User}{Customer.}
+  \Container[at={(5.4,0)}]{web}{Web App}{React}{UI.}
+  \Container[at={(10.8,0)},db]{db}{DB}{PostgreSQL}{Data.}
+  \Component[at={(5.4,-3.6)}]{auth}{Auth}{Spring}{JWT.}
+  \SoftwareSystem[at={(10.8,-3.6)},external]{ext}{Mail}{SMTP.}
+  \Boundary{b1}{System}{Software System}{(web)(db)(auth)}
+  \Rel[step=1]{u}{web}{Uses}{HTTPS}
+  \Rel[step=2]{web}{db}{Stores}{SQL}
+  \BiRel{auth}{ext}{Verifies}{SMTP}
+\end{c4diagram}
+\typeout{C4 TEST full passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{c4diagram}[name=c4-invalid]
+  \SoftwareSystem[at={(0,0)}]{s1}{One}{Desc.}
+  \SoftwareSystem[at={(5,0)}]{s1}{Dup}{Desc.}
+  \Rel{s1}{missing}{Calls}{HTTP}
+\end{c4diagram}
+\endgroup
+\typeout{C4 TEST invalid passed}
+
+\begin{c4diagram}[monochrome,name=c4-mono]
+  \Person[at={(0,0)}]{u}{User}{Uses app.}
+  \Container[at={(5.4,0)}]{app}{Web App}{TS}{UI.}
+  \Container[at={(10.8,0)},db]{db}{DB}{SQL}{Data.}
+  \Boundary{b}{Store}{Software System}{(app)(db)}
+  \Rel[step=1]{u}{app}{Visits}{HTTPS}
+  \Rel[step=2]{app}{db}{Reads}{SQL}
+\end{c4diagram}
+\typeout{C4 TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{c4/system}{fill=teal!75!black,draw=teal!90!black}
+\begin{c4diagram}[name=c4-restyle]
+  \SoftwareSystem[at={(0,0)}]{x}{Styled}{Custom teal.}
+\end{c4diagram}
+\endgroup
+\begin{c4diagram}[name=c4-iso]
+  \SoftwareSystem[at={(0,0)}]{x}{Isolated}{Standard.}
+\end{c4diagram}
+\typeout{C4 TEST restyle-iso passed}
+\end{document}

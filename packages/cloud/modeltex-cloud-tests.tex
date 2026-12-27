@@ -1,0 +1,94 @@
+%%
+%% This is file `modeltex-cloud-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-cloud.dtx  (with options: `test')
+%% This is a generated file from modeltex-cloud.dtx.
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License (LPPL) 1.3c.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage{modeltex-cloud}
+\begin{document}
+
+\section*{Test 1: Cisco / Network Topology Profile (Spine-Leaf + Port Labels)}
+\begin{nettopology}[profile=cisco,name=cisco-test]
+  \CloudSpine[at={(2.2,3.0)},sub={Nexus 9500}]{sp1}{Spine 1}
+  \CloudSpine[at={(6.2,3.0)},sub={Nexus 9500}]{sp2}{Spine 2}
+  \CloudLeaf[at={(1.2,0.6)},sub={ToR-01}]{lf1}{Leaf 1}
+  \CloudLeaf[at={(4.2,0.6)},sub={ToR-02}]{lf2}{Leaf 2}
+  \CloudLeaf[at={(7.2,0.6)},sub={ToR-03}]{lf3}{Leaf 3}
+  \CloudZone[kind=fabric,label={Data Center Fabric · VXLAN/EVPN},members={sp1,sp2,lf1,lf2,lf3}]{zfab}
+  \CloudLink[src port={Eth1/1},dst port={Eth1/49}]{sp1}{lf1}{}
+  \CloudLink{sp1}{lf2}{}
+  \CloudLink{sp1}{lf3}{}
+  \CloudLink{sp2}{lf1}{}
+  \CloudLink{sp2}{lf2}{}
+  \CloudLink[src port={Eth1/3},dst port={Eth1/50}]{sp2}{lf3}{}
+\end{nettopology}
+
+\section*{Test 2: AWS Profile (Square Tiles + Nested Zones + Numbered Steps)}
+\begin{cloudarch}[profile=aws,name=aws-test]
+  \AWSRoute[at={(0,2.2)}]{r53}{Route 53}
+  \AWSALB[at={(3.4,2.2)}]{alb}{Ingress ALB}
+  \AWSCompute[at={(6.8,2.2)},sub={m7g.large}]{ec2}{App Tier}
+  \AWSRDS[at={(10.2,2.2)},sub={PostgreSQL}]{rds}{Orders DB}
+  \CloudZone[kind=publicsubnet,provider=aws,label={Public Subnet},members={alb}]{zpub}
+  \CloudZone[kind=privatesubnet,provider=aws,label={Private Subnet},members={ec2,rds}]{zpriv}
+  \CloudZone[kind=vpc,provider=aws,level=2,label={AWS VPC · 10.0.0.0/16},members={alb,ec2,rds}]{zvpc}
+  \CloudLink[step=1]{r53}{alb}{DNS}
+  \CloudLink[step=2]{alb}{ec2}{HTTPS}
+  \CloudLink[step=3,encrypted]{ec2}{rds}{SQL}
+\end{cloudarch}
+
+\section*{Test 3: Google Cloud Profile (Hexagonal Product Cards)}
+\begin{cloudarch}[profile=gcp,name=gcp-test]
+  \GCPLB[at={(0,1.6)}]{lb}{External LB}
+  \GCPCloudRun[at={(4.4,1.6)},sub={Autoscaled}]{cr}{API Service}
+  \GCPBigQuery[at={(8.8,1.6)},sub={Partitioned}]{bq}{Analytics DW}
+  \CloudZone[kind=project,provider=gcp,label={GCP Project · prod-analytics},members={lb,cr,bq}]{zgcp}
+  \CloudLink[step=1]{lb}{cr}{HTTPS}
+  \CloudLink[step=2,route=hv]{cr}{bq}{stream}
+\end{cloudarch}
+
+\section*{Test 4: Microsoft Azure Profile (Flat Icons + Subscription/VNet Nesting)}
+\begin{cloudarch}[profile=azure,name=azure-test]
+  \AzureFrontDoor[at={(0,1.8)}]{fd}{Front Door}
+  \AzureAppService[at={(3.6,1.8)}]{app}{Web Portal}
+  \AzureCosmos[at={(7.2,1.8)}]{cos}{Cosmos DB}
+  \CloudZone[kind=subnet,provider=azure,label={snet-app · 10.2.1.0/24},members={app,cos}]{zsub}
+  \CloudZone[kind=vnet,provider=azure,level=2,label={VNet · 10.2.0.0/16},members={app,cos}]{zvnet}
+  \CloudLink[step=1,encrypted]{fd}{app}{TLS}
+  \CloudLink[step=2]{app}{cos}{Private Link}
+\end{cloudarch}
+
+\section*{Test 5: Card Profile + Monochrome Print Mode}
+\begin{cloudarch}[profile=card,monochrome,name=mono-test]
+  \CloudClient[at={(0,1.4)}]{usr}{Browser}
+  \AWSAPIGateway[at={(4.6,1.4)}]{api}{REST API}
+  \AWSLambda[at={(9.2,1.4)}]{fn}{Checkout Fn}
+  \CloudZone[kind=vpc,provider=aws,label={AWS Account · Prod},members={api,fn}]{zprod}
+  \CloudLink[step=1,encrypted]{usr}{api}{HTTPS}
+  \CloudLink[step=2]{api}{fn}{}
+\end{cloudarch}
+
+\section*{Test 6: Validation Guard (Unknown Link Endpoint)}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{cloudarch}[name=val-test]
+  \CloudServer[at={(0,0)}]{srv1}{App Server}
+  \CloudLink{srv1}{missing_node}{broken}
+\end{cloudarch}
+\endgroup
+
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-cloud-tests.tex'.

@@ -1,0 +1,73 @@
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-dsm}
+\newcount\DSMViewCount
+\AddToHook{env/modeltexview/begin}{\global\advance\DSMViewCount by 1}
+\begin{document}
+\input{examples/dsm-minimal.tex}\par
+\ifnum\DSMViewCount=0\else
+  \PackageError{modeltex-dsm-tests}{Expected 0 views for native DSM, got \the\DSMViewCount}{}
+\fi
+\typeout{DSM TEST 1 minimal native passed}
+
+\input{examples/dsm-clustered.tex}\par
+\ifnum\DSMViewCount=1\else
+  \PackageError{modeltex-dsm-tests}{Expected 1 view for clustered DSM, got \the\DSMViewCount}{}
+\fi
+\typeout{DSM TEST 2 clustered passed}
+
+\input{examples/dsm-n2.tex}\par
+\ifnum\DSMViewCount=1\else
+  \PackageError{modeltex-dsm-tests}{N2 chart without clusters opened a view}{}
+\fi
+\typeout{DSM TEST 3 n2 passed}
+
+\extractcolorspec{mtDSMDiag}\DSMOrigDiag
+\input{examples/dsm-mono.tex}\par
+\begingroup
+  \DSMMonochrome
+  \extractcolorspec{mtDSMDiag}\DSMMonoDiag
+  \extractcolorspec{white}\DSMWhite
+  \ifx\DSMMonoDiag\DSMWhite\else
+    \PackageError{modeltex-dsm-tests}{Monochrome diagonal is not white}{}
+  \fi
+\endgroup
+\extractcolorspec{mtDSMDiag}\DSMAfterDiag
+\ifx\DSMAfterDiag\DSMOrigDiag\else
+  \PackageError{modeltex-dsm-tests}{Monochrome palette leaked}{}
+\fi
+\typeout{DSM TEST 4 monochrome isolation passed}
+
+\begin{dsm}[convention=ic]
+  \DSMElement{a}{Alpha}
+  \DSMElement{b}{Beta}
+  \DSMElement{c}{Gamma}
+  \DSMDep{a}{b}
+  \DSMDep{b}{c}
+  \DSMDep{c}{a}
+\end{dsm}\par
+\typeout{DSM TEST 5 ic convention passed}
+
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-dsm}{empty}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{duplicate-id}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{unknown-id}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{self-dep}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{invalid-cluster}{warning}
+\ExplSyntaxOff
+\begin{dsm}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMElement{a}{Dup}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMDep{a}{missing}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMDep{a}{a}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMElement{b}{Two}\DSMCluster{b}{a}\end{dsm}
+\typeout{DSM TEST 6 validation passed}
+
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{DSM TEST 7 coexistence passed}
+\end{document}

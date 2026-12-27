@@ -1,0 +1,18 @@
+\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pipeline}
+
+\begin{document}
+\begin{pipelinediagram}[cycles=9, title={Control Hazard — Branch Misprediction \& Pipeline Flush}]
+  \PipeInst[row=1, start=1]{b1}{\texttt{beq x1, x2, L1}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=2, start=2]{s1}{\texttt{and x3, x4, x5}}{IF, ID, FLUSH}
+  \PipeInst[row=3, start=3]{s2}{\texttt{or  x6, x7, x8}}{IF, FLUSH}
+  \PipeInst[row=4, start=4]{t1}{\texttt{L1: add x9, x1, x3}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=5, start=5]{t2}{\texttt{sub x10, x9, x2}}{IF, ID, EX, MEM, WB}
+
+  \PipeHazard[label={taken}]{b1@3}{t1@4}
+  \PipeForward[label={EX$\to$EX}]{t1@6}{t2@7}
+\end{pipelinediagram}
+\end{document}

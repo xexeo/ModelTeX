@@ -1,0 +1,25 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-msc}
+\begin{document}
+\begin{mscdiagram}[monochrome,title=MonochromeProtocol]
+  \MSCInstance{a}{Initiator}
+  \MSCInstance{b}{Responder}
+  \MSCInstance{c}{Audit}
+  \MSCMessage{left}{a}{Start}
+  \MSCTimerSet[side=left,duration=3s]{a}{T0}
+  \MSCMessage{a}{b}{SetupReq}
+  \MSCCoregionStart{b}
+  \MSCMessage{a}{b}{Payload1}
+  \MSCMessage{c}{b}{PolicySync}
+  \MSCCoregionEnd{b}
+  \begin{MSCInline}[guard=ok]{opt}{a}{c}
+    \MSCAction{b}{commit()}
+    \MSCCondition{a,b,c}{Verified}
+  \end{MSCInline}
+  \MSCTimerTimeout{a}{T0}
+  \MSCMessage{b}{right}{AuditLog}
+\end{mscdiagram}
+\end{document}

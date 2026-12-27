@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-queueing}
+\ExplSyntaxOn
+\msg_new:nnn {queue-test} {failed} {#1}
+\cs_new_protected:Npn \__queue_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {queue-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \QueueTestAssertModel {m m}
+  {\__queue_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \QueueTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {queue-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \QueueTestExpectedErrors {}
+  {\msg_redirect_module:nnn {modeltex} {error} {warning}}
+\ExplSyntaxOff
+\begin{document}
+\begin{queueingdiagram}[kind=network,name=queue-full]
+  \QueueFlow{src.out}{buf.in}{$\lambda$}
+  \QueuePort{src}{out}{east}
+  \QueuePort{buf}{in}{west}
+  \QueueSource[at={(0,0)}]{src}{Arr}
+  \QueueBuffer[at={(2.6,0)},disc=FIFO,cap=12]{buf}{}
+  \QueueServer[at={(4.4,0)},servers=2]{srv}{$\mu_1$}
+  \QueueFork[at={(6.4,0)}]{fk}
+  \QueueStation[at={(9.2,1.3)},kendall={M/M/1},disc=PS]{st}{$\mu_2$}
+  \QueueDelay[at={(9.2,-1.3)},kendall={$M/G/\infty$}]{dl}{IS}
+  \QueueJoin[at={(12.0,0)}]{jn}
+  \QueueSink[at={(14.2,0)}]{snk}{Exit}
+  \QueueFlow{buf.e}{srv.w}{}
+  \QueueFlow[route=ortho]{srv.e}{fk.w}{}
+  \QueueFlow[route=vh]{fk.upper east}{st.w}{$p$}
+  \QueueFlow[route=vh]{fk.lower east}{dl.w}{$1-p$}
+  \QueueFlow[route=hv]{st.e}{jn.upper west}{}
+  \QueueFlow[route=hv]{dl.e}{jn.lower west}{}
+  \QueueFlow[bend left=18]{jn.e}{snk.w}{$\gamma$}
+  \QueueFlow[bend right=35]{st.north}{buf.north}{$q$}
+\end{queueingdiagram}
+\typeout{QUEUE TEST full passed}
+
+\begingroup
+\QueueTestExpectedErrors
+\begin{queueingdiagram}[name=queue-invalid]
+  \QueueStation[at={(0,0)}]{s1}{$\mu$}
+  \QueueStation[at={(3,0)}]{s1}{Duplicate}
+  \QueueFlow{s1.e}{missing.w}{bad}
+  \QueuePort{ghost}{out}{east}
+\end{queueingdiagram}
+\endgroup
+\typeout{QUEUE TEST invalid passed}
+
+\diagramfit{\input{modeltex-queueing-monochrome.tex}}\par
+\typeout{QUEUE TEST monochrome passed}
+
+\begingroup
+\ModelTeXModelElement{dom-cpu}{QueueStation}{CPU}
+\ModelTeXSetStyle{queue/station}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{queue/flow}{draw=teal!80!black,text=teal!80!black}
+\begin{queueingdiagram}[kind=closed,name=queue-dd]
+  \QueueStation[model=dom-cpu,bounds={1,2,2.4cm,1.0cm}]{cpu}{$\mu_0$}
+  \QueueDelay[bounds={5.5,2,1.1cm,1.1cm}]{think}{IS}
+  \QueueFlow[route=ortho]{cpu.e}{think.w}{$p_0$}
+  \ModelTeXViewAnnotation{%
+    \QueueTestAssertModel{cpu}{dom-cpu}%
+    \QueueTestPosition{cpu}{1cm}%
+    \QueueTestPosition{think}{5.5cm}}
+\end{queueingdiagram}
+\endgroup
+\begin{queueingdiagram}[name=queue-iso]
+  \QueueStation[at={(0,0)}]{cpu}{$\mu_0$}
+\end{queueingdiagram}
+\begin{tikzpicture}
+  \node[draw] (cpu) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{QUEUE TEST omgdd-iso passed}
+
+\diagramfit{\input{modeltex-queueing-minimal.tex}}\par
+\diagramfit{\input{modeltex-queueing-jackson.tex}}\par
+\diagramfit{\input{modeltex-queueing-central.tex}}\par
+\diagramfit{\input{modeltex-queueing-forkjoin.tex}}\par
+\diagramfit{\input{modeltex-queueing-catalog.tex}}\par
+\begin{tikzpicture}
+  \QueueSource[at={(0,0)}]{i1}{In}
+  \QueueBuffer[at={(2.4,0)},disc=FIFO]{i2}{}
+  \QueueServer[at={(4.1,0)}]{i3}{$\mu$}
+  \QueueStation[at={(7.0,0)},kendall={M/M/1}]{i4}{$\mu_2$}
+  \QueueDelay[at={(9.6,0)}]{i5}{IS}
+  \QueueFork[at={(11.4,0)}]{i6}
+  \QueueJoin[at={(12.6,0)}]{i7}
+  \QueueSink[at={(14.4,0)}]{i8}{Out}
+  \QueueFlow{i1.e}{i2.w}{$\lambda$}
+  \QueueFlow{i2.e}{i3.w}{}
+  \QueueFlow{i3.e}{i4.w}{}
+  \QueueFlow{i4.e}{i5.w}{}
+  \QueueFlow{i5.e}{i6.w}{}
+  \QueueFlow{i6.e}{i7.w}{}
+  \QueueFlow{i7.e}{i8.w}{}
+\end{tikzpicture}
+\typeout{QUEUE TEST examples-immediate passed}
+\end{document}

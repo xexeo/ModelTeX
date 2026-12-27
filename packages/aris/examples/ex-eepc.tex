@@ -1,0 +1,40 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-aris}
+\begin{document}
+\begin{eepc}
+  \EpcEvent[at={(0,0)}]{e1}{Purchase\\request received}
+  \EpcFunction[at={(0,-1.8)}]{f1}{Review\\requisition}
+
+  \ArisOrg[at={(-4.4,-1.8)}]{o1}{Procurement\\Dept.}
+  \ArisDoc[at={(4.4,-1.8)}]{doc1}{Requisition\\Form}
+
+  \EpcXor[at={(0,-3.4)}]{x1}
+
+  \EpcEvent[at={(-1.5,-4.8)}]{e2}{Budget\\approved}
+  \EpcFunction[at={(-1.5,-6.6)}]{f2}{Create\\purchase order}
+  \EpcEvent[at={(-1.5,-8.4)}]{e4}{Purchase\\order issued}
+
+  \ArisSystem[at={(-6.4,-5.4)}]{s1}{ERP Purchasing}
+  \ArisData[at={(-6.4,-7.1)}]{d1}{Vendor Master}
+  \ArisDoc[at={(-6.4,-9.1)}]{doc2}{Purchase Order}
+
+  \EpcEvent[at={(2.7,-4.8)}]{e3}{Budget\\exceeded}
+  \EpcFunction[at={(2.7,-6.6)}]{f3}{Reject request}
+  \EpcEvent[at={(2.7,-8.4)}]{e5}{Request rejected}
+
+  \EpcFlow{e1}{f1}{}
+  \EpcFlow{f1}{x1}{}
+  \EpcFlow[route=hv]{x1.west}{e2.north}{}
+  \EpcFlow[route=hv]{x1.east}{e3.north}{}
+  \EpcFlow{e2}{f2}{}
+  \EpcFlow{f2}{e4}{}
+  \EpcFlow{e3}{f3}{}
+  \EpcFlow{f3}{e5}{}
+
+  \ArisAssign{o1.east}{f1.west}
+  \ArisInput[label pos=n]{doc1.west}{f1.east}{reads}
+  \ArisAssoc[label pos=ne,label at=0.42]{s1.east}{f2.north west}{supports}
+  \ArisInput[label pos=nw,label at=0.45]{d1.east}{f2.west}{reads}
+  \ArisOutput[route=vh,label pos=s,label at=0.72]{f2.south west}{doc2.east}{creates}
+\end{eepc}
+\end{document}

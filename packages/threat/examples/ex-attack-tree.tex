@@ -1,0 +1,29 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-threat}
+\begin{document}
+\begin{attacktree}
+  \AttackGoal[at={(0,0)},prob={0.28},badge pos=above]{g_exfil}{Exfiltrate Customer DB}
+  \AttackGoal[at={(-3.8,-2.3)}]{g_pivot}{Compromise API Host}
+  \AttackGoal[at={(3.8,-2.3)}]{g_dump}{Decrypt Backup Archive}
+
+  \AttackLeaf[at={(-5.8,-4.7)},cost={\$150},diff={Med}]{l_scan}{Exploit SSRF}
+  \AttackLeaf[at={(-1.8,-4.7)},cost={\$50},diff={Low}]{l_imds}{Steal IAM Token}
+  \AttackLeaf[at={(1.8,-4.7)},cost={\$20},diff={Med}]{l_snap}{Read S3 Snapshot}
+  \AttackLeaf[at={(5.8,-4.7)},cost={\$900},diff={High}]{l_kms}{Extract KMS Key}
+
+  \DefenseNode[at={(-5.8,-7.1)}]{d_egress}{Egress Firewall}
+  \DefenseNode[at={(-1.8,-7.1)}]{d_imdsv2}{Enforce IMDSv2}
+  \DefenseNode[at={(5.8,-7.1)}]{d_hsm}{HSM Key Isolation}
+
+  \AttackOR{g_exfil}{g_pivot,g_dump}
+  \AttackSAND{g_pivot}{l_scan,l_imds}
+  \AttackAND{g_dump}{l_snap,l_kms}
+
+  \AttackCounter[label pos=e]{l_scan}{d_egress}{blocks}
+  \AttackCounter[label pos=e]{l_imds}{d_imdsv2}{mitigates}
+  \AttackCounter[label pos=e]{l_kms}{d_hsm}{prevents}
+\end{attacktree}
+\end{document}

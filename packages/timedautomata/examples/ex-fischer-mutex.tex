@@ -1,0 +1,22 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-timedautomata}
+
+\begin{document}
+\begin{timedautomaton}
+  \TALoc[at={(0,0)}, initial]{a}{A (Idle)}
+  \TALoc[at={(4.0,1.6)}, invariant={$x \le k$}]{req}{Req}
+  \TALoc[at={(8.2,1.6)}]{wait}{Wait}
+  \TALoc[at={(8.2,-1.2)}, committed, name pos=below]{cs}{CS}
+
+  \TATrans[guard={$id == 0$}, update={$x := 0$}]{a}{req}
+  \TATrans[guard={$x \le k$}, update={$x := 0, id := pid$}]{req}{wait}
+  \TATrans[guard={$x > k \land id == pid$}]{wait}{cs}
+  \TATrans[route=bendleft, bend=22, swap, guard={$x > k \land id \ne pid$}]{wait}{a}
+  \TATrans[route=bendleft, bend=18, swap, update={$id := 0$}]{cs}{a}
+
+  \TATemplate[fit=(a)(req)(wait)(cs)(req-name)(cs-name), clocks={clock x; const int k=2;}]{tpl}{Fischer(pid\_t pid)}
+\end{timedautomaton}
+\end{document}

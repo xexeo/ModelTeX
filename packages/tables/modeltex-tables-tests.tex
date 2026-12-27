@@ -1,0 +1,63 @@
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-tables}
+\begin{document}
+\ifcsname MTTablesMonochrome\endcsname\else
+  \PackageError{modeltex-tables-tests}{Missing scoped monochrome palette}{}
+\fi
+\makeatletter
+\@ifpackageloaded{modeltex-basic}{}{\PackageError{modeltex-tables-tests}{Missing basic view}{}}
+\@ifpackageloaded{modeltex-table-basic}{}{\PackageError{modeltex-tables-tests}{Missing table-basic core}{}}
+\makeatother
+\newcount\MTTablesViews
+\AddToHook{env/basicdiagram/begin}{\global\advance\MTTablesViews by 1}
+\extractcolorspec{mtTableHead}\OriginalHeadingColor
+\begingroup
+  \MTTablesMonochrome
+  \extractcolorspec{mtTableHead}\ActualHeadingColor
+  \extractcolorspec{white}\ExpectedHeadingColor
+  \ifx\ActualHeadingColor\ExpectedHeadingColor\else
+    \PackageError{modeltex-tables-tests}{Headings should be white}{}
+  \fi
+  \RiskMatrix{High}{\AnalysisRow{Likely}{\RiskCell{high}{High}}}
+\endgroup\par
+\GUTMatrix{\GUTRow{Backup}{5}{5}{4}}\par
+\SWOTMatrix[pt]{Forças}{Fraquezas}{Oportunidades}{Ameaças}\par
+\RACIMatrix{{Owner, delegate},Developer}{\AnalysisRow{Review}{{A, R},}}\par
+\CRUDMatrix{Order}{\AnalysisRow{Place}{C}}\par
+\begin{MTAnalysisLongTable}{ll}{Issue & Action}
+  Backup & Restore\\
+\end{MTAnalysisLongTable}
+\ifnum\MTTablesViews=0\else
+    \PackageError{modeltex-tables-tests}{A native matrix started a view}{}
+\fi
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-tables}{pair}{warning}
+\msg_redirect_name:nnn {modeltex-tables}{gut}{warning}
+\ExplSyntaxOff
+\GUTMatrix{\GUTRow{Invalid}{6}{1}{1}}\par
+\QFDMatrix{A,B}{\QFDRow{Unrendered}{9,3}\QFDRoof{1}{3}{invalid}}\par
+\ifnum\MTTablesViews=0\else
+    \PackageError{modeltex-tables-tests}{An invalid matrix started a view}{}
+\fi
+\QFDMatrix[monochrome]{A,B}{%
+  \QFDRow{Availability}{9,3}
+  \QFDRow{Traceability}{3,9}
+  \QFDRoof{1}{2}{+}
+  \QFDSide{1}{2}{-}}\par
+\QFDMatrix{A}{\QFDRow{Other need}{1}}\par
+\extractcolorspec{mtTableHead}\ActualHeadingColor
+\ifx\ActualHeadingColor\OriginalHeadingColor\else
+  \PackageError{modeltex-tables-tests}{Monochrome palette leaked}{}
+\fi
+\ifnum\MTTablesViews=2\else
+  \PackageError{modeltex-tables-tests}{Expected two independent QFD views}{}
+\fi
+\begin{tikzpicture}\node[draw,fill=red]{Unaffected TikZ};\end{tikzpicture}
+\end{document}

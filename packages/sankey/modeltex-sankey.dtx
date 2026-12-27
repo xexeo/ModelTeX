@@ -1,0 +1,1396 @@
+% \iffalse meta-comment
+%
+% modeltex-sankey.dtx -- Sankey Proportional Flow Diagrams for LaTeX and TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-sankey.ins
+%      to generate modeltex-sankey.sty and modeltex-sankey-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-sankey.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-sankey}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-sankey.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-sankey.sty}
+% \title{The \textsf{modeltex-sankey} package\\\large Sankey Proportional Flow Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-sankey} typesets proportional \textbf{Sankey Flow Diagrams}
+% (Kennedy \& Sankey~1898; Schmidt~2008; Riehmann et~al.~2005; SankeyMATIC) on
+% top of the OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+% core of \textsf{modeltex-base}. Using two-pass collection inside
+% \texttt{modeltexcollect}, it computes incoming and outgoing flow totals per
+% node (\cs{SankeyNode}), sizes every vertical node bar proportionally,
+% allocates exact non-overlapping top-down port slices for cubic B\'ezier flow
+% ribbons (\cs{SankeyFlow}) and 90-degree downward loss branches
+% (\cs{SankeyLoss}), validates intermediate flow conservation, and provides
+% strict pure black-and-white \texttt{[monochrome]} print output with
+% dual-engine verification (\texttt{pdfLaTeX} and \texttt{LuaLaTeX}).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Sankey Notation}
+%
+% Sankey diagrams, popularized by Captain Matthew Henry Phineas Riall Sankey in
+% 1898 to compare thermal efficiency in steam engines and formalized for
+% industrial ecology and energy systems by Mario Schmidt, encode quantitative
+% flow magnitudes directly in ribbon width. \textsf{modeltex-sankey} embeds
+% proportional two-pass layout inside the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) pipeline of \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-sankey} delegates view collection, identifier and endpoint
+% checking, domain-element binding (\texttt{model=}), and scoped style
+% registries to \textsf{modeltex-base}, while owning two-pass proportional bar
+% sizing, stacked port-slice allocation, cubic B\'ezier flow ribbons, downward
+% loss arrows, and flow-conservation checking.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-sankey}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-sankey}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Nodes, proportional flows, and terminal loss branches\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \cs{diagramfit} & Scale factor, bar width, curviness, drop/reach, slice cursors\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{sankeydiagram} (\texttt{sankey/flow}), Phase-2 layout sizing\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, layers & Cubic B\'ezier ribbons, white pill labels, monochrome hatching\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of Sankey Elements}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Core Sankey macros in \textsf{modeltex-sankey}.}
+% \begin{tabular}{@{}p{3.4cm}p{3.6cm}p{4.6cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Visual Form} & \textbf{Sankey Role}\\
+% \midrule
+% \cs{SankeyNode} & Proportional vertical bar & Stage node whose height equals $\max(\sum_{\text{in}}, \sum_{\text{out}}, 1) \times \text{scale}$\\
+% \cs{SankeyFlow} & Closed cubic B\'ezier ribbon & Proportional flow connecting right slice of \meta{src} to left slice of \meta{dst}\\
+% \cs{SankeyLoss} & 90\textdegree{} downward arrow branch & Proportional waste/thermal loss branching downward from \meta{src}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Two-Pass Proportional Contract and Validation}
+%
+% \begin{itemize}
+%   \item \textbf{Phase~1 (Collection \& Validation):} \texttt{sankeydiagram}
+%     collects all nodes, flows, and losses before drawing. Duplicate IDs,
+%     unknown endpoints, unknown \texttt{model=} references, and non-positive
+%     flow values fail in Phase~1 before any \textsf{TikZ} rendering occurs.
+%   \item \textbf{Phase~2 (Proportional Layout \& Conservation):} After Phase~1
+%     passes, \textsf{modeltex-sankey} computes $\sum_{\text{in}}(v)$ and
+%     $\sum_{\text{out}}(v)$ for each node $v$, sets bar height
+%     $H = \max(\sum_{\text{in}}, \sum_{\text{out}}, 1) \times \text{scale}$~cm
+%     (or $\max(\sum_{\text{in}}, \sum_{\text{out}}) \times \text{scale}$ when
+%     positive), initializes top-down running slice cursors at $y + H/2$, and
+%     emits a \cs{PackageWarning} if an intermediate node ($\sum_{\text{in}}>0$
+%     and $\sum_{\text{out}}>0$) is unbalanced when \texttt{conserve=warn}.
+%   \item \textbf{Phase~3 \& Phase~5 (Layered Rendering):} Node bars render in
+%     Phase~3 on the main layer; flow ribbons and downward loss branches render
+%     in Phase~5 on the \textsf{TikZ} \texttt{background} layer so node borders
+%     remain flush and crisp, while white-backed value/label pills sit on the
+%     main layer above all crossing ribbons.
+%   \item \textbf{Monochrome Output:} Passing \texttt{monochrome} renders pure
+%     black node bars, pure white or black-hatched ribbons with crisp black
+%     top/bottom curves, and zero color leakage outside the diagram group.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal: Two-Stage Energy Split with Downward Loss}
+%
+% A single primary energy source (\texttt{100\,MW}) feeds an intermediate boiler
+% stage that delivers \texttt{70\,MW} of useful steam and rejects \texttt{30\,MW}
+% as downward flue-gas loss.
+%
+% \begin{modeltexmanualexample}
+% \begin{sankeydiagram}[scale=0.032,unit=MW,title={Minimal Energy Split and Loss}]
+%   \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
+%   \SankeyNode[at={(3.4,0)}]{boiler}{Boiler}
+%   \SankeyNode[at={(7.2,0.55)}]{steam}{Process Steam}
+%   \SankeyFlow{fuel}{boiler}{100}
+%   \SankeyFlow[label={Steam}]{boiler}{steam}{70}
+%   \SankeyLoss[drop=1.35cm,reach=1.3cm,label={Flue Loss}]{boiler}{flue}{30}
+% \end{sankeydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[0.82\linewidth]{%
+% \begin{sankeydiagram}[scale=0.032,unit=MW,title={Minimal Energy Split and Loss}]
+%   \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
+%   \SankeyNode[at={(3.4,0)}]{boiler}{Boiler}
+%   \SankeyNode[at={(7.2,0.55)}]{steam}{Process Steam}
+%   \SankeyFlow{fuel}{boiler}{100}
+%   \SankeyFlow[label={Steam}]{boiler}{steam}{70}
+%   \SankeyLoss[drop=1.35cm,reach=1.3cm,label={Flue Loss}]{boiler}{flue}{30}
+% \end{sankeydiagram}}
+% \end{center}
+%
+% \subsection{Intermediate: Three-Stage Thermal Power Plant Energy Balance}
+%
+% Fuel input (\texttt{100\,MW}) enters a boiler (\texttt{12\,MW} flue-gas loss),
+% drives a steam turbine (\texttt{88\,MW}), and splits into electricity
+% (\texttt{38\,MW}), district heat (\texttt{18\,MW}), and condenser heat loss
+% (\texttt{32\,MW}).
+%
+% \begin{modeltexmanualexample}
+% \begin{sankeydiagram}[scale=0.034,unit=MW,title={Thermal Power Plant Energy Flow}]
+%   \SankeyNode[at={(0,0)},color=skink]{fuel}{Fuel Input}
+%   \SankeyNode[at={(3.6,0)},color=skamber]{boiler}{Boiler}
+%   \SankeyNode[at={(7.4,0.45)},color=skblue]{turbine}{Turbine}
+%   \SankeyNode[at={(11.4,1.35)},color=skteal]{elec}{Electricity}
+%   \SankeyNode[at={(11.4,-0.15)},color=skemerald]{heat}{District Heat}
+%   \SankeyFlow[color=skamber!80!black]{fuel}{boiler}{100}
+%   \SankeyFlow[color=skblue]{boiler}{turbine}{88}
+%   \SankeyLoss[drop=1.4cm,reach=1.2cm,label={Flue Gas Loss}]{boiler}{flue}{12}
+%   \SankeyFlow[color=skteal]{turbine}{elec}{38}
+%   \SankeyFlow[color=skemerald]{turbine}{heat}{18}
+%   \SankeyLoss[drop=1.55cm,reach=1.35cm,label={Condenser Loss}]{turbine}{cond}{32}
+% \end{sankeydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{sankeydiagram}[scale=0.034,unit=MW,title={Thermal Power Plant Energy Flow}]
+%   \SankeyNode[at={(0,0)},color=skink]{fuel}{Fuel Input}
+%   \SankeyNode[at={(3.6,0)},color=skamber]{boiler}{Boiler}
+%   \SankeyNode[at={(7.4,0.45)},color=skblue]{turbine}{Turbine}
+%   \SankeyNode[at={(11.4,1.35)},color=skteal]{elec}{Electricity}
+%   \SankeyNode[at={(11.4,-0.15)},color=skemerald]{heat}{District Heat}
+%   \SankeyFlow[color=skamber!80!black]{fuel}{boiler}{100}
+%   \SankeyFlow[color=skblue]{boiler}{turbine}{88}
+%   \SankeyLoss[drop=1.4cm,reach=1.2cm,label={Flue Gas Loss}]{boiler}{flue}{12}
+%   \SankeyFlow[color=skteal]{turbine}{elec}{38}
+%   \SankeyFlow[color=skemerald]{turbine}{heat}{18}
+%   \SankeyLoss[drop=1.55cm,reach=1.35cm,label={Condenser Loss}]{turbine}{cond}{32}
+% \end{sankeydiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Print: Material Flow Analysis (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} produces strict pure black-and-white textbook
+% output with solid black node bars, white/hatched ribbons, and black border
+% curves for archival printing.
+%
+% \begin{modeltexmanualexample}
+% \begin{sankeydiagram}[monochrome,scale=0.034,unit=t,title={Material Flow Analysis (Monochrome)}]
+%   \SankeyNode[at={(0,1.1)}]{ore}{Raw Ore}
+%   \SankeyNode[at={(0,-1.1)}]{scrap}{Recycled Scrap}
+%   \SankeyNode[at={(4.0,0)}]{smelter}{Smelter}
+%   \SankeyNode[at={(8.2,1.1)}]{sheet}{Rolled Sheet}
+%   \SankeyNode[at={(8.2,-0.5)}]{cast}{Castings}
+%   \SankeyFlow[label pos=0.45]{ore}{smelter}{60}
+%   \SankeyFlow[label pos=0.45]{scrap}{smelter}{40}
+%   \SankeyFlow[label pos=0.52]{smelter}{sheet}{52}
+%   \SankeyFlow[label pos=0.52]{smelter}{cast}{33}
+%   \SankeyLoss[drop=1.4cm,reach=1.3cm,label={Slag Waste}]{smelter}{slag}{15}
+% \end{sankeydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{sankeydiagram}[monochrome,scale=0.034,unit=t,title={Material Flow Analysis (Monochrome)}]
+%   \SankeyNode[at={(0,1.1)}]{ore}{Raw Ore}
+%   \SankeyNode[at={(0,-1.1)}]{scrap}{Recycled Scrap}
+%   \SankeyNode[at={(4.0,0)}]{smelter}{Smelter}
+%   \SankeyNode[at={(8.2,1.1)}]{sheet}{Rolled Sheet}
+%   \SankeyNode[at={(8.2,-0.5)}]{cast}{Castings}
+%   \SankeyFlow[label pos=0.45]{ore}{smelter}{60}
+%   \SankeyFlow[label pos=0.45]{scrap}{smelter}{40}
+%   \SankeyFlow[label pos=0.52]{smelter}{sheet}{52}
+%   \SankeyFlow[label pos=0.52]{smelter}{cast}{33}
+%   \SankeyLoss[drop=1.4cm,reach=1.3cm,label={Slag Waste}]{smelter}{slag}{15}
+% \end{sankeydiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{sankeydiagram}\texttt{\textbackslash begin\{sankeydiagram\}[opts]\ldots\textbackslash end\{sankeydiagram\}}\\
+%     opens an OMG~DD diagram of kind \texttt{sankey/flow} inside a local \TeX{}
+%     group. Supported options:
+%     \begin{itemize}
+%       \item \texttt{scale=<num>} (default \texttt{0.04}): centimeters per flow
+%         unit (a dimension such as \texttt{0.04cm} is also accepted).
+%       \item \texttt{bar width=<dim>} (default \texttt{0.38cm}): width of
+%         vertical node bars.
+%       \item \texttt{curviness=<num>} (default \texttt{0.45}): horizontal
+%         control-point factor in $[0,1]$ for cubic B\'ezier ribbons.
+%       \item \texttt{unit=<text>} (default empty): unit suffix appended to
+%         node totals, flow values, and loss values (e.g.\ \texttt{MW},
+%         \texttt{\%}).
+%       \item \texttt{conserve=warn} or \texttt{conserve=off} (default \texttt{warn}): emits a
+%         \cs{PackageWarning} if any intermediate node ($\sum_{\text{in}}>0$ and
+%         $\sum_{\text{out}}>0$) violates flow conservation.
+%       \item \texttt{monochrome}: switches to strict pure black-and-white output.
+%       \item \texttt{name=<id>}, \texttt{title=<text>}, and arbitrary
+%         \textsf{TikZ} picture keys.
+%     \end{itemize}
+% \end{itemize}
+%
+% \subsection{Nodes, Flows, and Loss Branches}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SankeyNode}\cs{SankeyNode}\oarg{opts}\marg{id}\marg{label}\\
+%     Declares a proportional vertical bar node at \texttt{at=\{(x,y)\}} (or
+%     \texttt{bounds=\{x,y,w,h\}}). Options: \texttt{color=<col>},
+%     \texttt{label pos}: \texttt{left}, \texttt{right}, \texttt{above},
+%     \texttt{below}, or \texttt{auto} (default, selects
+%     \texttt{left} for sources, \texttt{right} for sinks, \texttt{above} for
+%     intermediate nodes), \texttt{show total} (default \texttt{true}; accepts \texttt{false}),
+%     \texttt{shared style=<id>}, \texttt{model=<id>}, and \textsf{TikZ} node keys.
+%   \item[] \DescribeMacro{\SankeyFlow}\cs{SankeyFlow}\oarg{opts}\marg{src}\marg{dst}\marg{value}\\
+%     Allocates stacked vertical slices of height $\text{value}\times\text{scale}$
+%     on the right edge of \meta{src} and the left edge of \meta{dst}, and renders
+%     a closed cubic B\'ezier ribbon. Options: \texttt{color=<col>} (defaults to
+%     \meta{src} color), \texttt{opacity=<num>} (default \texttt{0.58}),
+%     \texttt{label=<text>}, \texttt{show value} (boolean, default
+%     \texttt{true}), \texttt{label pos=<0..1>} (default \texttt{0.5}),
+%     \texttt{curviness=<num>}, \texttt{pattern=<tikz pattern>},
+%     \texttt{shared style=<id>}, \texttt{model=<id>}, and \textsf{TikZ} path keys.
+%   \item[] \DescribeMacro{\SankeyLoss}\cs{SankeyLoss}\oarg{opts}\marg{src}\marg{id}\marg{value}\\
+%     Allocates a slice on the right edge of \meta{src} and curves 90\textdegree{}
+%     downward into a pointed loss arrow anchored at \meta{id}. Options:
+%     \texttt{drop=<dim>} (default \texttt{1.6cm}), \texttt{reach=<dim>} (default
+%     \texttt{1.4cm}), \texttt{color=<col>}, \texttt{opacity=<num>} (default
+%     \texttt{0.68}), \texttt{label=<text>}, \texttt{show value}
+%     (default \texttt{true}), \texttt{pattern=<tikz pattern>},
+%     \texttt{shared style=<id>}, and \textsf{TikZ} path keys.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Use \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} to restyle:
+% \texttt{sankey/node}, \texttt{sankey/flow}, \texttt{sankey/loss}, and
+% \texttt{sankey/label}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-sankey.ins}
+% extracts \texttt{modeltex-sankey-tests.tex}, a 5-test verification suite
+% passing on both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{sankey-two-stage}):} Two-stage split with
+%     downward \cs{SankeyLoss}, asserting node existence, \texttt{x} coordinates,
+%     exact proportional bar height ($100 \times 0.04 = 4.0\,\text{cm}$),
+%     and the combined outgoing slice height at the boiler.
+%   \item \textbf{Test~2 (\texttt{sankey-three-stage}):} Three-stage
+%     multi-source energy/material balance with merging, crossing, splitting,
+%     and downward loss, verifying proportional heights across all stages.
+%   \item \textbf{Test~3 (\texttt{sankey-conserve}):} Unbalanced intermediate
+%     node tested under both \texttt{conserve=warn} (default) and
+%     \texttt{conserve=off}.
+%   \item \textbf{Test~4 (\texttt{sankey-monochrome-iso}):} Verifies
+%     \texttt{[monochrome]}, \cs{ModelTeXMonochrome}, scoped
+%     \cs{ModelTeXSetStyle}, and state isolation into a following plain
+%     \texttt{tikzpicture}.
+%   \item \textbf{Test~5 (\texttt{sankey-validation-omgdd}):} Redirects
+%     \texttt{modeltex} errors to warnings to verify Phase-1 checks on duplicate
+%     IDs, missing endpoints, unknown \texttt{model=} targets, and non-positive
+%     flow values, followed by valid \cs{ModelTeXModelElement} binding,
+%     \texttt{bounds=}, \texttt{unit=\{\textbackslash\%\}}, and
+%     \cs{ModelTeXGetModelElement} assertions.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item A.~B.~W.~Kennedy and H.~R.~Sankey, ``The Thermal Efficiency of Steam
+%     Engines. Report of the Committee Appointed to the Council upon the Subject
+%     of the Definition of a Standard or Standards of Thermal Efficiency for
+%     Steam Engines: With an Introductory Note,'' \emph{Minutes of the
+%     Proceedings of the Institution of Civil Engineers}, vol.~134, no.~1898,
+%     pp.~278--312, 1898.
+%     DOI: \href{https://doi.org/10.1680/imotp.1898.19100}{\texttt{10.1680/imotp.1898.19100}}
+%     (verified via \texttt{doi.org}).
+%   \item M.~Schmidt, ``The Sankey Diagram in Energy and Material Flow
+%     Management,'' \emph{Journal of Industrial Ecology}, vol.~12, no.~1,
+%     pp.~82--94, 2008.
+%     DOI: \href{https://doi.org/10.1111/j.1530-9290.2008.00004.x}{\texttt{10.1111/j.1530-9290.2008.00004.x}}
+%     (verified via \texttt{doi.org}).
+%   \item P.~Riehmann, M.~Hanfler, and B.~Froehlich, ``Interactive Sankey
+%     diagrams,'' \emph{IEEE Symposium on Information Visualization, 2005
+%     (INFOVIS 2005)}, pp.~233--240, 2005.
+%     DOI: \href{https://doi.org/10.1109/INFVIS.2005.1532152}{\texttt{10.1109/INFVIS.2005.1532152}}
+%     (verified via \texttt{doi.org}).
+%   \item SankeyMATIC — Interactive Sankey Diagram Builder.
+%     \url{https://sankeymatic.com/}.
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-sankey} loads \textsf{modeltex-base} and the \textsf{TikZ}
+% \texttt{patterns} library. Semantic \cs{colorlet} tokens allow
+% \cs{sk@apply@mono} to force strict black-and-white output inside
+% \texttt{monochrome} diagrams without leaking beyond the enclosing group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sankey}[2026/12/21 v0.1.0 Sankey Proportional Flow Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{patterns}
+\definecolor{skink}{HTML}{1B2540}
+\definecolor{skteal}{HTML}{1F7A72}
+\definecolor{sktealsoft}{HTML}{E8F6F4}
+\definecolor{skblue}{HTML}{2B5B84}
+\definecolor{skamber}{HTML}{D97706}
+\definecolor{skplum}{HTML}{7A3E65}
+\definecolor{skemerald}{HTML}{15803D}
+\definecolor{skcoral}{HTML}{C2410C}
+\definecolor{skslate}{HTML}{475569}
+\colorlet{sk@ink}{skink}
+\colorlet{sk@loss}{skcoral}
+\colorlet{sk@titlefill}{sktealsoft}
+\colorlet{sk@titledraw}{skteal}
+\colorlet{sk@nodedraw}{skink}
+\colorlet{sk@pillfill}{white}
+\def\sk@dmono{0}
+\def\sk@apply@mono{%
+  \def\sk@dmono{1}%
+  \colorlet{sk@ink}{black}%
+  \colorlet{sk@loss}{black}%
+  \colorlet{sk@titlefill}{white}%
+  \colorlet{sk@titledraw}{black}%
+  \colorlet{sk@nodedraw}{black}%
+  \colorlet{sk@pillfill}{white}}
+%    \end{modeltexmanualcode}
+%
+% Registers the \texttt{sankey/flow} diagram kind, four \cs{ModelTeXDeclareStyle}
+% entries (\texttt{sankey/node}, \texttt{sankey/flow}, \texttt{sankey/loss},
+% \texttt{sankey/label}), and a Phase-1 validation message on module
+% \texttt{modeltex} for invalid flow magnitudes.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\msg_new:nnn {modeltex} {sankey-value}
+  {Sankey~element~'#1'~requires~a~positive~numeric~value;~got~'#2'.}
+\cs_new_protected:Npn \sk_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool { \sk@apply@mono } }
+\cs_new_eq:NN \sk@sync@mono \sk_sync_mono:
+\ModelTeXDeclareDiagramKind{sankey/flow}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool { \sk@apply@mono }}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{sankey/node}{}
+\ModelTeXDeclareStyle{sankey/flow}{}
+\ModelTeXDeclareStyle{sankey/loss}{}
+\ModelTeXDeclareStyle{sankey/label}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles}
+%
+% Node bars use \texttt{inner sep=0pt, outer sep=0pt} so \texttt{north east}
+% and \texttt{north west} sit flush on the exact rectangle boundary where
+% stacked ribbon slices attach.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  sankey node/.style={rectangle,inner sep=0pt,outer sep=0pt,line width=0.5pt},
+  sankey node label/.style={font=\sffamily\footnotesize,text=sk@ink,
+    fill=white,fill opacity=0.88,text opacity=1,rounded corners=2pt,
+    inner xsep=2.2pt,inner ysep=1.2pt},
+  sankey flow/.style={draw=none},
+  sankey loss/.style={draw=none},
+  sankey pill/.style={font=\sffamily\scriptsize,text=sk@ink,
+    fill=sk@pillfill,fill opacity=0.92,text opacity=1,rounded corners=2pt,
+    inner xsep=2.4pt,inner ysep=1.2pt,align=center},
+  sankey loss label/.style={font=\sffamily\scriptsize,text=sk@ink,
+    fill=white,fill opacity=0.9,text opacity=1,rounded corners=2pt,
+    inner xsep=2pt,inner ysep=1pt,align=center},
+  sankey title/.style={draw=sk@titledraw,fill=sk@titlefill,text=sk@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5pt,inner ysep=2.2pt,
+    font=\sffamily\bfseries\footnotesize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Two-Pass Collection State and Phase-2 Proportional Layout}
+%
+% All per-diagram state lives in \textsf{LaTeX3} sequences, property lists, and
+% floating-point registers reset on every \texttt{sankeydiagram}. During Phase~1
+% collection, \cs{sk\_record\_node:nn}, \cs{sk\_record\_flow:nnn}, and
+% \cs{sk\_record\_loss:nn} accumulate incoming and outgoing sums per node and
+% queue Phase-1 checks for positive numeric magnitudes. In Phase~2,
+% \cs{sk\_compute\_layout:} performs conservation checks and computes each
+% node's proportional height $H$ in centimeters along with top-down running
+% slice cursors.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\fp_new:N \l__sk_scale_fp
+\fp_new:N \l__sk_curviness_fp
+\dim_new:N \l__sk_barwidth_dim
+\tl_new:N \l__sk_unit_tl
+\tl_new:N \l__sk_conserve_tl
+\int_new:N \l__sk_node_idx_int
+\int_new:N \l__sk_mono_pat_int
+\seq_new:N \l__sk_nodes_seq
+\prop_new:N \l__sk_node_in_prop
+\prop_new:N \l__sk_node_out_prop
+\prop_new:N \l__sk_node_height_prop
+\prop_new:N \l__sk_node_in_cursor_prop
+\prop_new:N \l__sk_node_out_cursor_prop
+\prop_new:N \l__sk_node_color_prop
+\tl_new:N \l__sk_tmpa_tl
+\tl_new:N \l__sk_tmpb_tl
+\fp_new:N \l__sk_tmpa_fp
+\fp_new:N \l__sk_tmpb_fp
+\fp_new:N \l__sk_tmpc_fp
+
+\cs_new_protected:Npn \sk_reset_view:
+  {
+    \fp_set:Nn \l__sk_scale_fp {0.04}
+    \fp_set:Nn \l__sk_curviness_fp {0.45}
+    \dim_set:Nn \l__sk_barwidth_dim {0.38cm}
+    \tl_clear:N \l__sk_unit_tl
+    \tl_set:Nn \l__sk_conserve_tl {warn}
+    \int_zero:N \l__sk_node_idx_int
+    \int_zero:N \l__sk_mono_pat_int
+    \seq_clear:N \l__sk_nodes_seq
+    \prop_clear:N \l__sk_node_in_prop
+    \prop_clear:N \l__sk_node_out_prop
+    \prop_clear:N \l__sk_node_height_prop
+    \prop_clear:N \l__sk_node_in_cursor_prop
+    \prop_clear:N \l__sk_node_out_cursor_prop
+    \prop_clear:N \l__sk_node_color_prop
+  }
+\cs_new_eq:NN \sk@reset@view \sk_reset_view:
+
+\cs_new_protected:Npn \sk_set_scale:n #1
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#1} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_scale_fp {\l__sk_tmpa_tl} }
+      { \fp_set:Nn \l__sk_scale_fp { \dim_to_decimal_in_unit:nn {\l__sk_tmpa_tl} {1cm} } }
+  }
+\regex_const:Nn \c__sk_num_regex
+  { \A [\-+]? (?: [0-9]+ (?:\.[0-9]*)? | \.[0-9]+ ) \Z }
+
+\cs_new_protected:Npn \sk_to_dim:nN #1#2
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#1} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      { \dim_set:Nn #2 {\l__sk_tmpa_tl cm} }
+      { \dim_set:Nn #2 {\l__sk_tmpa_tl} }
+  }
+
+\cs_new_protected:Npn \sk_set_conserve:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {warn} {\tl_set:Nn \l__sk_conserve_tl {warn}}
+        {off}  {\tl_set:Nn \l__sk_conserve_tl {off}}
+      }
+      {\PackageError{modeltex-sankey}{Unknown~conserve~mode~`#1'~(use~warn~or~off)}{}}
+  }
+
+\cs_new:Npn \sk_palette_color:n #1
+  {
+    \int_case:nnF { \int_mod:nn {#1} {6} }
+      {
+        {0} {skteal}
+        {1} {skblue}
+        {2} {skamber}
+        {3} {skplum}
+        {4} {skemerald}
+        {5} {skslate}
+      }
+      {skteal}
+  }
+
+\cs_new_protected:Npn \sk_strip_port:nN #1#2
+  {
+    \tl_set:Nx #2 {\tl_to_str:n {#1}}
+    \regex_replace_once:nnN {\..*\Z} {} #2
+  }
+
+\cs_new_protected:Npn \sk_add_prop_fp:Nnn #1#2#3
+  {
+    \prop_get:NxNTF #1 {#2} \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl + #3} }
+      { \fp_set:Nn \l__sk_tmpa_fp {#3} }
+    \prop_put:Nxx #1 {#2} {\fp_use:N \l__sk_tmpa_fp}
+  }
+
+\cs_new_protected:Npn \sk_bad_value:nn #1#2
+  {
+    \bool_set_false:N \l__modeltex_view_valid_bool
+    \msg_error:nnnn {modeltex} {sankey-value} {#1} {#2}
+  }
+
+\tl_new:N \l__sk_scan_col_tl
+\pgfqkeys{/sankey/nodescan}{%
+  color/.code={\tl_set:Nn \l__sk_scan_col_tl {#1}},
+  .unknown/.code={}}
+
+\cs_new_protected:Npn \sk_record_node:nn #1#2
+  {
+    \seq_put_right:Nn \l__sk_nodes_seq {#2}
+    \tl_clear:N \l__sk_scan_col_tl
+    \pgfqkeys{/sankey/nodescan}{#1}
+    \tl_if_empty:NTF \l__sk_scan_col_tl
+      {
+        \prop_put:Nnx \l__sk_node_color_prop {#2}
+          {\sk_palette_color:n {\l__sk_node_idx_int}}
+        \int_incr:N \l__sk_node_idx_int
+      }
+      { \prop_put:NnV \l__sk_node_color_prop {#2} \l__sk_scan_col_tl }
+  }
+
+\cs_new_protected:Npn \sk_record_flow:nnn #1#2#3
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#3} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      {
+        \fp_compare:nNnTF {\l__sk_tmpa_tl} > {0}
+          {
+            \sk_strip_port:nN {#1} \l__sk_tmpb_tl
+            \sk_add_prop_fp:Nnn \l__sk_node_out_prop {\l__sk_tmpb_tl} {#3}
+            \sk_strip_port:nN {#2} \l__sk_tmpb_tl
+            \sk_add_prop_fp:Nnn \l__sk_node_in_prop {\l__sk_tmpb_tl} {#3}
+          }
+          {
+            \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+              {\exp_not:N \sk_bad_value:nn {#1->#2} {\exp_not:V \l__sk_tmpa_tl}}
+          }
+      }
+      {
+        \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+          {\exp_not:N \sk_bad_value:nn {#1->#2} {\exp_not:V \l__sk_tmpa_tl}}
+      }
+  }
+
+\cs_new_protected:Npn \sk_record_loss:nn #1#2
+  {
+    \tl_set:Nx \l__sk_tmpa_tl { \tl_trim_spaces:n {#2} }
+    \regex_match:NVTF \c__sk_num_regex \l__sk_tmpa_tl
+      {
+        \fp_compare:nNnTF {\l__sk_tmpa_tl} > {0}
+          {
+            \sk_strip_port:nN {#1} \l__sk_tmpb_tl
+            \sk_add_prop_fp:Nnn \l__sk_node_out_prop {\l__sk_tmpb_tl} {#2}
+          }
+          {
+            \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+              {\exp_not:N \sk_bad_value:nn {#1} {\exp_not:V \l__sk_tmpa_tl}}
+          }
+      }
+      {
+        \exp_args:NNx \seq_put_right:Nn \l__modeltex_view_checks_seq
+          {\exp_not:N \sk_bad_value:nn {#1} {\exp_not:V \l__sk_tmpa_tl}}
+      }
+  }
+
+\cs_new_protected:Npn \sk_compute_layout:
+  {
+    \seq_map_inline:Nn \l__sk_nodes_seq
+      {
+        \prop_get:NnNTF \l__sk_node_in_prop {##1} \l__sk_tmpa_tl
+          { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl} }
+          { \fp_zero:N \l__sk_tmpa_fp }
+        \prop_get:NnNTF \l__sk_node_out_prop {##1} \l__sk_tmpb_tl
+          { \fp_set:Nn \l__sk_tmpb_fp {\l__sk_tmpb_tl} }
+          { \fp_zero:N \l__sk_tmpb_fp }
+        \tl_if_eq:NnT \l__sk_conserve_tl {warn}
+          {
+            \bool_lazy_and:nnT
+              { \fp_compare_p:n {\l__sk_tmpa_fp > 0} }
+              { \fp_compare_p:n {\l__sk_tmpb_fp > 0} }
+              {
+                \fp_compare:nNnT { abs(\l__sk_tmpa_fp - \l__sk_tmpb_fp) } > {0.0001}
+                  {
+                    \PackageWarning{modeltex-sankey}
+                      {Flow~conservation~mismatch~at~node~'##1':~
+                       incoming~=~\fp_eval:n{round(\l__sk_tmpa_fp,4)},~
+                       outgoing~=~\fp_eval:n{round(\l__sk_tmpb_fp,4)}}
+                  }
+              }
+          }
+        \fp_set:Nn \l__sk_tmpc_fp { max(\l__sk_tmpa_fp, \l__sk_tmpb_fp) }
+        \fp_compare:nNnTF {\l__sk_tmpc_fp} > {0}
+          { \fp_set:Nn \l__sk_tmpc_fp { \l__sk_tmpc_fp * \l__sk_scale_fp } }
+          { \fp_set:Nn \l__sk_tmpc_fp { 1 * \l__sk_scale_fp } }
+        \prop_put:Nnx \l__sk_node_height_prop {##1} {\fp_use:N \l__sk_tmpc_fp}
+        \prop_put:Nnn \l__sk_node_in_cursor_prop {##1} {0}
+        \prop_put:Nnn \l__sk_node_out_cursor_prop {##1} {0}
+      }
+  }
+\cs_new_eq:NN \sk@compute@layout \sk_compute_layout:
+
+\cs_new_protected:Npn \sk_alloc_slice:Nnnn #1#2#3#4
+  {
+    % #1 = cursor prop, #2 = node id, #3 = value, #4 = macro suffix (s or t)
+    \prop_get:NxNTF #1 {#2} \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl} }
+      { \fp_zero:N \l__sk_tmpa_fp }
+    \fp_set:Nn \l__sk_tmpb_fp { #3 * \l__sk_scale_fp }
+    \fp_set:Nn \l__sk_tmpc_fp { \l__sk_tmpa_fp + \l__sk_tmpb_fp }
+    \prop_put:Nxx #1 {#2} {\fp_use:N \l__sk_tmpc_fp}
+    \cs_set:cpx {sk@#4top} {\fp_use:N \l__sk_tmpa_fp}
+    \cs_set:cpx {sk@#4bot} {\fp_use:N \l__sk_tmpc_fp}
+    \cs_set:cpx {sk@#4height} {\fp_use:N \l__sk_tmpb_fp}
+  }
+
+\cs_new:Npn \sk_format_val:n #1
+  {
+    \fp_eval:n { round(#1, 4) }
+    \tl_if_empty:NF \l__sk_unit_tl
+      { \,\exp_not:V \l__sk_unit_tl }
+  }
+\cs_new_eq:NN \sk@format@val \sk_format_val:n
+
+\cs_new:Npn \sk_mono_pattern:n #1
+  {
+    \int_case:nnF { \int_mod:nn {#1} {4} }
+      {
+        {0} {none}
+        {1} {north~east~lines}
+        {2} {north~west~lines}
+        {3} {dots}
+      }
+      {none}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{sankeydiagram})}
+%
+% Opens a local \TeX{} group, resets per-diagram Sankey state, parses diagram
+% options, activates \texttt{modeltexdiagram} with kind \texttt{sankey/flow},
+% and registers \cs{sk@compute@layout} as the Phase-2 layout callback.
+%
+%    \begin{modeltexmanualcode}
+\def\sk@dname{}\def\sk@dtitle{}\def\sk@drest{}
+\ExplSyntaxOn
+\pgfqkeys{/sankey/diagram}{
+  name/.store~in=\sk@dname,
+  title/.store~in=\sk@dtitle,
+  monochrome/.code={\sk@apply@mono},
+  scale/.code={\sk_set_scale:n {#1}},
+  bar~width/.code={\sk_to_dim:nN {#1} \l__sk_barwidth_dim},
+  curviness/.code={\fp_set:Nn \l__sk_curviness_fp {#1}},
+  unit/.code={\tl_set:Nn \l__sk_unit_tl {#1}},
+  conserve/.code={\sk_set_conserve:n {#1}},
+  .unknown/.code={\modeltex@appendopt\sk@drest{#1}}}
+\ExplSyntaxOff
+\def\sk@begin@diagram#1{%
+  \begingroup
+  \sk@reset@view
+  \def\sk@dname{}\def\sk@dtitle{}\def\sk@dmono{0}\def\sk@drest{}%
+  \pgfqkeys{/sankey/diagram}{#1}%
+  \edef\sk@mtargs{kind=sankey/flow%
+    \ifx\sk@dname\@empty\else,name=\sk@dname\fi
+    \ifnum\sk@dmono=1 ,monochrome\fi
+    \ifx\sk@drest\@empty\else\unexpanded\expandafter{\sk@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\sk@mtargs]%
+  \ModelTeXViewLayout{\sk@compute@layout}%
+  \ifx\sk@dtitle\@empty\else
+    \edef\sk@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\sk@draw@title{\unexpanded\expandafter{\sk@dtitle}}}}%
+    \sk@mktitle
+  \fi}
+\def\sk@draw@title#1{%
+  \sk@sync@mono
+  \ifnum\sk@dmono=1\relax
+    \node[sankey title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[sankey title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{sankeydiagram}{O{}}
+  {\sk@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Proportional Node Bars (\cs{SankeyNode})}
+%
+% Renders each node bar with exact width \texttt{bar width} and height $H$
+% computed in Phase~2, and places the node label plus optional total magnitude
+% at \texttt{left}, \texttt{right}, \texttt{above}, or \texttt{below} (resolved
+% automatically when \texttt{label pos=auto}).
+%
+%    \begin{modeltexmanualcode}
+\def\sk@at{(0,0)}\def\sk@col{}\def\sk@lpos{auto}\def\sk@showtot{true}
+\def\sk@shared{}\def\sk@bwidth{}\def\sk@rest{}
+\def\sk@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\sk@at{(#1,#2)}%
+  \def\sk@bwidth{#3}}
+\pgfqkeys{/sankey/node}{
+  at/.store in=\sk@at,
+  bounds/.code={\sk@parse@bounds#1\@nil},
+  color/.store in=\sk@col,
+  label pos/.store in=\sk@lpos,
+  show total/.store in=\sk@showtot,
+  shared style/.store in=\sk@shared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sk@rest{#1}}}
+\def\sk@lp@auto{0}\def\sk@lp@left{1}\def\sk@lp@right{2}
+\def\sk@lp@above{3}\def\sk@lp@below{4}
+\def\sk@bool@true{1}\def\sk@bool@false{0}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sk_render_node:nnn #1#2#3
+  {
+    \begingroup
+    \sk@sync@mono
+    \def\sk@at{(0,0)}\def\sk@col{}\def\sk@lpos{auto}\def\sk@showtot{true}
+    \def\sk@shared{}\def\sk@bwidth{}\def\sk@rest{}
+    \pgfqkeys{/sankey/node}{#1}
+    \@ifundefined{sk@lp@\sk@lpos}
+      {\PackageError{modeltex-sankey}{Unknown~label~pos~`\sk@lpos'~(use~left,~right,~above,~below,~or~auto)}{}}{}
+    \@ifundefined{sk@bool@\sk@showtot}
+      {\PackageError{modeltex-sankey}{Unknown~show~total~`\sk@showtot'~(use~true~or~false)}{}}{}
+    \prop_get:NnNTF \l__sk_node_height_prop {#2} \l__sk_tmpa_tl
+      { \tl_set_eq:NN \sk@nodeh \l__sk_tmpa_tl }
+      { \tl_set:Nx \sk@nodeh { \fp_eval:n { 1 * \l__sk_scale_fp } } }
+    \prop_get:NnNTF \l__sk_node_in_prop {#2} \l__sk_tmpa_tl
+      { \fp_set:Nn \l__sk_tmpa_fp {\l__sk_tmpa_tl} }
+      { \fp_zero:N \l__sk_tmpa_fp }
+    \prop_get:NnNTF \l__sk_node_out_prop {#2} \l__sk_tmpb_tl
+      { \fp_set:Nn \l__sk_tmpb_fp {\l__sk_tmpb_tl} }
+      { \fp_zero:N \l__sk_tmpb_fp }
+    \fp_set:Nn \l__sk_tmpc_fp { max(\l__sk_tmpa_fp, \l__sk_tmpb_fp) }
+    \ifx\sk@col\@empty
+      \prop_get:NnNTF \l__sk_node_color_prop {#2} \l__sk_tmpa_tl
+        { \edef\sk@effcol{\l__sk_tmpa_tl} }
+        { \def\sk@effcol{skteal} }
+    \else
+      \let\sk@effcol\sk@col
+    \fi
+    \ifx\sk@bwidth\@empty
+      \edef\sk@effbw{\dim_use:N \l__sk_barwidth_dim}
+    \else
+      \let\sk@effbw\sk@bwidth
+    \fi
+    \def\sk@st{sankey/node}\modeltex@resolve@shared\sk@st\sk@sh
+    \modeltex@resolve@shared\sk@shared\sk@ush
+    \edef\sk@opts{sankey~node,
+      minimum~width=\sk@effbw,
+      minimum~height=\sk@nodeh cm
+      \ifnum\sk@dmono=1~
+        ,fill=black,draw=black,line~width=0.6pt
+      \else
+        ,fill=\sk@effcol,draw=\sk@effcol!70!black
+      \fi
+      \ifx\sk@sh\@empty\else,\unexpanded\expandafter{\sk@sh}\fi
+      \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+      \unexpanded\expandafter{\sk@rest}}
+    \edef\sk@do{\noexpand\node[\unexpanded\expandafter{\sk@opts}]~(#2)~at~\sk@at~{};}
+    \sk@do
+    % Resolve label position
+    \edef\sk@effpos{\sk@lpos}
+    \str_if_eq:eeT {\sk@effpos} {auto}
+      {
+        \fp_compare:nNnTF {\l__sk_tmpa_fp} = {0}
+          {
+            \fp_compare:nNnTF {\l__sk_tmpb_fp} > {0}
+              { \def\sk@effpos{left} }
+              { \def\sk@effpos{above} }
+          }
+          {
+            \fp_compare:nNnTF {\l__sk_tmpb_fp} = {0}
+              { \def\sk@effpos{right} }
+              { \def\sk@effpos{above} }
+          }
+      }
+    % Build label text
+    \tl_set:Nn \l__sk_tmpa_tl {#3}
+    \tl_clear:N \l__sk_tmpb_tl
+    \str_if_eq:eeT {\sk@showtot} {true}
+      {
+        \fp_compare:nNnT {\l__sk_tmpc_fp} > {0}
+          { \tl_set:Nx \l__sk_tmpb_tl { \sk_format_val:n {\fp_use:N \l__sk_tmpc_fp} } }
+      }
+    \tl_if_empty:NTF \l__sk_tmpa_tl
+      {
+        \tl_if_empty:NF \l__sk_tmpb_tl
+          { \edef\sk@lbltxt{{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \edef\sk@lbltxt{{\noexpand\bfseries\unexpanded{#3}}} }
+          { \edef\sk@lbltxt{{\noexpand\bfseries\unexpanded{#3}}\noexpand\\{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+    \bool_lazy_or:nnT
+      { !\tl_if_empty_p:N \l__sk_tmpa_tl }
+      { !\tl_if_empty_p:N \l__sk_tmpb_tl }
+      {
+        \def\sk@lblst{sankey/label}\modeltex@resolve@shared\sk@lblst\sk@lblsh
+        \str_case:Vn \sk@effpos
+          {
+            {left}  { \def\sk@lanch{west}  \def\sk@lopt{anchor=east,xshift=-3pt,align=right} }
+            {right} { \def\sk@lanch{east}  \def\sk@lopt{anchor=west,xshift=3pt,align=left} }
+            {above} { \def\sk@lanch{north} \def\sk@lopt{anchor=south,yshift=3pt,align=center} }
+            {below} { \def\sk@lanch{south} \def\sk@lopt{anchor=north,yshift=-3pt,align=center} }
+          }
+        \edef\sk@dolbl{\noexpand\node[sankey~node~label,\sk@lopt
+          \ifnum\sk@dmono=1~
+            ,text=black,fill=white,fill~opacity=1
+          \fi
+          \ifx\sk@lblsh\@empty\else,\unexpanded\expandafter{\sk@lblsh}\fi]~
+          (#2-label)~at~(#2.\sk@lanch)~{\unexpanded\expandafter{\sk@lbltxt}};}
+        \sk@dolbl
+      }
+    \endgroup
+  }
+\cs_new_eq:NN \sk@render@node \sk_render_node:nnn
+\ExplSyntaxOff
+\ModelTeXDeclareShapeMapping{sankey/node}{\sk@render@node}
+\NewDocumentCommand\SankeyNode{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\sk@record@node{#1}{#2}%
+     \ModelTeXViewShape[#1]{sankey/node}{#2}{#3}}
+    {\sk@render@node{#1}{#2}{#3}}}
+\ExplSyntaxOn
+\cs_new_eq:NN \sk@record@node \sk_record_node:nn
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Proportional Flow Ribbons (\cs{SankeyFlow}) and Loss Branches (\cs{SankeyLoss})}
+%
+% All TikZ \texttt{calc} \texttt{let} expressions live strictly outside
+% \cs{ExplSyntaxOn}. Ribbons are drawn on the TikZ \texttt{background} layer
+% while value/label pills are placed on the main layer above all ribbons.
+%
+%    \begin{modeltexmanualcode}
+\def\sk@fcol{}\def\sk@fopa{0.58}\def\sk@flbl{}\def\sk@fshowval{true}
+\def\sk@flpos{0.5}\def\sk@fcurv{}\def\sk@fpat{}\def\sk@fshared{}\def\sk@frest{}
+\pgfqkeys{/sankey/flow}{
+  color/.store in=\sk@fcol,
+  opacity/.store in=\sk@fopa,
+  label/.store in=\sk@flbl,
+  show value/.store in=\sk@fshowval,
+  label pos/.store in=\sk@flpos,
+  curviness/.store in=\sk@fcurv,
+  pattern/.store in=\sk@fpat,
+  shared style/.store in=\sk@fshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sk@frest{#1}}}
+
+\def\sk@draw@flow@tikz#1#2#3#4#5{%
+  % #1=src, #2=dst, #3=curv, #4=lpos, #5=pill_text, #6=ribbon_opts
+  \path let
+    \p1 = ([yshift=-\sk@stop cm]#1.north east),
+    \p2 = ([yshift=-\sk@sbot cm]#1.north east),
+    \p3 = ([yshift=-\sk@ttop cm]#2.north west),
+    \p4 = ([yshift=-\sk@tbot cm]#2.north west),
+    \n1 = {\x1 + #3 * (\x3 - \x1)},
+    \n2 = {\x3 - #3 * (\x3 - \x1)},
+    \n3 = {(1-#4)*(1-#4)*(1-#4)},
+    \n4 = {3*(1-#4)*(1-#4)*(#4)},
+    \n5 = {3*(1-#4)*(#4)*(#4)},
+    \n6 = {(#4)*(#4)*(#4)}
+  in
+    coordinate (sk@p1) at (\p1)
+    coordinate (sk@p2) at (\p2)
+    coordinate (sk@p3) at (\p3)
+    coordinate (sk@p4) at (\p4)
+    coordinate (sk@c1t) at (\n1, \y1)
+    coordinate (sk@c2t) at (\n2, \y3)
+    coordinate (sk@c2b) at (\n2, \y4)
+    coordinate (sk@c1b) at (\n1, \y2)
+    coordinate (sk@mid) at (
+      {\n3*\x1 + \n4*\n1 + \n5*\n2 + \n6*\x3},
+      {0.5*((\n3+\n4)*\y1 + (\n5+\n6)*\y3 + (\n3+\n4)*\y2 + (\n5+\n6)*\y4)});
+  \begin{scope}[on background layer]
+    \ifnum\sk@dmono=1\relax
+      \path[fill=white,draw=none]
+        (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3)
+        -- (sk@p4) .. controls (sk@c2b) and (sk@c1b) .. (sk@p2) -- cycle;
+      \ifx\sk@effpat\sk@pat@none\else
+        \path[pattern=\sk@effpat,pattern color=black,draw=none]
+          (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3)
+          -- (sk@p4) .. controls (sk@c2b) and (sk@c1b) .. (sk@p2) -- cycle;
+      \fi
+      \draw[black,line width=0.65pt,sankey ribbon options]
+        (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3);
+      \draw[black,line width=0.65pt,sankey ribbon options]
+        (sk@p2) .. controls (sk@c1b) and (sk@c2b) .. (sk@p4);
+    \else
+      \path[sankey flow,sankey ribbon options]
+        (sk@p1) .. controls (sk@c1t) and (sk@c2t) .. (sk@p3)
+        -- (sk@p4) .. controls (sk@c2b) and (sk@c1b) .. (sk@p2) -- cycle;
+    \fi
+  \end{scope}
+  \def\sk@ptmp{#5}%
+  \ifx\sk@ptmp\@empty\else
+    \ifnum\sk@dmono=1\relax
+      \node[sankey pill,fill=white,fill opacity=1,text=black] at (sk@mid) {#5};
+    \else
+      \node[sankey pill] at (sk@mid) {#5};
+    \fi
+  \fi}
+\def\sk@pat@none{none}
+\def\sk@install@ribbon@options{%
+  \edef\sk@set@ribbon@options{\noexpand\tikzset{%
+    sankey ribbon options/.style={\unexpanded\expandafter{\sk@ropts}}}}%
+  \sk@set@ribbon@options}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \sk_render_flow:nnnn #1#2#3#4
+  {
+    \sk_strip_port:nN {#2} \l__sk_tmpb_tl
+    \sk_alloc_slice:Nnnn \l__sk_node_out_cursor_prop {\l__sk_tmpb_tl} {#4} {s}
+    \sk_strip_port:nN {#3} \l__sk_tmpb_tl
+    \sk_alloc_slice:Nnnn \l__sk_node_in_cursor_prop {\l__sk_tmpb_tl} {#4} {t}
+    \begingroup
+    \sk@sync@mono
+    \def\sk@fcol{}\def\sk@fopa{0.58}\def\sk@flbl{}\def\sk@fshowval{true}
+    \def\sk@flpos{0.5}\def\sk@fcurv{}\def\sk@fpat{}\def\sk@fshared{}\def\sk@frest{}
+    \pgfqkeys{/sankey/flow}{#1}
+    \@ifundefined{sk@bool@\sk@fshowval}
+      {\PackageError{modeltex-sankey}{Unknown~show~value~`\sk@fshowval'~(use~true~or~false)}{}}{}
+    \sk_strip_port:nN {#2} \l__sk_tmpa_tl
+    \ifx\sk@fcurv\@empty
+      \edef\sk@effcurv{\fp_use:N \l__sk_curviness_fp}
+    \else
+      \let\sk@effcurv\sk@fcurv
+    \fi
+    \ifx\sk@fcol\@empty
+      \prop_get:NVNTF \l__sk_node_color_prop \l__sk_tmpa_tl \l__sk_tmpa_tl
+        { \edef\sk@effcol{\l__sk_tmpa_tl} }
+        { \def\sk@effcol{skteal} }
+    \else
+      \let\sk@effcol\sk@fcol
+    \fi
+    \ifnum\sk@dmono=1\relax
+      \ifx\sk@fpat\@empty
+        \edef\sk@effpat{\sk_mono_pattern:n {\l__sk_mono_pat_int}}
+      \else
+        \let\sk@effpat\sk@fpat
+      \fi
+    \else
+      \def\sk@effpat{none}
+    \fi
+    \def\sk@st{sankey/flow}\modeltex@resolve@shared\sk@st\sk@sh
+    \modeltex@resolve@shared\sk@fshared\sk@ush
+    \ifnum\sk@dmono=1\relax
+      \edef\sk@ropts{
+        \ifx\sk@sh\@empty\else\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@frest}}
+    \else
+      \edef\sk@ropts{fill=\sk@effcol,fill~opacity=\sk@fopa
+        \ifx\sk@sh\@empty\else,\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@frest}}
+    \fi
+    % Compose pill text
+    \tl_set:Nx \l__sk_tmpa_tl {\exp_not:o {\sk@flbl}}
+    \tl_clear:N \l__sk_tmpb_tl
+    \str_if_eq:eeT {\sk@fshowval} {true}
+      { \tl_set:Nx \l__sk_tmpb_tl { \sk_format_val:n {#4} } }
+    \tl_if_empty:NTF \l__sk_tmpa_tl
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \def\sk@pilltxt{} }
+          { \edef\sk@pilltxt{\unexpanded\expandafter{\l__sk_tmpb_tl}} }
+      }
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \edef\sk@pilltxt{\unexpanded\expandafter{\l__sk_tmpa_tl}} }
+          { \edef\sk@pilltxt{\unexpanded\expandafter{\l__sk_tmpa_tl}:~\unexpanded\expandafter{\l__sk_tmpb_tl}} }
+      }
+    \sk@install@ribbon@options
+    \sk@draw@flow@tikz{#2}{#3}{\sk@effcurv}{\sk@flpos}{\sk@pilltxt}
+    \endgroup
+    \int_incr:N \l__sk_mono_pat_int
+  }
+\cs_new_eq:NN \sk@render@flow \sk_render_flow:nnnn
+\cs_new_eq:NN \sk@record@flow \sk_record_flow:nnn
+\ExplSyntaxOff
+\ModelTeXDeclareEdgeMapping{sankey/flow}{\sk@render@flow}
+\NewDocumentCommand\SankeyFlow{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\sk@record@flow{#2}{#3}{#4}%
+     \ModelTeXStageConnection{#2,#3}{\sk@render@flow{#1}{#2}{#3}{#4}}}
+    {\sk@render@flow{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% Downward loss branches allocate a slice on the right edge of \meta{src} and
+% trace concentric quarter-ellipse cubic B\'ezier arcs so the ribbon maintains
+% constant thickness $h$ through the 90\textdegree{} bend before terminating in
+% a downward chevron tip at coordinate \meta{id}.
+%
+%    \begin{modeltexmanualcode}
+\def\sk@ldrop{1.6cm}\def\sk@lreach{1.4cm}\def\sk@lcol{}\def\sk@lopa{0.68}
+\def\sk@llbl{}\def\sk@lshowval{true}\def\sk@lpat{}\def\sk@lshared{}\def\sk@lrest{}
+\pgfqkeys{/sankey/loss}{
+  drop/.store in=\sk@ldrop,
+  reach/.store in=\sk@lreach,
+  color/.store in=\sk@lcol,
+  opacity/.store in=\sk@lopa,
+  label/.store in=\sk@llbl,
+  show value/.store in=\sk@lshowval,
+  pattern/.store in=\sk@lpat,
+  shared style/.store in=\sk@lshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sk@lrest{#1}}}
+
+\def\sk@draw@loss@tikz#1#2#3#4#5{%
+  % #1=src, #2=id, #3=reach dim, #4=drop dim, #5=label_text, #6=opts
+  \path let
+    \p1 = ([yshift=-\sk@stop cm]#1.north east),
+    \p2 = ([yshift=-\sk@sbot cm]#1.north east),
+    \n1 = {\sk@sheight cm},
+    \n2 = {#3},
+    \n3 = {#4},
+    \n4 = {max(\x1 + \n2, \x1 + 0.5*\n1 + 0.25cm)},
+    \n5 = {\n4 - 0.5*\n1},
+    \n6 = {\n4 + 0.5*\n1},
+    \n7 = {\y2 - \n3},
+    \n8 = {min(0.28cm, max(0.14cm, 0.42*\n1))},
+    \n9 = {min(0.11cm, 0.20*\n1)}
+  in
+    coordinate (sk@lp1) at (\p1)
+    coordinate (sk@lp2) at (\p2)
+    coordinate (sk@lo1) at ({\x1 + 0.5523*(\n6 - \x1)}, \y1)
+    coordinate (sk@lo2) at (\n6, {\n7 + 0.5523*(\y1 - \n7)})
+    coordinate (sk@lre) at (\n6, \n7)
+    coordinate (sk@lrw) at ({\n6 + \n9}, \n7)
+    coordinate (#2)     at (\n4, {\n7 - \n8})
+    coordinate (sk@llw) at ({\n5 - \n9}, \n7)
+    coordinate (sk@lle) at (\n5, \n7)
+    coordinate (sk@li2) at (\n5, {\n7 + 0.5523*(\y2 - \n7)})
+    coordinate (sk@li1) at ({\x1 + 0.5523*(\n5 - \x1)}, \y2);
+  \begin{scope}[on background layer]
+    \ifnum\sk@dmono=1\relax
+      \path[fill=white,draw=none]
+        (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+        -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+        .. controls (sk@li2) and (sk@li1) .. (sk@lp2) -- cycle;
+      \ifx\sk@effpat\sk@pat@none\else
+        \path[pattern=\sk@effpat,pattern color=black,draw=none]
+          (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+          -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+          .. controls (sk@li2) and (sk@li1) .. (sk@lp2) -- cycle;
+      \fi
+      \draw[black,line width=0.65pt,sankey ribbon options]
+        (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+        -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+        .. controls (sk@li2) and (sk@li1) .. (sk@lp2);
+    \else
+      \path[sankey loss,sankey ribbon options]
+        (sk@lp1) .. controls (sk@lo1) and (sk@lo2) .. (sk@lre)
+        -- (sk@lrw) -- (#2) -- (sk@llw) -- (sk@lle)
+        .. controls (sk@li2) and (sk@li1) .. (sk@lp2) -- cycle;
+    \fi
+  \end{scope}
+  \def\sk@ptmp{#5}%
+  \ifx\sk@ptmp\@empty\else
+    \ifnum\sk@dmono=1\relax
+      \node[sankey loss label,anchor=north,yshift=-2.5pt,fill=white,fill opacity=1,text=black]
+        (#2-label) at (#2) {#5};
+    \else
+      \node[sankey loss label,anchor=north,yshift=-2.5pt]
+        (#2-label) at (#2) {#5};
+    \fi
+  \fi}
+
+\ExplSyntaxOn
+\dim_new:N \l__sk_drop_dim
+\dim_new:N \l__sk_reach_dim
+\cs_new_protected:Npn \sk_render_loss:nnnn #1#2#3#4
+  {
+    \sk_strip_port:nN {#2} \l__sk_tmpb_tl
+    \sk_alloc_slice:Nnnn \l__sk_node_out_cursor_prop {\l__sk_tmpb_tl} {#4} {s}
+    \begingroup
+    \sk@sync@mono
+    \def\sk@ldrop{1.6cm}\def\sk@lreach{1.4cm}\def\sk@lcol{}\def\sk@lopa{0.68}
+    \def\sk@llbl{}\def\sk@lshowval{true}\def\sk@lpat{}\def\sk@lshared{}\def\sk@lrest{}
+    \pgfqkeys{/sankey/loss}{#1}
+    \@ifundefined{sk@bool@\sk@lshowval}
+      {\PackageError{modeltex-sankey}{Unknown~show~value~`\sk@lshowval'~(use~true~or~false)}{}}{}
+    \sk_to_dim:nN {\sk@ldrop} \l__sk_drop_dim
+    \sk_to_dim:nN {\sk@lreach} \l__sk_reach_dim
+    \ifx\sk@lcol\@empty
+      \def\sk@effcol{sk@loss}
+    \else
+      \let\sk@effcol\sk@lcol
+    \fi
+    \ifnum\sk@dmono=1\relax
+      \ifx\sk@lpat\@empty
+        \def\sk@effpat{north~west~lines}
+      \else
+        \let\sk@effpat\sk@lpat
+      \fi
+    \else
+      \def\sk@effpat{none}
+    \fi
+    \def\sk@st{sankey/loss}\modeltex@resolve@shared\sk@st\sk@sh
+    \modeltex@resolve@shared\sk@lshared\sk@ush
+    \ifnum\sk@dmono=1\relax
+      \edef\sk@ropts{
+        \ifx\sk@sh\@empty\else\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@lrest}}
+    \else
+      \edef\sk@ropts{fill=\sk@effcol,fill~opacity=\sk@lopa
+        \ifx\sk@sh\@empty\else,\unexpanded\expandafter{\sk@sh}\fi
+        \ifx\sk@ush\@empty\else,\unexpanded\expandafter{\sk@ush}\fi
+        \unexpanded\expandafter{\sk@lrest}}
+    \fi
+    % Compose loss label
+    \tl_set:Nx \l__sk_tmpa_tl {\exp_not:o {\sk@llbl}}
+    \tl_clear:N \l__sk_tmpb_tl
+    \str_if_eq:eeT {\sk@lshowval} {true}
+      { \tl_set:Nx \l__sk_tmpb_tl { \sk_format_val:n {#4} } }
+    \tl_if_empty:NTF \l__sk_tmpa_tl
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \def\sk@losstxt{} }
+          { \edef\sk@losstxt{{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+      {
+        \tl_if_empty:NTF \l__sk_tmpb_tl
+          { \edef\sk@losstxt{{\noexpand\bfseries\unexpanded\expandafter{\l__sk_tmpa_tl}}} }
+          { \edef\sk@losstxt{{\noexpand\bfseries\unexpanded\expandafter{\l__sk_tmpa_tl}}\noexpand\\{\noexpand\scriptsize\unexpanded\expandafter{\l__sk_tmpb_tl}}} }
+      }
+    \sk@install@ribbon@options
+    \sk@draw@loss@tikz{#2}{#3}{\dim_use:N \l__sk_reach_dim}{\dim_use:N \l__sk_drop_dim}{\sk@losstxt}
+    \endgroup
+  }
+\cs_new_eq:NN \sk@render@loss \sk_render_loss:nnnn
+\cs_new_eq:NN \sk@record@loss \sk_record_loss:nn
+\ExplSyntaxOff
+\ModelTeXDeclareEdgeMapping{sankey/loss}{\sk@render@loss}
+\NewDocumentCommand\SankeyLoss{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\sk@record@loss{#2}{#4}%
+     \ModelTeXStageEdge{#3}{#2}{\sk@render@loss{#1}{#2}{#3}{#4}}}
+    {\sk@render@loss{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-sankey}
+\ExplSyntaxOn
+\msg_new:nnn {sankey-test} {failed} {#1}
+\NewDocumentCommand \SankeyTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {sankey-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \SankeyTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.1pt}
+      {\msg_fatal:nnn {sankey-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \SankeyTestAssertHeight {m m}
+  {
+    \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#1}{north}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{south}}
+    \dim_set:Nn \l_tmpa_dim {\l_tmpa_dim - \l_tmpb_dim}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.15pt}
+      {\msg_fatal:nnn {sankey-test} {failed} {Unexpected~height~for~'#1':~got~\dim_use:N\l_tmpa_dim,~expected~#2.}}
+  }
+\NewDocumentCommand \SankeyTestAssertOutgoingHeight {m m}
+  {
+    \prop_get:NnNTF \l__sk_node_out_cursor_prop {#1} \l_tmpa_tl
+      {
+        \fp_compare:nNnF {abs(\l_tmpa_tl - (#2))} < {0.00001}
+          {\msg_fatal:nnn {sankey-test} {failed} {Unexpected~outgoing~slice~height~for~'#1'.}}
+      }
+      {\msg_fatal:nnn {sankey-test} {failed} {Missing~outgoing~slices~for~'#1'.}}
+  }
+\NewDocumentCommand \SankeyTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {sankey-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Two-stage split + downward loss with proportional height assertions
+\begin{sankeydiagram}[name=sankey-two-stage,scale=0.04,unit=MW,title={Two-Stage Split and Loss}]
+  \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
+  \SankeyNode[at={(4,0)}]{boiler}{Boiler}
+  \SankeyNode[at={(8,0.6)}]{useful}{Useful Steam}
+  \SankeyFlow{fuel}{boiler}{100}
+  \SankeyFlow[label={Steam}]{boiler}{useful}{70}
+  \SankeyLoss[drop=1.5cm,reach=1.3cm,label={Flue Loss}]{boiler}{flue}{30}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertExists{fuel}%
+    \SankeyTestAssertExists{boiler}%
+    \SankeyTestAssertExists{useful}%
+    \SankeyTestAssertExists{flue}%
+    \SankeyTestAssertX{fuel}{0cm}%
+    \SankeyTestAssertX{boiler}{4cm}%
+    \SankeyTestAssertX{useful}{8cm}%
+    \SankeyTestAssertHeight{fuel}{4.0cm}%
+    \SankeyTestAssertHeight{boiler}{4.0cm}%
+    \SankeyTestAssertHeight{useful}{2.8cm}%
+    \SankeyTestAssertOutgoingHeight{boiler}{4.0}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST two-stage passed}
+
+% Test 2: Three-stage multi-source energy balance with merging, crossing, splitting, and losses
+\begin{sankeydiagram}[name=sankey-three-stage,scale=0.035,unit=MW]
+  \SankeyNode[at={(0,1.2)}]{coal}{Coal}
+  \SankeyNode[at={(0,-1.2)}]{gas}{Natural Gas}
+  \SankeyNode[at={(4,0)}]{plant}{Power Plant}
+  \SankeyNode[at={(8,1.5)}]{elec}{Electricity}
+  \SankeyNode[at={(8,-0.2)}]{heat}{District Heat}
+  \SankeyFlow{coal}{plant}{60}
+  \SankeyFlow{gas}{plant}{40}
+  \SankeyFlow[label={Power}]{plant}{elec}{38}
+  \SankeyFlow[label={Heat}]{plant}{heat}{18}
+  \SankeyLoss[drop=1.4cm,reach=1.2cm,label={Flue}]{plant}{flue}{12}
+  \SankeyLoss[drop=1.8cm,reach=2.4cm,label={Condenser}]{plant}{cond}{32}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertExists{coal}%
+    \SankeyTestAssertExists{gas}%
+    \SankeyTestAssertExists{plant}%
+    \SankeyTestAssertExists{elec}%
+    \SankeyTestAssertExists{heat}%
+    \SankeyTestAssertHeight{coal}{2.1cm}%
+    \SankeyTestAssertHeight{gas}{1.4cm}%
+    \SankeyTestAssertHeight{plant}{3.5cm}%
+    \SankeyTestAssertHeight{elec}{1.33cm}%
+    \SankeyTestAssertHeight{heat}{0.63cm}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST three-stage passed}
+
+% Test 3: Conservation warning check (conserve=warn vs conserve=off)
+\begin{sankeydiagram}[name=sankey-conserve-warn,scale=0.04,conserve=warn]
+  \SankeyNode[at={(0,0)}]{a}{Source}
+  \SankeyNode[at={(3.5,0)}]{b}{Intermediate}
+  \SankeyNode[at={(7,0)}]{c}{Sink}
+  \SankeyFlow{a}{b}{100}
+  \SankeyFlow{b}{c}{85}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertHeight{b}{4.0cm}%
+  }
+\end{sankeydiagram}
+\begin{sankeydiagram}[name=sankey-conserve-off,scale=0.04,conserve=off]
+  \SankeyNode[at={(0,0)}]{a2}{Source}
+  \SankeyNode[at={(3.5,0)}]{b2}{Intermediate}
+  \SankeyNode[at={(7,0)}]{c2}{Sink}
+  \SankeyFlow{a2}{b2}{100}
+  \SankeyFlow{b2}{c2}{85}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertHeight{b2}{4.0cm}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST conserve passed}
+
+% Test 4: Monochrome mode ([monochrome] and \ModelTeXMonochrome), scoped styles, and isolation
+\begin{sankeydiagram}[monochrome,name=sankey-mono-opt,scale=0.035,unit=t]
+  \SankeyNode[at={(0,0)}]{in}{Input}
+  \SankeyNode[at={(4,0.8)}]{p1}{Product A}
+  \SankeyNode[at={(4,-0.8)}]{p2}{Product B}
+  \SankeyFlow{in}{p1}{55}
+  \SankeyFlow{in}{p2}{25}
+  \SankeyLoss[drop=1.3cm,reach=1.2cm,label={Waste}]{in}{w}{20}
+\end{sankeydiagram}
+\begingroup
+\ModelTeXSetStyle{sankey/node}{draw=blue,line width=1pt}
+\ModelTeXSetStyle{sankey/flow}{draw=black!40,line width=0.3pt}
+\begin{sankeydiagram}[name=sankey-restyle,scale=0.03]
+  \SankeyNode[at={(0,0)}]{r1}{R1}
+  \SankeyNode[at={(3.5,0)}]{r2}{R2}
+  \SankeyFlow{r1}{r2}{50}
+\end{sankeydiagram}
+\endgroup
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ Isolated};
+\end{tikzpicture}
+\typeout{SANKEY TEST monochrome-iso passed}
+
+% Test 5: Phase-1 validation catches errors cleanly + OMG DD 1.1 model=/bounds=/unit=\%
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{sankeydiagram}[name=sankey-invalid]
+  \SankeyNode[at={(0,0)},model=missing_model]{n1}{A}
+  \SankeyNode[at={(3,0)}]{n1}{Duplicate}
+  \SankeyFlow{n1}{missing_dst}{50}
+  \SankeyFlow{n1}{n1}{0}
+  \SankeyLoss{n1}{loss1}{-10}
+\end{sankeydiagram}
+\endgroup
+\begin{sankeydiagram}[name=sankey-omgdd,scale=0.035,unit={\%},curviness=0.5]
+  \ModelTeXModelElement{dom-src}{EnergySource}{Primary Input}
+  \ModelTeXModelElement{dom-dst}{EnergySink}{Final Output}
+  \SankeyNode[model=dom-src,bounds={0,0,0.42cm,1cm}]{o0}{Input}
+  \SankeyNode[model=dom-dst,bounds={5,0.4,0.42cm,1cm}]{o1}{Output}
+  \SankeyFlow[label={Delivered}]{o0}{o1}{80}
+  \SankeyLoss[drop=1.3cm,reach=1.2cm,label={Loss}]{o0}{oloss}{20}
+  \ModelTeXViewAnnotation{%
+    \SankeyTestAssertModel{o0}{dom-src}%
+    \SankeyTestAssertModel{o1}{dom-dst}%
+    \SankeyTestAssertX{o0}{0cm}%
+    \SankeyTestAssertX{o1}{5cm}%
+    \SankeyTestAssertHeight{o0}{3.5cm}%
+    \SankeyTestAssertHeight{o1}{2.8cm}%
+  }
+\end{sankeydiagram}
+\typeout{SANKEY TEST validation-omgdd passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

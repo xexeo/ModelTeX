@@ -1,0 +1,239 @@
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-table-basic}
+\newcount\TBViewCount
+\AddToHook{env/modeltexview/begin}{\global\advance\TBViewCount by 1}
+\begin{document}
+\begin{tablebasic}
+  \TableColumns{Metric,Target,Status}
+  \TableRow{Availability,99.9\%,Met}
+  \TableRow{Latency,50\,ms,Watch}
+\end{tablebasic}\par
+\ifnum\TBViewCount=0\else
+  \PackageError{modeltex-table-basic-tests}{Native table opened a view}{}
+\fi
+\typeout{TABLE-BASIC TEST 1 minimal passed}
+
+\begin{tablebasic}[rules=grid,stub,corner=Event]
+  \TableHeaderGroup{When}{1}
+  \TableHeaderGroup{Who}{2}
+  \TableHeaderRow{Code,Lead,Support}
+  \TableColumns{Date,Owner,Reviewer}
+  \TableMatrixRow{Order}{2026-12-25,Alice,Bob}
+\end{tablebasic}\par
+\typeout{TABLE-BASIC TEST 2 headers passed}
+
+\begin{tablebasic}[rules=grid,stub,corner=Module]
+  \TableHeaderGroup{Design}{2}
+  \TableHeaderGroup{Ops}{1}
+  \TableColumns{Owner,Review,SLA}
+  \TableMatrixRow{Core}{{\TableCell[rowspan=2,fill=mttbHighlight]{Platform}},
+    {\TableCell[colspan=2]{Pending review}}}
+  \TableMatrixRow{API}{Approved,99.9\%}
+  \TableMatrixRow{Audit}{SecOps,Done,99.5\%}
+\end{tablebasic}\par
+\typeout{TABLE-BASIC TEST 3 spans passed}
+
+\begin{tablebasic}[rules=booktabs,striped,title={Area Grid},footnote={Footnote check.}]
+  \TableColumns[align=l]{A,B,C,D}
+  \TableArea{banner}{1,1,1,2}
+  \TableArea{tall}{1,4,2,4}
+  \TableCell[area=banner,bold,fill=mttbHead]{Merged Banner}
+  \TableCell[row=1,col=3]{Top C}
+  \TableCell[area=tall,align=c,valign=m,fill=mttbAccent]{Tall}
+  \TableCell[row=2,col=1]{R2C1}
+  \TableCell[row=2,col=2]{R2C2}
+  \TableCell[row=2,col=3]{R2C3}
+\end{tablebasic}\par
+\typeout{TABLE-BASIC TEST 4 areas passed}
+
+\begin{tablebasic}[multipage,caption={Multipage Test},label={tab:mp},rules=booktabs]
+  \TableColumns[align=l]{ID,Item}
+  \TableFoot{\multicolumn{2}{@{}l}{\footnotesize Footer line}}
+  \TableRow{1,First}
+  \TableRow{2,Second}
+\end{tablebasic}\par
+\ifnum\TBViewCount=0\else
+  \PackageError{modeltex-table-basic-tests}{Multipage table opened a view}{}
+\fi
+\typeout{TABLE-BASIC TEST 5 multipage passed}
+
+\begin{tablebasic}[id=tb-qfd,rules=grid,stub,corner=Need,
+    stub width=28mm,col width=20mm,row height=10mm,valign=m,tabcolsep=4pt,arraystretch=1]
+  \TableColumns{C1,C2,C3}
+  \TableMatrixRow{R1}{9,3,1}
+  \TableMatrixRow{R2}{3,9,3}
+  \TableTriangularPanel{roof}{roof}
+  \TablePair{1}{2}{+}
+  \TablePair{2}{3}{$-$}
+  \TableTriangularPanel{side}{side}
+  \TablePair{1}{2}{*}
+  \TablePanel{bottom}{note}{\node[below=2pt of tb-qfd-grid.south,font=\scriptsize]{Panel note};}
+\end{tablebasic}\par
+\ifnum\TBViewCount=1\else
+  \PackageError{modeltex-table-basic-tests}{Expected 1 view from coupled panel table, got \the\TBViewCount}{}
+\fi
+\typeout{TABLE-BASIC TEST 6 panels passed}
+
+\extractcolorspec{mttbHead}\TBOrigHead
+\begingroup
+  \TableBasicMonochrome
+  \extractcolorspec{mttbHead}\TBActualHead
+  \extractcolorspec{white}\TBWhite
+  \ifx\TBActualHead\TBWhite\else
+    \PackageError{modeltex-table-basic-tests}{Monochrome head is not white}{}
+  \fi
+  \begin{tablebasic}[rules=grid,striped]
+    \TableColumns{A,B}\TableRow{1,2}\TableRow{3,4}
+  \end{tablebasic}
+\endgroup\par
+\begin{tablebasic}[monochrome,rules=grid,stub,corner=Need,
+    stub width=24mm,col width=18mm,row height=9mm,valign=m]
+  \TableColumns{A,B}
+  \TableMatrixRow{X}{1,2}
+  \TableMatrixRow{Y}{3,4}
+  \TableTriangularPanel{top}{r}\TablePair{1}{2}{+}
+\end{tablebasic}\par
+\extractcolorspec{mttbHead}\TBActualHead
+\ifx\TBActualHead\TBOrigHead\else
+  \PackageError{modeltex-table-basic-tests}{Monochrome palette leaked}{}
+\fi
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{TABLE-BASIC TEST 7 monochrome isolation passed}
+
+\newcount\TBViewsBeforeInvalid
+\TBViewsBeforeInvalid=\TBViewCount
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-table-basic}{empty}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{width}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{overlap}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{span-bounds}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{header-span}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{invalid-area}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{unknown-area}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{pair}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{unknown-style}{warning}
+\msg_redirect_name:nnn {modeltex-table-basic}{unknown-model}{warning}
+\ExplSyntaxOff
+\begin{tablebasic}\TableColumns{A,B}\end{tablebasic}
+\begin{tablebasic}\TableColumns{A,B}\TableRow{1}\end{tablebasic}
+\begin{tablebasic}
+  \TableColumns{A,B}
+  \TableCell[row=1,col=1,colspan=2]{Wide}
+  \TableCell[row=1,col=2]{Overlap}
+\end{tablebasic}
+\begin{tablebasic}
+  \TableColumns{A,B}
+  \TableCell[row=1,col=2,colspan=2]{OutOfBounds}
+\end{tablebasic}
+\begin{tablebasic}
+  \TableHeaderGroup{TooBig}{3}
+  \TableColumns{A,B}\TableRow{1,2}
+\end{tablebasic}
+\begin{tablebasic}
+  \TableColumns{A,B}\TableArea{bad}{2,1,1,2}\TableCell[area=bad]{X}
+\end{tablebasic}
+\begin{tablebasic}
+  \TableColumns{A,B}\TableCell[area=missing]{X}
+\end{tablebasic}
+\begin{tablebasic}[id=bad-panel,rules=grid,stub,stub width=20mm,col width=15mm,row height=8mm]
+  \TableColumns{A,B}\TableMatrixRow{R1}{1,2}
+  \TableTriangularPanel{top}{r}\TablePair{1}{3}{invalid}
+\end{tablebasic}
+\begin{tablebasic}[head style=no-such-style]
+  \TableColumns{A}\TableRow{1}
+\end{tablebasic}
+\begin{tablebasic}[model=no-such-model]
+  \TableColumns{A}\TableRow{1}
+\end{tablebasic}
+\ifnum\TBViewCount=\TBViewsBeforeInvalid\else
+  \PackageError{modeltex-table-basic-tests}{Invalid panel grid opened a view}{}
+\fi
+\typeout{TABLE-BASIC TEST 8 validation passed}
+
+\ModelTeXModelElement{tbl-kpi}{Table}{KPI Summary}
+\ExplSyntaxOn
+\cs_new_protected:Npn \TBTestDouble #1#2
+  {\TableBasicEmitRow{#1}{#2,\int_eval:n{#2*2}}}
+\ExplSyntaxOff
+\begin{tablebasic}[model=tbl-kpi,on transform row=\TBTestDouble,stub,corner=Name]
+  \TableColumns{X,2X}
+  \TableMatrixRow{Alpha}{7}
+  \TableMatrixRow{Beta}{12}
+\end{tablebasic}\par
+\typeout{TABLE-BASIC TEST 9 hooks and model passed}
+
+\begin{tablebasic}[rules=booktabs,col width=3.6cm]
+  \TableColumns[align=l]{{Role, lead},Description}
+  \TableRow{{\textbf{Owner, deputy}},{First line\par Second line}}
+  \TableRow{{\TableCell[colspan=2,align=c,bold]{Full, spanned note}}}
+\end{tablebasic}\par
+\typeout{TABLE-BASIC TEST 10 tokens passed}
+
+\begingroup
+  \TableBasicDeclareStyle{tbtest/custom}{fill=yellow!15,text=black,bold=true}
+  \TableBasicDeclareTheme{tbtest/compact}{rules=horizontal,font=\scriptsize}
+  \begin{tablebasic}[theme=tbtest/compact,head style=tbtest/custom]
+    \TableColumns{K,V}\TableRow{a,1}
+  \end{tablebasic}
+\endgroup\par
+\ExplSyntaxOn
+\prop_if_in:NnT \l__mttb_styles_prop {tbtest/custom}
+  {\PackageError{modeltex-table-basic-tests}{Style escaped group}{}}
+\prop_if_in:NnT \l__mttb_themes_prop {tbtest/compact}
+  {\PackageError{modeltex-table-basic-tests}{Theme escaped group}{}}
+\ExplSyntaxOff
+\typeout{TABLE-BASIC TEST 11 scoping passed}
+
+\TableBasicBeginRaw[rules=booktabs]{Item & Note}
+  Alpha & One\\
+  Beta & Two\\
+\TableBasicEndRaw\par
+\TableBasicBeginRaw[multipage,rules=booktabs,caption={Raw Long}]{Item & Note}
+  Gamma & Three\\
+  Delta & Four\\
+\TableBasicEndRaw\par
+\typeout{TABLE-BASIC TEST 12 raw adapter passed}
+
+\newcount\TBPubViews
+\TBPubViews=\TBViewCount
+\begin{tablebasic}[theme=publication,footnote={Source: internal benchmark.}]
+  \TableColumn[type=text]{region}{Region}
+  \TableColumn[type=code]{code}{Code}
+  \TableColumn[type=number,unit={USD M}]{rev}{Revenue}
+  \TableColumn[type=text,unit={0--100\%}]{share}{Share}
+  \TableRow{North America,NA,42.5,{\TableBar[label=48\%]{0.48}}}
+  \TableRow{Europe,EU,29.1,{\TableBar[label=33\%]{0.33}}}
+  \TableRowGap[0.5em]
+  \TableRow{Latin America,LA,5.4,{\TableBar[label=6\%]{0.06}}}
+  \TableRow[role=summary]{Total,{},77.0,{\TableBar[label=87\%]{0.87}}}
+\end{tablebasic}\par
+\ifnum\TBViewCount=\TBPubViews\else
+  \PackageError{modeltex-table-basic-tests}{Publication table or TableBar opened a view}{}
+\fi
+\typeout{TABLE-BASIC TEST 13 publication typography passed}
+
+\begin{tablebasic}[theme=subtle]
+  \TableColumn[type=text]{item}{Item}
+  \TableColumn[type=number,unit={ms}]{lat}{Latency}
+  \TableRow{Parser,12}
+  \TableRow{Layout,18}
+  \TableRow[role=summary]{Total,30}
+\end{tablebasic}\par
+\begin{tablebasic}[theme=subtle,monochrome]
+  \TableColumn[type=text]{item}{Item}
+  \TableColumn[type=number,unit={ms}]{lat}{Latency}
+  \TableColumn[type=text]{bar}{Load}
+  \TableRow{Parser,12,{\TableBar[label=40\%]{0.40}}}
+  \TableRow{Layout,18,{\TableBar[label=60\%]{0.60}}}
+  \TableRow[role=summary]{Total,30,{\TableBar[label=100\%]{1.00}}}
+\end{tablebasic}\par
+\begin{tabular}{|l|r|}\hline Plain & 1\\\hline\end{tabular}\par
+\typeout{TABLE-BASIC TEST 14 subtle rules and monochrome bar passed}
+\end{document}

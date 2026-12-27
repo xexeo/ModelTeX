@@ -1,0 +1,125 @@
+%%
+%% This is file `modeltex-eventstorming-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-eventstorming.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-eventstorming-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-eventstorming.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-eventstorming}
+
+\newcounter{estest}
+\newcommand\esTestHeader[1]{%
+  \stepcounter{estest}%
+  \par\medskip\noindent\textbf{Test \theestest: #1}\par\smallskip}
+
+\begin{document}
+\section*{ModelTeX-eventstorming Executable Verification Suite}
+
+\esTestHeader{Minimal Event Storming flow with forward references}
+\begin{eventstorming}[name=Test 1 Minimal]
+  \ESChain{cmd1,agg1,ev1}
+  \ESActor[at={(-5.8,0)}]{act1}{Buyer}
+  \ESCommand[at={(-2.6,0)}]{cmd1}{Create Cart}
+  \ESAggregate[at={(0.8,0)}]{agg1}{Cart}
+  \ESEvent[at={(4.2,0)},pivotal]{ev1}{Cart Created}
+  \ESFlow{act1.east}{cmd1.west}{}
+  \ESTimeline{-7.0}{5.8}{-1.6}{Time}
+\end{eventstorming}
+
+\esTestHeader{All nine sticky-note kinds, \texttt{\textbackslash ESTrigger}, \texttt{\textbackslash ESContext}, and \texttt{model=} binding}
+\begin{eventstorming}[name=Test 2 Full Palette]
+  \ModelTeXModelElement{dom-agg}{Aggregate}{Invoice}
+  \ESReadModel[at={(-6.4,1.8)},code=R1]{rm1}{Invoice View}
+  \ESActor[at={(-6.4,-0.4)},code=A1]{act1}{Clerk}
+  \ESCommand[at={(-3.0,0.7)},code=C1]{cmd1}{Issue Invoice}
+  \ESAggregate[at={(0.4,0.7)},model=dom-agg,note=Tax rules]{agg1}{Invoice}
+  \ESEvent[at={(3.8,0.7)},pivotal]{ev1}{Invoice Issued}
+  \ESPolicy[at={(3.8,-1.8)}]{pol1}{Send PDF email}
+  \ESExternal[at={(7.4,-1.8)}]{ext1}{SMTP Service}
+  \ESHotspot[at={(7.4,0.7)}]{hs1}{Bounce handling?}
+  \ESOpportunity[at={(0.4,-1.8)}]{opp1}{Auto-reconcile}
+  \ESContext{ctx1}{rm1,act1,cmd1,agg1,ev1}{Invoicing}
+  \ESFlow{rm1.east}{cmd1.north west}{}
+  \ESFlow{act1.east}{cmd1.south west}{}
+  \ESChain{cmd1,agg1,ev1}
+  \ESTrigger{ev1}{pol1}{ext1}
+\end{eventstorming}
+
+\esTestHeader{Strict monochrome isolation across consecutive views and plain TikZ}
+\begin{eventstorming}[monochrome,name=Test 3A Monochrome]
+  \ESCommand[at={(-3.0,0)}]{c1}{Reserve Seat}
+  \ESAggregate[at={(0.4,0)}]{a1}{Flight}
+  \ESEvent[at={(3.8,0)},pivotal]{e1}{Seat Reserved}
+  \ESChain{c1,a1,e1}
+\end{eventstorming}
+
+\begin{eventstorming}[name=Test 3B Color Restored]
+  \ESCommand[at={(-3.0,0)}]{c1}{Color Cmd}
+  \ESEvent[at={(0.6,0)}]{e1}{Color Event}
+  \ESChain{c1,e1}
+\end{eventstorming}
+
+\begin{tikzpicture}
+  \node[draw=teal!70!black,fill=teal!10,rounded corners] (plain) at (0,0) {Plain TikZ unaffected};
+\end{tikzpicture}
+
+\esTestHeader{Scoped \texttt{\textbackslash ModelTeXSetStyle} override}
+\begingroup
+\ModelTeXSetStyle{es/event}{fill=yellow!20,draw=orange!80!black}
+\begin{eventstorming}[name=Test 4 Custom Style]
+  \ESEvent[at={(0,0)}]{e1}{Restyled Event}
+\end{eventstorming}
+\endgroup
+
+\esTestHeader{Explicit \texttt{waypoints=} routing on \texttt{\textbackslash ESFlow}}
+\begin{eventstorming}[name=Test 5 Waypoints]
+  \ESEvent[at={(-3.0,0)}]{e1}{Order Cancelled}
+  \ESPolicy[at={(3.0,0)}]{p1}{Refund Policy}
+  \ESFlow[waypoints={(0,1.2)}]{e1.north}{p1.north}{triggers}
+\end{eventstorming}
+
+\esTestHeader{Phase-1 validation check on missing endpoint}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{eventstorming}[name=Test 6 Validation]
+  \ESEvent[at={(0,0)}]{e1}{Valid Event}
+  \ESFlow{e1.east}{missing_target.west}{invalid}
+\end{eventstorming}
+\endgroup
+\par\noindent\textbf{PASS:} Phase-1 validation caught invalid endpoint and skipped rendering cleanly.\par
+
+\esTestHeader{Book-style \texttt{postit} profile and isolation}
+\begin{eventstorming}[postit,name=Test 7 Post-it]
+  \ESActor[at={(-4.4,-0.7)}]{a1}{User}
+  \ESCommand[at={(-2.6,0.4)}]{c1}{Reserve\\Book}
+  \ESAggregate[at={(0.8,0.4)}]{g1}{Loan}
+  \ESEvent[at={(4.2,0.4)},pivotal]{e1}{Book\\Reserved}
+  \ESHotspot[at={(7.6,0.4)}]{h1}{Overdue\\limit?}
+  \ESChain{c1,g1,e1}
+\end{eventstorming}
+
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-eventstorming-tests.tex'.

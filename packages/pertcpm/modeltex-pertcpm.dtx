@@ -1,0 +1,1019 @@
+% \iffalse meta-comment
+%
+% modeltex-pertcpm.dtx -- PERT/CPM network diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Compile this file (lualatex modeltex-pertcpm.dtx) to typeset the manual;
+% run  latex modeltex-pertcpm.ins  to generate modeltex-pertcpm.sty.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-pertcpm}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-pertcpm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-pertcpm.sty}
+% \title{The \textsf{modeltex-pertcpm} package\thanks{Corresponds to
+%   \textsf{modeltex-pertcpm}~\fileversion, dated~\filedate.}}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-pertcpm} draws PERT and CPM project scheduling networks with TikZ in both
+% \textbf{Activity-on-Node / Precedence Diagram Method (AON/PDM)} and
+% \textbf{Activity-on-Arrow (AOA)} notations. Built on the OMG Diagram Definition 1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture of \textsf{modeltex-base}, the package
+% automatically runs the forward and backward passes, validates node and edge identifiers,
+% computes early/late dates and slack, highlights the critical path, and supports strict
+% black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-pertcpm}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-pertcpm}}\\
+% \midrule
+% DC (Common) & Coordinates, anchors, routing & PDM bracket offsets, 7-cell/6-cell boxes\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint validation & \texttt{pertnet}, \texttt{pertaoa}, CPM forward/backward solver\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Activity boxes, milestones, AOA event circles, critical path\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Activity-on-Node / PDM (\texttt{pertnet})}
+%
+% Inside the \texttt{pertnet} environment, activities and milestones are declared in topological
+% order (or any order when using explicit \cs{PertDepends} links). At \cs{end\{pertnet\}},
+% the package solves the forward and backward passes, computes total slack, and renders nodes
+% and dependency arrows.
+%
+% \subsection{Commands}
+% \DescribeMacro{\PertActivity}
+% \cs{PertActivity}\oarg{keys}\marg{id}\marg{name}\marg{duration}\marg{predecessors}
+% declares an activity node with integer \meta{duration}. The \meta{predecessors} argument is a
+% comma-separated list of predecessor IDs. By default each entry implies a Finish-to-Start
+% (\texttt{FS}) dependency with zero lag; optional PDM type and integer lag can be appended
+% after a colon, such as \texttt{A:SS+2}, \texttt{B:FF-1}, or \texttt{C:FS+3}.
+%
+% \DescribeMacro{\Milestone}
+% \cs{Milestone}\oarg{keys}\marg{id}\marg{name}\marg{predecessors}
+% declares a zero-duration milestone drawn as a diamond, participating in the CPM schedule
+% and critical-path computation.
+%
+% \DescribeMacro{\PertDepends}
+% \cs{PertDepends}\oarg{keys}\marg{from}\marg{to}\marg{text}
+% adds or customizes a precedence link between \meta{from} and \meta{to}. When \meta{from} was
+% listed as a plain predecessor of \meta{to}, \cs{PertDepends} overrides that automatic link so
+% no duplicate arrow is drawn. When \meta{text} is empty, non-trivial PDM links automatically
+% display their label (e.g.\ \texttt{SS+2}, \texttt{FF-1}); standard \texttt{FS} with lag 0
+% leaves the label empty unless \meta{text} is given. Outside \texttt{pertnet}, \cs{PertDepends}
+% falls back to \cs{modeltexLink}\oarg{keys}\marg{from.east}\marg{to.west}\marg{text}.
+%
+% \subsection{Keys}
+% \begin{description}
+% \item[Environment \texttt{pertnet}:] \texttt{critical color=}\meta{color} (default \texttt{red!70!black}),
+%   \texttt{critical fill=}\meta{color} (default none), \texttt{box style=7cell\textbar 6cell} (default \texttt{7cell}).
+% \item[\cs{PertActivity}:] \texttt{at=}\meta{coord} (default \texttt{(0,0)}), \texttt{color=}\meta{fill},
+%   \texttt{critical} (forces critical highlighting), \texttt{box style=7cell\textbar 6cell}, plus any TikZ node key.
+%   In the default 7-cell box, the top row shows \textsf{ES \textbar{} Duration \textbar{} EF}, the center shows \meta{name},
+%   and the bottom row shows \textsf{LS \textbar{} Slack \textbar{} LF}. In \texttt{6cell}, the top row shows \textsf{ES \textbar{} EF},
+%   the center shows \meta{name} and duration, and the bottom row shows \textsf{LS \textbar{} LF}.
+% \item[\cs{Milestone}:] \texttt{at=}\meta{coord}, \texttt{color=}\meta{fill}, \texttt{critical},
+%   \texttt{show time=true\textbar false} (default \texttt{true}, prints the milestone time below the diamond),
+%   \texttt{time pos=below\textbar above} (default \texttt{below}), plus any TikZ node key.
+% \item[\cs{PertDepends}:] \texttt{type=FS\textbar SS\textbar FF\textbar SF} (default \texttt{FS}),
+%   \texttt{lag=}\meta{int} (default \texttt{0}), \texttt{from anchor=}\meta{anchor}, \texttt{to anchor=}\meta{anchor},
+%   \texttt{route=pdm\textbar straight\textbar curved\textbar hv\textbar vh}, \texttt{bend=}\meta{deg},
+%   \texttt{side=top\textbar bottom} (bracket side for \texttt{SS}/\texttt{SF}), \texttt{offset=}\meta{dim}
+%   (default \texttt{4.5mm}), \texttt{critical}, \texttt{style=}\meta{tikz}, and the four \textsf{modeltex-base}
+%   label keys (\texttt{label pos}, \texttt{label at}, \texttt{label align}, \texttt{label rotate}).
+% \end{description}
+%
+% \subsection{AON/PDM example}
+% \begin{modeltexmanualexample}
+% \begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+%   \Milestone[at={(0,0)}]{S}{Start}{}
+%   \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+%   \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+%   \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+%   \PertDepends[type=SS,lag=2]{A}{C}{}
+%   \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+% \end{pertnet}
+% \end{modeltexmanualexample}
+% \begin{center}
+% \begin{pertnet}[critical color=red!65!orange!90!black,critical fill=orange!7]
+%   \Milestone[at={(0,0)}]{S}{Start}{}
+%   \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+%   \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+%   \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+%   \PertDepends[type=SS,lag=2]{A}{C}{}
+%   \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+% \end{pertnet}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} to \texttt{pertnet} or \texttt{pertaoa} enforces pure white
+% backgrounds and pure black strokes and text, distinguishing the critical path strictly by
+% heavier line weight (\texttt{1.15pt}) without any accent colour.
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pertnet}[monochrome]
+%   \Milestone[at={(0,0)}]{S}{Start}{}
+%   \PertActivity[at={(3.9,1.3)}]{A}{Design}{5}{S}
+%   \PertActivity[at={(3.9,-1.3)}]{B}{Budget}{2}{S}
+%   \PertActivity[at={(8.5,1.3)}]{C}{Build}{6}{}
+%   \PertDepends[type=SS,lag=2]{A}{C}{}
+%   \Milestone[at={(12.6,0)}]{E}{Release}{C,B}
+% \end{pertnet}}
+% \end{center}
+%
+% \section{Activity-on-Arrow (\texttt{pertaoa})}
+%
+% The \texttt{pertaoa} environment models classical PERT networks where circles represent numbered
+% events (nodes) and arrows represent activities with durations or zero-duration dummy dependencies.
+%
+% \subsection{Commands and keys}
+% \DescribeMacro{\PertEvent}
+% \cs{PertEvent}\oarg{keys}\marg{id}\marg{label}
+% declares an event circle. When \meta{label} is empty, \meta{id} is displayed. By default
+% (\texttt{event style=split}), the circle displays the event label in the top half, the
+% earliest event time $E_i$ in the bottom-left quadrant, and the latest event time $L_i$ in
+% the bottom-right quadrant. Keys: \texttt{at=}\meta{coord}, \texttt{color=}\meta{fill},
+% \texttt{earliest=}\meta{int}, \texttt{latest=}\meta{int}, \texttt{style=split\textbar simple},
+% \texttt{critical}, plus any TikZ node key.
+%
+% \DescribeMacro{\PertArrow}
+% \cs{PertArrow}\oarg{keys}\marg{from}\marg{to}\marg{name}\marg{duration}
+% draws a directed activity arrow from event \meta{from} to event \meta{to}. When both \meta{name}
+% and \meta{duration} are non-empty, the arrow is labeled \meta{name} (\meta{duration}).
+% Keys: \texttt{dummy} (sets duration to 0 and draws dashed), \texttt{critical},
+% \texttt{route=}, \texttt{bend=}, \texttt{style=}, and the four \textsf{modeltex-base} label keys.
+%
+% \DescribeMacro{\PertDummy}
+% \cs{PertDummy}\oarg{keys}\marg{from}\marg{to}
+% is shorthand for \cs{PertArrow}\oarg{dummy,keys}\marg{from}\marg{to}\texttt{\{\}\{0\}}.
+% Pass \texttt{label=}\meta{text} (or use \cs{PertArrow}\texttt{[dummy]}) if a text label is desired on the dummy arrow.
+%
+% Environment \texttt{pertaoa} keys: \texttt{critical color=}\meta{color} (default \texttt{red!70!black}),
+% \texttt{critical fill=}\meta{color}, \texttt{event style=split\textbar simple} (default \texttt{split}).
+%
+% \subsection{AOA example}
+% \begin{modeltexmanualexample}
+% \begin{pertaoa}
+%   \PertEvent[at={(0,0)}]{1}{}
+%   \PertEvent[at={(3.4,1.5)}]{2}{}
+%   \PertEvent[at={(3.4,-1.5)}]{3}{}
+%   \PertEvent[at={(7.0,0)}]{4}{}
+%   \PertArrow[label pos=nw]{1}{2}{A}{4}
+%   \PertArrow[label pos=sw]{1}{3}{B}{5}
+%   \PertDummy{2}{3}
+%   \PertArrow[label pos=ne]{2}{4}{C}{3}
+%   \PertArrow[label pos=se]{3}{4}{D}{6}
+% \end{pertaoa}
+% \end{modeltexmanualexample}
+% \begin{center}
+% \begin{pertaoa}
+%   \PertEvent[at={(0,0)}]{1}{}
+%   \PertEvent[at={(3.4,1.5)}]{2}{}
+%   \PertEvent[at={(3.4,-1.5)}]{3}{}
+%   \PertEvent[at={(7.0,0)}]{4}{}
+%   \PertArrow[label pos=nw]{1}{2}{A}{4}
+%   \PertArrow[label pos=sw]{1}{3}{B}{5}
+%   \PertDummy{2}{3}
+%   \PertArrow[label pos=ne]{2}{4}{C}{3}
+%   \PertArrow[label pos=se]{3}{4}{D}{6}
+% \end{pertaoa}
+% \end{center}
+%
+% \section{The TikZ language}
+%
+% All underlying TikZ styles are exposed for direct use inside any \texttt{tikzpicture} or
+% \texttt{modeltexpicture}:
+% \begin{itemize}
+% \item \textbf{AON nodes:} \texttt{pert box} (7-cell box), \texttt{pert box 6} (6-cell box),
+%   \texttt{pert critical}, \texttt{pert milestone}, \texttt{pert milestone critical}.
+%   Helper \DescribeMacro{\PertBoxValues}\cs{PertBoxValues}\marg{es}\marg{dur}\marg{ef}\marg{ls}\marg{slack}\marg{lf}
+%   populates the cell values before placing a \texttt{pert box} or \texttt{pert box 6} node.
+% \item \textbf{AOA nodes:} \texttt{pert event} (3-compartment circle), \texttt{pert event simple},
+%   \texttt{pert event critical}. Helper \DescribeMacro{\PertEventValues}\cs{PertEventValues}\marg{id}\marg{E}\marg{L}
+%   populates the compartments before placing a \texttt{pert event} node.
+% \item \textbf{Edges:} \texttt{pert dep}, \texttt{pert dep critical}, \texttt{pert arrow},
+%   \texttt{pert dummy}, \texttt{pert arrow critical}.
+% \end{itemize}
+%
+% \section{Verification and Test Suite}
+% Running \texttt{latex modeltex-pertcpm.ins} extracts \texttt{modeltex-pertcpm-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across AON/PDM, AOA, invalid
+% duplicate-ID/endpoint checks, \texttt{monochrome} mode, and diagram isolation.
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-pertcpm}[2026/12/20 v0.3.0 PERT/CPM network diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{calc,shapes.geometric}
+\modeltexDefaultRoute{straight}
+\ModelTeXDeclareDiagramKind{pert/aon}{}
+\ModelTeXDeclareDiagramKind{pert/aoa}{}
+\ModelTeXDeclareStyle{pert/activity}{}
+\ModelTeXDeclareStyle{pert/milestone}{}
+\ModelTeXDeclareStyle{pert/event}{}
+%    \end{modeltexmanualcode}
+% \subsection{Internal state and key definitions}
+%    \begin{modeltexmanualcode}
+\newcount\pc@a \newcount\pc@b \newcount\pc@c \newcount\pc@iter
+\newcount\pc@ecnt \newcount\pc@acnt
+\newif\ifpc@innet \pc@innetfalse
+\newif\ifpc@inaoa \pc@inaoafalse
+\newif\ifpc@changed
+\newif\ifpc@more
+\newif\ifpc@crit
+\newif\ifpc@dummy
+\def\pc@ids{}\def\pc@rev{}\def\pc@edges{}\def\pc@T{0}
+\def\pc@aids{}\def\pc@aedges{}
+\def\pc@colour{red!70!black}
+\def\pc@critfill{}
+\def\pc@boxstyle{7cell}
+\def\pc@evstyle{split}
+\let\pc@novalue\pgfkeysnovalue
+\def\pc@getkeys#1#2{\expandafter\expandafter\expandafter\pc@getkeys@\expandafter\expandafter\expandafter{\csname modeltex@v@#2\endcsname}{#1}}
+\def\pc@getkeys@#1#2{\pgfqkeys{#2}{#1}}
+\def\pc@letget#1#2{\expandafter\let\expandafter#1\csname modeltex@v@#2\endcsname}
+\def\pc@appendkey#1#2#3{%
+  \def\pc@val{#3}%
+  \ifx#1\@empty
+    \ifx\pc@val\pc@novalue\def#1{#2}\else\def#1{#2=#3}\fi
+  \else
+    \ifx\pc@val\pc@novalue
+      \expandafter\def\expandafter#1\expandafter{#1,#2}%
+    \else
+      \expandafter\def\expandafter#1\expandafter{#1,#2=#3}%
+    \fi
+  \fi}
+%    \end{modeltexmanualcode}
+% Environment keys for \texttt{pertnet} and \texttt{pertaoa}.
+%    \begin{modeltexmanualcode}
+\def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}
+\pgfqkeys{/pertnet}{%
+  critical color/.store in=\pc@colour,
+  critical fill/.store in=\pc@critfill,
+  box style/.store in=\pc@boxstyle,
+  name/.store in=\pc@dname,
+  monochrome/.code={\def\pc@dmono{1}\def\pc@colour{black}\def\pc@critfill{}},
+  .unknown/.code={\modeltex@appendopt\pc@drest{#1}}}
+\pgfqkeys{/pertaoa}{%
+  critical color/.store in=\pc@colour,
+  critical fill/.store in=\pc@critfill,
+  event style/.store in=\pc@evstyle,
+  name/.store in=\pc@dname,
+  monochrome/.code={\def\pc@dmono{1}\def\pc@colour{black}\def\pc@critfill{}},
+  .unknown/.code={\modeltex@appendopt\pc@drest{#1}}}
+%    \end{modeltexmanualcode}
+% Keys for AON nodes (\cs{PertActivity}, \cs{Milestone}) and dependencies (\cs{PertDepends}).
+%    \begin{modeltexmanualcode}
+\def\pc@at{(0,0)}\def\pc@col{}\def\pc@rest{}
+\def\pc@nboxstyle{}\def\pc@showtime{true}\def\pc@timepos{below}
+\pgfqkeys{/pertnet/act}{%
+  at/.store in=\pc@at,
+  color/.store in=\pc@col,
+  box style/.store in=\pc@nboxstyle,
+  critical/.code={\pc@crittrue},
+  .unknown/.code={\pc@appendkey\pc@rest{\pgfkeyscurrentname}{#1}}}
+\pgfqkeys{/pertnet/mil}{%
+  at/.store in=\pc@at,
+  color/.store in=\pc@col,
+  critical/.code={\pc@crittrue},
+  show time/.store in=\pc@showtime,
+  time pos/.store in=\pc@timepos,
+  .unknown/.code={\pc@appendkey\pc@rest{\pgfkeyscurrentname}{#1}}}
+\def\pc@dtype{FS}\def\pc@dlag{0}
+\def\pc@dfrom{}\def\pc@dto{}\def\pc@droute{}\def\pc@dbend{22}
+\def\pc@dside{top}\def\pc@doffset{4.5mm}\def\pc@dstyle{}
+\pgfqkeys{/pertnet/dep}{%
+  type/.store in=\pc@dtype,
+  lag/.store in=\pc@dlag,
+  from anchor/.store in=\pc@dfrom,
+  to anchor/.store in=\pc@dto,
+  route/.store in=\pc@droute,
+  bend/.store in=\pc@dbend,
+  side/.store in=\pc@dside,
+  offset/.store in=\pc@doffset,
+  critical/.code={\pc@crittrue},
+  style/.store in=\pc@dstyle,
+  .unknown/.code={\pc@appendkey\pc@dstyle{\pgfkeyscurrentname}{#1}}}
+\modeltexLabelInstall{/pertnet/dep}
+%    \end{modeltexmanualcode}
+% Keys for AOA events (\cs{PertEvent}) and arrows (\cs{PertArrow}, \cs{PertDummy}).
+%    \begin{modeltexmanualcode}
+\def\pc@evEov{}\def\pc@evLov{}\def\pc@evstov{}
+\pgfqkeys{/pertaoa/ev}{%
+  at/.store in=\pc@at,
+  color/.store in=\pc@col,
+  earliest/.store in=\pc@evEov,
+  latest/.store in=\pc@evLov,
+  style/.store in=\pc@evstov,
+  critical/.code={\pc@crittrue},
+  .unknown/.code={\pc@appendkey\pc@rest{\pgfkeyscurrentname}{#1}}}
+\def\pc@aroute{}\def\pc@abend{20}\def\pc@astyle{}\def\pc@alabel{}
+\pgfqkeys{/pertaoa/arr}{%
+  dummy/.code={\pc@dummytrue},
+  critical/.code={\pc@crittrue},
+  route/.store in=\pc@aroute,
+  bend/.store in=\pc@abend,
+  style/.store in=\pc@astyle,
+  label/.store in=\pc@alabel,
+  .unknown/.code={\pc@appendkey\pc@astyle{\pgfkeyscurrentname}{#1}}}
+\modeltexLabelInstall{/pertaoa/arr}
+%    \end{modeltexmanualcode}
+% \subsection{The TikZ language}
+% Cell values for \texttt{pert box} / \texttt{pert box 6} and \texttt{pert event}.
+%    \begin{modeltexmanualcode}
+\def\pc@vES{}\def\pc@vD{}\def\pc@vEF{}\def\pc@vLS{}\def\pc@vSL{}\def\pc@vLF{}
+\newcommand\PertBoxValues[6]{%
+  \def\pc@vES{#1}\def\pc@vD{#2}\def\pc@vEF{#3}%
+  \def\pc@vLS{#4}\def\pc@vSL{#5}\def\pc@vLF{#6}}
+\def\pc@evID{}\def\pc@evE{}\def\pc@evL{}
+\newcommand\PertEventValues[3]{%
+  \def\pc@evID{#1}\def\pc@evE{#2}\def\pc@evL{#3}}
+\tikzset{
+  pert box/.style={draw,fill=white,minimum width=3.3cm,minimum height=1.95cm,
+    text width=2.9cm,align=center,inner sep=2pt,font=\small,
+    path picture={%
+      \draw ([yshift=-.5cm]path picture bounding box.north west) -- ([yshift=-.5cm]path picture bounding box.north east);
+      \draw ([yshift=.5cm]path picture bounding box.south west) -- ([yshift=.5cm]path picture bounding box.south east);
+      \draw ($(path picture bounding box.north west)!.3333!(path picture bounding box.north east)$) -- ++(0,-.5);
+      \draw ($(path picture bounding box.north west)!.6667!(path picture bounding box.north east)$) -- ++(0,-.5);
+      \draw ($(path picture bounding box.south west)!.3333!(path picture bounding box.south east)$) -- ++(0,.5);
+      \draw ($(path picture bounding box.south west)!.6667!(path picture bounding box.south east)$) -- ++(0,.5);
+      \node[font=\scriptsize] at ($(path picture bounding box.north west)!.1667!(path picture bounding box.north east)+(0,-.25)$) {\pc@vES};
+      \node[font=\scriptsize\bfseries] at ($(path picture bounding box.north west)!.5!(path picture bounding box.north east)+(0,-.25)$) {\pc@vD};
+      \node[font=\scriptsize] at ($(path picture bounding box.north west)!.8333!(path picture bounding box.north east)+(0,-.25)$) {\pc@vEF};
+      \node[font=\scriptsize] at ($(path picture bounding box.south west)!.1667!(path picture bounding box.south east)+(0,.25)$) {\pc@vLS};
+      \node[font=\scriptsize] at ($(path picture bounding box.south west)!.5!(path picture bounding box.south east)+(0,.25)$) {\pc@vSL};
+      \node[font=\scriptsize] at ($(path picture bounding box.south west)!.8333!(path picture bounding box.south east)+(0,.25)$) {\pc@vLF};}},
+  pert box 6/.style={draw,fill=white,minimum width=3.2cm,minimum height=1.9cm,
+    text width=2.8cm,align=center,inner sep=2pt,font=\small,
+    path picture={%
+      \draw ([yshift=-.48cm]path picture bounding box.north west) -- ([yshift=-.48cm]path picture bounding box.north east);
+      \draw ([yshift=.48cm]path picture bounding box.south west) -- ([yshift=.48cm]path picture bounding box.south east);
+      \draw ($(path picture bounding box.north west)!.5!(path picture bounding box.north east)$) -- ++(0,-.48);
+      \draw ($(path picture bounding box.south west)!.5!(path picture bounding box.south east)$) -- ++(0,.48);
+      \node[font=\scriptsize] at ($(path picture bounding box.north west)!.25!(path picture bounding box.north east)+(0,-.24)$) {\pc@vES};
+      \node[font=\scriptsize] at ($(path picture bounding box.north west)!.75!(path picture bounding box.north east)+(0,-.24)$) {\pc@vEF};
+      \node[font=\scriptsize] at ($(path picture bounding box.south west)!.25!(path picture bounding box.south east)+(0,.24)$) {\pc@vLS};
+      \node[font=\scriptsize] at ($(path picture bounding box.south west)!.75!(path picture bounding box.south east)+(0,.24)$) {\pc@vLF};}},
+  pert critical/.style={draw=\pc@colour,line width=1.15pt},
+  pert milestone/.style={diamond,aspect=1.65,draw,fill=white,minimum width=1.7cm,
+    minimum height=1.15cm,align=center,inner sep=1.5pt,font=\footnotesize\bfseries},
+  pert milestone critical/.style={draw=\pc@colour,line width=1.15pt},
+  pert dep/.style={modeltex link},
+  pert dep critical/.style={modeltex link,draw=\pc@colour,color=\pc@colour,line width=1.15pt},
+  pert event/.style={circle,draw,fill=white,minimum size=1.28cm,inner sep=0pt,
+    path picture={%
+      \draw (path picture bounding box.west) -- (path picture bounding box.east);
+      \draw (path picture bounding box.center) -- (path picture bounding box.south);
+      \node[font=\small\bfseries] at ($(path picture bounding box.center)+(0,.31)$) {\pc@evID};
+      \node[font=\scriptsize] at ($(path picture bounding box.center)+(-.26,-.24)$) {\pc@evE};
+      \node[font=\scriptsize] at ($(path picture bounding box.center)+(.26,-.24)$) {\pc@evL};}},
+  pert event simple/.style={circle,draw,fill=white,minimum size=8.5mm,inner sep=1.5pt,
+    font=\small\bfseries,align=center},
+  pert event critical/.style={draw=\pc@colour,line width=1.15pt},
+  pert arrow/.style={modeltex link},
+  pert dummy/.style={modeltex link,dashed},
+  pert arrow critical/.style={modeltex link,draw=\pc@colour,color=\pc@colour,line width=1.15pt}}
+%    \end{modeltexmanualcode}
+% \subsection{AON/PDM engine (\texttt{pertnet})}
+% Predecessor specification parser: splits \meta{id}\texttt{:}\meta{type}\meta{lag} into
+% \cs{pc@pid}, \cs{pc@ptype}, \cs{pc@plag}.
+%    \begin{modeltexmanualcode}
+\def\pc@splitcolon#1:#2\@nil{%
+  \def\pc@pid{#1}%
+  \def\pc@pspec{#2}}
+\def\pc@parsetype#1#2#3\@nil{%
+  \edef\pc@ptype{#1#2}%
+  \def\pc@tmp{#3}%
+  \ifx\pc@tmp\@empty\def\pc@plag{0}\else\edef\pc@plag{\the\numexpr#3\relax}\fi}
+\def\pc@parsepred#1{%
+  \edef\pc@raw{#1}%
+  \expandafter\in@\expandafter:\expandafter{\pc@raw}%
+  \ifin@
+    \expandafter\pc@splitcolon\pc@raw\@nil
+    \expandafter\pc@parsetype\pc@pspec\@nil
+  \else
+    \let\pc@pid\pc@raw
+    \def\pc@ptype{FS}\def\pc@plag{0}%
+  \fi}
+\def\pc@addedge#1#2#3#4#5#6#7{%
+  \global\advance\pc@ecnt by 1\relax
+  \edef\pc@eid{\the\pc@ecnt}%
+  \modeltexSet{eu@\pc@eid}{#1}%
+  \modeltexSet{ev@\pc@eid}{#2}%
+  \modeltexSet{et@\pc@eid}{#3}%
+  \modeltexSet{el@\pc@eid}{#4}%
+  \modeltexSet{ek@\pc@eid}{\unexpanded{#5}}%
+  \modeltexSet{etxt@\pc@eid}{\unexpanded{#6}}%
+  \modeltexSet{eauto@\pc@eid}{#7}%
+  \xdef\pc@edges{\pc@edges\pc@eid,}}
+%    \end{modeltexmanualcode}
+% Environment and declaration macros.
+%    \begin{modeltexmanualcode}
+\newenvironment{pertnet}[1][]{%
+  \begingroup
+  \pc@innettrue
+  \gdef\pc@ids{}\gdef\pc@rev{}\gdef\pc@edges{}\gdef\pc@T{0}\global\pc@ecnt=0\relax
+  \def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}%
+  \pgfqkeys{/pertnet}{#1}%
+  \edef\pc@mtargs{kind=pert/aon%
+    \ifx\pc@dname\@empty\else,name=\pc@dname\fi
+    \ifnum\pc@dmono=1 ,monochrome\fi
+    \ifx\pc@drest\@empty\else\unexpanded\expandafter{\pc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\pc@mtargs]}%
+  {\ModelTeXViewAnnotation{\pc@finish}\endmodeltexdiagram\endgroup}
+\def\pc@recnode#1#2#3#4#5#6{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{}}{}%
+  \modeltexSet{type@#2}{#1}%
+  \modeltexSet{k@#2}{\unexpanded{#3}}%
+  \modeltexSet{n@#2}{\unexpanded{#4}}%
+  \modeltexSet{d@#2}{#5}%
+  \modeltexSet{p@#2}{#6}%
+  \edef\pc@tmp{\zap@space #6 \@empty}%
+  \@for\pc@x:=\pc@tmp\do{\ifx\pc@x\@empty\else
+    \pc@parsepred{\pc@x}%
+    \pc@addedge{\pc@pid}{#2}{\pc@ptype}{\pc@plag}{}{}{1}%
+  \fi}%
+  \xdef\pc@ids{\pc@ids#2,}\xdef\pc@rev{#2,\pc@rev}}
+\newcommand\PertActivity[5][]{\pc@recnode{act}{#2}{#1}{#3}{#4}{#5}}
+\newcommand\Milestone[4][]{\pc@recnode{mil}{#2}{#1}{#3}{0}{#4}}
+%    \end{modeltexmanualcode}
+% \cs{PertDepends} inside \texttt{pertnet} overrides a matching automatic predecessor edge
+% or adds a new PDM dependency edge; outside \texttt{pertnet} it draws immediately.
+%    \begin{modeltexmanualcode}
+\def\pc@findauto#1#2{%
+  \def\pc@found{}%
+  \@for\pc@e:=\pc@edges\do{\ifx\pc@e\@empty\else
+    \ifx\pc@found\@empty
+      \edef\pc@ea{\modeltexGet{eauto@\pc@e}}%
+      \ifnum\pc@ea=1\relax
+        \edef\pc@eu{\modeltexGet{eu@\pc@e}}%
+        \edef\pc@ev{\modeltexGet{ev@\pc@e}}%
+        \def\pc@ta{#1}\def\pc@tb{#2}%
+        \ifx\pc@eu\pc@ta\ifx\pc@ev\pc@tb
+          \let\pc@found\pc@e
+        \fi\fi
+      \fi
+    \fi
+  \fi}}
+\newcommand\PertDepends[4][]{%
+  \ifpc@innet
+    \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{}}{}%
+    \begingroup
+    \def\pc@dtype{FS}\def\pc@dlag{0}%
+    \def\pc@dfrom{}\def\pc@dto{}\def\pc@droute{}\def\pc@dbend{22}%
+    \def\pc@dside{top}\def\pc@doffset{4.5mm}\def\pc@dstyle{}\pc@critfalse
+    \modeltexLabelReset
+    \pgfqkeys{/pertnet/dep}{#1}%
+    \edef\pc@nlag{\the\numexpr\pc@dlag\relax}%
+    \pc@findauto{#2}{#3}%
+    \ifx\pc@found\@empty
+      \pc@addedge{#2}{#3}{\pc@dtype}{\pc@nlag}{#1}{#4}{0}%
+    \else
+      \modeltexSet{et@\pc@found}{\pc@dtype}%
+      \modeltexSet{el@\pc@found}{\pc@nlag}%
+      \modeltexSet{ek@\pc@found}{\unexpanded{#1}}%
+      \modeltexSet{etxt@\pc@found}{\unexpanded{#4}}%
+      \modeltexSet{eauto@\pc@found}{0}%
+    \fi
+    \endgroup
+  \else
+    \modeltexLink[#1]{#2.east}{#3.west}{#4}%
+  \fi}
+%    \end{modeltexmanualcode}
+% Forward and backward passes over all nodes and PDM edges.
+%    \begin{modeltexmanualcode}
+\def\pc@t@FS{FS}\def\pc@t@SS{SS}\def\pc@t@FF{FF}\def\pc@t@SF{SF}
+\def\pc@forward{%
+  \pc@a=0\relax
+  \@for\pc@y:=\pc@ids\do{\ifx\pc@y\@empty\else
+    \advance\pc@a by 1\relax
+    \modeltexSet{es@\pc@y}{0}%
+    \modeltexSet{ef@\pc@y}{\modeltexGet{d@\pc@y}}%
+  \fi}%
+  \pc@iter=0\relax
+  \loop
+    \pc@changedfalse
+    \@for\pc@e:=\pc@edges\do{\ifx\pc@e\@empty\else
+      \edef\pc@u{\modeltexGet{eu@\pc@e}}%
+      \edef\pc@v{\modeltexGet{ev@\pc@e}}%
+      \edef\pc@tp{\modeltexGet{et@\pc@e}}%
+      \pc@c=\modeltexGet{el@\pc@e}\relax
+      \ifx\pc@tp\pc@t@FS
+        \pc@b=\numexpr\modeltexGet{ef@\pc@u}+\pc@c\relax
+      \else\ifx\pc@tp\pc@t@SS
+        \pc@b=\numexpr\modeltexGet{es@\pc@u}+\pc@c\relax
+      \else\ifx\pc@tp\pc@t@FF
+        \pc@b=\numexpr\modeltexGet{ef@\pc@u}+\pc@c-\modeltexGet{d@\pc@v}\relax
+      \else
+        \pc@b=\numexpr\modeltexGet{es@\pc@u}+\pc@c-\modeltexGet{d@\pc@v}\relax
+      \fi\fi\fi
+      \ifnum\pc@b>\modeltexGet{es@\pc@v}\relax
+        \modeltexSet{es@\pc@v}{\the\pc@b}%
+        \modeltexSet{ef@\pc@v}{\the\numexpr\pc@b+\modeltexGet{d@\pc@v}\relax}%
+        \pc@changedtrue
+      \fi
+    \fi}%
+    \advance\pc@iter by 1\relax
+    \pc@morefalse
+    \ifpc@changed\ifnum\pc@iter<\numexpr\pc@a+2\relax\pc@moretrue\fi\fi
+  \ifpc@more\repeat
+  \gdef\pc@T{0}%
+  \@for\pc@y:=\pc@ids\do{\ifx\pc@y\@empty\else
+    \ifnum\modeltexGet{ef@\pc@y}>\pc@T\relax
+      \xdef\pc@T{\modeltexGet{ef@\pc@y}}%
+    \fi
+  \fi}}
+\def\pc@backward{%
+  \pc@a=0\relax
+  \@for\pc@y:=\pc@rev\do{\ifx\pc@y\@empty\else
+    \advance\pc@a by 1\relax
+    \modeltexSet{lf@\pc@y}{\pc@T}%
+    \modeltexSet{ls@\pc@y}{\the\numexpr\pc@T-\modeltexGet{d@\pc@y}\relax}%
+  \fi}%
+  \pc@iter=0\relax
+  \loop
+    \pc@changedfalse
+    \@for\pc@e:=\pc@edges\do{\ifx\pc@e\@empty\else
+      \edef\pc@u{\modeltexGet{eu@\pc@e}}%
+      \edef\pc@v{\modeltexGet{ev@\pc@e}}%
+      \edef\pc@tp{\modeltexGet{et@\pc@e}}%
+      \pc@c=\modeltexGet{el@\pc@e}\relax
+      \ifx\pc@tp\pc@t@FS
+        \pc@b=\numexpr\modeltexGet{ls@\pc@v}-\pc@c\relax
+      \else\ifx\pc@tp\pc@t@SS
+        \pc@b=\numexpr\modeltexGet{ls@\pc@v}-\pc@c+\modeltexGet{d@\pc@u}\relax
+      \else\ifx\pc@tp\pc@t@FF
+        \pc@b=\numexpr\modeltexGet{lf@\pc@v}-\pc@c\relax
+      \else
+        \pc@b=\numexpr\modeltexGet{lf@\pc@v}-\pc@c+\modeltexGet{d@\pc@u}\relax
+      \fi\fi\fi
+      \ifnum\pc@b<\modeltexGet{lf@\pc@u}\relax
+        \modeltexSet{lf@\pc@u}{\the\pc@b}%
+        \modeltexSet{ls@\pc@u}{\the\numexpr\pc@b-\modeltexGet{d@\pc@u}\relax}%
+        \pc@changedtrue
+      \fi
+    \fi}%
+    \advance\pc@iter by 1\relax
+    \pc@morefalse
+    \ifpc@changed\ifnum\pc@iter<\numexpr\pc@a+2\relax\pc@moretrue\fi\fi
+  \ifpc@more\repeat
+  \@for\pc@y:=\pc@ids\do{\ifx\pc@y\@empty\else
+    \pc@b=\numexpr\modeltexGet{ls@\pc@y}-\modeltexGet{es@\pc@y}\relax
+    \modeltexSet{sl@\pc@y}{\the\pc@b}%
+  \fi}}
+\def\pc@iscrit#1{\ifnum\modeltexGet{sl@#1}=0 1\else0\fi}
+%    \end{modeltexmanualcode}
+% Rendering AON nodes and PDM dependency brackets.
+%    \begin{modeltexmanualcode}
+\def\pc@m@act{act}\def\pc@bs@six{6cell}\def\pc@yes{true}\def\pc@tp@top{top}\def\pc@tp@above{above}
+\def\pc@edgetight#1#2#3#4{%
+  \pc@tightfalse
+  \edef\pc@tp{#3}\pc@c=#4\relax
+  \ifx\pc@tp\pc@t@FS
+    \ifnum\numexpr\modeltexGet{ef@#1}+\pc@c=\modeltexGet{es@#2}\relax\pc@tighttrue\fi
+  \else\ifx\pc@tp\pc@t@SS
+    \ifnum\numexpr\modeltexGet{es@#1}+\pc@c=\modeltexGet{es@#2}\relax\pc@tighttrue\fi
+  \else\ifx\pc@tp\pc@t@FF
+    \ifnum\numexpr\modeltexGet{ef@#1}+\pc@c=\modeltexGet{ef@#2}\relax\pc@tighttrue\fi
+  \else
+    \ifnum\numexpr\modeltexGet{es@#1}+\pc@c=\modeltexGet{ef@#2}\relax\pc@tighttrue\fi
+  \fi\fi\fi}
+\newif\ifpc@tight
+\def\pc@finish{%
+  \pc@forward
+  \pc@backward
+  \@for\pc@y:=\pc@ids\do{\ifx\pc@y\@empty\else
+    \def\pc@at{(0,0)}\def\pc@col{}\def\pc@rest{}\pc@critfalse
+    \let\pc@nboxstyle\pc@boxstyle
+    \def\pc@showtime{true}\def\pc@timepos{below}%
+    \edef\pc@ntype{\modeltexGet{type@\pc@y}}%
+    \ifx\pc@ntype\pc@m@act
+      \pc@getkeys{/pertnet/act}{k@\pc@y}%
+      \ifnum\pc@iscrit\pc@y=1 \pc@crittrue\fi
+      \modeltexSet{crit@\pc@y}{\ifpc@crit 1\else 0\fi}%
+      \def\pc@vES{\modeltexGet{es@\pc@y}}\def\pc@vD{\modeltexGet{d@\pc@y}}\def\pc@vEF{\modeltexGet{ef@\pc@y}}%
+      \def\pc@vLS{\modeltexGet{ls@\pc@y}}\def\pc@vSL{\modeltexGet{sl@\pc@y}}\def\pc@vLF{\modeltexGet{lf@\pc@y}}%
+      \edef\pc@bstyle{\ifx\pc@nboxstyle\pc@bs@six pert box 6\else pert box\fi}%
+      \edef\pc@fcol{\ifx\pc@col\@empty\ifpc@crit\pc@critfill\fi\else\pc@col\fi}%
+      \pc@letget\pc@ntxt{n@\pc@y}%
+      \edef\pc@do{\noexpand\node[\pc@bstyle\ifpc@crit,pert critical\fi
+        \ifx\pc@fcol\@empty\else,fill=\pc@fcol\fi
+        \ifx\pc@rest\@empty\else,\unexpanded\expandafter{\pc@rest}\fi] (\pc@y) at \pc@at
+        {\ifx\pc@nboxstyle\pc@bs@six
+          \unexpanded\expandafter{\pc@ntxt}\noexpand\\{\noexpand\scriptsize(\pc@vD)}%
+         \else
+          \unexpanded\expandafter{\pc@ntxt}%
+         \fi};}%
+      \pc@do
+    \else
+      \pc@getkeys{/pertnet/mil}{k@\pc@y}%
+      \ifnum\pc@iscrit\pc@y=1 \pc@crittrue\fi
+      \modeltexSet{crit@\pc@y}{\ifpc@crit 1\else 0\fi}%
+      \edef\pc@fcol{\ifx\pc@col\@empty\ifpc@crit\pc@critfill\fi\else\pc@col\fi}%
+      \pc@letget\pc@ntxt{n@\pc@y}%
+      \edef\pc@do{\noexpand\node[pert milestone\ifpc@crit,pert milestone critical\fi
+        \ifx\pc@fcol\@empty\else,fill=\pc@fcol\fi
+        \ifx\pc@rest\@empty\else,\unexpanded\expandafter{\pc@rest}\fi] (\pc@y) at \pc@at
+        {\unexpanded\expandafter{\pc@ntxt}};}%
+      \pc@do
+      \ifx\pc@showtime\pc@yes
+        \ifnum\modeltexGet{sl@\pc@y}=0
+          \def\pc@ttxt{$t=\modeltexGet{es@\pc@y}$}%
+        \else
+          \def\pc@ttxt{$[\modeltexGet{es@\pc@y},\,\modeltexGet{ls@\pc@y}]$}%
+        \fi
+        \edef\pc@tcol{\ifpc@crit\pc@colour\else black!75\fi}%
+        \ifx\pc@timepos\pc@tp@above
+          \node[font=\scriptsize,text=\pc@tcol,above=2pt] at (\pc@y.north) {\pc@ttxt};
+        \else
+          \node[font=\scriptsize,text=\pc@tcol,below=2pt] at (\pc@y.south) {\pc@ttxt};
+        \fi
+      \fi
+    \fi
+  \fi}%
+  \@for\pc@e:=\pc@edges\do{\ifx\pc@e\@empty\else
+    \pc@drawdep{\pc@e}%
+  \fi}}
+\def\pc@drawdep#1{%
+  \begingroup
+  \edef\pc@u{\modeltexGet{eu@#1}}%
+  \edef\pc@v{\modeltexGet{ev@#1}}%
+  \edef\pc@dtype{\modeltexGet{et@#1}}%
+  \edef\pc@dlag{\modeltexGet{el@#1}}%
+  \def\pc@dfrom{}\def\pc@dto{}\def\pc@droute{}\def\pc@dbend{22}%
+  \def\pc@dside{top}\def\pc@doffset{4.5mm}\def\pc@dstyle{}\pc@critfalse
+  \modeltexLabelReset
+  \pc@getkeys{/pertnet/dep}{ek@#1}%
+  \ifnum\modeltexGet{crit@\pc@u}=1 \ifnum\modeltexGet{crit@\pc@v}=1
+    \pc@edgetight{\pc@u}{\pc@v}{\pc@dtype}{\pc@dlag}%
+    \ifpc@tight\pc@crittrue\fi
+  \fi\fi
+  \pc@letget\pc@lbl{etxt@#1}%
+  \ifx\pc@lbl\@empty
+    \ifx\pc@dtype\pc@t@FS
+      \ifnum\pc@dlag=0 \else
+        \edef\pc@lbl{FS\ifnum\pc@dlag>0 +\fi\pc@dlag}%
+      \fi
+    \else
+      \edef\pc@lbl{\pc@dtype\ifnum\pc@dlag=0 \else\ifnum\pc@dlag>0 +\fi\pc@dlag\fi}%
+    \fi
+  \fi
+  \edef\pc@fullstyle{\ifpc@crit color=\pc@colour,line width=1.1pt\fi
+    \ifx\pc@dstyle\@empty\else,\pc@dstyle\fi}%
+  \def\pc@usegeneric{0}%
+  \ifx\pc@droute\@empty\else
+    \def\pc@rp{pdm}\ifx\pc@droute\pc@rp\else\def\pc@usegeneric{1}\fi
+  \fi
+  \ifx\pc@dfrom\@empty\else\def\pc@usegeneric{1}\fi
+  \ifx\pc@dto\@empty\else\def\pc@usegeneric{1}\fi
+  \ifx\pc@dtype\pc@t@FS\def\pc@usegeneric{1}\fi
+  \ifnum\pc@usegeneric=1\relax
+    \edef\pc@fa{\pc@u.\ifx\pc@dfrom\@empty\ifx\pc@dtype\pc@t@SS west\else\ifx\pc@dtype\pc@t@SF west\else east\fi\fi\else\pc@dfrom\fi}%
+    \edef\pc@fb{\pc@v.\ifx\pc@dto\@empty\ifx\pc@dtype\pc@t@FF east\else\ifx\pc@dtype\pc@t@SF east\else west\fi\fi\else\pc@dto\fi}%
+    \edef\pc@lopts{style={\pc@fullstyle},bend=\pc@dbend%
+      \ifx\pc@droute\@empty\else,route=\pc@droute\fi}%
+    \ifx\pc@lbl\@empty
+      \edef\pc@do{\noexpand\modeltexLink[\pc@lopts]{\pc@fa}{\pc@fb}{}}%
+    \else
+      \edef\pc@do{\noexpand\modeltexLink[\pc@lopts\pc@fwdlabel]{\pc@fa}{\pc@fb}{\unexpanded\expandafter{\pc@lbl}}}%
+    \fi
+    \pc@do
+  \else
+    \pc@drawpdm{\pc@u}{\pc@v}{\pc@dtype}{\pc@lbl}%
+  \fi
+  \endgroup}
+\def\pc@fwdlabel{%
+  \ifx\modeltex@lposname\@empty\else,label pos=\modeltex@lposname\fi
+  \ifx\modeltex@lat\@empty\else,label at=\modeltex@lat\fi
+  \ifx\modeltex@lalign\@empty\else,label align=\modeltex@lalign\fi
+  \ifx\modeltex@lrot\@empty\else,label rotate=\modeltex@lrot\fi}
+\def\pc@drawpdm#1#2#3#4{%
+  \edef\pc@tp{#3}%
+  \ifx\pc@tp\pc@t@SS
+    \ifx\pc@dside\pc@tp@top
+      \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+        let \noexpand\p1=(#1.north), \noexpand\p2=(#2.north), \noexpand\p3=(#1.west), \noexpand\p4=(#2.west) in
+        (\noexpand\p3) -- ++(-\pc@doffset,0)
+        -- ({\noexpand\x3-\pc@doffset}, {max(\noexpand\y1,\noexpand\y2)+\pc@doffset})
+        -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} ({\noexpand\x4-\pc@doffset}, {max(\noexpand\y1,\noexpand\y2)+\pc@doffset})
+        |- (\noexpand\p4);}%
+    \else
+      \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+        let \noexpand\p1=(#1.south), \noexpand\p2=(#2.south), \noexpand\p3=(#1.west), \noexpand\p4=(#2.west) in
+        (\noexpand\p3) -- ++(-\pc@doffset,0)
+        -- ({\noexpand\x3-\pc@doffset}, {min(\noexpand\y1,\noexpand\y2)-\pc@doffset})
+        -- node[modeltex label,below,\modeltexLabelKeys]{\unexpanded{#4}} ({\noexpand\x4-\pc@doffset}, {min(\noexpand\y1,\noexpand\y2)-\pc@doffset})
+        |- (\noexpand\p4);}%
+    \fi
+  \else\ifx\pc@tp\pc@t@FF
+    \pgfpointanchor{#1}{east}\pgfgetlastxy{\pc@ax}{\pc@ay}%
+    \pgfpointanchor{#2}{east}\pgfgetlastxy{\pc@bx}{\pc@by}%
+    \pgfmathsetmacro{\pc@dy}{abs(\pc@ay-\pc@by)}%
+    \pgfmathtruncatemacro{\pc@samerow}{\pc@dy<58 ? 1 : 0}%
+    \let\pc@gsamerow\pc@samerow
+    \ifnum\pc@gsamerow=1\relax
+      \ifx\pc@dside\pc@tp@top
+        \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+          let \noexpand\p1=(#1.north), \noexpand\p2=(#2.north), \noexpand\p3=(#1.east), \noexpand\p4=(#2.east) in
+          (\noexpand\p3) -- ++(\pc@doffset,0)
+          -- ({\noexpand\x3+\pc@doffset}, {max(\noexpand\y1,\noexpand\y2)+\pc@doffset})
+          -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} ({\noexpand\x4+\pc@doffset}, {max(\noexpand\y1,\noexpand\y2)+\pc@doffset})
+          |- (\noexpand\p4);}%
+      \else
+        \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+          let \noexpand\p1=(#1.south), \noexpand\p2=(#2.south), \noexpand\p3=(#1.east), \noexpand\p4=(#2.east) in
+          (\noexpand\p3) -- ++(\pc@doffset,0)
+          -- ({\noexpand\x3+\pc@doffset}, {min(\noexpand\y1,\noexpand\y2)-\pc@doffset})
+          -- node[modeltex label,below,\modeltexLabelKeys]{\unexpanded{#4}} ({\noexpand\x4+\pc@doffset}, {min(\noexpand\y1,\noexpand\y2)-\pc@doffset})
+          |- (\noexpand\p4);}%
+      \fi
+    \else
+      \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+        let \noexpand\p1=(#1.east), \noexpand\p2=(#2.east) in
+        (\noexpand\p1) -- ({max(\noexpand\x1,\noexpand\x2)+\pc@doffset}, \noexpand\y1)
+        -- node[modeltex label,right,\modeltexLabelKeys]{\unexpanded{#4}} ({max(\noexpand\x1,\noexpand\x2)+\pc@doffset}, \noexpand\y2)
+        -- (\noexpand\p2);}%
+    \fi
+  \else % SF
+    \ifx\pc@dside\pc@tp@top
+      \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+        let \noexpand\p1=(#1.north), \noexpand\p2=(#2.north), \noexpand\p3=(#1.west), \noexpand\p4=(#2.east) in
+        (\noexpand\p3) -- ++(-\pc@doffset,0)
+        -- ({\noexpand\x3-\pc@doffset}, {max(\noexpand\y1,\noexpand\y2)+\pc@doffset})
+        -- node[modeltex label,above,\modeltexLabelKeys]{\unexpanded{#4}} ({\noexpand\x4+\pc@doffset}, {max(\noexpand\y1,\noexpand\y2)+\pc@doffset})
+        |- (\noexpand\p4);}%
+    \else
+      \edef\pc@do{\noexpand\draw[modeltex link,\pc@fullstyle]
+        let \noexpand\p1=(#1.south), \noexpand\p2=(#2.south), \noexpand\p3=(#1.west), \noexpand\p4=(#2.east) in
+        (\noexpand\p3) -- ++(-\pc@doffset,0)
+        -- ({\noexpand\x3-\pc@doffset}, {min(\noexpand\y1,\noexpand\y2)-\pc@doffset})
+        -- node[modeltex label,below,\modeltexLabelKeys]{\unexpanded{#4}} ({\noexpand\x4+\pc@doffset}, {min(\noexpand\y1,\noexpand\y2)-\pc@doffset})
+        |- (\noexpand\p4);}%
+    \fi
+  \fi\fi
+  \pc@do}
+%    \end{modeltexmanualcode}
+% \subsection{AOA engine (\texttt{pertaoa})}
+%    \begin{modeltexmanualcode}
+\newenvironment{pertaoa}[1][]{%
+  \begingroup
+  \pc@inaoatrue
+  \gdef\pc@aids{}\gdef\pc@aedges{}\gdef\pc@T{0}\global\pc@acnt=0\relax
+  \def\pc@dname{}\def\pc@dmono{0}\def\pc@drest{}%
+  \pgfqkeys{/pertaoa}{#1}%
+  \edef\pc@mtargs{kind=pert/aoa%
+    \ifx\pc@dname\@empty\else,name=\pc@dname\fi
+    \ifnum\pc@dmono=1 ,monochrome\fi
+    \ifx\pc@drest\@empty\else\unexpanded\expandafter{\pc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\pc@mtargs]}%
+  {\ModelTeXViewAnnotation{\pc@aoafinish}\endmodeltexdiagram\endgroup}
+\newcommand\PertEvent[3][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{}}{}%
+  \modeltexSet{ak@#2}{\unexpanded{#1}}%
+  \def\pc@tmp{#3}%
+  \ifx\pc@tmp\@empty\modeltexSet{an@#2}{#2}\else\modeltexSet{an@#2}{\unexpanded{#3}}\fi
+  \xdef\pc@aids{\pc@aids#2,}}
+\newcommand\PertArrow[5][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{}}{}%
+  \begingroup
+  \pc@dummyfalse
+  \pgfqkeys{/pertaoa/arr}{#1}%
+  \global\advance\pc@acnt by 1\relax
+  \edef\pc@aid{\the\pc@acnt}%
+  \modeltexSet{au@\pc@aid}{#2}%
+  \modeltexSet{av@\pc@aid}{#3}%
+  \modeltexSet{aname@\pc@aid}{\unexpanded{#4}}%
+  \modeltexSet{adur@\pc@aid}{\ifpc@dummy 0\else #5\fi}%
+  \modeltexSet{adum@\pc@aid}{\ifpc@dummy 1\else 0\fi}%
+  \modeltexSet{aak@\pc@aid}{\unexpanded{#1}}%
+  \xdef\pc@aedges{\pc@aedges\pc@aid,}%
+  \endgroup}
+\newcommand\PertDummy[3][]{\PertArrow[dummy,#1]{#2}{#3}{}{0}}
+\def\pc@aoapass{%
+  \pc@a=0\relax
+  \@for\pc@y:=\pc@aids\do{\ifx\pc@y\@empty\else
+    \advance\pc@a by 1\relax
+    \modeltexSet{ae@\pc@y}{0}%
+  \fi}%
+  \pc@iter=0\relax
+  \loop
+    \pc@changedfalse
+    \@for\pc@e:=\pc@aedges\do{\ifx\pc@e\@empty\else
+      \edef\pc@u{\modeltexGet{au@\pc@e}}%
+      \edef\pc@v{\modeltexGet{av@\pc@e}}%
+      \pc@c=\modeltexGet{adur@\pc@e}\relax
+      \pc@b=\numexpr\modeltexGet{ae@\pc@u}+\pc@c\relax
+      \ifnum\pc@b>\modeltexGet{ae@\pc@v}\relax
+        \modeltexSet{ae@\pc@v}{\the\pc@b}%
+        \pc@changedtrue
+      \fi
+    \fi}%
+    \advance\pc@iter by 1\relax
+    \pc@morefalse
+    \ifpc@changed\ifnum\pc@iter<\numexpr\pc@a+2\relax\pc@moretrue\fi\fi
+  \ifpc@more\repeat
+  \gdef\pc@T{0}%
+  \@for\pc@y:=\pc@aids\do{\ifx\pc@y\@empty\else
+    \ifnum\modeltexGet{ae@\pc@y}>\pc@T\relax
+      \xdef\pc@T{\modeltexGet{ae@\pc@y}}%
+    \fi
+  \fi}%
+  \@for\pc@y:=\pc@aids\do{\ifx\pc@y\@empty\else
+    \modeltexSet{al@\pc@y}{\pc@T}%
+  \fi}%
+  \pc@iter=0\relax
+  \loop
+    \pc@changedfalse
+    \@for\pc@e:=\pc@aedges\do{\ifx\pc@e\@empty\else
+      \edef\pc@u{\modeltexGet{au@\pc@e}}%
+      \edef\pc@v{\modeltexGet{av@\pc@e}}%
+      \pc@c=\modeltexGet{adur@\pc@e}\relax
+      \pc@b=\numexpr\modeltexGet{al@\pc@v}-\pc@c\relax
+      \ifnum\pc@b<\modeltexGet{al@\pc@u}\relax
+        \modeltexSet{al@\pc@u}{\the\pc@b}%
+        \pc@changedtrue
+      \fi
+    \fi}%
+    \advance\pc@iter by 1\relax
+    \pc@morefalse
+    \ifpc@changed\ifnum\pc@iter<\numexpr\pc@a+2\relax\pc@moretrue\fi\fi
+  \ifpc@more\repeat}
+\def\pc@ev@simple{simple}
+\def\pc@aoafinish{%
+  \pc@aoapass
+  \@for\pc@y:=\pc@aids\do{\ifx\pc@y\@empty\else
+    \def\pc@at{(0,0)}\def\pc@col{}\def\pc@rest{}\pc@critfalse
+    \def\pc@evEov{}\def\pc@evLov{}\let\pc@evstov\pc@evstyle
+    \pc@getkeys{/pertaoa/ev}{ak@\pc@y}%
+    \ifx\pc@evEov\@empty\else\modeltexSet{ae@\pc@y}{\pc@evEov}\fi
+    \ifx\pc@evLov\@empty\else\modeltexSet{al@\pc@y}{\pc@evLov}\fi
+    \ifnum\modeltexGet{ae@\pc@y}=\modeltexGet{al@\pc@y}\relax\pc@crittrue\fi
+    \modeltexSet{acrit@\pc@y}{\ifpc@crit 1\else 0\fi}%
+    \pc@letget\pc@evID{an@\pc@y}%
+    \edef\pc@evE{\modeltexGet{ae@\pc@y}}%
+    \edef\pc@evL{\modeltexGet{al@\pc@y}}%
+    \edef\pc@fcol{\ifx\pc@col\@empty\ifpc@crit\pc@critfill\fi\else\pc@col\fi}%
+    \edef\pc@est{\ifx\pc@evstov\pc@ev@simple pert event simple\else pert event\fi}%
+    \edef\pc@do{\noexpand\node[\pc@est\ifpc@crit,pert event critical\fi
+      \ifx\pc@fcol\@empty\else,fill=\pc@fcol\fi
+      \ifx\pc@rest\@empty\else,\unexpanded\expandafter{\pc@rest}\fi] (\pc@y) at \pc@at
+      {\ifx\pc@evstov\pc@ev@simple\unexpanded\expandafter{\pc@evID}\fi};}%
+    \pc@do
+  \fi}%
+  \@for\pc@e:=\pc@aedges\do{\ifx\pc@e\@empty\else
+    \begingroup
+    \edef\pc@u{\modeltexGet{au@\pc@e}}%
+    \edef\pc@v{\modeltexGet{av@\pc@e}}%
+    \edef\pc@ad{\modeltexGet{adur@\pc@e}}%
+    \edef\pc@dm{\modeltexGet{adum@\pc@e}}%
+    \def\pc@aroute{}\def\pc@abend{20}\def\pc@astyle{}\def\pc@alabel{}%
+    \pc@dummyfalse\pc@critfalse\modeltexLabelReset
+    \pc@getkeys{/pertaoa/arr}{aak@\pc@e}%
+    \ifnum\modeltexGet{acrit@\pc@u}=1 \ifnum\modeltexGet{acrit@\pc@v}=1
+      \ifnum\numexpr\modeltexGet{ae@\pc@u}+\pc@ad=\modeltexGet{ae@\pc@v}\relax\pc@crittrue\fi
+    \fi\fi
+    \pc@letget\pc@an{aname@\pc@e}%
+    \ifx\pc@alabel\@empty
+      \ifnum\pc@dm=1\relax
+        \let\pc@lbl\pc@an
+      \else
+        \ifx\pc@an\@empty
+          \let\pc@lbl\pc@ad
+        \else
+          \ifx\pc@ad\@empty
+            \let\pc@lbl\pc@an
+          \else
+            \edef\pc@lbl{\unexpanded\expandafter{\pc@an}\space(\pc@ad)}%
+          \fi
+        \fi
+      \fi
+    \else
+      \let\pc@lbl\pc@alabel
+    \fi
+    \edef\pc@fullstyle{\ifnum\pc@dm=1 dashed,\fi
+      \ifpc@crit color=\pc@colour,line width=1.1pt\fi
+      \ifx\pc@astyle\@empty\else,\pc@astyle\fi}%
+    \edef\pc@lopts{style={\pc@fullstyle},bend=\pc@abend%
+      \ifx\pc@aroute\@empty\else,route=\pc@aroute\fi\pc@fwdlabel}%
+    \ifx\pc@lbl\@empty
+      \edef\pc@do{\noexpand\modeltexLink[\pc@lopts]{\pc@u}{\pc@v}{}}%
+    \else
+      \edef\pc@do{\noexpand\modeltexLink[\pc@lopts]{\pc@u}{\pc@v}{\unexpanded\expandafter{\pc@lbl}}}%
+    \fi
+    \pc@do
+    \endgroup
+  \fi}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-pertcpm}
+\begin{document}
+% Test 1: AON/PDM and AOA networks
+\begin{pertnet}[name=pert-aon]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(4,1)}]{A}{Design}{5}{S}
+  \PertActivity[at={(4,-1)}]{B}{Budget}{2}{S}
+  \PertActivity[at={(8,1)}]{C}{Build}{6}{}
+  \PertDepends[type=SS,lag=2]{A}{C}{}
+  \Milestone[at={(12,0)}]{E}{Release}{C,B}
+\end{pertnet}
+\begin{pertaoa}[name=pert-aoa]
+  \PertEvent[at={(0,0)}]{e1}{1}
+  \PertEvent[at={(3.5,1.2)}]{e2}{2}
+  \PertEvent[at={(3.5,-1.2)}]{e3}{3}
+  \PertEvent[at={(7,0)}]{e4}{4}
+  \PertArrow{e1}{e2}{A}{4}
+  \PertArrow{e1}{e3}{B}{5}
+  \PertDummy{e2}{e3}
+  \PertArrow{e2}{e4}{C}{3}
+  \PertArrow{e3}{e4}{D}{6}
+\end{pertaoa}
+\typeout{PERTCPM TEST networks passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{pertnet}[name=pert-invalid]
+  \PertActivity[at={(0,0)}]{a}{One}{3}{}
+  \PertActivity[at={(4,0)}]{a}{Dup}{2}{}
+  \PertDepends{a}{missing}{}
+\end{pertnet}
+\endgroup
+\typeout{PERTCPM TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{pertnet}[monochrome,name=pert-mono]
+  \Milestone[at={(0,0)}]{S}{Start}{}
+  \PertActivity[at={(4,0)}]{A}{Task}{4}{S}
+  \Milestone[at={(8,0)}]{E}{End}{A}
+\end{pertnet}
+\typeout{PERTCPM TEST monochrome passed}
+
+% Test 4: Diagram isolation
+\begin{pertnet}[name=pert-iso-1]
+  \PertActivity[at={(0,0)}]{x}{First}{2}{}
+\end{pertnet}
+\begin{pertnet}[name=pert-iso-2]
+  \PertActivity[at={(0,0)}]{x}{Second}{3}{}
+\end{pertnet}
+\typeout{PERTCPM TEST isolation passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

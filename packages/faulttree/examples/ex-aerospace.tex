@@ -1,0 +1,35 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-faulttree}
+\begin{document}
+\begin{faulttree}[title={Aerospace Propulsion \& Avionics Anomaly}]
+  \FTTopEvent[at={(0,0)},code={TOP},prob={2.4e-6}]{top}{Uncontrolled Thrust Anomaly}
+  \FTOr[at={(0,-1.8)},label={G1}]{g_or}
+
+  \FTIntermediate[at={(-4.8,-3.7)},code={IE1}]{ie1}{Propulsion Control Fault}
+  \FTIntermediate[at={(1.6,-3.7)},code={IE2}]{ie2}{Sensor Bus Failure}
+  \FTTransferOut[at={(5.0,-3.7)}]{tout}{T1}
+  \FTConnect{top}{g_or}{ie1,ie2}
+  \FTLink{ie2.east}{tout.west}
+
+  \FTPand[at={(-4.8,-5.5)},label={G2}]{g_pand}
+  \FTBasic[at={(-6.5,-7.6)},box,code={BE1},prob={4.0e-4}]{b_fuel}{Fuel Valve Stuck}
+  \FTHouse[at={(-3.0,-7.8)},code={H1}]{h_ign}{Ignition Active}
+  \FTConnect{ie1}{g_pand}{b_fuel,h_ign}
+
+  \FTVote[at={(1.6,-5.5)}]{g_vote}{2/3}
+  \FTInhibit[at={(-0.6,-7.8)},label={G3}]{g_inh}
+  \FTCondition[at={(2.4,-7.8)}]{cond1}{Max Dynamic\\Pressure}
+  \FTTransferIn[at={(5.0,-7.8)}]{tin}{T1}
+  \FTConnect{ie2}{g_vote}{g_inh,tin}
+  \FTConditionLink{g_inh}{cond1}
+
+  \FTXor[at={(-0.6,-9.8)}]{g_xor}
+  \FTBasic[at={(-2.2,-11.9)},code={BE2},prob={1.5e-4}]{b_ch1}{Channel A Drift}
+  \FTBasic[at={(1.0,-11.9)},code={BE3},prob={1.5e-4}]{b_ch2}{Channel B Drift}
+  \FTConnect{g_inh}{g_xor}{b_ch1,b_ch2}
+\end{faulttree}
+\end{document}

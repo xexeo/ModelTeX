@@ -1,0 +1,753 @@
+% \iffalse meta-comment
+%
+% modeltex-kg.dtx -- Knowledge Graphs (W3C RDF / RDF-star & LPG / ISO GQL) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-kg.ins  to generate modeltex-kg.sty and modeltex-kg-tests.tex.
+% Run  lualatex modeltex-kg.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-kg}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-kg.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-kg.sty}
+% \title{The \textsf{modeltex-kg} package\\\large Knowledge Graphs (W3C RDF / RDF-star and Labeled Property Graphs) with TikZ, version 0.1.0}
+% \author{Geraldo Xex\'eo\\ Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-kg} typesets instance-level Knowledge Graphs across the two dominant
+% graph data paradigms---W3C RDF~1.1 / RDF-star (RDF~1.2) and Labeled Property Graphs
+% (LPG / Neo4j Arrows / ISO/IEC~39075 GQL)---in \LaTeX{} and TikZ. Built on the OMG
+% Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}, the package separates semantic graph topology from visual
+% rendering through dedicated shape and connector commands, named-graph and quoted-triple
+% containers, key-value property compartments, scoped \cs{ModelTeXSetStyle} overrides, and
+% strict black-and-white \texttt{monochrome} output verified on both \texttt{pdfLaTeX}
+% and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \textsf{modeltex-kg} provides a unified \LaTeX{}/TikZ interface for drawing
+% instance-level Knowledge Graphs in both W3C Resource Description Framework (RDF) and
+% Labeled Property Graph (LPG) notations (Hogan et~al.\ 2021). Scientific papers and
+% technical specifications routinely illustrate graph-structured data---subject--predicate--object
+% triples, typed literals, blank nodes, named graphs, RDF-star statement annotations, and
+% property-bearing entity-relationship graphs---yet generic node-and-arrow macros lack
+% standardized visual conventions, validation, and monochrome print guarantees.
+%
+% \subsection{Distinction from \textsf{modeltex-ontology} and \textsf{modeltex-odm}}
+%
+% Within the ModelTeX family, three packages address semantic modeling at distinct
+% abstraction layers:
+% \begin{itemize}
+%   \item \textbf{\textsf{modeltex-ontology} (OWL / VOWL):} Focuses on terminological
+%     schemas (TBox and RBox axioms), depicting OWL classes, disjointness, cardinality
+%     restrictions, and object/datatype property hierarchies under Visual Notation for OWL
+%     Ontologies (VOWL) conventions.
+%   \item \textbf{\textsf{modeltex-odm} (OMG ODM):} Focuses on Model-Driven Architecture
+%     profiles defined by the OMG Ontology Definition Metamodel, using stereotyped UML-style
+%     class and package diagrams to specify metamodel mappings.
+%   \item \textbf{\textsf{modeltex-kg} (Knowledge Graphs):} Focuses on assertional,
+%     instance-level data graphs (ABox assertions and graph databases). Profile~1 implements
+%     W3C RDF~1.1 and RDF-star (RDF~1.2) node-and-arc notation; Profile~2 implements Labeled
+%     Property Graphs following Neo4j Arrows and ISO/IEC~39075 GQL conventions.
+% \end{itemize}
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-kg} delegates diagram collection, identifier validation, endpoint
+% resolution, domain-model binding, shared style lookup, and monochrome coercion to
+% \textsf{modeltex-base} (v0.6.5+), while supplying the visual grammars of RDF and LPG.
+% Table~\ref{tab:omgdd} summarizes this three-layer separation.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-kg}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-kg}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \cs{diagramfit} & Ellipses, sharp literal boxes, split LPG cards\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint/group checks & \texttt{kgdiagram}, RDF nodes/containers, LPG nodes/rels\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Indigo/ivory RDF palette, teal LPG pills, B\&W strokes\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Every diagram opens inside \texttt{kgdiagram}, which wraps \texttt{modeltexdiagram}
+% (kind \texttt{kg/diagram}) inside a local \TeX{} group. All color aliases, shared style
+% overrides applied inside a group, and TikZ keys vanish when the environment closes,
+% leaving subsequent diagrams and plain \texttt{tikzpicture} environments untouched.
+%
+% \section{Knowledge Graph Profiles and Examples}
+%
+% \subsection{Profile 1: W3C RDF 1.1 and RDF-star (RDF 1.2)}
+%
+% Profile~1 distinguishes RDF terms geometrically and chromatically: \cs{RDFResource}
+% renders Internationalized Resource Identifiers (IRIs) as royal-indigo ovals;
+% \cs{RDFLiteral} renders lexical values as sharp ivory-tinted rectangles with optional
+% \texttt{datatype=} or \texttt{lang=} tags; \cs{RDFBlank} renders existential blank nodes
+% as dashed circles; \cs{RDFNamedGraph} wraps assertions inside a dashed container labeled
+% with a graph IRI; and \cs{RDFQuotedTriple} wraps an embedded triple inside a double-lined
+% rounded frame with guillemet delimiters (\guillemotleft\;\guillemotright) so that
+% \cs{RDFAnnotates} can attach provenance metadata to the statement itself.
+%
+% \begin{modeltexmanualexample}
+% \begin{kgdiagram}
+%   \RDFResource[at={(-4.4,1.4)}]{alice}{\texttt{ex:Alice}}
+%   \RDFResource[at={(1.6,1.4)}]{ufrj}{\texttt{ex:UFRJ}}
+%   \RDFResource[at={(-4.4,-1.8)}]{person}{\texttt{foaf:Person}}
+%   \RDFLiteral[at={(1.6,-1.8)},lang=en]{name}{"Alice Silva"}
+%   \RDFBlank[at={(6.2,1.4)}]{b0}{\_:b0}
+%   \RDFLiteral[at={(6.2,-1.8)},datatype=xsd:date]{since}{"2024-03-01"}
+%   \RDFPredicate{alice}{ufrj}{\texttt{schema:affiliation}}
+%   \RDFPredicate{alice}{person}{\texttt{rdf:type}}
+%   \RDFPredicate{alice}{name}{\texttt{foaf:name}}
+%   \RDFPredicate{ufrj}{b0}{\texttt{ex:department}}
+%   \RDFPredicate{b0}{since}{\texttt{ex:founded}}
+%   \RDFQuotedTriple{qt1}{\texttt{ex:Alice schema:affiliation ex:UFRJ}}{alice,ufrj}
+%   \RDFNamedGraph{g1}{\texttt{ex:DirectoryGraph}}{alice,ufrj,person,name,qt1}
+%   \RDFResource[at={(2.6,4.8)}]{prov}{\texttt{ex:HRRecord2026}}
+%   \RDFAnnotates[label at=0.55]{qt1.25}{prov}{\texttt{prov:wasDerivedFrom}}
+% \end{kgdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{kgdiagram}
+%   \RDFResource[at={(-4.4,1.4)}]{alice}{\texttt{ex:Alice}}
+%   \RDFResource[at={(1.6,1.4)}]{ufrj}{\texttt{ex:UFRJ}}
+%   \RDFResource[at={(-4.4,-1.8)}]{person}{\texttt{foaf:Person}}
+%   \RDFLiteral[at={(1.6,-1.8)},lang=en]{name}{"Alice Silva"}
+%   \RDFBlank[at={(6.2,1.4)}]{b0}{\_:b0}
+%   \RDFLiteral[at={(6.2,-1.8)},datatype=xsd:date]{since}{"2024-03-01"}
+%   \RDFPredicate{alice}{ufrj}{\texttt{schema:affiliation}}
+%   \RDFPredicate{alice}{person}{\texttt{rdf:type}}
+%   \RDFPredicate{alice}{name}{\texttt{foaf:name}}
+%   \RDFPredicate{ufrj}{b0}{\texttt{ex:department}}
+%   \RDFPredicate{b0}{since}{\texttt{ex:founded}}
+%   \RDFQuotedTriple{qt1}{\texttt{ex:Alice schema:affiliation ex:UFRJ}}{alice,ufrj}
+%   \RDFNamedGraph{g1}{\texttt{ex:DirectoryGraph}}{alice,ufrj,person,name,qt1}
+%   \RDFResource[at={(2.6,4.8)}]{prov}{\texttt{ex:HRRecord2026}}
+%   \RDFAnnotates[label at=0.55]{qt1.25}{prov}{\texttt{prov:wasDerivedFrom}}
+% \end{kgdiagram}}
+% \end{center}
+%
+% Notice that \cs{RDFQuotedTriple} (\texttt{qt1}) is declared before
+% \cs{RDFNamedGraph} (\texttt{g1}), allowing \texttt{g1} to nest \texttt{qt1} as an
+% earlier group member under \textsf{modeltex-base} validation rules.
+%
+% \subsection{Profile 2: Labeled Property Graphs (LPG / Neo4j Arrows / ISO GQL)}
+%
+% Profile~2 models property graphs in which nodes and edges directly carry typed labels and
+% key--value maps (ISO/IEC~39075 GQL). \cs{LPGNode} renders a two-compartment rounded card
+% with a bold \texttt{:Label} header and a monospace property block that expands to fit its
+% contents without overflow. \cs{LPGRel} draws a directed relationship bearing a white-pill
+% \texttt{[:TYPE]} badge and optional inline edge properties via \texttt{props=}.
+%
+% \begin{modeltexmanualexample}
+% \begin{kgdiagram}
+%   \LPGNode[at={(-4.8,1.2)}]{p1}{:Person}{name: "G. Xex\'eo"\\orcid: "0000-0001"}
+%   \LPGNode[at={(1.2,1.2)}]{art}{:Paper}{title: "Knowledge Graphs"\\year: 2021}
+%   \LPGNode[at={(-4.8,-2.2)}]{inst}{:Institution}{name: "COPPE/UFRJ"\\city: "Rio de Janeiro"}
+%   \LPGNode[at={(1.2,-2.2)}]{jrn}{:Venue}{name: "ACM CSUR"\\vol: 54, num: 4}
+%   \LPGRel[props={role: "lead"}]{p1}{art}{AUTHORED}
+%   \LPGRel[props={since: 1995}]{p1}{inst}{AFFILIATED\_WITH}
+%   \LPGRel{art}{jrn}{PUBLISHED\_IN}
+%   \LPGRel[route=curved,bend=-20]{inst}{art}{SPONSORED}
+% \end{kgdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{kgdiagram}
+%   \LPGNode[at={(-4.8,1.2)}]{p1}{:Person}{name: "G. Xex\'eo"\\orcid: "0000-0001"}
+%   \LPGNode[at={(1.2,1.2)}]{art}{:Paper}{title: "Knowledge Graphs"\\year: 2021}
+%   \LPGNode[at={(-4.8,-2.2)}]{inst}{:Institution}{name: "COPPE/UFRJ"\\city: "Rio de Janeiro"}
+%   \LPGNode[at={(1.2,-2.2)}]{jrn}{:Venue}{name: "ACM CSUR"\\vol: 54, num: 4}
+%   \LPGRel[props={role: "lead"}]{p1}{art}{AUTHORED}
+%   \LPGRel[props={since: 1995}]{p1}{inst}{AFFILIATED\_WITH}
+%   \LPGRel{art}{jrn}{PUBLISHED\_IN}
+%   \LPGRel[route=curved,bend=-20]{inst}{art}{SPONSORED}
+% \end{kgdiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Print Mode and Scoped Restyling}
+%
+% Passing \texttt{monochrome} to \texttt{kgdiagram} forces every fill to pure
+% \texttt{white} and every stroke, divider, and text label to pure \texttt{black}. Shape
+% geometry (ellipses, sharp rectangles, dashed circles, dashed named-graph frames,
+% double-bordered quoted triples, and two-part rounded LPG cards) preserves full semantic
+% legibility in black-and-white academic journals.
+%
+% \begin{modeltexmanualexample}
+% \begin{kgdiagram}[monochrome]
+%   \RDFResource[at={(-4.2,1.2)}]{kg}{\texttt{ex:KG2026}}
+%   \RDFResource[at={(1.8,1.2)}]{std}{\texttt{w3c:RDF12}}
+%   \RDFLiteral[at={(-4.2,-1.8)},datatype=xsd:integer]{triples}{"4200"}
+%   \RDFBlank[at={(1.8,-1.8)}]{b1}{\_:b1}
+%   \RDFPredicate{kg}{std}{\texttt{dct:conformsTo}}
+%   \RDFPredicate{kg}{triples}{\texttt{void:triples}}
+%   \RDFPredicate{std}{b1}{\texttt{ex:draftSpec}}
+%   \RDFQuotedTriple{qmono}{\texttt{ex:KG2026 dct:conformsTo w3c:RDF12}}{kg,std}
+%   \RDFNamedGraph{gmono}{\texttt{ex:AuditGraph}}{kg,std,triples,b1,qmono}
+%   \RDFLiteral[at={(2.6,4.8)},lang=en]{note}{"Verified assertion"}
+%   \RDFAnnotates[label at=0.55]{qmono.25}{note}{\texttt{ex:statusNote}}
+% \end{kgdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{kgdiagram}[monochrome]
+%   \RDFResource[at={(-4.2,1.2)}]{kg}{\texttt{ex:KG2026}}
+%   \RDFResource[at={(1.8,1.2)}]{std}{\texttt{w3c:RDF12}}
+%   \RDFLiteral[at={(-4.2,-1.8)},datatype=xsd:integer]{triples}{"4200"}
+%   \RDFBlank[at={(1.8,-1.8)}]{b1}{\_:b1}
+%   \RDFPredicate{kg}{std}{\texttt{dct:conformsTo}}
+%   \RDFPredicate{kg}{triples}{\texttt{void:triples}}
+%   \RDFPredicate{std}{b1}{\texttt{ex:draftSpec}}
+%   \RDFQuotedTriple{qmono}{\texttt{ex:KG2026 dct:conformsTo w3c:RDF12}}{kg,std}
+%   \RDFNamedGraph{gmono}{\texttt{ex:AuditGraph}}{kg,std,triples,b1,qmono}
+%   \RDFLiteral[at={(2.6,4.8)},lang=en]{note}{"Verified assertion"}
+%   \RDFAnnotates[label at=0.55]{qmono.25}{note}{\texttt{ex:statusNote}}
+% \end{kgdiagram}}
+% \end{center}
+%
+% Local restyling uses \cs{ModelTeXSetStyle} inside a \TeX{} group so customizations do not
+% leak across diagrams:
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{kg/rdf/resource}{fill=teal!12,draw=teal!80!black}
+% \ModelTeXSetStyle{kg/lpg/node}{draw=blue!70!black}
+% \begin{kgdiagram}
+%   \RDFResource[at={(-3.0,0)}]{r1}{\texttt{ex:Dataset}}
+%   \LPGNode[at={(3.0,0)}]{n1}{:Catalog}{format: "Turtle"}
+%   \RDFPredicate{r1}{n1}{\texttt{ex:exportedAs}}
+% \end{kgdiagram}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{kgdiagram}\texttt{\textbackslash begin\{kgdiagram\}[opts]...\textbackslash end\{kgdiagram\}} opens an OMG DD~1.1 diagram of kind \texttt{kg/diagram}. Accepted options are \texttt{name=<id>}, \texttt{monochrome}, and standard TikZ picture keys. All color bindings remain scoped to the environment group.
+% \end{itemize}
+%
+% \subsection{Profile 1: W3C RDF 1.1 and RDF-star Commands}
+% All shape commands accept \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{model=<id>}, and arbitrary TikZ node keys.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\RDFResource}\cs{RDFResource}\oarg{opts}\marg{id}\marg{iri} --- IRI resource rendered as a royal-indigo oval (shared style \texttt{kg/rdf/resource}).
+%   \item[] \DescribeMacro{\RDFLiteral}\cs{RDFLiteral}\oarg{opts}\marg{id}\marg{value} --- Literal rendered as a sharp rectangle with ivory/amber tint (shared style \texttt{kg/rdf/literal}). Optional keys \texttt{datatype=<dt>} and \texttt{lang=<tag>} append a formatted \texttt{\textasciicircum\textasciicircum dt} or \texttt{@tag} second line.
+%   \item[] \DescribeMacro{\RDFBlank}\cs{RDFBlank}\oarg{opts}\marg{id}\marg{label} --- Blank node rendered as a dashed circle (shared style \texttt{kg/rdf/blank}). Pass \texttt{\{\}} for an unlabeled blank node or \texttt{\textbackslash\_:b0} for a labeled node.
+%   \item[] \DescribeMacro{\RDFNamedGraph}\cs{RDFNamedGraph}\oarg{opts}\marg{id}\marg{graphIRI}\marg{members} --- Named Graph container rendered on the TikZ background layer as a dashed rounded box around \marg{members} (accepts \texttt{a,b} or \texttt{(a)(b)}; shared style \texttt{kg/rdf/graph}).
+%   \item[] \DescribeMacro{\RDFQuotedTriple}\cs{RDFQuotedTriple}\oarg{opts}\marg{id}\marg{label}\marg{members} --- RDF-star quoted triple container rendered on the background layer as a double-lined solid rounded frame around \marg{members} with guillemet delimiters \guillemotleft\,\marg{label}\,\guillemotright{} (shared style \texttt{kg/rdf/quoted}). Registered as a group so connectors may target \marg{id} directly.
+%   \item[] \DescribeMacro{\RDFPredicate}\cs{RDFPredicate}\oarg{opts}\marg{src}\marg{dst}\marg{iri} --- Directed solid arrow with white-backed predicate IRI label (shared style \texttt{kg/rdf/predicate}).
+%   \item[] \DescribeMacro{\RDFAnnotates}\cs{RDFAnnotates}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed directed arrow for RDF-star statement-level provenance and metadata (shared style \texttt{kg/rdf/annotates}).
+% \end{itemize}
+%
+% \subsection{Profile 2: Labeled Property Graph Commands}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\LPGNode}\cs{LPGNode}\oarg{opts}\marg{id}\marg{label}\marg{props} --- Entity node rendered as a clean rounded card (shared style \texttt{kg/lpg/node}). When \marg{props} is empty, renders a single-compartment node; when \marg{props} is non-empty, renders a two-compartment \texttt{rectangle split} card with a bold \marg{label} header and a monospace \marg{props} block supporting \texttt{\textbackslash\textbackslash} line breaks without overflow.
+%   \item[] \DescribeMacro{\LPGRel}\cs{LPGRel}\oarg{opts}\marg{src}\marg{dst}\marg{type} --- Directed relationship arrow carrying a white-pill \texttt{[:TYPE]} badge (auto-wrapping \marg{type} unless already bracketed; shared style \texttt{kg/lpg/rel}). Accepts \texttt{props=<key: val>} to display edge properties beneath the relationship type, alongside all \textsf{modeltex-base} routing keys (\texttt{route=}, \texttt{bend=}, \texttt{label at=}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-kg.ins} extracts \texttt{modeltex-kg-tests.tex}, an
+% executable verification suite run with \texttt{-halt-on-error} on both \texttt{pdfLaTeX}
+% and \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{RDF 1.1 and RDF-star Vocabulary (\texttt{kg-rdf-full}):} Exercises
+%     \cs{RDFResource}, \cs{RDFLiteral} (with \texttt{datatype=} and \texttt{lang=}),
+%     \cs{RDFBlank}, \cs{RDFQuotedTriple} nested inside \cs{RDFNamedGraph},
+%     \cs{RDFPredicate}, and \cs{RDFAnnotates}. A failure exposes broken geometry,
+%     group-nesting order, or annotation routing.
+%   \item \textbf{LPG Vocabulary (\texttt{kg-lpg-full}):} Exercises \cs{LPGNode} (both with
+%     multi-line properties and empty properties) and \cs{LPGRel} (with \texttt{props=},
+%     unbracketed and bracketed types, and \texttt{route=curved} / \texttt{route=hvh}). A
+%     failure indicates broken compartment splitting or edge-property formatting.
+%   \item \textbf{OMG DD 1.1 Validation (\texttt{kg-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings inside a local group and injects a duplicate ID, an unknown edge
+%     endpoint, and an invalid group member. Missing warnings indicate a regression in
+%     \textsf{modeltex-base} view checks.
+%   \item \textbf{Monochrome Enforcement (\texttt{kg-mono}):} Typesets RDF and LPG elements
+%     together under \texttt{[monochrome]}, verifying that every fill (including
+%     two-compartment \cs{LPGNode} parts and group containers) coerces to \texttt{white} and
+%     every stroke and label coerces to \texttt{black}.
+%   \item \textbf{Scoped Restyling and Isolation (\texttt{kg-restyle}, \texttt{kg-iso}):}
+%     Applies \cs{ModelTeXSetStyle} overrides to \texttt{kg/rdf/resource},
+%     \texttt{kg/lpg/node}, and \texttt{kg/rdf/graph} inside a \TeX{} group, then renders an
+%     unstyled \texttt{kgdiagram} and a plain \texttt{tikzpicture} to verify zero leakage.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item A.~Hogan, E.~Blomqvist, M.~Cochez, C.~d'Amato, G.~de~Melo, C.~Gutierrez,
+%     S.~Kirrane, J.~E.~Labra~Gayo, R.~Navigli, S.~Neumaier, A.-C.~Ngonga~Ngomo,
+%     A.~Polleres, S.~M.~Rashid, A.~Rula, L.~Schmelzeisen, J.~Sequeda, S.~Staab, and
+%     A.~Zimmermann, ``Knowledge Graphs,'' \emph{ACM Computing Surveys}, vol.~54, no.~4,
+%     pp.~1--37, 2021. DOI:
+%     \href{https://doi.org/10.1145/3447772}{\texttt{10.1145/3447772}}.
+%   \item R.~Cyganiak, D.~Wood, and M.~Lanthaler, eds., \emph{RDF 1.1 Concepts and Abstract
+%     Syntax}, W3C Recommendation, 25~February 2014 (W3C standard; no DOI). URL:
+%     \href{https://www.w3.org/TR/rdf11-concepts/}{\texttt{https://www.w3.org/TR/rdf11-concepts/}}.
+%   \item O.~Hartig, P.-A.~Champin, G.~Kellogg, and A.~Seaborne, eds., \emph{RDF 1.2
+%     Concepts and Abstract Syntax} (RDF-star), W3C Working Draft / Specification (W3C
+%     specification; no DOI). URL:
+%     \href{https://www.w3.org/TR/rdf12-concepts/}{\texttt{https://www.w3.org/TR/rdf12-concepts/}}.
+%   \item International Organization for Standardization, \emph{ISO/IEC 39075:2024 ---
+%     Information technology --- Database languages --- GQL}, 2024 (ISO standard; no DOI).
+%     URL: \href{https://www.iso.org/standard/76120.html}{\texttt{https://www.iso.org/standard/76120.html}}.
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD), Version 1.1}, 2015
+%     (formal specification; no DOI). URL:
+%     \href{https://www.omg.org/spec/DD/1.1/}{\texttt{https://www.omg.org/spec/DD/1.1/}}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Declarations}
+% The package loads \textsf{modeltex-base} together with the TikZ libraries for ellipses,
+% multi-part split rectangles, arrowheads, background containers, and coordinate paths.
+% Semantic colors bind through internal \cs{colorlet} aliases (\texttt{kg@*}) so
+% \texttt{monochrome} rebinds every fill, border, and text color locally inside the
+% diagram group.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-kg}[2026/12/20 v0.1.0 Knowledge graphs (RDF/RDF-star and LPG) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,shapes.multipart,fit,backgrounds}
+\definecolor{kgink}{HTML}{1B2540}
+\definecolor{kgrdfresdraw}{HTML}{3B4CCA}   \definecolor{kgrdfresfill}{HTML}{EEF0FC}
+\definecolor{kgrdflitdraw}{HTML}{B9770E}   \definecolor{kgrdflitfill}{HTML}{FEF9E7}
+\definecolor{kgrdfblankdraw}{HTML}{475569} \definecolor{kgrdfblankfill}{HTML}{F8FAFC}
+\definecolor{kgrdfgrpdraw}{HTML}{3B4CCA}   \definecolor{kgrdfgrpfill}{HTML}{F6F8FC}
+\definecolor{kgrdfqtdraw}{HTML}{0D7A6F}    \definecolor{kgrdfqtfill}{HTML}{F0FDFA}
+\definecolor{kgrdfanndraw}{HTML}{9F1239}
+\definecolor{kglpgdraw}{HTML}{0D7A6F}      \definecolor{kglpghead}{HTML}{E6F6F4}
+\definecolor{kglpgfill}{HTML}{FFFFFF}      \definecolor{kglpgpilldraw}{HTML}{94A3B8}
+\colorlet{kg@draw}{kgink}
+\colorlet{kg@resdraw}{kgrdfresdraw}   \colorlet{kg@resfill}{kgrdfresfill}
+\colorlet{kg@litdraw}{kgrdflitdraw}   \colorlet{kg@litfill}{kgrdflitfill}
+\colorlet{kg@blkdraw}{kgrdfblankdraw} \colorlet{kg@blkfill}{kgrdfblankfill}
+\colorlet{kg@grpdraw}{kgrdfgrpdraw}   \colorlet{kg@grpfill}{kgrdfgrpfill}
+\colorlet{kg@qtdraw}{kgrdfqtdraw}     \colorlet{kg@qtfill}{kgrdfqtfill}
+\colorlet{kg@predraw}{kgink}          \colorlet{kg@anndraw}{kgrdfanndraw}
+\colorlet{kg@lpgdraw}{kglpgdraw}      \colorlet{kg@lpghead}{kglpghead}
+\colorlet{kg@lpgfill}{kglpgfill}      \colorlet{kg@lpgreldraw}{kgink}
+\colorlet{kg@lpgpill}{kglpgpilldraw}  \colorlet{kg@ltext}{kgink}
+\ModelTeXDeclareDiagramKind{kg/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{kg/rdf/resource}{}
+\ModelTeXDeclareStyle{kg/rdf/literal}{}
+\ModelTeXDeclareStyle{kg/rdf/blank}{}
+\ModelTeXDeclareStyle{kg/rdf/graph}{}
+\ModelTeXDeclareStyle{kg/rdf/quoted}{}
+\ModelTeXDeclareStyle{kg/rdf/predicate}{}
+\ModelTeXDeclareStyle{kg/rdf/annotates}{}
+\ModelTeXDeclareStyle{kg/lpg/node}{}
+\ModelTeXDeclareStyle{kg/lpg/rel}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% Distinct shapes and border patterns keep every RDF and LPG element unambiguous in both
+% color and monochrome output: ovals for IRI resources, sharp rectangles for literals,
+% dashed circles for blank nodes, dashed rounded frames for Named Graphs, double-lined
+% rounded frames for RDF-star quoted triples, and two-part rounded cards for LPG entities.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  kg node/.style={modeltex node,line width=0.9pt,align=center,
+    font=\sffamily\footnotesize,text=kg@draw,inner xsep=3.2mm,inner ysep=2.0mm},
+  kg rdf resource/.style={kg node,ellipse,minimum width=24mm,minimum height=9.5mm,
+    draw=kg@resdraw,fill=kg@resfill,inner xsep=2.4mm,inner ysep=1.6mm},
+  kg rdf literal/.style={kg node,rectangle,rounded corners=0pt,
+    minimum width=22mm,minimum height=8.5mm,draw=kg@litdraw,fill=kg@litfill,
+    font=\ttfamily\footnotesize},
+  kg rdf blank/.style={kg node,circle,dashed,line width=0.85pt,
+    minimum width=7mm,minimum height=7mm,inner sep=1.8pt,
+    draw=kg@blkdraw,fill=kg@blkfill,font=\ttfamily\scriptsize},
+  kg rdf graph/.style={draw=kg@grpdraw,dashed,line width=0.9pt,rounded corners=6pt,
+    fill=kg@grpfill,fill opacity=0.35,text opacity=1,inner xsep=8mm,inner ysep=9mm},
+  kg rdf quoted/.style={draw=kg@qtdraw,double=white,double distance=1.3pt,
+    line width=0.75pt,rounded corners=5pt,fill=kg@qtfill,fill opacity=0.92,text opacity=1,
+    inner xsep=5.5mm,inner ysep=6.5mm},
+  kg rdf predicate/.style={modeltex link,draw=kg@predraw,text=kg@ltext,line width=0.85pt,
+    -{Stealth[length=2.2mm]},above/.style={anchor=center},
+    modeltex label/.append style={draw=none,fill=white,inner sep=1.8pt,
+      rounded corners=1.5pt,font=\sffamily\scriptsize}},
+  kg rdf annotates/.style={kg rdf predicate,draw=kg@anndraw,text=kg@anndraw,dashed,
+    line width=0.85pt,modeltex label/.append style={font=\sffamily\itshape\scriptsize}},
+  kg lpg node/.style={kg node,rectangle,rounded corners=7pt,line width=1.0pt,
+    minimum width=26mm,minimum height=10mm,draw=kg@lpgdraw,fill=kg@lpghead,
+    font=\sffamily\bfseries\small},
+  kg lpg node split/.style={kg node,rectangle split,rectangle split parts=2,
+    rounded corners=7pt,line width=1.0pt,draw=kg@lpgdraw,
+    rectangle split part fill={kg@lpghead,kg@lpgfill},
+    every one node part/.style={font=\sffamily\bfseries\small,align=center},
+    every two node part/.style={font=\ttfamily\scriptsize,align=center},
+    inner xsep=3.6mm,inner ysep=2.2mm},
+  kg lpg rel/.style={modeltex link,draw=kg@lpgreldraw,text=kg@ltext,line width=0.9pt,
+    -{Stealth[length=2.3mm]},above/.style={anchor=center},
+    modeltex label/.append style={draw=kg@lpgpill,line width=0.45pt,fill=white,
+      inner xsep=2.8pt,inner ysep=1.8pt,rounded corners=3pt,
+      font=\sffamily\bfseries\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{kgdiagram} Environment}
+% The \texttt{kgdiagram} environment parses \texttt{name=} and \texttt{monochrome} under
+% \texttt{/kg/diagram}, forwards unrecognized TikZ picture options, rebinds all internal
+% \cs{colorlet} aliases locally to \texttt{black} and \texttt{white} when
+% \texttt{monochrome} is active, and delegates lifecycle management to \texttt{modeltexdiagram}.
+%    \begin{modeltexmanualcode}
+\def\kg@dname{}\def\kg@dmono{0}\def\kg@drest{}
+\pgfqkeys{/kg/diagram}{
+  name/.store in=\kg@dname,
+  monochrome/.code={\def\kg@dmono{1}%
+    \colorlet{kg@draw}{black}%
+    \colorlet{kg@resdraw}{black}\colorlet{kg@resfill}{white}%
+    \colorlet{kg@litdraw}{black}\colorlet{kg@litfill}{white}%
+    \colorlet{kg@blkdraw}{black}\colorlet{kg@blkfill}{white}%
+    \colorlet{kg@grpdraw}{black}\colorlet{kg@grpfill}{white}%
+    \colorlet{kg@qtdraw}{black}\colorlet{kg@qtfill}{white}%
+    \colorlet{kg@predraw}{black}\colorlet{kg@anndraw}{black}%
+    \colorlet{kg@lpgdraw}{black}\colorlet{kg@lpghead}{white}%
+    \colorlet{kg@lpgfill}{white}\colorlet{kg@lpgreldraw}{black}%
+    \colorlet{kg@lpgpill}{black}\colorlet{kg@ltext}{black}},
+  .unknown/.code={\modeltex@appendopt\kg@drest{#1}}}
+\NewDocumentEnvironment{kgdiagram}{O{}}{%
+  \begingroup
+  \def\kg@dname{}\def\kg@dmono{0}\def\kg@drest{}%
+  \pgfqkeys{/kg/diagram}{#1}%
+  \edef\kg@mtargs{kind=kg/diagram%
+    \ifx\kg@dname\@empty\else,name=\kg@dname\fi
+    \ifnum\kg@dmono=1 ,monochrome\fi
+    \ifx\kg@drest\@empty\else\unexpanded\expandafter{\kg@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\kg@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1 Shape Commands}
+% \cs{RDFResource} and \cs{RDFBlank} bind directly through \cs{ModelTeXDefineShapeCommand}.
+% \cs{RDFLiteral} registers a custom shape mapping so it supports optional
+% \texttt{datatype=} and \texttt{lang=} keys while preserving all \textsf{modeltex-base}
+% validation, \texttt{bounds=}, \texttt{model=}, shared style lookup, and monochrome
+% coercion.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\RDFResource}{kg/rdf/resource}{kg rdf resource}
+\ModelTeXDefineShapeCommand{\RDFBlank}{kg/rdf/blank}{kg rdf blank}
+\def\kg@litkey{kg/rdf/literal}
+\def\kg@litdt{}\def\kg@litlang{}\def\kg@litrest{}
+\pgfqkeys{/kg/literal}{
+  datatype/.store in=\kg@litdt,
+  lang/.store in=\kg@litlang,
+  .unknown/.code={\modeltex@appendopt\kg@litrest{#1}}}
+\newcommand\kg@render@literal[3]{% #1=opts, #2=id, #3=value
+  \begingroup
+  \def\kg@litdt{}\def\kg@litlang{}\def\kg@litrest{}%
+  \pgfqkeys{/kg/literal}{#1}%
+  \modeltex@resolve@shared\kg@litkey\kg@litshared
+  \edef\kg@litstyle{kg rdf literal%
+    \ifx\kg@litshared\@empty\else,\unexpanded\expandafter{\kg@litshared}\fi
+    \ifnum\kg@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \ifx\kg@litdt\@empty
+    \ifx\kg@litlang\@empty
+      \def\kg@litbody{#3}%
+    \else
+      \edef\kg@litbody{\unexpanded{#3}\noexpand\\{\noexpand\scriptsize\noexpand\color{kg@litdraw}@\unexpanded\expandafter{\kg@litlang}}}%
+    \fi
+  \else
+    \edef\kg@litbody{\unexpanded{#3}\noexpand\\{\noexpand\scriptsize\noexpand\color{kg@litdraw}\noexpand\textasciicircum\noexpand\textasciicircum\unexpanded\expandafter{\kg@litdt}}}%
+  \fi
+  \edef\kg@litdo{\noexpand\modeltexMake{\unexpanded\expandafter{\kg@litstyle}}%
+    {\unexpanded\expandafter{\kg@litrest}}{\unexpanded{#2}}{\unexpanded\expandafter{\kg@litbody}}}%
+  \kg@litdo
+  \endgroup}
+\ModelTeXDeclareShapeMapping{kg/rdf/literal}{\kg@render@literal}
+\NewDocumentCommand\RDFLiteral{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{kg/rdf/literal}{#2}{#3}}
+    {\kg@render@literal{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1 Container Commands}
+% Both containers reuse shared \texttt{expl3} member normalization (\cs{kg@stage@group}
+% and \cs{kg@fit@from@arg}) so callers may specify members as \texttt{a,b} or
+% \texttt{(a)(b)}, including earlier groups. \cs{kg@drawgroup} renders the fitted frame on
+% the TikZ \texttt{backgrounds} layer, consults the corresponding shared style, applies
+% \texttt{monochrome} coercion, and places the top-left white-backed badge (with guillemet
+% delimiters for \cs{RDFQuotedTriple}).
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__kg_group_fit_tl
+\cs_new_protected:Npn \kg_stage_group:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \tl_clear:N \l__kg_group_fit_tl
+    \exp_args:NV \clist_map_inline:nn \l_tmpa_tl
+      { \tl_put_right:Nn \l__kg_group_fit_tl { (##1) } }
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageGroup {#1} {\exp_not:V \l_tmpa_tl}
+          { \exp_not:n {#3} {\exp_not:V \l__kg_group_fit_tl} }
+      }
+  }
+\cs_new_protected:Npn \kg_fit_from_arg:nN #1#2
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \tl_clear:N #2
+    \exp_args:NV \clist_map_inline:nn \l_tmpa_tl
+      { \tl_put_right:Nn #2 { (##1) } }
+  }
+\cs_new_eq:NN \kg@stage@group \kg_stage_group:nnn
+\cs_new_eq:NN \kg@fit@from@arg \kg_fit_from_arg:nN
+\ExplSyntaxOff
+\def\kg@gkey{kg/rdf/graph}
+\def\kg@qkey{kg/rdf/quoted}
+\def\kg@drawgroup#1#2#3#4#5#6#7{% #1=styleKey, #2=tikzStyle, #3=lblColor, #4=opts, #5=id, #6=title, #7=fitList
+  \modeltex@resolve@shared#1\kg@gstyle
+  \begin{scope}[on background layer]
+    \edef\kg@gdo{\noexpand\node[#2%
+      \ifx\kg@gstyle\@empty\else,\unexpanded\expandafter{\kg@gstyle}\fi
+      \ifnum\kg@dmono=1 ,fill=none,draw=black,text=black\fi
+      ,fit=\unexpanded{#7},\unexpanded{#4}] (\unexpanded{#5}) {};}%
+    \kg@gdo
+    \if\relax\detokenize{#6}\relax\else
+      \ifnum\kg@dmono=1 \def\kg@glcol{black}\else\def\kg@glcol{#3}\fi
+      \node[draw=none,fill=white,rounded corners=2pt,anchor=west,inner sep=2pt,
+        font=\sffamily\bfseries\scriptsize,text=\kg@glcol]
+        at ([xshift=4mm]#5.north west) {#6};
+    \fi
+  \end{scope}}
+\NewDocumentCommand\RDFNamedGraph{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\kg@stage@group{#2}{#4}{\kg@drawgroup{\kg@gkey}{kg rdf graph}{kg@grpdraw}{#1}{#2}{#3}}}
+    {\kg@fit@from@arg{#4}\kg@fit@tmp\kg@drawgroup{\kg@gkey}{kg rdf graph}{kg@grpdraw}{#1}{#2}{#3}{\kg@fit@tmp}}}
+\NewDocumentCommand\RDFQuotedTriple{O{} m m m}{%
+  \def\kg@qtitle{\if\relax\detokenize{#3}\relax\else\guillemotleft\,#3\,\guillemotright\fi}%
+  \expandafter\kg@qwrap\expandafter{\kg@qtitle}{#1}{#2}{#4}}
+\newcommand\kg@qwrap[4]{% #1=formatted title, #2=opts, #3=id, #4=members
+  \ModelTeXIfCollectingTF
+    {\kg@stage@group{#3}{#4}{\kg@drawgroup{\kg@qkey}{kg rdf quoted}{kg@qtdraw}{#2}{#3}{#1}}}
+    {\kg@fit@from@arg{#4}\kg@fit@tmp\kg@drawgroup{\kg@qkey}{kg rdf quoted}{kg@qtdraw}{#2}{#3}{#1}{\kg@fit@tmp}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1 Connector Commands}
+% Both Profile~1 connectors delegate directly to \cs{ModelTeXDefineConnectorCommand}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\RDFPredicate}{kg/rdf/predicate}{style={kg rdf predicate}}
+\ModelTeXDefineConnectorCommand{\RDFAnnotates}{kg/rdf/annotates}{style={kg rdf annotates}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 2 Commands (\cs{LPGNode}, \cs{LPGRel})}
+% \cs{LPGNode} accepts four arguments \texttt{[opts]\{id\}\{label\}\{props\}} and stages a
+% two-part \texttt{kg/lpg/node} shape. When \marg{props} is empty, it renders a compact
+% single-compartment card; when \marg{props} is non-empty, it switches to
+% \texttt{kg lpg node split} (\texttt{rectangle split}) with a bold header band and a
+% monospace properties compartment. Under \texttt{monochrome}, both split parts coerce
+% explicitly to \texttt{white}. \cs{LPGRel} parses \texttt{props=} from \texttt{[opts]},
+% automatically wraps unbracketed relationship types in \texttt{[:...]}, and delegates
+% endpoint resolution and routing to \cs{ModelTeXResolveEndpoint} and \cs{modeltexLink}.
+%    \begin{modeltexmanualcode}
+\def\kg@lpgnkey{kg/lpg/node}
+\def\kg@lpgnode@unpack#1#2#3#4{% #1=opts, #2=id, #3=label, #4=props
+  \begingroup
+  \modeltex@resolve@shared\kg@lpgnkey\kg@lpgnshared
+  \if\relax\detokenize{#4}\relax
+    \edef\kg@lpgnstyle{kg lpg node%
+      \ifx\kg@lpgnshared\@empty\else,\unexpanded\expandafter{\kg@lpgnshared}\fi
+      \ifnum\kg@dmono=1 ,fill=white,draw=black,text=black\fi}%
+    \def\kg@lpgnbody{#3}%
+  \else
+    \edef\kg@lpgnstyle{kg lpg node split%
+      \ifx\kg@lpgnshared\@empty\else,\unexpanded\expandafter{\kg@lpgnshared}\fi
+      \ifnum\kg@dmono=1 ,rectangle split part fill={white,white},fill=white,draw=black,text=black\fi}%
+    \def\kg@lpgnbody{#3\nodepart{two}#4}%
+  \fi
+  \expandafter\modeltexMake\expandafter{\kg@lpgnstyle}{#1}{#2}{\kg@lpgnbody}%
+  \endgroup}
+\newcommand\kg@render@lpgnode[3]{% #1=opts, #2=id, #3={{label}{props}}
+  \kg@lpgnode@unpack{#1}{#2}#3}
+\ModelTeXDeclareShapeMapping{kg/lpg/node}{\kg@render@lpgnode}
+\NewDocumentCommand\LPGNode{O{} m +m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{kg/lpg/node}{#2}{{#3}{#4}}}
+    {\kg@lpgnode@unpack{#1}{#2}{#3}{#4}}}
+\ExplSyntaxOn
+\cs_new:Npn \kg_format_reltype:n #1
+  {
+    \tl_if_blank:nF {#1}
+      {
+        \tl_if_head_eq_charcode:nNTF {#1} {[}
+          {#1}
+          {[:#1]}
+      }
+  }
+\cs_new_eq:NN \kg@format@reltype \kg_format_reltype:n
+\ExplSyntaxOff
+\def\kg@lpgrkey{kg/lpg/rel}
+\def\kg@relprops{}\def\kg@relrest{}
+\pgfqkeys{/kg/rel}{
+  props/.store in=\kg@relprops,
+  .unknown/.code={\modeltex@appendopt\kg@relrest{#1}}}
+\newcommand\kg@draw@lpgrel[4]{% #1=opts, #2=src, #3=dst, #4=type
+  \begingroup
+  \modeltexLabelReset
+  \def\kg@relprops{}\def\kg@relrest{}%
+  \pgfqkeys{/kg/rel}{#1}%
+  \ModelTeXResolveEndpoint\kg@rsrc{#2}%
+  \ModelTeXResolveEndpoint\kg@rdst{#3}%
+  \modeltex@resolve@shared\kg@lpgrkey\kg@rshared
+  \edef\kg@ropts{route=straight,style={kg lpg rel}%
+    \ifx\kg@rshared\@empty\else,\unexpanded\expandafter{\kg@rshared}\fi
+    \ifnum\kg@dmono=1 ,draw=black,text=black\fi
+    \ifx\kg@relrest\@empty\else,\unexpanded\expandafter{\kg@relrest}\fi}%
+  \ifx\kg@relprops\@empty
+    \def\kg@rlabel{\kg@format@reltype{#4}}%
+  \else
+    \def\kg@rlabel{\begin{tabular}{@{}c@{}}\kg@format@reltype{#4}\\[-1pt]\ttfamily\tiny\{\kg@relprops\}\end{tabular}}%
+  \fi
+  \edef\kg@rdo{\noexpand\modeltexLink[\unexpanded\expandafter{\kg@ropts}]%
+    {\unexpanded\expandafter{\kg@rsrc}}{\unexpanded\expandafter{\kg@rdst}}%
+    {\unexpanded\expandafter{\kg@rlabel}}}%
+  \kg@rdo
+  \endgroup}
+\NewDocumentCommand\LPGRel{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\kg@draw@lpgrel{#1}{#2}{#3}{#4}}}
+    {\kg@draw@lpgrel{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-kg}
+\begin{document}
+% Test 1: Full W3C RDF 1.1 & RDF-star vocabulary
+\begin{kgdiagram}[name=kg-rdf-full]
+  \RDFResource[at={(-3.6,1.2)}]{alice}{\texttt{ex:Alice}}
+  \RDFResource[at={(1.4,1.2)}]{ufrj}{\texttt{ex:UFRJ}}
+  \RDFLiteral[at={(-3.6,-1.6)},lang=en]{name}{"Alice Silva"}
+  \RDFLiteral[at={(1.4,-1.6)},datatype=xsd:date]{since}{"2024-03-01"}
+  \RDFBlank[at={(5.2,1.2)}]{b0}{\_:b0}
+  \RDFPredicate{alice}{ufrj}{\texttt{schema:affiliation}}
+  \RDFPredicate{alice}{name}{\texttt{foaf:name}}
+  \RDFPredicate{ufrj}{b0}{\texttt{ex:dept}}
+  \RDFPredicate{b0}{since}{\texttt{ex:since}}
+  \RDFQuotedTriple{qt1}{\texttt{ex:Alice schema:affiliation ex:UFRJ}}{alice,ufrj}
+  \RDFNamedGraph{g1}{\texttt{ex:Directory}}{alice,ufrj,name,qt1}
+  \RDFResource[at={(-1.1,3.7)}]{prov}{\texttt{ex:HR2026}}
+  \RDFAnnotates{qt1.north}{prov}{\texttt{prov:wasDerivedFrom}}
+\end{kgdiagram}
+\typeout{KG TEST rdf-full passed}
+
+% Test 2: Full Labeled Property Graph (LPG / GQL) vocabulary
+\begin{kgdiagram}[name=kg-lpg-full]
+  \LPGNode[at={(-4.4,1.2)}]{p1}{:Person}{name: "G. Xex\'eo"\\role: "Author"}
+  \LPGNode[at={(1.6,1.2)}]{art}{:Paper}{year: 2021}
+  \LPGNode[at={(-4.4,-2.0)}]{inst}{:Institution}{}
+  \LPGRel[props={order: 1}]{p1}{art}{AUTHORED}
+  \LPGRel[props={since: 1995}]{p1}{inst}{[:AFFILIATED\_WITH]}
+  \LPGRel[route=curved,bend=-22]{inst}{art}{SPONSORED}
+  \LPGRel[route=hvh,turn=0.45]{art.south}{inst.east}{CITED\_BY}
+\end{kgdiagram}
+\typeout{KG TEST lpg-full passed}
+
+% Test 3: OMG DD 1.1 invalid duplicate ID, unknown endpoint, invalid group member
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{kgdiagram}[name=kg-invalid]
+  \RDFResource[at={(0,0)}]{x}{\texttt{ex:One}}
+  \RDFResource[at={(3,0)}]{x}{\texttt{ex:Dup}}
+  \RDFPredicate{x}{missing}{\texttt{ex:links}}
+  \RDFNamedGraph{gbad}{\texttt{ex:Bad}}{x,ghost}
+\end{kgdiagram}
+\endgroup
+\typeout{KG TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode across RDF & LPG
+\begin{kgdiagram}[monochrome,name=kg-mono]
+  \RDFResource[at={(-3.4,1.0)}]{r1}{\texttt{ex:NodeA}}
+  \RDFLiteral[at={(-3.4,-1.6)},datatype=xsd:int]{l1}{"7"}
+  \RDFBlank[at={(0.2,-1.6)}]{b1}{}
+  \RDFPredicate{r1}{l1}{\texttt{ex:count}}
+  \RDFPredicate{r1}{b1}{\texttt{ex:ref}}
+  \RDFQuotedTriple{qm}{\texttt{ex:NodeA ex:count 7}}{r1,l1}
+  \LPGNode[at={(4.0,1.0)}]{n1}{:Entity}{id: 7}
+  \LPGRel[props={conf: 0.9}]{n1}{r1}{MATCHES}
+  \RDFAnnotates{qm.east}{n1}{\texttt{ex:verifiedBy}}
+\end{kgdiagram}
+\typeout{KG TEST monochrome passed}
+
+% Test 5: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{kg/rdf/resource}{fill=teal!15,draw=teal!80!black}
+\ModelTeXSetStyle{kg/lpg/node}{draw=blue!70!black}
+\ModelTeXSetStyle{kg/rdf/graph}{fill=teal!5,draw=teal!60!black}
+\begin{kgdiagram}[name=kg-restyle]
+  \RDFResource[at={(0,0)}]{x}{\texttt{ex:Styled}}
+  \LPGNode[at={(4.0,0)}]{y}{:Styled}{k: "v"}
+  \RDFNamedGraph{gs}{\texttt{ex:G}}{x}
+\end{kgdiagram}
+\endgroup
+\begin{kgdiagram}[name=kg-iso]
+  \RDFResource[at={(0,0)}]{x}{\texttt{ex:Isolated}}
+  \LPGNode[at={(4.0,0)}]{y}{:Isolated}{k: "v"}
+\end{kgdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{KG TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

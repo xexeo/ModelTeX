@@ -1,0 +1,57 @@
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-digital}
+\newcount\DigViewCount
+\AddToHook{env/modeltexview/begin}{\global\advance\DigViewCount by 1}
+\begin{document}
+\input{examples/dig-truth.tex}\par
+\ifnum\DigViewCount=0\else
+  \PackageError{modeltex-digital-tests}{Truth table opened a TikZ view}{}
+\fi
+\typeout{DIGITAL TEST 1 truthtable passed}
+
+\input{examples/dig-qm.tex}\par
+\ifnum\DigViewCount=0\else
+  \PackageError{modeltex-digital-tests}{Prime implicant chart opened a TikZ view}{}
+\fi
+\typeout{DIGITAL TEST 2 primeimplicants passed}
+
+\input{examples/dig-kmap.tex}\par
+\typeout{DIGITAL TEST 3 karnaughmap passed}
+
+\input{examples/dig-circuit.tex}\par
+\typeout{DIGITAL TEST 4 logiccircuit passed}
+
+\begin{logiccircuit}[iec]
+  \LogicGate{AND}{ga}{0,0}
+  \LogicFF{JK}{ff1}{3.0,0}
+  \LogicWire{ga.out}{ff1.J}
+\end{logiccircuit}\par
+\typeout{DIGITAL TEST 5 iec and ff passed}
+
+\input{examples/dig-bdd.tex}\par
+\typeout{DIGITAL TEST 6 bdd passed}
+
+\extractcolorspec{mtDigFill}\DigOrigFill
+\input{examples/dig-mono.tex}\par
+\begingroup
+  \DigitalMonochrome
+  \extractcolorspec{mtDigFill}\DigMonoFill
+  \extractcolorspec{white}\DigWhite
+  \ifx\DigMonoFill\DigWhite\else
+    \PackageError{modeltex-digital-tests}{Monochrome fill is not white}{}
+  \fi
+\endgroup
+\extractcolorspec{mtDigFill}\DigAfterFill
+\ifx\DigAfterFill\DigOrigFill\else
+  \PackageError{modeltex-digital-tests}{Monochrome palette leaked}{}
+\fi
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{DIGITAL TEST 7 monochrome and coexistence passed}
+\end{document}

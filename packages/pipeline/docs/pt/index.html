@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModelTeX-pipeline — Diagramas de Pipeline e Caminho de Dados em LaTeX/TikZ</title>
+  <link rel="icon" type="image/svg+xml" href="../logo.svg">
+  <link rel="stylesheet" href="https://xexeo.github.io/assets/site.css">
+  <style>
+    :root { --accent: #4338CA; --accent-2: #0369A1; --ink: #0F172A; --muted: #475569; --border: #CBD5E1; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); margin: 0; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .hero { background: linear-gradient(135deg, #312E81 0%, #4338CA 50%, #0369A1 100%); color: #fff; padding: 3rem 0 2.5rem; }
+    .hero-grid { display: grid; grid-template-columns: 112px 1fr; gap: 1.5rem; align-items: center; }
+    .hero-logo { width: 112px; height: 112px; border-radius: 20px; box-shadow: 0 10px 24px rgba(0,0,0,.22); }
+    .hero h1 { margin: 0 0 .4rem; font-size: 2.15rem; }
+    .hero p { margin: 0 0 1rem; color: #E0E7FF; max-width: 72ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .btn { display: inline-block; padding: .52rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: .92rem; }
+    .btn-primary { background: #fff; color: #312E81; }
+    .btn-ghost { border: 1.5px solid rgba(255,255,255,.7); color: #fff; }
+    section { padding: 2.4rem 0; }
+    section.alt { background: #F8FAFC; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; }
+    h2 { margin-top: 0; color: #312E81; font-size: 1.45rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--accent); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
+    .ex-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .ex-card img { width: 100%; height: auto; display: block; background: #fff; padding: .75rem; box-sizing: border-box; border-bottom: 1px solid #E2E8F0; }
+    .ex-card .ex-body { padding: .95rem 1.1rem; }
+    .ex-card h3 { margin: 0 0 .35rem; font-size: 1.02rem; color: #312E81; }
+    .ex-card p { margin: 0 0 .5rem; font-size: .9rem; color: var(--muted); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ref-list li { margin-bottom: .55rem; }
+    .ref-list a { color: var(--accent-2); }
+    @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr; } }
+  </style>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <img class="hero-logo" src="../logo.svg" alt="Logo ModelTeX-pipeline">
+      <div>
+        <h1>ModelTeX-pipeline <span style="font-size:.95rem;font-weight:500;opacity:.88">v0.1.0</span></h1>
+        <p>Diagramas temporais de pipeline de processadores (<code>IF/ID/EX/MEM/WB</code>, bolhas de stall, forwarding, branch flush, superescalar) e caminhos de dados com registradores de estágio em LaTeX/TikZ, segundo Hennessy e Patterson.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../manual.pdf" target="_blank" rel="noopener">Manual de Referência (PDF)</a>
+          <a class="btn btn-ghost" href="https://github.com/xexeo/ModelTeX-pipeline" target="_blank" rel="noopener">Repositório GitHub ↗</a>
+          <a class="btn btn-ghost" href="../">English (EN)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap">
+        <h2>Primitivas de Pipeline e Caminho de Dados</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Grades Temporais de Pipeline</h3>
+            <p>Colunas automáticas de ciclos <code>CC 1..N</code>, células <code>IF</code>/<code>ID</code>/<code>EX</code>/<code>MEM</code>/<code>WB</code> coloridas, bolhas <code>STALL</code> e marcadores <code>FLUSH</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Forwarding e Hazards</h3>
+            <p>Enderece qualquer estágio como <code>id@ciclo</code> para ligar setas de forwarding <code>\PipeForward</code> ou dependências <code>\PipeHazard</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Caminhos de Dados (Datapath)</h3>
+            <p>Registradores verticais (<code>IF/ID</code>, <code>ID/EX</code>, <code>EX/MEM</code>, <code>MEM/WB</code>), unidades funcionais, sinais de controle e modo <code>[monochrome]</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="examples">
+      <div class="wrap">
+        <h2>Galeria de Exemplos</h2>
+        <div class="gallery">
+          <article class="ex-card">
+            <img src="../ex-load-use-forward.png" alt="Pipeline RISC-V 5 Estágios com Stall e Forwarding" loading="lazy">
+            <div class="ex-body">
+              <h3>Stall Load-Use e Forwarding de Dados</h3>
+              <p>Sequência RISC-V <code>lw</code>/<code>add</code>/<code>sub</code>/<code>sw</code> exibindo 1 bolha de stall e caminhos <code>MEM&rarr;EX</code>, <code>EX&rarr;EX</code> e <code>EX&rarr;MEM</code>.</p>
+              <a href="https://github.com/xexeo/ModelTeX-pipeline/blob/main/examples/ex-load-use-forward.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pipeline}
+
+\begin{document}
+\begin{pipelinediagram}[cycles=9, title={5-Stage RISC-V Pipeline — Load-Use Stall \&amp; Data Forwarding}]
+  \PipeInst[row=1, start=1]{i1}{\texttt{lw  x1, 0(x2)}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=2, start=2]{i2}{\texttt{add x3, x1, x4}}{IF, ID, STALL, EX, MEM, WB}
+  \PipeInst[row=3, start=3]{i3}{\texttt{sub x5, x3, x6}}{IF, STALL, ID, EX, MEM, WB}
+  \PipeInst[row=4, start=5]{i4}{\texttt{sw  x5, 8(x2)}}{IF, ID, EX, MEM, WB}
+
+  \PipeForward[label={MEM$\to$EX}]{i1@4}{i2@5}
+  \PipeForward[label={EX$\to$EX}]{i2@5}{i3@6}
+  \PipeForward[label={EX$\to$MEM}]{i3@6}{i4@8}
+\end{pipelinediagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-branch-flush.png" alt="Erro de Predição de Desvio e Flush" loading="lazy">
+            <div class="ex-body">
+              <h3>Hazard de Controle e Branch Flush</h3>
+              <p>Desvio <code>beq</code> resolvido em <code>EX</code>, descartando duas instruções especulativas e redirecionando a busca para <code>L1</code>.</p>
+              <a href="https://github.com/xexeo/ModelTeX-pipeline/blob/main/examples/ex-branch-flush.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pipeline}
+
+\begin{document}
+\begin{pipelinediagram}[cycles=9, title={Control Hazard — Branch Misprediction \&amp; Pipeline Flush}]
+  \PipeInst[row=1, start=1]{b1}{\texttt{beq x1, x2, L1}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=2, start=2]{s1}{\texttt{and x3, x4, x5}}{IF, ID, FLUSH}
+  \PipeInst[row=3, start=3]{s2}{\texttt{or  x6, x7, x8}}{IF, FLUSH}
+  \PipeInst[row=4, start=4]{t1}{\texttt{L1: add x9, x1, x3}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=5, start=5]{t2}{\texttt{sub x10, x9, x2}}{IF, ID, EX, MEM, WB}
+
+  \PipeHazard[label={taken}]{b1@3}{t1@4}
+  \PipeForward[label={EX$\to$EX}]{t1@6}{t2@7}
+\end{pipelinediagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-superscalar.png" alt="Pipeline Superescalar de Emissão Dupla" loading="lazy">
+            <div class="ex-body">
+              <h3>Pipeline Superescalar (2-Way Dual-Issue)</h3>
+              <p>Emissão de duas instruções por ciclo de relógio com forwarding <code>EX&rarr;EX</code> entre vias.</p>
+              <a href="https://github.com/xexeo/ModelTeX-pipeline/blob/main/examples/ex-superscalar.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pipeline}
+
+\begin{document}
+\begin{pipelinediagram}[cycles=8, title={2-Way Dual-Issue Superscalar Pipeline}]
+  \PipeInst[row=1, start=1]{a1}{\texttt{lw  x1, 0(x10)}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=2, start=1]{a2}{\texttt{add x2, x3, x4}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=3, start=2]{b1}{\texttt{lw  x5, 8(x10)}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=4, start=2]{b2}{\texttt{sub x6, x2, x7}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=5, start=3]{c1}{\texttt{sw  x6, 16(x10)}}{IF, ID, EX, MEM, WB}
+
+  \PipeForward[label={EX$\to$EX}]{a2@3}{b2@4}
+\end{pipelinediagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-datapath-5stage.png" alt="Caminho de Dados RISC em 5 Estágios" loading="lazy">
+            <div class="ex-body">
+              <h3>Caminho de Dados RISC (5 Estágios)</h3>
+              <p>PC, Memória de Instruções, Banco de Registradores, ALU, Memória de Dados, Mux WB, 4 registradores de estágio e Unidade de Forwarding.</p>
+              <a href="https://github.com/xexeo/ModelTeX-pipeline/blob/main/examples/ex-datapath-5stage.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-pipeline}
+
+\begin{document}
+\begin{datapathdiagram}[title={5-Stage Pipelined RISC Datapath with Forwarding}]
+  \DPUnit[at={(0,0)}, type=pc, width=1.1cm]{pc}{PC}
+  \DPUnit[at={(2.1,0)}, type=mem, width=1.8cm]{imem}{Instr.\\Memory}
+  \DPReg[at={(3.7,0)}]{ifid}{IF/\\ID}
+
+  \DPUnit[at={(5.4,0)}, type=regfile, width=1.9cm]{rf}{Register\\File}
+  \DPReg[at={(7.1,0)}]{idex}{ID/\\EX}
+
+  \DPUnit[at={(8.8,0)}, type=alu, width=1.8cm]{alu}{ALU}
+  \DPReg[at={(10.4,0)}]{exmem}{EX/\\MEM}
+
+  \DPUnit[at={(12.1,0)}, type=mem, width=1.8cm]{dmem}{Data\\Memory}
+  \DPReg[at={(13.7,0)}]{memwb}{MEM/\\WB}
+
+  \DPUnit[at={(15.3,0)}, type=mux, width=1.0cm]{mux}{WB\\Mux}
+  \DPUnit[at={(8.8,-2.4)}, type=ctrl, width=2.8cm, height=0.95cm]{fwd}{Forwarding Unit}
+
+  \DPWire{pc}{imem}
+  \DPWire{imem}{ifid}
+  \DPWire{ifid}{rf}
+  \DPWire{rf}{idex}
+  \DPWire{idex}{alu}
+  \DPWire{alu}{exmem}
+  \DPWire{exmem}{dmem}
+  \DPWire{dmem}{memwb}
+  \DPWire{memwb}{mux}
+  \DPWire[type=fwd, label={EX/MEM Fwd}, bend=42, swap]{exmem.south}{alu.south}
+  \DPWire[type=ctrl, label={FwdA/B}]{fwd}{alu}
+  \draw[pipe/data] (mux.north) -- ++(0,1.5) -| node[pos=0.25, above=2pt, font=\sffamily\scriptsize, text=pipeInk] {WriteBack} (rf.north);
+\end{datapathdiagram}
+\end{document}</code></pre></details>
+</article>
+          <article class="ex-card">
+            <img src="../ex-monochrome.png" alt="Edição Monocromática Pipeline" loading="lazy">
+            <div class="ex-body">
+              <h3>Edição Monocromática (Impressão)</h3>
+              <p>Pipeline de 5 estágios em preto e branco puro via <code>\usepackage[monochrome]{modeltex-pipeline}</code>.</p>
+              <a href="https://github.com/xexeo/ModelTeX-pipeline/blob/main/examples/ex-monochrome.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
+            </div>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[monochrome]{modeltex-pipeline}
+
+\begin{document}
+\begin{pipelinediagram}[cycles=9, title={Monochrome 5-Stage RISC-V Pipeline (Print Edition)}]
+  \PipeInst[row=1, start=1]{i1}{\texttt{lw  x1, 0(x2)}}{IF, ID, EX, MEM, WB}
+  \PipeInst[row=2, start=2]{i2}{\texttt{add x3, x1, x4}}{IF, ID, STALL, EX, MEM, WB}
+  \PipeInst[row=3, start=3]{i3}{\texttt{sub x5, x3, x6}}{IF, STALL, ID, EX, MEM, WB}
+  \PipeInst[row=4, start=5]{i4}{\texttt{sw  x5, 8(x2)}}{IF, ID, EX, MEM, WB}
+
+  \PipeForward[label={MEM$\to$EX}]{i1@4}{i2@5}
+  \PipeForward[label={EX$\to$EX}]{i2@5}{i3@6}
+  \PipeForward[label={EX$\to$MEM}]{i3@6}{i4@8}
+\end{pipelinediagram}
+\end{document}</code></pre></details>
+</article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2>Normas e Referências</h2>
+        <ul class="ref-list">
+          <li><strong>Hennessy &amp; Patterson (6ª ed.):</strong> John L. Hennessy e David A. Patterson (2017), <em>Computer Architecture: A Quantitative Approach</em>, 6ª ed., Morgan Kaufmann, ISBN 978-0-12-811905-1 (sem DOI).</li>
+          <li><strong>Patterson &amp; Hennessy (RISC-V 2ª ed.):</strong> David A. Patterson e John L. Hennessy (2020), <em>Computer Organization and Design RISC-V Edition: The Hardware/Software Interface</em>, 2ª ed., Morgan Kaufmann, ISBN 978-0-12-820331-6 (sem DOI).</li>
+          <li><strong>OMG Diagram Definition 1.1:</strong> Object Management Group (2015), <em>Diagram Definition (DD)</em>, Version 1.1 (sem DOI). <a href="https://www.omg.org/spec/DD/1.1" target="_blank" rel="noopener">https://www.omg.org/spec/DD/1.1 ↗</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,357 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-ffbd}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+\DocInput{modeltex-ffbd.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-ffbd} Package\\
+%   \large Functional Flow Block Diagrams (FFBD, EFFBD) and $N^2$ Charts for \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-ffbd} package implements NASA Systems Engineering
+% Functional Flow Block Diagrams (FFBD), Enhanced FFBDs (EFFBD) with data
+% items and triggers, and Lano $N^2$ Interface Charts in \LaTeX{} using TikZ
+% and \textsf{modeltex-base}. It provides numbered two-compartment function
+% blocks, circular logic gates (\texttt{AND}, \texttt{OR}, \texttt{IT},
+% \texttt{XOR}), \texttt{GO}/\texttt{NO-GO} branches, automatic orthogonal
+% $N^2$ interface grids, and a pure black-and-white \texttt{monochrome} mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% Functional Flow Block Diagrams (FFBD) and $N^2$ charts are core functional
+% architecture notations in the NASA Systems Engineering Handbook and the
+% INCOSE Systems Engineering Handbook. FFBDs express time-sequenced control
+% flow across hierarchically numbered functions, while $N^2$ charts map
+% pairwise data and physical interfaces in an $N \times N$ matrix where
+% functions occupy the diagonal, outputs lie along rows, and inputs enter
+% along columns.
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-ffbd}
+% \usepackage[monochrome]{modeltex-ffbd}
+% \end{verbatim}
+%
+% \section{User Commands}
+%
+% \subsection{FFBD and EFFBD}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{ffbd\}[tikz opts] ... \textbackslash end\{ffbd\}}
+%   \item \texttt{\textbackslash FFBDFunc[at=(x,y), num=1.1, ref=false, width=2.8cm]\{id\}\{Label\}}: Two-compartment function block (dashed border when \texttt{ref=true}).
+%   \item \texttt{\textbackslash FFBDGate[at=(x,y)]\{id\}\{AND, OR, IT, XOR\}}: Circular control-flow logic gate.
+%   \item \texttt{\textbackslash FFBDFlow[route=straight,hv,vh,hvh,bendleft,bendright, pos=0.5, swap]\{from\}\{to\}\{label\}}: Control-flow connector.
+%   \item \texttt{\textbackslash FFBDItem[at=(x,y), trigger=false]\{id\}\{Label\}} and \texttt{\textbackslash FFBDDataFlow[opts]\{from\}\{to\}\{label\}}: EFFBD data/trigger items and data-flow links.
+% \end{itemize}
+%
+% \subsection{$N^2$ Interface Charts}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{ntwochart\}[cellw=2.4cm, cellh=1.15cm] ... \textbackslash end\{ntwochart\}}
+%   \item \texttt{\textbackslash NTwoFunc\{idx\}\{Label\}}: Places a function box at diagonal position \texttt{(idx, idx)}.
+%   \item \texttt{\textbackslash NTwoInterface\{from\}\{to\}\{Label\}}: Places an interface box at row \texttt{from}, column \texttt{to}, automatically connecting output row \texttt{from} to input column \texttt{to}.
+% \end{itemize}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item NASA. NASA Systems Engineering Handbook, NASA/SP-2016-6105 Rev 2. National Aeronautics and Space Administration, Washington, DC, 2016. (no DOI) — NASA Official Reference
+%   \item INCOSE. Systems Engineering Handbook: A Guide for System Life Cycle Processes and Activities, 5th ed. John Wiley \& Sons, Hoboken, NJ, 2023. ISBN 978-1-119-81429-0. (no DOI)
+%   \item Lano, R. J. The N² Chart. TRW Software Series TRW-SS-77-04, Redondo Beach, CA, 1977. (no DOI)
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ffbd}[2026/12/27 v0.1.0 ModelTeX NASA FFBD and N2 Charts]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\pgfdeclarelayer{ffbdouter}
+\pgfsetlayers{ffbdouter,background,main}
+
+\newif\ifffbd@monochrome
+\ffbd@monochromefalse
+\DeclareOption{monochrome}{\ffbd@monochrometrue}
+\ProcessOptions\relax
+
+% Color palette
+\definecolor{ffbdFuncFill}{HTML}{FFFFFF}
+\definecolor{ffbdFuncHead}{HTML}{DBEAFE}
+\definecolor{ffbdFuncBorder}{HTML}{0B3D91}
+\definecolor{ffbdRefFill}{HTML}{F8FAFC}
+\definecolor{ffbdRefBorder}{HTML}{64748B}
+\definecolor{ffbdGateFill}{HTML}{FEF3C7}
+\definecolor{ffbdGateBorder}{HTML}{B45309}
+\definecolor{ffbdItemFill}{HTML}{DCFCE7}
+\definecolor{ffbdItemBorder}{HTML}{15803D}
+\definecolor{ffbdTrigFill}{HTML}{FFE4E6}
+\definecolor{ffbdTrigBorder}{HTML}{BE123C}
+\definecolor{ffbdLine}{HTML}{1E293B}
+\definecolor{ffbdDataLine}{HTML}{15803D}
+\definecolor{ffbdN2DiagFill}{HTML}{1E3A8A}
+\definecolor{ffbdN2DiagFg}{HTML}{FFFFFF}
+\definecolor{ffbdN2IntFill}{HTML}{EFF6FF}
+\definecolor{ffbdN2IntBorder}{HTML}{1D4ED8}
+\definecolor{ffbdLabel}{HTML}{0F172A}
+
+\ifffbd@monochrome
+  \definecolor{ffbdFuncFill}{HTML}{FFFFFF}
+  \definecolor{ffbdFuncHead}{HTML}{F1F5F9}
+  \definecolor{ffbdFuncBorder}{HTML}{000000}
+  \definecolor{ffbdRefFill}{HTML}{FFFFFF}
+  \definecolor{ffbdRefBorder}{HTML}{000000}
+  \definecolor{ffbdGateFill}{HTML}{FFFFFF}
+  \definecolor{ffbdGateBorder}{HTML}{000000}
+  \definecolor{ffbdItemFill}{HTML}{FFFFFF}
+  \definecolor{ffbdItemBorder}{HTML}{000000}
+  \definecolor{ffbdTrigFill}{HTML}{FFFFFF}
+  \definecolor{ffbdTrigBorder}{HTML}{000000}
+  \definecolor{ffbdLine}{HTML}{000000}
+  \definecolor{ffbdDataLine}{HTML}{000000}
+  \definecolor{ffbdN2DiagFill}{HTML}{FFFFFF}
+  \definecolor{ffbdN2DiagFg}{HTML}{000000}
+  \definecolor{ffbdN2IntFill}{HTML}{FFFFFF}
+  \definecolor{ffbdN2IntBorder}{HTML}{000000}
+  \definecolor{ffbdLabel}{HTML}{000000}
+\fi
+
+% Node keys
+\newif\ifffbd@ref
+\newif\ifffbd@trigger
+\pgfkeys{
+  /ffbd/node/.is family, /ffbd/node,
+  at/.store in=\ffbd@at,
+  at={(0,0)},
+  num/.store in=\ffbd@num,
+  num={1.0},
+  width/.store in=\ffbd@width,
+  width=2.7cm,
+  height/.store in=\ffbd@height,
+  height=1.2cm,
+  ref/.is if=ffbd@ref,
+  ref=false,
+  trigger/.is if=ffbd@trigger,
+  trigger=false,
+  extra/.store in=\ffbd@extra,
+  extra={}
+}
+
+% Link keys
+\newif\ifffbd@swap
+\pgfkeys{
+  /ffbd/link/.is family, /ffbd/link,
+  route/.store in=\ffbd@route,
+  route=straight,
+  bend/.store in=\ffbd@bend,
+  bend=20,
+  pos/.store in=\ffbd@pos,
+  pos=0.5,
+  swap/.is if=ffbd@swap,
+  swap=false,
+  offset/.store in=\ffbd@offset,
+  offset=0.55cm,
+  from anchor/.store in=\ffbd@fa,
+  from anchor={},
+  to anchor/.store in=\ffbd@ta,
+  to anchor={},
+  extra/.store in=\ffbd@lextra,
+  extra={}
+}
+
+\newcommand{\FFBDFunc}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/ffbd/node, at={(0,0)}, num={1.0}, width=2.7cm, height=1.2cm, ref=false, extra={}}%
+  \pgfkeys{/ffbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\ffbd@at}{ffbd@pos@#2}%
+  \ifffbd@ref
+    \node[rectangle, draw=ffbdRefBorder, fill=ffbdRefFill, dashed, line width=0.95pt,
+      minimum width=\ffbd@width, minimum height=\ffbd@height, align=center,
+      font=\sffamily\scriptsize, text=ffbdLabel, inner sep=4pt,
+      path picture={
+        \draw[ffbdRefBorder, dashed, line width=0.7pt]
+          ([yshift=-13pt]path picture bounding box.north west) --
+          ([yshift=-13pt]path picture bounding box.north east);
+      }] (#2) at (ffbd@pos@#2) {\rule{0pt}{11pt}\\[3pt]#3};
+    \node[anchor=north, font=\sffamily\tiny\bfseries, text=ffbdRefBorder, inner sep=2.5pt] at (#2.north) {Ref \ffbd@num};
+  \else
+    \node[rectangle, draw=ffbdFuncBorder, fill=ffbdFuncFill, line width=1pt,
+      minimum width=\ffbd@width, minimum height=\ffbd@height, align=center,
+      font=\sffamily\scriptsize\bfseries, text=ffbdLabel, inner sep=4pt,
+      path picture={
+        \fill[ffbdFuncHead] (path picture bounding box.north west) rectangle ([yshift=-13pt]path picture bounding box.north east);
+        \draw[ffbdFuncBorder, line width=0.75pt]
+          ([yshift=-13pt]path picture bounding box.north west) --
+          ([yshift=-13pt]path picture bounding box.north east);
+      }] (#2) at (ffbd@pos@#2) {\rule{0pt}{11pt}\\[3pt]#3};
+    \node[anchor=north, font=\sffamily\tiny\bfseries, text=ffbdFuncBorder, inner sep=2.5pt] at (#2.north) {\ffbd@num};
+  \fi
+}
+
+\newcommand{\FFBDGate}[3][]{% #1=opts, #2=id, #3=AND/OR/IT/XOR
+  \pgfkeys{/ffbd/node, at={(0,0)}, extra={}}%
+  \pgfkeys{/ffbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\ffbd@at}{ffbd@pos@#2}%
+  \node[circle, draw=ffbdGateBorder, fill=ffbdGateFill, line width=1pt,
+    minimum size=0.68cm, inner sep=1pt, font=\sffamily\tiny\bfseries, text=ffbdGateBorder] (#2) at (ffbd@pos@#2) {#3};
+}
+
+\newcommand{\FFBDItem}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/ffbd/node, at={(0,0)}, trigger=false, extra={}}%
+  \pgfkeys{/ffbd/node, #1}%
+  \ModelTeXPlaceCoordinate{\ffbd@at}{ffbd@pos@#2}%
+  \ifffbd@trigger
+    \node[rectangle, rounded corners=5pt, draw=ffbdTrigBorder, fill=ffbdTrigFill, line width=1pt,
+      inner xsep=7pt, inner ysep=3.5pt, font=\sffamily\tiny\bfseries, text=ffbdTrigBorder] (#2) at (ffbd@pos@#2) {$\langle\langle$\textsf{T}$\rangle\rangle$\ #3};
+  \else
+    \node[rectangle, rounded corners=5pt, draw=ffbdItemBorder, fill=ffbdItemFill, line width=0.9pt,
+      inner xsep=7pt, inner ysep=3.5pt, font=\sffamily\tiny\bfseries, text=ffbdItemBorder] (#2) at (ffbd@pos@#2) {#3};
+  \fi
+}
+
+\newcommand{\ffbd@draw@edge}[5]{% #1=opts, #2=style, #3=from, #4=to, #5=label
+  \pgfkeys{/ffbd/link, route=straight, bend=20, pos=0.5, swap=false, offset=0.55cm, from anchor={}, to anchor={}, extra={}}%
+  \pgfkeys{/ffbd/link, #1}%
+  \edef\ffbd@src{\ifx\ffbd@fa\@empty #3\else #3.\ffbd@fa\fi}%
+  \edef\ffbd@dst{\ifx\ffbd@ta\@empty #4\else #4.\ffbd@ta\fi}%
+  \ifffbd@swap\def\ffbd@side{below}\else\def\ffbd@side{above}\fi
+  \def\ffbd@r@hv{hv}\def\ffbd@r@vh{vh}\def\ffbd@r@hvh{hvh}\def\ffbd@r@bl{bendleft}\def\ffbd@r@br{bendright}%
+  \def\ffbd@lbl{#5}%
+  \ifx\ffbd@route\ffbd@r@hvh
+    \ifx\ffbd@lbl\@empty
+      \draw[#2, \ffbd@lextra] (\ffbd@src) -- ++(\ffbd@offset,0) |- (\ffbd@dst);
+    \else
+      \draw[#2, \ffbd@lextra] (\ffbd@src) -- ++(\ffbd@offset,0) |- node[pos=\ffbd@pos, \ffbd@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1.2pt] {\ffbd@lbl} (\ffbd@dst);
+    \fi
+  \else\ifx\ffbd@route\ffbd@r@hv
+    \ifx\ffbd@lbl\@empty
+      \draw[#2, \ffbd@lextra] (\ffbd@src) -| (\ffbd@dst);
+    \else
+      \draw[#2, \ffbd@lextra] (\ffbd@src) -| node[pos=\ffbd@pos, \ffbd@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1.2pt] {\ffbd@lbl} (\ffbd@dst);
+    \fi
+  \else\ifx\ffbd@route\ffbd@r@vh
+    \ifx\ffbd@lbl\@empty
+      \draw[#2, \ffbd@lextra] (\ffbd@src) |- (\ffbd@dst);
+    \else
+      \draw[#2, \ffbd@lextra] (\ffbd@src) |- node[pos=\ffbd@pos, \ffbd@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1.2pt] {\ffbd@lbl} (\ffbd@dst);
+    \fi
+  \else\ifx\ffbd@route\ffbd@r@bl
+    \ifx\ffbd@lbl\@empty
+      \draw[#2, \ffbd@lextra] (\ffbd@src) to[bend left=\ffbd@bend] (\ffbd@dst);
+    \else
+      \draw[#2, \ffbd@lextra] (\ffbd@src) to[bend left=\ffbd@bend] node[pos=\ffbd@pos, \ffbd@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1.2pt] {\ffbd@lbl} (\ffbd@dst);
+    \fi
+  \else\ifx\ffbd@route\ffbd@r@br
+    \ifx\ffbd@lbl\@empty
+      \draw[#2, \ffbd@lextra] (\ffbd@src) to[bend right=\ffbd@bend] (\ffbd@dst);
+    \else
+      \draw[#2, \ffbd@lextra] (\ffbd@src) to[bend right=\ffbd@bend] node[pos=\ffbd@pos, \ffbd@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1.2pt] {\ffbd@lbl} (\ffbd@dst);
+    \fi
+  \else
+    \ifx\ffbd@lbl\@empty
+      \draw[#2, \ffbd@lextra] (\ffbd@src) -- (\ffbd@dst);
+    \else
+      \draw[#2, \ffbd@lextra] (\ffbd@src) -- node[pos=\ffbd@pos, \ffbd@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1.2pt] {\ffbd@lbl} (\ffbd@dst);
+    \fi
+  \fi\fi\fi\fi\fi
+}
+
+\newcommand{\FFBDFlow}[4][]{%
+  \ffbd@draw@edge{#1}{draw=ffbdLine, line width=0.95pt, -{Stealth[length=4.8pt]}}{#2}{#3}{#4}%
+}
+
+\newcommand{\FFBDDataFlow}[4][]{%
+  \ffbd@draw@edge{#1}{draw=ffbdDataLine, dashed, line width=0.9pt, -{Stealth[length=4.5pt]}}{#2}{#3}{#4}%
+}
+
+\newenvironment{ffbd}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+% N2 Chart Environment
+\pgfkeys{
+  /ffbd/n2/.is family, /ffbd/n2,
+  cellw/.store in=\ffbd@ntwow,
+  cellw=2.6cm,
+  cellh/.store in=\ffbd@ntwoh,
+  cellh=1.25cm,
+  extra/.store in=\ffbd@ntwoextra,
+  extra={}
+}
+
+\newcommand{\NTwoFunc}[2]{% #1=index (1..N), #2=Label
+  \pgfmathsetlengthmacro{\ffbd@nx}{(#1-1)*\ffbd@ntwow}%
+  \pgfmathsetlengthmacro{\ffbd@ny}{-(#1-1)*\ffbd@ntwoh}%
+  \node[rectangle, draw=ffbdFuncBorder, fill=ffbdN2DiagFill, line width=1.1pt,
+    minimum width=\ffbd@ntwow-0.42cm, minimum height=\ffbd@ntwoh-0.32cm,
+    align=center, font=\sffamily\scriptsize\bfseries, text=ffbdN2DiagFg, inner sep=3pt]
+    (n2-f-#1) at (\ffbd@nx, \ffbd@ny) {#2};
+}
+
+\newcommand{\NTwoInterface}[3]{% #1=from row, #2=to col, #3=Label
+  \pgfmathsetlengthmacro{\ffbd@ix}{(#2-1)*\ffbd@ntwow}%
+  \pgfmathsetlengthmacro{\ffbd@iy}{-(#1-1)*\ffbd@ntwoh}%
+  \node[rectangle, rounded corners=2pt, draw=ffbdN2IntBorder, fill=ffbdN2IntFill, line width=0.85pt,
+    minimum width=\ffbd@ntwow-0.5cm, minimum height=\ffbd@ntwoh-0.44cm,
+    align=center, font=\sffamily\tiny\bfseries, text=ffbdLabel, inner sep=2.5pt]
+    (n2-i-#1-#2) at (\ffbd@ix, \ffbd@iy) {#3};
+  \begin{pgfonlayer}{background}
+    \draw[ffbdLine, line width=0.8pt] (n2-f-#1) -- (n2-i-#1-#2);
+    \draw[ffbdLine, line width=0.8pt, -{Stealth[length=4.5pt]}] (n2-i-#1-#2) -- (n2-f-#2);
+  \end{pgfonlayer}
+}
+
+\newenvironment{ntwochart}[1][]{%
+  \pgfkeys{/ffbd/n2, cellw=2.6cm, cellh=1.25cm, extra={}}%
+  \pgfkeys{/ffbd/n2, #1}%
+  \begin{tikzpicture}[>=Stealth, \ffbd@ntwoextra]%
+}{%
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \Finale
+\endinput

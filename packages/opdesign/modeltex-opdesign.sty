@@ -1,0 +1,290 @@
+%%
+%% This is file `modeltex-opdesign.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-opdesign.dtx  (with options: `package')
+%% 
+%% This is a generated file from modeltex-opdesign.dtx.
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
+%% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-opdesign}[2026/12/26 v0.1.0 Operational Design, OODA, Kill Chain & Diamond Model for ModelTeX]
+\RequirePackage{modeltex-base}[2026/12/26]
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.symbols}
+
+\definecolor{od@ink}{HTML}{0F172A}
+\definecolor{od@edge}{HTML}{334155}
+\definecolor{od@navy}{HTML}{1E3A8A}
+\definecolor{od@blue}{HTML}{2563EB}
+\definecolor{od@teal}{HTML}{0F766E}
+\definecolor{od@amber}{HTML}{D97706}
+\definecolor{od@red}{HTML}{DC2626}
+\definecolor{od@purple}{HTML}{7C3AED}
+\definecolor{od@green}{HTML}{15803D}
+\definecolor{od@titledraw}{HTML}{CBD5E1}
+\definecolor{od@titlefill}{HTML}{F8FAFC}
+
+\def\od@dmono{0}
+\def\od@apply@mono{\def\od@dmono{1}}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \od_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\od@apply@mono} }
+\cs_new_eq:NN \od@sync@mono \od_sync_mono:
+\ModelTeXDeclareDiagramKind{opdesign/diagram}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\od@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{od/node}{}
+\ModelTeXDeclareStyle{od/link}{}
+\tikzset{
+  od title/.style={
+    draw=od@titledraw,fill=od@titlefill,text=od@ink,rounded corners=3pt,
+    line width=0.75pt,inner xsep=6pt,inner ysep=2.5pt,
+    font=\sffamily\bfseries\footnotesize
+  },
+  od arrow/.style={
+    line width=1.1pt,draw=od@edge,-{Stealth[length=2.4mm,width=1.8mm]},rounded corners=3pt
+  },
+  od lbl/.style={font=\sffamily\bfseries\scriptsize,text=od@ink},
+  od sub/.style={font=\sffamily\scriptsize,text=od@ink}
+}
+
+\def\od@dname{}\def\od@dtitle{}\def\od@drest{}
+\pgfqkeys{/od/diagram}{
+  name/.store in=\od@dname,
+  title/.store in=\od@dtitle,
+  monochrome/.code={\od@apply@mono},
+  .unknown/.code={\modeltex@appendopt\od@drest{#1}}}
+\def\od@begin@env#1{%
+  \begingroup
+  \def\od@dname{}\def\od@dtitle{}\def\od@dmono{0}\def\od@drest{}%
+  \pgfqkeys{/od/diagram}{#1}%
+  \edef\od@mtargs{kind=opdesign/diagram%
+    \ifx\od@dname\@empty\else,name=\od@dname\fi
+    \ifnum\od@dmono=1 ,monochrome\fi
+    \ifx\od@drest\@empty\else\unexpanded\expandafter{\od@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\od@mtargs]}
+\def\od@end@env{%
+  \ifx\od@dtitle\@empty\else
+    \edef\od@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\od@draw@title{\unexpanded\expandafter{\od@dtitle}}}}%
+    \od@mktitle
+  \fi
+  \endmodeltexdiagram\endgroup}
+\def\od@draw@title#1{%
+  \od@sync@mono
+  \ifnum\od@dmono=1\relax
+    \node[od title,anchor=south,yshift=9pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[od title,anchor=south,yshift=9pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{opdesign}{O{}}
+  {\od@begin@env{#1}}
+  {\od@end@env}
+\def\od@nat{(0,0)}\def\od@nh{4.2cm}\def\od@nw{1.85cm}\def\od@ncol{}
+\pgfqkeys{/od/state}{
+  at/.store in=\od@nat,
+  height/.store in=\od@nh,
+  width/.store in=\od@nw,
+  color/.store in=\od@ncol}
+
+\def\od@draw@endbox#1#2#3#4{% #1=defcol, #2=opts, #3=id, #4=label
+  \begingroup
+  \od@sync@mono
+  \def\od@nat{(0,0)}\def\od@nh{4.2cm}\def\od@nw{1.85cm}\def\od@ncol{}%
+  \pgfqkeys{/od/state}{#2}%
+  \edef\od@dc{\ifnum\od@dmono=1 black\else\ifx\od@ncol\@empty #1\else\od@ncol\fi\fi}%
+  \edef\od@fc{\ifnum\od@dmono=1 white\else \od@dc!12\fi}%
+  \edef\od@tc{\ifnum\od@dmono=1 black\else od@ink\fi}%
+  \ModelTeXPlaceCoordinate{\od@nat}{od@pos}%
+  \node[rectangle,rounded corners=5pt,draw=\od@dc,fill=\od@fc,line width=1.2pt,
+    minimum width=\od@nw,minimum height=\od@nh,align=center,
+    font=\sffamily\bfseries\footnotesize,text=\od@tc] (#3) at (od@pos) {#4};
+  \endgroup}
+\NewDocumentCommand\OpCurrentState{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\od@draw@endbox{od@red}{#1}{#2}{#3}}}{\od@draw@endbox{od@red}{#1}{#2}{#3}}}
+\NewDocumentCommand\OpEndState{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\od@draw@endbox{od@green}{#1}{#2}{#3}}}{\od@draw@endbox{od@green}{#1}{#2}{#3}}}
+
+\def\od@ly{0}\def\od@lxone{1.2}\def\od@lxtwo{9.4}\def\od@llbl{}\def\od@lcol{od@navy}
+\pgfqkeys{/od/loe}{
+  y/.store in=\od@ly,
+  x1/.store in=\od@lxone,
+  x2/.store in=\od@lxtwo,
+  label/.store in=\od@llbl,
+  color/.store in=\od@lcol}
+\def\od@draw@loe#1#2#3{% #1=opts, #2=id, #3=clist of Label/x
+  \begingroup
+  \od@sync@mono
+  \def\od@ly{0}\def\od@lxone{1.2}\def\od@lxtwo{9.4}\def\od@llbl{}\def\od@lcol{od@navy}%
+  \pgfqkeys{/od/loe}{#1}%
+  \edef\od@dc{\ifnum\od@dmono=1 black\else\od@lcol\fi}%
+  \edef\od@tc{\ifnum\od@dmono=1 black\else od@ink\fi}%
+  \edef\od@dpc{\ifnum\od@dmono=1 black\else od@amber\fi}%
+  \draw[\od@dc,line width=1.6pt,-{Stealth[length=2.8mm,width=2.1mm]}] (\od@lxone,\od@ly) -- (\od@lxtwo,\od@ly);
+  \ifx\od@llbl\@empty\else
+    \node[font=\sffamily\bfseries\scriptsize,text=\od@dc,anchor=south west] at ({\od@lxone+0.1},{\od@ly+0.12}) {\od@llbl};
+  \fi
+  \foreach \dpl/\dpx in {#3}{%
+    \node[diamond,draw=\od@dpc,fill=white,line width=1.05pt,minimum size=0.42cm,inner sep=0pt] at (\dpx,\od@ly) {};
+    \node[font=\sffamily\scriptsize,text=\od@tc,anchor=north,fill=white,fill opacity=0.88,text opacity=1,inner sep=1pt]
+      at (\dpx,{\od@ly-0.26}) {\dpl};
+  }%
+  \endgroup}
+\NewDocumentCommand\OpLOE{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\od@draw@loe{#1}{#2}{#3}}}{\od@draw@loe{#1}{#2}{#3}}}
+\def\od@draw@cogbox#1#2#3#4#5{% #1=tag, #2=defcol, #3=opts, #4=id, #5=text
+  \begingroup
+  \od@sync@mono
+  \def\od@nat{(0,0)}\def\od@nw{2.45cm}\def\od@nh{0.92cm}\def\od@ncol{}%
+  \pgfqkeys{/od/state}{#3}%
+  \edef\od@dc{\ifnum\od@dmono=1 black\else\ifx\od@ncol\@empty #2\else\od@ncol\fi\fi}%
+  \edef\od@fc{\ifnum\od@dmono=1 white\else \od@dc!10\fi}%
+  \edef\od@tc{\ifnum\od@dmono=1 black\else od@ink\fi}%
+  \ModelTeXPlaceCoordinate{\od@nat}{od@pos}%
+  \node[rectangle,rounded corners=3pt,draw=\od@dc,fill=\od@fc,line width=1.05pt,
+    minimum width=\od@nw,minimum height=\od@nh,inner xsep=5pt,inner ysep=3.5pt,align=center,
+    font=\sffamily\scriptsize,text=\od@tc] (#4) at (od@pos) {%
+    {\sffamily\bfseries\tiny\color{\od@dc}#1}\\[-1pt]#5};
+  \endgroup}
+\NewDocumentCommand\OpCOG{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\od@draw@cogbox{CENTER OF GRAVITY (CG)}{od@navy}{#1}{#2}{#3}}}{\od@draw@cogbox{CENTER OF GRAVITY (CG)}{od@navy}{#1}{#2}{#3}}}
+\NewDocumentCommand\OpCC{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\od@draw@cogbox{CRITICAL CAPABILITY (CC)}{od@blue}{#1}{#2}{#3}}}{\od@draw@cogbox{CRITICAL CAPABILITY (CC)}{od@blue}{#1}{#2}{#3}}}
+\NewDocumentCommand\OpCR{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\od@draw@cogbox{CRITICAL REQUIREMENT (CR)}{od@amber}{#1}{#2}{#3}}}{\od@draw@cogbox{CRITICAL REQUIREMENT (CR)}{od@amber}{#1}{#2}{#3}}}
+\NewDocumentCommand\OpCV{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\od@draw@cogbox{CRITICAL VULNERABILITY (CV)}{od@red}{#1}{#2}{#3}}}{\od@draw@cogbox{CRITICAL VULNERABILITY (CV)}{od@red}{#1}{#2}{#3}}}
+
+\def\od@draw@link#1#2#3{% #1=opts, #2=from, #3=to
+  \begingroup
+  \od@sync@mono
+  \edef\od@ec{\ifnum\od@dmono=1 black\else od@edge\fi}%
+  \draw[od arrow,draw=\od@ec,#1] (#2) -- (#3);
+  \endgroup}
+\NewDocumentCommand\OpLink{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\od@draw@link{#1}{#2}{#3}}}{\od@draw@link{#1}{#2}{#3}}}
+\def\od@ooobs{Observe}\def\od@ooori{Orient}\def\od@oodec{Decide}\def\od@ooact{Act}
+\def\od@oofac{Cultural Traditions\\Genetic Heritage\\New Information\\Previous Experience\\Analysis \& Synthesis}
+\pgfqkeys{/od/ooda}{
+  observe/.store in=\od@ooobs,
+  orient/.store in=\od@ooori,
+  decide/.store in=\od@oodec,
+  act/.store in=\od@ooact,
+  factors/.store in=\od@oofac}
+\def\od@draw@ooda#1{%
+  \begingroup
+  \od@sync@mono
+  \def\od@ooobs{Observe}\def\od@ooori{Orient}\def\od@oodec{Decide}\def\od@ooact{Act}%
+  \def\od@oofac{Cultural Traditions\\Genetic Heritage\\New Information\\Previous Experience\\Analysis \& Synthesis}%
+  \pgfqkeys{/od/ooda}{#1}%
+  \edef\od@cO{\ifnum\od@dmono=1 black\else od@blue\fi}%
+  \edef\od@cR{\ifnum\od@dmono=1 black\else od@navy\fi}%
+  \edef\od@cD{\ifnum\od@dmono=1 black\else od@amber\fi}%
+  \edef\od@cA{\ifnum\od@dmono=1 black\else od@green\fi}%
+  \edef\od@tc{\ifnum\od@dmono=1 black\else od@ink\fi}%
+  \edef\od@fO{\ifnum\od@dmono=1 white\else od@blue!10\fi}%
+  \edef\od@fR{\ifnum\od@dmono=1 white\else od@navy!12\fi}%
+  \edef\od@fD{\ifnum\od@dmono=1 white\else od@amber!12\fi}%
+  \edef\od@fA{\ifnum\od@dmono=1 white\else od@green!12\fi}%
+  \node[rectangle,rounded corners=5pt,draw=\od@cO,fill=\od@fO,line width=1.15pt,minimum width=2.2cm,minimum height=1.15cm,align=center,font=\sffamily\bfseries\small,text=\od@tc] (ooO) at (0,0) {\od@ooobs};
+  \node[rectangle,rounded corners=5pt,draw=\od@cR,fill=\od@fR,line width=1.4pt,minimum width=3.1cm,minimum height=2.25cm,align=center,font=\sffamily\scriptsize,text=\od@tc] (ooR) at (3.6,0) {{\bfseries\small\color{\od@cR}\od@ooori}\\[3pt]\od@oofac};
+  \node[rectangle,rounded corners=5pt,draw=\od@cD,fill=\od@fD,line width=1.15pt,minimum width=2.2cm,minimum height=1.15cm,align=center,font=\sffamily\bfseries\small,text=\od@tc] (ooD) at (7.2,0) {\od@oodec};
+  \node[rectangle,rounded corners=5pt,draw=\od@cA,fill=\od@fA,line width=1.15pt,minimum width=2.2cm,minimum height=1.15cm,align=center,font=\sffamily\bfseries\small,text=\od@tc] (ooA) at (10.5,0) {\od@ooact};
+  % Forward main flow
+  \draw[od arrow,draw=\od@cO] (ooO.east) -- (ooR.west);
+  \draw[od arrow,draw=\od@cR] (ooR.east) -- (ooD.west);
+  \draw[od arrow,draw=\od@cD] (ooD.east) -- (ooA.west);
+  % Implicit Guidance & Control (Orient -> Act and Orient -> Observe)
+  \draw[od arrow,draw=\od@cR,dashed] (ooR.north east) to[out=25,in=135]
+    node[above=1pt,font=\sffamily\scriptsize,text=\od@cR] {Implicit Guidance \& Control} (ooA.north);
+  \draw[od arrow,draw=\od@cR,dashed] (ooR.north west) to[out=155,in=45]
+    node[above=1pt,font=\sffamily\scriptsize,text=\od@cR] {Guidance} (ooO.north);
+  % Feedback loops (Act -> Observe, Decide -> Observe)
+  \draw[od arrow,draw=\od@cA] (ooA.south) -- ++(0,-1.25) -|
+    node[pos=0.25,below=2pt,font=\sffamily\scriptsize,text=\od@tc] {Feedback (Environment Interaction)} (ooO.south);
+  \draw[od arrow,draw=\od@cD,dotted] (ooD.south) -- ++(0,-0.65) -|
+    node[pos=0.25,below=1pt,font=\sffamily\tiny,text=\od@tc] {Feedforward / Test} ($(ooO.south)+(0.35,0)$);
+  \endgroup}
+\NewDocumentCommand\OODALoop{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\od@draw@ooda{#1}}}{\od@draw@ooda{#1}}}
+\def\od@kcbreak{0}\def\od@kccoa{}
+\pgfqkeys{/od/kc}{
+  break/.store in=\od@kcbreak,
+  coa/.store in=\od@kccoa}
+\def\od@draw@killchain#1{%
+  \begingroup
+  \od@sync@mono
+  \def\od@kcbreak{0}\def\od@kccoa{}%
+  \pgfqkeys{/od/kc}{#1}%
+  \edef\od@dc{\ifnum\od@dmono=1 black\else od@navy\fi}%
+  \edef\od@fc{\ifnum\od@dmono=1 white\else od@navy!10\fi}%
+  \edef\od@bc{\ifnum\od@dmono=1 black\else od@red\fi}%
+  \edef\od@tc{\ifnum\od@dmono=1 black\else od@ink\fi}%
+  \foreach \lbl [count=\i] in {1. Recon,2. Weaponize,3. Delivery,4. Exploit,5. Install,6. C2,7. Actions}{%
+    \pgfmathsetmacro{\od@x}{(\i-1)*2.05}%
+    \ifnum\i=\od@kcbreak\relax
+      \edef\od@sc{\od@bc}\edef\od@sf{\ifnum\od@dmono=1 black!12\else od@red!14\fi}%
+    \else
+      \edef\od@sc{\od@dc}\edef\od@sf{\od@fc}%
+    \fi
+    \node[signal,signal to=east,signal from=west,signal pointer angle=125,
+      draw=\od@sc,fill=\od@sf,line width=1.0pt,minimum width=1.92cm,minimum height=0.95cm,
+      align=center,font=\sffamily\bfseries\scriptsize,text=\od@tc] (kc\i) at (\od@x,0) {\lbl};
+    \ifnum\i=\od@kcbreak\relax
+      \draw[\od@bc,line width=1.6pt] ($(kc\i.north)+(0,0.45)$) -- ($(kc\i.north)+(0,0.06)$);
+      \node[font=\sffamily\bfseries\scriptsize,text=\od@bc,above=0.45cm of kc\i.north,align=center]
+        {Chain Broken\\\ifx\od@kccoa\@empty(Disrupt)\else(\od@kccoa)\fi};
+    \fi
+  }%
+  \endgroup}
+\NewDocumentCommand\KillChain{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\od@draw@killchain{#1}}}{\od@draw@killchain{#1}}}
+
+\def\od@dmadv{Adversary}\def\od@dmcap{Capability}\def\od@dminf{Infrastructure}\def\od@dmvic{Victim}\def\od@dmmeta{}
+\pgfqkeys{/od/diamond}{
+  adversary/.store in=\od@dmadv,
+  capability/.store in=\od@dmcap,
+  infrastructure/.store in=\od@dminf,
+  victim/.store in=\od@dmvic,
+  meta/.store in=\od@dmmeta}
+\def\od@draw@diamond#1{%
+  \begingroup
+  \od@sync@mono
+  \def\od@dmadv{Adversary}\def\od@dmcap{Capability}\def\od@dminf{Infrastructure}\def\od@dmvic{Victim}\def\od@dmmeta{}%
+  \pgfqkeys{/od/diamond}{#1}%
+  \edef\od@cA{\ifnum\od@dmono=1 black\else od@red\fi}%
+  \edef\od@cC{\ifnum\od@dmono=1 black\else od@blue\fi}%
+  \edef\od@cI{\ifnum\od@dmono=1 black\else od@amber\fi}%
+  \edef\od@cV{\ifnum\od@dmono=1 black\else od@green\fi}%
+  \edef\od@ec{\ifnum\od@dmono=1 black\else od@edge\fi}%
+  \edef\od@tc{\ifnum\od@dmono=1 black\else od@ink\fi}%
+  \edef\od@fA{\ifnum\od@dmono=1 white\else od@red!10\fi}%
+  \edef\od@fC{\ifnum\od@dmono=1 white\else od@blue!10\fi}%
+  \edef\od@fI{\ifnum\od@dmono=1 white\else od@amber!12\fi}%
+  \edef\od@fV{\ifnum\od@dmono=1 white\else od@green!10\fi}%
+  \node[rectangle,rounded corners=4pt,draw=\od@cA,fill=\od@fA,line width=1.15pt,minimum width=2.4cm,minimum height=0.95cm,align=center,font=\sffamily\scriptsize,text=\od@tc] (dmA) at (0,2.4) {{\sffamily\bfseries\tiny\color{\od@cA}ADVERSARY}\\[-1pt]\od@dmadv};
+  \node[rectangle,rounded corners=4pt,draw=\od@cC,fill=\od@fC,line width=1.15pt,minimum width=2.4cm,minimum height=0.95cm,align=center,font=\sffamily\scriptsize,text=\od@tc] (dmC) at (-3.85,0) {{\sffamily\bfseries\tiny\color{\od@cC}CAPABILITY}\\[-1pt]\od@dmcap};
+  \node[rectangle,rounded corners=4pt,draw=\od@cI,fill=\od@fI,line width=1.15pt,minimum width=2.4cm,minimum height=0.95cm,align=center,font=\sffamily\scriptsize,text=\od@tc] (dmI) at (3.85,0) {{\sffamily\bfseries\tiny\color{\od@cI}INFRASTRUCTURE}\\[-1pt]\od@dminf};
+  \node[rectangle,rounded corners=4pt,draw=\od@cV,fill=\od@fV,line width=1.15pt,minimum width=2.4cm,minimum height=0.95cm,align=center,font=\sffamily\scriptsize,text=\od@tc] (dmV) at (0,-2.4) {{\sffamily\bfseries\tiny\color{\od@cV}VICTIM}\\[-1pt]\od@dmvic};
+  % Outer diamond edges
+  \draw[\od@ec,line width=1.15pt,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (dmA.west) -- (dmC.north);
+  \draw[\od@ec,line width=1.15pt,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (dmA.east) -- (dmI.north);
+  \draw[\od@ec,line width=1.15pt,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (dmC.south) -- (dmV.west);
+  \draw[\od@ec,line width=1.15pt,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (dmI.south) -- (dmV.east);
+  % Socio-political (vertical) & Technology (horizontal) axes
+  \draw[\od@ec!65,dashed,line width=0.9pt] (dmA.south) -- (dmV.north);
+  \draw[\od@ec!65,dashed,line width=0.9pt] (dmC.east) -- (dmI.west);
+  \node[font=\sffamily\scriptsize\itshape,text=\od@ec,fill=white,inner sep=1.5pt] at (0,1.25) {Socio-Political};
+  \node[font=\sffamily\scriptsize\itshape,text=\od@ec,fill=white,inner sep=1.5pt] at (1.98,0) {Technology};
+  \ifx\od@dmmeta\@empty\else
+    \node[rectangle,rounded corners=3pt,draw=\od@ec!55,fill=white,line width=0.8pt,inner sep=3.5pt,align=center,font=\sffamily\scriptsize,text=\od@tc] at (0,0) {\od@dmmeta};
+  \fi
+  \endgroup}
+\NewDocumentCommand\DiamondModel{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\od@draw@diamond{#1}}}{\od@draw@diamond{#1}}}
+\endinput
+%%
+%% End of file `modeltex-opdesign.sty'.

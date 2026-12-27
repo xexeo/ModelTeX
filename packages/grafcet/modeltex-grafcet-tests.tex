@@ -1,0 +1,191 @@
+%%
+%% This is file `modeltex-grafcet-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-grafcet.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-grafcet-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-grafcet.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-grafcet}
+\ExplSyntaxOn
+\msg_new:nnn {grf-test} {failed} {#1}
+\NewDocumentCommand \GrfTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {grf-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \GrfTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.05pt}
+      {\msg_fatal:nnn {grf-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \GrfTestAssertAnchorY {m m m}
+  {
+    \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.5pt}
+      {\msg_fatal:nnn {grf-test} {failed} {Unexpected~y~coordinate~for~'#1.#2'.}}
+  }
+\NewDocumentCommand \GrfTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {grf-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{grafcet}[name=grf-seq-return,title={Sequential Batch Mixing}]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Start}
+  \GrafcetStep[at={(0,-2.4)}]{s1}{1}
+  \GrafcetAction[id=a1,qualifier=N]{s1}{Open Valve V1}
+  \GrafcetAction[id=a2,qualifier=S,cond={Ready}]{s1}{Latch Pump}
+  \GrafcetTransition[at={(0,-4.1)},num={2}]{t2}{5s/X1}
+  \GrafcetStep[at={(0,-5.3)}]{s2}{2}
+  \GrafcetAction[qualifier=R]{s2}{Reset Pump}
+  \GrafcetTransition[at={(0,-6.5)},num={3}]{t3}{Empty}
+  \GrafcetLink{s0}{t1}
+  \GrafcetLink{t1}{s1}
+  \GrafcetLink{s1}{t2}
+  \GrafcetLink{t2}{s2}
+  \GrafcetLink{s2}{t3}
+  \GrafcetReturn[side=left,offset=1.6cm]{t3}{s0}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertExists{s0}%
+    \GrfTestAssertExists{t1}%
+    \GrfTestAssertExists{s1}%
+    \GrfTestAssertExists{a1}%
+    \GrfTestAssertExists{a2}%
+    \GrfTestAssertExists{t3}%
+    \GrfTestAssertX{s0}{0cm}%
+    \GrfTestAssertX{t1}{0cm}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST seq-return passed}
+
+\begin{grafcet}[name=grf-and-bars]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Run}
+  \GrafcetAndSplit{t1}{s1,s2}
+  \GrafcetStep[at={(-2.4,-2.6)}]{s1}{1}
+  \GrafcetAction[id=p1,qualifier=N]{s1}{Fill}
+  \GrafcetAction[id=p2,chain=p1,qualifier=P]{s1}{Log}
+  \GrafcetStep[at={(2.4,-2.6)}]{s2}{2}
+  \GrafcetAction[qualifier=N]{s2}{Heat}
+  \GrafcetAndJoin{s1,s2}{t2}
+  \GrafcetTransition[at={(0,-4.1)},num={2}]{t2}{Done}
+  \GrafcetLink{s0}{t1}
+  \GrafcetReturn[side=left,offset=3.4cm]{t2}{s0}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertExists{p1}%
+    \GrfTestAssertExists{p2}%
+    \GrfTestAssertX{s1}{-2.4cm}%
+    \GrfTestAssertX{s2}{2.4cm}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST and-bars passed}
+
+\begin{grafcet}[name=grf-or-macro]
+  \GrafcetInitStep[at={(0,0)}]{s0}{0}
+  \GrafcetOrSplit{s0}{t1,t2}
+  \GrafcetTransition[at={(-2.2,-1.3)},num={1}]{t1}{Mode A}
+  \GrafcetTransition[at={(2.2,-1.3)},num={2}]{t2}{Mode B}
+  \GrafcetMacroStep[at={(-2.2,-2.6)}]{m1}{M1}
+  \GrafcetStep[at={(2.2,-2.6)}]{s2}{2}
+  \GrafcetAction[side=left,qualifier=D]{s2}{Delay B}
+  \GrafcetLink{t1}{m1}
+  \GrafcetLink{t2}{s2}
+  \GrafcetTransition[at={(-2.2,-3.9)},num={3}]{t3}{End A}
+  \GrafcetTransition[at={(2.2,-3.9)},num={4}]{t4}{End B}
+  \GrafcetLink{m1}{t3}
+  \GrafcetLink{s2}{t4}
+  \GrafcetOrJoin{t3,t4}{s3}
+  \GrafcetStep[at={(0,-5.3)}]{s3}{3}
+  \GrafcetReturn[side=right,offset=3.5cm]{s3}{s0}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertExists{m1}%
+    \GrfTestAssertExists{s3}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST or-macro passed}
+
+\begin{grafcet}[monochrome,name=grf-mono-opt]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Start}
+  \GrafcetStep[at={(0,-2.4)}]{s1}{1}
+  \GrafcetAction[qualifier=C,cond={Safe}]{s1}{Drive}
+  \GrafcetLink{s0}{t1}
+  \GrafcetLink{t1}{s1}
+  \GrafcetReturn[side=left,offset=1.4cm]{s1}{s0}
+\end{grafcet}
+\begingroup
+\ModelTeXSetStyle{grafcet/step}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{grafcet/link}{draw=blue,thick}
+\begin{grafcet}[name=grf-restyle]
+  \GrafcetInitStep[at={(0,0)}]{rs0}{0}
+  \GrafcetTransition[at={(0,-1.2)}]{rt1}{Go}
+  \GrafcetStep[at={(0,-2.4)}]{rs1}{1}
+  \GrafcetLink{rs0}{rt1}
+  \GrafcetLink{rt1}{rs1}
+\end{grafcet}
+\endgroup
+\begin{tikzpicture}
+  \GrafcetInitStep[at={(0,0)},active]{imm0}{0}
+  \GrafcetTransition[at={(0,-1.2)}]{immt1}{Imm}
+  \GrafcetMacroStep[at={(0,-2.4)}]{imm1}{M2}
+  \GrafcetLink{imm0}{immt1}
+  \GrafcetLink{immt1}{imm1}
+\end{tikzpicture}
+\typeout{GRAFCET TEST monochrome-iso passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{grafcet}[name=grf-invalid]
+  \GrafcetInitStep[at={(0,0)},model=missing_model]{e1}{0}
+  \GrafcetStep[at={(0,-2)}]{e1}{1}
+  \GrafcetLink{e1}{missing_target}
+  \GrafcetReturn{e1}{missing_top}
+  \GrafcetAndSplit{e1}{missing_branch}
+  \GrafcetAction{missing_step}{Bad Action}
+\end{grafcet}
+\endgroup
+\begin{grafcet}[name=grf-omgdd]
+  \ModelTeXModelElement{dom-init}{GrafcetInitStep}{Idle Step}
+  \ModelTeXModelElement{dom-s1}{GrafcetStep}{Active Step}
+  \GrafcetInitStep[model=dom-init,bounds={1,0,9mm,9mm}]{o0}{0}
+  \GrafcetTransition[at={(1,-1.2)},num={1}]{ot1}{Trigger}
+  \GrafcetStep[model=dom-s1,bounds={4,-2.4,9mm,9mm}]{o1}{1}
+  \GrafcetLink{o0}{ot1}
+  \GrafcetLink[waypoints={(1,-1.8),(4,-1.8)}]{ot1}{o1}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertModel{o0}{dom-init}%
+    \GrfTestAssertModel{o1}{dom-s1}%
+    \GrfTestAssertX{o0}{1cm}%
+    \GrfTestAssertX{o1}{4cm}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST validation-omgdd passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-grafcet-tests.tex'.

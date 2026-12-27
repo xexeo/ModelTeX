@@ -1,0 +1,691 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage{modeltex-sd}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{SDManualCode}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere}
+\fvset{breaklines,breakanywhere}
+\usepackage[hidelinks]{hyperref}
+\begin{document}
+\DocInput{modeltex-sd.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{The \textsf{modeltex-sd} package\\\large System Dynamics Diagrams (Causal Loops and Stocks \& Flows) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo}
+% \date{20 December 2026}
+% \maketitle
+% \tableofcontents
+% \section{Introduction}
+% ModelTeX-sd draws System Dynamics diagrams for LaTeX on the shared ModelTeX
+% core. CLDs express causal hypotheses. Stock and flow diagrams (SFDs)
+% distinguish accumulations, rates, and information dependencies.
+% The package owns the vocabulary and flow endpoint rules. The core owns
+% DC geometry, DI collection and validation, and DG styles and routing.
+%
+% \subsection{Relation to OASIS XMILE 1.0}
+% \href{https://docs.oasis-open.org/xmile/xmile/v1.0/xmile-v1.0.html}{XMILE 1.0}
+% separates model variables (sections 4.2--4.4) from their appearance
+% in views (sections 5--6). In an SFD, \cs{SDStock}, \cs{SDAux} and \cs{SDFlow}
+% correspond to XMILE stock, aux and flow variables, and their view objects.
+% The stock at the origin lists the flow as an outflow, and the stock at
+% the destination lists it as an inflow. A cloud denotes a model boundary.
+% \cs{SDInfluence} corresponds to a view connector. A connector alone gives
+% no equation. The package authors figures. XMILE exchange, equation evaluation,
+% flow priority, units, and simulation belong to an XMILE tool.
+%
+% \section{Diagram models and rendered examples}
+% \subsection{Causal loops}
+% A positive link means that the effect changes in the same direction as the
+% cause, other influences held fixed. A negative link means the opposite.
+% The first diagram uses monochrome. The second marks a delay and a balancing
+% loop. The \texttt{bend} keys separate links and position their labels.
+% \VerbatimInput[fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{sd-cld-min.tex}
+% \begin{center}\input{sd-cld-min.tex}\end{center}
+% \VerbatimInput[fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{sd-cld-loop.tex}
+% \begin{center}\input{sd-cld-loop.tex}\end{center}
+%
+% \subsection{Stocks and flows}
+% A stock accumulates material. A valve displays a rate of change and gives
+% influence arrows an anchor. Cloud endpoints represent sources and sinks.
+% \VerbatimInput[fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{sd-sfd-min.tex}
+% \begin{center}\input{sd-sfd-min.tex}\end{center}
+% The same declarations below produce the two comparison figures.
+% \VerbatimInput[fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{sd-sfd-body.tex}
+% \begin{center}
+% \begin{sdsfd}[notation=vensim]\input{sd-sfd-body.tex}\end{sdsfd}
+% \par\smallskip Vensim
+% \par\medskip
+% \begin{sdsfd}[notation=stella]\input{sd-sfd-body.tex}\end{sdsfd}
+% \par\smallskip Stella/iThink
+% \end{center}
+%
+% \subsection{Specialized stocks in two notations}
+% A queue holds arrivals in FIFO order, an oven processes batches, and a
+% conveyor represents transit. The same authored declarations produce
+% two views. Stella uses separate symbols. Vensim uses labelled levels
+% with the documented function names as explanatory captions. An oven
+% uses a \texttt{DELAY BATCH} analogy. Its behaviour is tool-specific.
+% See the \href{https://www.iseesystems.com/resources/help/v4/Content/08-Reference/01-ObjectsAndProperties/01-BuildingBlocks/Stocks.htm}{Stella stock types}
+% and the \href{https://vensim.com/documentation/22300.html}{Vensim function reference}.
+% \VerbatimInput[fontsize=\scriptsize,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{sd-sfd-specialized.tex}
+% \begin{center}
+% \diagramfit{\begin{sdsfd}[notation=stella,monochrome]\input{sd-sfd-specialized.tex}\end{sdsfd}}
+% \par\smallskip Stella/iThink \par\medskip
+% \diagramfit{\begin{sdsfd}[notation=vensim]\input{sd-sfd-specialized.tex}\end{sdsfd}}
+% \par\smallskip Vensim
+% \end{center}
+%
+% \subsection{Print-ready monochrome diagrams}
+% Passing \texttt{monochrome} strips all accent colors via the core, setting
+% \texttt{fill=white, draw=black, text=black} across stocks, clouds, loop
+% badges, Stella auxiliaries, valves, pipes, and influence connectors.
+% \VerbatimInput[fontsize=\small,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{sd-sfd-monochrome.tex}
+% \begin{center}\diagramfit{\input{sd-sfd-monochrome.tex}}\end{center}
+%
+% \section{Reference}
+% \texttt{sdcld} and \texttt{sdsfd} take optional diagram keys.
+% \texttt{notation=vensim} is the default. \texttt{notation=stella} draws
+% auxiliaries as circles and uses a circular valve. Vensim uses plain
+% auxiliary names and a bow-tie valve. Both profiles share CLD variable
+% geometry and meaning. The conventions follow
+% \href{https://www.vensim.com/documentation/usr05.html}{Vensim} and
+% \href{https://www.iseesystems.com/resources/help/v1-1/Content/03-BuildingModels/Working_with_building_blocks.htm}{Stella}.
+% \texttt{monochrome}, \texttt{name} and TikZ picture options pass to the core.
+% For strict black on white use monochrome and omit local color overrides.
+% All notation, declaration and layout state is scoped to one figure.
+% \cs{SDAnnotation}\marg{code} runs a TikZ annotation after shapes and links.
+%
+% \paragraph{CLD.}
+% \cs{SDVariable}\oarg{keys}\marg{id}\marg{label} declares a variable. \par
+% \cs{SDCausal}\oarg{keys}\marg{from}\marg{to} adds a causal link.
+% \texttt{polarity=+} or \texttt{polarity=-} prints a sign, and \texttt{delay}
+% adds a double stroke to the label. Both are absent by default.
+% \cs{SDLoop}\oarg{keys}\marg{id}\marg{label} places an authored loop label
+% such as \texttt{B} or \texttt{R}; it does not infer cycles.
+%
+% \paragraph{SFD.}
+% \cs{SDStock} and \cs{SDAux} take the same arguments as \cs{SDVariable}.
+% \cs{SDSource}\oarg{keys}\marg{id} starts a flow. \par \cs{SDSink}\oarg{keys}\marg{id}
+% ends one. \par \cs{SDFlow}\oarg{keys}\marg{id}\marg{from}\marg{to}\marg{label}
+% creates a named valve and two pipe segments. Use \texttt{at} or \texttt{bounds}
+% in the valve keys. Each segment is straight by default. Optional \texttt{inlet}
+% and \texttt{outlet} key lists accept core routing keys, e.g.,
+% \verb|inlet={route=hv}| and \verb|outlet={waypoints={(6,1),(7,1)}}|.
+% A flow runs from stock or source to stock or sink with a stock at least at
+% one end. Endpoints use declared IDs with optional anchors.
+% \cs{SDInfluence}\oarg{keys}\marg{from}\marg{to} connects stocks, auxiliaries,
+% aliases and valves. Both link commands accept core keys such as
+% \texttt{route}, \texttt{bend}, \texttt{waypoints} and \texttt{label at}.
+%
+% \texttt{stock type=reservoir} is the default. The additional values
+% \texttt{queue}, \texttt{oven} and \texttt{conveyor} preserve the stock
+% endpoint role. Every stock has its own type. Specialized symbols are
+% graphical only. Flow limits, transit, queuing, and scheduling still
+% belong to a simulator.
+%
+
+% \paragraph{Extensions.}
+% Register the domain element and draw an alias with the commands below.
+% \begin{Verbatim}[fontsize=\small]
+% \ModelTeXModelElement{lead}{Auxiliary}{Lead time}
+% \SDAlias[at={(2,1)}]{ref}{lead}{Lead time}
+% \end{Verbatim}
+% The parenthesized display represents a Vensim shadow variable or an XMILE
+% view alias. The ID binds through the core and can be used in influence links.
+% See the specialized-stock example for the portable declaration.
+%
+% \paragraph{Geometry and errors.}
+% Shape keys accept \texttt{at}, \texttt{bounds}, \texttt{shared style}, and
+% TikZ styles. Without placement an object defaults to the origin.
+% Names and label tokens are preserved. IDs are unique per figure, and
+% forward references are allowed. Missing or incompatible endpoints and
+% commands used in the wrong diagram cause errors before any geometry is drawn.
+% Core ID, duplicate and domain-binding checks also precede rendering.
+%
+% \subsection{Verification}
+% The specialized-stock test checks all three Stella glyph styles and the
+% same endpoints in a second view. The baseline failed on the unknown
+% stock-type key before the new renderer was added.
+% The extracted tests exercise forward references, profile change with reused
+% identifiers, a rejected flow with no partial rendering, and subsequent
+% plain TikZ. They assert rendered anchors in both diagrams and a difference
+% in auxiliary geometry. A failure identifies broken validation, rendering,
+% or scope isolation. The baseline run against the package skeleton failed with an undefined
+% \texttt{sdcld} environment at the first example.
+%
+% \iffalse
+%<*test>
+\documentclass{article}
+\usepackage{modeltex-sd}
+\makeatletter
+\newcommand\SDTestAssertNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{sd-test}{Missing rendered node #1}{}\fi}
+\newdimen\SDTestVensim
+\newdimen\SDTestStella
+\newcount\SDTestPaint
+\tikzset{sd test paint/.code={\global\advance\SDTestPaint by 1}}
+\newcommand\SDTestRender[2]{%
+  \begin{sdsfd}[#1]
+    \input{sd-sfd-body.tex}
+    \SDAnnotation{%
+      \SDTestAssertNode{arrival}\SDTestAssertNode{shipment}%
+      \pgfextracty{\dimen@}{\pgfpointdiff
+        {\pgfpointanchor{target}{center}}{\pgfpointanchor{target}{north}}}%
+      \global#2=\dimen@}
+  \end{sdsfd}}
+\makeatother
+\begin{document}
+\input{sd-cld-min.tex}\par
+\input{sd-cld-loop.tex}\par
+\input{sd-sfd-min.tex}\par
+\SDTestRender{notation=vensim,monochrome}{\SDTestVensim}\par
+\SDTestRender{notation=stella}{\SDTestStella}\par
+\ifdim\SDTestStella>\SDTestVensim\else
+  \PackageError{sd-test}{Stella auxiliary must have a larger north radius}{}\fi
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-sd} {bad-flow} {warning}
+\ExplSyntaxOff
+\begin{sdsfd}
+  \SDSource[sd test paint,at={(0,0)}]{invalid-source}
+  \SDSink[at={(4,0)}]{invalid-sink}
+  \SDFlow[at={(2,0)}]{bad}{invalid-source}{invalid-sink}{Invalid}
+\end{sdsfd}
+\ifnum\SDTestPaint=0\else
+  \PackageError{sd-test}{An invalid diagram was drawn}{}\fi
+\begin{tikzpicture}
+  \node[rectangle,draw=red,fill=yellow] (target) {Plain TikZ};
+  \SDTestAssertNode{target}
+\end{tikzpicture}
+\newcount\SDTestSpecialized
+\tikzset{sd test specialized/.code={\global\advance\SDTestSpecialized by 1}}
+\begin{sdsfd}[notation=stella,monochrome]
+  \tikzset{sd stella queue/.append style={sd test specialized},
+    sd stella oven/.append style={sd test specialized},
+    sd stella conveyor/.append style={sd test specialized}}
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\begin{sdsfd}[notation=vensim]
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\ifnum\SDTestSpecialized=3\else
+  \PackageError{sd-test}{Wrong specialized stock profile or leaked style}{}\fi
+\input{sd-sfd-monochrome.tex}\par
+\begin{sdcld}[monochrome]
+  \SDVariable[at={(0,0)}]{x}{Capacity}
+  \SDVariable[at={(4,0)}]{y}{Output}
+  \SDCausal[polarity=+,bend=22]{x}{y}
+  \SDCausal[polarity=+,bend=22]{y}{x}
+  \SDLoop[at={(2,0)}]{r}{R}
+  \SDAnnotation{\SDTestAssertNode{x}\SDTestAssertNode{y}\SDTestAssertNode{r}}
+\end{sdcld}\par
+\typeout{MODELTeX-SD TESTS PASSED}
+\end{document}
+%</test>
+% \fi
+% \iffalse
+%<*cld-min>
+\begin{sdcld}[monochrome]
+  \SDVariable[at={(0,0)}]{demand}{Demand}
+  \SDVariable[at={(4,0)}]{orders}{Orders}
+  \SDCausal[polarity=+]{demand}{orders}
+\end{sdcld}
+%</cld-min>
+% \fi
+% \iffalse
+%<*cld-loop>
+\begin{sdcld}[notation=vensim]
+  \SDCausal[polarity=+,bend=18]{demand}{orders}
+  \SDCausal[polarity=+,delay,bend=14]{orders}{backlog}
+  \SDCausal[polarity=-,bend=14]{backlog}{demand}
+  \SDVariable[at={(0,0)}]{demand}{Demand}
+  \SDVariable[at={(5,0)}]{orders}{Orders}
+  \SDVariable[at={(2.5,-2.5)}]{backlog}{Backlog}
+  \SDLoop[at={(2.5,-1)}]{balance}{B}
+\end{sdcld}
+%</cld-loop>
+% \fi
+% \iffalse
+%<*sfd-min>
+\begin{sdsfd}[monochrome]
+  \SDSource[at={(0,0)}]{outside}
+  \SDStock[at={(5,0)}]{tank}{Water}
+  \SDFlow[at={(2.5,0)}]{inflow}{outside}{tank}{Inflow}
+\end{sdsfd}
+%</sfd-min>
+% \fi
+% \iffalse
+%<*sfd-body>
+  \SDFlow[at={(2.25,0)}]{arrival}{outside}{stock}{Arrival}
+  \SDFlow[at={(7.35,0)}]{shipment}{stock}{market}{Shipment}
+  \SDSource[at={(0,0)}]{outside}
+  \SDStock[at={(4.8,0)}]{stock}{Inventory}
+  \SDSink[at={(9.6,0)}]{market}
+  \SDAux[at={(4.8,2)}]{target}{Target}
+  \SDInfluence[bend=-15]{target}{arrival}
+  \SDInfluence[bend=14]{stock.n}{shipment}
+  \SDInfluence[bend=-15]{target}{shipment}
+%</sfd-body>
+% \fi
+% \iffalse
+%<*sfd-specialized>
+  \SDFlow[at={(1.0,0)}]{arrival}{outside}{waiting}{Arrive}
+  \SDFlow[at={(4.3,0)}]{load}{waiting}{batch}{Load}
+  \SDFlow[at={(7.6,0)}]{dispatch}{batch}{belt}{Ship}
+  \SDFlow[at={(11.5,0)}]{delivery}{belt}{market}{Send}
+  \SDSource[at={(-.5,0)}]{outside}
+  \SDStock[stock type=queue,at={(2.65,0)}]{waiting}{Queue}
+  \SDStock[stock type=oven,at={(5.95,0)}]{batch}{Batch}
+  \SDStock[stock type=conveyor,at={(9.65,0)}]{belt}{Conveyor}
+  \SDSink[at={(13.0,0)}]{market}
+%</sfd-specialized>
+% \fi
+% \iffalse
+%<*sfd-monochrome>
+\begin{sdsfd}[notation=stella,monochrome]
+  \SDSource[at={(-.3,0)}]{src}
+  \SDFlow[at={(2.1,0)}]{births}{src}{pop}{Births}
+  \SDStock[at={(4.8,0)}]{pop}{Population}
+  \SDFlow[at={(7.5,0)}]{deaths}{pop}{snk}{Deaths}
+  \SDSink[at={(9.9,0)}]{snk}
+  \SDAux[at={(2.1,2.2)}]{brate}{Birth\\Frac.}
+  \SDAux[at={(7.5,2.2)}]{life}{Avg.\\Life}
+  \SDInfluence[bend=12]{brate}{births}
+  \SDInfluence[bend=-18]{pop.n}{births}
+  \SDInfluence[bend=18]{pop.n}{deaths}
+  \SDInfluence[bend=-12]{life}{deaths}
+\end{sdsfd}
+%</sfd-monochrome>
+% \fi
+% \section{Annotated implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.0 System Dynamics diagrams]
+\RequirePackage{modeltex-basic}[2026/12/20]
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+% Load the shape and arrow libraries, and register private drawing factories.
+% Public declarations stage calls to these factories after semantic validation.
+% The factories integrate coordinates, styles and markers with the core.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\usetikzlibrary{shapes.misc,shapes.symbols}
+\definecolor{sd ink}{HTML}{17605A}
+\tikzset{
+  sd variable/.style={modeltex node,draw opacity=0,fill opacity=0,text opacity=1,text=black},
+  sd stock/.style={modeltex node,rectangle,draw=sd ink,fill=sd ink!9},
+  sd specialized stock/.style={inner xsep=14pt},
+  sd stella queue/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2pt]path picture bounding box.west) rectangle ++(7pt,4pt)
+      ([xshift=7.4pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt)
+      ([xshift=9.6pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt);}},
+  sd stella oven/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2.5pt]path picture bounding box.west) rectangle ++(7pt,5pt)
+      ([xshift=7pt,yshift=.8pt]path picture bounding box.west) -- ++(1pt,-1.6pt)
+      -- ++(1pt,1.6pt) -- ++(1pt,-1.6pt);}},
+  sd stella conveyor/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-1pt]path picture bounding box.west) -- ++(7pt,0)
+      ([xshift=6pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt]
+      ([xshift=11pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt];}},
+  sd cloud/.style={modeltex node,cloud,cloud puffs=9,minimum width=12mm,
+    minimum height=8mm,draw=sd ink,fill=white},
+  sd alias/.style={sd variable,font=\small\itshape},
+  sd loop/.style={modeltex node,circle,draw=sd ink,fill=white,
+    minimum width=6mm,minimum height=6mm,font=\small\bfseries},
+  sd vensim aux/.style={sd variable},
+  sd stella aux/.style={modeltex node,circle,draw=sd ink,fill=sd ink!9,
+    minimum size=9mm},
+  sd valve label/.style={label={[font=\scriptsize,text=black]below:{#1}}},
+  sd vensim valve/.style={rectangle,minimum width=9pt,minimum height=6pt,
+    inner sep=0pt,outer sep=0pt,draw opacity=0,fill=white,path picture={
+      \draw[draw=black,draw opacity=1] (path picture bounding box.north west) --
+        (path picture bounding box.south east) --
+        (path picture bounding box.north east) --
+        (path picture bounding box.south west) -- cycle;}},
+  sd stella valve/.style={circle,draw=sd ink,fill=white,
+    minimum size=8pt,inner sep=0pt,outer sep=0pt}}
+\ModelTeXDefineShapeCommand\sdInternalVariable{sd/variable}{sd variable}
+\ModelTeXDefineShapeCommand\sdInternalStock{sd/stock}{sd stock}
+\ModelTeXDefineShapeCommand\sdInternalAux{sd/aux}{sd profile aux}
+\ModelTeXDefineShapeCommand\sdInternalValve{sd/valve}{sd profile valve}
+\ModelTeXDefineShapeCommand\sdInternalCloud{sd/cloud}{sd cloud}
+\ModelTeXDefineShapeCommand\sdInternalLoop{sd/loop}{sd loop}
+\ModelTeXDefineShapeCommand\sdInternalAlias{sd/alias}{sd alias}
+\ModelTeXDeclareMarker{sd/arrow}{Stealth[length=2.2mm]}
+\ModelTeXDefineConnectorCommand\sdInternalInfluence{sd/influence}
+  {draw=sd ink,end marker=sd/arrow,route=curved}
+\ModelTeXDefineConnectorCommand\sdInternalInlet{sd/inlet}
+  {draw=sd ink,double=white,double distance=1.25pt,-}
+\ModelTeXDefineConnectorCommand\sdInternalOutlet{sd/outlet}
+  {draw=sd ink,double=white,double distance=1.25pt,end marker=sd/arrow}
+\ModelTeXDeclareDiagramKind{sd/cld}{}
+\ModelTeXDeclareDiagramKind{sd/sfd}{}
+\ExplSyntaxOn
+\prop_new:N \l__sd_roles_prop
+\seq_new:N \l__sd_checks_seq
+\seq_new:N \l__sd_view_seq
+\tl_new:N \l__sd_kind_tl
+\tl_new:N \l__sd_notation_tl
+\tl_new:N \l__sd_options_tl
+\tl_new:N \l__sd_from_tl
+\tl_new:N \l__sd_to_tl
+\tl_new:N \l__sd_polarity_tl
+\tl_new:N \l__sd_inlet_tl
+\tl_new:N \l__sd_outlet_tl
+\bool_new:N \l__sd_active_bool
+\bool_new:N \l__sd_valid_bool
+\bool_new:N \l__sd_delay_bool
+\msg_new:nnn {modeltex-sd}{context}{The~'#1'~command~requires~an~SD~#2~diagram.}
+\msg_new:nnn {modeltex-sd}{bad-flow}{Flow~'#1'~has~incompatible~endpoints~'#2'~and~'#3'.}
+\msg_new:nnn {modeltex-sd}{bad-link}{Invalid~#1~link~from~'#2'~to~'#3'.}
+\keys_define:nn {modeltex-sd/diagram}
+  {notation .choices:nn = {vensim,stella}
+    {\tl_set_eq:NN \l__sd_notation_tl \l_keys_choice_tl}}
+\tl_new:N \l__sd_stock_type_tl
+\tl_new:N \l__sd_stock_style_tl
+\tl_new:N \l__sd_stock_label_tl
+\keys_define:nn {modeltex-sd/stock}
+  {
+    stock~type .choices:nn = {reservoir,queue,oven,conveyor}
+      {\tl_set_eq:NN \l__sd_stock_type_tl \l_keys_choice_tl}
+  }
+\keys_define:nn {modeltex-sd/link}
+  {
+    polarity .choices:nn = {+,-}
+      {\tl_set_eq:NN \l__sd_polarity_tl \l_keys_choice_tl},
+    delay .bool_set:N = \l__sd_delay_bool,
+    delay .default:n = true
+  }
+\keys_define:nn {modeltex-sd/flow}
+  {inlet .tl_set:N = \l__sd_inlet_tl, outlet .tl_set:N = \l__sd_outlet_tl}
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+%
+% The environments select the presentation profile, then execute declarations
+% with an active core diagram. The notation queue is replayed only when every
+% semantic check succeeds. The core then validates the resulting view and
+% renders shapes, edges and annotations in dependency order.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\cs_new_protected:Npn \__sd_diagram:nnn #1#2#3
+  {
+    \tl_set:Nn \l__sd_kind_tl {#1}
+    \tl_set:Nn \l__sd_notation_tl {vensim}
+    \keys_set_known:nnN {modeltex-sd/diagram}{#2}\l__sd_options_tl
+    \exp_args:Ne \tikzset
+      {sd~profile~aux/.style={sd~\l__sd_notation_tl\c_space_tl aux},
+       sd~profile~valve/.style={sd~\l__sd_notation_tl\c_space_tl valve}}
+    \prop_clear:N \l__sd_roles_prop
+    \seq_clear:N \l__sd_checks_seq
+    \seq_clear:N \l__sd_view_seq
+    \bool_set_true:N \l__sd_active_bool
+    \bool_set_true:N \l__sd_valid_bool
+    \use:e {\exp_not:N\begin{modeltexdiagram}
+      [kind=sd/#1,\exp_not:V \l__sd_options_tl]}
+      #3
+      \seq_map_inline:Nn \l__sd_checks_seq {##1}
+      \bool_if:NT \l__sd_valid_bool
+        {\seq_map_inline:Nn \l__sd_view_seq {##1}}
+    \end{modeltexdiagram}
+  }
+\NewDocumentEnvironment{sdcld}{O{} +b}{\__sd_diagram:nnn {cld}{#1}{#2}}{}
+\NewDocumentEnvironment{sdsfd}{O{} +b}{\__sd_diagram:nnn {sfd}{#1}{#2}}{}
+\cs_new_protected:Npn \__sd_in_context:nnn #1#2#3
+  {
+    \bool_lazy_and:nnTF {\l__sd_active_bool}
+      {\str_if_eq_p:ee {\l__sd_kind_tl}{#2}}
+      {#3}
+      {
+        \bool_set_false:N \l__sd_valid_bool
+        \msg_error:nnnn {modeltex-sd}{context}{#1}{#2}
+      }
+  }
+\NewDocumentCommand \SDAnnotation {+m}
+  {
+    \bool_if:NTF \l__sd_active_bool
+      {\seq_put_right:Nn \l__sd_view_seq {\ModelTeXViewAnnotation{#1}}}
+      {\msg_error:nnnn {modeltex-sd}{context}{Annotation}{CLD~or~SFD}}
+  }
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+%
+% Named shapes declare semantic roles before putting view calls in the queue.
+% A source and sink share a graphic, but the flow checker sees distinct roles.
+% The stock command builds profile-specific style and label tokens before
+% queuing the original stock role, so later options cannot change its view.
+% Alias declarations reuse the core model binding. The core treats the label
+% as TeX tokens, including commands or grouped punctuation.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\cs_new_protected:Npn \__sd_shape:nnnnnn #1#2#3#4#5#6
+  {
+    \__sd_in_context:nnn {#3}{#1}
+      {
+        \prop_put:Nnn \l__sd_roles_prop {#5}{#2}
+        \seq_put_right:Nn \l__sd_view_seq {#3[#4]{#5}{#6}}
+      }
+  }
+\NewDocumentCommand \SDVariable {O{} m +m}
+  {\__sd_shape:nnnnnn{cld}{variable}\sdInternalVariable{#1}{#2}{#3}}
+\NewDocumentCommand \SDLoop {O{} m +m}
+  {\__sd_shape:nnnnnn{cld}{loop}\sdInternalLoop{#1}{#2}{#3}}
+\NewDocumentCommand \SDStock {O{} m +m}
+  {
+    \__sd_in_context:nnn {stock}{sfd}
+      {
+        \tl_set:Nn \l__sd_stock_type_tl {reservoir}
+        \keys_set_known:nnN {modeltex-sd/stock}{#1}\l__sd_options_tl
+        \tl_clear:N \l__sd_stock_style_tl
+        \tl_set:Nn \l__sd_stock_label_tl {#3}
+        \str_if_eq:VnF \l__sd_stock_type_tl {reservoir}
+          {
+            \str_if_eq:VnTF \l__sd_notation_tl {stella}
+              {
+                \tl_set:Nx \l__sd_stock_style_tl
+                  {sd~stella~\exp_not:V \l__sd_stock_type_tl,}
+              }
+              {
+                \tl_put_right:Nx \l__sd_stock_label_tl
+                  {
+                    \exp_not:n {\\\scriptsize\ttfamily}
+                    \str_case:Vn \l__sd_stock_type_tl
+                      {
+                        {queue}{QUEUE~FIFO}
+                        {oven}{DELAY~BATCH}
+                        {conveyor}{DELAY~CONVEYOR}
+                      }
+                  }
+              }
+          }
+        \use:e
+          {
+            \exp_not:N \__sd_shape:nnnnnn {sfd}{stock}
+              \exp_not:N \sdInternalStock
+              {\exp_not:V \l__sd_stock_style_tl \exp_not:V \l__sd_options_tl}
+              {\exp_not:n {#2}}{\exp_not:V \l__sd_stock_label_tl}
+          }
+      }
+  }
+\NewDocumentCommand \SDAux {O{} m +m}
+  {\__sd_shape:nnnnnn{sfd}{aux}\sdInternalAux{#1}{#2}{#3}}
+\NewDocumentCommand \SDSource {O{} m}
+  {\__sd_shape:nnnnnn{sfd}{source}\sdInternalCloud{#1}{#2}{}}
+\NewDocumentCommand \SDSink {O{} m}
+  {\__sd_shape:nnnnnn{sfd}{sink}\sdInternalCloud{#1}{#2}{}}
+\NewDocumentCommand \SDAlias {O{} m m +m}
+  {\__sd_shape:nnnnnn{sfd}{alias}\sdInternalAlias{#1,model=#3}{#2}{(#4)}}
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+%
+% Edges defer domain checks until declarations are complete. The semantic
+% endpoint lookup strips the optional compass anchor. Core connectors still
+% receive the original endpoint text for actual attachment.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\cs_new_protected:Npn \__sd_roles:nn #1#2
+  {
+    \exp_args:NNf \prop_get:NnNF \l__sd_roles_prop
+      {\__sd_endpoint:w #1.\q_stop}\l__sd_from_tl
+      {\tl_clear:N \l__sd_from_tl}
+    \exp_args:NNf \prop_get:NnNF \l__sd_roles_prop
+      {\__sd_endpoint:w #2.\q_stop}\l__sd_to_tl
+      {\tl_clear:N \l__sd_to_tl}
+  }
+\cs_new:Npn \__sd_endpoint:w #1.#2\q_stop {#1}
+\prg_new_conditional:Npnn \__sd_is_variable:n #1 {p}
+  {
+    \str_case:nnF {#1}
+      {{stock}{\prg_return_true:}{aux}{\prg_return_true:}
+       {flow}{\prg_return_true:}{alias}{\prg_return_true:}}
+      {\prg_return_false:}
+  }
+\cs_generate_variant:Nn \__sd_is_variable_p:n {V}
+\cs_new_protected:Npn \__sd_check_link:nnn #1#2#3
+  {
+    \__sd_roles:nn {#2}{#3}
+    \bool_if:nF
+      {
+        \str_if_eq_p:nn {#1}{cld} &&
+        \str_if_eq_p:Vn \l__sd_from_tl {variable} &&
+        \str_if_eq_p:Vn \l__sd_to_tl {variable}
+        ||
+        \str_if_eq_p:nn {#1}{sfd} &&
+        \__sd_is_variable_p:V \l__sd_from_tl &&
+        \__sd_is_variable_p:V \l__sd_to_tl
+      }
+      {
+        \bool_set_false:N \l__sd_valid_bool
+        \msg_error:nnnnn {modeltex-sd}{bad-link}{#1}{#2}{#3}
+      }
+  }
+\cs_new_protected:Npn \__sd_check_flow:nnn #1#2#3
+  {
+    \__sd_roles:nn {#2}{#3}
+    \bool_if:nF
+      {
+        (\str_if_eq_p:Vn \l__sd_from_tl {stock} &&
+          (\str_if_eq_p:Vn \l__sd_to_tl {stock} ||
+           \str_if_eq_p:Vn \l__sd_to_tl {sink})) ||
+        (\str_if_eq_p:Vn \l__sd_from_tl {source} &&
+         \str_if_eq_p:Vn \l__sd_to_tl {stock})
+      }
+      {
+        \bool_set_false:N \l__sd_valid_bool
+        \msg_error:nnnnn {modeltex-sd}{bad-flow}{#1}{#2}{#3}
+      }
+  }
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+%
+% Information links consume notation-specific label keys, retaining the
+% remaining keys for core routing. The queued label freezes the sign and
+% delay flag so a later link cannot change the earlier one's appearance.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\cs_new_protected:Npn \__sd_link:nnnn #1#2#3#4
+  {
+    \__sd_in_context:nnn {link}{#1}
+      {
+        \seq_put_right:Nn \l__sd_checks_seq {\__sd_check_link:nnn{#1}{#3}{#4}}
+        \tl_clear:N \l__sd_polarity_tl
+        \bool_set_false:N \l__sd_delay_bool
+        \keys_set_known:nnN {modeltex-sd/link}{#2}\l__sd_options_tl
+        \seq_put_right:Ne \l__sd_view_seq
+          {
+            \exp_not:N \sdInternalInfluence[\exp_not:V \l__sd_options_tl]
+              {\exp_not:n{#3}}{\exp_not:n{#4}}
+              {
+                \tl_if_empty:NF \l__sd_polarity_tl {$\exp_not:V\l__sd_polarity_tl$}
+                \bool_if:NT \l__sd_delay_bool {\exp_not:n{\,$\parallel$}}
+              }
+          }
+      }
+  }
+\NewDocumentCommand \SDCausal {O{} m m}
+  {\__sd_link:nnnn{cld}{#1}{#2}{#3}}
+\NewDocumentCommand \SDInfluence {O{} m m}
+  {\__sd_link:nnnn{sfd}{#1}{#2}{#3}}
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+%
+% A material flow expands into a valve node with a label and two directional
+% pipe segments. Keeping the valve addressable lets information connectors
+% target the same ID regardless of profile. Inlet and outlet options are
+% frozen separately to preserve independent DC routes.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{SDManualCode}
+\NewDocumentCommand \SDFlow {O{} m m m +m}
+  {
+    \__sd_in_context:nnn {flow}{sfd}
+      {
+        \prop_put:Nnn \l__sd_roles_prop {#2}{flow}
+        \seq_put_right:Nn \l__sd_checks_seq {\__sd_check_flow:nnn{#2}{#3}{#4}}
+        \tl_clear:N \l__sd_inlet_tl
+        \tl_clear:N \l__sd_outlet_tl
+        \keys_set_known:nnN {modeltex-sd/flow}{#1}\l__sd_options_tl
+        \seq_put_right:Ne \l__sd_view_seq
+          {
+            \exp_not:N\sdInternalValve
+              [sd~valve~label={\exp_not:n{#5}},
+               \exp_not:V\l__sd_options_tl]{\exp_not:n{#2}}{}
+            \exp_not:N\sdInternalInlet[\exp_not:V\l__sd_inlet_tl]
+               {\exp_not:n{#3}}{\exp_not:n{#2}}{}
+            \exp_not:N\sdInternalOutlet[\exp_not:V\l__sd_outlet_tl]
+               {\exp_not:n{#2}}{\exp_not:n{#4}}{}
+          }
+      }
+  }
+\ExplSyntaxOff
+%    \end{SDManualCode}
+% \iffalse
+%</package>
+% \fi
+% \Finale

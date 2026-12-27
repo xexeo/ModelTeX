@@ -1,0 +1,30 @@
+name: ModelTeX modular baseline (dual engine)
+on:
+  push:
+    branches: [migration/monorepo]
+    paths:
+      - '.github/workflows/monorepo-tests.yml'
+      - 'tools/verify_packages.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/migration/monorepo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [pdflatex, lualatex]
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/monorepo
+      - name: Install TeX Live and diagram tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended texlive-science texlive-lang-portuguese texlive-games poppler-utils
+      - name: Extract and compile package baseline
+        run: python3 tools/verify_packages.py --engine ${{ matrix.engine }} --shard ${{ matrix.shard }} --shards 6

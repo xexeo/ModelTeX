@@ -1,0 +1,13 @@
+\begin{modeltexstateflow}
+  \SFDefault[at={(-1.7,0.4)}]{d1}
+  \SFState[at={(0.6,0.4)},entry={pwm = 0;},during={check\_sensor();}]{idle}{Idle}
+  \SFState[at={(5.4,0.4)},entry={pwm = ref;},exit={pwm = 0;}]{run}{Running}
+  \SFSubchart[at={(10.0,0.4)}]{fault}{Fault\\Handler}
+  \SFState[at={(3.0,-2.2)},parallel,order=1,during={t = t + 1;}]{watch}{Watchdog}
+  \SFState[at={(7.6,-2.2)},parallel,order=2,during={log\_bus();}]{tel}{Telemetry}
+  \SFComposite{ctrl}{d1,idle,run}{Controller}
+  \SFTransition{d1}{idle}{}
+  \SFTransition[priority=1,event={start},cond={ok},transact={cnt=0}]{idle}{run}{}
+  \SFTransition[route=curved,label pos=s,event={stop}]{run}{idle}{}
+  \SFTransition[priority=1,event={err},cond={$\mathrm{cnt} > 3$}]{run}{fault}{}
+\end{modeltexstateflow}

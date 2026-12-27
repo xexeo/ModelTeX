@@ -1,0 +1,386 @@
+% \iffalse meta-comment
+%<*internal>
+\iffalse
+%</internal>
+%<*readme>
+ModelTeX-pipeline: Processor Pipeline & Datapath Diagrams in LaTeX/TikZ
+Copyright (C) 2026 Geraldo Xexéo
+Programa de Engenharia de Sistemas e Computação, COPPE
+Universidade Federal do Rio de Janeiro
+License: LPPL 1.3c
+%</readme>
+%<*internal>
+\fi
+%</internal>
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-pipeline}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-pipeline.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-pipeline} package\thanks{Version 0.1.0 (2026/12/26). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-pipeline} draws processor \textbf{pipeline timing diagrams}
+% (\texttt{IF/ID/EX/MEM/WB}, stall bubbles, branch flushes, data forwarding /
+% bypassing arrows, and superscalar issue) and \textbf{pipelined datapaths}
+% (stage registers \texttt{IF/ID}, \texttt{ID/EX}, \texttt{EX/MEM},
+% \texttt{MEM/WB}, ALU, memories, register file, and forwarding paths) in
+% \LaTeX/TikZ on top of \textsf{modeltex-base}, following Hennessy and
+% Patterson (\emph{Computer Architecture: A Quantitative Approach}).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{User Interface}
+%
+% \subsection{Pipeline Timing Environment}
+% \verb|\begin{pipelinediagram}[cycles=9, title=..., scale=..., monochrome] ... \end{pipelinediagram}|
+% \begin{itemize}
+%   \item \verb|\PipeInst[row=1, start=1]{id}{instruction}{IF, ID, EX, MEM, WB}| — places an instruction row; each cell is addressable as \texttt{id@<cycle>}. Special stage tokens: \texttt{STALL} / \texttt{*} (bubble) and \texttt{FLUSH} / \texttt{X} (squashed).
+%   \item \verb|\PipeForward[label=..., bend=..., swap]{fromCell}{toCell}| — crimson data-forwarding arrow.
+%   \item \verb|\PipeHazard[label=..., bend=..., swap]{fromCell}{toCell}| — dashed hazard/dependency arrow.
+% \end{itemize}
+%
+% \subsection{Pipelined Datapath Environment}
+% \verb|\begin{datapathdiagram}[title=..., scale=..., monochrome] ... \end{datapathdiagram}|
+% \begin{itemize}
+%   \item \verb|\DPReg[at=..., height=3.4cm]{id}{IF/ID}| — vertical pipeline register bar.
+%   \item \verb|\DPUnit[at=..., type=pc, mem, regfile, alu, mux, ctrl, width=...]{id}{label}| — functional unit.
+%   \item \verb|\DPWire[type=data, ctrl, fwd, label=..., route=..., bend=..., swap]{from}{to}| — datapath bus or control/forwarding signal.
+% \end{itemize}
+%
+% \section{Quick Example}
+% \begin{center}
+% \begin{pipelinediagram}[cycles=7, title={5-Stage RISC Pipeline with EX--EX Forwarding}, scale=0.88]
+%   \PipeInst[row=1, start=1]{i1}{\texttt{add x1, x2, x3}}{IF, ID, EX, MEM, WB}
+%   \PipeInst[row=2, start=2]{i2}{\texttt{sub x4, x1, x5}}{IF, ID, EX, MEM, WB}
+%   \PipeForward[label={EX$\to$EX}]{i1@3}{i2@4}
+% \end{pipelinediagram}
+% \end{center}
+%
+% \section{Implementation}
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-pipeline}[2026/12/26 v0.1.0 Processor Pipeline and Datapath Diagrams for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning}
+
+% ============================================================================
+% 1. Package Options & Color Palette
+% ============================================================================
+\newif\if@pipe@mono
+\@pipe@monofalse
+\DeclareOption{monochrome}{\@pipe@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\pipe@set@colors{%
+  \if@pipe@mono
+    \definecolor{pipeInk}{HTML}{000000}%
+    \definecolor{pipeMuted}{HTML}{333333}%
+    \definecolor{pipeGrid}{HTML}{CCCCCC}%
+    \definecolor{pipeIF}{HTML}{F5F5F5}\definecolor{pipeIFd}{HTML}{000000}%
+    \definecolor{pipeID}{HTML}{EFEFEF}\definecolor{pipeIDd}{HTML}{000000}%
+    \definecolor{pipeEX}{HTML}{E6E6E6}\definecolor{pipeEXd}{HTML}{000000}%
+    \definecolor{pipeMEM}{HTML}{F2F2F2}\definecolor{pipeMEMd}{HTML}{000000}%
+    \definecolor{pipeWB}{HTML}{FAFAFA}\definecolor{pipeWBd}{HTML}{000000}%
+    \definecolor{pipeStall}{HTML}{E0E0E0}\definecolor{pipeStalld}{HTML}{333333}%
+    \definecolor{pipeFlush}{HTML}{FFFFFF}\definecolor{pipeFlushd}{HTML}{000000}%
+    \definecolor{pipeFwd}{HTML}{000000}%
+    \definecolor{pipeRegFill}{HTML}{E8E8E8}\definecolor{pipeRegDraw}{HTML}{000000}%
+    \definecolor{pipeCtrl}{HTML}{333333}%
+    \definecolor{pipeTitleBg}{HTML}{FFFFFF}\definecolor{pipeTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{pipeInk}{HTML}{0F172A}%
+    \definecolor{pipeMuted}{HTML}{475569}%
+    \definecolor{pipeGrid}{HTML}{E2E8F0}%
+    \definecolor{pipeIF}{HTML}{DBEAFE}\definecolor{pipeIFd}{HTML}{1D4ED8}%
+    \definecolor{pipeID}{HTML}{CCFBF1}\definecolor{pipeIDd}{HTML}{0F766E}%
+    \definecolor{pipeEX}{HTML}{FEF3C7}\definecolor{pipeEXd}{HTML}{B45309}%
+    \definecolor{pipeMEM}{HTML}{EDE9FE}\definecolor{pipeMEMd}{HTML}{6D28D9}%
+    \definecolor{pipeWB}{HTML}{DCFCE7}\definecolor{pipeWBd}{HTML}{15803D}%
+    \definecolor{pipeStall}{HTML}{F1F5F9}\definecolor{pipeStalld}{HTML}{64748B}%
+    \definecolor{pipeFlush}{HTML}{FEE2E2}\definecolor{pipeFlushd}{HTML}{B91C1C}%
+    \definecolor{pipeFwd}{HTML}{DC2626}%
+    \definecolor{pipeRegFill}{HTML}{E0E7FF}\definecolor{pipeRegDraw}{HTML}{3730A3}%
+    \definecolor{pipeCtrl}{HTML}{0284C7}%
+    \definecolor{pipeTitleBg}{HTML}{F1F5F9}\definecolor{pipeTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\pipe@set@colors
+
+% ============================================================================
+% 2. Pipeline Timing Environment
+% ============================================================================
+\def\pipe@title{}
+\def\pipe@cycles{8}
+\def\pipe@cw{1.25cm}
+\def\pipe@rh{0.92cm}
+\def\pipe@scale{1}
+\def\pipe@edge@list{}
+\newif\ifpipe@localmono
+
+\pgfkeys{
+  /pipe/diagram/.is family, /pipe/diagram,
+  title/.store in=\pipe@title,
+  cycles/.store in=\pipe@cycles,
+  cell width/.store in=\pipe@cw,
+  row height/.store in=\pipe@rh,
+  scale/.store in=\pipe@scale,
+  monochrome/.is if=pipe@localmono, monochrome/.default=true,
+}
+
+\tikzset{
+  pipe/fwd/.style={draw=pipeFwd, line width=1.25pt, -{Stealth[length=5.5pt,width=4pt]}},
+  pipe/haz/.style={draw=pipeMuted, line width=0.95pt, dashed, -{Stealth[length=5pt,width=3.8pt]}},
+  pipe/data/.style={draw=pipeInk, line width=1pt, -{Stealth[length=5.5pt,width=4pt]}},
+  pipe/ctrl/.style={draw=pipeCtrl, line width=0.9pt, dashed, -{Stealth[length=5pt,width=3.8pt]}},
+  pipe/edge label/.style={
+    font=\sffamily\tiny\bfseries, text=pipeFwd, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.3pt
+  }
+}
+
+\NewDocumentEnvironment{pipelinediagram}{O{}}{%
+  \begingroup
+  \def\pipe@title{}\def\pipe@cycles{8}\def\pipe@cw{1.25cm}\def\pipe@rh{0.92cm}\def\pipe@scale{1}%
+  \pipe@localmonofalse
+  \gdef\pipe@edge@list{}%
+  \pgfkeys{/pipe/diagram, #1}%
+  \ifpipe@localmono\@pipe@monotrue\fi
+  \pipe@set@colors
+  \begin{tikzpicture}[scale=\pipe@scale, transform shape, >=Stealth]%
+    % Cycle header row
+    \node[anchor=east, font=\sffamily\bfseries\scriptsize, text=pipeMuted] at (-0.25, 0) {Instruction};
+    \foreach \cc in {1,...,\pipe@cycles}{%
+      \node[rectangle, draw=pipeGrid, fill=pipeTitleBg, line width=0.6pt,
+        minimum width=\pipe@cw, minimum height=0.58cm, inner sep=0pt,
+        font=\sffamily\bfseries\scriptsize, text=pipeInk]
+        (pipe@hdr@\cc) at ({(\cc-0.5)*\pipe@cw}, 0) {CC\,\cc};
+    }%
+}{%
+  \pipe@edge@list
+  \ifx\pipe@title\@empty\else
+    \node[
+      above=6mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=pipeTitleDraw, fill=pipeTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=pipeInk
+    ] {\pipe@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% Instruction row
+\def\pipe@i@row{1}
+\def\pipe@i@start{1}
+\pgfkeys{
+  /pipe/inst/.is family, /pipe/inst,
+  row/.store in=\pipe@i@row,
+  start/.store in=\pipe@i@start,
+}
+
+\newcount\pipe@cc
+
+\NewDocumentCommand{\PipeInst}{O{} m m m}{%
+  \begingroup
+  \def\pipe@i@row{1}\def\pipe@i@start{1}%
+  \pgfkeys{/pipe/inst, #1}%
+  \def\pipe@y{-\pipe@i@row*\pipe@rh}%
+  % Light background grid cells for this row
+  \begin{pgfonlayer}{background}
+    \foreach \cc in {1,...,\pipe@cycles}{%
+      \node[rectangle, draw=pipeGrid, fill=white, line width=0.45pt,
+        minimum width=\pipe@cw, minimum height=\pipe@rh, inner sep=0pt]
+        at ({(\cc-0.5)*\pipe@cw}, {\pipe@y}) {};
+    }%
+  \end{pgfonlayer}
+  % Instruction label on left
+  \node[anchor=east, font=\sffamily\scriptsize, text=pipeInk, inner xsep=4pt]
+    (#2@lbl) at (-0.15, {\pipe@y}) {#3};
+  % Stage cells
+  \pipe@cc=\pipe@i@start\relax
+  \foreach \st in {#4}{%
+    \edef\pipe@cnum{\the\pipe@cc}%
+    \def\pipe@cf{pipeIF}\def\pipe@cd{pipeIFd}\def\pipe@ls{solid}\def\pipe@txt{\st}%
+    \def\kIF{IF}\def\kID{ID}\def\kEX{EX}\def\kMEM{MEM}\def\kWB{WB}%
+    \def\kST{STALL}\def\kBU{*}\def\kFL{FLUSH}\def\kXX{X}%
+    \ifx\st\kID\def\pipe@cf{pipeID}\def\pipe@cd{pipeIDd}\fi
+    \ifx\st\kEX\def\pipe@cf{pipeEX}\def\pipe@cd{pipeEXd}\fi
+    \ifx\st\kMEM\def\pipe@cf{pipeMEM}\def\pipe@cd{pipeMEMd}\fi
+    \ifx\st\kWB\def\pipe@cf{pipeWB}\def\pipe@cd{pipeWBd}\fi
+    \ifx\st\kST\def\pipe@cf{pipeStall}\def\pipe@cd{pipeStalld}\def\pipe@ls{dashed}\def\pipe@txt{stall}\fi
+    \ifx\st\kBU\def\pipe@cf{pipeStall}\def\pipe@cd{pipeStalld}\def\pipe@ls{dashed}\def\pipe@txt{bubble}\fi
+    \ifx\st\kFL\def\pipe@cf{pipeFlush}\def\pipe@cd{pipeFlushd}\def\pipe@ls{dotted}\def\pipe@txt{flush}\fi
+    \ifx\st\kXX\def\pipe@cf{pipeFlush}\def\pipe@cd{pipeFlushd}\def\pipe@ls{dotted}\def\pipe@txt{X}\fi
+    \node[rectangle, rounded corners=2pt, draw=\pipe@cd, fill=\pipe@cf, \pipe@ls,
+      line width=0.9pt, minimum width={\pipe@cw-5pt}, minimum height={\pipe@rh-7pt},
+      inner sep=0pt, font=\sffamily\bfseries\scriptsize, text=pipeInk]
+      (#2@\pipe@cnum) at ({(\pipe@cnum-0.5)*\pipe@cw}, {\pipe@y}) {\pipe@txt};
+    \global\advance\pipe@cc by 1\relax
+  }%
+  \endgroup
+}
+
+% Forwarding & Hazard edges
+\def\pipe@e@label{}
+\def\pipe@e@bend{0}
+\def\pipe@e@route{straight}
+\def\pipe@e@type{data}
+\def\pipe@e@pos{0.5}
+\newif\ifpipe@e@swap
+
+\pgfkeys{
+  /pipe/edge/.is family, /pipe/edge,
+  label/.store in=\pipe@e@label,
+  bend/.store in=\pipe@e@bend,
+  route/.store in=\pipe@e@route,
+  type/.store in=\pipe@e@type,
+  pos/.store in=\pipe@e@pos,
+  swap/.is if=pipe@e@swap, swap/.default=true,
+}
+
+\newcommand*\pipe@stage@edge[4]{%
+  \def\pipe@e@label{}\def\pipe@e@bend{0}\def\pipe@e@route{straight}\def\pipe@e@pos{0.5}\pipe@e@swapfalse
+  \pgfkeys{/pipe/edge, #2}%
+  \def\pipe@rhv{hv}\def\pipe@rvh{vh}%
+  \ifx\pipe@e@route\pipe@rhv\def\pipe@op{-|}%
+  \else\ifx\pipe@e@route\pipe@rvh\def\pipe@op{|-}%
+  \else
+    \ifnum\pipe@e@bend=0\relax\def\pipe@op{--}%
+    \else\ifnum\pipe@e@bend>0\relax\edef\pipe@op{to[bend left=\pipe@e@bend]}%
+    \else\edef\pipe@op{to[bend right=\the\numexpr-\pipe@e@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifpipe@e@swap\def\pipe@sd{below}\else\def\pipe@sd{above}\fi
+  \ifx\pipe@e@label\@empty
+    \edef\pipe@cmd{\noexpand\draw[#1] (#3) \pipe@op\space (#4);}%
+  \else
+    \edef\pipe@cmd{\noexpand\draw[#1] (#3) \pipe@op\space node[pos=\pipe@e@pos,\pipe@sd=2pt,pipe/edge label]{\unexpanded\expandafter{\pipe@e@label}} (#4);}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\pipe@edge@list\expandafter{\pipe@cmd}%
+}
+
+\NewDocumentCommand{\PipeForward}{O{} m m}{\pipe@stage@edge{pipe/fwd}{#1}{#2.south east}{#3.north west}}
+\NewDocumentCommand{\PipeHazard}{O{} m m}{\pipe@stage@edge{pipe/haz}{#1}{#2.south}{#3.north}}
+
+% ============================================================================
+% 3. Pipelined Datapath Environment & Units
+% ============================================================================
+\NewDocumentEnvironment{datapathdiagram}{O{}}{%
+  \begingroup
+  \def\pipe@title{}\def\pipe@scale{1}\pipe@localmonofalse
+  \gdef\pipe@edge@list{}%
+  \pgfkeys{/pipe/diagram, #1}%
+  \ifpipe@localmono\@pipe@monotrue\fi
+  \pipe@set@colors
+  \begin{tikzpicture}[scale=\pipe@scale, transform shape, >=Stealth]%
+}{%
+  \pipe@edge@list
+  \ifx\pipe@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=pipeTitleDraw, fill=pipeTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=pipeInk
+    ] {\pipe@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+\def\dp@at{(0,0)}
+\def\dp@w{2.0cm}
+\def\dp@h{3.4cm}
+\def\dp@type{mem}
+
+\pgfkeys{
+  /pipe/dp/.is family, /pipe/dp,
+  at/.store in=\dp@at,
+  width/.store in=\dp@w,
+  height/.store in=\dp@h,
+  type/.store in=\dp@type,
+}
+
+\NewDocumentCommand{\DPReg}{O{} m m}{%
+  \begingroup
+  \def\dp@at{(0,0)}\def\dp@h{3.4cm}%
+  \pgfkeys{/pipe/dp, #1}%
+  \ModelTeXPlaceCoordinate{\dp@at}{dp@pt}%
+  \node[rectangle, rounded corners=2pt, draw=pipeRegDraw, fill=pipeRegFill, line width=1.1pt,
+    minimum width=0.68cm, minimum height=\dp@h, inner sep=1pt, align=center,
+    font=\sffamily\bfseries\tiny, text=pipeRegDraw] (#2) at (dp@pt) {#3};
+  \endgroup
+}
+
+\NewDocumentCommand{\DPUnit}{O{} m m}{%
+  \begingroup
+  \def\dp@at{(0,0)}\def\dp@w{1.9cm}\def\dp@h{1.2cm}\def\dp@type{mem}%
+  \pgfkeys{/pipe/dp, #1}%
+  \def\dp@df{pipeIF}\def\dp@dd{pipeIFd}%
+  \def\kalu{alu}\def\kreg{regfile}\def\kmem{mem}\def\kctrl{ctrl}\def\kmux{mux}\def\kpc{pc}%
+  \ifx\dp@type\kalu\def\dp@df{pipeEX}\def\dp@dd{pipeEXd}\fi
+  \ifx\dp@type\kreg\def\dp@df{pipeID}\def\dp@dd{pipeIDd}\fi
+  \ifx\dp@type\kmem\def\dp@df{pipeMEM}\def\dp@dd{pipeMEMd}\fi
+  \ifx\dp@type\kctrl\def\dp@df{pipeWB}\def\dp@dd{pipeWBd}\fi
+  \ifx\dp@type\kmux\def\dp@df{pipeStall}\def\dp@dd{pipeStalld}\def\dp@w{0.85cm}\fi
+  \ModelTeXPlaceCoordinate{\dp@at}{dp@pt}%
+  \node[rectangle, rounded corners=3pt, draw=\dp@dd, fill=\dp@df, line width=1pt,
+    minimum width=\dp@w, minimum height=\dp@h, inner sep=4pt, align=center,
+    font=\sffamily\bfseries\scriptsize, text=pipeInk] (#2) at (dp@pt) {#3};
+  \endgroup
+}
+
+\NewDocumentCommand{\DPWire}{O{} m m}{%
+  \def\pipe@e@type{data}%
+  \pgfkeys{/pipe/edge, #1}%
+  \def\ktc{ctrl}\def\ktf{fwd}%
+  \ifx\pipe@e@type\ktc
+    \pipe@stage@edge{pipe/ctrl}{#1}{#2}{#3}%
+  \else\ifx\pipe@e@type\ktf
+    \pipe@stage@edge{pipe/fwd}{#1}{#2}{#3}%
+  \else
+    \pipe@stage@edge{pipe/data}{#1}{#2}{#3}%
+  \fi\fi
+}
+
+%</package>
+%    \end{modeltexmanualcode}
+% \Finale
+\endinput

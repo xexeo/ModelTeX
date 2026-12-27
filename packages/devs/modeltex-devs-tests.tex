@@ -1,0 +1,154 @@
+%%
+%% This is file `modeltex-devs-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-devs.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-devs-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-devs.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-devs}
+\ExplSyntaxOn
+\msg_new:nnn {devs-test} {failed} {#1}
+\NewDocumentCommand \DEVSTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {devs-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \DEVSTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {devs-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \DEVSTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {devs-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{devsatomic}[name=devs-atomic,title={Atomic P-DEVS Processor}]
+  \DEVSState[at={(0,0)},initial,initial side=left,passive]{idle}{idle}
+  \DEVSState[at={(5.2,0)},ta={5}]{busy}{busy}
+  \DEVSState[at={(2.6,-2.4)},initial,initial side=bottom,ta={1}]{drain}{drain}
+  \DEVSExt[bend left=22,label pos=n]{idle}{busy}{?in(x),\,e}
+  \DEVSInt[bend left=22,label pos=s]{busy}{idle}{!out(y)}
+  \DEVSCon[bend left=18,label pos=e]{busy}{drain}{?in(x)\,\&\,!out(y)}
+  \DEVSInt[bend left=18,label pos=w]{drain}{idle}{!done}
+  \DEVSLoop[kind=ext,side=above,looseness=5.5]{busy}{?in(x),\,e}
+  \DEVSLoop[kind=con,side=right,looseness=5.0]{busy}{?rst\,\&\,!y}
+\end{devsatomic}
+\typeout{DEVS TEST atomic passed}
+
+\begin{devscoupled}[name=devs-coupled]
+  \DEVSEIC[route=hv,label pos=n]{sys.in}{g.in}{req}
+  \DEVSIC[label pos=n]{g.out}{sub.in}{job}
+  \DEVSEOC[label pos=n]{sub.out}{sys.out}{resp}
+  \DEVSPort[dir=in,side=west,offset=3mm]{sys}{in}{in}
+  \DEVSPort[dir=out,side=east,offset=3mm]{sys}{out}{out}
+  \DEVSPort[dir=in,side=west,offset=-2mm]{g}{in}{in}
+  \DEVSPort[dir=out,side=east,offset=0mm]{g}{out}{out}
+  \DEVSPort[dir=in,side=west,offset=0mm]{sub}{in}{in}
+  \DEVSPort[dir=out,side=east,offset=0mm]{sub}{out}{out}
+  \DEVSAtomicBlock[at={(0,0)}]{g}{Generator}
+  \DEVSCoupledBlock[at={(5.2,0)}]{sub}{SubCoupled}
+  \DEVSCoupledFrame[title={System},padding=20pt]{sys}{g,sub}{SYS}
+  \ModelTeXViewAnnotation{%
+    \DEVSTestAssertExists{devs-p-sys-in}%
+    \DEVSTestAssertExists{devs-p-g-out}%
+    \DEVSTestAssertExists{devs-p-sub-in}%
+  }
+\end{devscoupled}
+\typeout{DEVS TEST coupled passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{devsatomic}[name=devs-invalid-atomic]
+  \DEVSState[at={(0,0)}]{s1}{One}
+  \DEVSState[at={(2,0)}]{s1}{Dup}
+  \DEVSInt{s1}{missing_state}{!y}
+  \DEVSLoop{missing_loop}{?x}
+\end{devsatomic}
+\begin{devscoupled}[name=devs-invalid-coupled]
+  \DEVSAtomicBlock[at={(0,0)}]{b1}{Block}
+  \DEVSPort{missing_owner}{p}{p}
+  \DEVSCoupledFrame{f1}{b1,missing_member}{Frame}
+\end{devscoupled}
+\endgroup
+\typeout{DEVS TEST invalid passed}
+
+\begin{devsatomic}[monochrome,name=devs-mono-atomic]
+  \DEVSState[at={(0,0)},initial,passive]{p0}{passive}
+  \DEVSState[at={(4.5,0)},ta={3}]{b0}{busy}
+  \DEVSExt[bend left=22,label pos=n]{p0}{b0}{?x, e}
+  \DEVSInt[bend left=22,label pos=s]{b0}{p0}{!y}
+  \DEVSLoop[kind=con,side=above]{b0}{?x\,\&\,!y}
+\end{devsatomic}
+\begin{devscoupled}[name=devs-mono-coupled]
+  \ModelTeXMonochrome
+  \DEVSAtomicBlock[at={(0,0)}]{ma}{Atomic A}
+  \DEVSCoupledBlock[at={(4.8,0)}]{mc}{Coupled B}
+  \DEVSCoupledFrame[padding=20pt]{mf}{ma,mc}{Mono Frame}
+  \DEVSPort[dir=in,side=west]{mf}{x}{x}
+  \DEVSPort[dir=out,side=east]{mf}{y}{y}
+  \DEVSPort[dir=in,side=west]{ma}{in}{in}
+  \DEVSPort[dir=out,side=east]{ma}{out}{out}
+  \DEVSPort[dir=in,side=west]{mc}{in}{in}
+  \DEVSPort[dir=out,side=east]{mc}{out}{out}
+  \DEVSEIC{mf.x}{ma.in}{}
+  \DEVSIC[label pos=n]{ma.out}{mc.in}{msg}
+  \DEVSEOC{mc.out}{mf.y}{}
+\end{devscoupled}
+\typeout{DEVS TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{devs/state}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{devs/int}{draw=red,thick}
+\begin{devsatomic}[name=devs-restyle]
+  \DEVSState[at={(0,0)},ta={2}]{r1}{Restyled}
+  \DEVSState[at={(4,0)}]{r2}{Next}
+  \DEVSInt{r1}{r2}{!y}
+\end{devsatomic}
+\endgroup
+\begin{devsatomic}[name=devs-omgdd]
+  \ModelTeXModelElement{dom-s1}{DEVSState}{Idle}
+  \ModelTeXModelElement{dom-s2}{DEVSState}{Active}
+  \DEVSState[model=dom-s1,bounds={1,0,2.4cm,1.1cm},passive]{o1}{Idle}
+  \DEVSState[model=dom-s2,bounds={6,0,2.4cm,1.1cm},ta={4}]{o2}{Active}
+  \DEVSExt[waypoints={(3.5,1.2)},label pos=n]{o1}{o2}{?go}
+  \ModelTeXViewAnnotation{%
+    \DEVSTestAssertModel{o1}{dom-s1}%
+    \DEVSTestAssertModel{o2}{dom-s2}%
+    \DEVSTestAssertX{o1}{1cm}%
+    \DEVSTestAssertX{o2}{6cm}}
+\end{devsatomic}
+\begin{tikzpicture}
+  \DEVSState[at={(0,0)},initial,passive]{imm1}{Immediate 1}
+  \DEVSState[at={(4.4,0)},ta={2}]{imm2}{Immediate 2}
+  \DEVSExt[bend left=20,label pos=n]{imm1}{imm2}{?ev}
+\end{tikzpicture}
+\typeout{DEVS TEST omgdd-iso passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-devs-tests.tex'.

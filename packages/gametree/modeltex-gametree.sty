@@ -1,0 +1,404 @@
+%%
+%% This is file `modeltex-gametree.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-gametree.dtx  (with options: `package')
+%% 
+%% This is a generated file from modeltex-gametree.dtx.
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
+%% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-gametree}[2026/12/26 v0.1.0 Extensive-Form Game Trees for ModelTeX]
+\RequirePackage{modeltex-base}
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\definecolor{gt@ink}{HTML}{0F172A}
+\definecolor{gt@edge}{HTML}{334155}
+\definecolor{gt@p1}{HTML}{4338CA}
+\definecolor{gt@p2}{HTML}{0F766E}
+\definecolor{gt@p3}{HTML}{B45309}
+\definecolor{gt@p4}{HTML}{BE123C}
+\definecolor{gt@nature}{HTML}{475569}
+\definecolor{gt@eq}{HTML}{DC2626}
+\definecolor{gt@subfill}{HTML}{EEF2FF}
+\definecolor{gt@subdraw}{HTML}{6366F1}
+\definecolor{gt@infofill}{HTML}{FEF9C3}
+\definecolor{gt@infodraw}{HTML}{CA8A04}
+\definecolor{gt@titledraw}{HTML}{CBD5E1}
+\definecolor{gt@titlefill}{HTML}{F8FAFC}
+\definecolor{gt@left}{HTML}{1D4ED8}
+\definecolor{gt@right}{HTML}{B91C1C}
+
+\def\gt@dmono{0}
+\def\gt@apply@mono{\def\gt@dmono{1}}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \gt_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\gt@apply@mono} }
+\cs_new_eq:NN \gt@sync@mono \gt_sync_mono:
+\ModelTeXDeclareDiagramKind{gametree/extensive}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\gt@apply@mono}}
+\ModelTeXDeclareDiagramKind{gametree/conway}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\gt@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{gt/decision}{}
+\ModelTeXDeclareStyle{gt/chance}{}
+\ModelTeXDeclareStyle{gt/terminal}{}
+\ModelTeXDeclareStyle{gt/move}{}
+\ModelTeXDeclareStyle{gt/infoset}{}
+\ModelTeXDeclareStyle{gt/subgame}{}
+\tikzset{
+  gt title/.style={
+    draw=gt@titledraw,fill=gt@titlefill,text=gt@ink,rounded corners=3pt,
+    line width=0.75pt,inner xsep=6pt,inner ysep=2.5pt,
+    font=\sffamily\bfseries\footnotesize
+  },
+  gt decision/.style={
+    circle,minimum size=6.5pt,inner sep=0pt,line width=0.9pt
+  },
+  gt chance/.style={
+    circle,minimum size=8.5pt,inner sep=0pt,fill=white,line width=1.15pt
+  },
+  gt terminal/.style={
+    circle,minimum size=3.4pt,inner sep=0pt,fill=gt@ink
+  },
+  gt label/.style={font=\sffamily\bfseries\footnotesize,text=gt@ink},
+  gt action/.style={
+    font=\sffamily\footnotesize,text=gt@ink,
+    fill=white,fill opacity=0.88,text opacity=1,inner sep=1.5pt,rounded corners=1.5pt
+  },
+  gt payoff/.style={font=\sffamily\footnotesize,text=gt@ink},
+  gt branch/.style={line width=1.0pt,draw=gt@edge},
+  gt eq branch/.style={
+    line width=2.0pt,draw=gt@eq,-{Stealth[length=2.4mm,width=1.8mm]}
+  }
+}
+
+\def\gt@plcol{gt@p1}\def\gt@pllbl{}
+\pgfqkeys{/gt/player}{
+  color/.store in=\gt@plcol,
+  label/.store in=\gt@pllbl}
+\NewDocumentCommand\GTDefinePlayer{O{} m}{%
+  \begingroup
+  \def\gt@plcol{gt@p1}\def\gt@pllbl{#2}%
+  \pgfqkeys{/gt/player}{#1}%
+  \expandafter\xdef\csname gt@pl@#2@col\endcsname{\gt@plcol}%
+  \expandafter\xdef\csname gt@pl@#2@lbl\endcsname{\gt@pllbl}%
+  \endgroup}
+\GTDefinePlayer[color=gt@p1,label={P1}]{1}
+\GTDefinePlayer[color=gt@p2,label={P2}]{2}
+\GTDefinePlayer[color=gt@p3,label={P3}]{3}
+\GTDefinePlayer[color=gt@p4,label={P4}]{4}
+\GTDefinePlayer[color=gt@nature,label={N}]{N}
+\GTDefinePlayer[color=gt@left,label={L}]{L}
+\GTDefinePlayer[color=gt@right,label={R}]{R}
+
+\def\gt@dname{}\def\gt@dtitle{}\def\gt@drest{}
+\pgfqkeys{/gt/diagram}{
+  name/.store in=\gt@dname,
+  title/.store in=\gt@dtitle,
+  monochrome/.code={\gt@apply@mono},
+  .unknown/.code={\modeltex@appendopt\gt@drest{#1}}}
+
+\def\gt@begin@env#1#2{% #1=kind, #2=opts
+  \begingroup
+  \def\gt@dname{}\def\gt@dtitle{}\def\gt@dmono{0}\def\gt@drest{}%
+  \pgfqkeys{/gt/diagram}{#2}%
+  \edef\gt@mtargs{kind=#1%
+    \ifx\gt@dname\@empty\else,name=\gt@dname\fi
+    \ifnum\gt@dmono=1 ,monochrome\fi
+    \ifx\gt@drest\@empty\else\unexpanded\expandafter{\gt@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\gt@mtargs]}
+\def\gt@end@env{%
+  \ifx\gt@dtitle\@empty\else
+    \edef\gt@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\gt@draw@title{\unexpanded\expandafter{\gt@dtitle}}}}%
+    \gt@mktitle
+  \fi
+  \endmodeltexdiagram\endgroup}
+\def\gt@draw@title#1{%
+  \gt@sync@mono
+  \ifnum\gt@dmono=1\relax
+    \node[gt title,anchor=south,yshift=9pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[gt title,anchor=south,yshift=9pt]
+      at (current bounding box.north) {#1};
+  \fi}
+
+\NewDocumentEnvironment{gametree}{O{}}
+  {\gt@begin@env{gametree/extensive}{#1}}
+  {\gt@end@env}
+\NewDocumentEnvironment{conwaytree}{O{}}
+  {\gt@begin@env{gametree/conway}{#1}}
+  {\gt@end@env}
+\def\gt@npl{1}\def\gt@nat{(0,0)}\def\gt@nlbl{}\def\gt@nlpos{above}\def\gt@ncol{}
+\def\gt@npay{}\def\gt@nout{}\def\gt@nrest{}
+\pgfqkeys{/gt/node}{
+  player/.store in=\gt@npl,
+  at/.store in=\gt@nat,
+  label/.store in=\gt@nlbl,
+  label pos/.store in=\gt@nlpos,
+  color/.store in=\gt@ncol,
+  payoff/.store in=\gt@npay,
+  outcome/.store in=\gt@nout,
+  .unknown/.code={\modeltex@appendopt\gt@nrest{#1}}}
+
+\def\gt@resolve@pcol#1{% sets \gt@usecol
+  \ifnum\gt@dmono=1\relax
+    \def\gt@usecol{black}%
+  \else
+    \ifx\gt@ncol\@empty
+      \@ifundefined{gt@pl@#1@col}{\def\gt@usecol{gt@p1}}{\edef\gt@usecol{\csname gt@pl@#1@col\endcsname}}%
+    \else
+      \edef\gt@usecol{\gt@ncol}%
+    \fi
+  \fi}
+
+\def\gt@draw@decision#1#2{% #1=opts, #2=id
+  \begingroup
+  \gt@sync@mono
+  \def\gt@npl{1}\def\gt@nat{(0,0)}\def\gt@nlbl{}\def\gt@nlpos{above}\def\gt@ncol{}\def\gt@nrest{}%
+  \pgfqkeys{/gt/node}{#1}%
+  \gt@resolve@pcol{\gt@npl}%
+  \edef\gt@lcol{\ifnum\gt@dmono=1 black\else\gt@usecol\fi}%
+  \node[gt decision,draw=\gt@usecol,fill=\gt@usecol] (#2) at \gt@nat {};
+  \ifx\gt@nlbl\@empty\else
+    \edef\gt@nopt{gt label,text=\gt@lcol,\gt@nlpos=3pt of #2}%
+    \expandafter\node\expandafter[\gt@nopt] {\gt@nlbl};
+  \fi
+  \endgroup}
+\NewDocumentCommand\GTDecision{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@decision{#1}{#2}}}{\gt@draw@decision{#1}{#2}}}
+
+\def\gt@draw@chance#1#2{% #1=opts, #2=id
+  \begingroup
+  \gt@sync@mono
+  \def\gt@nat{(0,0)}\def\gt@nlbl{N}\def\gt@nlpos{above}\def\gt@ncol{}\def\gt@nrest{}%
+  \pgfqkeys{/gt/node}{#1}%
+  \edef\gt@ccol{\ifnum\gt@dmono=1 black\else\ifx\gt@ncol\@empty gt@nature\else\gt@ncol\fi\fi}%
+  \node[gt chance,draw=\gt@ccol] (#2) at \gt@nat {};
+  \ifx\gt@nlbl\@empty\else
+    \edef\gt@nopt{gt label,text=\gt@ccol,\gt@nlpos=3pt of #2}%
+    \expandafter\node\expandafter[\gt@nopt] {\gt@nlbl};
+  \fi
+  \endgroup}
+\NewDocumentCommand\GTChance{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@chance{#1}{#2}}}{\gt@draw@chance{#1}{#2}}}
+
+\def\gt@draw@terminal#1#2{% #1=opts, #2=id
+  \begingroup
+  \gt@sync@mono
+  \def\gt@nat{(0,0)}\def\gt@npay{}\def\gt@nout{}\def\gt@nlpos{below}\def\gt@ncol{}\def\gt@nrest{}%
+  \pgfqkeys{/gt/node}{#1}%
+  \edef\gt@tcol{\ifnum\gt@dmono=1 black\else\ifx\gt@ncol\@empty gt@ink\else\gt@ncol\fi\fi}%
+  \node[gt terminal,fill=\gt@tcol] (#2) at \gt@nat {};
+  \ifx\gt@npay\@empty\else
+    \edef\gt@nopt{gt payoff,text=\gt@tcol,\gt@nlpos=3.5pt of #2,align=center}%
+    \expandafter\node\expandafter[\gt@nopt] {\gt@npay};
+  \fi
+  \ifx\gt@nout\@empty\else
+    \node[font=\sffamily\scriptsize\itshape,text=\gt@tcol,below=13pt of #2] {\gt@nout};
+  \fi
+  \endgroup}
+\NewDocumentCommand\GTTerminal{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@terminal{#1}{#2}}}{\gt@draw@terminal{#1}{#2}}}
+\def\gt@mact{}\def\gt@mprob{}\def\gt@mside{left}\def\gt@mpos{0.48}\def\gt@meq{0}
+\def\gt@mdash{0}\def\gt@mcol{}\def\gt@mrest{}
+\def\gt@cdx{0}\def\gt@cdy{-1.6}\def\gt@cpl{}\def\gt@cchance{0}\def\gt@clbl{}\def\gt@clpos{above}\def\gt@cpay{}\def\gt@cout{}
+\pgfqkeys{/gt/branch}{
+  action/.store in=\gt@mact,
+  prob/.store in=\gt@mprob,
+  side/.store in=\gt@mside,
+  label pos/.store in=\gt@mside,
+  pos/.store in=\gt@mpos,
+  eq/.code={\def\gt@meq{1}},
+  equilibrium/.code={\def\gt@meq{1}},
+  dashed/.code={\def\gt@mdash{1}},
+  color/.store in=\gt@mcol,
+  dx/.store in=\gt@cdx,
+  dy/.store in=\gt@cdy,
+  player/.store in=\gt@cpl,
+  chance/.code={\def\gt@cchance{1}},
+  label/.store in=\gt@clbl,
+  node label pos/.store in=\gt@clpos,
+  payoff/.store in=\gt@cpay,
+  outcome/.store in=\gt@cout,
+  .unknown/.code={\modeltex@appendopt\gt@mrest{#1}}}
+
+\def\gt@draw@move#1#2#3{% #1=opts, #2=from, #3=to
+  \begingroup
+  \gt@sync@mono
+  \def\gt@mact{}\def\gt@mprob{}\def\gt@mside{left}\def\gt@mpos{0.48}\def\gt@meq{0}%
+  \def\gt@mdash{0}\def\gt@mcol{}\def\gt@mrest{}%
+  \pgfqkeys{/gt/branch}{#1}%
+  \ifnum\gt@meq=1\relax
+    \edef\gt@bcol{\ifnum\gt@dmono=1 black\else\ifx\gt@mcol\@empty gt@eq\else\gt@mcol\fi\fi}%
+    \edef\gt@bopt{gt eq branch,draw=\gt@bcol\ifnum\gt@mdash=1 ,dashed\fi\unexpanded\expandafter{\gt@mrest}}%
+  \else
+    \edef\gt@bcol{\ifnum\gt@dmono=1 black\else\ifx\gt@mcol\@empty gt@edge\else\gt@mcol\fi\fi}%
+    \edef\gt@bopt{gt branch,draw=\gt@bcol\ifnum\gt@mdash=1 ,dashed\fi\unexpanded\expandafter{\gt@mrest}}%
+  \fi
+  \edef\gt@ltcol{\ifnum\gt@dmono=1 black\else\ifnum\gt@meq=1 \gt@bcol\else gt@ink\fi\fi}%
+  \tikzset{gt@tmpact/.style/.expanded={gt action,text=\gt@ltcol,pos=\gt@mpos,\gt@mside=3pt}}%
+  \ifx\gt@mact\@empty
+    \ifx\gt@mprob\@empty
+      \expandafter\draw\expandafter[\gt@bopt] (#2) -- (#3);
+    \else
+      \expandafter\draw\expandafter[\gt@bopt] (#2) -- node[gt@tmpact] {(\gt@mprob)} (#3);
+    \fi
+  \else
+    \ifx\gt@mprob\@empty
+      \expandafter\draw\expandafter[\gt@bopt] (#2) -- node[gt@tmpact] {\gt@mact} (#3);
+    \else
+      \expandafter\draw\expandafter[\gt@bopt] (#2) -- node[gt@tmpact] {\gt@mact\space(\gt@mprob)} (#3);
+    \fi
+  \fi
+  \endgroup}
+\NewDocumentCommand\GTMove{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@move{#1}{#2}{#3}}}{\gt@draw@move{#1}{#2}{#3}}}
+
+\def\gt@draw@child#1#2#3{% #1=opts, #2=parent, #3=childId
+  \begingroup
+  \gt@sync@mono
+  \def\gt@mact{}\def\gt@mprob{}\def\gt@mside{left}\def\gt@mpos{0.48}\def\gt@meq{0}%
+  \def\gt@mdash{0}\def\gt@mcol{}\def\gt@mrest{}%
+  \def\gt@cdx{0}\def\gt@cdy{-1.6}\def\gt@cpl{}\def\gt@cchance{0}\def\gt@clbl{}\def\gt@clpos{above}\def\gt@cpay{}\def\gt@cout{}%
+  \pgfqkeys{/gt/branch}{#1}%
+  \coordinate (#3@pos) at ($(#2)+(\gt@cdx,\gt@cdy)$);
+  \ifnum\gt@cchance=1\relax
+    \gt@draw@chance{at={(#3@pos)},label={\gt@clbl},label pos=\gt@clpos}{#3}%
+  \else\ifx\gt@cpay\@empty
+    \edef\gt@usep{\ifx\gt@cpl\@empty 1\else\gt@cpl\fi}%
+    \gt@draw@decision{player=\gt@usep,at={(#3@pos)},label={\gt@clbl},label pos=\gt@clpos}{#3}%
+  \else
+    \gt@draw@terminal{at={(#3@pos)},payoff={\gt@cpay},outcome={\gt@cout}}{#3}%
+  \fi\fi
+  \gt@draw@move{#1}{#2}{#3}%
+  \endgroup}
+\NewDocumentCommand\GTChild{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@child{#1}{#2}{#3}}}{\gt@draw@child{#1}{#2}{#3}}}
+
+\def\gt@draw@continuum#1#2#3{% #1=opts, #2=parent, #3=childId
+  \begingroup
+  \gt@sync@mono
+  \def\gt@mact{}\def\gt@mprob{}\def\gt@mside{right}\def\gt@mpos{0.55}\def\gt@meq{0}%
+  \def\gt@mdash{0}\def\gt@mcol{}\def\gt@mrest{}%
+  \def\gt@cdx{1.4}\def\gt@cdy{-1.7}\def\gt@cpl{2}\def\gt@cchance{0}\def\gt@clbl{}\def\gt@clpos{below}\def\gt@cpay{}\def\gt@cout{}%
+  \pgfqkeys{/gt/branch}{#1}%
+  \edef\gt@fcol{\ifnum\gt@dmono=1 black\else gt@edge\fi}%
+  \coordinate (#3@L) at ($(#2)+({-\gt@cdx},\gt@cdy)$);
+  \coordinate (#3@R) at ($(#2)+(\gt@cdx,\gt@cdy)$);
+  \coordinate (#3@M) at ($(#2)+(0,\gt@cdy)$);
+  \draw[\gt@fcol,line width=0.95pt] (#2) -- (#3@L) (#2) -- (#3@R);
+  \draw[\gt@fcol,line width=0.85pt] ($(#2)!0.62!(#3@L)$) to[bend right=24] ($(#2)!0.62!(#3@R)$);
+  \ifx\gt@cpay\@empty
+    \gt@draw@decision{player=\gt@cpl,at={(#3@M)},label={\gt@clbl},label pos=\gt@clpos}{#3}%
+  \else
+    \gt@draw@terminal{at={(#3@M)},payoff={\gt@cpay}}{#3}%
+  \fi
+  \draw[\gt@fcol,line width=0.95pt,dashed] (#2) -- (#3);
+  \ifx\gt@mact\@empty\else
+    \node[gt action,text=\gt@fcol] at ($(#2)!0.42!(#3@M)$) {\gt@mact};
+  \fi
+  \endgroup}
+\NewDocumentCommand\GTContinuum{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@continuum{#1}{#2}{#3}}}{\gt@draw@continuum{#1}{#2}{#3}}}
+\def\gt@ispl{2}\def\gt@islbl{}\def\gt@issty{oval}\def\gt@isbend{0}\def\gt@iscol{}\def\gt@islpos{above}
+\pgfqkeys{/gt/infoset}{
+  player/.store in=\gt@ispl,
+  label/.store in=\gt@islbl,
+  style/.store in=\gt@issty,
+  bend/.store in=\gt@isbend,
+  color/.store in=\gt@iscol,
+  label pos/.store in=\gt@islpos}
+\def\gt@is@oval{oval}\def\gt@is@dotted{dotted}
+
+\def\gt@draw@infoset#1#2{% #1=opts, #2=clist of nodes
+  \begingroup
+  \gt@sync@mono
+  \def\gt@ispl{2}\def\gt@islbl{}\def\gt@issty{oval}\def\gt@isbend{0}\def\gt@iscol{}\def\gt@islpos{above}%
+  \pgfqkeys{/gt/infoset}{#1}%
+  \edef\gt@ic{\ifnum\gt@dmono=1 black\else\ifx\gt@iscol\@empty\@ifundefined{gt@pl@\gt@ispl @col}{gt@infodraw}{\csname gt@pl@\gt@ispl @col\endcsname}\else\gt@iscol\fi\fi}%
+  \ifx\gt@issty\gt@is@oval
+    \def\gt@fitlist{}%
+    \foreach \n in {#2}{\xdef\gt@fitlist{\gt@fitlist (\n)}}%
+    \begin{pgfonlayer}{background}
+      \edef\gt@ifill{\ifnum\gt@dmono=1 white\else\gt@ic!10\fi}%
+      \node[draw=\gt@ic,fill=\gt@ifill,dashed,line width=0.95pt,rounded corners=9pt,inner sep=6.5pt,fit=\gt@fitlist] (gt@isbox) {};
+    \end{pgfonlayer}
+    \ifx\gt@islbl\@empty\else
+      \edef\gt@nopt{gt label,text=\gt@ic,\gt@islpos=2pt of gt@isbox}%
+      \expandafter\node\expandafter[\gt@nopt] {\gt@islbl};
+    \fi
+  \else
+    \edef\gt@lsty{\ifx\gt@issty\gt@is@dotted dotted\else dashed\fi}%
+    \def\gt@prev{}%
+    \foreach \n in {#2}{%
+      \ifx\gt@prev\@empty\else
+        \draw[\gt@ic,\gt@lsty,line width=1.05pt] (\gt@prev) to[bend left=\gt@isbend]
+          node[gt label,text=\gt@ic,fill=white,inner sep=1.5pt,pos=0.5] {\gt@islbl} (\n);
+      \fi
+      \xdef\gt@prev{\n}%
+    }%
+  \fi
+  \endgroup}
+\NewDocumentCommand\GTInfoset{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@infoset{#1}{#2}}}{\gt@draw@infoset{#1}{#2}}}
+
+\def\gt@sglbl{}\def\gt@sgcol{}\def\gt@sglpos{north east}
+\pgfqkeys{/gt/subgame}{
+  label/.store in=\gt@sglbl,
+  color/.store in=\gt@sgcol,
+  label pos/.store in=\gt@sglpos}
+\def\gt@draw@subgame#1#2{% #1=opts, #2=clist of nodes
+  \begingroup
+  \gt@sync@mono
+  \def\gt@sglbl{}\def\gt@sgcol{}\def\gt@sglpos{north east}%
+  \pgfqkeys{/gt/subgame}{#1}%
+  \edef\gt@sc{\ifnum\gt@dmono=1 black\else\ifx\gt@sgcol\@empty gt@subdraw\else\gt@sgcol\fi\fi}%
+  \edef\gt@sf{\ifnum\gt@dmono=1 white\else\gt@sc!8\fi}%
+  \def\gt@fitlist{}%
+  \foreach \n in {#2}{\xdef\gt@fitlist{\gt@fitlist (\n)}}%
+  \begin{pgfonlayer}{background}
+    \node[draw=\gt@sc,fill=\gt@sf,dashed,line width=0.9pt,rounded corners=6pt,
+      inner xsep=22pt,inner ysep=18pt,fit=\gt@fitlist] (gt@sgbox) {};
+    \ifx\gt@sglbl\@empty\else
+      \node[font=\sffamily\bfseries\scriptsize,text=\gt@sc,anchor=\gt@sglpos,inner sep=4pt]
+        at (gt@sgbox.\gt@sglpos) {\gt@sglbl};
+    \fi
+  \end{pgfonlayer}
+  \endgroup}
+\NewDocumentCommand\GTSubgame{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@subgame{#1}{#2}}}{\gt@draw@subgame{#1}{#2}}}
+\def\gt@draw@cnode#1#2#3{% #1=at, #2=id, #3=value
+  \begingroup
+  \gt@sync@mono
+  \edef\gt@cc{\ifnum\gt@dmono=1 black\else gt@ink\fi}%
+  \node[circle,minimum size=6pt,inner sep=0pt,draw=\gt@cc,fill=white,line width=0.95pt] (#2) at #1 {};
+  \if\relax\detokenize{#3}\relax\else
+    \node[font=\sffamily\bfseries\scriptsize,text=\gt@cc,above=2.5pt of #2] {#3};
+  \fi
+  \endgroup}
+\NewDocumentCommand\ConwayNode{O{(0,0)} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@cnode{#1}{#2}{#3}}}{\gt@draw@cnode{#1}{#2}{#3}}}
+
+\def\gt@draw@copt#1#2#3#4#5{% #1=L/R, #2=parent, #3=child, #4=dx,dy, #5=value
+  \begingroup
+  \gt@sync@mono
+  \edef\gt@cc{\ifnum\gt@dmono=1 black\else\if#1Lgt@left\else gt@right\fi\fi}%
+  \coordinate (#3@p) at ($(#2)+(#4)$);
+  \gt@draw@cnode{(#3@p)}{#3}{#5}%
+  \draw[\gt@cc,line width=1.25pt] (#2) -- (#3);
+  \endgroup}
+\NewDocumentCommand\ConwayLeft{O{-0.9,-1.1} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@copt{L}{#2}{#3}{#1}{#4}}}{\gt@draw@copt{L}{#2}{#3}{#1}{#4}}}
+\NewDocumentCommand\ConwayRight{O{0.9,-1.1} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\gt@draw@copt{R}{#2}{#3}{#1}{#4}}}{\gt@draw@copt{R}{#2}{#3}{#1}{#4}}}
+\endinput
+%%
+%% End of file `modeltex-gametree.sty'.

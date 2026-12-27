@@ -1,0 +1,138 @@
+
+
+\documentclass{article}
+\usepackage{modeltex-dimensional}
+\newcommand\DimTestView[2][]{\par\noindent\diagramfit{\DimView[#1]{#2}}\par}
+\ExplSyntaxOn
+\msg_new:nnn {dimensional-test}{failed}{#1}
+\int_new:N \g__dimensional_test_order_int
+\int_new:N \g__dimensional_test_mono_int
+\dim_new:N \l__dimensional_test_lower_y_dim
+\dim_new:N \l__dimensional_test_upper_y_dim
+\tl_new:N \l__dimensional_test_lower_tl
+\tl_new:N \l__dimensional_test_upper_tl
+\cs_new_eq:NN \__dimensional_test_draw_node:nnn \__dimensional_draw_node:nnn
+\cs_set_protected:Npn \__dimensional_draw_node:nnn #1#2#3
+  {
+    \str_if_eq:nnT {#2}{pedido}
+      {
+        \str_if_eq:eeF {\ModelTeXGetModelElement{#2}} {dimensional-pedido}
+          {\msg_fatal:nnn {dimensional-test}{failed}{Wrong~DI~binding~for~pedido.}}
+        \int_gincr:N \g__dimensional_test_order_int
+        \bool_if:NT \l__dimensional_mono_bool {\int_gincr:N \g__dimensional_test_mono_int}
+      }
+    \__dimensional_test_draw_node:nnn {#1}{#2}{#3}
+    \__dimensional_profile:nT {hierarchy}
+      {
+        \str_if_eq:VnT \l__dimensional_test_lower_tl {#2}
+          {
+            \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#2}{center}}
+            \dim_gset_eq:NN \l__dimensional_test_lower_y_dim \l_tmpa_dim
+          }
+        \str_if_eq:VnT \l__dimensional_test_upper_tl {#2}
+          {
+            \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#2}{center}}
+            \dim_gset_eq:NN \l__dimensional_test_upper_y_dim \l_tmpa_dim
+          }
+      }
+  }
+\NewDocumentCommand \DimTestBeamLayout {m m}
+  {
+    \tl_set:Nn \l__dimensional_test_lower_tl {#1}
+    \tl_set:Nn \l__dimensional_test_upper_tl {#2}
+    \DimTestView[dimension=#1]{hierarchy}
+    \tl_clear:N \l__dimensional_test_lower_tl
+    \tl_clear:N \l__dimensional_test_upper_tl
+  }
+\NewDocumentCommand \DimAssertProjection {}
+  {
+    \int_compare:nNnF {\g__dimensional_test_order_int} = {2}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Fact~missing~from~a~star.}}
+    \int_compare:nNnF {\g__dimensional_test_mono_int} = {1}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Wrong~monochrome~scope.}}
+  }
+\NewDocumentCommand \DimAssertBridge {}
+  {
+    \__dimensional_reachable:n {saldo}
+    \prop_if_in:NnF \l__dimensional_selected_prop {correntista}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Bridge~target~missing~from~closure.}}
+  }
+\NewDocumentCommand \DimAssertRejected {m}
+  {
+    \hbox_set:Nn \l_tmpa_box {\DimView{#1}}
+    \dim_compare:nNnF {\box_wd:N \l_tmpa_box} = {0pt}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Rejected~view~produced~output.}}
+  }
+\NewDocumentCommand \DimAssertBeamConvention {}
+  {
+    \__dimensional_event_matrix_collect:
+    \str_if_eq:eeF {\prop_item:Nn \l__dimensional_event_mode_prop {placed/d/item}} {references}
+      {\msg_fatal:nnn {dimensional-test}{failed}{An~existing~item~must~be~referenced.}}
+    \str_if_eq:eeF {\prop_item:Nn \l__dimensional_event_mode_prop {placed/d/customer}} {creates}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Creation~marker~was~lost.}}
+    \str_if_eq:eeF {\prop_item:Nn \l__dimensional_event_mode_prop {placed/g/sales}} {owner}
+      {\msg_fatal:nnn {dimensional-test}{failed}{Stakeholder~ownership~was~lost.}}
+    \prop_if_in:NnF \l__dimensional_event_label_prop {s/amount}
+      {\msg_fatal:nnn {dimensional-test}{failed}{An~unbound~7W~detail~was~lost.}}
+    \dim_compare:nNnF {\l__dimensional_test_lower_y_dim} < {\l__dimensional_test_upper_y_dim}
+      {\msg_fatal:nnn {dimensional-test}{failed}{The~BEAM~hierarchy~must~rise~from~the~base.}}
+  }
+\msg_redirect_module:nnn {dimensional}{error}{warning}
+\ExplSyntaxOff
+\begin{document}
+\begin{dimensionalmodel}
+\DimFact{placed}{Order placed}{One line}
+\DimDimension{customer}{Customer}
+\DimDimension{item}{Item}
+\DimStakeholder{sales}{Sales}
+\DimParticipation[mode=owner]{placed}{sales}
+\DimDetail[question=Who,dimension=customer,mode=creates]{placed}{buyer}{Customer}
+\DimDetail[question=What,dimension=item]{placed}{sku}{Item}
+\DimDetail[question=How many]{placed}{amount}{Quantity}
+\DimLevel{item}{group}{Group}
+\DimRollup[parents=many]{item}{group}
+\DimTestBeamLayout{item}{group}
+\DimAssertBeamConvention
+\DimTestView{events}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-order-model.tex}
+\DimTestView{star}
+\DimTestView[monochrome]{beam}
+\DimAssertProjection
+\DimTestView[fact=pedido]{beam-table}
+\DimTestView[dimension=cliente]{beam-table}
+\DimTestView{events}
+\DimTestView[dimension=produto]{hierarchy}
+\DimTestView{timeline}
+\DimTestView{dfm}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\input{dimensional-bank-model.tex}
+\DimAssertBridge
+\DimTestView{constellation}
+\DimTestView{snowflake}
+\DimTestView{bus}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\DimFact{pedido}{Fresh fact}{One row}
+\DimUses{pedido}{cliente}
+\DimAssertRejected{star}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\DimFact{p}{First}{One row}
+\DimFact{q}{Second}{One row}
+\DimPrecedes{p}{q}
+\DimPrecedes{q}{p}
+\DimAssertRejected{timeline}
+\end{dimensionalmodel}
+\begin{dimensionalmodel}
+\DimFact{p}{Bad rows}{One row}
+\DimDetail{p}{a}{Column A}
+\DimDetail{p}{b}{Column B}
+\DimExample{p}{{Only one cell}}
+\DimAssertRejected{beam-table}
+\end{dimensionalmodel}
+\begin{tikzpicture}\node[draw=red]{Ordinary TikZ};\end{tikzpicture}
+\typeout{DIMENSIONAL TEST book projections passed}
+\end{document}

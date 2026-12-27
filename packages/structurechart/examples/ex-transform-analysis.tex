@@ -1,0 +1,38 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-structurechart}
+\begin{document}
+\begin{structurechart}
+  \SCModule[at={(0,7.6)}]{top}{Generate\\Payroll Report}
+  \SCModule[at={(-6.2,3.8)}]{get}{Get Validated\\Timesheet}
+  \SCModule[at={(0,3.8)}]{calc}{Compute\\Gross \& Net Pay}
+  \SCModule[at={(6.2,3.8)}]{emit}{Format \& Write\\Pay Stub}
+  \SCLibrary[at={(-8.4,0)}]{readts}{Read Raw\\Timesheet}
+  \SCModule[at={(-3.6,0)}]{valts}{Validate\\Hours}
+  \SCDataStore[at={(0,0)}]{taxtbl}{Tax Bracket\\Table}
+  \SCLibrary[at={(6.2,0)}]{print}{Write Output\\Stream}
+  \SCCall{top}{get}
+  \SCCall{top}{calc}
+  \SCCall{top}{emit}
+  \SCLoop[radius=9.5mm,start=205,end=335]{top}
+  \SCCall{get}{readts}
+  \SCCall{get}{valts}
+  \SCCall{calc}{taxtbl}
+  \SCCall{emit}{print}
+  \SCDataUp[pos=0.56]{top}{get}{valid hours}
+  \SCControlUp[side=left,pos=0.50]{top}{get}{EOF flag}
+  \SCDataDown[pos=0.62]{top}{calc}{valid hours}
+  \SCDataUp[pos=0.62]{top}{calc}{pay record}
+  \SCDataDown[pos=0.56]{top}{emit}{pay record}
+  \SCControlDown[side=right,pos=0.50]{top}{emit}{page break}
+  \SCDataUp[pos=0.40]{get}{readts}{raw card}
+  \SCControlUp[side=left,pos=0.52]{get}{readts}{I/O error}
+  \SCDataDown[pos=0.62]{get}{valts}{raw card}
+  \SCControlUp[pos=0.52]{get}{valts}{valid?}
+  \SCDataDown{calc}{taxtbl}{taxable pay}
+  \SCDataUp{calc}{taxtbl}{tax rate}
+  \SCDataDown{emit}{print}{stub line}
+\end{structurechart}
+\end{document}

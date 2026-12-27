@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-automata}
+\makeatletter
+\newcount\AutomataTestOrder
+\newcount\AutomataTestLabel
+\newcount\AutomataTestPaint
+\newcommand\AutomataTestFail[1]{\PackageError{automata-test}{#1}{}}
+\newcommand\AutomataTestMark{\global\advance\AutomataTestLabel by 1 $\{a,b\}$}
+\tikzset{
+  automata test shape/.code={\global\advance\AutomataTestOrder by 1},
+  automata test edge/.code={\ifnum\AutomataTestOrder=2\else
+    \AutomataTestFail{Edge drawn before its shapes}\fi},
+  automata test paint/.code={\global\advance\AutomataTestPaint by 1}}
+\newcommand\AutomataTestNodeAt[3]{%
+  \pgfextractx{\dimen@}{\pgfpointanchor{#1}{center}}%
+  \advance\dimen@ by -#2\relax
+  \ifdim\dimexpr\dimen@*\ifdim\dimen@<0pt -1\else 1\fi\relax > .1pt
+    \AutomataTestFail{Unexpected horizontal position of #1}\fi
+  \pgfextracty{\dimen@}{\pgfpointanchor{#1}{center}}%
+  \advance\dimen@ by -#3\relax
+  \ifdim\dimexpr\dimen@*\ifdim\dimen@<0pt -1\else 1\fi\relax > .1pt
+    \AutomataTestFail{Unexpected vertical position of #1}\fi}
+\newcommand\AutomataTestWaypoint{%
+  \pgfextracty{\dimen@}{\pgfpointanchor{current bounding box}{north}}%
+  \ifdim\dimen@<.95cm \AutomataTestFail{Waypoint geometry was lost}\fi}
+\newcommand\AutomataTestPort{%
+  \ModelTeXResolveEndpoint\actual{b.in}%
+  \def\expected{b.west}%
+  \ifx\actual\expected\else\AutomataTestFail{Port resolution failed}\fi}
+\makeatother
+\begin{document}
+\input{fa-minimal.tex}\par
+\input{fa-symbols.tex}\par
+\input{fa-nfa.tex}\par
+\input{sc-minimal.tex}\par
+\input{sc-hierarchy.tex}\par
+\input{sc-parallel.tex}\par
+\input{sf-flowchart.tex}\par
+\input{sf-hierarchy.tex}\par
+\input{sf-monochrome.tex}\par
+\begin{modeltexautomaton}[monochrome]
+  \ModelTeXModelElement{word}{State}{A word with a comma, and math}
+  \ModelTeXDeclareStyle{automata/test}{automata test shape}
+  \ModelTeXSetStyle{automata/fa-state}{automata test paint}
+  \ModelTeXViewLayout{\ModelTeXPlaceViewNode{a}{(9,9)}}
+  \FATransition[automata test edge,waypoints={(1,1),(3,1)}]
+    {a}{b.in}{\AutomataTestMark}
+  \FAState[at={(0,0)},model=word,shared style=automata/test]{a}{$a$}
+  \FAState[at={(4,0)},shared style=automata/test]{b}{$b$}
+  \ModelTeXViewPort{b}{in}{west}
+  \ModelTeXViewAnnotation{%
+    \AutomataTestPort\AutomataTestWaypoint\AutomataTestNodeAt{a}{0pt}{0pt}}
+\end{modeltexautomaton}\par
+\ifnum\AutomataTestLabel=1\else\AutomataTestFail{Label did not render once}\fi
+\begin{modeltexautomaton}
+  \FAState[at={(2,0)}]{a}{$a$}
+  \AutomataLoop[side=right]{a}{$\varepsilon$}
+  \ModelTeXViewAnnotation{\AutomataTestNodeAt{a}{2cm}{0pt}}
+\end{modeltexautomaton}\par
+\ifnum\AutomataTestPaint=2\else\AutomataTestFail{Local style leaked}\fi
+\newcommand\AutomataTestDivider[3]{\AutomataTestNodeAt{mt-automata-divider-#1-1}{#2}{#3}}
+\begin{modeltexstatechart}
+  \SCState[at={(0,0)}]{a}{$a$}
+  \SCState[at={(4,0)}]{b}{$b$}
+  \SCRegion{left}{a}{}
+  \SCRegion{right}{b}{}
+  \SCParallel{panel}{left,right}{Columns}
+  \ModelTeXViewAnnotation{\AutomataTestDivider{panel}{2cm}{0pt}}
+\end{modeltexstatechart}\par
+\begin{modeltexstatechart}
+  \SCState[at={(0,2)}]{a}{$a$}
+  \SCState[at={(0,-2)}]{b}{$b$}
+  \SCRegion{upper}{a}{}
+  \SCRegion{lower}{b}{}
+  \SCParallel[partition=rows]{panel}{upper,lower}{Rows}
+  \ModelTeXViewAnnotation{\AutomataTestDivider{panel}{0pt}{0pt}}
+\end{modeltexstatechart}\par
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex} {unknown-endpoint} {warning}
+\ExplSyntaxOff
+\begin{modeltexautomaton}
+  \FAState[automata test paint]{valid}{Valid}
+  \AutomataLoop{unknown}{$x$}
+\end{modeltexautomaton}
+\begin{tikzpicture}
+  \node[draw=red,fill=yellow] (a) {Plain TikZ};
+\end{tikzpicture}
+\ifnum\AutomataTestPaint=2\else\AutomataTestFail{Invalid view painted a shape}\fi
+\typeout{MODELTEX-AUTOMATA TESTS PASSED}
+\end{document}

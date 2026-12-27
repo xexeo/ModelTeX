@@ -1,0 +1,42 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{cloudarch}[name=multicloud-platform]
+  % Edge & AWS Core
+  \CloudClient[at={(0,3.9)}]{user}{Web \& Mobile}
+  \AWSCloudFront[at={(4.4,3.9)}]{cf}{Global Edge}
+  \AWSALB[at={(9.0,3.9)}]{alb}{Ingress ALB}
+  \AWSEKS[at={(13.5,3.9)},sub={3 AZs}]{eks}{Order API}
+  \AWSStorage[at={(18.0,4.8)},sub={Parquet}]{s3}{Raw Data Lake}
+  \AWSRDS[at={(18.0,3.0)},sub={PostgreSQL 16}]{rds}{Orders DB}
+
+  % Google Cloud Analytics
+  \GCPPubSub[at={(9.0,0.0)},sub={Topic: orders}]{ps}{Event Backbone}
+  \GCPCloudRun[at={(13.5,0.0)},sub={Python ML}]{cr}{Fraud Scorer}
+  \GCPBigQuery[at={(18.0,0.0)},sub={Partitioned}]{bq}{Analytics DW}
+
+  % Microsoft Azure Billing
+  \AzureServiceBus[at={(9.0,-3.0)}]{sb}{Billing Queue}
+  \AzureFunctions[at={(13.5,-3.0)},sub={.NET 8}]{fn}{Invoice Worker}
+  \AzureCosmos[at={(18.0,-3.0)},sub={Multi-region}]{cos}{Ledger Store}
+
+  \CloudZone[kind=vpc,provider=aws,label={AWS VPC · us-east-1 (10.0.0.0/16)},members={alb,eks,rds,s3}]{zaws}
+  \CloudZone[kind=region,provider=gcp,label={Google Cloud · us-central1},members={ps,cr,bq}]{zgcp}
+  \CloudZone[kind=vnet,provider=azure,label={Microsoft Azure VNet · brazilsouth},members={sb,fn,cos}]{zaz}
+
+  \CloudLink{user}{cf}{HTTPS}
+  \CloudLink{cf}{alb}{TLS}
+  \CloudLink{alb}{eks}{}
+  \CloudLink{eks}{rds}{SQL}
+  \CloudLink[dashed]{eks}{s3}{archive}
+  \CloudLink[encrypted]{eks}{ps}{events}
+  \CloudLink{ps}{cr}{}
+  \CloudLink{cr}{bq}{stream}
+  \CloudLink[encrypted,pos=0.45]{ps}{sb}{bridge}
+  \CloudLink{sb}{fn}{}
+  \CloudLink{fn}{cos}{}
+\end{cloudarch}
+\end{document}

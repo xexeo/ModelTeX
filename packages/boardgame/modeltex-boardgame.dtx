@@ -1,0 +1,1521 @@
+% \iffalse meta-comment
+%
+% modeltex-boardgame.dtx -- Board Game Diagram Definition (BGDD) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-boardgame.ins
+%      to generate modeltex-boardgame.sty and modeltex-boardgame-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-boardgame.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{chessfss}
+\usepackage{modeltex-boardgame}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-boardgame.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-boardgame.sty}
+% \title{The \textsf{modeltex-boardgame} package\\\large Board Game Diagram Definition (BGDD) for Grids, Graphs, Wargames, Chess \& Fairy Chess, version 0.2.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-boardgame} implements a four-layer \textbf{Board Game Diagram
+% Definition (BGDD)} modeled on OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG} via \textsf{modeltex-base}) and grounded
+% in the Ludii Board-Graph / Cellular Tiling formalism (Piette et al., ECAI
+% 2020, DOI \texttt{10.3233/FAIA200120}). It unifies cell grids (Chess,
+% Checkers, Shogi), intersection grids (Go, Gomoku), hexagonal grids (Hex,
+% Hive), arbitrary board graphs (Nine Men's Morris), and pit/store boards
+% (Mancala) behind a single named-site registry. Features include multi-player
+% background/foreground palettes (including black-background white-symbol
+% pieces), user-chosen icon/emoji/symbol fonts, automatic piece shortcut macros
+% (defining \texttt{wK} creates \cs{wK}), generalized FEN grid notation
+% (\cs{BoardPosition}) with braced multi-char IDs and \textbf{Paco Sako}
+% two-color union pieces (\cs{BoardUnion} and \texttt{\{R+n\}} FEN syntax),
+% configurable dashed/dotted \texttt{ghost} pieces, turned L-shaped Knight move
+% arrows (\texttt{route=hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv},
+% \texttt{via=}), multi-hop chains (\cs{BoardChain}), and strict
+% \texttt{monochrome} print output on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{BGDD Four-Layer Architecture (OMG DD 1.1 Analogy)}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Mapping between OMG DD~1.1 and \textsf{modeltex-boardgame} (BGDD).}
+% \begin{tabular}{@{}p{2.3cm}p{4.3cm}p{5.0cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{BGDD Equivalent} & \textbf{Package Constructs}\\
+% \midrule
+% Domain Model & Game State Model & \cs{BoardDefinePlayer}, \cs{BoardDefinePiece}, \cs{BoardPiece}, \cs{BoardUnion}, \cs{BoardPosition}\\
+% DC (Common) & BC (Board Common) & Cell/pit sizes, algebraic/numeric coordinates, \cs{diagramfit}\\
+% DI (Interchange) & BI (Board Topology) & \cs{BoardGrid}, \cs{BoardIntersections}, \cs{BoardHexGrid}, \cs{BoardSite}, \cs{BoardEdge}, \cs{BoardMorris}, \cs{BoardMancala}\\
+% DG (Graphics) & BG (Board Graphics) & Piece skins (\texttt{circle}, \texttt{box}, \texttt{simple}, \texttt{seeds}), custom \texttt{font=}, \texttt{ghost}, split unions, L-turn arrows, \texttt{monochrome}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% \subsection{Chess \& Paco Sako: FEN, Two-Color Union, Ghost Piece, and L-Turn Knight Move}
+%
+% \begin{center}
+% \diagramfit[0.72\linewidth]{%
+% \begin{boardgame}[title={Chess \& Paco Sako --- Union, Ghost \& L-Turn Knight}]
+%   \BoardDefinePiece[player=white,shape=circle,code=K]{wK}{K}
+%   \BoardDefinePiece[player=white,shape=circle,code=R]{wR}{R}
+%   \BoardDefinePiece[player=white,shape=circle,code=N]{wN}{N}
+%   \BoardDefinePiece[player=black,shape=circle,code=k]{bK}{K}
+%   \BoardDefinePiece[player=black,shape=circle,code=n]{bN}{N}
+%   \BoardGrid[cols=6,rows=6,checker,coords=algebraic]
+%   \BoardPosition{4k1/6/2{R+n}3/6/6/1K4}
+%   \wN[ghost=dashed]{e2}
+%   \wN{d4}
+%   \BoardMove[route=vh,kind=move,label={Knight}]{e2}{d4}
+%   \BoardMove[kind=union,bend left=18,label={union}]{d4}{c4}
+% \end{boardgame}}
+% \end{center}
+%
+% \subsection{Go: 9$\times$9 Intersection Grid with Hoshi and FEN}
+%
+% \begin{center}
+% \diagramfit[0.65\linewidth]{%
+% \begin{boardgame}[title={Go --- 9$\times$9 Intersection Grid}]
+%   \BoardDefinePiece[player=black,shape=circle,code=B]{goB}{}
+%   \BoardDefinePiece[player=white,shape=circle,code=W]{goW}{}
+%   \BoardIntersections[cols=9,rows=9,cell size=0.68cm,hoshi={c3,g3,e5,c7,g7}]
+%   \BoardPosition{9/9/2B3W2/9/4B4/9/2W3B2/9/9}
+%   \goW[ghost=dotted]{e4}
+% \end{boardgame}}
+% \end{center}
+%
+% \subsection{Nine Men's Morris: Graph Board with Ghost Origin and Move Arrow}
+%
+% \begin{center}
+% \diagramfit[0.62\linewidth]{%
+% \begin{boardgame}[title={Nine Men's Morris --- Graph Topology}]
+%   \BoardDefinePiece[player=white,shape=circle]{mW}{}
+%   \BoardDefinePiece[player=black,shape=circle]{mB}{}
+%   \BoardMorris[size=0.72cm]
+%   \mW{a1}\mW{d1}\mW[ghost=dashed]{g4}\mW{g1}
+%   \mB{b2}\mB{d2}\mB{f6}
+%   \BoardMove[kind=move,label={mill!}]{g4}{g1}
+% \end{boardgame}}
+% \end{center}
+%
+% \subsection{Monochrome: Print-Ready Chess \& Paco Sako (Pure Black and White)}
+%
+% \begin{center}
+% \diagramfit[0.68\linewidth]{%
+% \begin{boardgame}[monochrome,title={Monochrome Board Game (Print Edition)}]
+%   \BoardDefinePiece[player=white,shape=circle,code=K]{wK}{K}
+%   \BoardDefinePiece[player=white,shape=circle,code=R]{wR}{R}
+%   \BoardDefinePiece[player=white,shape=circle,code=N]{wN}{N}
+%   \BoardDefinePiece[player=black,shape=circle,code=n]{bN}{N}
+%   \BoardGrid[cols=5,rows=5,checker,coords=algebraic]
+%   \BoardPosition{5/2{R+n}2/5/5/K4}
+%   \wN[ghost=dotted]{d1}
+%   \wN{c3}
+%   \BoardMove[route=vh]{d1}{c3}
+% \end{boardgame}}
+% \end{center}
+%
+% \subsection{Hex-and-Counter Wargame: Terrain Tiles, Roads, and NATO APP-6 Counters}
+%
+% \begin{center}
+% \diagramfit[0.85\linewidth]{%
+% \begin{boardgame}[title={Hex-and-Counter Wargame --- Terrain \& NATO APP-6 Units}]
+%   \BoardHexGrid[cols=6,rows=4,radius=0.82cm,coords=algebraic]
+%   \BoardTerrain[type=forest]{a3,b3,b4}
+%   \BoardTerrain[type=hills]{c3,d4}
+%   \BoardTerrain[type=mountain]{e4,f4}
+%   \BoardTerrain[type=water]{f1,f2}
+%   \BoardTerrain[type=swamp]{e1}
+%   \BoardTerrain[type=city]{c2}
+%   \BoardTerrain[type=fortress]{d3}
+%   \BoardTerrain[type=desert]{a1,b1}
+%   \BoardPath[kind=road]{a2,b2,c2,d2,e2}
+%   \BoardCounter[player=blue,nato=mechanized,echelon=XX,stats={6-8-4},tl={4},tr={Pz}]{b2}
+%   \BoardCounter[player=blue,nato=armor,echelon=III,stats={9-6-6},tl={2},tr={A},ghost=dashed]{c2}
+%   \BoardCounter[player=blue,nato=artillery,echelon=II,stats={5-2-3},tl={R3},br={1}]{a2}
+%   \BoardCounter[player=red,nato=infantry,echelon=XX,stats={7-9-3},tl={12},tr={G}]{d3}
+%   \BoardCounter[player=red,nato=antitank,echelon=II,stats={4-6-4},tl={8}]{d2}
+%   \BoardMove[kind=capture,label={assault}]{b2}{d2}
+% \end{boardgame}}
+% \end{center}
+%
+% \subsection{Chess Font (\textsf{chessfss}) \& Fairy Chess (Rotated Compound Pieces)}
+%
+% \begin{center}
+% \diagramfit[0.72\linewidth]{%
+% \begin{boardgame}[title={Fairy Chess --- Grasshopper, Nightrider, Archbishop \& Berolina Pawn}]
+%   \BoardDefinePiece[player=white,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,code=K]{fcK}{\WhiteKingOnWhite}
+%   \BoardDefinePiece[player=black,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,code=k]{fck}{\BlackKingOnWhite}
+%   \BoardDefinePiece[player=white,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,rotate=180,code=G]{fcG}{\WhiteQueenOnWhite}
+%   \BoardDefinePiece[player=white,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,rotate=180,code=N]{fcNR}{\WhiteKnightOnWhite}
+%   \BoardDefinePiece[player=black,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,rotate=180,code=a]{fcA}{\BlackBishopOnWhite}
+%   \BoardDefinePiece[player=black,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,rotate=180,code=c]{fcC}{\BlackRookOnWhite}
+%   \BoardDefinePiece[player=white,shape=simple,fg=black,font=\fontsize{19}{19}\selectfont,rotate=180,code=B]{fcBP}{\WhitePawnOnWhite}
+%   \BoardGrid[cols=6,rows=6,checker,coords=algebraic]
+%   \BoardPosition{3k1c/6/2a3/6/1B2G1/K1N3}
+%   \BoardChain[kind=move,label={}]{c1,d3,e5}
+%   \BoardMove[kind=threat,bend left=18,label={hop}]{e2}{a6}
+%   \BoardMove[kind=move,label={diag}]{b2}{a3}
+% \end{boardgame}}
+% \end{center}
+%
+% \section{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Dependencies, and Palette}
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-boardgame}[2026/12/26 v0.2.1 Board Game Diagram Definition (BGDD) for ModelTeX]
+\RequirePackage{modeltex-base}
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns}
+
+\definecolor{bg@ink}{HTML}{1E293B}
+\definecolor{bg@light}{HTML}{FEF3C7}
+\definecolor{bg@dark}{HTML}{B45309}
+\definecolor{bg@wood}{HTML}{F5DEB3}
+\definecolor{bg@pitfill}{HTML}{E7D3B0}
+\definecolor{bg@pitdraw}{HTML}{78350F}
+\definecolor{bg@move}{HTML}{0284C7}
+\definecolor{bg@capture}{HTML}{DC2626}
+\definecolor{bg@union}{HTML}{7C3AED}
+\definecolor{bg@threat}{HTML}{D97706}
+\definecolor{bg@hl}{HTML}{38BDF8}
+\definecolor{bg@titledraw}{HTML}{CBD5E1}
+\definecolor{bg@titlefill}{HTML}{F8FAFC}
+% Terrain & Wargame Palette
+\definecolor{bg@tclear}{HTML}{ECFCCB}
+\definecolor{bg@tforest}{HTML}{BBF7D0}
+\definecolor{bg@tforestink}{HTML}{166534}
+\definecolor{bg@thills}{HTML}{FDE68A}
+\definecolor{bg@thillsink}{HTML}{92400E}
+\definecolor{bg@tmountain}{HTML}{D6D3D1}
+\definecolor{bg@tmountainink}{HTML}{44403C}
+\definecolor{bg@twater}{HTML}{BAE6FD}
+\definecolor{bg@twaterink}{HTML}{0369A1}
+\definecolor{bg@tswamp}{HTML}{CCFBF1}
+\definecolor{bg@tswampink}{HTML}{115E59}
+\definecolor{bg@tdesert}{HTML}{FEF3C7}
+\definecolor{bg@tdesertink}{HTML}{B45309}
+\definecolor{bg@tcity}{HTML}{E2E8F0}
+\definecolor{bg@tcityink}{HTML}{334155}
+\definecolor{bg@tfort}{HTML}{CBD5E1}
+\definecolor{bg@tfortink}{HTML}{1E293B}
+\definecolor{bg@troad}{HTML}{92400E}
+\definecolor{bg@triver}{HTML}{0284C7}
+\definecolor{bg@natoBlueFill}{HTML}{DBEAFE}
+\definecolor{bg@natoBlueDraw}{HTML}{1D4ED8}
+\definecolor{bg@natoRedFill}{HTML}{FEE2E2}
+\definecolor{bg@natoRedDraw}{HTML}{B91C1C}
+\definecolor{bg@natoGreenFill}{HTML}{DCFCE7}
+\definecolor{bg@natoGreenDraw}{HTML}{15803D}
+\definecolor{bg@natoAmberFill}{HTML}{FEF3C7}
+\definecolor{bg@natoAmberDraw}{HTML}{B45309}
+
+\def\bgd@dmono{0}
+\def\bgd@apply@mono{\def\bgd@dmono{1}}
+\def\bgd@inboard{0}
+\def\bgd@cellsize{0.92cm}
+\def\bgd@hexrad{0.78cm}
+\def\bgd@cols{8}\def\bgd@rows{8}
+\def\bgd@gridkind{grid}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \bgd_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\bgd@apply@mono} }
+\cs_new_eq:NN \bgd@sync@mono \bgd_sync_mono:
+\ModelTeXDeclareDiagramKind{boardgame/board}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\bgd@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{board/piece}{}
+\ModelTeXDeclareStyle{board/ghost}{}
+\ModelTeXDeclareStyle{board/move}{}
+\ModelTeXDeclareStyle{board/site}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{boardgame})}
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  bgd title/.style={
+    draw=bg@titledraw,fill=bg@titlefill,text=bg@ink,rounded corners=3pt,
+    line width=0.75pt,inner xsep=6pt,inner ysep=2.5pt,
+    font=\sffamily\bfseries\footnotesize
+  },
+  bgd coord/.style={font=\sffamily\scriptsize,text=bg@ink},
+  bgd move arrow/.style={
+    line width=1.65pt,-{Stealth[length=2.8mm,width=2.1mm]},
+    line cap=round,line join=round
+  },
+  bgd edge label/.style={
+    font=\sffamily\bfseries\scriptsize,text=bg@ink,fill=white,
+    fill opacity=0.92,text opacity=1,inner sep=1.5pt,rounded corners=2pt
+  },
+  bgd step badge/.style={
+    circle,draw=bg@union,fill=white,line width=0.75pt,
+    minimum size=4.0mm,inner sep=0.4pt,font=\sffamily\bfseries\tiny,text=bg@union
+  }
+}
+
+\def\bgd@dname{}\def\bgd@dtitle{}\def\bgd@drest{}
+\pgfqkeys{/bgd/diagram}{
+  name/.store in=\bgd@dname,
+  title/.store in=\bgd@dtitle,
+  cell size/.store in=\bgd@cellsize,
+  monochrome/.code={\bgd@apply@mono},
+  .unknown/.code={\modeltex@appendopt\bgd@drest{#1}}}
+\def\bgd@begin@diagram#1{%
+  \begingroup
+  \def\bgd@dname{}\def\bgd@dtitle{}\def\bgd@dmono{0}\def\bgd@drest{}%
+  \def\bgd@inboard{1}%
+  \pgfqkeys{/bgd/diagram}{#1}%
+  \edef\bgd@mtargs{kind=boardgame/board%
+    \ifx\bgd@dname\@empty\else,name=\bgd@dname\fi
+    \ifnum\bgd@dmono=1 ,monochrome\fi
+    \ifx\bgd@drest\@empty\else\unexpanded\expandafter{\bgd@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\bgd@mtargs]}
+\def\bgd@end@diagram{%
+  \ifx\bgd@dtitle\@empty\else
+    \edef\bgd@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\bgd@draw@title{\unexpanded\expandafter{\bgd@dtitle}}}}%
+    \bgd@mktitle
+  \fi
+  \endmodeltexdiagram\endgroup}
+\def\bgd@draw@title#1{%
+  \bgd@sync@mono
+  \ifnum\bgd@dmono=1\relax
+    \node[bgd title,anchor=south,yshift=8pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[bgd title,anchor=south,yshift=8pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{boardgame}{O{}}
+  {\bgd@begin@diagram{#1}}
+  {\bgd@end@diagram}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Multi-Player Registry (\cs{BoardDefinePlayer}) and Piece Registry (\cs{BoardDefinePiece})}
+%
+%    \begin{modeltexmanualcode}
+\def\bgd@pbg{white}\def\bgd@pfg{black}\def\bgd@pdr{black}
+\pgfqkeys{/bgd/player}{
+  bg/.store in=\bgd@pbg,
+  fg/.store in=\bgd@pfg,
+  draw/.store in=\bgd@pdr}
+\NewDocumentCommand\BoardDefinePlayer{O{} m}{%
+  \begingroup
+  \def\bgd@pbg{white}\def\bgd@pfg{black}\def\bgd@pdr{black}%
+  \pgfqkeys{/bgd/player}{#1}%
+  \expandafter\xdef\csname bgd@pl@#2@bg\endcsname{\bgd@pbg}%
+  \expandafter\xdef\csname bgd@pl@#2@fg\endcsname{\bgd@pfg}%
+  \expandafter\xdef\csname bgd@pl@#2@draw\endcsname{\bgd@pdr}%
+  \endgroup}
+
+% Default built-in players (white, black with white symbol, red, blue, green, amber)
+\BoardDefinePlayer[bg=white,fg=black,draw=black]{white}
+\BoardDefinePlayer[bg=black!88,fg=white,draw=black]{black}
+\BoardDefinePlayer[bg=red!75!black,fg=white,draw=red!40!black]{red}
+\BoardDefinePlayer[bg=blue!70!black,fg=white,draw=blue!35!black]{blue}
+\BoardDefinePlayer[bg=green!55!black,fg=white,draw=green!35!black]{green}
+\BoardDefinePlayer[bg=orange!80!black,fg=white,draw=orange!50!black]{amber}
+
+\def\bgd@pcplayer{white}\def\bgd@pcshape{circle}\def\bgd@pccode{}
+\def\bgd@pcbg{}\def\bgd@pcfg{}\def\bgd@pcdr{}\def\bgd@pcbgb{}\def\bgd@pcfgb{}
+\def\bgd@pcfont{\sffamily\bfseries}\def\bgd@pcscale{1}\def\bgd@pcrot{0}\def\bgd@pccmd{1}
+\pgfqkeys{/bgd/piece}{
+  player/.store in=\bgd@pcplayer,
+  shape/.store in=\bgd@pcshape,
+  code/.store in=\bgd@pccode,
+  bg/.store in=\bgd@pcbg,
+  fg/.store in=\bgd@pcfg,
+  draw/.store in=\bgd@pcdr,
+  bg2/.store in=\bgd@pcbgb,
+  fg2/.store in=\bgd@pcfgb,
+  font/.store in=\bgd@pcfont,
+  scale/.store in=\bgd@pcscale,
+  rotate/.store in=\bgd@pcrot,
+  command/.is choice,
+  command/true/.code={\def\bgd@pccmd{1}},
+  command/false/.code={\def\bgd@pccmd{0}}}
+
+\NewDocumentCommand\BoardDefinePiece{O{} m +m}{% #1=opts, #2=name, #3=glyph
+  \begingroup
+  \def\bgd@pcplayer{white}\def\bgd@pcshape{circle}\def\bgd@pccode{}%
+  \def\bgd@pcbg{}\def\bgd@pcfg{}\def\bgd@pcdr{}\def\bgd@pcbgb{}\def\bgd@pcfgb{}%
+  \def\bgd@pcfont{\sffamily\bfseries}\def\bgd@pcscale{1}\def\bgd@pcrot{0}\def\bgd@pccmd{1}%
+  \pgfqkeys{/bgd/piece}{#1}%
+  \ifx\bgd@pcbg\@empty
+    \@ifundefined{bgd@pl@\bgd@pcplayer @bg}{\def\bgd@pcbg{white}}{\edef\bgd@pcbg{\csname bgd@pl@\bgd@pcplayer @bg\endcsname}}%
+  \fi
+  \ifx\bgd@pcfg\@empty
+    \@ifundefined{bgd@pl@\bgd@pcplayer @fg}{\def\bgd@pcfg{black}}{\edef\bgd@pcfg{\csname bgd@pl@\bgd@pcplayer @fg\endcsname}}%
+  \fi
+  \ifx\bgd@pcdr\@empty
+    \@ifundefined{bgd@pl@\bgd@pcplayer @draw}{\def\bgd@pcdr{black}}{\edef\bgd@pcdr{\csname bgd@pl@\bgd@pcplayer @draw\endcsname}}%
+  \fi
+  \expandafter\xdef\csname bgd@pc@#2@player\endcsname{\bgd@pcplayer}%
+  \expandafter\xdef\csname bgd@pc@#2@shape\endcsname{\bgd@pcshape}%
+  \expandafter\xdef\csname bgd@pc@#2@bg\endcsname{\bgd@pcbg}%
+  \expandafter\xdef\csname bgd@pc@#2@fg\endcsname{\bgd@pcfg}%
+  \expandafter\xdef\csname bgd@pc@#2@draw\endcsname{\bgd@pcdr}%
+  \expandafter\xdef\csname bgd@pc@#2@bg2\endcsname{\bgd@pcbgb}%
+  \expandafter\xdef\csname bgd@pc@#2@fg2\endcsname{\bgd@pcfgb}%
+  \expandafter\gdef\csname bgd@pc@#2@font\expandafter\endcsname\expandafter{\bgd@pcfont}%
+  \expandafter\xdef\csname bgd@pc@#2@scale\endcsname{\bgd@pcscale}%
+  \expandafter\xdef\csname bgd@pc@#2@rot\endcsname{\bgd@pcrot}%
+  \expandafter\gdef\csname bgd@pc@#2@glyph\endcsname{#3}%
+  \ifx\bgd@pccode\@empty\else
+    \expandafter\xdef\csname bgd@code@\bgd@pccode\endcsname{#2}%
+  \fi
+  \ifnum\bgd@pccmd=1\relax
+    \@ifundefined{#2}{\gdef\bgd@needcmd{1}}{\gdef\bgd@needcmd{0}}%
+  \else
+    \gdef\bgd@needcmd{0}%
+  \fi
+  \endgroup
+  \ifnum\bgd@needcmd=1\relax
+    \expandafter\NewDocumentCommand\csname #2\endcsname{O{} g}{%
+      \IfNoValueTF{##2}
+        {\bgd@render@inline{#2}}
+        {\BoardPiece[##1]{#2}{##2}}}%
+  \fi}
+
+\def\bgd@render@inline#1{%
+  {\csname bgd@pc@#1@font\endcsname\csname bgd@pc@#1@glyph\endcsname}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Board Topologies: Grid, Intersections (Go), Hex, Graph/Morris, and Mancala}
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new:Npn \bgd_col_letter:n #1
+  { \int_to_alph:n {#1} }
+\cs_new_eq:NN \bgd@colletter \bgd_col_letter:n
+\ExplSyntaxOff
+
+\def\bgd@gcols{8}\def\bgd@grows{8}\def\bgd@gchecker{0}\def\bgd@gcoords{algebraic}
+\def\bgd@glight{bg@light}\def\bgd@gdark{bg@dark}\def\bgd@ghoshi{}
+\def\bgd@gwood{bg@wood}\def\bgd@gstores{1}\def\bgd@gsize{0.85cm}\def\bgd@grad{0.72cm}\def\bgd@glayout{offset}\def\bgd@gtransp{0}
+\pgfqkeys{/bgd/board}{
+  cols/.store in=\bgd@gcols,
+  rows/.store in=\bgd@grows,
+  pits/.store in=\bgd@gcols,
+  cell size/.store in=\bgd@cellsize,
+  size/.store in=\bgd@gsize,
+  radius/.store in=\bgd@grad,
+  layout/.store in=\bgd@glayout,
+  transparent/.code={\def\bgd@gtransp{1}},
+  checker/.code={\def\bgd@gchecker{1}},
+  coords/.store in=\bgd@gcoords,
+  light/.store in=\bgd@glight,
+  dark/.store in=\bgd@gdark,
+  board fill/.store in=\bgd@gwood,
+  hoshi/.store in=\bgd@ghoshi,
+  stores/.is choice,
+  stores/true/.code={\def\bgd@gstores{1}},
+  stores/false/.code={\def\bgd@gstores{0}}}
+\def\bgd@cnone{none}\def\bgd@cnum{numeric}
+
+% 1. Square Cell Grid (Chess, Checkers, Shogi, Paco Sako)
+\def\bgd@draw@grid#1{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@gcols{8}\def\bgd@grows{8}\def\bgd@gchecker{0}\def\bgd@gcoords{algebraic}\def\bgd@gtransp{0}%
+  \def\bgd@glight{bg@light}\def\bgd@gdark{bg@dark}%
+  \pgfqkeys{/bgd/board}{#1}%
+  \xdef\bgd@cols{\bgd@gcols}\xdef\bgd@rows{\bgd@grows}\gdef\bgd@gridkind{grid}%
+  \pgfmathsetlengthmacro{\bgd@cs}{\bgd@cellsize}%
+  \foreach \r in {1,...,\bgd@grows}{%
+    \foreach \c in {1,...,\bgd@gcols}{%
+      \pgfmathsetmacro{\bgd@parity}{mod(\r+\c,2)}%
+      \edef\bgd@sid{\bgd@colletter{\c}\r}%
+      \ifnum\bgd@gtransp=0\relax
+        \ifnum\bgd@gchecker=1\relax
+          \ifdim\bgd@parity pt=0pt\relax
+            \ifnum\bgd@dmono=1\relax
+              \fill[black!18] ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs}) rectangle ({\c*\bgd@cs},{\r*\bgd@cs});
+            \else
+              \fill[\bgd@gdark] ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs}) rectangle ({\c*\bgd@cs},{\r*\bgd@cs});
+            \fi
+          \else
+            \ifnum\bgd@dmono=1\relax
+              \fill[white] ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs}) rectangle ({\c*\bgd@cs},{\r*\bgd@cs});
+            \else
+              \fill[\bgd@glight] ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs}) rectangle ({\c*\bgd@cs},{\r*\bgd@cs});
+            \fi
+          \fi
+        \else
+          \fill[white] ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs}) rectangle ({\c*\bgd@cs},{\r*\bgd@cs});
+        \fi
+      \fi
+      \edef\bgd@cellline{\ifnum\bgd@dmono=1 black\else bg@ink!45\fi}%
+      \draw[draw=\bgd@cellline,line width=0.5pt]
+        ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs}) rectangle ({\c*\bgd@cs},{\r*\bgd@cs});
+      \coordinate (\bgd@sid) at ({(\c-0.5)*\bgd@cs},{(\r-0.5)*\bgd@cs});
+      \coordinate (r\r c\c) at (\bgd@sid);
+    }%
+  }%
+  \edef\bgd@outerline{\ifnum\bgd@dmono=1 black\else bg@ink\fi}%
+  \draw[draw=\bgd@outerline,line width=1.1pt]
+    (0,0) rectangle ({\bgd@gcols*\bgd@cs},{\bgd@grows*\bgd@cs});
+  \ifx\bgd@gcoords\bgd@cnone\else
+    \edef\bgd@ccol{\ifnum\bgd@dmono=1 black\else bg@ink\fi}%
+    \foreach \c in {1,...,\bgd@gcols}{%
+      \node[bgd coord,text=\bgd@ccol,anchor=north] at ({(\c-0.5)*\bgd@cs},-2pt) {\ifx\bgd@gcoords\bgd@cnum\c\else\bgd@colletter{\c}\fi};
+    }%
+    \foreach \r in {1,...,\bgd@grows}{%
+      \node[bgd coord,text=\bgd@ccol,anchor=east] at (-2.5pt,{(\r-0.5)*\bgd@cs}) {\r};
+    }%
+  \fi
+  \endgroup}
+\NewDocumentCommand\BoardGrid{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@grid{#1}}}{\bgd@draw@grid{#1}}}
+
+% 2. Vertex / Intersection Grid (Go, Gomoku, Xiangqi)
+\def\bgd@draw@intersections#1{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@gcols{9}\def\bgd@grows{9}\def\bgd@gcoords{algebraic}\def\bgd@ghoshi{}%
+  \def\bgd@gwood{bg@wood}%
+  \pgfqkeys{/bgd/board}{#1}%
+  \xdef\bgd@cols{\bgd@gcols}\xdef\bgd@rows{\bgd@grows}\gdef\bgd@gridkind{intersections}%
+  \pgfmathsetlengthmacro{\bgd@cs}{\bgd@cellsize}%
+  \pgfmathsetlengthmacro{\bgd@pad}{0.55*\bgd@cs}%
+  \edef\bgd@ifill{\ifnum\bgd@dmono=1 white\else\bgd@gwood\fi}%
+  \edef\bgd@idraw{\ifnum\bgd@dmono=1 black\else bg@pitdraw\fi}%
+  \fill[fill=\bgd@ifill,draw=\bgd@idraw,line width=1.0pt,rounded corners=2pt]
+    ({-\bgd@pad},{-\bgd@pad}) rectangle ({(\bgd@gcols-1)*\bgd@cs+\bgd@pad},{(\bgd@grows-1)*\bgd@cs+\bgd@pad});
+  \foreach \c in {1,...,\bgd@gcols}{%
+    \draw[draw=black,line width=0.55pt] ({(\c-1)*\bgd@cs},0) -- ({(\c-1)*\bgd@cs},{(\bgd@grows-1)*\bgd@cs});
+  }%
+  \foreach \r in {1,...,\bgd@grows}{%
+    \draw[draw=black,line width=0.55pt] (0,{(\r-1)*\bgd@cs}) -- ({(\bgd@gcols-1)*\bgd@cs},{(\r-1)*\bgd@cs});
+  }%
+  \foreach \r in {1,...,\bgd@grows}{%
+    \foreach \c in {1,...,\bgd@gcols}{%
+      \edef\bgd@sid{\bgd@colletter{\c}\r}%
+      \coordinate (\bgd@sid) at ({(\c-1)*\bgd@cs},{(\r-1)*\bgd@cs});
+      \coordinate (r\r c\c) at (\bgd@sid);
+    }%
+  }%
+  \ifx\bgd@ghoshi\@empty\else
+    \foreach \h in \bgd@ghoshi {\fill[black] (\h) circle (2.1pt);}%
+  \fi
+  \ifx\bgd@gcoords\bgd@cnone\else
+    \foreach \c in {1,...,\bgd@gcols}{%
+      \node[bgd coord,anchor=north] at ({(\c-1)*\bgd@cs},{-\bgd@pad-2pt}) {\bgd@colletter{\c}};
+    }%
+    \foreach \r in {1,...,\bgd@grows}{%
+      \node[bgd coord,anchor=east] at ({-\bgd@pad-2.5pt},{(\r-1)*\bgd@cs}) {\r};
+    }%
+  \fi
+  \endgroup}
+\NewDocumentCommand\BoardIntersections{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@intersections{#1}}}{\bgd@draw@intersections{#1}}}
+
+% 3. Hex Grid (Wargames, Hex, Hive)
+\def\bgd@lrhomb{rhombus}
+\def\bgd@draw@hex#1{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@gcols{6}\def\bgd@grows{4}\def\bgd@grad{0.78cm}\def\bgd@gcoords{none}\def\bgd@glayout{offset}\def\bgd@gtransp{0}%
+  \pgfqkeys{/bgd/board}{#1}%
+  \xdef\bgd@cols{\bgd@gcols}\xdef\bgd@rows{\bgd@grows}\gdef\bgd@gridkind{hex}%
+  \xdef\bgd@hexrad{\bgd@grad}%
+  \pgfmathsetlengthmacro{\bgd@R}{\bgd@grad}%
+  \edef\bgd@hdraw{\ifnum\bgd@dmono=1 black\else bg@ink!65\fi}%
+  \edef\bgd@hfill{\ifnum\bgd@gtransp=1 none\else\ifnum\bgd@dmono=1 white\else bg@tclear\fi\fi}%
+  \edef\bgd@hccol{\ifnum\bgd@dmono=1 black!75\else bg@ink!55\fi}%
+  \foreach \r in {1,...,\bgd@grows}{%
+    \foreach \c in {1,...,\bgd@gcols}{%
+      \edef\bgd@sid{\bgd@colletter{\c}\r}%
+      \ifx\bgd@glayout\bgd@lrhomb
+        \pgfmathsetmacro{\bgd@hx}{(\c-1)*1.73205*\bgd@R + (\r-1)*0.86603*\bgd@R}%
+      \else
+        \pgfmathsetmacro{\bgd@hx}{(\c-1)*1.73205*\bgd@R + mod(\r-1,2)*0.86603*\bgd@R}%
+      \fi
+      \pgfmathsetmacro{\bgd@hy}{(\r-1)*1.5*\bgd@R}%
+      \node[regular polygon,regular polygon sides=6,shape border rotate=30,
+        minimum size={2*\bgd@R},inner sep=0pt,
+        draw=\bgd@hdraw,fill=\bgd@hfill,line width=0.65pt]
+        (\bgd@sid) at (\bgd@hx pt,\bgd@hy pt) {};
+      \coordinate (r\r c\c) at (\bgd@sid);
+      \ifx\bgd@gcoords\bgd@cnone\else
+        \node[font=\sffamily\tiny,text=\bgd@hccol,anchor=south]
+          at ($(\bgd@sid)+(0,{-0.82*\bgd@R})$) {\bgd@sid};
+      \fi
+    }%
+  }%
+  \endgroup}
+\NewDocumentCommand\BoardHexGrid{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@hex{#1}}}{\bgd@draw@hex{#1}}}
+
+% 4. Arbitrary Graph Board Sites & Edges + Nine Men's Morris Preset
+\def\bgd@sat{(0,0)}\def\bgd@sshape{dot}\def\bgd@slbl{}
+\pgfqkeys{/bgd/site}{
+  at/.store in=\bgd@sat,
+  shape/.store in=\bgd@sshape,
+  label/.store in=\bgd@slbl}
+\def\bgd@place@coord#1#2{\coordinate (#2) at #1;}
+\def\bgd@draw@site#1#2{% #1=opts, #2=id
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@sat{(0,0)}\def\bgd@sshape{dot}\def\bgd@slbl{}%
+  \pgfqkeys{/bgd/site}{#1}%
+  \expandafter\bgd@place@coord\expandafter{\bgd@sat}{#2}%
+  \fill[black] (#2) circle (2.6pt);
+  \ifx\bgd@slbl\@empty\else
+    \node[bgd coord,below=4pt] at (#2) {\bgd@slbl};
+  \fi
+  \endgroup}
+\NewDocumentCommand\BoardSite{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@site{#1}{#2}}}{\bgd@draw@site{#1}{#2}}}
+
+\def\bgd@draw@edge#1#2#3{% #1=opts, #2=u, #3=v
+  \draw[draw=black,line width=1.0pt,#1] (#2) -- (#3);}
+\NewDocumentCommand\BoardEdge{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@edge{#1}{#2}{#3}}}{\bgd@draw@edge{#1}{#2}{#3}}}
+
+% Nine Men's Morris 24-node graph preset
+\def\bgd@draw@morris#1{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@gsize{0.78cm}%
+  \pgfqkeys{/bgd/board}{#1}%
+  \pgfmathsetlengthmacro{\bgd@u}{\bgd@gsize}%
+  \edef\bgd@mfill{\ifnum\bgd@dmono=1 white\else bg@wood!75\fi}%
+  \edef\bgd@mdraw{\ifnum\bgd@dmono=1 black\else bg@pitdraw\fi}%
+  \fill[fill=\bgd@mfill,draw=\bgd@mdraw,line width=1.1pt,rounded corners=4pt]
+    ({-0.65*\bgd@u},{-0.65*\bgd@u}) rectangle ({6.65*\bgd@u},{6.65*\bgd@u});
+  % Outer square (0,6)
+  \foreach \nm/\cx/\cy in {a1/0/0,d1/3/0,g1/6/0,a4/0/3,g4/6/3,a7/0/6,d7/3/6,g7/6/6,
+                           b2/1/1,d2/3/1,f2/5/1,b4/1/3,f4/5/3,b6/1/5,d6/3/5,f6/5/5,
+                           c3/2/2,d3/3/2,e3/4/2,c4/2/3,e4/4/3,c5/2/4,d5/3/4,e5/4/4}{%
+    \coordinate (\nm) at ({\cx*\bgd@u},{\cy*\bgd@u});
+  }%
+  \draw[black,line width=1.05pt] (a1) rectangle (g7) (b2) rectangle (f6) (c3) rectangle (e5);
+  \draw[black,line width=1.05pt] (d1)--(d3) (d5)--(d7) (a4)--(c4) (e4)--(g4);
+  \foreach \nm in {a1,d1,g1,a4,g4,a7,d7,g7,b2,d2,f2,b4,f4,b6,d6,f6,c3,d3,e3,c4,e4,c5,d5,e5}{%
+    \fill[black] (\nm) circle (2.6pt);
+  }%
+  \endgroup}
+\NewDocumentCommand\BoardMorris{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@morris{#1}}}{\bgd@draw@morris{#1}}}
+
+% 5. Mancala Pit & Store Board
+\def\bgd@draw@mancala#1{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@gcols{6}\def\bgd@gstores{1}%
+  \pgfqkeys{/bgd/board}{#1}%
+  \xdef\bgd@cols{\bgd@gcols}\gdef\bgd@rows{2}\gdef\bgd@gridkind{mancala}%
+  \pgfmathsetlengthmacro{\bgd@cs}{\bgd@cellsize}%
+  \pgfmathsetlengthmacro{\bgd@w}{(\bgd@gcols+2)*\bgd@cs+0.8*\bgd@cs}%
+  \edef\bgd@mcbg{\ifnum\bgd@dmono=1 white\else bg@wood\fi}%
+  \edef\bgd@mcdr{\ifnum\bgd@dmono=1 black\else bg@pitdraw\fi}%
+  \edef\bgd@mcpf{\ifnum\bgd@dmono=1 white\else bg@pitfill\fi}%
+  \fill[fill=\bgd@mcbg,draw=\bgd@mcdr,line width=1.3pt,rounded corners=14pt]
+    ({-1.45*\bgd@cs},{-0.65*\bgd@cs}) rectangle ({(\bgd@gcols+1.45)*\bgd@cs},{2.65*\bgd@cs});
+  % Stores SB (left) and SA (right)
+  \ifnum\bgd@gstores=1\relax
+    \node[rounded corners=12pt,minimum width={0.85*\bgd@cs},minimum height={2.3*\bgd@cs},
+      draw=\bgd@mcdr,fill=\bgd@mcpf,line width=0.95pt]
+      (SB) at ({-0.72*\bgd@cs},{1.0*\bgd@cs}) {};
+    \node[rounded corners=12pt,minimum width={0.85*\bgd@cs},minimum height={2.3*\bgd@cs},
+      draw=\bgd@mcdr,fill=\bgd@mcpf,line width=0.95pt]
+      (SA) at ({(\bgd@gcols+0.72)*\bgd@cs},{1.0*\bgd@cs}) {};
+  \fi
+  \foreach \c in {1,...,\bgd@gcols}{%
+    \node[circle,minimum size={0.78*\bgd@cs},
+      draw=\bgd@mcdr,fill=\bgd@mcpf,line width=0.9pt]
+      (A\c) at ({(\c-0.5)*\bgd@cs},{0.35*\bgd@cs}) {};
+    \node[circle,minimum size={0.78*\bgd@cs},
+      draw=\bgd@mcdr,fill=\bgd@mcpf,line width=0.9pt]
+      (B\c) at ({(\c-0.5)*\bgd@cs},{1.65*\bgd@cs}) {};
+    \edef\bgd@sida{\bgd@colletter{\c}1}\edef\bgd@sidb{\bgd@colletter{\c}2}%
+    \coordinate (\bgd@sida) at (A\c);
+    \coordinate (\bgd@sidb) at (B\c);
+  }%
+  \endgroup}
+\NewDocumentCommand\BoardMancala{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@mancala{#1}}}{\bgd@draw@mancala{#1}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Piece Placement, Ghost Pieces, and Paco Sako Two-Color Unions}
+%
+%    \begin{modeltexmanualcode}
+\def\bgd@plghost{0}\def\bgd@plgstyle{dashed}\def\bgd@plop{1}
+\def\bgd@plbg{}\def\bgd@plfg{}\def\bgd@pldr{}\def\bgd@plcnt{}\def\bgd@plscale{}\def\bgd@plrot{}
+\def\bgd@plsplit{diag}\def\bgd@plrest{}
+\pgfqkeys{/bgd/place}{
+  ghost/.default=dashed,
+  ghost/.code={\def\bgd@plghost{1}\def\bgd@plgstyle{#1}\def\bgd@plop{0.62}},
+  opacity/.store in=\bgd@plop,
+  count/.store in=\bgd@plcnt,
+  bg/.store in=\bgd@plbg,
+  fg/.store in=\bgd@plfg,
+  draw/.store in=\bgd@pldr,
+  scale/.store in=\bgd@plscale,
+  rotate/.store in=\bgd@plrot,
+  split/.store in=\bgd@plsplit,
+  .unknown/.code={\modeltex@appendopt\bgd@plrest{#1}}}
+
+\def\bgd@sh@box{box}\def\bgd@sh@simple{simple}\def\bgd@sh@seeds{seeds}
+\def\bgd@sp@vert{vert}\def\bgd@sp@horiz{horiz}
+
+\def\bgd@draw@piece#1#2#3{% #1=opts, #2=pieceId, #3=site
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@plghost{0}\def\bgd@plgstyle{dashed}\def\bgd@plop{1}%
+  \def\bgd@plbg{}\def\bgd@plfg{}\def\bgd@pldr{}\def\bgd@plcnt{}\def\bgd@plscale{}\def\bgd@plrot{}\def\bgd@plrest{}%
+  \pgfqkeys{/bgd/place}{#1}%
+  \@ifundefined{bgd@pc@#2@shape}{\PackageError{modeltex-boardgame}{Unknown piece `#2'}{}}{}%
+  \edef\bgd@sh{\csname bgd@pc@#2@shape\endcsname}%
+  \edef\bgd@usebg{\ifx\bgd@plbg\@empty\csname bgd@pc@#2@bg\endcsname\else\bgd@plbg\fi}%
+  \edef\bgd@usefg{\ifx\bgd@plfg\@empty\csname bgd@pc@#2@fg\endcsname\else\bgd@plfg\fi}%
+  \edef\bgd@usedr{\ifx\bgd@pldr\@empty\csname bgd@pc@#2@draw\endcsname\else\bgd@pldr\fi}%
+  \edef\bgd@usebgb{\csname bgd@pc@#2@bg2\endcsname}%
+  \edef\bgd@usesc{\ifx\bgd@plscale\@empty\csname bgd@pc@#2@scale\endcsname\else\bgd@plscale\fi}%
+  \edef\bgd@userot{\ifx\bgd@plrot\@empty\csname bgd@pc@#2@rot\endcsname\else\bgd@plrot\fi}%
+  \edef\bgd@usepl{\csname bgd@pc@#2@player\endcsname}%
+  % Monochrome preserves black-vs-white contrast cleanly
+  \ifnum\bgd@dmono=1\relax
+    \edef\bgd@tmpb{black}%
+    \ifx\bgd@usepl\bgd@tmpb
+      \def\bgd@usebg{black}\def\bgd@usefg{white}\def\bgd@usedr{black}%
+    \else
+      \def\bgd@usebg{white}\def\bgd@usefg{black}\def\bgd@usedr{black}%
+    \fi
+  \fi
+  \pgfmathsetlengthmacro{\bgd@sz}{0.68*\bgd@cellsize}%
+  \ifx\bgd@sh\bgd@sh@seeds
+    \edef\bgd@sdc{\ifnum\bgd@dmono=1 black\else bg@ink\fi}%
+    \node[font=\sffamily\bfseries\small,text=\bgd@sdc] at (#3) {\bgd@plcnt};
+  \else\ifx\bgd@sh\bgd@sh@simple
+    \edef\bgd@sdo{\noexpand\node[inner sep=1pt,text=\bgd@usefg,opacity=\bgd@plop,scale=\bgd@usesc,rotate=\bgd@userot\unexpanded\expandafter{\bgd@plrest}] at (#3)
+      {{\noexpand\csname bgd@pc@#2@font\noexpand\endcsname\noexpand\csname bgd@pc@#2@glyph\noexpand\endcsname}};}%
+    \bgd@sdo
+  \else
+    \edef\bgd@nshape{\ifx\bgd@sh\bgd@sh@box rectangle,rounded corners=2.5pt\else circle\fi}%
+    \edef\bgd@gopt{\ifnum\bgd@plghost=1 ,\bgd@plgstyle,fill opacity=0.45,text opacity=0.72\fi}%
+    \edef\bgd@do{\noexpand\node[\bgd@nshape,minimum size=\bgd@sz,inner sep=0.5pt,
+      draw=\bgd@usedr,fill=\bgd@usebg,text=\bgd@usefg,line width=1.0pt,
+      opacity=\bgd@plop\bgd@gopt,scale=\bgd@usesc,rotate=\bgd@userot\unexpanded\expandafter{\bgd@plrest}] at (#3)
+      {{\noexpand\csname bgd@pc@#2@font\noexpand\endcsname\noexpand\csname bgd@pc@#2@glyph\noexpand\endcsname}};}%
+    \bgd@do
+  \fi\fi
+  \endgroup}
+\NewDocumentCommand\BoardPiece{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@piece{#1}{#2}{#3}}}{\bgd@draw@piece{#1}{#2}{#3}}}
+
+% Paco Sako Two-Color Split Union (\BoardUnion[split=diag|vert|horiz]{pieceA}{pieceB}{site})
+\def\bgd@draw@union#1#2#3#4{% #1=opts, #2=pieceA, #3=pieceB, #4=site
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@plghost{0}\def\bgd@plgstyle{dashed}\def\bgd@plop{1}\def\bgd@plsplit{vert}\def\bgd@plrest{}%
+  \pgfqkeys{/bgd/place}{#1}%
+  \edef\bgd@bgA{\csname bgd@pc@#2@bg\endcsname}\edef\bgd@fgA{\csname bgd@pc@#2@fg\endcsname}\edef\bgd@plA{\csname bgd@pc@#2@player\endcsname}%
+  \edef\bgd@bgB{\csname bgd@pc@#3@bg\endcsname}\edef\bgd@fgB{\csname bgd@pc@#3@fg\endcsname}\edef\bgd@plB{\csname bgd@pc@#3@player\endcsname}%
+  \ifnum\bgd@dmono=1\relax
+    \edef\bgd@tmpb{black}%
+    \ifx\bgd@plA\bgd@tmpb\def\bgd@bgA{black}\def\bgd@fgA{white}\else\def\bgd@bgA{white}\def\bgd@fgA{black}\fi
+    \ifx\bgd@plB\bgd@tmpb\def\bgd@bgB{black}\def\bgd@fgB{white}\else\def\bgd@bgB{white}\def\bgd@fgB{black}\fi
+  \fi
+  \pgfmathsetlengthmacro{\bgd@rad}{0.37*\bgd@cellsize}%
+  \begin{scope}[shift={(#4)},opacity=\bgd@plop]
+    \begin{scope}
+      \clip (0,0) circle (\bgd@rad);
+      \fill[\bgd@bgA] (-\bgd@rad,-\bgd@rad) rectangle (0,\bgd@rad);
+      \fill[\bgd@bgB] (0,-\bgd@rad) rectangle (\bgd@rad,\bgd@rad);
+    \end{scope}
+    \edef\bgd@udr{draw=black,line width=1.05pt\ifnum\bgd@plghost=1 ,\bgd@plgstyle\fi}%
+    \expandafter\draw\expandafter[\bgd@udr] (0,0) circle (\bgd@rad);
+    \draw[draw=black,line width=0.6pt] (0,-\bgd@rad) -- (0,\bgd@rad);
+    \node[inner sep=0pt,text=\bgd@fgA,font=\scriptsize] at ({-0.46*\bgd@rad},0)
+      {{\csname bgd@pc@#2@font\endcsname\csname bgd@pc@#2@glyph\endcsname}};
+    \node[inner sep=0pt,text=\bgd@fgB,font=\scriptsize] at ({0.46*\bgd@rad},0)
+      {{\csname bgd@pc@#3@font\endcsname\csname bgd@pc@#3@glyph\endcsname}};
+  \end{scope}
+  \endgroup}
+\NewDocumentCommand\BoardUnion{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@union{#1}{#2}{#3}{#4}}}{\bgd@draw@union{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Generalized FEN Position Parser (\cs{BoardPosition})}
+%
+% Parses standard Chess FEN (\texttt{4K3/...}), Go intersection FEN, braced
+% multi-char piece IDs (\texttt{\{wK\}}), Paco Sako unions (\texttt{\{R+n\}}),
+% and comma-separated Mancala seed counts (\texttt{mode=counts}).
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\int_new:N \l__bgd_row_int
+\int_new:N \l__bgd_col_int
+\seq_new:N \l__bgd_ranks_seq
+\seq_new:N \l__bgd_cells_seq
+\tl_new:N \l__bgd_mode_tl
+\tl_new:N \l__bgd_pA_tl
+\tl_new:N \l__bgd_pB_tl
+
+\keys_define:nn {bgd/pos}
+  {
+    mode .tl_set:N = \l__bgd_mode_tl,
+    mode .initial:n = {fen}
+  }
+
+\cs_new_protected:Npn \bgd_resolve_code:nN #1#2
+  {
+    \cs_if_exist:cTF {bgd@code@#1}
+      { \tl_set:Nx #2 {\use:c {bgd@code@#1}} }
+      { \tl_set:Nn #2 {#1} }
+  }
+
+\cs_new_protected:Npn \bgd_place_token:nn #1#2 % #1=token, #2=site
+  {
+    \tl_if_in:nnTF {#1} {+}
+      {
+        \seq_set_split:Nnn \l_tmpb_seq {+} {#1}
+        \bgd_resolve_code:nN {\seq_item:Nn \l_tmpb_seq {1}} \l__bgd_pA_tl
+        \bgd_resolve_code:nN {\seq_item:Nn \l_tmpb_seq {2}} \l__bgd_pB_tl
+        \use:x { \exp_not:N \bgd@draw@union {} {\l__bgd_pA_tl} {\l__bgd_pB_tl} {#2} }
+      }
+      {
+        \bgd_resolve_code:nN {#1} \l__bgd_pA_tl
+        \use:x { \exp_not:N \bgd@draw@piece {} {\l__bgd_pA_tl} {#2} }
+      }
+  }
+
+\cs_new_protected:Npn \bgd_parse_fen_rank:n #1
+  {
+    \int_set:Nn \l__bgd_col_int {1}
+    \tl_map_inline:nn {#1}
+      {
+        \regex_match:nnTF {\A [0-9]+ \Z} {##1}
+          { \int_add:Nn \l__bgd_col_int {##1} }
+          {
+            \tl_if_eq:nnTF {##1} {.}
+              { \int_incr:N \l__bgd_col_int }
+              {
+                \tl_set:Nx \l_tmpa_tl {\bgd_col_letter:n {\l__bgd_col_int} \int_use:N \l__bgd_row_int}
+                \bgd_place_token:nn {##1} {\l_tmpa_tl}
+                \int_incr:N \l__bgd_col_int
+              }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \bgd_parse_counts_rank:n #1
+  {
+    \int_set:Nn \l__bgd_col_int {1}
+    \seq_set_split:Nnn \l__bgd_cells_seq {,} {#1}
+    \seq_map_inline:Nn \l__bgd_cells_seq
+      {
+        \tl_set:Nx \l_tmpa_tl {\bgd_col_letter:n {\l__bgd_col_int} \int_use:N \l__bgd_row_int}
+        \node[font=\sffamily\bfseries\small,text=black] at (\l_tmpa_tl) {##1};
+        \int_incr:N \l__bgd_col_int
+      }
+  }
+
+\cs_new_protected:Npn \bgd_render_position:nn #1#2
+  {
+    \group_begin:
+    \tl_set:Nn \l__bgd_mode_tl {fen}
+    \keys_set:nn {bgd/pos} {#1}
+    \int_set:Nn \l__bgd_row_int {\bgd@rows}
+    \seq_set_split:Nnn \l__bgd_ranks_seq {/} {#2}
+    \seq_map_inline:Nn \l__bgd_ranks_seq
+      {
+        \str_if_eq:VnTF \l__bgd_mode_tl {counts}
+          { \bgd_parse_counts_rank:n {##1} }
+          { \bgd_parse_fen_rank:n {##1} }
+        \int_decr:N \l__bgd_row_int
+      }
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@render@pos \bgd_render_position:nn
+\ExplSyntaxOff
+\NewDocumentCommand\BoardPosition{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@render@pos{#1}{#2}}}{\bgd@render@pos{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Highlights, Turned Move Arrows (\cs{BoardMove}), and Multi-Hop Chains (\cs{BoardChain})}
+%
+%    \begin{modeltexmanualcode}
+\def\bgd@hlcol{bg@hl}
+\pgfqkeys{/bgd/hl}{color/.store in=\bgd@hlcol}
+\def\bgd@draw@hl#1#2{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@hlcol{bg@hl}%
+  \pgfqkeys{/bgd/hl}{#1}%
+  \pgfmathsetlengthmacro{\bgd@r}{0.43*\bgd@cellsize}%
+  \edef\bgd@hlc{\ifnum\bgd@dmono=1 black\else\bgd@hlcol\fi}%
+  \draw[draw=\bgd@hlc,line width=1.4pt,dashed] (#2) circle (\bgd@r);
+  \endgroup}
+\NewDocumentCommand\BoardHighlight{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@hl{#1}{#2}}}{\bgd@draw@hl{#1}{#2}}}
+
+\def\bgd@mkind{move}\def\bgd@mroute{straight}\def\bgd@mrad{6pt}
+\def\bgd@mlbl{}\def\bgd@mcol{}\def\bgd@mvia{}\def\bgd@mrest{}
+\pgfqkeys{/bgd/move}{
+  kind/.store in=\bgd@mkind,
+  route/.store in=\bgd@mroute,
+  turn radius/.store in=\bgd@mrad,
+  label/.store in=\bgd@mlbl,
+  color/.store in=\bgd@mcol,
+  via/.store in=\bgd@mvia,
+  .unknown/.code={\modeltex@appendopt\bgd@mrest{#1}}}
+\def\bgd@mk@move{draw=bg@move}
+\def\bgd@mk@capture{draw=bg@capture}
+\def\bgd@mk@union{draw=bg@union,double,double distance=0.8pt}
+\def\bgd@mk@threat{draw=bg@threat,dashed}
+\def\bgd@rt@hv{hv}\def\bgd@rt@vh{vh}\def\bgd@rt@hvh{hvh}\def\bgd@rt@vhv{vhv}
+
+\def\bgd@draw@move#1#2#3{% #1=opts, #2=from, #3=to
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@mkind{move}\def\bgd@mroute{straight}\def\bgd@mrad{6pt}%
+  \def\bgd@mlbl{}\def\bgd@mcol{}\def\bgd@mvia{}\def\bgd@mrest{}%
+  \pgfqkeys{/bgd/move}{#1}%
+  \@ifundefined{bgd@mk@\bgd@mkind}{\PackageError{modeltex-boardgame}{Unknown move kind `\bgd@mkind'}{}}{}%
+  \edef\bgd@ksty{\csname bgd@mk@\bgd@mkind\endcsname}%
+  \pgfmathsetlengthmacro{\bgd@sha}{0.28*\bgd@cellsize}%
+  \pgfmathsetlengthmacro{\bgd@shb}{0.36*\bgd@cellsize}%
+  \edef\bgd@opts{bgd move arrow,shorten <=\bgd@sha,shorten >=\bgd@shb,\bgd@ksty,rounded corners=\bgd@mrad%
+    \ifnum\bgd@dmono=1 ,draw=black\else\ifx\bgd@mcol\@empty\else,draw=\bgd@mcol\fi\fi
+    \unexpanded\expandafter{\bgd@mrest}}%
+  \ifx\bgd@mlbl\@empty
+    \def\bgd@lnode{}%
+  \else
+    \edef\bgd@lnode{node[bgd edge label\ifnum\bgd@dmono=1 ,text=black\fi,pos=0.5] {\unexpanded\expandafter{\bgd@mlbl}}}%
+  \fi
+  \ifx\bgd@mroute\bgd@rt@hv
+    \edef\bgd@do{\noexpand\draw[\unexpanded\expandafter{\bgd@opts}] (#2.center) -| \unexpanded\expandafter{\bgd@lnode} (#3.center);}%
+  \else\ifx\bgd@mroute\bgd@rt@vh
+    \edef\bgd@do{\noexpand\draw[\unexpanded\expandafter{\bgd@opts}] (#2.center) |- \unexpanded\expandafter{\bgd@lnode} (#3.center);}%
+  \else\ifx\bgd@mroute\bgd@rt@hvh
+    \coordinate (bgd@mid) at ($(#2.center)!0.5!(#3.center)$);
+    \edef\bgd@do{\noexpand\draw[\unexpanded\expandafter{\bgd@opts}] (#2.center) -- (#2.center -| bgd@mid) -- \unexpanded\expandafter{\bgd@lnode} (#3.center -| bgd@mid) -- (#3.center);}%
+  \else\ifx\bgd@mroute\bgd@rt@vhv
+    \coordinate (bgd@mid) at ($(#2.center)!0.5!(#3.center)$);
+    \edef\bgd@do{\noexpand\draw[\unexpanded\expandafter{\bgd@opts}] (#2.center) -- (#2.center |- bgd@mid) -- \unexpanded\expandafter{\bgd@lnode} (#3.center |- bgd@mid) -- (#3.center);}%
+  \else
+    \edef\bgd@do{\noexpand\draw[\unexpanded\expandafter{\bgd@opts}] (#2.center) to \unexpanded\expandafter{\bgd@lnode} (#3.center);}%
+  \fi\fi\fi\fi
+  \bgd@do
+  \endgroup}
+\NewDocumentCommand\BoardMove{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@move{#1}{#2}{#3}}}{\bgd@draw@move{#1}{#2}{#3}}}
+
+\ExplSyntaxOn
+\int_new:N \l__bgd_step_int
+\tl_new:N \l__bgd_prev_tl
+\cs_new_protected:Npn \bgd_draw_chain:nn #1#2
+  {
+    \group_begin:
+    \tl_clear:N \l__bgd_prev_tl
+    \int_zero:N \l__bgd_step_int
+    \clist_map_inline:nn {#2}
+      {
+        \tl_if_empty:NF \l__bgd_prev_tl
+          {
+            \int_incr:N \l__bgd_step_int
+            \use:x { \exp_not:N \bgd@draw@move {#1,label={\int_use:N \l__bgd_step_int}} {\l__bgd_prev_tl} {##1} }
+          }
+        \tl_set:Nn \l__bgd_prev_tl {##1}
+      }
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@draw@chain \bgd_draw_chain:nn
+\ExplSyntaxOff
+\NewDocumentCommand\BoardChain{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@chain{#1}{#2}}}{\bgd@draw@chain{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Imported Map Background (\cs{BoardBackground}), Terrain Tiles (\cs{BoardTerrain}), and Paths (\cs{BoardPath})}
+%
+%    \begin{modeltexmanualcode}
+\def\bgd@bgw{}\def\bgd@bgh{}\def\bgd@bgop{1}\def\bgd@bgat{}\def\bgd@bglight{0}
+\def\bgd@bgdark{0}\def\bgd@bgtint{}\def\bgd@bgtintop{0.25}\def\bgd@bgrot{0}\def\bgd@bgsc{1}
+\def\bgd@bgtrim{}\def\bgd@bgclip{0}\def\bgd@bgrest{}
+\pgfqkeys{/bgd/bgimg}{
+  width/.store in=\bgd@bgw,
+  height/.store in=\bgd@bgh,
+  opacity/.store in=\bgd@bgop,
+  lighten/.store in=\bgd@bglight,
+  darken/.store in=\bgd@bgdark,
+  tint/.store in=\bgd@bgtint,
+  tint opacity/.store in=\bgd@bgtintop,
+  rotate/.store in=\bgd@bgrot,
+  scale/.store in=\bgd@bgsc,
+  trim/.store in=\bgd@bgtrim,
+  clip/.code={\def\bgd@bgclip{1}},
+  at/.store in=\bgd@bgat,
+  .unknown/.code={\modeltex@appendopt\bgd@bgrest{#1}}}
+\def\bgd@draw@bgimg#1#2{% #1=opts, #2=filename
+  \begingroup
+  \def\bgd@bgw{}\def\bgd@bgh{}\def\bgd@bgop{1}\def\bgd@bgat{}\def\bgd@bglight{0}%
+  \def\bgd@bgdark{0}\def\bgd@bgtint{}\def\bgd@bgtintop{0.25}\def\bgd@bgrot{0}\def\bgd@bgsc{1}%
+  \def\bgd@bgtrim{}\def\bgd@bgclip{0}\def\bgd@bgrest{}%
+  \pgfqkeys{/bgd/bgimg}{#1}%
+  \begin{pgfonlayer}{background}
+    \ifx\bgd@bgat\@empty
+      \coordinate (bgd@bgpos) at (current bounding box.center);
+    \else
+      \expandafter\bgd@place@coord\expandafter{\bgd@bgat}{bgd@bgpos}%
+    \fi
+    \edef\bgd@gopts{%
+      \ifx\bgd@bgw\@empty\else width=\bgd@bgw,\fi
+      \ifx\bgd@bgh\@empty\else height=\bgd@bgh,\fi
+      \ifx\bgd@bgtrim\@empty\else trim=\bgd@bgtrim,\fi
+      \ifnum\bgd@bgclip=1 clip,\fi
+      keepaspectratio}%
+    \node[inner sep=0pt,opacity=\bgd@bgop,rotate=\bgd@bgrot,scale=\bgd@bgsc] (bgd@imgnode) at (bgd@bgpos)
+      {\expandafter\includegraphics\expandafter[\bgd@gopts]{#2}};
+    \ifdim\bgd@bglight pt>0pt\relax
+      \fill[white,fill opacity=\bgd@bglight] (bgd@imgnode.south west) rectangle (bgd@imgnode.north east);
+    \fi
+    \ifdim\bgd@bgdark pt>0pt\relax
+      \fill[black,fill opacity=\bgd@bgdark] (bgd@imgnode.south west) rectangle (bgd@imgnode.north east);
+    \fi
+    \ifx\bgd@bgtint\@empty\else
+      \fill[\bgd@bgtint,fill opacity=\bgd@bgtintop] (bgd@imgnode.south west) rectangle (bgd@imgnode.north east);
+    \fi
+  \end{pgfonlayer}
+  \endgroup}
+\NewDocumentCommand\BoardBackground{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@bgimg{#1}{#2}}}{\bgd@draw@bgimg{#1}{#2}}}
+
+% Terrain backgrounds for square cells and hex tiles
+\def\bgd@ttype{forest}\def\bgd@tfill{}\def\bgd@tdraw{}
+\pgfqkeys{/bgd/terrain}{
+  type/.store in=\bgd@ttype,
+  fill/.store in=\bgd@tfill,
+  draw/.store in=\bgd@tdraw}
+\def\bgd@gk@hex{hex}
+
+\def\bgd@draw@terrain@one#1{% #1=site
+  \begin{scope}[shift={(#1)}]
+    \ifx\bgd@gridkind\bgd@gk@hex
+      \pgfmathsetlengthmacro{\bgd@tr}{\bgd@hexrad}%
+      \pgfmathsetlengthmacro{\bgd@tu}{0.52*\bgd@hexrad}%
+      \path[clip] (90:\bgd@tr) -- (150:\bgd@tr) -- (210:\bgd@tr) -- (270:\bgd@tr) -- (330:\bgd@tr) -- (30:\bgd@tr) -- cycle;
+      \fill[\bgd@usefill] (90:\bgd@tr) -- (150:\bgd@tr) -- (210:\bgd@tr) -- (270:\bgd@tr) -- (330:\bgd@tr) -- (30:\bgd@tr) -- cycle;
+    \else
+      \pgfmathsetlengthmacro{\bgd@tr}{0.5*\bgd@cellsize}%
+      \pgfmathsetlengthmacro{\bgd@tu}{0.38*\bgd@cellsize}%
+      \path[clip] (-\bgd@tr,-\bgd@tr) rectangle (\bgd@tr,\bgd@tr);
+      \fill[\bgd@usefill] (-\bgd@tr,-\bgd@tr) rectangle (\bgd@tr,\bgd@tr);
+    \fi
+    % Motif dispatch
+    \@ifundefined{bgd@tmotif@\bgd@ttype}{}{\csname bgd@tmotif@\bgd@ttype\endcsname}%
+    % Re-stroke tile border cleanly
+    \ifx\bgd@gridkind\bgd@gk@hex
+      \draw[draw=\bgd@tborder,line width=0.65pt]
+        (90:\bgd@tr) -- (150:\bgd@tr) -- (210:\bgd@tr) -- (270:\bgd@tr) -- (330:\bgd@tr) -- (30:\bgd@tr) -- cycle;
+    \else
+      \draw[draw=\bgd@tborder,line width=0.5pt] (-\bgd@tr,-\bgd@tr) rectangle (\bgd@tr,\bgd@tr);
+    \fi
+  \end{scope}}
+
+% Terrain motif definitions (using unit \bgd@tu and ink \bgd@useink)
+\def\bgd@tmotif@clear{}
+\def\bgd@tmotif@plains{}
+\def\bgd@tmotif@forest{%
+  \foreach \tx/\ty in {-0.55/0.25, 0.50/0.30, -0.10/-0.45}{%
+    \fill[\bgd@useink] ({\tx*\bgd@tu},{(\ty+0.36)*\bgd@tu}) -- ({(\tx-0.26)*\bgd@tu},{(\ty-0.12)*\bgd@tu}) -- ({(\tx+0.26)*\bgd@tu},{(\ty-0.12)*\bgd@tu}) -- cycle;
+    \draw[\bgd@useink,line width=0.9pt] ({\tx*\bgd@tu},{(\ty-0.12)*\bgd@tu}) -- ({\tx*\bgd@tu},{(\ty-0.30)*\bgd@tu});
+  }}
+\let\bgd@tmotif@woods\bgd@tmotif@forest
+\def\bgd@tmotif@hills{%
+  \draw[\bgd@useink,line width=0.85pt] ({-0.9*\bgd@tu},{-0.15*\bgd@tu}) to[out=55,in=125] ({0.25*\bgd@tu},{-0.15*\bgd@tu});
+  \draw[\bgd@useink,line width=0.85pt] ({-0.2*\bgd@tu},{-0.45*\bgd@tu}) to[out=55,in=125] ({0.95*\bgd@tu},{-0.45*\bgd@tu});
+  \draw[\bgd@useink,line width=0.7pt] ({-0.55*\bgd@tu},{0.35*\bgd@tu}) to[out=55,in=125] ({0.55*\bgd@tu},{0.35*\bgd@tu});}
+\def\bgd@tmotif@mountain{%
+  \fill[\bgd@useink!75] ({-0.95*\bgd@tu},{-0.55*\bgd@tu}) -- ({-0.20*\bgd@tu},{0.68*\bgd@tu}) -- ({0.55*\bgd@tu},{-0.55*\bgd@tu}) -- cycle;
+  \fill[white] ({-0.20*\bgd@tu},{0.68*\bgd@tu}) -- ({-0.44*\bgd@tu},{0.28*\bgd@tu}) -- ({0.04*\bgd@tu},{0.28*\bgd@tu}) -- cycle;
+  \fill[\bgd@useink] ({-0.15*\bgd@tu},{-0.55*\bgd@tu}) -- ({0.45*\bgd@tu},{0.45*\bgd@tu}) -- ({1.02*\bgd@tu},{-0.55*\bgd@tu}) -- cycle;
+  \fill[white] ({0.45*\bgd@tu},{0.45*\bgd@tu}) -- ({0.27*\bgd@tu},{0.14*\bgd@tu}) -- ({0.63*\bgd@tu},{0.14*\bgd@tu}) -- cycle;}
+\def\bgd@tmotif@water{%
+  \foreach \wy in {-0.45, 0.0, 0.45}{%
+    \draw[\bgd@useink,line width=0.75pt]
+      ({-0.85*\bgd@tu},{\wy*\bgd@tu}) sin ({-0.42*\bgd@tu},{(\wy+0.13)*\bgd@tu})
+      cos (0,{\wy*\bgd@tu}) sin ({0.42*\bgd@tu},{(\wy-0.13)*\bgd@tu}) cos ({0.85*\bgd@tu},{\wy*\bgd@tu});
+  }}
+\let\bgd@tmotif@sea\bgd@tmotif@water
+\let\bgd@tmotif@river\bgd@tmotif@water
+\def\bgd@tmotif@swamp{%
+  \foreach \sy in {-0.40, 0.10, 0.50}{%
+    \draw[\bgd@useink,line width=0.65pt,dashed] ({-0.85*\bgd@tu},{\sy*\bgd@tu}) -- ({0.85*\bgd@tu},{\sy*\bgd@tu});
+  }
+  \foreach \rx/\ry in {-0.45/-0.35, 0.35/0.12}{%
+    \draw[\bgd@useink,line width=0.75pt] ({\rx*\bgd@tu},{\ry*\bgd@tu}) -- ({(\rx-0.14)*\bgd@tu},{(\ry+0.36)*\bgd@tu})
+      ({\rx*\bgd@tu},{\ry*\bgd@tu}) -- ({\rx*\bgd@tu},{(\ry+0.42)*\bgd@tu})
+      ({\rx*\bgd@tu},{\ry*\bgd@tu}) -- ({(\rx+0.14)*\bgd@tu},{(\ry+0.36)*\bgd@tu});
+  }}
+\let\bgd@tmotif@marsh\bgd@tmotif@swamp
+\def\bgd@tmotif@desert{%
+  \draw[\bgd@useink!75,line width=0.7pt] ({-0.9*\bgd@tu},{0.2*\bgd@tu}) to[out=25,in=155] ({0.9*\bgd@tu},{0.2*\bgd@tu});
+  \draw[\bgd@useink!75,line width=0.7pt] ({-0.8*\bgd@tu},{-0.35*\bgd@tu}) to[out=25,in=155] ({0.8*\bgd@tu},{-0.35*\bgd@tu});
+  \foreach \dx/\dy in {-0.5/0.55, 0.25/0.5, -0.35/-0.05, 0.55/-0.1, 0.0/-0.6}{%
+    \fill[\bgd@useink] ({\dx*\bgd@tu},{\dy*\bgd@tu}) circle (0.7pt);
+  }}
+\def\bgd@tmotif@city{%
+  \foreach \hx/\hy in {-0.48/-0.12, 0.16/-0.18, -0.14/0.30}{%
+    \fill[white,draw=\bgd@useink,line width=0.65pt] ({\hx*\bgd@tu},{\hy*\bgd@tu}) rectangle ({(\hx+0.36)*\bgd@tu},{(\hy+0.30)*\bgd@tu});
+    \fill[\bgd@useink] ({(\hx-0.05)*\bgd@tu},{(\hy+0.30)*\bgd@tu}) -- ({(\hx+0.18)*\bgd@tu},{(\hy+0.52)*\bgd@tu}) -- ({(\hx+0.41)*\bgd@tu},{(\hy+0.30)*\bgd@tu}) -- cycle;
+  }}
+\let\bgd@tmotif@town\bgd@tmotif@city
+\def\bgd@tmotif@fortress{%
+  \fill[white,draw=\bgd@useink,line width=0.8pt] ({-0.68*\bgd@tu},{-0.45*\bgd@tu}) rectangle ({0.68*\bgd@tu},{0.22*\bgd@tu});
+  \foreach \cx in {-0.68, -0.26, 0.16, 0.50}{%
+    \fill[\bgd@useink] ({\cx*\bgd@tu},{0.22*\bgd@tu}) rectangle ({(\cx+0.18)*\bgd@tu},{0.44*\bgd@tu});
+  }
+  \fill[\bgd@useink] ({-0.18*\bgd@tu},{-0.45*\bgd@tu}) -- ({-0.18*\bgd@tu},{-0.12*\bgd@tu})
+    arc[start angle=180,end angle=0,radius={0.18*\bgd@tu}] -- ({0.18*\bgd@tu},{-0.45*\bgd@tu}) -- cycle;}
+\let\bgd@tmotif@castle\bgd@tmotif@fortress
+
+% Default terrain fills & inks
+\def\bgd@tdef@clear@f{bg@tclear}\def\bgd@tdef@clear@i{bg@ink}
+\def\bgd@tdef@plains@f{bg@tclear}\def\bgd@tdef@plains@i{bg@ink}
+\def\bgd@tdef@forest@f{bg@tforest}\def\bgd@tdef@forest@i{bg@tforestink}
+\def\bgd@tdef@woods@f{bg@tforest}\def\bgd@tdef@woods@i{bg@tforestink}
+\def\bgd@tdef@hills@f{bg@thills}\def\bgd@tdef@hills@i{bg@thillsink}
+\def\bgd@tdef@mountain@f{bg@tmountain}\def\bgd@tdef@mountain@i{bg@tmountainink}
+\def\bgd@tdef@water@f{bg@twater}\def\bgd@tdef@water@i{bg@twaterink}
+\def\bgd@tdef@sea@f{bg@twater}\def\bgd@tdef@sea@i{bg@twaterink}
+\def\bgd@tdef@river@f{bg@twater}\def\bgd@tdef@river@i{bg@twaterink}
+\def\bgd@tdef@swamp@f{bg@tswamp}\def\bgd@tdef@swamp@i{bg@tswampink}
+\def\bgd@tdef@marsh@f{bg@tswamp}\def\bgd@tdef@marsh@i{bg@tswampink}
+\def\bgd@tdef@desert@f{bg@tdesert}\def\bgd@tdef@desert@i{bg@tdesertink}
+\def\bgd@tdef@city@f{bg@tcity}\def\bgd@tdef@city@i{bg@tcityink}
+\def\bgd@tdef@town@f{bg@tcity}\def\bgd@tdef@town@i{bg@tcityink}
+\def\bgd@tdef@fortress@f{bg@tfort}\def\bgd@tdef@fortress@i{bg@tfortink}
+\def\bgd@tdef@castle@f{bg@tfort}\def\bgd@tdef@castle@i{bg@tfortink}
+
+\def\bgd@draw@terrain#1#2{% #1=opts, #2=clist of sites
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@ttype{forest}\def\bgd@tfill{}\def\bgd@tdraw{}%
+  \pgfqkeys{/bgd/terrain}{#1}%
+  \edef\bgd@usefill{\ifnum\bgd@dmono=1 white\else\ifx\bgd@tfill\@empty\@ifundefined{bgd@tdef@\bgd@ttype @f}{bg@tclear}{\csname bgd@tdef@\bgd@ttype @f\endcsname}\else\bgd@tfill\fi\fi}%
+  \edef\bgd@useink{\ifnum\bgd@dmono=1 black\else\ifx\bgd@tdraw\@empty\@ifundefined{bgd@tdef@\bgd@ttype @i}{bg@ink}{\csname bgd@tdef@\bgd@ttype @i\endcsname}\else\bgd@tdraw\fi\fi}%
+  \edef\bgd@tborder{\ifnum\bgd@dmono=1 black\else bg@ink!65\fi}%
+  \foreach \bgd@ts in {#2}{\bgd@draw@terrain@one{\bgd@ts}}%
+  \endgroup}
+\NewDocumentCommand\BoardTerrain{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@terrain{#1}{#2}}}{\bgd@draw@terrain{#1}{#2}}}
+
+% Board paths (roads, railways, rivers connecting site centers)
+\def\bgd@pkind{road}\def\bgd@pcol{}
+\pgfqkeys{/bgd/path}{
+  kind/.store in=\bgd@pkind,
+  color/.store in=\bgd@pcol}
+\def\bgd@pk@rail{rail}\def\bgd@pk@river{river}
+\def\bgd@draw@path#1#2{% #1=opts, #2=clist of sites
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@pkind{road}\def\bgd@pcol{}%
+  \pgfqkeys{/bgd/path}{#1}%
+  \def\bgd@prev{}%
+  \foreach \bgd@ps in {#2}{%
+    \ifx\bgd@prev\@empty\else
+      \ifx\bgd@pkind\bgd@pk@river
+        \edef\bgd@pc{\ifnum\bgd@dmono=1 black!65\else\ifx\bgd@pcol\@empty bg@triver\else\bgd@pcol\fi\fi}%
+        \draw[\bgd@pc,line width=3.2pt,line cap=round,line join=round] (\bgd@prev.center) -- (\bgd@ps.center);
+      \else\ifx\bgd@pkind\bgd@pk@rail
+        \edef\bgd@pc{\ifnum\bgd@dmono=1 black\else\ifx\bgd@pcol\@empty bg@ink\else\bgd@pcol\fi\fi}%
+        \draw[\bgd@pc,line width=1.4pt] (\bgd@prev.center) -- (\bgd@ps.center);
+        \draw[\bgd@pc,line width=3.2pt,dash pattern=on 1pt off 3.5pt] (\bgd@prev.center) -- (\bgd@ps.center);
+      \else
+        \edef\bgd@pc{\ifnum\bgd@dmono=1 black!75\else\ifx\bgd@pcol\@empty bg@troad\else\bgd@pcol\fi\fi}%
+        \draw[\bgd@pc,line width=2.8pt,line cap=round] (\bgd@prev.center) -- (\bgd@ps.center);
+        \draw[white,line width=0.6pt,dashed] (\bgd@prev.center) -- (\bgd@ps.center);
+      \fi\fi
+    \fi
+    \xdef\bgd@prev{\bgd@ps}%
+  }%
+  \endgroup}
+\NewDocumentCommand\BoardPath{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@path{#1}{#2}}}{\bgd@draw@path{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{NATO APP-6 Military Symbology (\cs{BoardNATOIcon}) and Wargame Counters (\cs{BoardCounter})}
+%
+%    \begin{modeltexmanualcode}
+% Draw NATO APP-6 icon inside box (-\w,-\h) .. (+\w,+\h) with ink \bgd@nink
+\def\bgd@nato@infantry#1#2{%
+  \draw[\bgd@nink,line width=0.75pt] (-#1,-#2) -- (#1,#2) (-#1,#2) -- (#1,-#2);}
+\def\bgd@nato@motorized#1#2{%
+  \bgd@nato@infantry{#1}{#2}%
+  \draw[\bgd@nink,line width=0.75pt] (0,-#2) -- (0,#2);}
+\def\bgd@nato@armor#1#2{%
+  \draw[\bgd@nink,line width=0.8pt,rounded corners={0.48*#2}] ({-0.68*#1},{-0.52*#2}) rectangle ({0.68*#1},{0.52*#2});}
+\def\bgd@nato@mechanized#1#2{%
+  \bgd@nato@infantry{#1}{#2}\bgd@nato@armor{#1}{#2}}
+\def\bgd@nato@recon#1#2{%
+  \draw[\bgd@nink,line width=0.8pt] (-#1,-#2) -- (#1,#2);}
+\let\bgd@nato@cavalry\bgd@nato@recon
+\def\bgd@nato@armoredrecon#1#2{%
+  \bgd@nato@recon{#1}{#2}\bgd@nato@armor{#1}{#2}}
+\def\bgd@nato@airborne#1#2{%
+  \bgd@nato@infantry{#1}{#2}%
+  \draw[\bgd@nink,line width=0.75pt] ({-0.55*#1},{-0.62*#2}) to[out=55,in=125] (0,{-0.62*#2}) to[out=55,in=125] ({0.55*#1},{-0.62*#2});}
+\def\bgd@nato@artillery#1#2{%
+  \fill[\bgd@nink] (0,0) circle ({0.36*#2});}
+\def\bgd@nato@spartillery#1#2{%
+  \bgd@nato@armor{#1}{#2}\bgd@nato@artillery{#1}{#2}}
+\def\bgd@nato@antitank#1#2{%
+  \draw[\bgd@nink,line width=0.8pt] (-#1,-#2) -- (0,#2) -- (#1,-#2);}
+\def\bgd@nato@airdefense#1#2{%
+  \draw[\bgd@nink,line width=0.8pt] (-#1,-#2) to[out=70,in=110] (#1,-#2);}
+\def\bgd@nato@engineer#1#2{%
+  \draw[\bgd@nink,line width=0.85pt] ({-0.62*#1},{-0.45*#2}) -- ({-0.62*#1},{0.45*#2}) -- ({0.62*#1},{0.45*#2}) -- ({0.62*#1},{-0.45*#2})
+    (0,{0.45*#2}) -- (0,{-0.45*#2});}
+\def\bgd@nato@helicopter#1#2{%
+  \fill[\bgd@nink] ({-0.65*#1},{-0.45*#2}) -- ({-0.65*#1},{0.45*#2}) -- (0,0) -- cycle;
+  \fill[\bgd@nink] ({0.65*#1},{-0.45*#2}) -- ({0.65*#1},{0.45*#2}) -- (0,0) -- cycle;}
+\def\bgd@nato@aviation#1#2{%
+  \draw[\bgd@nink,line width=0.8pt] ({-0.65*#1},0) to[out=60,in=120] (0,0) to[out=-60,in=-120] ({0.65*#1},0)
+    to[out=120,in=60] (0,0) to[out=-120,in=-60] ({-0.65*#1},0);}
+\def\bgd@nato@naval#1#2{%
+  \draw[\bgd@nink,line width=0.8pt] (0,{0.55*#2}) -- (0,{-0.55*#2}) ({-0.38*#1},{0.25*#2}) -- ({0.38*#1},{0.25*#2})
+    ({-0.50*#1},{-0.22*#2}) to[out=-75,in=-105] ({0.50*#1},{-0.22*#2});}
+\def\bgd@nato@carrier#1#2{%
+  \fill[\bgd@nink] ({-0.52*#1},{0.42*#2}) -- ({0.52*#1},{0.42*#2}) -- (0,{-0.48*#2}) -- cycle;}
+\def\bgd@nato@submarine#1#2{%
+  \fill[\bgd@nink] ({-0.62*#1},{-0.18*#2}) -- ({-0.42*#1},{0.14*#2}) -- ({-0.14*#1},{0.14*#2}) -- ({-0.14*#1},{0.44*#2})
+    -- ({0.14*#1},{0.44*#2}) -- ({0.14*#1},{0.14*#2}) -- ({0.42*#1},{0.14*#2}) -- ({0.62*#1},{-0.18*#2})
+    -- ({0.42*#1},{-0.42*#2}) -- ({-0.42*#1},{-0.42*#2}) -- cycle;}
+\def\bgd@nato@amphibious#1#2{%
+  \draw[\bgd@nink,line width=0.8pt] (-#1,0) sin ({-0.5*#1},{0.35*#2}) cos (0,0) sin ({0.5*#1},{-0.35*#2}) cos (#1,0);}
+\def\bgd@nato@destroyer#1#2{%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{5.2}{5.2}\selectfont] at (0,0) {DD};}
+\def\bgd@nato@cruiser#1#2{%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{5.2}{5.2}\selectfont] at (0,0) {CC};}
+\def\bgd@nato@battleship#1#2{%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{5.2}{5.2}\selectfont] at (0,0) {BB};}
+\def\bgd@nato@frigate#1#2{%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{5.2}{5.2}\selectfont] at (0,0) {FF};}
+\def\bgd@nato@fixedwing#1#2{%
+  \fill[\bgd@nink] ({-0.58*#1},0) .. controls ({-0.58*#1},{0.42*#2}) and ({-0.12*#1},{0.32*#2}) .. (0,0)
+    .. controls ({0.12*#1},{0.32*#2}) and ({0.58*#1},{0.42*#2}) .. ({0.58*#1},0)
+    .. controls ({0.58*#1},{-0.42*#2}) and ({0.12*#1},{-0.32*#2}) .. (0,0)
+    .. controls ({-0.12*#1},{-0.32*#2}) and ({-0.58*#1},{-0.42*#2}) .. cycle;}
+\def\bgd@nato@fighter#1#2{%
+  \bgd@nato@fixedwing{#1}{#2}%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.2}{4.2}\selectfont] at (0,{0.64*#2}) {F};}
+\def\bgd@nato@bomber#1#2{%
+  \bgd@nato@fixedwing{#1}{#2}%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.2}{4.2}\selectfont] at (0,{0.64*#2}) {B};}
+\def\bgd@nato@cargo#1#2{%
+  \bgd@nato@fixedwing{#1}{#2}%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.2}{4.2}\selectfont] at (0,{0.64*#2}) {C};}
+\def\bgd@nato@attackheli#1#2{%
+  \bgd@nato@helicopter{#1}{#2}%
+  \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.2}{4.2}\selectfont] at (0,{0.64*#2}) {A};}
+\def\bgd@nato@uav#1#2{%
+  \fill[\bgd@nink] ({-0.65*#1},{0.35*#2}) -- (0,{-0.38*#2}) -- ({0.65*#1},{0.35*#2}) -- (0,{0.06*#2}) -- cycle;}
+\def\bgd@nato@missile#1#2{%
+  \draw[\bgd@nink,line width=0.85pt] (0,{-0.58*#2}) -- (0,{0.58*#2})
+    ({-0.25*#1},{0.25*#2}) -- (0,{0.58*#2}) -- ({0.25*#1},{0.25*#2})
+    ({-0.28*#1},{-0.55*#2}) -- (0,{-0.30*#2}) -- ({0.28*#1},{-0.55*#2});}
+\def\bgd@nato@medical#1#2{%
+  \draw[\bgd@nink,line width=1.4pt] ({-0.52*#1},0) -- ({0.52*#1},0) (0,{-0.55*#2}) -- (0,{0.55*#2});}
+\def\bgd@nato@supply#1#2{%
+  \draw[\bgd@nink,line width=0.85pt] (-#1,{-0.45*#2}) -- (#1,{-0.45*#2});}
+
+\def\bgd@ctpl{blue}\def\bgd@ctnato{infantry}\def\bgd@ctframe{land}\def\bgd@cticon{}
+\def\bgd@cttop{}\def\bgd@ctbot{}\def\bgd@cttl{}\def\bgd@cttr{}\def\bgd@ctbl{}\def\bgd@ctbr{}
+\def\bgd@ctleft{}\def\bgd@ctright{}\def\bgd@ctbg{}\def\bgd@ctfg{}\def\bgd@ctdr{}
+\def\bgd@ctsz{}\def\bgd@cthq{0}\def\bgd@ctghost{0}\def\bgd@ctgsty{dashed}\def\bgd@ctop{1}
+\pgfqkeys{/bgd/counter}{
+  player/.store in=\bgd@ctpl,
+  nato/.store in=\bgd@ctnato,
+  frame/.store in=\bgd@ctframe,
+  icon/.store in=\bgd@cticon,
+  echelon/.store in=\bgd@cttop,
+  top/.store in=\bgd@cttop,
+  stats/.store in=\bgd@ctbot,
+  bottom/.store in=\bgd@ctbot,
+  tl/.store in=\bgd@cttl,
+  tr/.store in=\bgd@cttr,
+  bl/.store in=\bgd@ctbl,
+  br/.store in=\bgd@ctbr,
+  left/.store in=\bgd@ctleft,
+  right/.store in=\bgd@ctright,
+  bg/.store in=\bgd@ctbg,
+  fg/.store in=\bgd@ctfg,
+  draw/.store in=\bgd@ctdr,
+  size/.store in=\bgd@ctsz,
+  hq/.is choice,
+  hq/true/.code={\def\bgd@cthq{1}},
+  hq/false/.code={\def\bgd@cthq{0}},
+  ghost/.default=dashed,
+  ghost/.code={\def\bgd@ctghost{1}\def\bgd@ctgsty{#1}\def\bgd@ctop{0.58}}}
+
+\def\bgd@pl@blue{blue}\def\bgd@pl@red{red}\def\bgd@pl@green{green}\def\bgd@pl@amber{amber}\def\bgd@pl@black{black}
+\def\bgd@fr@air{air}\def\bgd@fr@sea{sea}\def\bgd@fr@surface{surface}\def\bgd@fr@sub{subsurface}\def\bgd@fr@space{space}
+\def\bgd@draw@counter#1#2{% #1=opts, #2=site
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@ctpl{blue}\def\bgd@ctnato{infantry}\def\bgd@ctframe{land}\def\bgd@cticon{}%
+  \def\bgd@cttop{}\def\bgd@ctbot{}\def\bgd@cttl{}\def\bgd@cttr{}\def\bgd@ctbl{}\def\bgd@ctbr{}%
+  \def\bgd@ctleft{}\def\bgd@ctright{}\def\bgd@ctbg{}\def\bgd@ctfg{}\def\bgd@ctdr{}%
+  \def\bgd@ctsz{}\def\bgd@cthq{0}\def\bgd@ctghost{0}\def\bgd@ctgsty{dashed}\def\bgd@ctop{1}%
+  \pgfqkeys{/bgd/counter}{#1}%
+  % Resolve counter palette
+  \ifnum\bgd@dmono=1\relax
+    \ifx\bgd@ctpl\bgd@pl@black
+      \def\bgd@cbg{black!85}\def\bgd@cdr{black}\def\bgd@nink{white}%
+    \else
+      \def\bgd@cbg{white}\def\bgd@cdr{black}\def\bgd@nink{black}%
+    \fi
+  \else
+    \ifx\bgd@ctpl\bgd@pl@blue
+      \def\bgd@cbg{bg@natoBlueFill}\def\bgd@cdr{bg@natoBlueDraw}\def\bgd@nink{bg@natoBlueDraw}%
+    \else\ifx\bgd@ctpl\bgd@pl@red
+      \def\bgd@cbg{bg@natoRedFill}\def\bgd@cdr{bg@natoRedDraw}\def\bgd@nink{bg@natoRedDraw}%
+    \else\ifx\bgd@ctpl\bgd@pl@green
+      \def\bgd@cbg{bg@natoGreenFill}\def\bgd@cdr{bg@natoGreenDraw}\def\bgd@nink{bg@natoGreenDraw}%
+    \else\ifx\bgd@ctpl\bgd@pl@amber
+      \def\bgd@cbg{bg@natoAmberFill}\def\bgd@cdr{bg@natoAmberDraw}\def\bgd@nink{bg@natoAmberDraw}%
+    \else\ifx\bgd@ctpl\bgd@pl@black
+      \def\bgd@cbg{black!85}\def\bgd@cdr{black}\def\bgd@nink{white}%
+    \else
+      \def\bgd@cbg{white}\def\bgd@cdr{black}\def\bgd@nink{black}%
+    \fi\fi\fi\fi\fi
+  \fi
+  \ifx\bgd@ctbg\@empty\else\edef\bgd@cbg{\bgd@ctbg}\fi
+  \ifx\bgd@ctdr\@empty\else\edef\bgd@cdr{\bgd@ctdr}\fi
+  \ifx\bgd@ctfg\@empty\else\edef\bgd@nink{\bgd@ctfg}\fi
+  % Counter half-size adapts to hex vs square grid
+  \ifx\bgd@ctsz\@empty
+    \ifx\bgd@gridkind\bgd@gk@hex
+      \pgfmathsetlengthmacro{\bgd@ch}{0.56*\bgd@hexrad}%
+    \else
+      \pgfmathsetlengthmacro{\bgd@ch}{0.42*\bgd@cellsize}%
+    \fi
+  \else
+    \pgfmathsetlengthmacro{\bgd@ch}{0.5*\bgd@ctsz}%
+  \fi
+  \pgfmathsetlengthmacro{\bgd@bw}{0.56*\bgd@ch}%
+  \pgfmathsetlengthmacro{\bgd@bh}{0.36*\bgd@ch}%
+  \begin{scope}[shift={(#2)},opacity=\bgd@ctop]
+    % Cardboard counter body
+    \edef\bgd@cstyle{draw=\bgd@cdr,fill=\bgd@cbg,line width=0.95pt,rounded corners=1.5pt\ifnum\bgd@ctghost=1 ,\bgd@ctgsty\fi}%
+    \expandafter\filldraw\expandafter[\bgd@cstyle] (-\bgd@ch,-\bgd@ch) rectangle (\bgd@ch,\bgd@ch);
+    % Inner NATO APP-6 unit frame (land, air, sea/surface, subsurface, space)
+    \begin{scope}[shift={(0,{0.04*\bgd@ch})}]
+      \ifx\bgd@cticon\@empty
+        \ifx\bgd@ctframe\bgd@fr@air
+          \draw[\bgd@nink,line width=0.75pt] (-\bgd@bw,-\bgd@bh) -- (-\bgd@bw,{0.15*\bgd@bh})
+            arc[start angle=180,end angle=0,x radius=\bgd@bw,y radius={1.05*\bgd@bh}] -- (\bgd@bw,-\bgd@bh);
+        \else\ifx\bgd@ctframe\bgd@fr@space
+          \draw[\bgd@nink,line width=0.75pt] (-\bgd@bw,-\bgd@bh) -- (-\bgd@bw,{0.15*\bgd@bh})
+            arc[start angle=180,end angle=0,x radius=\bgd@bw,y radius={1.05*\bgd@bh}] -- (\bgd@bw,-\bgd@bh);
+          \fill[\bgd@nink] ({-0.55*\bgd@bw},{0.95*\bgd@bh}) arc[start angle=125,end angle=55,x radius=\bgd@bw,y radius={1.05*\bgd@bh}] -- cycle;
+        \else\ifx\bgd@ctframe\bgd@fr@sub
+          \draw[\bgd@nink,line width=0.75pt] (-\bgd@bw,\bgd@bh) -- (-\bgd@bw,{-0.15*\bgd@bh})
+            arc[start angle=180,end angle=360,x radius=\bgd@bw,y radius={1.05*\bgd@bh}] -- (\bgd@bw,\bgd@bh);
+        \else\ifx\bgd@ctframe\bgd@fr@sea
+          \draw[\bgd@nink,line width=0.75pt] (0,0) circle ({0.88*\bgd@bw});
+        \else\ifx\bgd@ctframe\bgd@fr@surface
+          \draw[\bgd@nink,line width=0.75pt] (0,0) circle ({0.88*\bgd@bw});
+        \else
+          \draw[\bgd@nink,line width=0.7pt] (-\bgd@bw,-\bgd@bh) rectangle (\bgd@bw,\bgd@bh);
+        \fi\fi\fi\fi\fi
+        \@ifundefined{bgd@nato@\bgd@ctnato}{}{\csname bgd@nato@\bgd@ctnato\endcsname{\bgd@bw}{\bgd@bh}}%
+        \ifnum\bgd@cthq=1\relax
+          \draw[\bgd@nink,line width=0.8pt] (-\bgd@bw,-\bgd@bh) -- (-\bgd@bw,{-1.65*\bgd@bh});
+        \fi
+      \else
+        \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\footnotesize] at (0,0) {\bgd@cticon};
+      \fi
+    \end{scope}
+    % Top center (echelon)
+    \ifx\bgd@cttop\@empty\else
+      \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{5.2}{5.2}\selectfont]
+        at (0,{0.74*\bgd@ch}) {\bgd@cttop};
+    \fi
+    % Bottom center (Attack-Defense-Movement stats)
+    \ifx\bgd@ctbot\@empty\else
+      \node[inner sep=0pt,text=\bgd@nink,font=\sffamily\bfseries\fontsize{5.8}{5.8}\selectfont]
+        at (0,{-0.68*\bgd@ch}) {\bgd@ctbot};
+    \fi
+    % Four corners: tl, tr, bl, br
+    \ifx\bgd@cttl\@empty\else
+      \node[inner sep=0.5pt,anchor=north west,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.8}{4.8}\selectfont]
+        at ({-0.96*\bgd@ch},{0.96*\bgd@ch}) {\bgd@cttl};
+    \fi
+    \ifx\bgd@cttr\@empty\else
+      \node[inner sep=0.5pt,anchor=north east,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.8}{4.8}\selectfont]
+        at ({0.96*\bgd@ch},{0.96*\bgd@ch}) {\bgd@cttr};
+    \fi
+    \ifx\bgd@ctbl\@empty\else
+      \node[inner sep=0.5pt,anchor=south west,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.8}{4.8}\selectfont]
+        at ({-0.96*\bgd@ch},{-0.96*\bgd@ch}) {\bgd@ctbl};
+    \fi
+    \ifx\bgd@ctbr\@empty\else
+      \node[inner sep=0.5pt,anchor=south east,text=\bgd@nink,font=\sffamily\bfseries\fontsize{4.8}{4.8}\selectfont]
+        at ({0.96*\bgd@ch},{-0.96*\bgd@ch}) {\bgd@ctbr};
+    \fi
+    % Side amplifiers: left, right
+    \ifx\bgd@ctleft\@empty\else
+      \node[inner sep=0.5pt,anchor=west,text=\bgd@nink,font=\sffamily\fontsize{4.5}{4.5}\selectfont]
+        at ({-0.96*\bgd@ch},{0.04*\bgd@ch}) {\bgd@ctleft};
+    \fi
+    \ifx\bgd@ctright\@empty\else
+      \node[inner sep=0.5pt,anchor=east,text=\bgd@nink,font=\sffamily\fontsize{4.5}{4.5}\selectfont]
+        at ({0.96*\bgd@ch},{0.04*\bgd@ch}) {\bgd@ctright};
+    \fi
+  \end{scope}
+  \endgroup}
+\NewDocumentCommand\BoardCounter{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@counter{#1}{#2}}}{\bgd@draw@counter{#1}{#2}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+% \fi
+%
+% \section{Regression Test Suite}
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{modeltex-boardgame}
+\begin{document}
+
+\BoardDefinePiece[player=white,shape=circle,code=K]{wK}{K}
+\BoardDefinePiece[player=white,shape=circle,code=R]{wR}{R}
+\BoardDefinePiece[player=white,shape=circle,code=N]{wN}{N}
+\BoardDefinePiece[player=black,shape=circle,code=k]{bK}{K}
+\BoardDefinePiece[player=black,shape=circle,code=n]{bN}{N}
+\BoardDefinePiece[player=red,shape=box,code=X]{rT}{X}
+
+\section*{Test 1: Chess, Paco Sako Union, Ghost, L-Turn Knight \& Inline Macro (\wK)}
+\begin{boardgame}[title={Test 1: Chess \& Paco Sako}]
+  \BoardGrid[cols=6,rows=6,checker,coords=algebraic]
+  \BoardPosition{4k1/6/2{R+n}3/6/6/1K4}
+  \wN[ghost=dashed]{e2}
+  \wN{d4}
+  \BoardMove[route=vh,label={L-turn}]{e2}{d4}
+  \BoardChain[kind=union,bend left=18]{d4,c4,b5}
+\end{boardgame}
+
+\section*{Test 2: Go Intersections, Hex Grid, Morris Graph, and Mancala}
+\begin{boardgame}[title={Test 2a: Go 5x5}]
+  \BoardDefinePiece[player=black,shape=circle,code=B]{goB}{}
+  \BoardDefinePiece[player=white,shape=circle,code=W]{goW}{}
+  \BoardIntersections[cols=5,rows=5,hoshi={c3}]
+  \BoardPosition{5/1B2W/2B2/1W3/5}
+\end{boardgame}
+\begin{boardgame}[title={Test 2b: Nine Men's Morris}]
+  \BoardMorris[size=0.6cm]
+  \BoardPiece{rT}{a1}
+  \BoardPiece[ghost=dotted]{rT}{d1}
+  \BoardMove{d1}{a1}
+\end{boardgame}
+\begin{boardgame}[title={Test 2c: Mancala}]
+  \BoardMancala[pits=6,stores=true,cell size=0.82cm]
+  \BoardPosition[mode=counts]{4,4,4,4,4,4 / 4,4,4,4,4,4}
+\end{boardgame}
+
+\section*{Test 3: Pure Monochrome}
+\begin{boardgame}[monochrome,title={Test 3: Pure Monochrome}]
+  \BoardGrid[cols=5,rows=5,checker]
+  \BoardPosition{5/2{R+n}2/5/5/K4}
+  \wN[ghost=dotted]{d1}
+  \wN{c3}
+  \BoardMove[route=vh]{d1}{c3}
+\end{boardgame}
+
+\section*{Test 4: Hex-and-Counter Wargame (Terrain, Roads, NATO APP-6 Counters)}
+\begin{boardgame}[title={Test 4: Hex Wargame}]
+  \BoardHexGrid[cols=5,rows=3,radius=0.78cm,coords=algebraic]
+  \BoardTerrain[type=forest]{a3,b3}
+  \BoardTerrain[type=mountain]{d3,e3}
+  \BoardTerrain[type=water]{e1}
+  \BoardTerrain[type=city]{c2}
+  \BoardTerrain[type=fortress]{d2}
+  \BoardPath[kind=road]{a2,b2,c2,d2}
+  \BoardCounter[player=blue,nato=mechanized,echelon=XX,stats={6-8-4},tl={4},tr={Pz}]{b2}
+  \BoardCounter[player=red,nato=infantry,echelon=III,stats={5-7-3},tl={9},br={2}]{d2}
+  \BoardMove[kind=capture]{b2}{d2}
+\end{boardgame}
+
+\section*{Test 5: Rotated Fairy Pieces \& Transparent Grid}
+\begin{boardgame}[title={Test 5: Rotated Fairy Pieces}]
+  \BoardDefinePiece[player=white,shape=circle,rotate=180,code=G]{fG}{Q}
+  \BoardGrid[cols=4,rows=4,transparent,coords=algebraic]
+  \BoardTerrain[type=fortress]{b2}
+  \BoardTerrain[type=forest]{c3}
+  \fG{a1}
+  \BoardMove[kind=threat]{a1}{c3}
+\end{boardgame}
+
+\section*{Test 6: Custom Graph Sites (BoardSite, BoardEdge, BoardMove)}
+\begin{boardgame}[title={Test 6: Custom Graph Sites}]
+  \BoardSite[at={(0,0)},label={A}]{a}
+  \BoardSite[at={(2.4,0.9)},label={B}]{b}
+  \BoardEdge{a}{b}
+  \BoardMove[bend left=18,label={move}]{a}{b}
+\end{boardgame}
+
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

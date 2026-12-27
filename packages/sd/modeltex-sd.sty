@@ -1,0 +1,289 @@
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.0 System Dynamics diagrams]
+\RequirePackage{modeltex-basic}[2026/12/20]
+\usetikzlibrary{shapes.misc,shapes.symbols}
+\definecolor{sd ink}{HTML}{17605A}
+\tikzset{
+  sd variable/.style={modeltex node,draw opacity=0,fill opacity=0,text opacity=1,text=black},
+  sd stock/.style={modeltex node,rectangle,draw=sd ink,fill=sd ink!9},
+  sd specialized stock/.style={inner xsep=14pt},
+  sd stella queue/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2pt]path picture bounding box.west) rectangle ++(7pt,4pt)
+      ([xshift=7.4pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt)
+      ([xshift=9.6pt,yshift=-2pt]path picture bounding box.west) -- ++(0,4pt);}},
+  sd stella oven/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-2.5pt]path picture bounding box.west) rectangle ++(7pt,5pt)
+      ([xshift=7pt,yshift=.8pt]path picture bounding box.west) -- ++(1pt,-1.6pt)
+      -- ++(1pt,1.6pt) -- ++(1pt,-1.6pt);}},
+  sd stella conveyor/.style={sd specialized stock,path picture={
+    \draw[draw=black,line width=.5pt]
+      ([xshift=5pt,yshift=-1pt]path picture bounding box.west) -- ++(7pt,0)
+      ([xshift=6pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt]
+      ([xshift=11pt,yshift=-2.6pt]path picture bounding box.west) circle[radius=1pt];}},
+  sd cloud/.style={modeltex node,cloud,cloud puffs=9,minimum width=12mm,
+    minimum height=8mm,draw=sd ink,fill=white},
+  sd alias/.style={sd variable,font=\small\itshape},
+  sd loop/.style={modeltex node,circle,draw=sd ink,fill=white,
+    minimum width=6mm,minimum height=6mm,font=\small\bfseries},
+  sd vensim aux/.style={sd variable},
+  sd stella aux/.style={modeltex node,circle,draw=sd ink,fill=sd ink!9,
+    minimum size=9mm},
+  sd valve label/.style={label={[font=\scriptsize,text=black]below:{#1}}},
+  sd vensim valve/.style={rectangle,minimum width=9pt,minimum height=6pt,
+    inner sep=0pt,outer sep=0pt,draw opacity=0,fill=white,path picture={
+      \draw[draw=black,draw opacity=1] (path picture bounding box.north west) --
+        (path picture bounding box.south east) --
+        (path picture bounding box.north east) --
+        (path picture bounding box.south west) -- cycle;}},
+  sd stella valve/.style={circle,draw=sd ink,fill=white,
+    minimum size=8pt,inner sep=0pt,outer sep=0pt}}
+\ModelTeXDefineShapeCommand\sdInternalVariable{sd/variable}{sd variable}
+\ModelTeXDefineShapeCommand\sdInternalStock{sd/stock}{sd stock}
+\ModelTeXDefineShapeCommand\sdInternalAux{sd/aux}{sd profile aux}
+\ModelTeXDefineShapeCommand\sdInternalValve{sd/valve}{sd profile valve}
+\ModelTeXDefineShapeCommand\sdInternalCloud{sd/cloud}{sd cloud}
+\ModelTeXDefineShapeCommand\sdInternalLoop{sd/loop}{sd loop}
+\ModelTeXDefineShapeCommand\sdInternalAlias{sd/alias}{sd alias}
+\ModelTeXDeclareMarker{sd/arrow}{Stealth[length=2.2mm]}
+\ModelTeXDefineConnectorCommand\sdInternalInfluence{sd/influence}
+  {draw=sd ink,end marker=sd/arrow,route=curved}
+\ModelTeXDefineConnectorCommand\sdInternalInlet{sd/inlet}
+  {draw=sd ink,double=white,double distance=1.25pt,-}
+\ModelTeXDefineConnectorCommand\sdInternalOutlet{sd/outlet}
+  {draw=sd ink,double=white,double distance=1.25pt,end marker=sd/arrow}
+\ModelTeXDeclareDiagramKind{sd/cld}{}
+\ModelTeXDeclareDiagramKind{sd/sfd}{}
+\ExplSyntaxOn
+\prop_new:N \l__sd_roles_prop
+\seq_new:N \l__sd_checks_seq
+\seq_new:N \l__sd_view_seq
+\tl_new:N \l__sd_kind_tl
+\tl_new:N \l__sd_notation_tl
+\tl_new:N \l__sd_options_tl
+\tl_new:N \l__sd_from_tl
+\tl_new:N \l__sd_to_tl
+\tl_new:N \l__sd_polarity_tl
+\tl_new:N \l__sd_inlet_tl
+\tl_new:N \l__sd_outlet_tl
+\bool_new:N \l__sd_active_bool
+\bool_new:N \l__sd_valid_bool
+\bool_new:N \l__sd_delay_bool
+\msg_new:nnn {modeltex-sd}{context}{The~'#1'~command~requires~an~SD~#2~diagram.}
+\msg_new:nnn {modeltex-sd}{bad-flow}{Flow~'#1'~has~incompatible~endpoints~'#2'~and~'#3'.}
+\msg_new:nnn {modeltex-sd}{bad-link}{Invalid~#1~link~from~'#2'~to~'#3'.}
+\keys_define:nn {modeltex-sd/diagram}
+  {notation .choices:nn = {vensim,stella}
+    {\tl_set_eq:NN \l__sd_notation_tl \l_keys_choice_tl}}
+\tl_new:N \l__sd_stock_type_tl
+\tl_new:N \l__sd_stock_style_tl
+\tl_new:N \l__sd_stock_label_tl
+\keys_define:nn {modeltex-sd/stock}
+  {
+    stock~type .choices:nn = {reservoir,queue,oven,conveyor}
+      {\tl_set_eq:NN \l__sd_stock_type_tl \l_keys_choice_tl}
+  }
+\keys_define:nn {modeltex-sd/link}
+  {
+    polarity .choices:nn = {+,-}
+      {\tl_set_eq:NN \l__sd_polarity_tl \l_keys_choice_tl},
+    delay .bool_set:N = \l__sd_delay_bool,
+    delay .default:n = true
+  }
+\keys_define:nn {modeltex-sd/flow}
+  {inlet .tl_set:N = \l__sd_inlet_tl, outlet .tl_set:N = \l__sd_outlet_tl}
+\cs_new_protected:Npn \__sd_diagram:nnn #1#2#3
+  {
+    \tl_set:Nn \l__sd_kind_tl {#1}
+    \tl_set:Nn \l__sd_notation_tl {vensim}
+    \keys_set_known:nnN {modeltex-sd/diagram}{#2}\l__sd_options_tl
+    \exp_args:Ne \tikzset
+      {sd~profile~aux/.style={sd~\l__sd_notation_tl\c_space_tl aux},
+       sd~profile~valve/.style={sd~\l__sd_notation_tl\c_space_tl valve}}
+    \prop_clear:N \l__sd_roles_prop
+    \seq_clear:N \l__sd_checks_seq
+    \seq_clear:N \l__sd_view_seq
+    \bool_set_true:N \l__sd_active_bool
+    \bool_set_true:N \l__sd_valid_bool
+    \use:e {\exp_not:N\begin{modeltexdiagram}
+      [kind=sd/#1,\exp_not:V \l__sd_options_tl]}
+      #3
+      \seq_map_inline:Nn \l__sd_checks_seq {##1}
+      \bool_if:NT \l__sd_valid_bool
+        {\seq_map_inline:Nn \l__sd_view_seq {##1}}
+    \end{modeltexdiagram}
+  }
+\NewDocumentEnvironment{sdcld}{O{} +b}{\__sd_diagram:nnn {cld}{#1}{#2}}{}
+\NewDocumentEnvironment{sdsfd}{O{} +b}{\__sd_diagram:nnn {sfd}{#1}{#2}}{}
+\cs_new_protected:Npn \__sd_in_context:nnn #1#2#3
+  {
+    \bool_lazy_and:nnTF {\l__sd_active_bool}
+      {\str_if_eq_p:ee {\l__sd_kind_tl}{#2}}
+      {#3}
+      {
+        \bool_set_false:N \l__sd_valid_bool
+        \msg_error:nnnn {modeltex-sd}{context}{#1}{#2}
+      }
+  }
+\NewDocumentCommand \SDAnnotation {+m}
+  {
+    \bool_if:NTF \l__sd_active_bool
+      {\seq_put_right:Nn \l__sd_view_seq {\ModelTeXViewAnnotation{#1}}}
+      {\msg_error:nnnn {modeltex-sd}{context}{Annotation}{CLD~or~SFD}}
+  }
+\cs_new_protected:Npn \__sd_shape:nnnnnn #1#2#3#4#5#6
+  {
+    \__sd_in_context:nnn {#3}{#1}
+      {
+        \prop_put:Nnn \l__sd_roles_prop {#5}{#2}
+        \seq_put_right:Nn \l__sd_view_seq {#3[#4]{#5}{#6}}
+      }
+  }
+\NewDocumentCommand \SDVariable {O{} m +m}
+  {\__sd_shape:nnnnnn{cld}{variable}\sdInternalVariable{#1}{#2}{#3}}
+\NewDocumentCommand \SDLoop {O{} m +m}
+  {\__sd_shape:nnnnnn{cld}{loop}\sdInternalLoop{#1}{#2}{#3}}
+\NewDocumentCommand \SDStock {O{} m +m}
+  {
+    \__sd_in_context:nnn {stock}{sfd}
+      {
+        \tl_set:Nn \l__sd_stock_type_tl {reservoir}
+        \keys_set_known:nnN {modeltex-sd/stock}{#1}\l__sd_options_tl
+        \tl_clear:N \l__sd_stock_style_tl
+        \tl_set:Nn \l__sd_stock_label_tl {#3}
+        \str_if_eq:VnF \l__sd_stock_type_tl {reservoir}
+          {
+            \str_if_eq:VnTF \l__sd_notation_tl {stella}
+              {
+                \tl_set:Nx \l__sd_stock_style_tl
+                  {sd~stella~\exp_not:V \l__sd_stock_type_tl,}
+              }
+              {
+                \tl_put_right:Nx \l__sd_stock_label_tl
+                  {
+                    \exp_not:n {\\\scriptsize\ttfamily}
+                    \str_case:Vn \l__sd_stock_type_tl
+                      {
+                        {queue}{QUEUE~FIFO}
+                        {oven}{DELAY~BATCH}
+                        {conveyor}{DELAY~CONVEYOR}
+                      }
+                  }
+              }
+          }
+        \use:e
+          {
+            \exp_not:N \__sd_shape:nnnnnn {sfd}{stock}
+              \exp_not:N \sdInternalStock
+              {\exp_not:V \l__sd_stock_style_tl \exp_not:V \l__sd_options_tl}
+              {\exp_not:n {#2}}{\exp_not:V \l__sd_stock_label_tl}
+          }
+      }
+  }
+\NewDocumentCommand \SDAux {O{} m +m}
+  {\__sd_shape:nnnnnn{sfd}{aux}\sdInternalAux{#1}{#2}{#3}}
+\NewDocumentCommand \SDSource {O{} m}
+  {\__sd_shape:nnnnnn{sfd}{source}\sdInternalCloud{#1}{#2}{}}
+\NewDocumentCommand \SDSink {O{} m}
+  {\__sd_shape:nnnnnn{sfd}{sink}\sdInternalCloud{#1}{#2}{}}
+\NewDocumentCommand \SDAlias {O{} m m +m}
+  {\__sd_shape:nnnnnn{sfd}{alias}\sdInternalAlias{#1,model=#3}{#2}{(#4)}}
+\cs_new_protected:Npn \__sd_roles:nn #1#2
+  {
+    \exp_args:NNf \prop_get:NnNF \l__sd_roles_prop
+      {\__sd_endpoint:w #1.\q_stop}\l__sd_from_tl
+      {\tl_clear:N \l__sd_from_tl}
+    \exp_args:NNf \prop_get:NnNF \l__sd_roles_prop
+      {\__sd_endpoint:w #2.\q_stop}\l__sd_to_tl
+      {\tl_clear:N \l__sd_to_tl}
+  }
+\cs_new:Npn \__sd_endpoint:w #1.#2\q_stop {#1}
+\prg_new_conditional:Npnn \__sd_is_variable:n #1 {p}
+  {
+    \str_case:nnF {#1}
+      {{stock}{\prg_return_true:}{aux}{\prg_return_true:}
+       {flow}{\prg_return_true:}{alias}{\prg_return_true:}}
+      {\prg_return_false:}
+  }
+\cs_generate_variant:Nn \__sd_is_variable_p:n {V}
+\cs_new_protected:Npn \__sd_check_link:nnn #1#2#3
+  {
+    \__sd_roles:nn {#2}{#3}
+    \bool_if:nF
+      {
+        \str_if_eq_p:nn {#1}{cld} &&
+        \str_if_eq_p:Vn \l__sd_from_tl {variable} &&
+        \str_if_eq_p:Vn \l__sd_to_tl {variable}
+        ||
+        \str_if_eq_p:nn {#1}{sfd} &&
+        \__sd_is_variable_p:V \l__sd_from_tl &&
+        \__sd_is_variable_p:V \l__sd_to_tl
+      }
+      {
+        \bool_set_false:N \l__sd_valid_bool
+        \msg_error:nnnnn {modeltex-sd}{bad-link}{#1}{#2}{#3}
+      }
+  }
+\cs_new_protected:Npn \__sd_check_flow:nnn #1#2#3
+  {
+    \__sd_roles:nn {#2}{#3}
+    \bool_if:nF
+      {
+        (\str_if_eq_p:Vn \l__sd_from_tl {stock} &&
+          (\str_if_eq_p:Vn \l__sd_to_tl {stock} ||
+           \str_if_eq_p:Vn \l__sd_to_tl {sink})) ||
+        (\str_if_eq_p:Vn \l__sd_from_tl {source} &&
+         \str_if_eq_p:Vn \l__sd_to_tl {stock})
+      }
+      {
+        \bool_set_false:N \l__sd_valid_bool
+        \msg_error:nnnnn {modeltex-sd}{bad-flow}{#1}{#2}{#3}
+      }
+  }
+\cs_new_protected:Npn \__sd_link:nnnn #1#2#3#4
+  {
+    \__sd_in_context:nnn {link}{#1}
+      {
+        \seq_put_right:Nn \l__sd_checks_seq {\__sd_check_link:nnn{#1}{#3}{#4}}
+        \tl_clear:N \l__sd_polarity_tl
+        \bool_set_false:N \l__sd_delay_bool
+        \keys_set_known:nnN {modeltex-sd/link}{#2}\l__sd_options_tl
+        \seq_put_right:Ne \l__sd_view_seq
+          {
+            \exp_not:N \sdInternalInfluence[\exp_not:V \l__sd_options_tl]
+              {\exp_not:n{#3}}{\exp_not:n{#4}}
+              {
+                \tl_if_empty:NF \l__sd_polarity_tl {$\exp_not:V\l__sd_polarity_tl$}
+                \bool_if:NT \l__sd_delay_bool {\exp_not:n{\,$\parallel$}}
+              }
+          }
+      }
+  }
+\NewDocumentCommand \SDCausal {O{} m m}
+  {\__sd_link:nnnn{cld}{#1}{#2}{#3}}
+\NewDocumentCommand \SDInfluence {O{} m m}
+  {\__sd_link:nnnn{sfd}{#1}{#2}{#3}}
+\NewDocumentCommand \SDFlow {O{} m m m +m}
+  {
+    \__sd_in_context:nnn {flow}{sfd}
+      {
+        \prop_put:Nnn \l__sd_roles_prop {#2}{flow}
+        \seq_put_right:Nn \l__sd_checks_seq {\__sd_check_flow:nnn{#2}{#3}{#4}}
+        \tl_clear:N \l__sd_inlet_tl
+        \tl_clear:N \l__sd_outlet_tl
+        \keys_set_known:nnN {modeltex-sd/flow}{#1}\l__sd_options_tl
+        \seq_put_right:Ne \l__sd_view_seq
+          {
+            \exp_not:N\sdInternalValve
+              [sd~valve~label={\exp_not:n{#5}},
+               \exp_not:V\l__sd_options_tl]{\exp_not:n{#2}}{}
+            \exp_not:N\sdInternalInlet[\exp_not:V\l__sd_inlet_tl]
+               {\exp_not:n{#3}}{\exp_not:n{#2}}{}
+            \exp_not:N\sdInternalOutlet[\exp_not:V\l__sd_outlet_tl]
+               {\exp_not:n{#2}}{\exp_not:n{#4}}{}
+          }
+      }
+  }
+\ExplSyntaxOff

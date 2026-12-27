@@ -1,0 +1,1218 @@
+% \iffalse meta-comment
+%
+% modeltex-threat.dtx -- Attack-Defense Trees and STRIDE Trust-Boundary Diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-threat.ins
+%      to generate modeltex-threat.sty and modeltex-threat-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-threat.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-threat}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-threat.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-threat.sty}
+% \title{The \textsf{modeltex-threat} package\\\large Attack--Defense Trees and STRIDE Trust-Boundary Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-threat} typesets two complementary threat-modeling notations over the
+% OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}:
+% (1)~Attack and Attack--Defense Trees (\texttt{attacktree}) following Schneier (1999),
+% Mauw and Oostdijk (2006), Kordy et al. (2014), and Jhawar et al. (2015), providing
+% rounded attack goals, sharp leaf actions, attribute pills (\texttt{cost=}, \texttt{diff=},
+% \texttt{prob=}), double-bordered defense countermeasures, OR branches, curved-arc AND
+% conjunctions, left-to-right curved-arrow Sequential AND (\textsc{sand}) gates, and
+% dashed inhibitory countermeasure links; and (2)~STRIDE Trust-Boundary Diagrams
+% (\texttt{stridediagram}) following Shostack (2014), providing external interactors,
+% processes, open-sided parallel-bar data stores, dashed trust boundaries, and directed
+% data flows annotated with compact \texttt{[S,T,R,I,D,E]} threat badges. Both profiles
+% support \cs{ModelTeXSetStyle}, semantic ports, domain binding, pure black-and-white
+% \texttt{monochrome} output, and dual-engine execution in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Threat Modeling Profiles}
+%
+% Security engineering uses two complementary visual abstractions during system threat
+% assessment. Data-flow threat modeling identifies actors, processes, data stores, and trust
+% boundaries where Spoofing, Tampering, Repudiation, Information Disclosure, Denial of
+% Service, and Elevation of Privilege (STRIDE) threats arise (Shostack 2014). Attack and
+% Attack--Defense Trees decompose specific attacker objectives into disjunctive (\textsc{or}),
+% conjunctive (\textsc{and}), and sequential-conjunctive (\textsc{sand}) refinements alongside
+% defensive countermeasures (Schneier 1999; Mauw and Oostdijk 2006; Kordy et al. 2014;
+% Jhawar et al. 2015). \textsf{modeltex-threat} unifies both profiles over \textsf{modeltex-base}
+% without requiring external graph-layout engines.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-threat} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, group ordering, style registries, and edge routing to
+% \textsf{modeltex-base}, while owning threat-model shape geometry, attribute pills,
+% conjunction arcs, sequential arrows, trust-boundary framing, and STRIDE badges.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-threat}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-threat}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Attack goals, leaves, defenses, STRIDE actors/stores\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Pill offsets, arc radius, boundary padding\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and group checks & \texttt{attacktree}, \texttt{stridediagram}, staging\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & AND arcs, SAND arrows, open stores, STRIDE badges\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Comparison of the Two Profiles}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Notation summary for the \texttt{attacktree} and \texttt{stridediagram} profiles.}
+% \begin{tabular}{@{}p{2.8cm}p{4.6cm}p{4.6cm}@{}}
+% \toprule
+% \textbf{Aspect} & \textbf{Profile 1: \texttt{attacktree}} & \textbf{Profile 2: \texttt{stridediagram}}\\
+% \midrule
+% Environment & \texttt{\textbackslash begin\{attacktree\}} & \texttt{\textbackslash begin\{stridediagram\}}\\
+% Diagram kind & \texttt{threat/attacktree} & \texttt{threat/stride}\\
+% Nodes & \cs{AttackGoal}, \cs{AttackLeaf}, \cs{DefenseNode} & \cs{STRIDEExternal}, \cs{STRIDEProcess}, \cs{STRIDEStore}\\
+% Grouping / Gates & \cs{AttackOR}, \cs{AttackAND}, \cs{AttackSAND} & \cs{TrustBoundary}\\
+% Specialized Links & \cs{AttackCounter} (dashed inhibitory) & \cs{STRIDEFlow} with \texttt{stride=} badge\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, Edge Cases, and Diagnostics}
+%
+% Every \texttt{attacktree} and \texttt{stridediagram} environment executes inside a local TeX
+% group. Diagram options (\texttt{monochrome}, \texttt{name=}, and TikZ picture keys) and
+% locally registered node badge anchors never leak into subsequent diagrams or plain
+% \texttt{tikzpicture} environments. Shape and connector styling follows strict precedence:
+% package TikZ base style, then \cs{ModelTeXSetStyle} registry entry, then per-element
+% \texttt{shared style=}, then \texttt{monochrome} pure black-and-white override (when active),
+% and finally explicit per-element TikZ options (\texttt{color=}, \texttt{circle},
+% \texttt{route=}, \texttt{bend=}).
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Badge-aware branching:} When an \cs{AttackGoal} carries a \texttt{below}
+%     attribute pill (\texttt{cost=}, \texttt{diff=}, \texttt{prob=}), refinement connectors
+%     (\cs{AttackOR}, \cs{AttackAND}, \cs{AttackSAND}) depart from the bottom of the pill
+%     unless an explicit anchor (such as \texttt{parent.east}) is specified.
+%   \item \textbf{Arbitrary child order and orientation in \cs{AttackAND} / \cs{AttackSAND}:}
+%     Polar angles are scanned across all children to span leftmost to rightmost branches
+%     regardless of declaration order. \cs{AttackSAND} compares horizontal projections so its
+%     curved arrow always points left-to-right even if children sit above the parent. A single
+%     child renders its branch cleanly without an arc.
+%   \item \textbf{Open-sided data stores in \texttt{monochrome}:} \cs{STRIDEStore} renders via
+%     \cs{ModelTeXDeclareShapeMapping} so \texttt{draw=none} is preserved on the bounding box
+%     while \texttt{path picture} strokes only the top and bottom horizontal bars in black.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, undeclared
+%     endpoints, and empty or invalid \cs{TrustBoundary} members fail during phase~1 validation
+%     in \textsf{modeltex-base} and suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Attack Tree: Disjunctive (\textsc{or}) Refinement}
+%
+% The minimal attack tree declares one root \cs{AttackGoal} and two \cs{AttackLeaf} actions
+% joined by \cs{AttackOR}.
+%
+% \begin{modeltexmanualexample}
+% \begin{attacktree}
+%   \AttackGoal[at={(0,0)}]{g_access}{Gain Admin Access}
+%   \AttackLeaf[at={(-2.3,-2.0)},cost={\$0},diff={Low}]{l_phish}{Phish Operator}
+%   \AttackLeaf[at={(2.3,-2.0)},cost={\$400},diff={Med}]{l_brute}{Credential Stuffing}
+%   \AttackOR{g_access}{l_phish,l_brute}
+% \end{attacktree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{attacktree}
+%   \AttackGoal[at={(0,0)}]{g_access}{Gain Admin Access}
+%   \AttackLeaf[at={(-2.3,-2.0)},cost={\$0},diff={Low}]{l_phish}{Phish Operator}
+%   \AttackLeaf[at={(2.3,-2.0)},cost={\$400},diff={Med}]{l_brute}{Credential Stuffing}
+%   \AttackOR{g_access}{l_phish,l_brute}
+% \end{attacktree}
+% \end{center}
+%
+% \subsection{Attack--Defense Tree with \textsc{or}, \textsc{and}, \textsc{sand}, and Countermeasures}
+%
+% This composite Attack--Defense Tree combines an \textsc{or} root goal, a Sequential AND
+% (\cs{AttackSAND}) subtree whose left-to-right curved arrow enforces stage ordering, a
+% parallel \cs{AttackAND} subtree with a curved conjunction arc, quantitative attribute pills,
+% and \cs{DefenseNode} countermeasures attached via \cs{AttackCounter}.
+%
+% \begin{modeltexmanualexample}
+% \begin{attacktree}
+%   \AttackGoal[at={(0,0)},prob={0.28},badge pos=above]{g_exfil}{Exfiltrate Customer DB}
+%   \AttackGoal[at={(-3.5,-2.2)}]{g_pivot}{Compromise API Host}
+%   \AttackGoal[at={(3.5,-2.2)}]{g_dump}{Decrypt Backup Archive}
+%   \AttackLeaf[at={(-5.3,-4.5)},cost={\$150},diff={Med}]{l_scan}{Exploit SSRF}
+%   \AttackLeaf[at={(-1.7,-4.5)},cost={\$50},diff={Low}]{l_imds}{Steal IAM Token}
+%   \AttackLeaf[at={(1.7,-4.5)},diff={Med}]{l_snap}{Read S3 Snapshot}
+%   \AttackLeaf[at={(5.3,-4.5)},diff={High}]{l_kms}{Extract KMS Key}
+%   \DefenseNode[at={(-5.3,-6.9)}]{d_egress}{Egress Firewall}
+%   \DefenseNode[at={(-1.7,-6.9)}]{d_imdsv2}{Enforce IMDSv2}
+%   \DefenseNode[at={(5.3,-6.9)}]{d_hsm}{HSM Key Isolation}
+%   \AttackOR{g_exfil}{g_pivot,g_dump}
+%   \AttackSAND{g_pivot}{l_scan,l_imds}
+%   \AttackAND{g_dump}{l_snap,l_kms}
+%   \AttackCounter[label pos=e]{l_scan}{d_egress}{blocks}
+%   \AttackCounter[label pos=e]{l_imds}{d_imdsv2}{mitigates}
+%   \AttackCounter[label pos=e]{l_kms}{d_hsm}{prevents}
+% \end{attacktree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{attacktree}
+%   \AttackGoal[at={(0,0)},prob={0.28},badge pos=above]{g_exfil}{Exfiltrate Customer DB}
+%   \AttackGoal[at={(-3.5,-2.2)}]{g_pivot}{Compromise API Host}
+%   \AttackGoal[at={(3.5,-2.2)}]{g_dump}{Decrypt Backup Archive}
+%   \AttackLeaf[at={(-5.3,-4.5)},cost={\$150},diff={Med}]{l_scan}{Exploit SSRF}
+%   \AttackLeaf[at={(-1.7,-4.5)},cost={\$50},diff={Low}]{l_imds}{Steal IAM Token}
+%   \AttackLeaf[at={(1.7,-4.5)},diff={Med}]{l_snap}{Read S3 Snapshot}
+%   \AttackLeaf[at={(5.3,-4.5)},diff={High}]{l_kms}{Extract KMS Key}
+%   \DefenseNode[at={(-5.3,-6.9)}]{d_egress}{Egress Firewall}
+%   \DefenseNode[at={(-1.7,-6.9)}]{d_imdsv2}{Enforce IMDSv2}
+%   \DefenseNode[at={(5.3,-6.9)}]{d_hsm}{HSM Key Isolation}
+%   \AttackOR{g_exfil}{g_pivot,g_dump}
+%   \AttackSAND{g_pivot}{l_scan,l_imds}
+%   \AttackAND{g_dump}{l_snap,l_kms}
+%   \AttackCounter[label pos=e]{l_scan}{d_egress}{blocks}
+%   \AttackCounter[label pos=e]{l_imds}{d_imdsv2}{mitigates}
+%   \AttackCounter[label pos=e]{l_kms}{d_hsm}{prevents}
+% \end{attacktree}}
+% \end{center}
+%
+% \subsection{STRIDE Trust-Boundary Diagram}
+%
+% \texttt{stridediagram} combines external interactors, rounded processes, open-sided data
+% stores, dashed \cs{TrustBoundary} containers, and directed \cs{STRIDEFlow} edges annotated
+% with compact \texttt{stride=} threat badges.
+%
+% \begin{modeltexmanualexample}
+% \begin{stridediagram}
+%   \STRIDEExternal[at={(-5.2,0.8)}]{ext_user}{Web Browser}
+%   \STRIDEProcess[at={(-0.6,0.8)}]{p_gw}{API Gateway}
+%   \STRIDEProcess[at={(4.4,0.8)}]{p_auth}{Auth Service}
+%   \STRIDEStore[at={(4.4,-1.8)}]{s_db}{User Credentials DB}
+%   \STRIDEStore[at={(-0.6,-1.8)}]{s_log}{Audit Log}
+%   \TrustBoundary{tb_dmz}{DMZ Boundary}{p_gw}
+%   \TrustBoundary{tb_core}{Core Security Zone}{p_auth,s_db}
+%   \STRIDEFlow[stride={S,T,I},label pos=n]{ext_user}{p_gw}{HTTPS Login}
+%   \STRIDEFlow[stride={T,E},label pos=n]{p_gw}{p_auth}{JWT Token}
+%   \STRIDEFlow[stride={I,T},label pos=e]{p_auth}{s_db}{Verify Hash}
+%   \STRIDEFlow[stride={R},label pos=w]{p_gw}{s_log}{Write Event}
+% \end{stridediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{stridediagram}
+%   \STRIDEExternal[at={(-5.2,0.8)}]{ext_user}{Web Browser}
+%   \STRIDEProcess[at={(-0.6,0.8)}]{p_gw}{API Gateway}
+%   \STRIDEProcess[at={(4.4,0.8)}]{p_auth}{Auth Service}
+%   \STRIDEStore[at={(4.4,-1.8)}]{s_db}{User Credentials DB}
+%   \STRIDEStore[at={(-0.6,-1.8)}]{s_log}{Audit Log}
+%   \TrustBoundary{tb_dmz}{DMZ Boundary}{p_gw}
+%   \TrustBoundary{tb_core}{Core Security Zone}{p_auth,s_db}
+%   \STRIDEFlow[stride={S,T,I},label pos=n]{ext_user}{p_gw}{HTTPS Login}
+%   \STRIDEFlow[stride={T,E},label pos=n]{p_gw}{p_auth}{JWT Token}
+%   \STRIDEFlow[stride={I,T},label pos=e]{p_auth}{s_db}{Verify Hash}
+%   \STRIDEFlow[stride={R},label pos=w]{p_gw}{s_log}{Write Event}
+% \end{stridediagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} restricts every node fill, border, badge pill, conjunction arc,
+% and inhibitory link to pure black and white. Rounded goals, sharp leaves, and double-bordered
+% defense pills remain visually distinct without relying on color.
+%
+% \begin{modeltexmanualexample}
+% \begin{attacktree}[monochrome]
+%   \AttackGoal[at={(0,0)},prob={0.18},badge pos=above]{g_root}{Tamper Firmware}
+%   \AttackLeaf[at={(-2.8,-2.2)},cost={\$200},diff={Med}]{l_uart}{Probe UART}
+%   \AttackLeaf[at={(2.8,-2.2)},cost={\$50},diff={Low}]{l_img}{Flash Unsigned Image}
+%   \DefenseNode[at={(2.8,-4.5)}]{d_sig}{Secure Boot Signature}
+%   \AttackSAND{g_root}{l_uart,l_img}
+%   \AttackCounter[label pos=e]{l_img}{d_sig}{blocks}
+% \end{attacktree}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{attacktree}[monochrome]
+%   \AttackGoal[at={(0,0)},prob={0.18},badge pos=above]{g_root}{Tamper Firmware}
+%   \AttackLeaf[at={(-2.8,-2.2)},cost={\$200},diff={Med}]{l_uart}{Probe UART}
+%   \AttackLeaf[at={(2.8,-2.2)},cost={\$50},diff={Low}]{l_img}{Flash Unsigned Image}
+%   \DefenseNode[at={(2.8,-4.5)}]{d_sig}{Secure Boot Signature}
+%   \AttackSAND{g_root}{l_uart,l_img}
+%   \AttackCounter[label pos=e]{l_img}{d_sig}{blocks}
+% \end{attacktree}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environments}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{attacktree}\texttt{\textbackslash begin\{attacktree\}[opts]...\textbackslash end\{attacktree\}}
+%     opens an OMG~DD diagram of kind \texttt{threat/attacktree}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+%   \item[] \DescribeEnv{stridediagram}\texttt{\textbackslash begin\{stridediagram\}[opts]...\textbackslash end\{stridediagram\}}
+%     opens an OMG~DD diagram of kind \texttt{threat/stride}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Profile 1: Attack \& Attack--Defense Tree Commands}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\AttackGoal}\cs{AttackGoal}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders a rounded crimson-accent goal box. Supports \texttt{at=}, \texttt{bounds=},
+%     \texttt{model=}, \texttt{shared style=}, \texttt{color=}, \texttt{cost=}, \texttt{diff=},
+%     \texttt{prob=}, \texttt{badge=}, and \texttt{badge pos=} (\texttt{below} default,
+%     \texttt{above}, \texttt{left}, \texttt{right}, \texttt{ne}, \texttt{nw}, \texttt{se},
+%     \texttt{sw}).
+%   \item[] \DescribeMacro{\AttackLeaf}\cs{AttackLeaf}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders a sharp rectangle for an atomic attack action with the same attribute pill
+%     and OMG~DD options as \cs{AttackGoal}.
+%   \item[] \DescribeMacro{\DefenseNode}\cs{DefenseNode}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders a double-bordered pill for a defensive countermeasure. Supports all node
+%     and attribute pill options.
+%   \item[] \DescribeMacro{\AttackOR}\cs{AttackOR}\oarg{opts}\marg{parent}\marg{c1,c2,...}
+%     --- Draws solid disjunctive refinement branches from \meta{parent} to every child in
+%     \meta{c1,c2,...}.
+%   \item[] \DescribeMacro{\AttackAND}\cs{AttackAND}\oarg{opts}\marg{parent}\marg{c1,c2,...}
+%     --- Draws refinement branches bridged by a curved conjunction arc between the leftmost
+%     and rightmost branches. Option \texttt{arc radius=<dim>} defaults to \texttt{6mm}.
+%   \item[] \DescribeMacro{\AttackSAND}\cs{AttackSAND}\oarg{opts}\marg{parent}\marg{c1,c2,...}
+%     --- Draws refinement branches bridged by a curved Sequential AND arrow pointing strictly
+%     left-to-right (Jhawar et al. 2015). Option \texttt{arc radius=<dim>} defaults to \texttt{6mm}.
+%   \item[] \DescribeMacro{\AttackCounter}\cs{AttackCounter}\oarg{opts}\marg{attack}\marg{defense}\marg{label}
+%     --- Draws a dashed inhibitory link (open circle at the attack endpoint by default) between
+%     \meta{attack} and \meta{defense} with optional \meta{label}. Supports \texttt{route=},
+%     \texttt{bend=}, \texttt{waypoints=}, \texttt{label pos=}, \texttt{start marker=}, and
+%     \texttt{end marker=}.
+% \end{itemize}
+%
+% \subsection{Profile 2: STRIDE Trust-Boundary Commands}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\STRIDEExternal}\cs{STRIDEExternal}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders a sharp rectangle for an external interactor.
+%   \item[] \DescribeMacro{\STRIDEProcess}\cs{STRIDEProcess}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders a rounded box (or circle when \texttt{circle} is passed) for a process.
+%   \item[] \DescribeMacro{\STRIDEStore}\cs{STRIDEStore}\oarg{opts}\marg{id}\marg{label}
+%     --- Renders an open-sided parallel-bar data store using \texttt{path picture}.
+%   \item[] \DescribeMacro{\TrustBoundary}\cs{TrustBoundary}\oarg{opts}\marg{id}\marg{title}\marg{members}
+%     --- Draws a dashed crimson trust boundary framing \meta{members} on the background layer
+%     via \cs{ModelTeXStageGroup}. Options: \texttt{padding=<dim>} (default \texttt{11pt}),
+%     \texttt{title pos=} (\texttt{nw} default, \texttt{n}, \texttt{ne}, \texttt{sw},
+%     \texttt{s}, \texttt{se}), \texttt{shared style=}, and \texttt{color=}.
+%   \item[] \DescribeMacro{\STRIDEFlow}\cs{STRIDEFlow}\oarg{opts}\marg{src}\marg{dst}\marg{label}
+%     --- Draws a directed data flow from \meta{src} to \meta{dst}. Passing
+%     \texttt{stride=\{S,T,R,I,D,E\}} appends a compact \texttt{[...]} STRIDE threat badge
+%     alongside \meta{label} (or below when \texttt{stride layout=below}).
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local TeX
+% group to restyle any element: \texttt{threat/goal}, \texttt{threat/leaf},
+% \texttt{threat/defense}, \texttt{threat/badge}, \texttt{threat/or}, \texttt{threat/and},
+% \texttt{threat/sand}, \texttt{threat/counter}, \texttt{threat/external},
+% \texttt{threat/process}, \texttt{threat/store}, \texttt{threat/boundary}, and
+% \texttt{threat/flow}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-threat.ins}
+% extracts \texttt{modeltex-threat-tests.tex}, an executable 5-test verification suite
+% validated on both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{threat-adtree}):} Exercises \cs{AttackGoal}, \cs{AttackLeaf},
+%     \cs{DefenseNode}, \texttt{cost=}/\texttt{diff=}/\texttt{prob=} pills, \cs{AttackOR},
+%     \cs{AttackAND}, \cs{AttackSAND}, and \cs{AttackCounter}. Success verifies full ADTree
+%     rendering; failure indicates broken arc geometry, pill placement, or style keys.
+%   \item \textbf{Test~2 (\texttt{threat-stride}):} Exercises \cs{STRIDEExternal},
+%     \cs{STRIDEProcess} (rounded and \texttt{circle}), \cs{STRIDEStore}, \cs{TrustBoundary},
+%     and \cs{STRIDEFlow} with \texttt{stride=} badges. Success verifies DFD and trust-boundary
+%     rendering; failure indicates broken \texttt{path picture} bars, fit groups, or badge macros.
+%   \item \textbf{Test~3 (\texttt{threat-invalid}):} Redirects \texttt{modeltex} errors to
+%     warnings and intentionally triggers a duplicate ID, an unknown gate endpoint, and an
+%     invalid \cs{TrustBoundary} member. Success proves phase~1 validation suppresses TikZ
+%     errors; failure indicates bypassed staging checks.
+%   \item \textbf{Test~4 (\texttt{threat-mono}):} Exercises \texttt{monochrome} on both
+%     \texttt{attacktree} and \texttt{stridediagram}, including open-sided \cs{STRIDEStore},
+%     double-bordered \cs{DefenseNode}, and \texttt{stride=} badges. Success proves pure B\&W
+%     compatibility; failure indicates leaked colors or overwritten store borders.
+%   \item \textbf{Test~5 (\texttt{threat-omgdd-iso}):} Exercises scoped \cs{ModelTeXSetStyle},
+%     isolation into a subsequent default diagram and plain \texttt{tikzpicture}, OMG~DD~1.1
+%     \cs{ModelTeXModelElement} binding, \texttt{bounds=}, semantic \cs{ModelTeXViewPort}, and
+%     \texttt{waypoints=}. Success proves state isolation and OMG~DD~1.1 interoperability.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item B.~Schneier, ``Attack Trees: Modeling security threats,'' \emph{Dr.~Dobb's Journal},
+%     vol.~24, no.~12, pp.~21--29, 1999 (no DOI assigned).
+%   \item S.~Mauw and M.~Oostdijk, ``Foundations of Attack Trees,'' in \emph{Information Security
+%     and Cryptology - ICISC 2005}, Springer Berlin Heidelberg, 2006, pp.~186--198.
+%     DOI: \href{https://doi.org/10.1007/11734727_17}{\texttt{10.1007/11734727\_17}}
+%     (verified via \texttt{doi.org}).
+%   \item B.~Kordy, S.~Mauw, S.~Radomirovic, and P.~Schweitzer, ``Attack-defense trees,''
+%     \emph{Journal of Logic and Computation}, vol.~24, no.~1, pp.~55--87, 2014 (published
+%     online 2012).
+%     DOI: \href{https://doi.org/10.1093/logcom/exs029}{\texttt{10.1093/logcom/exs029}}
+%     (verified via \texttt{doi.org}).
+%   \item R.~Jhawar, B.~Kordy, S.~Mauw, S.~Radomirovi\'c, and R.~Trujillo-Rasua, ``Attack Trees
+%     with Sequential Conjunction,'' in \emph{ICT Systems Security and Privacy Protection},
+%     Springer International Publishing, 2015, pp.~339--353.
+%     DOI: \href{https://doi.org/10.1007/978-3-319-18467-8_23}{\texttt{10.1007/978-3-319-18467-8\_23}}
+%     (verified via \texttt{doi.org}).
+%   \item A.~Shostack, \emph{Threat Modeling: Designing for Security}. Wiley, 2014 (no DOI assigned).
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% The package requires \textsf{modeltex-base} and loads TikZ libraries \texttt{arrows.meta},
+% \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, and \texttt{positioning}. All strokes,
+% fills, badges, and trust boundaries bind to semantic \cs{colorlet} aliases so
+% \cs{threat@apply@mono} switches every element to strict black and white inside the active
+% TeX group without affecting subsequent diagrams.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-threat}[2026/12/21 v0.1.0 Attack-Defense Trees and STRIDE Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\definecolor{threatink}{HTML}{1B2540}
+\definecolor{threatcrimson}{HTML}{AD1F2C}
+\definecolor{threatcrimsondark}{HTML}{7F1D1D}
+\definecolor{threatcrimsonsoft}{HTML}{FEF2F2}
+\definecolor{threatrust}{HTML}{AD5528}
+\definecolor{threatleafdraw}{HTML}{475569}
+\definecolor{threatleaffill}{HTML}{F8FAFC}
+\definecolor{threatteal}{HTML}{0F766E}
+\definecolor{threattealsoft}{HTML}{F0FDFA}
+\definecolor{threatprocdraw}{HTML}{1D4ED8}
+\definecolor{threatprocfill}{HTML}{EFF6FF}
+\definecolor{threatstoredraw}{HTML}{334155}
+\definecolor{threatstorefill}{HTML}{F8FAFC}
+\definecolor{threatbadgefill}{HTML}{FFF1F2}
+\definecolor{threatbadgedraw}{HTML}{BE123C}
+\colorlet{threat@ink}{threatink}
+\colorlet{threat@goaldraw}{threatcrimson}
+\colorlet{threat@goalfill}{threatcrimsonsoft}
+\colorlet{threat@leafdraw}{threatleafdraw}
+\colorlet{threat@leaffill}{threatleaffill}
+\colorlet{threat@defdraw}{threatteal}
+\colorlet{threat@deffill}{threattealsoft}
+\colorlet{threat@defink}{threatteal}
+\colorlet{threat@edgedraw}{threatink}
+\colorlet{threat@arcdraw}{threatcrimson}
+\colorlet{threat@extdraw}{threatink}
+\colorlet{threat@extfill}{white}
+\colorlet{threat@procdraw}{threatprocdraw}
+\colorlet{threat@procfill}{threatprocfill}
+\colorlet{threat@storedraw}{threatstoredraw}
+\colorlet{threat@storefill}{threatstorefill}
+\colorlet{threat@boundarydraw}{threatcrimson}
+\colorlet{threat@boundarytitlebg}{white}
+\colorlet{threat@flowdraw}{threatink}
+\colorlet{threat@badgedraw}{threatbadgedraw}
+\colorlet{threat@badgefill}{threatbadgefill}
+\colorlet{threat@badgeink}{threatcrimsondark}
+%    \end{modeltexmanualcode}
+%
+% \cs{threat@apply@mono} overrides every semantic color alias to \texttt{black} or
+% \texttt{white} in the active TeX group, and \cs{threat@sync@mono} ensures that even
+% calling \cs{ModelTeXMonochrome} inside the diagram body triggers monochrome aliases before
+% nodes or edges render. Two OMG~DD diagram kinds (\texttt{threat/attacktree} and
+% \texttt{threat/stride}) and thirteen \cs{ModelTeXDeclareStyle} keys are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\threat@dmono{0}
+\def\threat@apply@mono{%
+  \def\threat@dmono{1}%
+  \colorlet{threat@ink}{black}%
+  \colorlet{threat@goaldraw}{black}%
+  \colorlet{threat@goalfill}{white}%
+  \colorlet{threat@leafdraw}{black}%
+  \colorlet{threat@leaffill}{white}%
+  \colorlet{threat@defdraw}{black}%
+  \colorlet{threat@deffill}{white}%
+  \colorlet{threat@defink}{black}%
+  \colorlet{threat@edgedraw}{black}%
+  \colorlet{threat@arcdraw}{black}%
+  \colorlet{threat@extdraw}{black}%
+  \colorlet{threat@extfill}{white}%
+  \colorlet{threat@procdraw}{black}%
+  \colorlet{threat@procfill}{white}%
+  \colorlet{threat@storedraw}{black}%
+  \colorlet{threat@storefill}{white}%
+  \colorlet{threat@boundarydraw}{black}%
+  \colorlet{threat@boundarytitlebg}{white}%
+  \colorlet{threat@flowdraw}{black}%
+  \colorlet{threat@badgedraw}{black}%
+  \colorlet{threat@badgefill}{white}%
+  \colorlet{threat@badgeink}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \threat_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\threat@apply@mono} }
+\cs_new_eq:NN \threat@sync@mono \threat_sync_mono:
+\ModelTeXDeclareDiagramKind{threat/attacktree}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\threat@apply@mono}}
+\ModelTeXDeclareDiagramKind{threat/stride}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\threat@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{threat/goal}{}
+\ModelTeXDeclareStyle{threat/leaf}{}
+\ModelTeXDeclareStyle{threat/defense}{}
+\ModelTeXDeclareStyle{threat/badge}{}
+\ModelTeXDeclareStyle{threat/or}{}
+\ModelTeXDeclareStyle{threat/and}{}
+\ModelTeXDeclareStyle{threat/sand}{}
+\ModelTeXDeclareStyle{threat/counter}{}
+\ModelTeXDeclareStyle{threat/external}{}
+\ModelTeXDeclareStyle{threat/process}{}
+\ModelTeXDeclareStyle{threat/store}{}
+\ModelTeXDeclareStyle{threat/boundary}{}
+\ModelTeXDeclareStyle{threat/flow}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Attack--Defense Trees and STRIDE}
+%
+% These base styles define the visual geometry for every node, gate arc, inhibitory counter
+% link, open-sided data store (using \texttt{path picture} with \texttt{draw=none} on the
+% bounding rectangle), trust boundary frame, and STRIDE flow arrow.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  threat goal/.style={modeltex node,rounded corners=4pt,line width=1.0pt,align=center,
+    minimum width=26mm,minimum height=9.5mm,inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\bfseries\footnotesize,draw=threat@goaldraw,fill=threat@goalfill,text=threat@ink},
+  threat leaf/.style={modeltex node,rounded corners=0pt,line width=0.85pt,align=center,
+    minimum width=24mm,minimum height=9.0mm,inner xsep=2.8mm,inner ysep=1.8mm,
+    font=\sffamily\footnotesize,draw=threat@leafdraw,fill=threat@leaffill,text=threat@ink},
+  threat defense/.style={modeltex node,rounded corners=9pt,double,double distance=1.4pt,
+    line width=0.85pt,align=center,minimum width=25mm,minimum height=9.0mm,
+    inner xsep=3.2mm,inner ysep=1.8mm,
+    font=\sffamily\bfseries\footnotesize,draw=threat@defdraw,fill=threat@deffill,text=threat@defink},
+  threat attr badge/.style={draw=threat@badgedraw,fill=threat@badgefill,text=threat@badgeink,
+    rounded corners=2.5pt,line width=0.55pt,inner xsep=2.2pt,inner ysep=1.2pt,
+    font=\sffamily\scriptsize,align=center},
+  threat branch/.style={modeltex link,arrows={-},draw=threat@edgedraw,line width=0.9pt},
+  threat and arc/.style={draw=threat@arcdraw,line width=1.05pt},
+  threat sand arc/.style={draw=threat@arcdraw,line width=1.05pt,-{Stealth[length=2.1mm,width=1.6mm]}},
+  threat counter/.style={modeltex link,draw=threat@defdraw,text=threat@defink,dashed,
+    line width=0.9pt,arrows={{Circle[fill=white,length=2.2mm]}-},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize}},
+  threat external/.style={modeltex node,rounded corners=0pt,line width=0.95pt,align=center,
+    minimum width=24mm,minimum height=9.5mm,inner xsep=3mm,inner ysep=2mm,
+    font=\sffamily\bfseries\footnotesize,draw=threat@extdraw,fill=threat@extfill,text=threat@ink},
+  threat process/.style={modeltex node,rounded corners=9pt,line width=0.95pt,align=center,
+    minimum width=24mm,minimum height=9.5mm,inner xsep=3.2mm,inner ysep=2mm,
+    font=\sffamily\bfseries\footnotesize,draw=threat@procdraw,fill=threat@procfill,text=threat@ink},
+  threat store/.style={modeltex node,draw=none,fill=threat@storefill,text=threat@ink,
+    minimum width=25mm,minimum height=9.5mm,inner xsep=3.2mm,inner ysep=2.2mm,
+    align=center,font=\sffamily\footnotesize,
+    path picture={
+      \draw[threat@storedraw,line width=0.95pt]
+        (path picture bounding box.north west) -- (path picture bounding box.north east)
+        (path picture bounding box.south west) -- (path picture bounding box.south east);}},
+  threat boundary/.style={draw=threat@boundarydraw,dashed,dash pattern=on 5pt off 3pt,
+    line width=1.0pt,rounded corners=6pt},
+  threat boundary label/.style={font=\sffamily\bfseries\scriptsize,text=threat@boundarydraw,
+    fill=threat@boundarytitlebg,inner xsep=2.5pt,inner ysep=1pt,rounded corners=1.5pt},
+  threat flow/.style={modeltex link,draw=threat@flowdraw,text=threat@ink,line width=0.9pt,
+    -{Stealth[length=2.2mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environments: \texttt{attacktree} and \texttt{stridediagram}}
+%
+% A shared helper \cs{threat@begin@diagram} initializes the local group, parses diagram
+% options (\texttt{name=}, \texttt{monochrome}, and TikZ picture keys), and opens
+% \texttt{modeltexdiagram} with the requested OMG~DD kind.
+%
+%    \begin{modeltexmanualcode}
+\def\threat@dname{}\def\threat@drest{}
+\pgfqkeys{/threat/diagram}{
+  name/.store in=\threat@dname,
+  monochrome/.code={\threat@apply@mono},
+  .unknown/.code={\modeltex@appendopt\threat@drest{#1}}}
+\def\threat@begin@diagram#1#2{% #1=kind, #2=opts
+  \begingroup
+  \def\threat@dname{}\def\threat@dmono{0}\def\threat@drest{}%
+  \pgfqkeys{/threat/diagram}{#2}%
+  \edef\threat@mtargs{kind=#1%
+    \ifx\threat@dname\@empty\else,name=\threat@dname\fi
+    \ifnum\threat@dmono=1 ,monochrome\fi
+    \ifx\threat@drest\@empty\else\unexpanded\expandafter{\threat@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\threat@mtargs]}
+\NewDocumentEnvironment{attacktree}{O{}}
+  {\threat@begin@diagram{threat/attacktree}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{stridediagram}{O{}}
+  {\threat@begin@diagram{threat/stride}{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1 Nodes and Attribute Pills}
+%
+% \cs{threat@render@atnode} renders \cs{AttackGoal}, \cs{AttackLeaf}, and \cs{DefenseNode}
+% uniformly. It parses geometry keys, \texttt{cost=}, \texttt{diff=}, \texttt{prob=},
+% \texttt{badge=}, and \texttt{badge pos=}, resolves \cs{ModelTeXSetStyle} and \texttt{monochrome}
+% overrides, places the main node, and optionally attaches a compact attribute pill
+% \texttt{(\#2-badge)}. When \texttt{badge pos=below}, the macro records \texttt{\#2-badge.south}
+% inside \cs{threat@south@<id>} (scoped to the diagram's group) so refinement branches depart
+% cleanly below the pill without crossing it.
+%
+%    \begin{modeltexmanualcode}
+\def\threat@at{(0,0)}\def\threat@col{}\def\threat@shared{}\def\threat@bdims{}\def\threat@rest{}
+\def\threat@cost{}\def\threat@diff{}\def\threat@prob{}\def\threat@badge{}
+\def\threat@bpos{below}
+\def\threat@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\threat@at{(#1,#2)}%
+  \def\threat@bdims{,minimum width=#3,minimum height=#4}}
+\def\threat@bpos@below{1}\def\threat@bpos@above{2}
+\def\threat@bpos@left{3}\def\threat@bpos@right{4}
+\def\threat@bpos@ne{5}\def\threat@bpos@nw{6}
+\def\threat@bpos@se{7}\def\threat@bpos@sw{8}
+\pgfqkeys{/threat/atnode}{
+  at/.store in=\threat@at,
+  bounds/.code={\threat@parse@bounds#1\@nil},
+  shared style/.store in=\threat@shared,
+  model/.code={},
+  color/.store in=\threat@col,
+  cost/.store in=\threat@cost,
+  diff/.store in=\threat@diff,
+  prob/.store in=\threat@prob,
+  badge/.store in=\threat@badge,
+  badge pos/.store in=\threat@bpos,
+  .unknown/.code={\modeltex@appendopt\threat@rest{#1}}}
+\def\threat@append@pill#1#2{%
+  \ifx\threat@pilltext\@empty
+    \edef\threat@pilltext{#1\unexpanded{#2}}%
+  \else
+    \edef\threat@pilltext{\unexpanded\expandafter{\threat@pilltext}\,\noexpand\textbar\,#1\unexpanded{#2}}%
+  \fi}
+\def\threat@build@pill{%
+  \def\threat@pilltext{}%
+  \ifx\threat@badge\@empty
+    \ifx\threat@cost\@empty\else\threat@append@pill{Cost:\,}{\threat@cost}\fi
+    \ifx\threat@diff\@empty\else\threat@append@pill{Diff:\,}{\threat@diff}\fi
+    \ifx\threat@prob\@empty\else\threat@append@pill{P:\,}{\threat@prob}\fi
+  \else
+    \let\threat@pilltext\threat@badge
+  \fi}
+\def\threat@render@atnode#1#2#3#4#5{% #1=style-id, #2=tikz-base, #3=opts, #4=id, #5=label
+  \begingroup
+  \threat@sync@mono
+  \def\threat@at{(0,0)}\def\threat@col{}\def\threat@shared{}\def\threat@bdims{}\def\threat@rest{}%
+  \def\threat@cost{}\def\threat@diff{}\def\threat@prob{}\def\threat@badge{}\def\threat@bpos{below}%
+  \pgfqkeys{/threat/atnode}{#3}%
+  \@ifundefined{threat@bpos@\threat@bpos}%
+    {\PackageError{modeltex-threat}{Unknown badge pos `\threat@bpos' (use below, above, left, right, ne, nw, se, sw)}{}}%
+    {}%
+  \def\threat@st{#1}\modeltex@resolve@shared\threat@st\threat@sh
+  \modeltex@resolve@shared\threat@shared\threat@ush
+  \def\threat@bst{threat/badge}\modeltex@resolve@shared\threat@bst\threat@bsh
+  \edef\threat@opts{#2%
+    \ifx\threat@sh\@empty\else,\unexpanded\expandafter{\threat@sh}\fi
+    \ifx\threat@ush\@empty\else,\unexpanded\expandafter{\threat@ush}\fi
+    \threat@bdims
+    \ifnum\threat@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\threat@col\@empty\else,fill=\threat@col\fi
+    \fi
+    \unexpanded\expandafter{\threat@rest}}%
+  \edef\threat@do{\noexpand\node[\unexpanded\expandafter{\threat@opts}] (#4) at \threat@at {\unexpanded{#5}};}%
+  \threat@do
+  \threat@build@pill
+  \def\threat@hasbelow{0}%
+  \ifx\threat@pilltext\@empty\else
+    \edef\threat@bopts{threat attr badge%
+      \ifx\threat@bsh\@empty\else,\unexpanded\expandafter{\threat@bsh}\fi
+      \ifnum\threat@dmono=1 ,draw=black,fill=white,text=black\fi}%
+    \expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=1
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},below=1.5pt] (#4-badge) at (#4.south) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+      \def\threat@hasbelow{1}%
+    \else\expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=2
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},above=1.5pt] (#4-badge) at (#4.north) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \else\expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=3
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},left=2pt] (#4-badge) at (#4.west) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \else\expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=4
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},right=2pt] (#4-badge) at (#4.east) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \else\expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=5
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},anchor=south east,xshift=4pt,yshift=2pt] (#4-badge) at (#4.north east) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \else\expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=6
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},anchor=south west,xshift=-4pt,yshift=2pt] (#4-badge) at (#4.north west) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \else\expandafter\ifnum\csname threat@bpos@\threat@bpos\endcsname=7
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},anchor=north east,xshift=4pt,yshift=-2pt] (#4-badge) at (#4.south east) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \else
+      \edef\threat@dob{\noexpand\node[\unexpanded\expandafter{\threat@bopts},anchor=north west,xshift=-4pt,yshift=-2pt] (#4-badge) at (#4.south west) {\unexpanded\expandafter{\threat@pilltext}};}%
+      \threat@dob
+    \fi\fi\fi\fi\fi\fi\fi
+  \fi
+  \ifnum\threat@hasbelow=1
+    \def\threat@tmp@after{\expandafter\def\csname threat@south@#4\endcsname{#4-badge.south}}%
+  \else
+    \def\threat@tmp@after{}%
+  \fi
+  \expandafter\endgroup\threat@tmp@after}
+\def\threat@render@goal#1#2#3{\threat@render@atnode{threat/goal}{threat goal}{#1}{#2}{#3}}
+\def\threat@render@leaf#1#2#3{\threat@render@atnode{threat/leaf}{threat leaf}{#1}{#2}{#3}}
+\def\threat@render@defense#1#2#3{\threat@render@atnode{threat/defense}{threat defense}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{threat/goal}{\threat@render@goal}
+\ModelTeXDeclareShapeMapping{threat/leaf}{\threat@render@leaf}
+\ModelTeXDeclareShapeMapping{threat/defense}{\threat@render@defense}
+\NewDocumentCommand\AttackGoal{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{threat/goal}{#2}{#3}}
+    {\threat@render@goal{#1}{#2}{#3}}}
+\NewDocumentCommand\AttackLeaf{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{threat/leaf}{#2}{#3}}
+    {\threat@render@leaf{#1}{#2}{#3}}}
+\NewDocumentCommand\DefenseNode{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{threat/defense}{#2}{#3}}
+    {\threat@render@defense{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1 Refinement Gates (\textsc{or}, \textsc{and}, \textsc{sand}) and Countermeasures}
+%
+% \cs{threat\_draw\_gate:nnnn} implements \cs{AttackOR}, \cs{AttackAND}, and \cs{AttackSAND}
+% uniformly. It resolves parent and child anchors (honoring semantic ports via
+% \cs{ModelTeXResolveEndpoint} and any \cs{threat@south@<id>} badge offset), draws all
+% refinement branches, tracks the extreme polar angles across all children, and delegates
+% curved TikZ arc or left-to-right arrow drawing to \cs{threat@stroke@arc} outside
+% \cs{ExplSyntaxOn}.
+%
+%    \begin{modeltexmanualcode}
+\def\threat@gate@rad{6mm}\def\threat@gate@shared{}\def\threat@gate@rest{}
+\pgfqkeys{/threat/gate}{
+  arc radius/.store in=\threat@gate@rad,
+  shared style/.store in=\threat@gate@shared,
+  .unknown/.code={\modeltex@appendopt\threat@gate@rest{#1}}}
+\def\threat@stroke@arc#1#2#3#4#5{%
+  % #1=arcopts, #2=anchor, #3=startang, #4=endang, #5=rad
+  \draw[#1] ($(#2)+(#3:#5)$) arc[start angle=#3,end angle=#4,radius=#5];}
+\ExplSyntaxOn
+\tl_new:N \l__threat_src_tl
+\tl_new:N \l__threat_dst_tl
+\tl_new:N \l__threat_style_tl
+\tl_new:N \l__threat_shared_tl
+\fp_new:N \l__threat_min_ang_fp
+\fp_new:N \l__threat_max_ang_fp
+\fp_new:N \l__threat_cur_ang_fp
+\cs_new_protected:Npn \threat_resolve_parent_south:Nn #1#2
+  {
+    \ModelTeXResolveEndpoint #1 {#2}
+    \tl_if_in:NnF #1 {.}
+      {
+        \cs_if_exist:cTF {threat@south@\tl_use:N #1}
+          {\tl_set:Nx #1 {\cs:w threat@south@\tl_use:N #1 \cs_end:}}
+          {\tl_put_right:Nn #1 {.south}}
+      }
+  }
+\cs_new_protected:Npn \threat_resolve_child_north:Nn #1#2
+  {
+    \ModelTeXResolveEndpoint #1 {#2}
+    \tl_if_in:NnF #1 {.}
+      {\tl_put_right:Nn #1 {.north}}
+  }
+\cs_new_protected:Npn \threat_draw_gate:nnnn #1#2#3#4
+  % #1=mode(or|and|sand), #2=opts, #3=parent, #4=children
+  {
+    \group_begin:
+      \threat@sync@mono
+      \def\threat@gate@rad{6mm}
+      \def\threat@gate@shared{}
+      \def\threat@gate@rest{}
+      \pgfqkeys{/threat/gate}{#2}
+      \threat_resolve_parent_south:Nn \l__threat_src_tl {#3}
+      \modeltexAnchor\threat@p@anchor{\l__threat_src_tl}
+      \tl_set:Nn \l__threat_shared_tl {threat/#1}
+      \modeltex@resolve@shared \l__threat_shared_tl \l__threat_style_tl
+      \modeltex@resolve@shared \threat@gate@shared \l_tmpa_tl
+      \edef\threat@lineopts{threat~branch
+        \ifx\l__threat_style_tl\@empty\else,\unexpanded\expandafter{\l__threat_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\threat@dmono=1 ,draw=black\fi
+        \unexpanded\expandafter{\threat@gate@rest}}
+      \clist_set:Nn \l_tmpa_clist {#4}
+      \path (\threat@p@anchor);
+      \pgfgetlastxy{\threat@px}{\threat@py}
+      \fp_set:Nn \l__threat_min_ang_fp { 999 }
+      \fp_set:Nn \l__threat_max_ang_fp { -999 }
+      \clist_map_inline:Nn \l_tmpa_clist
+        {
+          \threat_resolve_child_north:Nn \l__threat_dst_tl {##1}
+          \modeltexAnchor\threat@c@anchor{\l__threat_dst_tl}
+          \edef\threat@do{\noexpand\draw[\unexpanded\expandafter{\threat@lineopts}]
+            (\threat@p@anchor) -- (\threat@c@anchor);}
+          \threat@do
+          \path (\threat@c@anchor);
+          \pgfgetlastxy{\threat@cx}{\threat@cy}
+          \pgfmathsetmacro{\threat@dx}{\threat@cx - \threat@px}
+          \pgfmathsetmacro{\threat@dy}{\threat@cy - \threat@py}
+          \pgfmathsetmacro{\threat@ang}{atan2(\threat@dy,\threat@dx)}
+          \fp_set:Nn \l__threat_cur_ang_fp { \threat@ang }
+          \fp_set:Nn \l__threat_min_ang_fp { min(\l__threat_min_ang_fp, \l__threat_cur_ang_fp) }
+          \fp_set:Nn \l__threat_max_ang_fp { max(\l__threat_max_ang_fp, \l__threat_cur_ang_fp) }
+        }
+      \str_if_eq:nnF {#1} {or}
+        {
+          \int_compare:nNnT { \clist_count:N \l_tmpa_clist } > { 1 }
+            {
+              \fp_compare:nNnTF { cosd(\l__threat_min_ang_fp) } > { cosd(\l__threat_max_ang_fp) }
+                {
+                  \edef\threat@startang{\fp_use:N \l__threat_max_ang_fp}
+                  \edef\threat@endang{\fp_use:N \l__threat_min_ang_fp}
+                }
+                {
+                  \edef\threat@startang{\fp_use:N \l__threat_min_ang_fp}
+                  \edef\threat@endang{\fp_use:N \l__threat_max_ang_fp}
+                }
+              \str_if_eq:nnTF {#1} {sand}
+                {\def\threat@arcbase{threat~sand~arc}}
+                {\def\threat@arcbase{threat~and~arc}}
+              \edef\threat@arcopts{\threat@arcbase
+                \ifx\l__threat_style_tl\@empty\else,\unexpanded\expandafter{\l__threat_style_tl}\fi
+                \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+                \ifnum\threat@dmono=1 ,draw=black\fi}
+              \use:e
+                {
+                  \exp_not:N \threat@stroke@arc
+                    {\exp_not:V \threat@arcopts}
+                    {\exp_not:V \threat@p@anchor}
+                    {\exp_not:V \threat@startang}
+                    {\exp_not:V \threat@endang}
+                    {\exp_not:V \threat@gate@rad}
+                }
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \threat@draw@gate \threat_draw_gate:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\AttackOR{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\threat@draw@gate{or}{#1}{#2}{#3}}}
+    {\threat@draw@gate{or}{#1}{#2}{#3}}}
+\NewDocumentCommand\AttackAND{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\threat@draw@gate{and}{#1}{#2}{#3}}}
+    {\threat@draw@gate{and}{#1}{#2}{#3}}}
+\NewDocumentCommand\AttackSAND{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\threat@draw@gate{sand}{#1}{#2}{#3}}}
+    {\threat@draw@gate{sand}{#1}{#2}{#3}}}
+\ModelTeXDefineConnectorCommand{\mtthreat@counter}{threat/counter}{style={threat counter}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \threat_draw_counter:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \threat@sync@mono
+      \ModelTeXResolveEndpoint \l__threat_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__threat_dst_tl {#3}
+      \tl_if_in:NnF \l__threat_src_tl {.}
+        {
+          \cs_if_exist:cT {threat@south@\tl_use:N \l__threat_src_tl}
+            {
+              \path (\l__threat_src_tl);
+              \pgfgetlastxy{\threat@sx}{\threat@sy}
+              \path (\l__threat_dst_tl);
+              \pgfgetlastxy{\threat@dx}{\threat@dy}
+              \dim_compare:nNnT { \threat@dy } < { \threat@sy }
+                {
+                  \fp_compare:nT { abs(\dim_to_fp:n {\threat@dx} - \dim_to_fp:n {\threat@sx}) <= 1.5 * abs(\dim_to_fp:n {\threat@dy} - \dim_to_fp:n {\threat@sy}) }
+                    {\tl_set:Nx \l__threat_src_tl {\cs:w threat@south@\tl_use:N \l__threat_src_tl \cs_end:}}
+                }
+            }
+        }
+      \use:e
+        {
+          \exp_not:N \mtthreat@counter [\exp_not:n {#1}]
+            {\exp_not:V \l__threat_src_tl}
+            {\exp_not:V \l__threat_dst_tl}
+            {\exp_not:n {#4}}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \threat@draw@counter \threat_draw_counter:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\AttackCounter{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\threat@draw@counter{#1}{#2}{#3}{#4}}}
+    {\threat@draw@counter{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 2 Nodes: External Interactors, Processes, and Open-Sided Data Stores}
+%
+% \cs{STRIDEExternal} uses \cs{ModelTeXDefineShapeCommand}. \cs{STRIDEProcess} adds a
+% \texttt{circle} boolean option on top of the rounded-box default. \cs{STRIDEStore} uses
+% \cs{ModelTeXDeclareShapeMapping} directly so \texttt{monochrome} preserves \texttt{draw=none}
+% on the bounding node while stroking the open-sided parallel horizontal bars via
+% \texttt{path picture}.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand\STRIDEExternal{threat/external}{threat external}
+\def\threat@proc@circle{0}
+\pgfqkeys{/threat/process}{
+  at/.store in=\threat@at,
+  bounds/.code={\threat@parse@bounds#1\@nil},
+  shared style/.store in=\threat@shared,
+  model/.code={},
+  color/.store in=\threat@col,
+  circle/.code={\def\threat@proc@circle{1}},
+  .unknown/.code={\modeltex@appendopt\threat@rest{#1}}}
+\def\threat@render@process#1#2#3{%
+  \begingroup
+  \threat@sync@mono
+  \def\threat@at{(0,0)}\def\threat@col{}\def\threat@shared{}\def\threat@bdims{}\def\threat@rest{}%
+  \def\threat@proc@circle{0}%
+  \pgfqkeys{/threat/process}{#1}%
+  \def\threat@st{threat/process}\modeltex@resolve@shared\threat@st\threat@sh
+  \modeltex@resolve@shared\threat@shared\threat@ush
+  \edef\threat@opts{threat process%
+    \ifnum\threat@proc@circle=1 ,circle,minimum size=13mm,inner sep=2pt\fi
+    \ifx\threat@sh\@empty\else,\unexpanded\expandafter{\threat@sh}\fi
+    \ifx\threat@ush\@empty\else,\unexpanded\expandafter{\threat@ush}\fi
+    \threat@bdims
+    \ifnum\threat@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\threat@col\@empty\else,fill=\threat@col\fi
+    \fi
+    \unexpanded\expandafter{\threat@rest}}%
+  \edef\threat@do{\noexpand\node[\unexpanded\expandafter{\threat@opts}] (#2) at \threat@at {\unexpanded{#3}};}%
+  \threat@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{threat/process}{\threat@render@process}
+\NewDocumentCommand\STRIDEProcess{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{threat/process}{#2}{#3}}
+    {\threat@render@process{#1}{#2}{#3}}}
+\pgfqkeys{/threat/store}{
+  at/.store in=\threat@at,
+  bounds/.code={\threat@parse@bounds#1\@nil},
+  shared style/.store in=\threat@shared,
+  model/.code={},
+  color/.store in=\threat@col,
+  .unknown/.code={\modeltex@appendopt\threat@rest{#1}}}
+\def\threat@render@store#1#2#3{%
+  \begingroup
+  \threat@sync@mono
+  \def\threat@at{(0,0)}\def\threat@col{}\def\threat@shared{}\def\threat@bdims{}\def\threat@rest{}%
+  \pgfqkeys{/threat/store}{#1}%
+  \def\threat@st{threat/store}\modeltex@resolve@shared\threat@st\threat@sh
+  \modeltex@resolve@shared\threat@shared\threat@ush
+  \edef\threat@opts{threat store%
+    \ifx\threat@sh\@empty\else,\unexpanded\expandafter{\threat@sh}\fi
+    \ifx\threat@ush\@empty\else,\unexpanded\expandafter{\threat@ush}\fi
+    \threat@bdims
+    \ifnum\threat@dmono=1 ,fill=white,text=black\else
+      \ifx\threat@col\@empty\else,fill=\threat@col\fi
+    \fi
+    \unexpanded\expandafter{\threat@rest}}%
+  \edef\threat@do{\noexpand\node[\unexpanded\expandafter{\threat@opts}] (#2) at \threat@at {\unexpanded{#3}};}%
+  \threat@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{threat/store}{\threat@render@store}
+\NewDocumentCommand\STRIDEStore{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{threat/store}{#2}{#3}}
+    {\threat@render@store{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 2 Containers (\cs{TrustBoundary}) and STRIDE Flows (\cs{STRIDEFlow})}
+%
+% \cs{TrustBoundary} stages a background group through \cs{ModelTeXStageGroup} so member
+% existence and group nesting order are verified in phase~1. \cs{threat@render@boundary}
+% draws the dashed container and places the title pill on the requested border corner or
+% center (\texttt{nw} by default).
+%
+%    \begin{modeltexmanualcode}
+\def\threat@tb@pad{11pt}\def\threat@tb@tpos{nw}\def\threat@tb@shared{}\def\threat@tb@col{}
+\def\threat@tb@rest{}
+\def\threat@tpos@nw{1}\def\threat@tpos@n{2}\def\threat@tpos@ne{3}
+\def\threat@tpos@sw{4}\def\threat@tpos@s{5}\def\threat@tpos@se{6}
+\pgfqkeys{/threat/boundary}{
+  padding/.store in=\threat@tb@pad,
+  title pos/.store in=\threat@tb@tpos,
+  shared style/.store in=\threat@tb@shared,
+  color/.store in=\threat@tb@col,
+  .unknown/.code={\modeltex@appendopt\threat@tb@rest{#1}}}
+\ExplSyntaxOn
+\tl_new:N \l__threat_fit_tl
+\cs_new_protected:Npn \threat_render_boundary:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=title, #4=members
+  {
+    \group_begin:
+      \threat@sync@mono
+      \def\threat@tb@pad{11pt}
+      \def\threat@tb@tpos{nw}
+      \def\threat@tb@shared{}
+      \def\threat@tb@col{}
+      \def\threat@tb@rest{}
+      \pgfqkeys{/threat/boundary}{#1}
+      \@ifundefined{threat@tpos@\threat@tb@tpos}
+        {\PackageError{modeltex-threat}{Unknown~title~pos~`\threat@tb@tpos'~(use~nw,~n,~ne,~sw,~s,~se)}{}}
+        {}
+      \tl_set:Nn \l__threat_shared_tl {threat/boundary}
+      \modeltex@resolve@shared \l__threat_shared_tl \l__threat_style_tl
+      \modeltex@resolve@shared \threat@tb@shared \l_tmpa_tl
+      \tl_clear:N \l__threat_fit_tl
+      \clist_map_inline:nn {#4} {\tl_put_right:Nn \l__threat_fit_tl {(##1)}}
+      \edef\threat@tb@opts{threat~boundary,inner~sep=\threat@tb@pad,
+        fit/.expanded={\l__threat_fit_tl}
+        \ifx\l__threat_style_tl\@empty\else,\unexpanded\expandafter{\l__threat_style_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\threat@dmono=1 ,draw=black\else
+          \ifx\threat@tb@col\@empty\else,draw=\threat@tb@col\fi
+        \fi
+        \unexpanded\expandafter{\threat@tb@rest}}
+      \begin{scope}[on~background~layer]
+        \edef\threat@do{\noexpand\node[\unexpanded\expandafter{\threat@tb@opts}] (#2) {};}
+        \threat@do
+        \tl_if_blank:nF {#3}
+          {
+            \edef\threat@lblopts{threat~boundary~label
+              \ifnum\threat@dmono=1 ,text=black,fill=white\else
+                \ifx\threat@tb@col\@empty\else,text=\threat@tb@col\fi
+              \fi}
+            \expandafter\ifnum\csname threat@tpos@\threat@tb@tpos\endcsname=1
+              \edef\threat@dol{\noexpand\node[\unexpanded\expandafter{\threat@lblopts},anchor=west,xshift=8pt] at (#2.north~west) {\unexpanded{#3}};}
+            \else\expandafter\ifnum\csname threat@tpos@\threat@tb@tpos\endcsname=2
+              \edef\threat@dol{\noexpand\node[\unexpanded\expandafter{\threat@lblopts},anchor=center] at (#2.north) {\unexpanded{#3}};}
+            \else\expandafter\ifnum\csname threat@tpos@\threat@tb@tpos\endcsname=3
+              \edef\threat@dol{\noexpand\node[\unexpanded\expandafter{\threat@lblopts},anchor=east,xshift=-8pt] at (#2.north~east) {\unexpanded{#3}};}
+            \else\expandafter\ifnum\csname threat@tpos@\threat@tb@tpos\endcsname=4
+              \edef\threat@dol{\noexpand\node[\unexpanded\expandafter{\threat@lblopts},anchor=west,xshift=8pt] at (#2.south~west) {\unexpanded{#3}};}
+            \else\expandafter\ifnum\csname threat@tpos@\threat@tb@tpos\endcsname=5
+              \edef\threat@dol{\noexpand\node[\unexpanded\expandafter{\threat@lblopts},anchor=center] at (#2.south) {\unexpanded{#3}};}
+            \else
+              \edef\threat@dol{\noexpand\node[\unexpanded\expandafter{\threat@lblopts},anchor=east,xshift=-8pt] at (#2.south~east) {\unexpanded{#3}};}
+            \fi\fi\fi\fi\fi
+            \threat@dol
+          }
+      \end{scope}
+    \group_end:
+  }
+\cs_new_eq:NN \threat@render@boundary \threat_render_boundary:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\TrustBoundary{O{} m +m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageGroup{#2}{#4}{\threat@render@boundary{#1}{#2}{#3}{#4}}}
+    {\threat@render@boundary{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{STRIDEFlow} builds on \cs{ModelTeXDefineConnectorCommand} and adds a key filter
+% (\texttt{/threat/flow}) for \texttt{stride=} and \texttt{stride layout=}
+% (\texttt{inline} default or \texttt{below}). Non-empty \texttt{stride=} values render via
+% \cs{threat@stride@badge} using \cs{fcolorbox} so badges work cleanly inside TikZ edge labels
+% without nested \texttt{tikzpicture} environments.
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\mtthreat@flow}{threat/flow}{style={threat flow}}
+\newcommand\threat@stride@badge[1]{%
+  {\setlength{\fboxsep}{1.3pt}\setlength{\fboxrule}{0.55pt}%
+   \fcolorbox{threat@badgedraw}{threat@badgefill}{%
+     \normalfont\sffamily\bfseries\tiny\textcolor{threat@badgeink}{[#1]}}}}
+\def\threat@flow@stride{}\def\threat@flow@slayout{inline}\def\threat@flow@rest{}
+\def\threat@slayout@inline{1}\def\threat@slayout@below{2}
+\pgfqkeys{/threat/flow}{
+  stride/.store in=\threat@flow@stride,
+  stride layout/.store in=\threat@flow@slayout,
+  .unknown/.code={\modeltex@appendopt\threat@flow@rest{#1}}}
+\NewDocumentCommand\STRIDEFlow{O{} m m +m}{%
+  \begingroup
+  \def\threat@flow@stride{}\def\threat@flow@slayout{inline}\def\threat@flow@rest{}%
+  \pgfqkeys{/threat/flow}{#1}%
+  \@ifundefined{threat@slayout@\threat@flow@slayout}%
+    {\PackageError{modeltex-threat}{Unknown stride layout `\threat@flow@slayout' (use inline, below)}{}}%
+    {}%
+  \def\threat@tmp@lbl{#4}%
+  \ifx\threat@flow@stride\@empty
+    \edef\threat@final@lbl{\unexpanded{#4}}%
+  \else
+    \ifx\threat@tmp@lbl\@empty
+      \edef\threat@final@lbl{\noexpand\threat@stride@badge{\unexpanded\expandafter{\threat@flow@stride}}}%
+    \else
+      \expandafter\ifnum\csname threat@slayout@\threat@flow@slayout\endcsname=2
+        \edef\threat@final@lbl{\unexpanded{#4}\noexpand\\\noexpand\threat@stride@badge{\unexpanded\expandafter{\threat@flow@stride}}}%
+      \else
+        \edef\threat@final@lbl{\unexpanded{#4}~\noexpand\threat@stride@badge{\unexpanded\expandafter{\threat@flow@stride}}}%
+      \fi
+    \fi
+  \fi
+  \edef\threat@do{\noexpand\endgroup
+    \noexpand\mtthreat@flow[\unexpanded\expandafter{\threat@flow@rest}]{\unexpanded{#2}}{\unexpanded{#3}}{\unexpanded\expandafter{\threat@final@lbl}}}%
+  \threat@do}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-threat}
+\begin{document}
+% Test 1: Attack-Defense Tree with OR, AND arc, SAND left-to-right arrow, badges, and AttackCounter
+\begin{attacktree}[name=threat-adtree]
+  \AttackGoal[at={(0,0)},prob={0.25}]{g0}{Breach Vault}
+  \AttackGoal[at={(-3.4,-2.3)}]{g1}{Hijack Session}
+  \AttackGoal[at={(3.4,-2.3)}]{g2}{Bypass MFA}
+  \AttackLeaf[at={(-5.1,-4.6)},cost={\$50},diff={Low}]{a1}{XSS Payload}
+  \AttackLeaf[at={(-1.7,-4.6)},cost={\$100},diff={Med}]{a2}{Read Cookie}
+  \AttackLeaf[at={(1.7,-4.6)},diff={Med}]{a3}{SIM Swap}
+  \AttackLeaf[at={(5.1,-4.6)},diff={High}]{a4}{Forge Token}
+  \DefenseNode[at={(-5.1,-6.7)}]{d1}{CSP Nonce}
+  \DefenseNode[at={(1.7,-6.7)}]{d2}{FIDO2 Key}
+  \AttackOR{g0}{g1,g2}
+  \AttackSAND{g1}{a1,a2}
+  \AttackAND{g2}{a3,a4}
+  \AttackCounter{a1}{d1}{blocks}
+  \AttackCounter{a3}{d2}{prevents}
+\end{attacktree}
+\typeout{THREAT TEST adtree passed}
+
+% Test 2: STRIDE Trust-Boundary Diagram with external, process, open store, boundaries, and STRIDE badges
+\begin{stridediagram}[name=threat-stride]
+  \STRIDEExternal[at={(-5.0,0.8)}]{ext}{Client App}
+  \STRIDEProcess[at={(-0.4,0.8)}]{gw}{Gateway}
+  \STRIDEProcess[at={(4.2,0.8)},circle]{auth}{Auth}
+  \STRIDEStore[at={(4.2,-1.8)}]{db}{Secrets DB}
+  \TrustBoundary{tb1}{Edge DMZ}{gw}
+  \TrustBoundary[title pos=se]{tb2}{Trusted Core}{auth,db}
+  \STRIDEFlow[stride={S,I},label pos=n]{ext}{gw}{TLS Request}
+  \STRIDEFlow[stride={T,E},label pos=n]{gw}{auth}{Token Check}
+  \STRIDEFlow[stride={I,D},label pos=e]{auth}{db}{Query Key}
+\end{stridediagram}
+\typeout{THREAT TEST stride passed}
+
+% Test 3: Phase 1 validation (duplicate ID, unknown endpoint, invalid TrustBoundary member)
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{attacktree}[name=threat-invalid-ad]
+  \AttackGoal[at={(0,0)}]{dup}{Goal}
+  \AttackLeaf[at={(2,0)}]{dup}{DupLeaf}
+  \AttackOR{dup}{missing_child}
+\end{attacktree}
+\begin{stridediagram}[name=threat-invalid-tb]
+  \STRIDEProcess[at={(0,0)}]{p1}{Worker}
+  \TrustBoundary{tb_bad}{Zone}{p1,missing_member}
+\end{stridediagram}
+\endgroup
+\typeout{THREAT TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode across both profiles
+\begin{attacktree}[monochrome,name=threat-mono-ad]
+  \AttackGoal[at={(0,0)},prob={0.12}]{gm}{Steal Key}
+  \AttackLeaf[at={(-2.4,-2.2)},cost={\$80},diff={Low}]{lm1}{Phish Admin}
+  \AttackLeaf[at={(2.4,-2.2)},diff={Med}]{lm2}{Dump Memory}
+  \DefenseNode[at={(2.4,-4.3)}]{dm1}{Hardware Enclave}
+  \AttackSAND{gm}{lm1,lm2}
+  \AttackCounter{lm2}{dm1}{mitigates}
+\end{attacktree}
+\begin{stridediagram}[monochrome,name=threat-mono-stride]
+  \STRIDEExternal[at={(-3.5,0)}]{em1}{Browser}
+  \STRIDEProcess[at={(0.5,0)}]{pm1}{API}
+  \STRIDEStore[at={(4.5,0)}]{sm1}{Audit DB}
+  \TrustBoundary{tbm}{Internal Zone}{pm1,sm1}
+  \STRIDEFlow[stride={S,T},label pos=n]{em1}{pm1}{POST}
+  \STRIDEFlow[stride={R},label pos=n]{pm1}{sm1}{Append}
+\end{stridediagram}
+\typeout{THREAT TEST monochrome passed}
+
+% Test 5: Scoped restyling via \ModelTeXSetStyle + isolation + OMG DD 1.1 model=/bounds=/ports/waypoints=
+\begingroup
+\ModelTeXSetStyle{threat/goal}{fill=yellow!20,draw=orange!80!black}
+\begin{attacktree}[name=threat-restyle]
+  \AttackGoal[at={(0,0)}]{gs}{Styled Goal}
+\end{attacktree}
+\endgroup
+\begin{attacktree}[name=threat-omgdd]
+  \ModelTeXModelElement{dom-g}{AttackGoal}{Root}
+  \ModelTeXModelElement{dom-l}{AttackLeaf}{Probe}
+  \AttackGoal[model=dom-g,bounds={0,0,2.6cm,1.0cm}]{g1}{Root Goal}
+  \AttackLeaf[model=dom-l,at={(0,-2.3)}]{l1}{Probe}
+  \DefenseNode[at={(3.4,-2.3)}]{d1}{Rate Limit}
+  \ModelTeXViewPort{l1}{rightport}{east}
+  \ModelTeXViewPort{d1}{leftport}{west}
+  \AttackOR{g1}{l1}
+  \AttackCounter[waypoints={(1.7,-1.7)},label pos=n]{l1.rightport}{d1.leftport}{throttles}
+\end{attacktree}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{THREAT TEST omgdd-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

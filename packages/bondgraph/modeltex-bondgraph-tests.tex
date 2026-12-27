@@ -1,0 +1,184 @@
+%%
+%% This is file `modeltex-bondgraph-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-bondgraph.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-bondgraph-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-bondgraph.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-bondgraph}
+\ExplSyntaxOn
+\msg_new:nnn {bg-test} {failed} {#1}
+\NewDocumentCommand \BgTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {bg-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \BgTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.05pt}
+      {\msg_fatal:nnn {bg-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \BgTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {bg-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{bondgraph}[name=bg-oscillator,title={Driven Mass-Spring-Damper Oscillator}]
+  \BGSource[at={(0,0)},kind=effort]{se}{$S_e: F(t)$}
+  \BGJunction[at={(2.6,0)},kind=1]{j1}
+  \BGElement[at={(2.6,1.8)},kind=I]{im}{$I: m$}
+  \BGElement[at={(2.6,-1.8)},kind=C]{ck}{$C: 1/k$}
+  \BGElement[at={(5.3,0)},kind=R]{rb}{$R: b$}
+  \BGBond[causal=end,num=1,effort=$F$,flow=$v$]{se}{j1}
+  \BGBond[causal=start,num=2,effort=$e_2$,flow=$v$]{j1}{im}
+  \BGBond[causal=end,num=3,effort=$e_3$,flow=$v$]{j1}{ck}
+  \BGBond[causal=end,num=4,effort=$e_4$,flow=$v$]{j1}{rb}
+  \ModelTeXViewAnnotation{%
+    \BgTestAssertExists{se}%
+    \BgTestAssertExists{j1}%
+    \BgTestAssertExists{im}%
+    \BgTestAssertExists{ck}%
+    \BgTestAssertExists{rb}%
+    \BgTestAssertX{se}{0cm}%
+    \BgTestAssertX{j1}{2.6cm}%
+    \BgTestAssertX{rb}{5.3cm}%
+  }
+\end{bondgraph}
+\typeout{BONDGRAPH TEST oscillator passed}
+
+\begin{bondgraph}[name=bg-dcmotor]
+  \BGSource[at={(0,0)},kind=effort]{va}{$S_e: V_a$}
+  \BGJunction[at={(2.2,0)},kind=1]{je}
+  \BGElement[at={(1.2,1.6)},kind=R]{ra}{$R: R_a$}
+  \BGElement[at={(3.2,-1.6)},kind=I]{la}{$I: L_a$}
+  \BGTransducer[at={(4.4,0)},kind=GY,modulus={$K_t$}]{gy}
+  \BGJunction[at={(6.6,0)},kind=1]{jm}
+  \BGElement[at={(6.6,1.6)},kind=I]{jj}{$I: J_m$}
+  \BGTransducer[at={(8.8,0)},kind=TF,modulus={$n$}]{tf}
+  \BGElement[at={(10.8,0)},kind=R]{rl}{$R: b_L$}
+  \BGBond[causal=end,effort=$V_a$,flow=$i_a$]{va}{je}
+  \BGBond[causal=end,half=right]{je}{ra}
+  \BGBond[causal=start,swap,effort=$e_L$,flow=$i_a$]{je}{la}
+  \BGBond[causal=end]{je}{gy}
+  \BGBond[causal=end]{gy}{jm}
+  \BGBond[causal=start]{jm}{jj}
+  \BGBond[causal=end]{jm}{tf}
+  \BGBond[causal=end]{tf}{rl}
+  \BGSignal[kind=flow,bend left=35]{jm}{va}{$\omega_m$}
+  \ModelTeXViewAnnotation{%
+    \BgTestAssertExists{gy}%
+    \BgTestAssertExists{tf}%
+    \BgTestAssertExists{gy-mod}%
+    \BgTestAssertExists{tf-mod}%
+  }
+\end{bondgraph}
+\typeout{BONDGRAPH TEST dcmotor passed}
+
+\begin{bondgraph}[name=bg-modulated]
+  \BGSource[at={(0,0)},kind=flow,param={Q_{in}}]{sf}{}
+  \BGJunction[at={(2.2,0)},kind=0]{j0}
+  \BGElement[at={(2.2,1.6)},kind=C,param={C_h}]{ch}{}
+  \BGTransducer[at={(4.5,0)},kind=MTF,modulus={$m(x)$},modulus pos=above]{mtf}
+  \BGTransducer[at={(7.0,0)},kind=MGY,modulus={$r(t)$}]{mgy}
+  \BGSource[at={(4.5,-1.6)},kind=effort]{ctrl}{$S_e: u$}
+  \BGBond[causal=start]{sf}{j0}
+  \BGBond[causal=end]{j0}{ch}
+  \BGBond[causal=none]{j0}{mtf}
+  \BGBond[causal=end]{mtf}{mgy}
+  \BGSignal[kind=effort]{ctrl}{mtf}{$x$}
+  \BGSignal[kind=flow,bend right=25]{mgy}{ctrl}{$y$}
+  \ModelTeXViewAnnotation{%
+    \BgTestAssertExists{sf}%
+    \BgTestAssertExists{j0}%
+    \BgTestAssertExists{mtf}%
+    \BgTestAssertExists{mgy}%
+  }
+\end{bondgraph}
+\typeout{BONDGRAPH TEST modulated passed}
+
+\begin{bondgraph}[monochrome,name=bg-mono-opt]
+  \BGSource[at={(0,0)},kind=flow]{sf}{$S_f: Q$}
+  \BGJunction[at={(2.2,0)},kind=0]{j0}
+  \BGTransducer[at={(4.4,0)},kind=TF,modulus={$A$}]{tf}
+  \BGJunction[at={(6.6,0)},kind=1]{j1}
+  \BGElement[at={(6.6,1.6)},kind=I]{im}{$I: m$}
+  \BGBond[causal=start,effort=$p$,flow=$Q$]{sf}{j0}
+  \BGBond[causal=end]{j0}{tf}
+  \BGBond[causal=end]{tf}{j1}
+  \BGBond[causal=start]{j1}{im}
+\end{bondgraph}
+\begingroup
+\ModelTeXSetStyle{bondgraph/element}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{bondgraph/bond}{draw=blue,thick}
+\begin{bondgraph}[name=bg-restyle]
+  \BGSource[at={(0,0)},kind=effort]{rs}{$S_e$}
+  \BGJunction[at={(2.2,0)},kind=1]{rj}
+  \BGElement[at={(4.4,0)},kind=R]{rr}{$R: R_1$}
+  \BGBond[causal=end]{rs}{rj}
+  \BGBond[causal=end]{rj}{rr}
+\end{bondgraph}
+\endgroup
+\begin{tikzpicture}
+  \BGSource[at={(0,0)},kind=effort]{imm0}{}
+  \BGJunction[at={(2.2,0)},kind=1]{immj}
+  \BGElement[at={(4.4,0)},kind=C,param={C_0}]{immc}{}
+  \BGBond[causal=end]{imm0}{immj}
+  \BGBond[causal=end]{immj}{immc}
+\end{tikzpicture}
+\typeout{BONDGRAPH TEST monochrome-iso passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{bondgraph}[name=bg-invalid]
+  \BGSource[at={(0,0)},model=missing_model]{e1}{$S_e$}
+  \BGElement[at={(2,0)},kind=R]{e1}{$R$}
+  \BGBond[causal=end]{e1}{missing_dst}
+  \BGSignal{e1}{missing_sig}{bad}
+\end{bondgraph}
+\endgroup
+\begin{bondgraph}[name=bg-omgdd]
+  \ModelTeXModelElement{dom-src}{BGSource}{Supply Voltage}
+  \ModelTeXModelElement{dom-res}{BGElement}{Armature Resistance}
+  \BGSource[model=dom-src,bounds={0,0,1.6cm,0.7cm}]{o0}{$S_e: V$}
+  \BGJunction[at={(2.5,0)},kind=1]{oj}
+  \ModelTeXViewPort{oj}{out}{east}
+  \BGElement[model=dom-res,bounds={5,0,1.6cm,0.7cm}]{o1}{$R: R_a$}
+  \BGBond[causal=end]{o0}{oj}
+  \BGBond[causal=end,waypoints={(3.5,0.6),(4.2,0.6)}]{oj.out}{o1}
+  \ModelTeXViewAnnotation{%
+    \BgTestAssertModel{o0}{dom-src}%
+    \BgTestAssertModel{o1}{dom-res}%
+    \BgTestAssertX{o0}{0cm}%
+    \BgTestAssertX{o1}{5cm}%
+  }
+\end{bondgraph}
+\typeout{BONDGRAPH TEST validation-omgdd passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-bondgraph-tests.tex'.

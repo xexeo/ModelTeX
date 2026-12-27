@@ -1,0 +1,448 @@
+% \iffalse meta-comment
+%<*internal>
+\iffalse
+%</internal>
+%<*readme>
+ModelTeX-stpa: STAMP / STPA Safety Control Structures in LaTeX/TikZ
+Copyright (C) 2026 Geraldo Xexéo
+Programa de Engenharia de Sistemas e Computação, COPPE
+Universidade Federal do Rio de Janeiro
+License: LPPL 1.3c
+%</readme>
+%<*internal>
+\fi
+%</internal>
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-stpa}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-stpa.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-stpa} package\thanks{Version 0.1.0 (2026/12/26). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-stpa} draws \textbf{STAMP / STPA} (\emph{System-Theoretic
+% Process Analysis}) hierarchical safety control structures in \LaTeX/TikZ on
+% top of \textsf{modeltex-base}, following Nancy Leveson (\emph{Engineering a
+% Safer World}, 2012) and Leveson \& Thomas (\emph{STPA Handbook}, 2018). It
+% provides Controllers (human, automated, organizational) with embedded Control
+% Algorithms and Process Models, Actuators, Sensors, Controlled Processes,
+% downward Control Actions, upward Feedback Loops, peer Coordination links,
+% External Disturbances, Unsafe Control Action (UCA) callout badges, and a pure
+% black-and-white \texttt{[monochrome]} print mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{User Interface}
+%
+% \subsection{Environment}
+% \verb|\begin{stpadiagram}[title=..., scale=..., monochrome] ... \end{stpadiagram}|
+%
+% \subsection{Commands}
+% \begin{itemize}
+%   \item \verb|\STPAController[at=..., type=automated, human, org, algo=..., model=..., width=...]{id}{label}|
+%   \item \verb|\STPAProcess[at=..., state=..., width=...]{id}{label}|
+%   \item \verb|\STPAActuator[at=..., width=...]{id}{label}| and \verb|\STPASensor[at=..., width=...]{id}{label}|
+%   \item \verb|\STPAExternal[at=..., width=...]{id}{label}| and \verb|\STPALevel[fit=...]{id}{label}|
+%   \item \verb|\STPAUCA[at=..., code=..., hazard=..., attach=..., width=...]{id}{text}|
+%   \item \verb|\STPAControlAction[label=..., uca, xshift=..., bend=..., route=..., swap]{from}{to}|
+%   \item \verb|\STPAFeedback[label=..., xshift=..., bend=..., route=..., swap]{from}{to}|
+%   \item \verb|\STPACoord[label=..., bend=..., swap]{from}{to}| and \verb|\STPADisturbance[label=..., bend=..., swap]{from}{to}|
+% \end{itemize}
+%
+% \section{Quick Example}
+% \begin{center}
+% \begin{stpadiagram}[title={Canonical STPA Control Loop}, scale=0.88]
+%   \STPAController[at={(0,2.8)}, type=automated, algo={Braking Law}, model={Wheel Speed, Slip}]{ctl}{Brake Controller}
+%   \STPAProcess[at={(0,0)}]{proc}{Wheel \& Brake Assembly}
+%   \STPAControlAction[label={Brake Cmd}, xshift=-14mm]{ctl}{proc}
+%   \STPAFeedback[label={Wheel Speed}, xshift=14mm]{proc}{ctl}
+% \end{stpadiagram}
+% \end{center}
+%
+% \section{Implementation}
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-stpa}[2026/12/26 v0.1.0 STAMP/STPA Safety Control Structures for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\pgfdeclarelayer{stpaouter}
+\pgfsetlayers{stpaouter,background,main}
+
+% ============================================================================
+% 1. Package Options & Color Palette
+% ============================================================================
+\newif\if@stpa@mono
+\@stpa@monofalse
+\DeclareOption{monochrome}{\@stpa@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\stpa@set@colors{%
+  \if@stpa@mono
+    \definecolor{stpaInk}{HTML}{000000}%
+    \definecolor{stpaMuted}{HTML}{333333}%
+    \definecolor{stpaCtlDraw}{HTML}{000000}\definecolor{stpaCtlFill}{HTML}{FFFFFF}%
+    \definecolor{stpaCtlSub}{HTML}{F2F2F2}%
+    \definecolor{stpaHumDraw}{HTML}{000000}\definecolor{stpaHumFill}{HTML}{F5F5F5}%
+    \definecolor{stpaOrgDraw}{HTML}{000000}\definecolor{stpaOrgFill}{HTML}{FAFAFA}%
+    \definecolor{stpaProcDraw}{HTML}{000000}\definecolor{stpaProcFill}{HTML}{EFEFEF}%
+    \definecolor{stpaIoDraw}{HTML}{000000}\definecolor{stpaIoFill}{HTML}{FFFFFF}%
+    \definecolor{stpaUcaDraw}{HTML}{000000}\definecolor{stpaUcaFill}{HTML}{E8E8E8}%
+    \definecolor{stpaCa}{HTML}{000000}\definecolor{stpaFb}{HTML}{333333}%
+    \definecolor{stpaTitleBg}{HTML}{FFFFFF}\definecolor{stpaTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{stpaInk}{HTML}{0F172A}%
+    \definecolor{stpaMuted}{HTML}{475569}%
+    \definecolor{stpaCtlDraw}{HTML}{1E3A8A}\definecolor{stpaCtlFill}{HTML}{EFF6FF}%
+    \definecolor{stpaCtlSub}{HTML}{DBEAFE}%
+    \definecolor{stpaHumDraw}{HTML}{0F766E}\definecolor{stpaHumFill}{HTML}{F0FDFA}%
+    \definecolor{stpaOrgDraw}{HTML}{6D28D9}\definecolor{stpaOrgFill}{HTML}{F5F3FF}%
+    \definecolor{stpaProcDraw}{HTML}{B45309}\definecolor{stpaProcFill}{HTML}{FFFBEB}%
+    \definecolor{stpaIoDraw}{HTML}{475569}\definecolor{stpaIoFill}{HTML}{F8FAFC}%
+    \definecolor{stpaUcaDraw}{HTML}{B91C1C}\definecolor{stpaUcaFill}{HTML}{FEF2F2}%
+    \definecolor{stpaCa}{HTML}{1E3A8A}\definecolor{stpaFb}{HTML}{0F766E}%
+    \definecolor{stpaTitleBg}{HTML}{F1F5F9}\definecolor{stpaTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\stpa@set@colors
+
+% ============================================================================
+% 2. TikZ Styles
+% ============================================================================
+\tikzset{
+  stpa/ca/.style={draw=stpaCa, line width=1.1pt, -{Stealth[length=6.2pt,width=4.5pt]}},
+  stpa/ca uca/.style={draw=stpaUcaDraw, line width=1.35pt, -{Stealth[length=6.5pt,width=4.8pt]}},
+  stpa/fb/.style={draw=stpaFb, line width=0.95pt, dashed, -{Stealth[length=6pt,width=4.3pt]}},
+  stpa/coord/.style={draw=stpaMuted, line width=0.9pt, {Stealth[length=5.5pt,width=4pt]}-{Stealth[length=5.5pt,width=4pt]}},
+  stpa/dist/.style={draw=stpaUcaDraw, line width=0.95pt, densely dotted, -{Stealth[length=6pt,width=4.3pt]}},
+  stpa/edge label/.style={
+    font=\sffamily\scriptsize, text=stpaInk, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.8pt, align=center
+  }
+}
+
+% ============================================================================
+% 3. Environment
+% ============================================================================
+\def\stpa@title{}
+\def\stpa@scale{1}
+\def\stpa@xunit{1cm}
+\def\stpa@yunit{1cm}
+\def\stpa@edge@list{}
+\newif\ifstpa@localmono
+
+\pgfkeys{
+  /stpa/diagram/.is family, /stpa/diagram,
+  title/.store in=\stpa@title,
+  scale/.store in=\stpa@scale,
+  x/.store in=\stpa@xunit,
+  y/.store in=\stpa@yunit,
+  monochrome/.is if=stpa@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{stpadiagram}{O{}}{%
+  \begingroup
+  \def\stpa@title{}%
+  \def\stpa@scale{1}%
+  \def\stpa@xunit{1cm}%
+  \def\stpa@yunit{1cm}%
+  \stpa@localmonofalse
+  \gdef\stpa@edge@list{}%
+  \pgfkeys{/stpa/diagram, #1}%
+  \ifstpa@localmono\@stpa@monotrue\fi
+  \stpa@set@colors
+  \begin{tikzpicture}[
+    scale=\stpa@scale, transform shape,
+    x=\stpa@xunit, y=\stpa@yunit,
+    >=Stealth
+  ]%
+}{%
+  \stpa@edge@list
+  \ifx\stpa@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=stpaTitleDraw, fill=stpaTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=stpaInk
+    ] {\stpa@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% ============================================================================
+% 4. STPA Nodes
+% ============================================================================
+\def\stpa@n@at{(0,0)}
+\def\stpa@n@type{automated}
+\def\stpa@n@algo{}
+\def\stpa@n@model{}
+\def\stpa@n@state{}
+\def\stpa@n@w{4.0cm}
+\def\stpa@n@fit{}
+\def\stpa@n@sep{14pt}
+\def\stpa@n@code{UCA-1}
+\def\stpa@n@haz{}
+\def\stpa@n@att{}
+
+\pgfkeys{
+  /stpa/node/.is family, /stpa/node,
+  at/.store in=\stpa@n@at,
+  type/.store in=\stpa@n@type,
+  algo/.store in=\stpa@n@algo,
+  model/.store in=\stpa@n@model,
+  state/.store in=\stpa@n@state,
+  width/.store in=\stpa@n@w,
+  fit/.store in=\stpa@n@fit,
+  inner sep/.store in=\stpa@n@sep,
+  code/.store in=\stpa@n@code,
+  hazard/.store in=\stpa@n@haz,
+  attach/.store in=\stpa@n@att,
+}
+
+\NewDocumentCommand{\STPAController}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@at{(0,0)}\def\stpa@n@type{automated}\def\stpa@n@algo{}\def\stpa@n@model{}\def\stpa@n@w{4.2cm}%
+  \pgfkeys{/stpa/node, #1}%
+  \def\stpa@cd{stpaCtlDraw}\def\stpa@cf{stpaCtlFill}\def\stpa@ctag{Controller}\def\stpa@mlbl{Process Model}%
+  \def\stpa@kh{human}\def\stpa@ko{org}%
+  \ifx\stpa@n@type\stpa@kh\def\stpa@cd{stpaHumDraw}\def\stpa@cf{stpaHumFill}\def\stpa@ctag{Human Controller}\def\stpa@mlbl{Mental Model}\fi
+  \ifx\stpa@n@type\stpa@ko\def\stpa@cd{stpaOrgDraw}\def\stpa@cf{stpaOrgFill}\def\stpa@ctag{Organization}\fi
+  \ModelTeXPlaceCoordinate{\stpa@n@at}{stpa@pt}%
+  \node[
+    rectangle, rounded corners=3pt,
+    draw=\stpa@cd, fill=\stpa@cf, line width=1.05pt,
+    minimum width=\stpa@n@w, inner xsep=6pt, inner ysep=5pt,
+    align=center, font=\sffamily\scriptsize, text=stpaInk
+  ] (#2) at (stpa@pt) {%
+    {\sffamily\tiny\bfseries\textcolor{\stpa@cd}{[\stpa@ctag]}}\\[1pt]%
+    \textbf{#3}%
+    \ifx\stpa@n@algo\@empty\else
+      \\[3pt]\fcolorbox{\stpa@cd}{white}{\parbox{\dimexpr\stpa@n@w-12pt\relax}{\centering\sffamily\tiny\textcolor{stpaMuted}{Control Algorithm: }\textcolor{stpaInk}{\stpa@n@algo}}}%
+    \fi
+    \ifx\stpa@n@model\@empty\else
+      \\[2pt]\fcolorbox{\stpa@cd}{stpaCtlSub}{\parbox{\dimexpr\stpa@n@w-12pt\relax}{\centering\sffamily\tiny\textcolor{stpaMuted}{\stpa@mlbl: }\textcolor{stpaInk}{\stpa@n@model}}}%
+    \fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\STPAProcess}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@at{(0,0)}\def\stpa@n@state{}\def\stpa@n@w{4.4cm}%
+  \pgfkeys{/stpa/node, #1}%
+  \ModelTeXPlaceCoordinate{\stpa@n@at}{stpa@pt}%
+  \node[
+    rectangle, rounded corners=2.5pt,
+    draw=stpaProcDraw, fill=stpaProcFill, line width=1.1pt,
+    minimum width=\stpa@n@w, inner xsep=7pt, inner ysep=6pt,
+    align=center, font=\sffamily\scriptsize, text=stpaInk
+  ] (#2) at (stpa@pt) {%
+    {\sffamily\tiny\bfseries\textcolor{stpaProcDraw}{[Controlled Process]}}\\[1pt]%
+    \textbf{#3}%
+    \ifx\stpa@n@state\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{stpaMuted}{\stpa@n@state}}\fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\STPAActuator}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@at{(0,0)}\def\stpa@n@w{2.8cm}%
+  \pgfkeys{/stpa/node, #1}%
+  \ModelTeXPlaceCoordinate{\stpa@n@at}{stpa@pt}%
+  \node[rectangle, rounded corners=2pt, draw=stpaIoDraw, fill=stpaIoFill, line width=0.95pt,
+    minimum width=\stpa@n@w, inner xsep=5pt, inner ysep=4pt, align=center,
+    font=\sffamily\scriptsize, text=stpaInk] (#2) at (stpa@pt) {%
+    {\sffamily\tiny\textcolor{stpaMuted}{[Actuator]}}\\[1pt]\textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\STPASensor}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@at{(0,0)}\def\stpa@n@w{2.8cm}%
+  \pgfkeys{/stpa/node, #1}%
+  \ModelTeXPlaceCoordinate{\stpa@n@at}{stpa@pt}%
+  \node[rectangle, rounded corners=2pt, draw=stpaIoDraw, fill=stpaIoFill, line width=0.95pt,
+    minimum width=\stpa@n@w, inner xsep=5pt, inner ysep=4pt, align=center,
+    font=\sffamily\scriptsize, text=stpaInk] (#2) at (stpa@pt) {%
+    {\sffamily\tiny\textcolor{stpaMuted}{[Sensor]}}\\[1pt]\textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\STPAExternal}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@at{(0,0)}\def\stpa@n@w{2.8cm}%
+  \pgfkeys{/stpa/node, #1}%
+  \ModelTeXPlaceCoordinate{\stpa@n@at}{stpa@pt}%
+  \node[rectangle, rounded corners=2pt, draw=stpaMuted, fill=white, dashed, line width=0.9pt,
+    minimum width=\stpa@n@w, inner xsep=5pt, inner ysep=4pt, align=center,
+    font=\sffamily\scriptsize, text=stpaInk] (#2) at (stpa@pt) {%
+    {\sffamily\tiny\textcolor{stpaMuted}{[External]}}\\[1pt]\textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\STPAUCA}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@at{(0,0)}\def\stpa@n@code{UCA-1}\def\stpa@n@haz{}\def\stpa@n@att{}\def\stpa@n@w{3.6cm}%
+  \pgfkeys{/stpa/node, #1}%
+  \ModelTeXPlaceCoordinate{\stpa@n@at}{stpa@pt}%
+  \node[rectangle, rounded corners=3pt, draw=stpaUcaDraw, fill=stpaUcaFill, line width=0.95pt,
+    text width=\stpa@n@w, inner xsep=5pt, inner ysep=4pt, align=left,
+    font=\sffamily\tiny, text=stpaInk] (#2) at (stpa@pt) {%
+    \textbf{\textcolor{stpaUcaDraw}{\stpa@n@code\ifx\stpa@n@haz\@empty\else\space[\stpa@n@haz]\fi:}} #3%
+  };
+  \ifx\stpa@n@att\@empty\else
+    \draw[dashed, draw=stpaUcaDraw, line width=0.7pt] (#2) -- (\stpa@n@att);
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\STPALevel}{O{} m m}{%
+  \begingroup
+  \def\stpa@n@fit{}\def\stpa@n@sep{13pt}%
+  \pgfkeys{/stpa/node, #1}%
+  \begin{pgfonlayer}{background}
+    \node[rectangle, draw=none, fill=none, fit=\stpa@n@fit,
+      inner xsep=\stpa@n@sep, inner ysep=\stpa@n@sep, yshift=4mm] (#2@r) {};
+    \node[rectangle, rounded corners=4pt, draw=stpaMuted, dashed, fill=stpaIoFill,
+      fill opacity=0.45, text opacity=1, line width=0.75pt,
+      fit=(#2@r) \stpa@n@fit, inner xsep=4pt, inner ysep=4pt] (#2) {};
+    \node[anchor=north west, font=\sffamily\bfseries\tiny, text=stpaMuted, inner sep=4pt]
+      at (#2.north west) {#3};
+  \end{pgfonlayer}
+  \endgroup
+}
+
+% ============================================================================
+% 5. Control Actions, Feedback, Coordination & Disturbances (Staged)
+% ============================================================================
+\def\stpa@e@label{}
+\def\stpa@e@xshift{0pt}
+\def\stpa@e@bend{0}
+\def\stpa@e@route{straight}
+\def\stpa@e@pos{0.5}
+\newif\ifstpa@e@swap
+\newif\ifstpa@e@uca
+
+\pgfkeys{
+  /stpa/edge/.is family, /stpa/edge,
+  label/.store in=\stpa@e@label,
+  xshift/.store in=\stpa@e@xshift,
+  bend/.store in=\stpa@e@bend,
+  route/.store in=\stpa@e@route,
+  pos/.store in=\stpa@e@pos,
+  swap/.is if=stpa@e@swap, swap/.default=true,
+  uca/.is if=stpa@e@uca, uca/.default=true,
+}
+
+\newcommand*\stpa@stage@edge[4]{%
+  % #1 = style, #2 = opts, #3 = from, #4 = to
+  \def\stpa@e@label{}\def\stpa@e@xshift{0pt}\def\stpa@e@bend{0}\def\stpa@e@route{straight}\def\stpa@e@pos{0.5}%
+  \stpa@e@swapfalse\stpa@e@ucafalse
+  \pgfkeys{/stpa/edge, #2}%
+  \def\stpa@rhv{hv}\def\stpa@rvh{vh}%
+  \ifx\stpa@e@route\stpa@rhv\def\stpa@op{-|}%
+  \else\ifx\stpa@e@route\stpa@rvh\def\stpa@op{|-}%
+  \else
+    \ifnum\stpa@e@bend=0\relax\def\stpa@op{--}%
+    \else\ifnum\stpa@e@bend>0\relax\edef\stpa@op{to[bend left=\stpa@e@bend]}%
+    \else\edef\stpa@op{to[bend right=\the\numexpr-\stpa@e@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifstpa@e@swap\def\stpa@side{right}\else\def\stpa@side{left}\fi
+  \def\stpa@z{0pt}%
+  \ifx\stpa@e@xshift\stpa@z
+    \edef\stpa@pfrom{(#3)}\edef\stpa@pto{(#4)}%
+  \else
+    \edef\stpa@pfrom{([xshift=\stpa@e@xshift]#3.south)}%
+    \edef\stpa@pto{([xshift=\stpa@e@xshift]#4.north)}%
+  \fi
+  \ifx\stpa@e@label\@empty
+    \edef\stpa@cmd{\noexpand\draw[#1] \stpa@pfrom\space \stpa@op\space \stpa@pto;}%
+  \else
+    \edef\stpa@cmd{\noexpand\draw[#1] \stpa@pfrom\space \stpa@op\space node[pos=\stpa@e@pos,\stpa@side=2pt,stpa/edge label]{\unexpanded\expandafter{\stpa@e@label}} \stpa@pto;}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\stpa@edge@list\expandafter{\stpa@cmd}%
+}
+
+\NewDocumentCommand{\STPAControlAction}{O{} m m}{%
+  \stpa@e@ucafalse\pgfkeys{/stpa/edge, #1}%
+  \ifstpa@e@uca
+    \stpa@stage@edge{stpa/ca uca}{#1}{#2}{#3}%
+  \else
+    \stpa@stage@edge{stpa/ca}{#1}{#2}{#3}%
+  \fi
+}
+
+\NewDocumentCommand{\STPAFeedback}{O{} m m}{%
+  \def\stpa@e@label{}\def\stpa@e@xshift{0pt}\def\stpa@e@bend{0}\def\stpa@e@route{straight}\def\stpa@e@pos{0.5}%
+  \stpa@e@swapfalse
+  \pgfkeys{/stpa/edge, #1}%
+  \def\stpa@z{0pt}%
+  \ifx\stpa@e@xshift\stpa@z
+    \stpa@stage@edge{stpa/fb}{swap,#1}{#2}{#3}%
+  \else
+    \ifstpa@e@swap\def\stpa@side{left}\else\def\stpa@side{right}\fi
+    \edef\stpa@cmd{\noexpand\draw[stpa/fb] ([xshift=\stpa@e@xshift]#2.north) -- node[pos=\stpa@e@pos,\stpa@side=2pt,stpa/edge label]{\unexpanded\expandafter{\stpa@e@label}} ([xshift=\stpa@e@xshift]#3.south);}%
+    \expandafter\g@addto@macro\expandafter\stpa@edge@list\expandafter{\stpa@cmd}%
+  \fi
+}
+
+\NewDocumentCommand{\STPACoord}{O{} m m}{%
+  \def\stpa@e@label{}\def\stpa@e@bend{0}\def\stpa@e@pos{0.5}\stpa@e@swapfalse
+  \pgfkeys{/stpa/edge, #1}%
+  \ifstpa@e@swap\def\stpa@side{below}\else\def\stpa@side{above}\fi
+  \edef\stpa@cmd{\noexpand\draw[stpa/coord] (#2) -- node[pos=\stpa@e@pos,\stpa@side=2pt,stpa/edge label]{\unexpanded\expandafter{\stpa@e@label}} (#3);}%
+  \expandafter\g@addto@macro\expandafter\stpa@edge@list\expandafter{\stpa@cmd}%
+}
+
+\NewDocumentCommand{\STPADisturbance}{O{} m m}{%
+  \def\stpa@e@label{}\def\stpa@e@pos{0.5}\stpa@e@swapfalse
+  \pgfkeys{/stpa/edge, #1}%
+  \ifstpa@e@swap\def\stpa@side{below}\else\def\stpa@side{above}\fi
+  \edef\stpa@cmd{\noexpand\draw[stpa/dist] (#2) -- node[pos=\stpa@e@pos,\stpa@side=2pt,stpa/edge label]{\unexpanded\expandafter{\stpa@e@label}} (#3);}%
+  \expandafter\g@addto@macro\expandafter\stpa@edge@list\expandafter{\stpa@cmd}%
+}
+
+%</package>
+%    \end{modeltexmanualcode}
+% \Finale
+\endinput

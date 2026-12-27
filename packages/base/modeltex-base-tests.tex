@@ -1,0 +1,331 @@
+\documentclass{article}
+\usepackage{modeltex-basic}
+\ExplSyntaxOn
+\seq_new:N \l__modeltex_test_trace_seq
+\msg_new:nnn {modeltex-test} {failed} {#1}
+\cs_new_protected:Npn \__modeltex_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {modeltex-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \ModelTeXTestNode {m m m}
+  {
+    \seq_put_right:Nn \l__modeltex_test_trace_seq {#2}
+    \modeltexMake{modeltex~node}{#1}{#2}{#3}
+  }
+\NewDocumentCommand \ModelTeXTestEdge {m m m m}
+  {
+    \__modeltex_test_assert:nn {#2}{a.e}
+    \__modeltex_test_assert:nn {#3}{b.w}
+    \__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{a,b}
+    \modeltexLink[#1]{#2}{#3}{#4}
+  }
+\NewDocumentCommand \ModelTeXTestFailNode {m m m}
+  {\msg_fatal:nnn {modeltex-test}{failed}{An~invalid~view~reached~the~renderer.}}
+\NewDocumentCommand \ModelTeXTestAssertLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_node_types_prop {test/node}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~renderer~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestAssertDDLocal {}
+  {
+    \prop_if_in:NnT \l__modeltex_styles_prop {ddtest/st}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~DG~style~escaped~its~group.}}
+    \prop_if_in:NnT \l__modeltex_markers_prop {ddtest/mk}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~DG~marker~escaped~its~group.}}
+  }
+\NewDocumentCommand \ModelTeXTestAssertModel {m m}
+  {\__modeltex_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \ModelTeXTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {modeltex-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \ModelTeXTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+    \msg_redirect_name:nnn {modeltex}{group-member}{warning}
+    \msg_redirect_name:nnn {modeltex}{unknown-type}{warning}
+    \msg_redirect_name:nnn {modeltex}{unknown-model}{warning}
+  }
+\NewDocumentCommand \ModelTeXTestArrowDefaults {}
+  {
+    \modeltexIfLabelGiven
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~legacy~label~options.}}
+      {}
+    \str_if_eq:eeF {\use:c{modeltex@route}}{straight}
+      {\msg_fatal:nnn {modeltex-test}{failed}{The~declared~arrow~inherited~the~legacy~route.}}
+  }
+\NewDocumentCommand \ModelTeXTestAdaptedStep {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageNode{#2}{\ModelTeXTestAdaptedStep[#1]{#2}{#3}}}
+      {\seq_put_right:Nn \l__modeltex_test_trace_seq {step:#2}\modeltexMake{modeltex~node}{#1}{#2}{#3}}
+  }
+\NewDocumentCommand \ModelTeXTestAdaptedConn {m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#1,#2}{\ModelTeXTestAdaptedConn{#1}{#2}}}
+      {\seq_put_right:Nn \l__modeltex_test_trace_seq {conn:#1-#2}\modeltexLink{#1}{#2}{}}
+  }
+\NewDocumentCommand \ModelTeXTestCheckAdapterTrace {m}
+  {\__modeltex_test_assert:nn {\seq_use:Nn \l__modeltex_test_trace_seq {,}}{#1}}
+\ExplSyntaxOff
+\begin{document}
+\begingroup
+\ModelTeXDeclareNodeType{test/node}{\ModelTeXTestNode}
+\ModelTeXDeclareEdgeType{test/edge}{\ModelTeXTestEdge}
+\begin{modeltexview}
+  \ModelTeXViewEdge{test/edge}{link}{a.out}{b.in}{submit}
+  \ModelTeXViewPort{a}{out}{e}
+  \ModelTeXViewPort{b}{in}{w}
+  \ModelTeXViewNode{test/node}{a}{Request}
+  \ModelTeXViewNode[at={(4,0)}]{test/node}{b}{Review}
+\end{modeltexview}
+\endgroup
+\ModelTeXTestAssertLocal
+\typeout{MODELTeX TEST positive passed}
+
+\begingroup
+\ModelTeXTestExpectedErrors
+\ModelTeXDeclareNodeType{test/fail}{\ModelTeXTestFailNode}
+\begin{modeltexview}
+  \ModelTeXViewNode{test/fail}{a}{This must not draw}
+  \ModelTeXViewNode{test/fail}{a}{Duplicate identifier}
+  \ModelTeXViewNode{no/such/type}{z}{Unknown type}
+  \ModelTeXViewShape[model=no-such-model]{box}{m1}{Bad model ref}
+  \ModelTeXViewEdge{arrow}{link}{a}{missing}{Unknown endpoint}
+  \ModelTeXViewGroup{cycle}{cycle}{Circular containment}
+  \ModelTeXViewGroup{empty}{}{Empty group}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST invalid view passed}
+
+\begin{modeltexview}
+  \ModelTeXViewLayout{%
+    \ModelTeXPlaceViewNode{suggested}{(2,0)}%
+    \ModelTeXPlaceViewNode{pinned}{(3,0)}}
+  \ModelTeXViewNode{box}{suggested}{Suggested}
+  \ModelTeXViewNode[at={(5,0)}]{box}{pinned}{Pinned}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestPosition{suggested}{2cm}%
+    \ModelTeXTestPosition{pinned}{5cm}}
+\end{modeltexview}
+\typeout{MODELTeX TEST geometry passed}
+
+\begingroup
+\ModelTeXDeclareStyle{ddtest/st}{draw=blue!50!black,fill=blue!8}
+\ModelTeXDeclareMarker{ddtest/mk}{Triangle[open,fill=white]}
+\ModelTeXDeclareDiagramKind{ddtest/kind}{}
+\begin{modeltexdiagram}[kind=ddtest/kind,name=DD Test]
+  \ModelTeXModelElement{dom-1}{Entity}{Order}
+  \ModelTeXViewShape[model=dom-1,shared style=ddtest/st,bounds={1,0,2.5cm,1cm}]{box}{occ1}{Occ 1}
+  \ModelTeXViewShape[model=dom-1,shared style=ddtest/st,fill=green!10,bounds={6,0,2.5cm,1cm}]{box}{occ2}{Occ 2}
+  \ModelTeXViewEdge[end marker=ddtest/mk,waypoints={(3.5,1.1)}]{arrow}{rel1}{occ1.n}{occ2.n}{link}
+  \ModelTeXViewAnnotation{%
+    \ModelTeXTestAssertModel{occ1}{dom-1}%
+    \ModelTeXTestAssertModel{occ2}{dom-1}%
+    \ModelTeXTestPosition{occ1}{1cm}%
+    \ModelTeXTestPosition{occ2}{6cm}}
+\end{modeltexdiagram}
+\endgroup
+\ModelTeXTestAssertDDLocal
+\typeout{MODELTeX TEST omgdd passed}
+
+\begin{tikzpicture}
+  \begin{modeltexcollect}
+    \ModelTeXTestAdaptedConn{s1}{s2}
+    \ModelTeXTestAdaptedStep[at={(0,0)}]{s1}{First}
+    \ModelTeXTestAdaptedStep[at={(3.5,0)}]{s2}{Second}
+    \ModelTeXViewAnnotation{\ModelTeXTestCheckAdapterTrace{step:s1,step:s2,conn:s1-s2}}
+  \end{modeltexcollect}
+\end{tikzpicture}
+\begin{tikzpicture}
+  \ModelTeXTestAdaptedStep[at={(0,0)}]{imm}{Immediate}
+\end{tikzpicture}
+\typeout{MODELTeX TEST adapter passed}
+
+\begin{basicdiagram}
+  \BasicNode[rounded corners,thick]{k1}{\textbf{Alpha, Beta}}
+  \BasicNode[at={(4.5,0)},rounded corners]{k2}{\emph{Gamma, Delta}}
+  \BasicEdge[dashed,thick,label pos=n]{e1}{k1.e}{k2.w}{A, B}
+  \BasicEdge[route=curved,bend=-25,dash pattern={on 3pt off 1pt},label pos=s]{e2}{k2.w}{k1.e}{C, D}
+\end{basicdiagram}
+\typeout{MODELTeX TEST tokens passed}
+
+\input{modeltex-base-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-base-complex.tex}}\par
+\par\noindent\diagramfit{\input{modeltex-base-omgdd.tex}}\par
+\input{modeltex-base-layout.tex}
+\input{modeltex-base-renderer.tex}
+\par\noindent\diagramfit{\input{modeltex-base-primitives.tex}}\par
+\input{modeltex-basic-minimal.tex}
+\par\noindent\diagramfit{\input{modeltex-basic-complex.tex}}\par
+
+\begin{modeltexview}
+  \ModelTeXViewNode[color=red!20]{box}{a}{First view}
+\end{modeltexview}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Second view}
+\end{modeltexview}
+\begin{tikzpicture}\node[draw] (request) {Ordinary TikZ};\end{tikzpicture}
+\typeout{MODELTeX TEST isolated view passed}
+
+\begingroup
+\modeltexDefaultRoute{curved}
+\modeltexLabelInstall{/modeltex-test/legacy}
+\pgfqkeys{/modeltex-test/legacy}{label pos=s}
+\tikzset{modeltex test arrow defaults/.code=\ModelTeXTestArrowDefaults}
+\begin{modeltexview}
+  \ModelTeXViewNode{box}{a}{Input}
+  \ModelTeXViewNode[at={(3,0)}]{box}{b}{Output}
+  \ModelTeXViewEdge[style={modeltex test arrow defaults}]{arrow}{link}{a.e}{b.w}{Check}
+\end{modeltexview}
+\modeltexIfLabelPos{s}{}{\PackageError{modeltex-test}{Legacy label state changed}{}}
+\endgroup
+\typeout{MODELTeX TEST default isolation passed}
+
+\begingroup
+\ModelTeXDeclareMarker{fact/tip}{Triangle[open,fill=white]}
+\ModelTeXDefineShapeCommand\FactStep{fact/step}{modeltex node,rounded corners,fill=cyan!8}
+\ModelTeXDefineConnectorCommand\FactLink{fact/link}{dashed,end marker=fact/tip}
+\begin{modeltexview}
+  \FactLink[label pos=n]{f1.out}{f2.in}{via factory}
+  \ModelTeXViewPort{f1}{out}{east}
+  \ModelTeXViewPort{f2}{in}{west}
+  \FactStep[at={(0,0)}]{f1}{Alpha}
+  \FactStep[at={(4,0)}]{f2}{Beta}
+\end{modeltexview}
+\begin{tikzpicture}
+  \FactStep[at={(0,0)}]{i1}{Imm 1}
+  \FactStep[at={(3.5,0)}]{i2}{Imm 2}
+  \FactLink{i1.e}{i2.w}{imm}
+\end{tikzpicture}
+\endgroup
+\typeout{MODELTeX TEST factories passed}
+
+\begingroup
+\ModelTeXDefineShapeCommand\RestyleBox{restyle/box}{modeltex node,fill=blue!10}
+\ModelTeXDefineConnectorCommand\RestyleLink{restyle/link}{draw=blue}
+\ModelTeXSetStyle{restyle/box}{fill=orange!15,draw=orange!70!black}
+\ModelTeXSetStyle{restyle/link}{draw=red,thick}
+\begin{modeltexview}
+  \RestyleBox[at={(0,0)}]{r1}{Restyled}
+  \RestyleBox[at={(4,0)},color=green!15]{r2}{Local Override}
+  \RestyleLink{r1.e}{r2.w}{red link}
+\end{modeltexview}
+\endgroup
+\typeout{MODELTeX TEST restyle passed}
+
+\begin{tikzpicture}
+  \modeltexNode[at={(0,0)}]{o1}{Start}
+  \modeltexNode[at={(4,1.6)}]{o2}{End}
+  \modeltexLink[route=hvh,turn=0.35]{o1.e}{o2.w}{hvh}
+  \modeltexLink[route=vhv,turn=0.65]{o2.s}{o1.s}{vhv}
+\end{tikzpicture}
+\typeout{MODELTeX TEST orthogonal passed}
+\makeatletter
+\modeltexLabelReset\modeltex@setpos{c}
+\ifx\modeltex@lposname\@empty\PackageError{modeltex-test}{label pos=c rejected}{}\fi
+\ifx\modeltex@lpos\@empty\PackageError{modeltex-test}{label pos=c has no style}{}\fi
+\modeltexLabelReset
+\makeatother
+\typeout{BASE TEST label pos c passed}
+\newcommand\ModelTeXTestU[3]{%
+  \begin{tikzpicture}
+    \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{ua}{ub}{}%
+    \path let \p1=(modeltex@ua), \p2=(modeltex@ub) in \pgfextra{%
+      \pgfmathsetmacro\Ugx{\x1/1pt}\pgfmathsetmacro\Ugy{\y1/1pt}\xdef\Ugx{\Ugx}\xdef\Ugy{\Ugy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Ugx-(#2))<0.5 && abs(\Ugy-(#3))<0.5 ? 1 : 0}%
+  \ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{U route #1 is wrong: got (\Ugx,\Ugy) expected (#2,#3)}{}\fi}
+\ModelTeXTestU{udown}{0}{-14.23}
+\ModelTeXTestU{uup}{0}{(1*28.4527)+14.23}
+\ModelTeXTestU{uleft}{-14.23}{0}
+\ModelTeXTestU{uright}{(3*28.4527)+14.23}{0}
+\typeout{BASE TEST u routes passed}
+\begin{tikzpicture}
+  \node[draw,minimum size=10mm] (an) at (0,0) {};
+  \foreach \a/\b in {east/right,north/up,west/left,south/down,east/0,north/90} {%
+    \modeltexAnchor\ModelTeXAa{an.\a}\modeltexAnchor\ModelTeXAb{an.\b}%
+    \path let \p1=(\ModelTeXAa), \p2=(\ModelTeXAb) in \pgfextra{%
+      \pgfmathparse{abs(\x1-\x2)+abs(\y1-\y2)<0.5pt ? 1 : 0}%
+      \ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Anchor \a\space and \b\space differ}{}\fi};}
+\end{tikzpicture}\par
+\typeout{BASE TEST angle anchors passed}
+\begin{tikzpicture}
+  \coordinate (ua) at (0,0); \coordinate (ub) at (3,1);
+  \modeltexLink[route=U.-90,detour=5mm]{ua}{ub}{}
+  \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Uy{\y1/1pt}\xdef\Uy{\Uy}};
+  \modeltexLink[route=L.90]{ua}{ub}{}
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Uy+14.23)<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{Route U.-90 did not behave as udown}{}\fi
+\typeout{BASE TEST rotated routes passed}
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fr) at (0,0) {};
+  \modeltexAnchor\FrA{fr.north@1/3}\modeltexAnchor\FrB{fr.east@1/4}\modeltexAnchor\FrC{fr.south@0}
+  \path let \p1=(\FrA), \p2=(\FrB), \p3=(\FrC), \p4=(fr.south west) in \pgfextra{%
+    \pgfmathsetmacro\FrAx{\x1/1pt}\pgfmathsetmacro\FrAy{\y1/1pt}\pgfmathsetmacro\FrBy{\y2/1pt}\pgfmathsetmacro\FrCx{abs(\x3-\x4)/1pt}%
+    \xdef\FrAx{\FrAx}\xdef\FrAy{\FrAy}\xdef\FrBy{\FrBy}\xdef\FrCx{\FrCx}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\FrAx-(-14.2264))<0.5 && abs(\FrAy-14.2264)<0.5 && abs(\FrBy-(7.1132))<0.5 && \FrCx<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Fractional anchors wrong: \FrAx,\FrAy,\FrBy,\FrCx}{}\fi
+\typeout{BASE TEST fractional anchors passed}
+\begin{tikzpicture}
+  \node[draw,minimum width=30mm,minimum height=10mm] (fq) at (0,0) {};
+  \modeltexAnchor\FqS{fq.south@1/3}\modeltexAnchor\FqW{fq.west@.25}\modeltexAnchor\FqE{fq.0}\modeltexAnchor\FqD{fq.-90}\modeltexAnchor\FqEe{fq.east}\modeltexAnchor\FqSs{fq.south}
+  \path let \p1=(\FqS), \p2=(\FqW), \p3=(\FqE), \p4=(\FqEe), \p5=(\FqD), \p6=(\FqSs) in \pgfextra{%
+    \pgfmathsetmacro\Fa{\x1/1pt}\pgfmathsetmacro\Fb{\y1/1pt}\pgfmathsetmacro\Fc{\x2/1pt}\pgfmathsetmacro\Fd{\y2/1pt}%
+    \pgfmathsetmacro\Fe{abs(\x3-\x4)+abs(\y3-\y4)+abs(\x5-\x6)+abs(\y5-\y6)}%
+    \xdef\Fa{\Fa}\xdef\Fb{\Fb}\xdef\Fc{\Fc}\xdef\Fd{\Fd}\xdef\Fe{\Fe}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\Fa-(-14.2264))<0.5 && abs(\Fb+14.23)<0.5 && abs(\Fc-(-42.68))<0.5 && abs(\Fd-7.11)<0.5 && \Fe<0.6 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else\PackageError{modeltex-base}{Side fractions/axis angles wrong: \Fa,\Fb;\Fc,\Fd;\Fe}{}\fi
+\typeout{BASE TEST south west angle axes passed}
+\newcommand\ModelTeXTestDir[2]{%
+  \begin{tikzpicture}
+    \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+    \modeltexLink[route=#1,detour=5mm]{da}{db}{}%
+    \path let \p1=(modeltex@ua) in \pgfextra{\pgfmathsetmacro\Dy{\y1/1pt}\xdef\Dy{\Dy}};
+  \end{tikzpicture}%
+  \pgfmathparse{abs(\Dy-(#2))<0.5 ? 1 : 0}\ifnum\pgfmathresult=1\else
+    \PackageError{modeltex-base}{Directional route #1: corner y is \Dy, expected #2}{}\fi}
+\ModelTeXTestDir{urd}{42.68}\ModelTeXTestDir{nes}{42.68}\ModelTeXTestDir{up-right-down}{42.68}
+\ModelTeXTestDir{dru}{-14.23}\ModelTeXTestDir{sen}{-14.23}\ModelTeXTestDir{down-right-up}{-14.23}
+\begin{tikzpicture}
+  \coordinate (da) at (0,0); \coordinate (db) at (3,1);
+  \modeltexLink[route=nen]{da}{db}{}\modeltexLink[route=uru]{da}{db}{}\modeltexLink[route=ne]{da}{db}{}\modeltexLink[route=ru]{da}{db}{}
+\end{tikzpicture}\par
+\typeout{BASE TEST directional routes passed}
+
+\begin{tikzpicture}
+  \def\ModelTeXTestPtA{(0,0)}\def\ModelTeXTestPtB{(2.5,1.2)}
+  \ModelTeXPlaceCoordinate{\ModelTeXTestPtA}{pA}
+  \ModelTeXPlaceCoordinate{\ModelTeXTestPtB}{pB}
+  \draw (pA) -- (pB);
+  \ModelTeXBeginShiftedScope{\ModelTeXTestPtB}
+    \coordinate (pC) at (1,0);
+  \ModelTeXEndShiftedScope
+  \draw (pB) -- (pC);
+\end{tikzpicture}\par
+\typeout{BASE TEST expanded coordinates passed}
+
+\ModelTeXTransformInstall{/modeltex/xftest}
+\begin{tikzpicture}
+  \def\ModelTeXTestXfPt{(3,2)}
+  \ModelTeXTransformReset
+  \pgfkeys{/modeltex/xftest/.cd, rotate=90, mirror x}
+  \ModelTeXBeginTransformScope{\ModelTeXTestXfPt}
+    \coordinate (xfp) at (1,0);
+  \ModelTeXEndTransformScope
+  \path let \p1=(xfp) in \pgfextra{%
+    \pgfmathsetmacro\XfX{\x1/1pt}\pgfmathsetmacro\XfY{\y1/1pt}%
+    \xdef\XfX{\XfX}\xdef\XfY{\XfY}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\XfX-(3*28.4527))<0.5 && abs(\XfY-(1*28.4527))<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{DG::Transform wrong: got (\XfX,\XfY)}{}\fi
+\typeout{BASE TEST DG::Transform passed}
+\end{document}

@@ -1,0 +1,32 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-grafcet}
+\begin{document}
+\begin{grafcet}[monochrome,title={Thermal Reactor Control (Monochrome IEC 60848)}]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Start $\cdot$ Safe}
+  \GrafcetAndSplit{t1}{s1,s2}
+
+  \GrafcetStep[at={(-2.5,-2.65)}]{s1}{1}
+  \GrafcetAction[qualifier=N]{s1}{Open Inlet V1}
+  \GrafcetTransition[at={(-2.5,-3.95)},num={2}]{t2}{Level\_Max}
+  \GrafcetStep[at={(-2.5,-5.2)}]{s3}{3}
+  \GrafcetAction[qualifier=S]{s3}{Hold Pressure}
+
+  \GrafcetStep[at={(2.5,-2.65)}]{s2}{2}
+  \GrafcetAction[qualifier=L,cond={Temp\_OK}]{s2}{Heater H1}
+  \GrafcetTransition[at={(2.5,-3.95)},num={3}]{t3}{\texttt{10s/X2}}
+  \GrafcetStep[at={(2.5,-5.2)}]{s4}{4}
+  \GrafcetAction[qualifier=R]{s4}{Heater H1}
+
+  \GrafcetLink{s0}{t1}
+  \GrafcetLink{s1}{t2}\GrafcetLink{t2}{s3}
+  \GrafcetLink{s2}{t3}\GrafcetLink{t3}{s4}
+  \GrafcetAndJoin{s3,s4}{t4}
+  \GrafcetTransition[at={(0,-6.65)},num={4}]{t4}{Batch\_Done}
+  \GrafcetReturn[side=left,offset=3.8cm]{t4}{s0}
+\end{grafcet}
+\end{document}

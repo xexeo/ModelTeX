@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modeltex-neural — Neural network diagrams for LaTeX</title>
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-neural/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-neural/pt/">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
+</head>
+<body>
+  <header class="site-header"><div class="wrap nav">
+    <a class="nav-brand" href="./"><img src="favicon.svg" alt="modeltex-neural icon"><span>ModelTeX<span class="suffix">-neural</span></span></a>
+    <nav class="nav-links"><a href="https://xexeo.github.io/ModelTeX/">ModelTeX</a><span class="lang-switch"><a href="./" aria-current="page">EN</a><a href="pt/">PT-BR</a></span></nav>
+  </div></header>
+  <main>
+    <section class="hero"><div class="wrap">
+      <div class="hero-logo-wrap"><img class="hero-logo" src="logo.svg" alt="modeltex-neural logo"></div>
+      <div class="badges"><span class="badge stable">Version 0.3.0</span></div>
+      <h1>Neural network diagrams in LaTeX</h1>
+      <p class="lead">Describe an architecture once: tensor shapes and parameter counts are computed, the graph is checked, and you can open a neuron or a recurrent cell.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-neural">GitHub</a><a class="btn btn-secondary" href="manual.pdf">Manual</a><a class="btn btn-secondary" href="#quick">Quick reference</a><a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a></div>
+    </div></section>
+    <section id="examples"><div class="wrap"><h2 class="sec-title">Examples</h2><div class="cards-2">
+<article class="card"><h3>A minimal network</h3><p>Shapes and parameters are computed.</p><div class="fig"><img src="ex-minimal.png" alt="A minimal network" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[shapes=node,params=total]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[shapes=node,params=total]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>LeNet-5 in black and white</h3><p>61,706 parameters; ready for print.</p><div class="fig"><img src="ex-lenet-bw.png" alt="LeNet-5 in black and white" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[direction=down,shapes=node,params=total,monochrome,level sep=1.25cm]
+  \NNInput[shape=1x32x32]{x}{}
+  \NNConv[out=6,kernel=5]{c1}{}   \NNPool[kernel=2]{s2}{}
+  \NNConv[out=16,kernel=5]{c3}{}  \NNPool[kernel=2]{s4}{}
+  \NNFlatten{f}{}                 \NNDense[units=120]{c5}{}
+  \NNDense[units=84]{f6}{}        \NNDense[units=10]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[direction=down,shapes=node,params=total,monochrome,level sep=1.25cm]
+  \NNInput[shape=1x32x32]{x}{}
+  \NNConv[out=6,kernel=5]{c1}{}   \NNPool[kernel=2]{s2}{}
+  \NNConv[out=16,kernel=5]{c3}{}  \NNPool[kernel=2]{s4}{}
+  \NNFlatten{f}{}                 \NNDense[units=120]{c5}{}
+  \NNDense[units=84]{f6}{}        \NNDense[units=10]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Residual block</h3><p>The sum checks that both shapes agree.</p><div class="fig"><img src="ex-residual.png" alt="Residual block" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[shapes=edge]
+  \NNInput[shape=64x56x56]{x}{}
+  \begin{NNGroup}{res}{Residual block}
+    \NNConv[out=64,kernel=3,pad=1,act=relu]{c1}{}
+    \NNConv[out=64,kernel=3,pad=1]{c2}{}
+    \NNMerge[op=add]{sum}{}
+  \end{NNGroup}
+  \NNSkip{x}{sum}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[shapes=edge]
+  \NNInput[shape=64x56x56]{x}{}
+  \begin{NNGroup}{res}{Residual block}
+    \NNConv[out=64,kernel=3,pad=1,act=relu]{c1}{}
+    \NNConv[out=64,kernel=3,pad=1]{c2}{}
+    \NNMerge[op=add]{sum}{}
+  \end{NNGroup}
+  \NNSkip{x}{sum}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Generator and discriminator</h3><p>The dashed edge is the gradient.</p><div class="fig"><img src="ex-gan.png" alt="Generator and discriminator" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[chain=false,level sep=3.2cm]
+  \NNInput[shape=100]{z}{$z$}
+  \NNBlackbox[out shape=1x28x28]{g}{Generator $G$}
+  \NNInput[shape=1x28x28]{real}{real data}
+  \NNChoice{sel}{either}
+  \NNBlackbox[out shape=1]{d}{Discriminator $D$}
+  \NNConnect{z}{g} \NNConnect{g}{sel} \NNConnect{real}{sel} \NNConnect{sel}{d}
+  \NNConnect[type=gradient]{d}{g}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[chain=false,level sep=3.2cm]
+  \NNInput[shape=100]{z}{$z$}
+  \NNBlackbox[out shape=1x28x28]{g}{Generator $G$}
+  \NNInput[shape=1x28x28]{real}{real data}
+  \NNChoice{sel}{either}
+  \NNBlackbox[out shape=1]{d}{Discriminator $D$}
+  \NNConnect{z}{g} \NNConnect{g}{sel} \NNConnect{real}{sel} \NNConnect{sel}{d}
+  \NNConnect[type=gradient]{d}{g}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Recurrence and attention</h3><p>The symbolic length T is carried through.</p><div class="fig"><img src="ex-attention.png" alt="Recurrence and attention" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[shapes=edge]
+  \NNInput[shape=Tx128]{x}{}
+  \NNRecurrent[type=lstm,hidden=256,return=sequence]{r}{}
+  \NNAttention[dmodel=256,heads=4]{a}{}
+  \NNDense[units=10]{y}{}
+  \NNRecur{r}{r}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[shapes=edge]
+  \NNInput[shape=Tx128]{x}{}
+  \NNRecurrent[type=lstm,hidden=256,return=sequence]{r}{}
+  \NNAttention[dmodel=256,heads=4]{a}{}
+  \NNDense[units=10]{y}{}
+  \NNRecur{r}{r}
+\end{neuraldiagram}</code></pre></article>
+<article class="card"><h3>Inside a neuron</h3><p>Values are calculated, not typed.</p><div class="fig"><img src="ex-neuron.png" alt="Inside a neuron" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}
+  \NNNeuron[x={1,0.5,-1},w={0.4,-0.2,0.1},b=0.2,activation=sigmoid]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}
+  \NNNeuron[x={1,0.5,-1},w={0.4,-0.2,0.1},b=0.2,activation=sigmoid]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Inside an LSTM</h3><p>The forget path is highlighted.</p><div class="fig"><img src="ex-lstm.png" alt="Inside an LSTM" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}
+  \NNCell[type=lstm,highlight=forget,equations=true]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}
+  \NNCell[type=lstm,highlight=forget,equations=true]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Inside a GRU, black and white</h3><p>With its equations.</p><div class="fig"><img src="ex-gru-bw.png" alt="Inside a GRU, black and white" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[monochrome]
+  \NNCell[type=gru,equations=true]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[monochrome]
+  \NNCell[type=gru,equations=true]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Unrolled LSTM</h3><p>One step is opened.</p><div class="fig"><img src="ex-unrolled.png" alt="Unrolled LSTM" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}
+  \NNUnrolled[type=lstm,steps={t-1,t,t+1},zoom=2]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}
+  \NNUnrolled[type=lstm,steps={t-1,t,t+1},zoom=2]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>The classic node drawing</h3><div class="fig"><img src="ex-deep.png" alt="The classic node drawing" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=neuron,unit labels,level sep=3cm]
+  \NNInput[shape=4]{x}{}
+  \NNDense[units=5]{h1}{}
+  \NNDense[units=5]{h2}{}
+  \NNDense[units=5]{h3}{}
+  \NNDense[units=3]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=neuron,unit labels,level sep=3cm]
+  \NNInput[shape=4]{x}{}
+  \NNDense[units=5]{h1}{}
+  \NNDense[units=5]{h2}{}
+  \NNDense[units=5]{h3}{}
+  \NNDense[units=3]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Scores, activations and weights</h3><div class="fig"><img src="ex-full.png" alt="Scores, activations and weights" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=neuron,detail=full]
+  \NNInput[shape=2]{x}{}
+  \NNDense[units=4,act=sigmoid]{h1}{}
+  \NNDense[units=5,act=sigmoid]{h2}{}
+  \NNDense[units=3,act=sigmoid]{y}{}
+  \NNWeights{h1}{1,0.2; 4,0.8; 2,2; 0.6,6}
+  \NNWeights{h2}{2,4,0.5,4; 0.8,1,1,0.5; 3,1,1,3; 0.6,4,0.8,6; 3,0.6,3,0.8}
+  \NNWeights{y}{0.6,2,1,0.6,5; 1,3,0.6,2,3; 3,0.6,4,0.8,2}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=neuron,detail=full]
+  \NNInput[shape=2]{x}{}
+  \NNDense[units=4,act=sigmoid]{h1}{}
+  \NNDense[units=5,act=sigmoid]{h2}{}
+  \NNDense[units=3,act=sigmoid]{y}{}
+  \NNWeights{h1}{1,0.2; 4,0.8; 2,2; 0.6,6}
+  \NNWeights{h2}{2,4,0.5,4; 0.8,1,1,0.5; 3,1,1,3; 0.6,4,0.8,6; 3,0.6,3,0.8}
+  \NNWeights{y}{0.6,2,1,0.6,5; 1,3,0.6,2,3; 3,0.6,4,0.8,2}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Neuron-by-neuron view</h3><div class="fig"><img src="ex-mlp.png" alt="Neuron-by-neuron view" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=neuron]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h1}{}
+  \NNDense[units=64,act=relu]{h2}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=neuron]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h1}{}
+  \NNDense[units=64,act=relu]{h2}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Volume view</h3><div class="fig"><img src="ex-volume.png" alt="Volume view" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=volume]
+  \NNInput[shape=3x224x224]{x}{}
+  \NNConv[out=64,kernel=7,stride=2,pad=3,act=relu]{c1}{}
+  \NNPool[kernel=2]{p1}{}
+  \NNConv[out=128,kernel=3,pad=1,act=relu]{c2}{}
+  \NNPool[kernel=2]{p2}{}
+  \NNFlatten{f}{}
+  \NNDense[units=10]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=volume]
+  \NNInput[shape=3x224x224]{x}{}
+  \NNConv[out=64,kernel=7,stride=2,pad=3,act=relu]{c1}{}
+  \NNPool[kernel=2]{p1}{}
+  \NNConv[out=128,kernel=3,pad=1,act=relu]{c2}{}
+  \NNPool[kernel=2]{p2}{}
+  \NNFlatten{f}{}
+  \NNDense[units=10]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Convolution windows</h3><div class="fig"><img src="ex-kernels.png" alt="Convolution windows" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=volume,kernels]
+  \NNInput[shape=1x32x32]{x}{}
+  \NNConv[out=6,kernel=5]{c1}{}
+  \NNPool[kernel=2]{p1}{}
+  \NNConv[out=16,kernel=5]{c2}{}
+  \NNPool[kernel=2]{p2}{}
+  \NNFlatten{f}{}
+  \NNDense[units=10]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=volume,kernels]
+  \NNInput[shape=1x32x32]{x}{}
+  \NNConv[out=6,kernel=5]{c1}{}
+  \NNPool[kernel=2]{p1}{}
+  \NNConv[out=16,kernel=5]{c2}{}
+  \NNPool[kernel=2]{p2}{}
+  \NNFlatten{f}{}
+  \NNDense[units=10]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Computational graph, black and white</h3><div class="fig"><img src="ex-graph-bw.png" alt="Computational graph, black and white" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=graph,monochrome]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=graph,monochrome]
+  \NNInput[shape=784]{x}{}
+  \NNDense[units=128,act=relu]{h}{}
+  \NNDense[units=10,act=softmax]{y}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Dilated causal convolutions</h3><div class="fig"><img src="ex-dilation.png" alt="Dilated causal convolutions" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}
+  \NNDilation[kernel=2,dilations={1,2,4,8}]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}
+  \NNDilation[kernel=2,dilations={1,2,4,8}]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Folded and unrolled recurrence</h3><div class="fig"><img src="ex-folded.png" alt="Folded and unrolled recurrence" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}
+  \NNFolded[steps={1,2,T}]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}
+  \NNFolded[steps={1,2,T}]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Transformer</h3><div class="fig"><img src="ex-transformer.png" alt="Transformer" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[monochrome]
+  \NNTransformer[norm=pre]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}
+  \NNTransformer[layers=6]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Pre-norm transformer, black and white</h3><div class="fig"><img src="ex-transformer-bw.png" alt="Pre-norm transformer, black and white" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[monochrome]
+  \NNTransformer[norm=pre]
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[monochrome]
+  \NNTransformer[norm=pre]
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>The transformer, built from primitives</h3><div class="fig"><img src="ex-transformer-parts.png" alt="The transformer, built from primitives" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+  % encoder
+  \NNInput[at={0,0},shape=T,style={draw=none,fill=none}]{src}{inputs}
+  \NNEmbed[at={0,1.1},vocab=37000,dim=512]{se}{Embedding}
+  \NNPosEncoding[at={0,2.1}]{sp}{}
+  \NNAttention[at={0,3.8},dmodel=512,heads=8,repeat=6]{ea}{Multi-head\\attention}
+  \NNAddNorm[at={0,4.9},repeat=6]{e1}{}
+  \NNFeedForward[at={0,6.3},dff=2048,repeat=6]{ef}{}
+  \NNAddNorm[at={0,7.4},repeat=6]{e2}{}
+  \NNConnect{src}{se} \NNConnect{se}{sp} \NNConnect{sp}{ea}
+  \NNConnect{ea}{e1}  \NNConnect{e1}{ef} \NNConnect{ef}{e2}
+  \NNResidual{sp}{e1} \NNResidual{e1}{e2}
+  % decoder
+  \NNInput[at={7.2,0},shape=S,style={draw=none,fill=none}]{tgt}{outputs\\(shifted right)}
+  \NNEmbed[at={7.2,1.1},vocab=37000,dim=512]{te}{Embedding}
+  \NNPosEncoding[at={7.2,2.1}]{tp}{}
+  \NNAttention[at={7.2,3.8},dmodel=512,heads=8,masked,repeat=6]{da}{Masked multi-head\\attention}
+  \NNAddNorm[at={7.2,4.9},repeat=6]{d1}{}
+  \NNAttention[at={7.2,6.9},dmodel=512,heads=8,cross,repeat=6]{dc}{Multi-head\\cross-attention}
+  \NNAddNorm[at={7.2,8},repeat=6]{d2}{}
+  \NNFeedForward[at={7.2,9.4},dff=2048,repeat=6]{df}{}
+  \NNAddNorm[at={7.2,10.5},repeat=6]{d3}{}
+  \NNDense[at={7.2,11.9},units=37000]{lin}{Linear}
+  \NNAct[at={7.2,12.9},type=softmax]{sm}{Softmax}
+  \NNConnect{tgt}{te} \NNConnect{te}{tp} \NNConnect{tp}{da}
+  \NNConnect{da}{d1}  \NNConnect{d1}{dc.q} \NNRoute[via=3.6]{e2}{dc.kv}
+  \NNConnect{dc}{d2}  \NNConnect{d2}{df} \NNConnect{df}{d3}
+  \NNConnect{d3}{lin} \NNConnect{lin}{sm}
+  \NNResidual{tp}{d1} \NNResidual{d1}{d2} \NNResidual{d2}{d3}
+  % frames
+  \NNStack[side=left]{sp,ea,e2}{encoder\\$6\times$}
+  \NNStack[side=right]{tp,da,d3}{decoder\\$6\times$}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+  % encoder
+  \NNInput[at={0,0},shape=T,style={draw=none,fill=none}]{src}{inputs}
+  \NNEmbed[at={0,1.1},vocab=37000,dim=512]{se}{Embedding}
+  \NNPosEncoding[at={0,2.1}]{sp}{}
+  \NNAttention[at={0,3.8},dmodel=512,heads=8,repeat=6]{ea}{Multi-head\\attention}
+  \NNAddNorm[at={0,4.9},repeat=6]{e1}{}
+  \NNFeedForward[at={0,6.3},dff=2048,repeat=6]{ef}{}
+  \NNAddNorm[at={0,7.4},repeat=6]{e2}{}
+  \NNConnect{src}{se} \NNConnect{se}{sp} \NNConnect{sp}{ea}
+  \NNConnect{ea}{e1}  \NNConnect{e1}{ef} \NNConnect{ef}{e2}
+  \NNResidual{sp}{e1} \NNResidual{e1}{e2}
+  % decoder
+  \NNInput[at={7.2,0},shape=S,style={draw=none,fill=none}]{tgt}{outputs\\(shifted right)}
+  \NNEmbed[at={7.2,1.1},vocab=37000,dim=512]{te}{Embedding}
+  \NNPosEncoding[at={7.2,2.1}]{tp}{}
+  \NNAttention[at={7.2,3.8},dmodel=512,heads=8,masked,repeat=6]{da}{Masked multi-head\\attention}
+  \NNAddNorm[at={7.2,4.9},repeat=6]{d1}{}
+  \NNAttention[at={7.2,6.9},dmodel=512,heads=8,cross,repeat=6]{dc}{Multi-head\\cross-attention}
+  \NNAddNorm[at={7.2,8},repeat=6]{d2}{}
+  \NNFeedForward[at={7.2,9.4},dff=2048,repeat=6]{df}{}
+  \NNAddNorm[at={7.2,10.5},repeat=6]{d3}{}
+  \NNDense[at={7.2,11.9},units=37000]{lin}{Linear}
+  \NNAct[at={7.2,12.9},type=softmax]{sm}{Softmax}
+  \NNConnect{tgt}{te} \NNConnect{te}{tp} \NNConnect{tp}{da}
+  \NNConnect{da}{d1}  \NNConnect{d1}{dc.q} \NNRoute[via=3.6]{e2}{dc.kv}
+  \NNConnect{dc}{d2}  \NNConnect{d2}{df} \NNConnect{df}{d3}
+  \NNConnect{d3}{lin} \NNConnect{lin}{sm}
+  \NNResidual{tp}{d1} \NNResidual{d1}{d2} \NNResidual{d2}{d3}
+  % frames
+  \NNStack[side=left]{sp,ea,e2}{encoder\\$6\times$}
+  \NNStack[side=right]{tp,da,d3}{decoder\\$6\times$}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>One level of the transformer</h3><div class="fig"><img src="ex-transformer-level.png" alt="One level of the transformer" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+  \NNInput[at={0,0},shape=Tx512]{x}{source}
+  \NNInput[at={7.2,0},shape=Sx512]{t}{target}
+  \NNEncoderBlock[at={0,2}]{e}{x}
+  \NNDecoderBlock[at={7.2,2}]{d}{t}{e-n2}
+  \NNStack[side=left]{e-att,e-n2}{one encoder\\level}
+  \NNStack[side=right]{d-self,d-n3}{one decoder\\level}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[direction=up,chain=false,kind colors,box width=34mm,show repeat=false]
+  \NNInput[at={0,0},shape=Tx512]{x}{source}
+  \NNInput[at={7.2,0},shape=Sx512]{t}{target}
+  \NNEncoderBlock[at={0,2}]{e}{x}
+  \NNDecoderBlock[at={7.2,2}]{d}{t}{e-n2}
+  \NNStack[side=left]{e-att,e-n2}{one encoder\\level}
+  \NNStack[side=right]{d-self,d-n3}{one decoder\\level}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Reusable blocks and collapsing</h3><div class="fig"><img src="ex-collapse.png" alt="Reusable blocks and collapsing" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\NNDefine{res}{%
+  \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-a}{}%
+  \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-b}{}}
+\begin{neuraldiagram}[collapse,shapes=node,params=total]
+  \NNInput[shape=64x56x56]{x}{}
+  \NNUse[times=3]{res}{r}
+  \NNPool[kernel=2]{p}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\NNDefine{res}{%
+  \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-a}{}%
+  \NNConv[out=64,kernel=3,pad=1,act=relu]{#1-b}{}}
+\begin{neuraldiagram}[collapse,shapes=node,params=total]
+  \NNInput[shape=64x56x56]{x}{}
+  \NNUse[times=3]{res}{r}
+  \NNPool[kernel=2]{p}{}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Zooming into layers</h3><div class="fig"><img src="ex-zoom.png" alt="Zooming into layers" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[shapes=edge,level sep=38mm]
+  \NNInput[shape=Tx512]{x}{}
+  \NNAttention[dmodel=512,heads=8,masked]{a}{}
+  \NNFeedForward[dff=2048]{f}{}
+  \NNZoom{a}
+  \NNZoom{f}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[shapes=edge,level sep=38mm]
+  \NNInput[shape=Tx512]{x}{}
+  \NNAttention[dmodel=512,heads=8,masked]{a}{}
+  \NNFeedForward[dff=2048]{f}{}
+  \NNZoom{a}
+  \NNZoom{f}
+\end{neuraldiagram}</code></pre></article>
+<article class="card wide"><h3>Separators between layer groups</h3><div class="fig"><img src="ex-separators.png" alt="Separators between layer groups" loading="lazy">
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage{modeltex-neural}
+\begin{document}
+\begin{neuraldiagram}[view=neuron,separators,max units=4,monochrome]
+  \NNInput[shape=128]{x}{}
+  \NNDense[units=256]{h1}{}
+  \NNDense[units=256]{h2}{}
+  \NNDense[units=64]{h3}{}
+  \NNDense[units=2]{y}{}
+\end{neuraldiagram}
+\end{document}</code></pre></details></div><pre><code>\begin{neuraldiagram}[view=neuron,separators,max units=4,monochrome]
+  \NNInput[shape=128]{x}{}
+  \NNDense[units=256]{h1}{}
+  \NNDense[units=256]{h2}{}
+  \NNDense[units=64]{h3}{}
+  \NNDense[units=2]{y}{}
+\end{neuraldiagram}</code></pre></article>
+</div></div></section>
+    <section class="alt" id="quick"><div class="wrap"><h2 class="sec-title">Quick reference</h2><div class="cards-3"><article class="card"><h3><code>\NNInput, \NNDense, \NNConv, \NNPool, \NNFlatten</code></h3><p>Layers: [options]{id}{label}</p></article><article class="card"><h3><code>\NNRecurrent, \NNAttention, \NNEmbed, \NNNorm, \NNBlackbox</code></h3><p>Sequence layers and opaque blocks</p></article><article class="card"><h3><code>\NNMerge, \NNSkip, \NNConnect, \NNRecur, NNGroup</code></h3><p>Merges, shortcuts, gradients, recurrence, grouping</p></article><article class="card"><h3><code>\NNNeuron, \NNCell, \NNUnrolled</code></h3><p>Inside a neuron, an RNN/LSTM/GRU cell, and unrolled time</p></article><article class="card"><h3><code>shapes, params, direction, monochrome, language</code></h3><p>Main environment options</p></article><article class="card"><h3><code>view=neuron|volume|graph, detail=full, kernels, \NNWeights</code></h3><p>Other views of the same model</p></article><article class="card"><h3><code>\NNTransformer, \NNFolded, \NNDilation</code></h3><p>Ready-made architecture profiles</p></article><article class="card"><h3><code>\NNPosEncoding, \NNAttention, \NNAddNorm, \NNFeedForward</code></h3><p>Transformer primitives, with ports id.q, id.k, id.v</p></article><article class="card"><h3><code>\NNResidual, \NNRoute, \NNStack, \NNEncoderBlock, \NNDecoderBlock</code></h3><p>Wiring, frames and one level as a unit</p></article><article class="card"><h3><code>\NNDefine, \NNUse, \NNZoom, collapse, separators</code></h3><p>Reuse, detail and summary</p></article></div><p class="sec-sub" style="margin-top:20px">Requires <a href="https://github.com/xexeo/ModelTeX-base">modeltex-base</a>. Run <code>latex modeltex-neural.ins</code> to generate the package. Works with pdfLaTeX and LuaLaTeX.</p></div></section>
+    <section id="references"><div class="wrap"><h2 class="sec-title">References, Standards &amp; Tools</h2><ul><li><a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG Diagram Definition 1.1</a></li><li><a href="https://doi.org/10.1162/neco.1997.9.8.1735" target="_blank" rel="noopener">Hochreiter &amp; Schmidhuber (1997), Long Short-Term Memory</a></li><li><a href="https://doi.org/10.1109/5.726791" target="_blank" rel="noopener">LeCun et al. (1998), Gradient-based learning applied to document recognition</a></li><li><a href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener">Goodfellow et al. (2014), Generative Adversarial Networks</a></li><li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al. (2017), Attention Is All You Need</a></li><li><a href="https://arxiv.org/abs/1603.07285" target="_blank" rel="noopener">Dumoulin &amp; Visin (2016), A guide to convolution arithmetic</a></li></ul></div></section>
+  </main>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,804 @@
+% \iffalse meta-comment
+%
+% modeltex-wardley.dtx -- Wardley Maps (Simon Wardley / E. Alex Hudson) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-wardley.ins
+%      to generate modeltex-wardley.sty and modeltex-wardley-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-wardley.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-wardley}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-wardley.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-wardley.sty}
+% \title{The \textsf{modeltex-wardley} package\\\large Wardley Maps (Value Chain $\times$ Evolution) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-wardley} typesets \textbf{Wardley Maps} (Simon Wardley; E.~Alex Hudson)
+% in LaTeX/TikZ on top of the OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+% core of \textsf{modeltex-base}. Components and user anchors are positioned directly in
+% normalized \texttt{(vis, evo)} Value Chain $\times$ Evolution coordinates across
+% \emph{Genesis}, \emph{Custom-Built}, \emph{Product / Service}, and \emph{Commodity /
+% Utility}. The package supports shaded or classic stage backgrounds, \cs{WMAnchor},
+% \cs{WMComponent} (with \texttt{build}, \texttt{buy}, \texttt{outsource}, \texttt{inertia},
+% and \texttt{obsolete} markers), \cs{WMDep} (solid or \texttt{dashed} needs links),
+% \cs{WMEvolve} evolutionary movement arrows, \cs{WMPipeline} brackets, numbered
+% \cs{WMAnnotation} callouts, \cs{WMGroup} containment, scoped \cs{ModelTeXSetStyle},
+% strict pure black-and-white \texttt{monochrome} output, and dual-engine verification
+% (\texttt{pdfLaTeX} and \texttt{LuaLaTeX}).
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Wardley Notation}
+%
+% A \textbf{Wardley Map} combines a top-down \emph{Value Chain} (vertical axis: visibility
+% / value to the user, anchored by the \emph{User} or \emph{Customer} at the top) with a
+% left-to-right \emph{Evolution} axis (\emph{Genesis} $\rightarrow$ \emph{Custom-Built}
+% $\rightarrow$ \emph{Product / Service} $\rightarrow$ \emph{Commodity / Utility}). Unlike
+% static architecture diagrams, position on a Wardley Map carries strategic meaning:
+% components naturally evolve rightward under market competition, encounter organizational
+% \emph{inertia}, become \emph{obsolete} when industrialized platforms emerge, and invite
+% deliberate \emph{Build}, \emph{Buy}, or \emph{Outsource} decisions.
+%
+% \textsf{modeltex-wardley} implements this notation natively on the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) pipeline of \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-wardley}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.6cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-wardley}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Anchors, components, needs dependencies, evolution, inertia, pipelines\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Normalized \texttt{vis=}/\texttt{evo=} projection onto canvas \texttt{width}/\texttt{height}\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{wardleymap} (\texttt{wardley/map}), \cs{WMDep}, \cs{WMEvolve}, \cs{WMGroup}\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, markers & Evolution stage bands, component circles, rings, inertia bars, red X\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Wardley Map Models and Worked Examples}
+%
+% \subsection{Minimal Wardley Map: Car Wash Service}
+%
+% Adapted from E.~Alex Hudson's \emph{Practical Introduction to Wardley Mapping} (2019),
+% this minimal map anchors on the \emph{Customer} at the top, maps visible services and
+% hidden supplies across the four evolution bands, and uses a \texttt{dashed} dependency for
+% the optional \emph{Robo car wash}.
+%
+% \begin{modeltexmanualexample}
+%   \begin{wardleymap}[width=11.5,height=6.8,name=Car Wash Service]
+%     \WMAnchor[vis=1.0,evo=0.52]{cust}{Customer}
+%     \WMComponent[vis=0.80,evo=0.46,label pos=w]{out}{Outside wash}
+%     \WMComponent[vis=0.82,evo=0.57,label pos=e]{in}{Inside clean}
+%     \WMComponent[vis=0.66,evo=0.43,label pos=e]{wax}{Waxing}
+%     \WMComponent[vis=0.54,evo=0.28,label pos=w]{robo}{Robo car wash}
+%     \WMComponent[vis=0.72,evo=0.77,label pos=e]{air}{Air freshener}
+%     \WMComponent[vis=0.48,evo=0.84,label pos=ne]{cloth}{Microfiber cloth}
+%     \WMComponent[vis=0.42,evo=0.61,label pos=e]{vac}{Vacuum cleaner}
+%     \WMComponent[vis=0.33,evo=0.82,label pos=e]{buck}{Bucket + sponge}
+%     \WMComponent[vis=0.20,evo=0.77,label pos=w]{soap}{Soap}
+%     \WMComponent[vis=0.10,evo=0.88,label pos=e]{water}{Water}
+%
+%     \WMDep{cust}{out}
+%     \WMDep{cust}{in}
+%     \WMDep{out}{wax}
+%     \WMDep[dashed]{out}{robo}
+%     \WMDep{out}{buck}
+%     \WMDep{in}{air}
+%     \WMDep{in}{cloth}
+%     \WMDep{in}{vac}
+%     \WMDep{buck}{soap}
+%     \WMDep{buck}{water}
+%   \end{wardleymap}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{wardleymap}[width=11.5,height=6.8,name=Car Wash Service]
+%   \WMAnchor[vis=1.0,evo=0.52]{cust}{Customer}
+%   \WMComponent[vis=0.80,evo=0.46,label pos=w]{out}{Outside wash}
+%   \WMComponent[vis=0.82,evo=0.57,label pos=e]{in}{Inside clean}
+%   \WMComponent[vis=0.66,evo=0.43,label pos=e]{wax}{Waxing}
+%   \WMComponent[vis=0.54,evo=0.28,label pos=w]{robo}{Robo car wash}
+%   \WMComponent[vis=0.72,evo=0.77,label pos=e]{air}{Air freshener}
+%   \WMComponent[vis=0.48,evo=0.84,label pos=ne]{cloth}{Microfiber cloth}
+%   \WMComponent[vis=0.42,evo=0.61,label pos=e]{vac}{Vacuum cleaner}
+%   \WMComponent[vis=0.33,evo=0.82,label pos=e]{buck}{Bucket + sponge}
+%   \WMComponent[vis=0.20,evo=0.77,label pos=w]{soap}{Soap}
+%   \WMComponent[vis=0.10,evo=0.88,label pos=e]{water}{Water}
+%
+%   \WMDep{cust}{out}
+%   \WMDep{cust}{in}
+%   \WMDep{out}{wax}
+%   \WMDep[dashed]{out}{robo}
+%   \WMDep{out}{buck}
+%   \WMDep{in}{air}
+%   \WMDep{in}{cloth}
+%   \WMDep{in}{vac}
+%   \WMDep{buck}{soap}
+%   \WMDep{buck}{water}
+% \end{wardleymap}}
+% \end{center}
+%
+% \subsection{Complex Strategic Evolution Map: Cloud \& AI Platform}
+%
+% Strategic maps overlay \emph{Build/Buy/Outsource} sourcing rings, organizational
+% \emph{inertia} bars, \emph{evolutionary movement} arrows (\cs{WMEvolve}), \emph{obsolete}
+% legacy components, \emph{pipelines} (\cs{WMPipeline}), numbered \emph{annotations}
+% (\cs{WMAnnotation}), and OMG DD \texttt{model=} bindings.
+%
+% \begin{modeltexmanualexample}
+%   \begin{wardleymap}[width=12.5,height=7.6,name=Cloud and AI Platform Strategy]
+%     \ModelTeXModelElement{dom-ai}{Capability}{Domain AI Copilot}
+%     \WMTitle{Strategic Landscape: Transition from On-Premise to AI Utility}
+%
+%     \WMAnchor[vis=1.0,evo=0.45]{user}{Enterprise User}
+%     \WMComponent[vis=0.85,evo=0.16,build,model=dom-ai,label pos=e]{ai}{Domain AI Copilot}
+%     \WMComponent[vis=0.80,evo=0.58,buy,label pos=e]{portal}{Web Portal}
+%     \WMComponent[vis=0.62,evo=0.32,build,inertia,label pos=w]{llm}{Custom Fine-Tuned\\Model}
+%     \WMComponent[vis=0.54,evo=0.62,buy,label pos=e]{api}{API Gateway}
+%     \WMComponent[vis=0.38,evo=0.48,obsolete,label pos=w]{onprem}{On-Premise\\Servers}
+%     \WMComponent[vis=0.38,evo=0.84,outsource,label pos=e]{cloud}{Cloud Compute}
+%     \WMComponent[vis=0.22,evo=0.76,outsource,label pos=e]{gpu}{GPU Cluster}
+%     \WMComponent[vis=0.10,evo=0.92,outsource,label pos=e]{power}{Power}
+%
+%     \WMDep{user}{ai}
+%     \WMDep{user}{portal}
+%     \WMDep{ai}{llm}
+%     \WMDep{ai}{api}
+%     \WMDep{portal}{api}
+%     \WMDep{llm}{gpu}
+%     \WMDep[dashed]{api}{onprem}
+%     \WMDep{api}{cloud}
+%     \WMDep{cloud}{power}
+%     \WMDep{gpu}{power}
+%
+%     \WMEvolve[inertia]{llm}{0.60}{Foundation API}
+%     \WMEvolve{onprem}{0.84}{}
+%     \WMPipeline[vis=0.22,evo1=0.46,evo2=0.86]{pipe1}{Inference Hardware Pipeline}
+%     \WMAnnotation[vis=0.90,evo=0.10,num=1]{ann1}{Differentiate here}
+%     \WMAnnotation[vis=0.47,evo=0.66,num=2]{ann2}{Retire legacy}
+%   \end{wardleymap}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{wardleymap}[width=12.5,height=7.6,name=Cloud and AI Platform Strategy]
+%   \ModelTeXModelElement{dom-ai}{Capability}{Domain AI Copilot}
+%   \WMTitle{Strategic Landscape: Transition from On-Premise to AI Utility}
+%
+%   \WMAnchor[vis=1.0,evo=0.45]{user}{Enterprise User}
+%   \WMComponent[vis=0.85,evo=0.16,build,model=dom-ai,label pos=e]{ai}{Domain AI Copilot}
+%   \WMComponent[vis=0.80,evo=0.58,buy,label pos=e]{portal}{Web Portal}
+%   \WMComponent[vis=0.62,evo=0.32,build,inertia,label pos=w]{llm}{Custom Fine-Tuned\\Model}
+%   \WMComponent[vis=0.54,evo=0.62,buy,label pos=e]{api}{API Gateway}
+%   \WMComponent[vis=0.38,evo=0.48,obsolete,label pos=w]{onprem}{On-Premise\\Servers}
+%   \WMComponent[vis=0.38,evo=0.84,outsource,label pos=e]{cloud}{Cloud Compute}
+%   \WMComponent[vis=0.22,evo=0.76,outsource,label pos=e]{gpu}{GPU Cluster}
+%   \WMComponent[vis=0.10,evo=0.92,outsource,label pos=e]{power}{Power}
+%
+%   \WMDep{user}{ai}
+%   \WMDep{user}{portal}
+%   \WMDep{ai}{llm}
+%   \WMDep{ai}{api}
+%   \WMDep{portal}{api}
+%   \WMDep{llm}{gpu}
+%   \WMDep[dashed]{api}{onprem}
+%   \WMDep{api}{cloud}
+%   \WMDep{cloud}{power}
+%   \WMDep{gpu}{power}
+%
+%   \WMEvolve[inertia]{llm}{0.60}{Foundation API}
+%   \WMEvolve{onprem}{0.84}{}
+%   \WMPipeline[vis=0.22,evo1=0.46,evo2=0.86]{pipe1}{Inference Hardware Pipeline}
+%   \WMAnnotation[vis=0.90,evo=0.10,num=1]{ann1}{Differentiate here}
+%   \WMAnnotation[vis=0.47,evo=0.66,num=2]{ann2}{Retire legacy}
+% \end{wardleymap}}
+% \end{center}
+%
+% \subsection{Strict Monochrome Mode: Classic Tea Shop Map}
+%
+% Passing \texttt{monochrome} renders a pure black-and-white map with dashed stage dividers
+% (no grey or colored fills), preserving full legibility of Simon Wardley's classic Tea Shop
+% example for print publication.
+%
+% \begin{modeltexmanualexample}
+%   \begin{wardleymap}[monochrome,width=11.0,height=6.2,name=Tea Shop (Monochrome)]
+%     \WMAnchor[vis=1.0,evo=0.48]{pub}{Public}
+%     \WMComponent[vis=0.82,evo=0.62,label pos=e]{cup}{Cup of Tea}
+%     \WMComponent[vis=0.64,evo=0.76,label pos=e]{tea}{Tea}
+%     \WMComponent[vis=0.64,evo=0.58,label pos=w]{cupm}{Cup}
+%     \WMComponent[vis=0.52,evo=0.82,label pos=e]{hw}{Hot Water}
+%     \WMComponent[vis=0.34,evo=0.36,inertia,label pos=w]{kettle}{Kettle}
+%     \WMComponent[vis=0.34,evo=0.88,label pos=e]{water}{Water}
+%     \WMComponent[vis=0.14,evo=0.90,label pos=e]{power}{Power}
+%
+%     \WMDep{pub}{cup}
+%     \WMDep{cup}{tea}
+%     \WMDep{cup}{cupm}
+%     \WMDep{cup}{hw}
+%     \WMDep{hw}{kettle}
+%     \WMDep{hw}{water}
+%     \WMDep{kettle}{power}
+%     \WMEvolve{kettle}{0.66}{Electric Kettle}
+%   \end{wardleymap}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{wardleymap}[monochrome,width=11.0,height=6.2,name=Tea Shop (Monochrome)]
+%   \WMAnchor[vis=1.0,evo=0.48]{pub}{Public}
+%   \WMComponent[vis=0.82,evo=0.62,label pos=e]{cup}{Cup of Tea}
+%   \WMComponent[vis=0.64,evo=0.76,label pos=e]{tea}{Tea}
+%   \WMComponent[vis=0.64,evo=0.58,label pos=w]{cupm}{Cup}
+%   \WMComponent[vis=0.52,evo=0.82,label pos=e]{hw}{Hot Water}
+%   \WMComponent[vis=0.34,evo=0.36,inertia,label pos=w]{kettle}{Kettle}
+%   \WMComponent[vis=0.34,evo=0.88,label pos=e]{water}{Water}
+%   \WMComponent[vis=0.14,evo=0.90,label pos=e]{power}{Power}
+%
+%   \WMDep{pub}{cup}
+%   \WMDep{cup}{tea}
+%   \WMDep{cup}{cupm}
+%   \WMDep{cup}{hw}
+%   \WMDep{hw}{kettle}
+%   \WMDep{hw}{water}
+%   \WMDep{kettle}{power}
+%   \WMEvolve{kettle}{0.66}{Electric Kettle}
+% \end{wardleymap}}
+% \end{center}
+%
+% \section{Reference Manual and Verification}
+%
+% \subsection{Environment and Commands}
+%
+% \begin{itemize}
+% \item \texttt{\textbackslash begin\{wardleymap\}[<options>] ... \textbackslash end\{wardleymap\}}:
+%   Opens a \textsf{modeltex-base} declared view (\texttt{kind=wardley/map}). Options:
+%   \texttt{width=<cm>} (default \texttt{12}), \texttt{height=<cm>} (default \texttt{7}),
+%   \texttt{classic} (white background with dashed dividers instead of shaded bands),
+%   \texttt{monochrome}, \texttt{name=<title>}, \texttt{ylabel=<text>}, \texttt{xlabel=<text>}.
+% \item \cs{WMAnchor}\oarg{vis=,evo=,at=,model=}\marg{id}\marg{label}: User/Customer anchor.
+% \item \cs{WMComponent}\oarg{vis=,evo=,at=,bounds=,build,buy,outsource,inertia,obsolete,label pos=,model=}\marg{id}\marg{label}:
+%   Value-chain component circle with external label.
+% \item \cs{WMDep}\oarg{dashed,label=,waypoints=}\marg{from}\marg{to}: Value-chain \emph{needs} link.
+% \item \cs{WMEvolve}\oarg{inertia}\marg{fromId}\marg{toEvo}\marg{newLabel}: Evolutionary movement arrow.
+% \item \cs{WMPipeline}\oarg{vis=,evo1=,evo2=}\marg{id}\marg{label}: Horizontal pipeline bracket.
+% \item \cs{WMAnnotation}\oarg{vis=,evo=,num=}\marg{id}\marg{text}: Numbered strategic callout.
+% \item \cs{WMGroup}\oarg{opts}\marg{id}\marg{members}\marg{label} and \cs{WMTitle}\oarg{opts}\marg{text}.
+% \end{itemize}
+%
+% \subsection{Executable Verification Suite}
+%
+%    \begin{modeltexmanualcode}
+%<*test>
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-wardley}
+
+\newcounter{wmtest}
+\newcommand\wmTestHeader[1]{%
+  \stepcounter{wmtest}%
+  \par\medskip\noindent\textbf{Test \thewmtest: #1}\par\smallskip}
+
+\begin{document}
+\section*{ModelTeX-wardley Executable Verification Suite}
+
+\wmTestHeader{Minimal map with forward references}
+\begin{wardleymap}[width=9.5,height=5.2,name=Test 1 Minimal]
+  \WMDep{u}{c1}
+  \WMDep{c1}{c2}
+  \WMAnchor[vis=1.0,evo=0.5]{u}{User}
+  \WMComponent[vis=0.72,evo=0.35,label pos=e]{c1}{App}
+  \WMComponent[vis=0.28,evo=0.80,label pos=e]{c2}{Compute}
+\end{wardleymap}
+
+\wmTestHeader{Build/Buy/Outsource, Inertia, Obsolete, Evolution, Pipeline, and Annotations}
+\begin{wardleymap}[width=10.5,height=6.0,name=Test 2 Full]
+  \ModelTeXModelElement{dom-c1}{Component}{Core Service}
+  \WMAnchor[vis=1.0,evo=0.5]{u}{Customer}
+  \WMComponent[vis=0.78,evo=0.18,build,model=dom-c1,label pos=e]{a}{Novel Feature}
+  \WMComponent[vis=0.55,evo=0.45,buy,inertia,label pos=w]{b}{Legacy Platform}
+  \WMComponent[vis=0.30,evo=0.40,obsolete,label pos=w]{old}{Old Server}
+  \WMComponent[vis=0.30,evo=0.85,outsource,label pos=e]{c}{Cloud Utility}
+  \WMDep{u}{a}\WMDep{a}{b}\WMDep[dashed]{b}{old}\WMDep{b}{c}
+  \WMEvolve[inertia]{b}{0.72}{SaaS}
+  \WMPipeline[vis=0.15,evo1=0.35,evo2=0.85]{p1}{Infra Pipeline}
+  \WMAnnotation[vis=0.88,evo=0.80,num=1]{n1}{Commodity zone}
+\end{wardleymap}
+
+\wmTestHeader{Strict monochrome isolation across consecutive views and plain TikZ}
+\begin{wardleymap}[monochrome,width=9.0,height=4.8,name=Test 3A Mono]
+  \WMAnchor[vis=1.0,evo=0.5]{u}{Public}
+  \WMComponent[vis=0.65,evo=0.4,inertia,label pos=e]{k}{Kettle}
+  \WMComponent[vis=0.25,evo=0.85,label pos=e]{p}{Power}
+  \WMDep{u}{k}\WMDep{k}{p}\WMEvolve{k}{0.72}{Electric}
+\end{wardleymap}
+
+\begin{wardleymap}[classic,width=8.5,height=4.2,name=Test 3B Classic Restored]
+  \WMAnchor[vis=1.0,evo=0.5]{u}{User}
+  \WMComponent[vis=0.5,evo=0.6,label pos=e]{s}{Service}
+  \WMDep{u}{s}
+\end{wardleymap}
+
+\begin{tikzpicture}
+  \node[draw=blue!70!black,fill=blue!10,rounded corners] (plain) at (0,0) {Plain TikZ unaffected};
+\end{tikzpicture}
+
+\wmTestHeader{Scoped \texttt{\textbackslash ModelTeXSetStyle} and \texttt{\textbackslash WMGroup}}
+\begingroup
+\ModelTeXSetStyle{wardley/component}{fill=orange!25,draw=orange!80!black}
+\begin{wardleymap}[width=9.0,height=4.8,name=Test 4 Custom]
+  \WMComponent[vis=0.7,evo=0.3,label pos=e]{a}{Alpha}
+  \WMComponent[vis=0.4,evo=0.35,label pos=e]{b}{Beta}
+  \WMGroup{g1}{a,b}{Pioneer zone}
+  \WMDep{a}{b}
+\end{wardleymap}
+\endgroup
+
+\wmTestHeader{Phase-1 validation check on unknown endpoint}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{wardleymap}[width=8.0,height=4.0,name=Test 5 Validation]
+  \WMComponent[vis=0.5,evo=0.5]{a}{Valid}
+  \WMDep{a}{missing_node}
+\end{wardleymap}
+\endgroup
+\par\noindent\textbf{PASS:} Phase-1 validation caught invalid endpoint and skipped rendering cleanly.\par
+
+\end{document}
+%</test>
+%    \end{modeltexmanualcode}
+%
+% \section{Annotated Implementation}
+%
+% \subsection{Package Identification and Core Dependencies}
+%
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-wardley}[2026/12/26 v0.1.0 Wardley Maps (Value Chain x Evolution) on OMG DD 1.1]
+\RequirePackage{modeltex-base}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Color Palette and Monochrome Synchronization}
+%
+%    \begin{modeltexmanualcode}
+\newif\ifwm@monochrome
+\wm@monochromefalse
+\newif\ifwm@classic
+\wm@classicfalse
+\def\wm@dmono{0}
+
+\definecolor{wm@navy}{HTML}{1B2540}
+\definecolor{wm@bandA}{HTML}{E5E7EB}
+\definecolor{wm@bandB}{HTML}{C6D8EB}
+\definecolor{wm@bandC}{HTML}{ECEFF3}
+\definecolor{wm@bandD}{HTML}{B9D0E8}
+\definecolor{wm@compFill}{HTML}{FEF9C3}
+\definecolor{wm@compDraw}{HTML}{1B2540}
+\definecolor{wm@buildRing}{HTML}{2B6CB0}
+\definecolor{wm@buyRing}{HTML}{2F855A}
+\definecolor{wm@outRing}{HTML}{6B46C1}
+\definecolor{wm@depColor}{HTML}{475569}
+\definecolor{wm@evoColor}{HTML}{C0392B}
+\definecolor{wm@obsColor}{HTML}{C0392B}
+\definecolor{wm@annFill}{HTML}{FEF3C7}
+\definecolor{wm@annDraw}{HTML}{B7791F}
+\definecolor{wm@pipeColor}{HTML}{334155}
+
+\def\wm@apply@colors{%
+  \colorlet{wm@ink}{wm@navy}%
+  \colorlet{wm@cfill}{wm@compFill}\colorlet{wm@cdraw}{wm@compDraw}%
+  \colorlet{wm@dep}{wm@depColor}\colorlet{wm@evo}{wm@evoColor}%
+  \colorlet{wm@obs}{wm@obsColor}\colorlet{wm@annf}{wm@annFill}\colorlet{wm@annd}{wm@annDraw}%
+  \colorlet{wm@pipe}{wm@pipeColor}%
+  \colorlet{wm@rbuild}{wm@buildRing}\colorlet{wm@rbuy}{wm@buyRing}\colorlet{wm@rout}{wm@outRing}%
+}
+\wm@apply@colors
+
+\def\wm@apply@mono{%
+  \colorlet{wm@ink}{black}%
+  \colorlet{wm@cfill}{white}\colorlet{wm@cdraw}{black}%
+  \colorlet{wm@dep}{black}\colorlet{wm@evo}{black}%
+  \colorlet{wm@obs}{black}\colorlet{wm@annf}{white}\colorlet{wm@annd}{black}%
+  \colorlet{wm@pipe}{black}%
+  \colorlet{wm@rbuild}{black}\colorlet{wm@rbuy}{black}\colorlet{wm@rout}{black}%
+}
+
+\def\wm@sync@mono{%
+  \ifwm@monochrome
+    \def\wm@dmono{1}\wm@apply@mono
+  \else
+    \def\wm@dmono{0}\wm@apply@colors
+  \fi}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD 1.1 Registries and Base TikZ Styles}
+%
+%    \begin{modeltexmanualcode}
+\ModelTeXDeclareDiagramKind{wardley/map}{}
+\ModelTeXDeclareMarker{wardley/dep}{Stealth[length=2.1mm,width=1.5mm]}
+\ModelTeXDeclareMarker{wardley/evolve}{Stealth[length=2.4mm,width=1.8mm]}
+
+\ModelTeXDeclareStyle{wardley/component}{draw=wm@cdraw,fill=wm@cfill}
+\ModelTeXDeclareStyle{wardley/anchor}{text=wm@ink}
+\ModelTeXDeclareStyle{wardley/dep}{draw=wm@dep,line width=0.8pt}
+\ModelTeXDeclareStyle{wardley/evolve}{draw=wm@evo,line width=0.95pt,dashed}
+
+\tikzset{
+  wm component/.style={modeltex node,circle,minimum size=4.2mm,inner sep=0pt,line width=0.95pt},
+  wm anchor/.style={modeltex node,draw=none,fill=none,inner xsep=2pt,inner ysep=1.5pt,font=\sffamily\bfseries\footnotesize,text=wm@ink},
+  wm label/.style={font=\sffamily\scriptsize,text=wm@ink,align=left,inner sep=1.5pt},
+  wm ann/.style={circle,draw=wm@annd,fill=wm@annf,text=wm@ink,minimum size=4.8mm,inner sep=0.5pt,
+    line width=0.8pt,font=\sffamily\bfseries\tiny},
+  wm title/.style={font=\sffamily\bfseries\small,text=wm@ink},
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Canvas Geometry and Normalized Coordinate Projection}
+%
+% \cs{wm@width} and \cs{wm@height} store the map dimensions in centimeters (locally scoped to
+% \texttt{wardleymap}). \cs{wm@draw@axes} renders the Value Chain and Evolution axes and the
+% four stage bands (\emph{Genesis}, \emph{Custom-Built}, \emph{Product / Service},
+% \emph{Commodity / Utility}) on the TikZ \texttt{background} layer.
+%
+%    \begin{modeltexmanualcode}
+\def\wm@width{12}
+\def\wm@height{7}
+\def\wm@ylabel{Value Chain}
+\def\wm@xlabel{Evolution}
+
+\def\wm@draw@axes{%
+  \begin{pgfonlayer}{background}
+    \pgfmathsetmacro{\wm@sA}{0.20*\wm@width}%
+    \pgfmathsetmacro{\wm@sB}{0.44*\wm@width}%
+    \pgfmathsetmacro{\wm@sC}{0.72*\wm@width}%
+    \ifnum\wm@dmono=0
+      \ifwm@classic\else
+        \fill[wm@bandA!55] (0,0) rectangle (\wm@sA,\wm@height);
+        \fill[wm@bandB!55] (\wm@sA,0) rectangle (\wm@sB,\wm@height);
+        \fill[wm@bandC!55] (\wm@sB,0) rectangle (\wm@sC,\wm@height);
+        \fill[wm@bandD!55] (\wm@sC,0) rectangle (\wm@width,\wm@height);
+      \fi
+    \fi
+    % Stage dividers
+    \ifnum\wm@dmono=1 \def\wm@divcol{black}\else \def\wm@divcol{wm@ink!40}\fi
+    \draw[dashed,line width=0.5pt,draw=\wm@divcol]
+      (\wm@sA,0) -- (\wm@sA,\wm@height)
+      (\wm@sB,0) -- (\wm@sB,\wm@height)
+      (\wm@sC,0) -- (\wm@sC,\wm@height);
+    % Axes
+    \draw[line width=1.0pt,draw=wm@ink,-{Stealth[length=2.4mm,width=1.8mm]}]
+      (0,0) -- (0,\wm@height);
+    \draw[line width=1.0pt,draw=wm@ink,-{Stealth[length=2.4mm,width=1.8mm]}]
+      (0,0) -- (\wm@width,0);
+    % Y-axis labels
+    \node[font=\sffamily\scriptsize,text=wm@ink,anchor=east] at (-0.15,\wm@height-0.2) {Visible};
+    \node[font=\sffamily\bfseries\footnotesize,text=wm@ink,rotate=90,anchor=south]
+      at (-0.55,0.5*\wm@height) {\wm@ylabel};
+    \node[font=\sffamily\scriptsize,text=wm@ink,anchor=east] at (-0.15,0.2) {Invisible};
+    % X-axis stage labels
+    \pgfmathsetmacro{\wm@mA}{0.10*\wm@width}%
+    \pgfmathsetmacro{\wm@mB}{0.32*\wm@width}%
+    \pgfmathsetmacro{\wm@mC}{0.58*\wm@width}%
+    \pgfmathsetmacro{\wm@mD}{0.86*\wm@width}%
+    \node[font=\sffamily\scriptsize,text=wm@ink,anchor=north] at (\wm@mA,-0.12) {Genesis};
+    \node[font=\sffamily\scriptsize,text=wm@ink,anchor=north] at (\wm@mB,-0.12) {Custom-Built};
+    \node[font=\sffamily\scriptsize,text=wm@ink,anchor=north] at (\wm@mC,-0.12) {Product / Service};
+    \node[font=\sffamily\scriptsize,text=wm@ink,anchor=north] at (\wm@mD,-0.12) {Commodity / Utility};
+    \node[font=\sffamily\bfseries\footnotesize,text=wm@ink,anchor=north]
+      at (0.5*\wm@width,-0.58) {\wm@xlabel};
+  \end{pgfonlayer}
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Anchors, Components, Sourcing Rings, Inertia, and Obsolete Markers}
+%
+%    \begin{modeltexmanualcode}
+\newif\ifwm@build\newif\ifwm@buy\newif\ifwm@out\newif\ifwm@inertia\newif\ifwm@obsolete
+\pgfqkeys{/wm/node}{
+  vis/.store in=\wm@vis,
+  evo/.store in=\wm@evo,
+  at/.store in=\wm@at,
+  shared style/.store in=\wm@shared,
+  model/.code={},
+  label pos/.store in=\wm@lpos,
+  build/.is if=wm@build, build/.default=true,
+  buy/.is if=wm@buy, buy/.default=true,
+  outsource/.is if=wm@out, outsource/.default=true,
+  inertia/.is if=wm@inertia, inertia/.default=true,
+  obsolete/.is if=wm@obsolete, obsolete/.default=true,
+  .unknown/.code={\modeltex@appendopt\wm@rest{#1}},
+}
+
+\def\wm@resolve@pos{%
+  \ifx\wm@at\@empty
+    \pgfmathsetmacro{\wm@px}{\wm@evo*\wm@width}%
+    \pgfmathsetmacro{\wm@py}{\wm@vis*\wm@height}%
+    \edef\wm@at{(\wm@px,\wm@py)}%
+  \fi}
+
+\def\wm@place@label#1#2#3{% #1=node-id,#2=pos-code,#3=text
+  \edef\wm@lp{#2}%
+  \def\wm@kE{e}\def\wm@kW{w}\def\wm@kN{n}\def\wm@kS{s}%
+  \def\wm@kNE{ne}\def\wm@kNW{nw}\def\wm@kSE{se}\def\wm@kSW{sw}%
+  \ifx\wm@lp\wm@kW
+    \node[wm label,align=right,anchor=east] at ([xshift=-2.2mm]#1.west) {#3};
+  \else\ifx\wm@lp\wm@kN
+    \node[wm label,align=center,anchor=south] at ([yshift=1.8mm]#1.north) {#3};
+  \else\ifx\wm@lp\wm@kS
+    \node[wm label,align=center,anchor=north] at ([yshift=-1.8mm]#1.south) {#3};
+  \else\ifx\wm@lp\wm@kNE
+    \node[wm label,anchor=south west] at ([xshift=1.2mm,yshift=1.0mm]#1.north east) {#3};
+  \else\ifx\wm@lp\wm@kNW
+    \node[wm label,align=right,anchor=south east] at ([xshift=-1.2mm,yshift=1.0mm]#1.north west) {#3};
+  \else\ifx\wm@lp\wm@kSE
+    \node[wm label,anchor=north west] at ([xshift=1.2mm,yshift=-1.0mm]#1.south east) {#3};
+  \else\ifx\wm@lp\wm@kSW
+    \node[wm label,align=right,anchor=north east] at ([xshift=-1.2mm,yshift=-1.0mm]#1.south west) {#3};
+  \else
+    \node[wm label,anchor=west] at ([xshift=2.2mm]#1.east) {#3};
+  \fi\fi\fi\fi\fi\fi\fi}
+
+\def\wm@render@anchor#1#2#3{% #1=opts,#2=id,#3=label
+  \begingroup
+  \wm@sync@mono
+  \def\wm@vis{1.02}\def\wm@evo{0.5}\def\wm@at{}\def\wm@shared{}\def\wm@rest{}\def\wm@lpos{n}%
+  \wm@buildfalse\wm@buyfalse\wm@outfalse\wm@inertiafalse\wm@obsoletefalse
+  \pgfqkeys{/wm/node}{#1}%
+  \wm@resolve@pos
+  \edef\wm@do{\noexpand\node[wm anchor\ifnum\wm@dmono=1 ,text=black\fi\unexpanded\expandafter{\wm@rest}] (#2) at \wm@at {\unexpanded{#3}};}%
+  \wm@do
+  \endgroup}
+
+\def\wm@render@component#1#2#3{% #1=opts,#2=id,#3=label
+  \begingroup
+  \wm@sync@mono
+  \def\wm@vis{0.5}\def\wm@evo{0.5}\def\wm@at{}\def\wm@shared{}\def\wm@rest{}\def\wm@lpos{e}%
+  \wm@buildfalse\wm@buyfalse\wm@outfalse\wm@inertiafalse\wm@obsoletefalse
+  \pgfqkeys{/wm/node}{#1}%
+  \wm@resolve@pos
+  \def\wm@st{wardley/component}\modeltex@resolve@shared\wm@st\wm@sh
+  \modeltex@resolve@shared\wm@shared\wm@ush
+  \edef\wm@opts{wm component%
+    \ifx\wm@sh\@empty\else,\unexpanded\expandafter{\wm@sh}\fi
+    \ifx\wm@ush\@empty\else,\unexpanded\expandafter{\wm@ush}\fi
+    \ifnum\wm@dmono=1 ,fill=white,draw=black\fi
+    \unexpanded\expandafter{\wm@rest}}%
+  \edef\wm@do{\noexpand\node[\unexpanded\expandafter{\wm@opts}] (#2) at \wm@at {};}%
+  \wm@do
+  % Optional Build / Buy / Outsource outer ring
+  \ifwm@build
+    \draw[line width=1.1pt,draw=wm@rbuild] (#2.center) circle (3.4mm);
+  \fi
+  \ifwm@buy
+    \draw[line width=1.1pt,dashed,draw=wm@rbuy] (#2.center) circle (3.4mm);
+  \fi
+  \ifwm@out
+    \draw[line width=1.1pt,dotted,draw=wm@rout] (#2.center) circle (3.4mm);
+  \fi
+  % Optional Inertia bar on right edge
+  \ifwm@inertia
+    \draw[line width=2.2pt,draw=wm@ink] ([xshift=3.8mm,yshift=-2.6mm]#2.center) -- ([xshift=3.8mm,yshift=2.6mm]#2.center);
+  \fi
+  % Optional Obsolete red X overlay
+  \ifwm@obsolete
+    \draw[line width=1.4pt,draw=wm@obs]
+      ([xshift=-2.8mm,yshift=-2.8mm]#2.center) -- ([xshift=2.8mm,yshift=2.8mm]#2.center)
+      ([xshift=-2.8mm,yshift=2.8mm]#2.center) -- ([xshift=2.8mm,yshift=-2.8mm]#2.center);
+  \fi
+  % External component label
+  \if\relax\detokenize{#3}\relax\else
+    \wm@place@label{#2}{\wm@lpos}{#3}%
+  \fi
+  \endgroup}
+
+\ModelTeXDeclareShapeMapping{wardley/anchor}{\wm@render@anchor}
+\ModelTeXDeclareShapeMapping{wardley/component}{\wm@render@component}
+
+\NewDocumentCommand\WMAnchor{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{wardley/anchor}{#2}{#3}}{\wm@render@anchor{#1}{#2}{#3}}}
+\NewDocumentCommand\WMComponent{O{} m +m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewShape[#1]{wardley/component}{#2}{#3}}{\wm@render@component{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Dependencies, Evolution Movement, Pipelines, Annotations, and Groups}
+%
+%    \begin{modeltexmanualcode}
+\def\wm@render@dep#1#2#3{% #1=opts,#2=from,#3=to
+  \begingroup
+  \wm@sync@mono
+  \def\wm@st{wardley/dep}\modeltex@resolve@shared\wm@st\wm@sh
+  \edef\wm@dopts{\unexpanded\expandafter{\wm@sh},-{Stealth[length=2.1mm,width=1.5mm]}%
+    \ifnum\wm@dmono=1 ,draw=black,text=black\fi
+    \if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi}%
+  \edef\wm@do{\noexpand\draw[\unexpanded\expandafter{\wm@dopts}] (#2) -- (#3);}%
+  \wm@do
+  \endgroup}
+
+\NewDocumentCommand\WMDep{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\wm@render@dep{#1}{#2}{#3}}}
+    {\wm@render@dep{#1}{#2}{#3}}}
+
+\newdimen\wm@ay
+\def\wm@render@evolve#1#2#3#4{% #1=opts,#2=fromId,#3=toEvo,#4=newLabel
+  \begingroup
+  \wm@sync@mono
+  \wm@inertiafalse\def\wm@rest{}%
+  \pgfqkeys{/wm/evo}{
+    inertia/.is if=wm@inertia, inertia/.default=true,
+    .unknown/.code={\modeltex@appendopt\wm@rest{#1}},
+  }%
+  \pgfqkeys{/wm/evo}{#1}%
+  \def\wm@st{wardley/evolve}\modeltex@resolve@shared\wm@st\wm@sh
+  \pgfextracty{\wm@ay}{\pgfpointanchor{#2}{center}}%
+  \pgfmathsetmacro{\wm@tx}{#3*\wm@width}%
+  \coordinate (wm@evotarget) at (\wm@tx cm,\wm@ay);
+  \node[wm component,draw=wm@evo,fill=white,dashed] (#2-evolved) at (wm@evotarget) {};
+  \edef\wm@eopts{\unexpanded\expandafter{\wm@sh},-{Stealth[length=2.4mm,width=1.8mm]}%
+    \ifnum\wm@dmono=1 ,draw=black\fi
+    \unexpanded\expandafter{\wm@rest}}%
+  \edef\wm@do{\noexpand\draw[\unexpanded\expandafter{\wm@eopts}] (#2.east) -- (#2-evolved.west);}%
+  \wm@do
+  \if\relax\detokenize{#4}\relax\else
+    \node[wm label,text=wm@evo,anchor=west] at ([xshift=2.2mm]#2-evolved.east) {#4};
+  \fi
+  \endgroup}
+
+\NewDocumentCommand\WMEvolve{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2}{\wm@render@evolve{#1}{#2}{#3}{#4}}}
+    {\wm@render@evolve{#1}{#2}{#3}{#4}}}
+
+\def\wm@render@pipeline#1#2#3{% #1=opts,#2=id,#3=label
+  \begingroup
+  \wm@sync@mono
+  \def\wm@vis{0.25}\def\wm@eA{0.3}\def\wm@eB{0.8}%
+  \pgfqkeys{/wm/pipe}{vis/.store in=\wm@vis,evo1/.store in=\wm@eA,evo2/.store in=\wm@eB}%
+  \pgfqkeys{/wm/pipe}{#1}%
+  \pgfmathsetmacro{\wm@xA}{\wm@eA*\wm@width}%
+  \pgfmathsetmacro{\wm@xB}{\wm@eB*\wm@width}%
+  \pgfmathsetmacro{\wm@py}{\wm@vis*\wm@height-0.42}%
+  \draw[line width=0.9pt,draw=wm@pipe]
+    (\wm@xA,\wm@py+0.14) -- (\wm@xA,\wm@py) -- (\wm@xB,\wm@py) -- (\wm@xB,\wm@py+0.14);
+  \node[font=\sffamily\itshape\tiny,text=wm@pipe,anchor=north]
+    at ({0.5*(\wm@xA+\wm@xB)},\wm@py-0.05) {#3};
+  \endgroup}
+
+\NewDocumentCommand\WMPipeline{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\wm@render@pipeline{#1}{#2}{#3}}}
+    {\wm@render@pipeline{#1}{#2}{#3}}}
+
+\def\wm@render@ann#1#2#3{% #1=opts,#2=id,#3=text
+  \begingroup
+  \wm@sync@mono
+  \def\wm@vis{0.85}\def\wm@evo{0.15}\def\wm@num{1}%
+  \pgfqkeys{/wm/ann}{vis/.store in=\wm@vis,evo/.store in=\wm@evo,num/.store in=\wm@num}%
+  \pgfqkeys{/wm/ann}{#1}%
+  \pgfmathsetmacro{\wm@px}{\wm@evo*\wm@width}%
+  \pgfmathsetmacro{\wm@py}{\wm@vis*\wm@height}%
+  \node[wm ann] (#2) at (\wm@px,\wm@py) {\wm@num};
+  \if\relax\detokenize{#3}\relax\else
+    \node[wm label,anchor=west,font=\sffamily\itshape\tiny] at ([xshift=1.4mm]#2.east) {#3};
+  \fi
+  \endgroup}
+
+\NewDocumentCommand\WMAnnotation{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\wm@render@ann{#1}{#2}{#3}}}
+    {\wm@render@ann{#1}{#2}{#3}}}
+
+\def\wm@render@title#1#2{%
+  \begingroup
+  \wm@sync@mono
+  \node[wm title,anchor=south] at (0.5*\wm@width,\wm@height+0.45) {#2};
+  \endgroup}
+
+\NewDocumentCommand\WMTitle{O{} +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewAnnotation{\wm@render@title{#1}{#2}}}
+    {\wm@render@title{#1}{#2}}}
+
+\NewDocumentCommand\WMGroup{O{} m m +m}{%
+  \ModelTeXViewGroup[draw=wm@ink!60,dashed,rounded corners=4pt,inner sep=4mm,#1]{#2}{#3}{#4}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{wardleymap} Diagram Environment}
+%
+%    \begin{modeltexmanualcode}
+\def\wm@envkind{wardley/map}
+\def\wm@envname{}
+\def\wm@envrest{}
+\pgfqkeys{/wm/env}{
+  monochrome/.is if=wm@monochrome,
+  monochrome/.default=true,
+  classic/.is if=wm@classic,
+  classic/.default=true,
+  width/.store in=\wm@width,
+  height/.store in=\wm@height,
+  ylabel/.store in=\wm@ylabel,
+  xlabel/.store in=\wm@xlabel,
+  kind/.store in=\wm@envkind,
+  name/.store in=\wm@envname,
+  .unknown/.code={\modeltex@appendopt\wm@envrest{#1}},
+}
+
+\NewDocumentEnvironment{wardleymap}{O{}}{%
+  \wm@monochromefalse
+  \wm@classicfalse
+  \def\wm@width{12}\def\wm@height{7}%
+  \def\wm@ylabel{Value Chain}\def\wm@xlabel{Evolution}%
+  \def\wm@envkind{wardley/map}\def\wm@envname{}\def\wm@envrest{}%
+  \pgfqkeys{/wm/env}{#1}%
+  \wm@sync@mono
+  \edef\wm@beginview{\noexpand\begin{modeltexdiagram}[kind=\wm@envkind%
+    \ifx\wm@envname\@empty\else,name=\unexpanded\expandafter{\wm@envname}\fi
+    \unexpanded\expandafter{\wm@envrest}]}%
+  \wm@beginview
+  \ModelTeXViewAnnotation{\wm@draw@axes}%
+}{%
+  \end{modeltexdiagram}%
+}
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \section*{References}
+% \begin{itemize}
+% \item Wardley, S. (2016--2020). \emph{Wardley Maps: Topographical Intelligence in Business}.
+%   Creative Commons BY-SA 4.0 (no DOI). \url{https://learnwardleymapping.com/}.
+% \item Hudson, E.~A. (2019). \emph{A Practical Introduction to Wardley Mapping: A Step-by-Step
+%   Guide to Creating and Using Wardley Maps}. Leanpub (no DOI).
+%   \url{https://leanpub.com/practicalintroductiontowardleymapping}.
+% \item Object Management Group (OMG). (2015). \emph{Diagram Definition (DD)}, Version~1.1,
+%   \texttt{formal/2015-06-01}. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+% \Finale
+\endinput

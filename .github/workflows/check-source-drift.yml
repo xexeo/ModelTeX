@@ -1,0 +1,23 @@
+name: Check for concurrent commits in old package repositories
+on:
+  push:
+    branches: [migration/monorepo]
+    paths:
+      - '.github/workflows/check-source-drift.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/migration/monorepo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify ancestry of all imported branches
+        run: python3 tools/import_packages.py --verify-only
+      - name: Check current source heads immediately before cutover
+        run: python3 tools/check_source_drift.py
+      - name: Verify unified site
+        run: python3 tools/build_site.py --strict

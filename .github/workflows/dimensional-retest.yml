@@ -1,0 +1,22 @@
+name: Targeted dimensional manual validation
+on:
+  push:
+    branches: [migration/monorepo]
+    paths:
+      - '.github/workflows/dimensional-retest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/migration/monorepo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/monorepo
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures texlive-fonts-recommended texlive-science lmodern poppler-utils
+      - run: python3 tools/verify_packages.py --engine pdflatex --only dimensional

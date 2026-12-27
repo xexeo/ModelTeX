@@ -1,0 +1,35 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-sdl}
+\begin{document}
+\begin{sdldiagram}[kind=process,name=TransportEndpoint]
+  \SDLStart[at={(0,8.0)}]{start}{Start}
+  \SDLState[at={(0,6.2)}]{idle}{Idle}
+  \SDLInput[at={(-2.6,4.2)}]{creq}{ConnectReq}
+  \SDLSave[at={(2.6,4.2)}]{savedata}{DataPDU}
+  \SDLTask[at={(-2.6,2.3)}]{settmr}{SET(T1, 5s)\\initSession()}
+  \SDLOutput[at={(-2.6,0.4)}]{ack}{ConnAck}
+  \SDLState[at={(0,-1.4)}]{conn}{Connected}
+  \SDLInput[at={(-2.6,-3.4)}]{datain}{DataPDU}
+  \SDLInput[at={(2.6,-3.4)}]{tout}{T1 (Timeout)}
+  \SDLTask[at={(-2.6,-5.3)}]{deliver}{RESET(T1)\\deliverData()}
+  \SDLOutput[at={(2.6,-5.3)}]{disc}{DiscInd}
+  \SDLState[at={(-2.6,-7.2)}]{conn2}{Connected}
+  \SDLState[at={(2.6,-7.2)}]{idle2}{Idle}
+  \SDLProcess{proc}{TransportEndpoint}{start,idle,creq,savedata,settmr,ack,conn,datain,tout,deliver,disc,conn2,idle2}
+  \SDLFlow{start.s}{idle.n}{}
+  \SDLBranch{idle.s}{creq.n}{}
+  \SDLBranch{idle.s}{savedata.n}{}
+  \SDLFlow{creq.s}{settmr.n}{}
+  \SDLFlow{settmr.s}{ack.n}{}
+  \SDLFlow[route=vh]{ack.s}{conn.w}{}
+  \SDLBranch{conn.s}{datain.n}{}
+  \SDLBranch{conn.s}{tout.n}{}
+  \SDLFlow{datain.s}{deliver.n}{}
+  \SDLFlow{deliver.s}{conn2.n}{}
+  \SDLFlow{tout.s}{disc.n}{}
+  \SDLFlow{disc.s}{idle2.n}{}
+\end{sdldiagram}
+\end{document}

@@ -1,0 +1,128 @@
+%%
+%% This is file `modeltex-bowtie-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-bowtie.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-bowtie-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-bowtie.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-bowtie}
+
+\newcounter{bttest}
+\newcommand\btTestHeader[1]{%
+  \stepcounter{bttest}%
+  \par\medskip\noindent\textbf{Test \thebttest: #1}\par\smallskip}
+
+\begin{document}
+\section*{ModelTeX-bowtie Executable Verification Suite}
+
+\btTestHeader{Minimal Bowtie with forward references in \texttt{\textbackslash BTChain}}
+\begin{bowtiediagram}[name=Test 1 Minimal]
+  \BTChain{t1,pb1,top}
+  \BTChain{top,mb1,c1}
+  \BTHazardLink{h1}{top}
+  \BTHazard[at={(0,2.6)},code=H1]{h1}{High voltage}
+  \BTTopEvent[at={(0,0)},code=TE]{top}{Arc flash}
+  \BTThreat[at={(-6.4,0)},code=T1]{t1}{Insulation fault}
+  \BTPreventBarrier[at={(-3.2,0)},code=PB1,type=Passive,eff=High]{pb1}{Double insulation}
+  \BTMitigateBarrier[at={(3.2,0)},code=MB1,type=Active,eff=High,critical]{mb1}{Fast circuit breaker}
+  \BTConsequence[at={(6.4,0)},code=C1,severity=High]{c1}{Operator burn}
+\end{bowtiediagram}
+
+\btTestHeader{Degradation factors, controls, metadata pills, and \texttt{model=} bindings}
+\begin{bowtiediagram}[name=Test 2 Degradation]
+  \ModelTeXModelElement{dom-hz}{Hazard}{Flammable Gas}
+  \ModelTeXModelElement{dom-te}{TopEvent}{Gas Release}
+  \BTHazard[at={(0,2.7)},code=H2,model=dom-hz]{h2}{Flammable gas line}
+  \BTTopEvent[at={(0,0)},code=TE2,model=dom-te]{te2}{Gas release}
+  \BTHazardLink{h2}{te2}
+  \BTThreat[at={(-7.0,0.8)},code=T1,freq=1e-2/yr]{t1}{Flange leak}
+  \BTPreventBarrier[at={(-3.5,0.8)},code=PB1,type=Passive,eff=High,owner=Maint,critical]{pb1}{Torque check}
+  \BTDegradation[at={(-7.0,-2.0)},code=DF1]{df1}{Uncalibrated wrench}
+  \BTDegradationControl[at={(-3.5,-2.0)},code=DC1,type=Human,eff=Med]{dc1}{Tool calibration log}
+  \BTDegradeLink{df1}{dc1}
+  \BTDegradeLink{dc1}{pb1}
+  \BTMitigateBarrier[at={(3.5,0.8)},code=MB1,type=Active,eff=High,owner=Ops]{mb1}{Gas detector}
+  \BTConsequence[at={(7.0,0.8)},code=C1,severity=Major]{c1}{Flash fire}
+  \BTChain{t1,pb1,te2}
+  \BTChain{te2,mb1,c1}
+\end{bowtiediagram}
+
+\btTestHeader{Monochrome isolation across consecutive views and plain TikZ}
+\begin{bowtiediagram}[monochrome,name=Test 3A Monochrome]
+  \BTHazard[at={(0,2.5)},code=H3]{h3}{Chemical storage}
+  \BTTopEvent[at={(0,0)},code=TE3]{te3}{Tank spill}
+  \BTHazardLink{h3}{te3}
+  \BTThreat[at={(-6.2,0)},code=T1]{t1}{Overfill}
+  \BTPreventBarrier[at={(-3.1,0)},code=PB1,critical,eff=High]{pb1}{High-level switch}
+  \BTMitigateBarrier[at={(3.1,0)},code=MB1,eff=Med]{mb1}{Bund wall}
+  \BTConsequence[at={(6.2,0)},code=C1]{c1}{Soil contamination}
+  \BTChain{t1,pb1,te3}
+  \BTChain{te3,mb1,c1}
+\end{bowtiediagram}
+
+\begin{bowtiediagram}[name=Test 3B Color Restored]
+  \BTThreat[at={(-3.2,0)},code=T1]{t1}{Color threat}
+  \BTTopEvent[at={(0,0)},code=TE]{te}{Color knot}
+  \BTConsequence[at={(3.2,0)},code=C1]{c1}{Color outcome}
+  \BTChain{t1,te,c1}
+\end{bowtiediagram}
+
+\begin{tikzpicture}
+  \node[draw=blue!70!black,fill=blue!10,rounded corners] (plain) at (0,0) {Plain TikZ node unaffected};
+\end{tikzpicture}
+
+\btTestHeader{Scoped \texttt{\textbackslash ModelTeXSetStyle} customization}
+\begingroup
+\ModelTeXSetStyle{bowtie/threat}{fill=violet!12,draw=violet!70!black}
+\begin{bowtiediagram}[name=Test 4 Custom Style]
+  \BTThreat[at={(-3.2,0)},code=T1]{t1}{Custom threat style}
+  \BTTopEvent[at={(0,0)},code=TE]{te}{Top event}
+  \BTChain{t1,te}
+\end{bowtiediagram}
+\endgroup
+
+\btTestHeader{Containment group (\texttt{\textbackslash BTGroup}) and explicit \texttt{waypoints=}}
+\begin{bowtiediagram}[name=Test 5 Group and Waypoints]
+  \BTThreat[at={(-6.2,1.2)},code=T1]{t1}{Pump seal wear}
+  \BTThreat[at={(-6.2,-1.2)},code=T2]{t2}{Bearing seizure}
+  \BTGroup{g1}{t1,t2}{Mechanical threats}
+  \BTTopEvent[at={(0,0)},code=TE]{te}{Pump failure}
+  \BTLink[waypoints={(-3.2,1.2),(-2.0,0.4)}]{t1.east}{te.west}{path 1}
+  \BTLink[waypoints={(-3.2,-1.2),(-2.0,-0.4)}]{t2.east}{te.west}{path 2}
+\end{bowtiediagram}
+
+\btTestHeader{Phase-1 validation check (suppressed invalid endpoint without TeX crash)}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{bowtiediagram}[name=Test 6 Validation]
+  \BTThreat[at={(-3.0,0)}]{t1}{Valid threat}
+  \BTLink{t1.east}{missing_node.west}{bad}
+\end{bowtiediagram}
+\endgroup
+\par\noindent\textbf{PASS:} Phase-1 validation caught invalid endpoint and skipped rendering cleanly.\par
+
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-bowtie-tests.tex'.

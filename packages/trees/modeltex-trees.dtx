@@ -1,0 +1,907 @@
+% \iffalse meta-comment
+%
+% modeltex-trees.dtx -- Data Structure & Algorithm Trees (BST, AVL, Red-Black, B-Tree, Heap, Trie) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-trees.ins  to generate modeltex-trees.sty and modeltex-trees-tests.tex.
+% Run  lualatex modeltex-trees.dtx  (twice) or  pdflatex modeltex-trees.dtx  to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-trees}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-trees.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-trees.sty}
+% \title{The \textsf{modeltex-trees} package\\\large Data Structure \texorpdfstring{\&}{and} Algorithm Trees (BST, AVL, Red-Black, B-Tree, Heap, and Trie) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-trees} typesets classic computer science tree data structures following
+% the conventions of Cormen et~al.~(2022): Binary Search Trees (\cs{BSTNode}), AVL trees
+% with balance-factor and height badges (\cs{AVLNode}), Red-Black trees with
+% monochrome-safe encoding (\cs{RBNode} and \cs{TreeNil}), rotation subtree schemas
+% (\cs{TreeSubtree} and \cs{TreeRotate}), multi-key B-Trees with indexed child-pointer
+% links (\cs{BTreeNode} and \cs{BTreeLink}), Binary Heaps paired with 1-indexed companion
+% arrays (\cs{HeapArray}), and character-labeled Tries with double-circle terminal nodes
+% (\cs{TrieNode}). Built natively on the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}, the package
+% enforces strict black-and-white \texttt{monochrome} output in which Red and Black nodes
+% remain visually unmistakable, supports scoped restyling through \cs{ModelTeXSetStyle},
+% and compiles identically under \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Algorithms textbooks, lecture notes, and research papers rely on specialized visual
+% conventions to convey tree invariants: balance-factor badges on AVL nodes
+% (Adelson-Velsky \& Landis~1962), color-coded nodes with \texttt{NIL} sentinels in
+% Red-Black trees (Guibas \& Sedgewick~1978), multi-key pages with slot-indexed child
+% pointers in B-Trees (Bayer \& McCreight~1972), synchronized 1-indexed arrays alongside
+% Binary Heaps, and double-circle terminal states in prefix Tries (Cormen et~al.~2022).
+% \textsf{modeltex-trees} encapsulates these six tree families as declarative TikZ
+% primitives over \textsf{modeltex-base} (OMG~DD~1.1).
+%
+% \subsection{Comparison with CTAN \textsf{forest}}
+% Both \textsf{forest} and \textsf{modeltex-trees} render trees in TikZ, but each package
+% addresses a distinct authoring workflow:
+% \begin{itemize}
+%   \item \textbf{CTAN \textsf{forest}:} Excels at compact bracket-notation syntax and
+%     automatic packing for linguistic parse trees and general hierarchical diagrams.
+%     Data-structure embellishments (multi-key B-Tree slots, AVL balance badges,
+%     synchronized heap arrays, and monochrome-safe Red-Black differentiation) require
+%     custom per-document TikZ styles.
+%   \item \textbf{\textsf{modeltex-trees} (this package):} Provides semantic, typed
+%     primitives for the six canonical algorithm tree families, explicit coordinate and
+%     anchor control for rotation diagrams and companion arrays, built-in OMG~DD~1.1
+%     endpoint and ID validation, scoped \cs{ModelTeXSetStyle} theming, and a strict
+%     black-and-white \texttt{monochrome} mode that preserves Red versus Black semantics
+%     without gray tints.
+% \end{itemize}
+%
+% \subsection{Responsibility Split (OMG DD 1.1)}
+% Table~\ref{tab:trees-omgdd} summarizes the architectural boundary between
+% \textsf{modeltex-base} (\texttt{DC}/\texttt{DI}/\texttt{DG}) and
+% \textsf{modeltex-trees}.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-trees}.}
+% \label{tab:trees-omgdd}
+% \begin{tabular}{@{}p{2.3cm}p{5.1cm}p{5.3cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-trees}}\\
+% \midrule
+% DC (Common) & Coordinates, \texttt{bounds=}, anchors, \cs{diagramfit} & Circular keys, triangles, multipart B-Tree pages, 1-indexed array cells\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{treediagram}, 8 node commands, 5 typed connectors, B-Tree slot resolution\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & CLRS palette, AVL badges, double-ring monochrome Red nodes, terminal Tries\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Models and Examples}
+%
+% Every figure in this section wraps \texttt{treediagram} inside
+% \cs{diagramfit}[\cs{linewidth}]. All palette colorlets and style overrides stay local to
+% the diagram group.
+%
+% \subsection{Red-Black Tree with \texttt{NIL} Sentinels}
+%
+% \cs{RBNode} accepts \texttt{red} or \texttt{black} (default \texttt{black}) and pairs
+% with compact \cs{TreeNil} sentinel leaves and semantic \cs{TreeLeft}/\cs{TreeRight}
+% edges.
+%
+% \begin{modeltexmanualexample}
+% \begin{treediagram}
+%   \RBNode[black,at={(0,3.2)}]{n11}{11}
+%   \RBNode[red,at={(-2.6,1.8)}]{n2}{2}
+%   \RBNode[black,at={(2.6,1.8)}]{n14}{14}
+%   \RBNode[black,at={(-4.0,0.3)}]{n1}{1}
+%   \RBNode[black,at={(-1.2,0.3)}]{n7}{7}
+%   \RBNode[red,at={(3.9,0.3)}]{n15}{15}
+%   \RBNode[red,at={(-2.1,-1.2)}]{n5}{5}
+%   \RBNode[red,at={(-0.3,-1.2)}]{n8}{8}
+%   \TreeNil[at={(1.4,0.3)}]{nil14l}
+%   \TreeNil[at={(-4.7,-1.2)}]{nil1l}
+%   \TreeNil[at={(-3.3,-1.2)}]{nil1r}
+%   \TreeLeft{n11}{n2}     \TreeRight{n11}{n14}
+%   \TreeLeft{n2}{n1}      \TreeRight{n2}{n7}
+%   \TreeLeft{n14}{nil14l} \TreeRight{n14}{n15}
+%   \TreeLeft{n1}{nil1l}   \TreeRight{n1}{nil1r}
+%   \TreeLeft{n7}{n5}      \TreeRight{n7}{n8}
+% \end{treediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{treediagram}
+%   \RBNode[black,at={(0,3.2)}]{n11}{11}
+%   \RBNode[red,at={(-2.6,1.8)}]{n2}{2}
+%   \RBNode[black,at={(2.6,1.8)}]{n14}{14}
+%   \RBNode[black,at={(-4.0,0.3)}]{n1}{1}
+%   \RBNode[black,at={(-1.2,0.3)}]{n7}{7}
+%   \RBNode[red,at={(3.9,0.3)}]{n15}{15}
+%   \RBNode[red,at={(-2.1,-1.2)}]{n5}{5}
+%   \RBNode[red,at={(-0.3,-1.2)}]{n8}{8}
+%   \TreeNil[at={(1.4,0.3)}]{nil14l}
+%   \TreeNil[at={(-4.7,-1.2)}]{nil1l}
+%   \TreeNil[at={(-3.3,-1.2)}]{nil1r}
+%   \TreeLeft{n11}{n2}     \TreeRight{n11}{n14}
+%   \TreeLeft{n2}{n1}      \TreeRight{n2}{n7}
+%   \TreeLeft{n14}{nil14l} \TreeRight{n14}{n15}
+%   \TreeLeft{n1}{nil1l}   \TreeRight{n1}{nil1r}
+%   \TreeLeft{n7}{n5}      \TreeRight{n7}{n8}
+% \end{treediagram}}
+% \end{center}
+%
+% \subsection{AVL Balance Factors and Rotation Subtree Schema}
+%
+% \cs{AVLNode} places a balance-factor badge (\texttt{bf=}) at the north-east rim and an
+% optional height badge (\texttt{height=}) at the north-west rim. \cs{TreeSubtree} draws
+% triangular subtrees ($\alpha, \beta, \gamma$) for rotation diagrams annotated by curved
+% dashed \cs{TreeRotate} arrows.
+%
+% \begin{modeltexmanualexample}
+% \begin{treediagram}
+%   \AVLNode[bf=-1,at={(0,2.4)}]{x}{$x$}
+%   \TreeSubtree[at={(-1.5,0.7)}]{a}{$\alpha$}
+%   \AVLNode[bf=0,at={(1.6,1.0)}]{y}{$y$}
+%   \TreeSubtree[at={(0.5,-0.8)}]{b}{$\beta$}
+%   \TreeSubtree[at={(2.7,-0.8)}]{g}{$\gamma$}
+%   \TreeLeft{x}{a} \TreeRight{x}{y}
+%   \TreeLeft{y}{b} \TreeRight{y}{g}
+%   \AVLNode[bf=0,at={(7.6,2.4)}]{y2}{$y$}
+%   \AVLNode[bf=0,at={(6.0,1.0)}]{x2}{$x$}
+%   \TreeSubtree[at={(9.1,0.7)}]{g2}{$\gamma$}
+%   \TreeSubtree[at={(4.9,-0.8)}]{a2}{$\alpha$}
+%   \TreeSubtree[at={(7.1,-0.8)}]{b2}{$\beta$}
+%   \TreeLeft{y2}{x2} \TreeRight{y2}{g2}
+%   \TreeLeft{x2}{a2} \TreeRight{x2}{b2}
+%   \TreeRotate[bend left=22]{x}{y2}{Left-Rotate$(T,x)$}
+% \end{treediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{treediagram}
+%   \AVLNode[bf=-1,at={(0,2.4)}]{x}{$x$}
+%   \TreeSubtree[at={(-1.5,0.7)}]{a}{$\alpha$}
+%   \AVLNode[bf=0,at={(1.6,1.0)}]{y}{$y$}
+%   \TreeSubtree[at={(0.5,-0.8)}]{b}{$\beta$}
+%   \TreeSubtree[at={(2.7,-0.8)}]{g}{$\gamma$}
+%   \TreeLeft{x}{a} \TreeRight{x}{y}
+%   \TreeLeft{y}{b} \TreeRight{y}{g}
+%   \AVLNode[bf=0,at={(7.6,2.4)}]{y2}{$y$}
+%   \AVLNode[bf=0,at={(6.0,1.0)}]{x2}{$x$}
+%   \TreeSubtree[at={(9.1,0.7)}]{g2}{$\gamma$}
+%   \TreeSubtree[at={(4.9,-0.8)}]{a2}{$\alpha$}
+%   \TreeSubtree[at={(7.1,-0.8)}]{b2}{$\beta$}
+%   \TreeLeft{y2}{x2} \TreeRight{y2}{g2}
+%   \TreeLeft{x2}{a2} \TreeRight{x2}{b2}
+%   \TreeRotate[bend left=22]{x}{y2}{Left-Rotate$(T,x)$}
+% \end{treediagram}}
+% \end{center}
+%
+% \subsection{Multi-Key B-Tree and Prefix Trie}
+%
+% \cs{BTreeNode} splits a comma-separated key list into horizontal cells and records the
+% node arity so \cs{BTreeLink}\marg{parent}\marg{slot}\marg{child} connects pointer slot
+% \texttt{0..n} directly to the child's top edge. \cs{TrieNode} marks end-of-word states
+% with \texttt{terminal} double circles and labels transitions through \cs{TreeEdge}.
+%
+% \begin{modeltexmanualexample}
+% \begin{treediagram}
+%   \BTreeNode[at={(0,2.2)}]{root}{20,40}
+%   \BTreeNode[at={(-3.4,0)}]{c0}{5,10,15}
+%   \BTreeNode[at={(0,0)}]{c1}{25,30}
+%   \BTreeNode[at={(3.4,0)}]{c2}{50,60,70}
+%   \BTreeLink{root}{0}{c0}
+%   \BTreeLink{root}{1}{c1}
+%   \BTreeLink{root}{2}{c2}
+%   \TrieNode[at={(8.0,2.4)}]{tr0}{$\varepsilon$}
+%   \TrieNode[at={(6.8,0.9)}]{tra}{a}
+%   \TrieNode[terminal,at={(6.0,-0.6)}]{trat}{at}
+%   \TrieNode[terminal,at={(7.6,-0.6)}]{tran}{an}
+%   \TrieNode[at={(9.3,0.9)}]{trt}{t}
+%   \TrieNode[terminal,at={(9.3,-0.6)}]{trto}{to}
+%   \TreeEdge[directed]{tr0}{tra}{a}
+%   \TreeEdge[directed]{tra}{trat}{t}
+%   \TreeEdge[directed]{tra}{tran}{n}
+%   \TreeEdge[directed]{tr0}{trt}{t}
+%   \TreeEdge[directed]{trt}{trto}{o}
+% \end{treediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{treediagram}
+%   \BTreeNode[at={(0,2.2)}]{root}{20,40}
+%   \BTreeNode[at={(-3.4,0)}]{c0}{5,10,15}
+%   \BTreeNode[at={(0,0)}]{c1}{25,30}
+%   \BTreeNode[at={(3.4,0)}]{c2}{50,60,70}
+%   \BTreeLink{root}{0}{c0}
+%   \BTreeLink{root}{1}{c1}
+%   \BTreeLink{root}{2}{c2}
+%   \TrieNode[at={(8.0,2.4)}]{tr0}{$\varepsilon$}
+%   \TrieNode[at={(6.8,0.9)}]{tra}{a}
+%   \TrieNode[terminal,at={(6.0,-0.6)}]{trat}{at}
+%   \TrieNode[terminal,at={(7.6,-0.6)}]{tran}{an}
+%   \TrieNode[at={(9.3,0.9)}]{trt}{t}
+%   \TrieNode[terminal,at={(9.3,-0.6)}]{trto}{to}
+%   \TreeEdge[directed]{tr0}{tra}{a}
+%   \TreeEdge[directed]{tra}{trat}{t}
+%   \TreeEdge[directed]{tra}{tran}{n}
+%   \TreeEdge[directed]{tr0}{trt}{t}
+%   \TreeEdge[directed]{trt}{trto}{o}
+% \end{treediagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Red-Black Tree and Binary Heap (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{treediagram} restricts every pixel to pure black
+% and pure white (zero gray or color tint). To preserve Red-Black semantics in monochrome
+% print, \texttt{black} nodes render as solid black circles with white text while
+% \texttt{red} nodes render as double-ring white circles with black text. \cs{HeapArray}
+% pairs a Binary Max-Heap with its 1-indexed array representation.
+%
+% \begin{modeltexmanualexample}
+% \begin{treediagram}[monochrome]
+%   \RBNode[black,at={(0,2.4)}]{r10}{10}
+%   \RBNode[red,at={(-1.8,1.0)}]{r5}{5}
+%   \RBNode[red,at={(1.8,1.0)}]{r18}{18}
+%   \RBNode[black,at={(-2.7,-0.4)}]{r2}{2}
+%   \RBNode[black,at={(-0.9,-0.4)}]{r7}{7}
+%   \TreeNil[at={(0.9,-0.4)}]{rn1}
+%   \TreeNil[at={(2.7,-0.4)}]{rn2}
+%   \TreeLeft{r10}{r5}  \TreeRight{r10}{r18}
+%   \TreeLeft{r5}{r2}   \TreeRight{r5}{r7}
+%   \TreeLeft{r18}{rn1} \TreeRight{r18}{rn2}
+%   \BSTNode[at={(7.6,2.4)}]{h1}{16}
+%   \BSTNode[at={(6.0,1.1)}]{h2}{14}
+%   \BSTNode[at={(9.2,1.1)}]{h3}{10}
+%   \BSTNode[at={(5.2,-0.2)}]{h4}{8}
+%   \BSTNode[at={(6.8,-0.2)}]{h5}{7}
+%   \BSTNode[at={(8.4,-0.2)}]{h6}{9}
+%   \TreeLeft{h1}{h2} \TreeRight{h1}{h3}
+%   \TreeLeft{h2}{h4} \TreeRight{h2}{h5}
+%   \TreeLeft{h3}{h6}
+%   \HeapArray[at={(7.6,-1.8)}]{ha}{16,14,10,8,7,9}
+% \end{treediagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{treediagram}[monochrome]
+%   \RBNode[black,at={(0,2.4)}]{r10}{10}
+%   \RBNode[red,at={(-1.8,1.0)}]{r5}{5}
+%   \RBNode[red,at={(1.8,1.0)}]{r18}{18}
+%   \RBNode[black,at={(-2.7,-0.4)}]{r2}{2}
+%   \RBNode[black,at={(-0.9,-0.4)}]{r7}{7}
+%   \TreeNil[at={(0.9,-0.4)}]{rn1}
+%   \TreeNil[at={(2.7,-0.4)}]{rn2}
+%   \TreeLeft{r10}{r5}  \TreeRight{r10}{r18}
+%   \TreeLeft{r5}{r2}   \TreeRight{r5}{r7}
+%   \TreeLeft{r18}{rn1} \TreeRight{r18}{rn2}
+%   \BSTNode[at={(7.6,2.4)}]{h1}{16}
+%   \BSTNode[at={(6.0,1.1)}]{h2}{14}
+%   \BSTNode[at={(9.2,1.1)}]{h3}{10}
+%   \BSTNode[at={(5.2,-0.2)}]{h4}{8}
+%   \BSTNode[at={(6.8,-0.2)}]{h5}{7}
+%   \BSTNode[at={(8.4,-0.2)}]{h6}{9}
+%   \TreeLeft{h1}{h2} \TreeRight{h1}{h3}
+%   \TreeLeft{h2}{h4} \TreeRight{h2}{h5}
+%   \TreeLeft{h3}{h6}
+%   \HeapArray[at={(7.6,-1.8)}]{ha}{16,14,10,8,7,9}
+% \end{treediagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment and Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{treediagram}\texttt{\textbackslash begin\{treediagram\}[opts]...\textbackslash end\{treediagram\}} opens an OMG~DD~1.1 view of kind \texttt{trees/diagram}. Supported options: \texttt{name=}\meta{title}, \texttt{monochrome} (forces strict pure black-and-white output across all nodes, badges, arrays, and edges while encoding Red-Black nodes as solid-black vs.\ double-ring-white), and standard TikZ picture keys.
+% \end{itemize}
+%
+% \subsection{Node Commands}
+% All node commands support \texttt{at=}, \texttt{bounds=}, \texttt{shared style=},
+% \texttt{model=}, \texttt{color=}, and TikZ style overrides.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\BSTNode}\cs{BSTNode}\oarg{opts}\marg{id}\marg{key} --- Circular BST or Binary Heap key node (style \texttt{trees/bst}). Accepts \texttt{bf=}\meta{val} (top-right balance-factor badge) and \texttt{height=}\meta{val} (top-left height badge).
+%   \item[] \DescribeMacro{\AVLNode}\cs{AVLNode}\oarg{opts}\marg{id}\marg{key} --- Semantic AVL tree node (style \texttt{trees/avl}) with \texttt{bf=} and \texttt{height=} badge keys.
+%   \item[] \DescribeMacro{\RBNode}\cs{RBNode}\oarg{opts}\marg{id}\marg{key} --- Red-Black tree node (style \texttt{trees/rb}). Pass \texttt{red} (crimson fill + white text in color; double-ring white fill + black text in \texttt{monochrome}) or \texttt{black} (default; dark navy/black fill + white text in both modes).
+%   \item[] \DescribeMacro{\TreeNil}\cs{TreeNil}\oarg{opts}\marg{id} --- Compact \texttt{NIL} sentinel leaf box (style \texttt{trees/nil}).
+%   \item[] \DescribeMacro{\TreeSubtree}\cs{TreeSubtree}\oarg{opts}\marg{id}\marg{label} --- Upright isosceles triangle subtree ($\alpha, \beta, \gamma$) for rotation and algorithm schemas (style \texttt{trees/subtree}).
+%   \item[] \DescribeMacro{\BTreeNode}\cs{BTreeNode}\oarg{opts}\marg{id}\marg{k1,k2,...} --- Horizontal multi-key B-Tree node built on \texttt{rectangle split horizontal} (style \texttt{trees/btree}). Supports up to 10 comma-separated keys and records node arity for \cs{BTreeLink}.
+%   \item[] \DescribeMacro{\TrieNode}\cs{TrieNode}\oarg{opts}\marg{id}\marg{label} --- Prefix tree node (style \texttt{trees/trie}). Pass \texttt{terminal} for a double-circle end-of-word marker.
+%   \item[] \DescribeMacro{\HeapArray}\cs{HeapArray}\oarg{opts}\marg{id}\marg{v1,v2,...} --- Horizontal 1-indexed companion array (style \texttt{trees/heap-array}) with cell indices \texttt{1, 2, ...} placed above each slot. Supports up to 16 comma-separated elements and optional \texttt{start index=}\meta{n} (default \texttt{1}).
+% \end{itemize}
+%
+% \subsection{Connector Commands}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\TreeEdge}\cs{TreeEdge}\oarg{opts}\marg{parent}\marg{child}\marg{label} --- General tree edge (style \texttt{trees/edge}). Undirected by default; pass \texttt{directed} for an arrowhead, or \texttt{bend left=}/\texttt{bend right=} for curved paths. Character labels receive a white pill halo.
+%   \item[] \DescribeMacro{\TreeLeft}\cs{TreeLeft}\oarg{opts}\marg{parent}\marg{child} --- Semantic left-child edge (style \texttt{trees/left}).
+%   \item[] \DescribeMacro{\TreeRight}\cs{TreeRight}\oarg{opts}\marg{parent}\marg{child} --- Semantic right-child edge (style \texttt{trees/right}).
+%   \item[] \DescribeMacro{\BTreeLink}\cs{BTreeLink}\oarg{opts}\marg{parent}\marg{slot}\marg{child} --- Connects child-pointer slot \meta{slot} (\texttt{0..n}, or an explicit TikZ anchor name) of a \cs{BTreeNode} to \meta{child} (defaulting to \meta{child}\texttt{.north}; style \texttt{trees/btree-link}).
+%   \item[] \DescribeMacro{\TreeRotate}\cs{TreeRotate}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Curved dashed rotation annotation arrow (style \texttt{trees/rotate}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-trees.ins} extracts \texttt{modeltex-trees-tests.tex},
+% an executable 5-test suite verified with \texttt{-halt-on-error} on both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{Test 1 (\texttt{trees-rb-avl}):} Exercises \cs{BSTNode} with
+%     \texttt{height=}, \cs{AVLNode} with \texttt{bf=}, \cs{RBNode} (\texttt{red},
+%     \texttt{black}, and default), \cs{TreeNil}, \cs{TreeSubtree}, \cs{TreeLeft},
+%     \cs{TreeRight}, and \cs{TreeRotate}.
+%   \item \textbf{Test 2 (\texttt{trees-btree-heap-trie}):} Exercises multi-key
+%     \cs{BTreeNode} (1-, 2-, and 3-key pages) with slot-indexed \cs{BTreeLink} pointers
+%     (\texttt{0}, \texttt{1}, \texttt{2}), \cs{TrieNode} with \texttt{terminal} double
+%     circles and \cs{TreeEdge}[directed], and \cs{HeapArray} with 1-indexed cells.
+%   \item \textbf{Test 3 (\texttt{trees-invalid}):} Declares a duplicate ID and an unknown
+%     endpoint with \texttt{modeltex} errors redirected to warnings, confirming OMG~DD~1.1
+%     deferred view validation.
+%   \item \textbf{Test 4 (\texttt{trees-monochrome}):} Renders Red-Black nodes (both
+%     \texttt{red} and \texttt{black}), \cs{TreeNil}, \cs{AVLNode}, \cs{BTreeNode},
+%     \cs{TrieNode}[terminal], and \cs{HeapArray} under \texttt{[monochrome]}, verifying
+%     strict pure B\&W output and Red/Black distinguishability.
+%   \item \textbf{Test 5 (\texttt{trees-restyle-iso}):} Applies scoped
+%     \cs{ModelTeXSetStyle} overrides inside a \TeX{} group, followed by an isolated
+%     \texttt{treediagram} with \cs{ModelTeXModelElement} / \texttt{model=} /
+%     \texttt{shared style=} bindings and immediate rendering inside a plain
+%     \texttt{tikzpicture}.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item L.~J.~Guibas and R.~Sedgewick, ``A dichromatic framework for balanced trees,''
+%     in \emph{19th Annual Symposium on Foundations of Computer Science (sfcs 1978)},
+%     1978, pp.~8--21. DOI:
+%     \href{https://doi.org/10.1109/sfcs.1978.3}{\texttt{10.1109/sfcs.1978.3}}.
+%   \item R.~Bayer and E.~McCreight, ``Organization and maintenance of large ordered
+%     indexes,'' \emph{Acta Informatica}, vol.~1, no.~3, pp.~173--189, 1972. DOI:
+%     \href{https://doi.org/10.1007/BF00288683}{\texttt{10.1007/BF00288683}}.
+%   \item T.~H.~Cormen, C.~E.~Leiserson, R.~L.~Rivest, and C.~Stein,
+%     \emph{Introduction to Algorithms}, 4th~ed. Cambridge, MA: MIT Press, 2022
+%     (textbook; no DOI assigned).
+%   \item G.~M.~Adelson-Velsky and E.~M.~Landis, ``An algorithm for the organization of
+%     information,'' \emph{Doklady Akademii Nauk SSSR}, vol.~146, no.~2, pp.~263--266,
+%     1962 (no DOI assigned).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and OMG DD Registries}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} and required TikZ libraries
+% (\texttt{shapes.geometric}, \texttt{shapes.multipart}), declares the CLRS-inspired
+% palette with monochrome-safe colorlets, registers diagram kind \texttt{trees/diagram},
+% and pre-registers all 15 \texttt{DG::Style} keys.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-trees}[2026/12/20 v0.1.0 Data Structure & Algorithm Trees (BST, AVL, Red-Black, B-Tree, Heap, Trie) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,shapes.multipart}
+\definecolor{trink}{HTML}{1B2540}
+\definecolor{trbstfill}{HTML}{EEF2FF}     \definecolor{trbstdraw}{HTML}{1E3A8A}
+\definecolor{travlfill}{HTML}{ECFDF5}     \definecolor{travldraw}{HTML}{047857}
+\definecolor{trbadgefill}{HTML}{FEF3C7}   \definecolor{trbadgedraw}{HTML}{B45309}
+\definecolor{trrbredfill}{HTML}{C0392B}   \definecolor{trrbreddraw}{HTML}{7B241C}
+\definecolor{trrbblkfill}{HTML}{1B2540}   \definecolor{trrbblkdraw}{HTML}{0F172A}
+\definecolor{trnilfill}{HTML}{334155}     \definecolor{trnildraw}{HTML}{0F172A}
+\definecolor{trsubfill}{HTML}{F8FAFC}     \definecolor{trsubdraw}{HTML}{475569}
+\definecolor{trbtfill}{HTML}{FEFCE8}      \definecolor{trbtdraw}{HTML}{A16207}
+\definecolor{trtrfill}{HTML}{F0F9FF}      \definecolor{trtrdraw}{HTML}{0369A1}
+\definecolor{trhpfill}{HTML}{F3E8FF}      \definecolor{trhpdraw}{HTML}{6B21A8}
+\definecolor{trrotdraw}{HTML}{B45309}
+\colorlet{tr@draw}{trink}
+\colorlet{tr@bstfill}{trbstfill}          \colorlet{tr@bstdraw}{trbstdraw}
+\colorlet{tr@avlfill}{travlfill}          \colorlet{tr@avldraw}{travldraw}
+\colorlet{tr@badgefill}{trbadgefill}      \colorlet{tr@badgedraw}{trbadgedraw}
+\colorlet{tr@badgetext}{trink}
+\colorlet{tr@rbredfill}{trrbredfill}      \colorlet{tr@rbreddraw}{trrbreddraw}
+\colorlet{tr@rbredtext}{white}
+\colorlet{tr@rbblkfill}{trrbblkfill}      \colorlet{tr@rbblkdraw}{trrbblkdraw}
+\colorlet{tr@rbblktext}{white}
+\colorlet{tr@nilfill}{trnilfill}          \colorlet{tr@nildraw}{trnildraw}
+\colorlet{tr@niltext}{white}
+\colorlet{tr@subfill}{trsubfill}          \colorlet{tr@subdraw}{trsubdraw}
+\colorlet{tr@btfill}{trbtfill}            \colorlet{tr@btdraw}{trbtdraw}
+\colorlet{tr@trfill}{trtrfill}            \colorlet{tr@trdraw}{trtrdraw}
+\colorlet{tr@hpfill}{trhpfill}            \colorlet{tr@hpdraw}{trhpdraw}
+\colorlet{tr@hpidxtext}{trink}
+\colorlet{tr@rotdraw}{trrotdraw}
+\ModelTeXDeclareDiagramKind{trees/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{trees/bst}{}
+\ModelTeXDeclareStyle{trees/avl}{}
+\ModelTeXDeclareStyle{trees/rb}{}
+\ModelTeXDeclareStyle{trees/rb-red}{}
+\ModelTeXDeclareStyle{trees/rb-black}{}
+\ModelTeXDeclareStyle{trees/nil}{}
+\ModelTeXDeclareStyle{trees/subtree}{}
+\ModelTeXDeclareStyle{trees/btree}{}
+\ModelTeXDeclareStyle{trees/trie}{}
+\ModelTeXDeclareStyle{trees/heap-array}{}
+\ModelTeXDeclareStyle{trees/edge}{}
+\ModelTeXDeclareStyle{trees/left}{}
+\ModelTeXDeclareStyle{trees/right}{}
+\ModelTeXDeclareStyle{trees/btree-link}{}
+\ModelTeXDeclareStyle{trees/rotate}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Geometry and Connector Styles}
+% \textbf{Purpose:} Defines visual styles for all eight node families and five connectors.
+% \texttt{tree rb red mono} stays empty in color mode and switches to a crisp double ring
+% in \texttt{monochrome} mode so Red and Black nodes remain unmistakably distinct using
+% only black and white. \texttt{bf=} and \texttt{height=} attach compact pill badges at
+% the north-east (18\textdegree) and north-west (162\textdegree) shoulders so badges never
+% collide with incoming parent edges or downward child edges.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  tree rb red mono/.style={},
+  tree base/.style={modeltex node,line width=0.9pt,align=center,
+    font=\sffamily\bfseries\small,text=tr@draw},
+  tree badge/.style={draw=tr@badgedraw,fill=tr@badgefill,text=tr@badgetext,
+    rounded corners=2pt,inner sep=1.2pt,line width=0.55pt,
+    font=\sffamily\bfseries\tiny,minimum width=0pt,minimum height=0pt},
+  tree hbadge/.style={draw=tr@bstdraw,fill=white,text=tr@draw,
+    rounded corners=2pt,inner sep=1.2pt,line width=0.55pt,
+    font=\sffamily\tiny,minimum width=0pt,minimum height=0pt},
+  tree bst/.style={tree base,circle,minimum size=8.6mm,inner sep=1pt,
+    draw=tr@bstdraw,fill=tr@bstfill,
+    bf/.style={label={[tree badge,label distance=-1.2pt]18:{##1}}},
+    height/.style={label={[tree hbadge,label distance=-1.2pt]162:{h=##1}}}},
+  tree avl/.style={tree base,circle,minimum size=8.6mm,inner sep=1pt,
+    draw=tr@avldraw,fill=tr@avlfill,
+    bf/.style={label={[tree badge,label distance=-1.2pt]18:{##1}}},
+    height/.style={label={[tree hbadge,label distance=-1.2pt]162:{h=##1}}}},
+  tree rb black/.style={draw=tr@rbblkdraw,fill=tr@rbblkfill,text=tr@rbblktext,
+    line width=0.95pt},
+  tree rb red/.style={draw=tr@rbreddraw,fill=tr@rbredfill,text=tr@rbredtext,
+    line width=0.95pt,tree rb red mono},
+  tree rb/.style={tree base,circle,minimum size=8.6mm,inner sep=1pt,
+    tree rb black,
+    black/.style={tree rb black},
+    red/.style={tree rb red},
+    bf/.style={label={[tree badge,label distance=-1.2pt]18:{##1}}},
+    height/.style={label={[tree hbadge,label distance=-1.2pt]162:{h=##1}}}},
+  tree nil/.style={tree base,rectangle,rounded corners=1.4pt,
+    minimum width=7.2mm,minimum height=4.4mm,inner sep=1.2pt,
+    font=\sffamily\bfseries\tiny,
+    draw=tr@nildraw,fill=tr@nilfill,text=tr@niltext},
+  tree subtree/.style={tree base,isosceles triangle,isosceles triangle apex angle=56,
+    shape border rotate=90,minimum width=9.5mm,minimum height=9.5mm,
+    inner sep=1pt,font=\sffamily\footnotesize,
+    draw=tr@subdraw,fill=tr@subfill,text=tr@draw},
+  tree btree/.style={tree base,rectangle split,rectangle split horizontal,
+    rectangle split part align={center,base},rounded corners=2pt,
+    minimum height=7.4mm,inner xsep=2.6mm,inner ysep=1.6mm,
+    font=\sffamily\bfseries\footnotesize,
+    draw=tr@btdraw,fill=tr@btfill,text=tr@draw},
+  tree trie/.style={tree base,circle,minimum size=7.8mm,inner sep=1pt,
+    font=\sffamily\bfseries\footnotesize,
+    draw=tr@trdraw,fill=tr@trfill,text=tr@draw,
+    terminal/.style={double,double distance=1.35pt,line width=0.8pt}},
+  tree heap array/.style={tree base,rectangle split,rectangle split horizontal,
+    rectangle split part align={center,base},rounded corners=0pt,
+    minimum height=7.4mm,inner xsep=2.4mm,inner ysep=1.5mm,
+    font=\sffamily\bfseries\footnotesize,
+    draw=tr@hpdraw,fill=tr@hpfill,text=tr@draw},
+  tree heap idx/.style={draw=none,fill=none,inner sep=0.8pt,
+    font=\sffamily\scriptsize,text=tr@hpidxtext},
+  tree linkbase/.style={modeltex link,line width=0.9pt,draw=tr@draw,text=tr@draw,-,
+    modeltex label/.append style={fill=white,inner sep=1.3pt,rounded corners=1.2pt,
+      font=\sffamily\bfseries\scriptsize}},
+  tree edge/.style={tree linkbase,above/.style={anchor=center}},
+  tree edge directed/.style={-{Stealth[length=2.2mm]}},
+  tree left/.style={tree linkbase},
+  tree right/.style={tree linkbase},
+  tree btree link/.style={tree linkbase,-{Stealth[length=2.1mm]},draw=tr@btdraw},
+  tree rotate/.style={tree linkbase,dashed,dash pattern=on 3.5pt off 2.2pt,
+    line width=0.85pt,draw=tr@rotdraw,text=tr@rotdraw,-{Stealth[length=2.3mm]},
+    above/.style={anchor=center},
+    modeltex label/.append style={font=\sffamily\itshape\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{treediagram})}
+% \textbf{Purpose:} Opens \texttt{modeltexdiagram} with \texttt{kind=trees/diagram} inside
+% a local \TeX{} group. When \texttt{monochrome} is active, every colorlet resets strictly
+% to \texttt{black} or \texttt{white}: normal nodes, arrays, and \texttt{NIL} sentinels use
+% \texttt{fill=white, draw=black, text=black}; \texttt{black} Red-Black nodes use
+% \texttt{fill=black, draw=black, text=white}; and \texttt{red} Red-Black nodes enable
+% \texttt{tree rb red mono} (double-ring white fill with black text).
+%    \begin{modeltexmanualcode}
+\def\tr@dname{}\def\tr@dmono{0}\def\tr@drest{}
+\pgfqkeys{/trees/diagram}{
+  name/.store in=\tr@dname,
+  monochrome/.code={\def\tr@dmono{1}%
+    \colorlet{tr@draw}{black}%
+    \colorlet{tr@bstfill}{white}\colorlet{tr@bstdraw}{black}%
+    \colorlet{tr@avlfill}{white}\colorlet{tr@avldraw}{black}%
+    \colorlet{tr@badgefill}{white}\colorlet{tr@badgedraw}{black}%
+    \colorlet{tr@badgetext}{black}%
+    \colorlet{tr@rbredfill}{white}\colorlet{tr@rbreddraw}{black}%
+    \colorlet{tr@rbredtext}{black}%
+    \colorlet{tr@rbblkfill}{black}\colorlet{tr@rbblkdraw}{black}%
+    \colorlet{tr@rbblktext}{white}%
+    \colorlet{tr@nilfill}{white}\colorlet{tr@nildraw}{black}%
+    \colorlet{tr@niltext}{black}%
+    \colorlet{tr@subfill}{white}\colorlet{tr@subdraw}{black}%
+    \colorlet{tr@btfill}{white}\colorlet{tr@btdraw}{black}%
+    \colorlet{tr@trfill}{white}\colorlet{tr@trdraw}{black}%
+    \colorlet{tr@hpfill}{white}\colorlet{tr@hpdraw}{black}%
+    \colorlet{tr@hpidxtext}{black}%
+    \colorlet{tr@rotdraw}{black}%
+    \tikzset{tree rb red mono/.style={double,double distance=1.35pt,line width=0.8pt}}},
+  .unknown/.code={\modeltex@appendopt\tr@drest{#1}}}
+\NewDocumentEnvironment{treediagram}{O{}}{%
+  \begingroup
+  \def\tr@dname{}\def\tr@dmono{0}\def\tr@drest{}%
+  \pgfqkeys{/trees/diagram}{#1}%
+  \edef\tr@mtargs{kind=trees/diagram%
+    \ifx\tr@dname\@empty\else,name=\tr@dname\fi
+    \ifnum\tr@dmono=1 ,monochrome\fi
+    \ifx\tr@drest\@empty\else\unexpanded\expandafter{\tr@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\tr@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Standard Tree Nodes, Red-Black Nodes, B-Trees, and Heap Arrays}
+% \textbf{Purpose:} Generates standard nodes via \cs{ModelTeXDefineShapeCommand}, wraps
+% \cs{RBNode} so default \texttt{black} styling applies after \textsf{modeltex-base}'s
+% monochrome reset (preserving solid-black vs.\ double-ring-white contrast), and builds
+% multipart \cs{BTreeNode} and 1-indexed \cs{HeapArray} renderers registered directly with
+% \cs{ModelTeXDeclareShapeMapping} so OMG~DD~1.1 validation, \texttt{model=},
+% \texttt{shared style=}, and \texttt{monochrome} operate uniformly.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\BSTNode}{trees/bst}{tree bst}
+\ModelTeXDefineShapeCommand{\AVLNode}{trees/avl}{tree avl}
+\ModelTeXDefineShapeCommand{\tr@raw@rb}{trees/rb}{tree rb}
+\ModelTeXDefineShapeCommand{\tr@raw@nil}{trees/nil}{tree nil}
+\ModelTeXDefineShapeCommand{\TreeSubtree}{trees/subtree}{tree subtree}
+\ModelTeXDefineShapeCommand{\TrieNode}{trees/trie}{tree trie}
+
+\NewDocumentCommand\RBNode{O{} m +m}{\tr@raw@rb[black,#1]{#2}{#3}}
+\NewDocumentCommand\TreeNil{O{} m}{\tr@raw@nil[#1]{#2}{NIL}}
+
+\ExplSyntaxOn
+\prop_new:N \l__tr_btree_arity_prop
+\seq_new:N \l__tr_parts_seq
+\tl_new:N \l__tr_body_tl
+\tl_new:N \l__tr_opts_tl
+\tl_new:N \l__tr_style_tl
+\tl_new:N \l__tr_slot_anchor_tl
+\tl_new:N \l__tr_child_anchor_tl
+\tl_new:N \l__tr_conn_opts_tl
+\int_new:N \l__tr_part_int
+\int_new:N \l__tr_heap_start_int
+\int_new:N \l__tr_tmp_int
+
+\cs_new:Npn \__tr_part_name:n #1
+  {
+    \int_case:nnF {#1}
+      {
+        {1}{one}     {2}{two}       {3}{three}     {4}{four}
+        {5}{five}    {6}{six}       {7}{seven}     {8}{eight}
+        {9}{nine}    {10}{ten}      {11}{eleven}   {12}{twelve}
+        {13}{thirteen}{14}{fourteen}{15}{fifteen}  {16}{sixteen}
+      }
+      {one}
+  }
+
+\cs_new_protected:Npn \__tr_build_multipart:nNN #1#2#3
+  {
+    \seq_set_from_clist:Nn \l__tr_parts_seq {#1}
+    \int_set:Nn #3 {\seq_count:N \l__tr_parts_seq}
+    \int_compare:nNnT {#3} = {0}
+      {
+        \seq_put_right:Nn \l__tr_parts_seq {}
+        \int_set:Nn #3 {1}
+      }
+    \tl_clear:N #2
+    \int_zero:N \l__tr_part_int
+    \seq_map_inline:Nn \l__tr_parts_seq
+      {
+        \int_incr:N \l__tr_part_int
+        \int_compare:nNnTF {\l__tr_part_int} = {1}
+          {\tl_put_right:Nn #2 {##1}}
+          {
+            \tl_put_right:Nx #2
+              {\exp_not:N \nodepart{\__tr_part_name:n {\l__tr_part_int}}}
+            \tl_put_right:Nn #2 {##1}
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__tr_render_btree:nnn #1#2#3
+  {
+    \__tr_build_multipart:nNN {#3} \l__tr_body_tl \l__tr_tmp_int
+    \prop_put:Nne \l__tr_btree_arity_prop {#2} {\int_use:N \l__tr_tmp_int}
+    \tl_set:Nx \l__tr_style_tl
+      {tree~btree,rectangle~split~parts=\int_use:N \l__tr_tmp_int}
+    \prop_get:NnNT \l__modeltex_styles_prop {trees/btree} \l_tmpa_tl
+      {\tl_put_right:Nx \l__tr_style_tl {,\exp_not:V \l_tmpa_tl}}
+    \bool_if:NT \l__modeltex_monochrome_bool
+      {\tl_put_right:Nn \l__tr_style_tl {,fill=white,draw=black,text=black}}
+    \use:e
+      {
+        \exp_not:N \modeltexMake
+          {\exp_not:V \l__tr_style_tl}
+          {\exp_not:n {#1}}
+          {\exp_not:n {#2}}
+          {\exp_not:V \l__tr_body_tl}
+      }
+  }
+\ModelTeXDeclareShapeMapping{trees/btree}{\__tr_render_btree:nnn}
+\NewDocumentCommand \BTreeNode {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{trees/btree}{#2}{#3}}
+      {\__tr_render_btree:nnn {#1}{#2}{#3}}
+  }
+
+\pgfqkeys{/trees/heaparray}{
+  start~index/.code={\int_set:Nn \l__tr_heap_start_int {#1}},
+  .unknown/.code={\modeltex@appendopt\l__tr_opts_tl{#1}}
+}
+\cs_new_protected:Npn \__tr_render_heap_array:nnn #1#2#3
+  {
+    \group_begin:
+      \int_set:Nn \l__tr_heap_start_int {1}
+      \tl_clear:N \l__tr_opts_tl
+      \pgfqkeys{/trees/heaparray}{#1}
+      \__tr_build_multipart:nNN {#3} \l__tr_body_tl \l__tr_tmp_int
+      \tl_set:Nx \l__tr_style_tl
+        {tree~heap~array,rectangle~split~parts=\int_use:N \l__tr_tmp_int}
+      \prop_get:NnNT \l__modeltex_styles_prop {trees/heap-array} \l_tmpa_tl
+        {\tl_put_right:Nx \l__tr_style_tl {,\exp_not:V \l_tmpa_tl}}
+      \bool_if:NT \l__modeltex_monochrome_bool
+        {\tl_put_right:Nn \l__tr_style_tl {,fill=white,draw=black,text=black}}
+      \use:e
+        {
+          \exp_not:N \modeltexMake
+            {\exp_not:V \l__tr_style_tl}
+            {\exp_not:V \l__tr_opts_tl}
+            {\exp_not:n {#2}}
+            {\exp_not:V \l__tr_body_tl}
+        }
+      \int_step_inline:nn {\l__tr_tmp_int}
+        {
+          \use:e
+            {
+              \exp_not:N \node[tree~heap~idx,above=1.4pt]
+                at (\exp_not:n {#2}.\__tr_part_name:n {##1}~north)
+                {\int_eval:n {\l__tr_heap_start_int + ##1 - 1}};
+            }
+        }
+    \group_end:
+  }
+\ModelTeXDeclareShapeMapping{trees/heap-array}{\__tr_render_heap_array:nnn}
+\NewDocumentCommand \HeapArray {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{trees/heap-array}{#2}{#3}}
+      {\__tr_render_heap_array:nnn {#1}{#2}{#3}}
+  }
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands and B-Tree Slot Resolution}
+% \textbf{Purpose:} Registers all five connectors via \cs{ModelTeXDefineConnectorCommand}.
+% \cs{TreeEdge} translates \texttt{directed}, \texttt{bend left=}, and \texttt{bend right=}
+% into canonical \textsf{modeltex-base} link options. \cs{BTreeLink} resolves integer child
+% slots \texttt{0..n} against the arity recorded by \cs{BTreeNode}
+% (\texttt{south west}, \texttt{<ord> split south}, \texttt{south east}) while staging the
+% raw node identifiers for OMG~DD~1.1 endpoint validation.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOff
+\ModelTeXDefineConnectorCommand{\tr@raw@edge}{trees/edge}{style={tree edge}}
+\ModelTeXDefineConnectorCommand{\tr@raw@left}{trees/left}{style={tree left}}
+\ModelTeXDefineConnectorCommand{\tr@raw@right}{trees/right}{style={tree right}}
+\ModelTeXDefineConnectorCommand{\tr@raw@btlink}{trees/btree-link}{style={tree btree link}}
+\ModelTeXDefineConnectorCommand{\tr@raw@rotate}{trees/rotate}{route=curved,bend=24,style={tree rotate}}
+\ExplSyntaxOn
+
+\pgfqkeys{/trees/conn}{
+  directed/.code={\tl_put_right:Nn \l__tr_conn_opts_tl {,style={tree~edge~directed}}},
+  bend~left/.code={\tl_put_right:Nn \l__tr_conn_opts_tl {,route=curved,bend=#1}},
+  bend~left/.default={20},
+  bend~right/.code={\tl_put_right:Nx \l__tr_conn_opts_tl {,route=curved,bend=\fp_eval:n {-(#1)}}},
+  bend~right/.default={20},
+  .unknown/.code={\modeltex@appendopt\l__tr_conn_opts_tl{#1}}
+}
+\cs_new_protected:Npn \__tr_invoke_conn:Nnnnn #1#2#3#4#5
+  {
+    \tl_clear:N \l__tr_conn_opts_tl
+    \pgfqkeys{/trees/conn}{#2}
+    \use:e
+      {
+        \exp_not:N #1 [\exp_not:V \l__tr_conn_opts_tl]
+          {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
+      }
+  }
+\NewDocumentCommand \TreeEdge {O{} m m +m}
+  {\__tr_invoke_conn:Nnnnn \tr@raw@edge {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \TreeLeft {O{} m m}
+  {\__tr_invoke_conn:Nnnnn \tr@raw@left {#1}{#2}{#3}{}}
+\NewDocumentCommand \TreeRight {O{} m m}
+  {\__tr_invoke_conn:Nnnnn \tr@raw@right {#1}{#2}{#3}{}}
+\NewDocumentCommand \TreeRotate {O{} m m +m}
+  {\__tr_invoke_conn:Nnnnn \tr@raw@rotate {#1}{#2}{#3}{#4}}
+
+\cs_new_protected:Npn \__tr_draw_btree_link:nnnn #1#2#3#4
+  {
+    \regex_match:nnTF {\A [0-9]+ \Z} {#3}
+      {
+        \prop_get:NnNTF \l__tr_btree_arity_prop {#2} \l_tmpa_tl
+          {\int_set:Nn \l__tr_tmp_int {\l_tmpa_tl}}
+          {\int_set:Nn \l__tr_tmp_int {1}}
+        \int_compare:nNnTF {#3} = {0}
+          {\tl_set:Nn \l__tr_slot_anchor_tl {#2.south~west}}
+          {
+            \int_compare:nNnTF {#3} < {\l__tr_tmp_int}
+              {
+                \tl_set:Nx \l__tr_slot_anchor_tl
+                  {\exp_not:n {#2}.\__tr_part_name:n {#3}~split~south}
+              }
+              {\tl_set:Nn \l__tr_slot_anchor_tl {#2.south~east}}
+          }
+      }
+      {\tl_set:Nn \l__tr_slot_anchor_tl {#2.#3}}
+    \tl_if_in:nnTF {#4} {.}
+      {\tl_set:Nn \l__tr_child_anchor_tl {#4}}
+      {\tl_set:Nn \l__tr_child_anchor_tl {#4.north}}
+    \tl_clear:N \l__tr_conn_opts_tl
+    \pgfqkeys{/trees/conn}{#1}
+    \use:e
+      {
+        \exp_not:N \__modeltex_draw_connector:nnnnnn
+          {trees/btree-link}
+          {style={tree~btree~link}}
+          {\exp_not:V \l__tr_conn_opts_tl}
+          {\exp_not:V \l__tr_slot_anchor_tl}
+          {\exp_not:V \l__tr_child_anchor_tl}
+          {}
+      }
+  }
+\NewDocumentCommand \BTreeLink {O{} m m m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#4}{\__tr_draw_btree_link:nnnn {#1}{#2}{#3}{#4}}}
+      {\__tr_draw_btree_link:nnnn {#1}{#2}{#3}{#4}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-trees}
+\begin{document}
+% Test 1: BST, AVL badges, Red-Black nodes, NIL sentinels, subtrees, and rotation arrow
+\begin{treediagram}[name=trees-rb-avl]
+  \RBNode[black,at={(0,2.8)}]{r11}{11}
+  \RBNode[red,at={(-2.0,1.4)}]{r2}{2}
+  \RBNode[at={(2.0,1.4)}]{r14}{14}
+  \TreeNil[at={(-3.0,0.0)}]{nil1}
+  \TreeNil[at={(-1.0,0.0)}]{nil2}
+  \TreeLeft{r11}{r2}   \TreeRight{r11}{r14}
+  \TreeLeft{r2}{nil1}  \TreeRight{r2}{nil2}
+  \AVLNode[bf=-1,height=2,at={(6.2,2.8)}]{ax}{$x$}
+  \BSTNode[height=1,at={(7.6,1.4)}]{ay}{$y$}
+  \TreeSubtree[at={(4.9,1.2)}]{sa}{$\alpha$}
+  \TreeSubtree[at={(6.7,0.0)}]{sb}{$\beta$}
+  \TreeSubtree[at={(8.5,0.0)}]{sg}{$\gamma$}
+  \TreeLeft{ax}{sa} \TreeRight{ax}{ay}
+  \TreeLeft{ay}{sb} \TreeRight{ay}{sg}
+  \TreeRotate[bend left=22]{ax}{ay}{rot}
+\end{treediagram}
+\typeout{TREES TEST rb-avl passed}
+
+% Test 2: B-Tree multi-key nodes & slot links, Trie terminal nodes, and 1-indexed HeapArray
+\begin{treediagram}[name=trees-btree-heap-trie]
+  \BTreeNode[at={(0,2.0)}]{bt0}{20,40}
+  \BTreeNode[at={(-3.0,0.0)}]{bt1}{5,10,15}
+  \BTreeNode[at={(0.0,0.0)}]{bt2}{30}
+  \BTreeNode[at={(3.0,0.0)}]{bt3}{50,60}
+  \BTreeLink{bt0}{0}{bt1}
+  \BTreeLink{bt0}{1}{bt2}
+  \BTreeLink{bt0}{2}{bt3}
+  \TrieNode[at={(7.0,2.0)}]{t0}{$\varepsilon$}
+  \TrieNode[at={(6.0,0.6)}]{t1}{a}
+  \TrieNode[terminal,at={(6.0,-0.8)}]{t2}{at}
+  \TreeEdge[directed]{t0}{t1}{a}
+  \TreeEdge[directed]{t1}{t2}{t}
+  \HeapArray[at={(0,-1.8)}]{ha}{16,14,10,8,7,9}
+\end{treediagram}
+\typeout{TREES TEST btree-heap-trie passed}
+
+% Test 3: OMG DD 1.1 invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{treediagram}[name=trees-invalid]
+  \BSTNode[at={(0,0)}]{x}{10}
+  \AVLNode[at={(2,0)}]{x}{20}
+  \TreeLeft{x}{missing}
+\end{treediagram}
+\endgroup
+\typeout{TREES TEST invalid passed}
+
+% Test 4: Strict pure black-and-white monochrome mode (Red vs Black contrast + all shapes)
+\begin{treediagram}[monochrome,name=trees-mono]
+  \RBNode[black,at={(0,2.2)}]{mb}{10}
+  \RBNode[red,at={(-1.6,0.8)}]{mr}{5}
+  \TreeNil[at={(1.6,0.8)}]{mn}
+  \TreeLeft{mb}{mr} \TreeRight{mb}{mn}
+  \AVLNode[bf=+1,at={(4.4,2.2)}]{ma}{42}
+  \BTreeNode[at={(4.4,0.6)}]{mbt}{10,20}
+  \TrieNode[terminal,at={(7.6,2.2)}]{mtr}{ok}
+  \HeapArray[at={(4.4,-1.2)}]{mha}{9,5,3,1}
+\end{treediagram}
+\typeout{TREES TEST monochrome passed}
+
+% Test 5: Scoped \ModelTeXSetStyle restyling + isolation + model= + immediate tikzpicture
+\begingroup
+\ModelTeXSetStyle{trees/bst}{fill=orange!15,draw=orange!80!black}
+\ModelTeXSetStyle{trees/edge}{draw=purple,thick}
+\begin{treediagram}[name=trees-restyle]
+  \BSTNode[at={(0,1.4)}]{s1}{8}
+  \BSTNode[at={(1.4,0)}]{s2}{12}
+  \TreeEdge{s1}{s2}{R}
+\end{treediagram}
+\endgroup
+\begin{treediagram}[name=trees-iso]
+  \ModelTeXModelElement{dom-root}{TreeNode}{Root 8}
+  \BSTNode[at={(0,1.4)},model=dom-root,shared style=trees/bst]{s1}{8}
+  \BSTNode[at={(1.4,0)}]{s2}{12}
+  \TreeEdge{s1}{s2}{R}
+\end{treediagram}
+\begin{tikzpicture}
+  \RBNode[red,at={(0,0)}]{ir}{7}
+  \BTreeNode[at={(3.2,0)}]{ib}{1,2}
+  \TreeEdge[directed]{ir}{ib}{}
+\end{tikzpicture}
+\typeout{TREES TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

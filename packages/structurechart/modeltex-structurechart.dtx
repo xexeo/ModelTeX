@@ -1,0 +1,957 @@
+% \iffalse meta-comment
+%
+% modeltex-structurechart.dtx -- Constantine & Yourdon Structure Charts with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-structurechart.ins     to generate modeltex-structurechart.sty and modeltex-structurechart-tests.tex.
+% Run  lualatex modeltex-structurechart.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-structurechart}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-structurechart.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-structurechart.sty}
+% \title{The \textsf{modeltex-structurechart} package\\\large Constantine \& Yourdon Structure Charts with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-structurechart} typesets Constantine and Yourdon Structure Charts
+% in \LaTeX{} and TikZ (Stevens, Myers, and Constantine 1974; Yourdon and Constantine 1979).
+% Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base} (v0.6.5+), the package provides program modules, predefined library
+% modules with vertical sidebars, data stores, conditional selection diamonds, directed call
+% arrows, curved loop arcs, and parallel descending and ascending data and control couples
+% computed via exact vector-offset geometry. Scoped \cs{ModelTeXSetStyle} overrides and strict
+% black-and-white \texttt{monochrome} output operate identically under \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Structured Design partitions software into hierarchical, loosely coupled, highly cohesive
+% modules whose invocation relationships and interface parameters appear on a \emph{Structure
+% Chart} (Stevens, Myers, and Constantine 1974; Yourdon and Constantine 1979). Unlike Data
+% Flow Diagrams (DFDs), which trace asynchronous data movement across processes and stores, or
+% flowcharts, which depict step-by-step control flow inside one routine, a Structure Chart
+% depicts \emph{who calls whom}, \emph{what data or control flags cross each call interface},
+% and \emph{under what conditional or iterative control structures calls occur}.
+%
+% \subsection{Notation Elements of Structured Design}
+%
+% Classic Constantine and Yourdon Structure Charts combine four structural shapes with call,
+% couple, and control-structure notations:
+% \begin{itemize}
+%   \item \textbf{Program Module (\cs{SCModule}):} A sharp-cornered rectangle denoting an
+%     application-specific procedure, function, or subroutine.
+%   \item \textbf{Predefined / Library Module (\cs{SCLibrary}):} A rectangle framed by inner
+%     vertical sidebars on the left and right edges, denoting a reusable utility, external API,
+%     or predefined subsystem routine.
+%   \item \textbf{Data Store / Data-Only Module (\cs{SCDataStore}):} A softly rounded module
+%     marked with horizontal top and bottom bars for shared files, tables, or passive data
+%     structures referenced by modules.
+%   \item \textbf{Conditional / Transaction Diamond (\cs{SCDiamond}):} A small open or filled
+%     diamond anchored along the bottom edge of a caller, indicating selective or
+%     transaction-driven invocation of subordinate calls.
+%   \item \textbf{Call Hierarchy (\cs{SCCall}):} A solid directed arrow from caller to callee
+%     (defaulting from \texttt{caller.south} to \texttt{callee.north}).
+%   \item \textbf{Parallel Data and Control Couples (\cs{SCDataDown}, \cs{SCDataUp},
+%     \cs{SCControlDown}, \cs{SCControlUp}):} Short parallel mini-arrows offset beside a call
+%     edge. Descending couples carry input arguments from caller to callee; ascending couples
+%     carry returned values or status flags from callee back to caller. Hollow circle tails
+%     ($\circ\!\!\rightarrow$) mark \emph{data couples}, while filled circle tails
+%     ($\bullet\!\!\rightarrow$) mark \emph{control couples} (switches, EOF indicators, or error
+%     flags).
+%   \item \textbf{Loop Arc (\cs{SCLoop}):} A curved arrow sweeping across outgoing call lines
+%     below the calling module's bottom edge to denote iterative invocation.
+% \end{itemize}
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-structurechart} builds on \textsf{modeltex-base} (v0.6.5+) and separates
+% Diagram Common (DC), Diagram Interchange (DI), and Diagram Graphics (DG) responsibilities
+% cleanly. Crucially, parallel data and control couples are modeled as \textbf{DI edge-owned
+% elements} (\texttt{ownedElement} of the underlying call edge) that resolve against the same
+% validated caller and callee endpoints and render in DG as a \textbf{vector-offset
+% \texttt{Group}} containing the mini-arrow path and its outer-side label node.
+% Table~\ref{tab:omgdd} summarizes the architectural contract.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{OMG DD 1.1 responsibility split between \textsf{modeltex-base} and \textsf{modeltex-structurechart}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lp{4.2cm}p{5.0cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-structurechart}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, and \cs{diagramfit} & Module geometry, diamond sizing, couple \texttt{offset}/\texttt{pos}/\texttt{len}, and loop radii\\
+% DI (Interchange) & \texttt{modeltexdiagram}, IDs, ports, \texttt{model=}, and endpoint validation & \texttt{structurechart}, modules, diamonds, calls, edge-owned couples, and loops\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, markers, and \texttt{monochrome} coercion & Sidebars via \texttt{path picture}, vector-offset couple \texttt{Group}, circle tails, and B\&W rules\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Because all modules and diamonds wrap \cs{ModelTeXDefineShapeCommand}, call edges wrap
+% \cs{ModelTeXDefineConnectorCommand}, and edge-owned couples and loops register through
+% \cs{ModelTeXStageConnection} (and \cs{ModelTeXViewAnnotation} for loop arcs), the package
+% inherits deferred Phase~1 validation (catching duplicate IDs and unknown endpoints before TikZ
+% draws), Phase~5/6 rendering order, \texttt{model=} bindings, and environment-scoped state.
+%
+% \section{Structure Chart Models and Examples}
+%
+% \subsection{Minimal Call Hierarchy with Parallel Couples}
+%
+% The minimal example below connects a coordinator module to two worker modules and attaches
+% one descending data couple (\cs{SCDataDown}) and one ascending data couple (\cs{SCDataUp})
+% using the exact same module identifiers.
+%
+% \begin{modeltexmanualexample}
+% \begin{structurechart}
+%   \SCModule[at={(0,2.8)}]{main}{Process\\Orders}
+%   \SCModule[at={(-3.2,0)}]{read}{Read Order}
+%   \SCModule[at={(3.2,0)}]{bill}{Compute\\Invoice}
+%   \SCCall{main}{read}
+%   \SCCall{main}{bill}
+%   \SCDataUp{main}{read}{order record}
+%   \SCDataDown{main}{bill}{order record}
+%   \SCDataUp{main}{bill}{invoice total}
+% \end{structurechart}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{structurechart}
+%   \SCModule[at={(0,2.8)}]{main}{Process\\Orders}
+%   \SCModule[at={(-3.2,0)}]{read}{Read Order}
+%   \SCModule[at={(3.2,0)}]{bill}{Compute\\Invoice}
+%   \SCCall{main}{read}
+%   \SCCall{main}{bill}
+%   \SCDataUp{main}{read}{order record}
+%   \SCDataDown{main}{bill}{order record}
+%   \SCDataUp{main}{bill}{invoice total}
+% \end{structurechart}}
+% \end{center}
+%
+% \subsection{Manage Loan Requests: Libraries, Diamonds, Loops, and Bidirectional Couples}
+%
+% The loan-request example demonstrates four signature Structure Chart features working
+% together: predefined library modules with vertical sidebars (\cs{SCLibrary}), simultaneous
+% descending and ascending data couples on opposite sides of the same call arrow, a conditional
+% diamond (\cs{SCDiamond}) anchored at \texttt{at=(root.south)} for selective branching, and
+% a curved \cs{SCLoop} arc sweeping across the iterative branch below the root module.
+%
+% \begin{modeltexmanualexample}
+% \begin{structurechart}
+%   \SCModule[at={(0,4.2)}]{root}{Manage Loan\\Requests}
+%   \SCDiamond[at={([xshift=10mm]root.south)}]{sel}
+%   \SCLibrary[at={(-5.8,0)}]{read}{Read Loan\\Request}
+%   \SCModule[at={(0,0)}]{eval}{Evaluate\\Credit Risk}
+%   \SCLibrary[at={(5.8,0)}]{reject}{Reject\\Request}
+%   \SCCall{root}{read}
+%   \SCCall{sel.south west}{eval.north}
+%   \SCCall{sel.south east}{reject.north}
+%   \SCLoop[radius=11mm,start=196,end=248]{root}
+%   \SCDataUp[pos=0.56]{root}{read}{loan request}
+%   \SCControlUp[side=left,pos=0.56]{root}{read}{EOF}
+%   \SCDataDown[pos=0.54]{sel.south west}{eval.north}{loan request}
+%   \SCDataUp[pos=0.54]{sel.south west}{eval.north}{risk score}
+%   \SCControlDown[pos=0.54]{sel.south east}{reject.north}{rejection code}
+% \end{structurechart}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{structurechart}
+%   \SCModule[at={(0,4.2)}]{root}{Manage Loan\\Requests}
+%   \SCDiamond[at={([xshift=10mm]root.south)}]{sel}
+%   \SCLibrary[at={(-5.8,0)}]{read}{Read Loan\\Request}
+%   \SCModule[at={(0,0)}]{eval}{Evaluate\\Credit Risk}
+%   \SCLibrary[at={(5.8,0)}]{reject}{Reject\\Request}
+%   \SCCall{root}{read}
+%   \SCCall{sel.south west}{eval.north}
+%   \SCCall{sel.south east}{reject.north}
+%   \SCLoop[radius=11mm,start=196,end=248]{root}
+%   \SCDataUp[pos=0.56]{root}{read}{loan request}
+%   \SCControlUp[side=left,pos=0.56]{root}{read}{EOF}
+%   \SCDataDown[pos=0.54]{sel.south west}{eval.north}{loan request}
+%   \SCDataUp[pos=0.54]{sel.south west}{eval.north}{risk score}
+%   \SCControlDown[pos=0.54]{sel.south east}{reject.north}{rejection code}
+% \end{structurechart}}
+% \end{center}
+%
+% \subsection{Transform-Centered Architecture with Data and Control Flags}
+%
+% Yourdon and Constantine (1979) derive multi-level Structure Charts via Transform Analysis,
+% organizing subordinates into afferent (input), central transform, and efferent (output)
+% branches. The chart below mixes \cs{SCModule}, \cs{SCLibrary}, \cs{SCDataStore},
+% \cs{SCDataDown}/\cs{SCDataUp} (hollow circle tails), and
+% \cs{SCControlDown}/\cs{SCControlUp} (filled circle tails) across three levels.
+%
+% \begin{modeltexmanualexample}
+% \begin{structurechart}
+%   \SCModule[at={(0,7.6)}]{top}{Generate\\Payroll Report}
+%   \SCModule[at={(-6.2,3.8)}]{get}{Get Validated\\Timesheet}
+%   \SCModule[at={(0,3.8)}]{calc}{Compute\\Gross \& Net Pay}
+%   \SCModule[at={(6.2,3.8)}]{emit}{Format \& Write\\Pay Stub}
+%   \SCLibrary[at={(-8.4,0)}]{readts}{Read Raw\\Timesheet}
+%   \SCModule[at={(-3.6,0)}]{valts}{Validate\\Hours}
+%   \SCDataStore[at={(0,0)}]{taxtbl}{Tax Bracket\\Table}
+%   \SCLibrary[at={(6.2,0)}]{print}{Write Output\\Stream}
+%   \SCCall{top}{get}
+%   \SCCall{top}{calc}
+%   \SCCall{top}{emit}
+%   \SCLoop[radius=9.5mm,start=205,end=335]{top}
+%   \SCCall{get}{readts}
+%   \SCCall{get}{valts}
+%   \SCCall{calc}{taxtbl}
+%   \SCCall{emit}{print}
+%   \SCDataUp[pos=0.56]{top}{get}{valid hours}
+%   \SCControlUp[side=left,pos=0.50]{top}{get}{EOF flag}
+%   \SCDataDown[pos=0.62]{top}{calc}{valid hours}
+%   \SCDataUp[pos=0.62]{top}{calc}{pay record}
+%   \SCDataDown[pos=0.56]{top}{emit}{pay record}
+%   \SCControlDown[side=right,pos=0.50]{top}{emit}{page break}
+%   \SCDataUp[pos=0.40]{get}{readts}{raw card}
+%   \SCControlUp[side=left,pos=0.52]{get}{readts}{I/O error}
+%   \SCDataDown[pos=0.62]{get}{valts}{raw card}
+%   \SCControlUp[pos=0.52]{get}{valts}{valid?}
+%   \SCDataDown{calc}{taxtbl}{taxable pay}
+%   \SCDataUp{calc}{taxtbl}{tax rate}
+%   \SCDataDown{emit}{print}{stub line}
+% \end{structurechart}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{structurechart}
+%   \SCModule[at={(0,7.6)}]{top}{Generate\\Payroll Report}
+%   \SCModule[at={(-6.2,3.8)}]{get}{Get Validated\\Timesheet}
+%   \SCModule[at={(0,3.8)}]{calc}{Compute\\Gross \& Net Pay}
+%   \SCModule[at={(6.2,3.8)}]{emit}{Format \& Write\\Pay Stub}
+%   \SCLibrary[at={(-8.4,0)}]{readts}{Read Raw\\Timesheet}
+%   \SCModule[at={(-3.6,0)}]{valts}{Validate\\Hours}
+%   \SCDataStore[at={(0,0)}]{taxtbl}{Tax Bracket\\Table}
+%   \SCLibrary[at={(6.2,0)}]{print}{Write Output\\Stream}
+%   \SCCall{top}{get}
+%   \SCCall{top}{calc}
+%   \SCCall{top}{emit}
+%   \SCLoop[radius=9.5mm,start=205,end=335]{top}
+%   \SCCall{get}{readts}
+%   \SCCall{get}{valts}
+%   \SCCall{calc}{taxtbl}
+%   \SCCall{emit}{print}
+%   \SCDataUp[pos=0.56]{top}{get}{valid hours}
+%   \SCControlUp[side=left,pos=0.50]{top}{get}{EOF flag}
+%   \SCDataDown[pos=0.62]{top}{calc}{valid hours}
+%   \SCDataUp[pos=0.62]{top}{calc}{pay record}
+%   \SCDataDown[pos=0.56]{top}{emit}{pay record}
+%   \SCControlDown[side=right,pos=0.50]{top}{emit}{page break}
+%   \SCDataUp[pos=0.40]{get}{readts}{raw card}
+%   \SCControlUp[side=left,pos=0.52]{get}{readts}{I/O error}
+%   \SCDataDown[pos=0.62]{get}{valts}{raw card}
+%   \SCControlUp[pos=0.52]{get}{valts}{valid?}
+%   \SCDataDown{calc}{taxtbl}{taxable pay}
+%   \SCDataUp{calc}{taxtbl}{tax rate}
+%   \SCDataDown{emit}{print}{stub line}
+% \end{structurechart}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome}) and Scoped Styling}
+%
+% Passing \texttt{monochrome} to \texttt{structurechart} enforces strict black-and-white
+% rendering (\texttt{fill=white, draw=black, text=black}) with zero color fills or colored
+% strokes. Distinct geometric cues---plain rectangles for modules, vertical sidebars for
+% libraries, horizontal bars for data stores, hollow vs.\ filled circle tails for data vs.\
+% control couples, and diamond nodes---preserve full readability in print.
+%
+% \begin{modeltexmanualexample}
+% \begin{structurechart}[monochrome]
+%   \SCModule[at={(0,4.0)}]{ctrl}{Dispatch\\Transactions}
+%   \SCDiamond[at={(ctrl.south)}]{tx}
+%   \SCLibrary[at={(-5.4,0)}]{auth}{Authenticate\\Session}
+%   \SCModule[at={(0,0)}]{post}{Post Ledger\\Entry}
+%   \SCDataStore[at={(5.4,0)}]{db}{Account\\Master File}
+%   \SCCall{tx.south west}{auth.north}
+%   \SCCall{tx.south}{post.north}
+%   \SCCall{tx.south east}{db.north}
+%   \SCLoop[radius=9.5mm,start=208,end=332]{tx}
+%   \SCDataDown{tx.south west}{auth.north}{credentials}
+%   \SCControlUp{tx.south west}{auth.north}{auth OK}
+%   \SCDataDown[pos=0.62]{tx.south}{post.north}{entry}
+%   \SCControlUp[pos=0.62]{tx.south}{post.north}{status}
+%   \SCDataDown{tx.south east}{db.north}{record key}
+%   \SCDataUp{tx.south east}{db.north}{balance}
+% \end{structurechart}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{structurechart}[monochrome]
+%   \SCModule[at={(0,4.0)}]{ctrl}{Dispatch\\Transactions}
+%   \SCDiamond[at={(ctrl.south)}]{tx}
+%   \SCLibrary[at={(-5.4,0)}]{auth}{Authenticate\\Session}
+%   \SCModule[at={(0,0)}]{post}{Post Ledger\\Entry}
+%   \SCDataStore[at={(5.4,0)}]{db}{Account\\Master File}
+%   \SCCall{tx.south west}{auth.north}
+%   \SCCall{tx.south}{post.north}
+%   \SCCall{tx.south east}{db.north}
+%   \SCLoop[radius=9.5mm,start=208,end=332]{tx}
+%   \SCDataDown{tx.south west}{auth.north}{credentials}
+%   \SCControlUp{tx.south west}{auth.north}{auth OK}
+%   \SCDataDown[pos=0.62]{tx.south}{post.north}{entry}
+%   \SCControlUp[pos=0.62]{tx.south}{post.north}{status}
+%   \SCDataDown{tx.south east}{db.north}{record key}
+%   \SCDataUp{tx.south east}{db.north}{balance}
+% \end{structurechart}}
+% \end{center}
+%
+% Calling \cs{ModelTeXSetStyle} inside a \TeX{} group restyles any Structure Chart role
+% locally without leaking into later figures:
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{structurechart/module}{fill=teal!10,draw=teal!80!black}
+% \ModelTeXSetStyle{structurechart/datadown}{draw=teal!80!black,text=teal!80!black}
+% \begin{structurechart}
+%   \SCModule[at={(0,2.5)}]{p}{Parent}
+%   \SCModule[at={(0,0)}]{c}{Child}
+%   \SCCall{p}{c}
+%   \SCDataDown{p}{c}{input}
+% \end{structurechart}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Diagram Options}
+% \begin{itemize}\sloppy
+%   \item[] \DescribeEnv{structurechart}\texttt{\textbackslash begin\{structurechart\}[opts]...\textbackslash end\{structurechart\}} opens an OMG~DD~1.1 view of kind \texttt{structurechart/diagram}. Accepted options include \texttt{name=<id>}, \texttt{monochrome} (forces \texttt{fill=white, draw=black, text=black} on all nodes and black strokes/labels on all edges, couples, and loops), and standard TikZ picture keys. All color rebindings and registries remain scoped to the environment group.
+% \end{itemize}
+%
+% \subsection{Nodes and Conditional Diamonds}
+% Module shapes share the signature \oarg{opts}\marg{id}\marg{label} and support \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{shared style=<key>}, \texttt{model=<id>}, and standard TikZ node options.
+% \begin{itemize}\sloppy
+%   \item[] \DescribeMacro{\SCModule}\cs{SCModule}\oarg{opts}\marg{id}\marg{label} --- Standard program module rendered as a rectangle (shared style \texttt{structurechart/module}).
+%   \item[] \DescribeMacro{\SCLibrary}\cs{SCLibrary}\oarg{opts}\marg{id}\marg{label} --- Predefined/library module rendered as a rectangle with left and right vertical inner sidebars via TikZ \texttt{path picture} (shared style \texttt{structurechart/library}).
+%   \item[] \DescribeMacro{\SCDataStore}\cs{SCDataStore}\oarg{opts}\marg{id}\marg{label} --- Data-only or file/store module rendered with rounded corners and top/bottom horizontal bars via \texttt{path picture} (shared style \texttt{structurechart/datastore}).
+%   \item[] \DescribeMacro{\SCDiamond}\cs{SCDiamond}\oarg{opts}\marg{id} --- Small conditional or transaction selection diamond, defaulting to \texttt{anchor=north} and hollow fill (\texttt{open}); pass \texttt{filled} for a solid black/ink diamond or \texttt{anchor=center} to straddle a module border (shared style \texttt{structurechart/diamond}).
+% \end{itemize}
+%
+% \subsection{Calls, Edge-Owned Couples, and Loop Arcs}
+% All call and couple commands resolve bare node IDs automatically to \texttt{caller.south} and \texttt{callee.north} while preserving explicit anchors (\texttt{node.anchor}) and \cs{ModelTeXViewPort} aliases.
+% \begin{itemize}\sloppy
+%   \item[] \DescribeMacro{\SCCall}\cs{SCCall}\oarg{opts}\marg{caller}\marg{callee} --- Directed call arrow from \marg{caller} to \marg{callee} (shared style \texttt{structurechart/call}). Supports \texttt{route=}, \texttt{waypoints=}, \texttt{shared style=}, and \texttt{model=}.
+%   \item[] \DescribeMacro{\SCDataDown}\cs{SCDataDown}\oarg{opts}\marg{caller}\marg{callee}\marg{label} --- Parallel descending data couple (hollow circle tail $\circ\!\!\rightarrow$), defaulting to \texttt{side=left}, \texttt{offset=4.5mm}, \texttt{pos=0.5}, \texttt{len=10mm}, and \texttt{label sep=2.7mm} (shared style \texttt{structurechart/datadown}).
+%   \item[] \DescribeMacro{\SCDataUp}\cs{SCDataUp}\oarg{opts}\marg{caller}\marg{callee}\marg{label} --- Parallel ascending data couple (hollow circle tail $\circ\!\!\rightarrow$), defaulting to \texttt{side=right}, \texttt{offset=4.5mm}, \texttt{pos=0.5}, \texttt{len=10mm}, and \texttt{label sep=2.7mm} (shared style \texttt{structurechart/dataup}).
+%   \item[] \DescribeMacro{\SCControlDown}\cs{SCControlDown}\oarg{opts}\marg{caller}\marg{callee}\marg{label} --- Parallel descending control couple (filled circle tail $\bullet\!\!\rightarrow$), defaulting to \texttt{side=left} (shared style \texttt{structurechart/controldown}).
+%   \item[] \DescribeMacro{\SCControlUp}\cs{SCControlUp}\oarg{opts}\marg{caller}\marg{callee}\marg{label} --- Parallel ascending control couple (filled circle tail $\bullet\!\!\rightarrow$), defaulting to \texttt{side=right} (shared style \texttt{structurechart/controlup}).
+%   \item[] \DescribeMacro{\SCLoop}\cs{SCLoop}\oarg{opts}\marg{caller}\oarg{radius}\oarg{startAngle}\oarg{endAngle} --- Iterative loop arc below \texttt{caller.south} (or explicit \texttt{center=} in \oarg{opts}) crossing outgoing call lines. Positional arguments \marg{radius}, \marg{startAngle}, and \marg{endAngle} are brace-optional and default to \texttt{9mm}, \texttt{210}, and \texttt{330}; equivalent keys \texttt{radius=}, \texttt{start=}, and \texttt{end=} are also accepted in \oarg{opts} (shared style \texttt{structurechart/loop}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-structurechart.ins} extracts
+% \texttt{modeltex-structurechart-tests.tex}, an executable verification suite run with
+% \texttt{-halt-on-error} on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{Full Vocabulary (\texttt{sc-full}):} Exercises \cs{SCModule}, \cs{SCLibrary},
+%     \cs{SCDataStore}, \cs{SCDiamond} (open and filled), \cs{SCCall}, \cs{SCLoop} (both default
+%     and explicit \texttt{\{radius\}\{start\}\{end\}} forms), and all four couple commands
+%     (\cs{SCDataDown}, \cs{SCDataUp}, \cs{SCControlDown}, \cs{SCControlUp}) on vertical,
+%     left-diagonal, and right-diagonal branches.
+%   \item \textbf{OMG DD 1.1 Validation (\texttt{sc-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings inside a group and injects a duplicate module ID, an unknown call
+%     endpoint, an unknown couple endpoint, and an unknown loop caller. Any crash or missing
+%     diagnostic exposes a regression in deferred validation.
+%   \item \textbf{Monochrome Enforcement (\texttt{sc-mono}):} Typesets all four node shapes,
+%     calls, loops, and all four couple types under \texttt{[monochrome]}, verifying pure
+%     black-and-white coercion without errors.
+%   \item \textbf{Scoped Restyling, Isolation, and Model Binding (\texttt{sc-restyle-iso}):}
+%     Overrides \texttt{structurechart/module}, \texttt{structurechart/datadown}, and
+%     \texttt{structurechart/loop} via \cs{ModelTeXSetStyle} inside a \TeX{} group, binds a
+%     domain object via \cs{ModelTeXModelElement} and \texttt{model=}, and then renders an
+%     unstyled \texttt{structurechart} plus a plain \texttt{tikzpicture} to confirm zero state
+%     or color leakage.
+%   \item \textbf{Ports, Couple Geometry, and Anchor Overrides (\texttt{sc-geometry}):} Tests
+%     \cs{ModelTeXViewPort} aliases on a caller and callee, explicit \texttt{side=},
+%     \texttt{offset=}, \texttt{pos=}, \texttt{len=}, and \texttt{label sep=} options,
+%     comma-containing couple labels inside braces, and \texttt{center=} overrides on \cs{SCLoop}.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item W.~P.~Stevens, G.~J.~Myers, and L.~L.~Constantine, ``Structured design,''
+%     \emph{IBM Systems Journal}, vol.~13, no.~2, pp.~115--139, 1974.
+%     DOI: \href{https://doi.org/10.1147/sj.132.0115}{\nolinkurl{10.1147/sj.132.0115}}.
+%   \item E.~Yourdon and L.~L.~Constantine, \emph{Structured Design: Fundamentals of a
+%     Discipline of Computer Program and Systems Design}. Englewood Cliffs, NJ: Prentice-Hall,
+%     1979 (monograph; no DOI assigned).
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD), Version 1.1}, 2015.
+%     URL: \href{https://www.omg.org/spec/DD/1.1/}{\texttt{https://www.omg.org/spec/DD/1.1/}}
+%     (formal specification; no DOI assigned).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Declarations}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} and the TikZ libraries required for
+% geometric diamonds, vector-offset couple coordinates (\texttt{calc}), and sidebar/store
+% \texttt{path picture} decorations. Semantic \cs{colorlet} aliases (\texttt{sc@*}) isolate
+% palette bindings so \texttt{monochrome} mode resets every fill, border, and text color
+% locally within the \texttt{structurechart} group.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-structurechart}[2026/12/20 v0.1.0 Constantine and Yourdon Structure Charts with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\definecolor{scink}{HTML}{1B2540}
+\definecolor{scmodfill}{HTML}{F1F5F9}    \definecolor{scmoddraw}{HTML}{1E3A8A}
+\definecolor{sclibfill}{HTML}{EFF6FF}    \definecolor{sclibdraw}{HTML}{1D4ED8}
+\definecolor{scstorefill}{HTML}{FFFBEB}  \definecolor{scstoredraw}{HTML}{9A5810}
+\definecolor{scdiamdraw}{HTML}{1B2540}
+\definecolor{sccalldraw}{HTML}{1B2540}
+\definecolor{scdatadraw}{HTML}{0F766E}
+\definecolor{scctrldraw}{HTML}{9F1239}
+\definecolor{scloopdraw}{HTML}{475569}
+\colorlet{sc@draw}{scink}
+\colorlet{sc@mfill}{scmodfill}     \colorlet{sc@mdraw}{scmoddraw}
+\colorlet{sc@lfill}{sclibfill}     \colorlet{sc@ldraw}{sclibdraw}
+\colorlet{sc@sfill}{scstorefill}   \colorlet{sc@sdraw}{scstoredraw}
+\colorlet{sc@ddraw}{scdiamdraw}
+\colorlet{sc@cdraw}{sccalldraw}
+\colorlet{sc@datdraw}{scdatadraw}
+\colorlet{sc@ctldraw}{scctrldraw}
+\colorlet{sc@loopdraw}{scloopdraw}
+\ModelTeXDeclareDiagramKind{structurechart/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{structurechart/module}{}
+\ModelTeXDeclareStyle{structurechart/library}{}
+\ModelTeXDeclareStyle{structurechart/datastore}{}
+\ModelTeXDeclareStyle{structurechart/diamond}{}
+\ModelTeXDeclareStyle{structurechart/call}{}
+\ModelTeXDeclareStyle{structurechart/datadown}{}
+\ModelTeXDeclareStyle{structurechart/dataup}{}
+\ModelTeXDeclareStyle{structurechart/controldown}{}
+\ModelTeXDeclareStyle{structurechart/controlup}{}
+\ModelTeXDeclareStyle{structurechart/loop}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% \textbf{Purpose:} Defines distinct visual geometry for each Structure Chart role.
+% \texttt{sc library} draws vertical inner sidebars via \texttt{path picture} with extra
+% horizontal padding (\texttt{inner xsep=5.2mm}) so labels never touch the sidebars.
+% \texttt{sc datastore} draws rounded corners with subtle top and bottom horizontal bars.
+% \texttt{sc diamond} defaults to \texttt{anchor=north} and \texttt{fill=white} so diamonds
+% sit cleanly below a calling module's bottom border without obscuring module text.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  sc node/.style={modeltex node,line width=0.85pt,align=center,
+    font=\sffamily\footnotesize,text=sc@draw,inner xsep=3.2mm,inner ysep=2.2mm},
+  sc module/.style={sc node,rectangle,
+    minimum width=28mm,minimum height=11mm,draw=sc@mdraw,fill=sc@mfill},
+  sc library/.style={sc node,rectangle,
+    minimum width=30mm,minimum height=11mm,inner xsep=5.4mm,
+    draw=sc@ldraw,fill=sc@lfill,
+    path picture={
+      \draw[solid,line width=0.75pt]
+        ([xshift=2.3mm]path picture bounding box.north west) --
+        ([xshift=2.3mm]path picture bounding box.south west)
+        ([xshift=-2.3mm]path picture bounding box.north east) --
+        ([xshift=-2.3mm]path picture bounding box.south east);
+    }},
+  sc datastore/.style={sc node,rectangle,rounded corners=4pt,
+    minimum width=28mm,minimum height=12mm,inner ysep=3.5mm,
+    draw=sc@sdraw,fill=sc@sfill,
+    path picture={
+      \draw[solid,line width=0.7pt]
+        ([yshift=-1.8mm]path picture bounding box.north west) --
+        ([yshift=-1.8mm]path picture bounding box.north east)
+        ([yshift=1.8mm]path picture bounding box.south west) --
+        ([yshift=1.8mm]path picture bounding box.south east);
+    }},
+  sc diamond/.style={modeltex node,diamond,aspect=1.35,anchor=north,
+    minimum width=5.0mm,minimum height=3.6mm,inner sep=0pt,outer sep=0pt,
+    line width=0.85pt,draw=sc@ddraw,fill=white,text=sc@draw},
+  sc call/.style={modeltex link,line width=0.85pt,
+    draw=sc@cdraw,text=sc@cdraw,-{Stealth[length=2.3mm]}},
+  sc couple line/.style={line width=0.8pt},
+  sc couple label/.style={draw=none,fill=none,inner sep=1.0pt,
+    align=center,font=\sffamily\scriptsize},
+  sc loop/.style={line width=0.85pt,-{Stealth[length=4.5pt]},
+    draw=sc@loopdraw,text=sc@loopdraw}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{structurechart} Environment}
+% \textbf{Purpose:} Wraps \texttt{modeltexdiagram} with \texttt{kind=structurechart/diagram}
+% inside a local \TeX{} group. When \texttt{monochrome} is active, all \texttt{sc@*}
+% colorlets rebind locally to \texttt{white} or \texttt{black} and \texttt{monochrome} is
+% forwarded to \textsf{modeltex-base}.
+%    \begin{modeltexmanualcode}
+\def\sc@dname{}\def\sc@dmono{0}\def\sc@drest{}
+\pgfqkeys{/sc/diagram}{
+  name/.store in=\sc@dname,
+  monochrome/.code={\def\sc@dmono{1}%
+    \colorlet{sc@draw}{black}%
+    \colorlet{sc@mfill}{white}\colorlet{sc@mdraw}{black}%
+    \colorlet{sc@lfill}{white}\colorlet{sc@ldraw}{black}%
+    \colorlet{sc@sfill}{white}\colorlet{sc@sdraw}{black}%
+    \colorlet{sc@ddraw}{black}%
+    \colorlet{sc@cdraw}{black}%
+    \colorlet{sc@datdraw}{black}%
+    \colorlet{sc@ctldraw}{black}%
+    \colorlet{sc@loopdraw}{black}},
+  .unknown/.code={\modeltex@appendopt\sc@drest{#1}}}
+\NewDocumentEnvironment{structurechart}{O{}}{%
+  \begingroup
+  \def\sc@dname{}\def\sc@dmono{0}\def\sc@drest{}%
+  \pgfqkeys{/sc/diagram}{#1}%
+  \edef\sc@mtargs{kind=structurechart/diagram%
+    \ifx\sc@dname\@empty\else,name=\sc@dname\fi
+    \ifnum\sc@dmono=1 ,monochrome\fi
+    \ifx\sc@drest\@empty\else\unexpanded\expandafter{\sc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\sc@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Module, Library, Data Store, and Diamond Shape Commands}
+% \textbf{Purpose:} Registers all four node types with \cs{ModelTeXDefineShapeCommand}.
+% \cs{SCModule}, \cs{SCLibrary}, and \cs{SCDataStore} expose the standard 3-argument shape
+% interface directly. \cs{SCDiamond} wraps \cs{sc@raw@diamond} into a 2-argument command
+% \oarg{opts}\marg{id} and translates convenience keys \texttt{filled} and \texttt{open}
+% into explicit \texttt{fill=} overrides.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\SCModule}{structurechart/module}{sc module}
+\ModelTeXDefineShapeCommand{\SCLibrary}{structurechart/library}{sc library}
+\ModelTeXDefineShapeCommand{\SCDataStore}{structurechart/datastore}{sc datastore}
+\ModelTeXDefineShapeCommand{\sc@raw@diamond}{structurechart/diamond}{sc diamond}
+\ExplSyntaxOn
+\tl_new:N \l__sc_diam_opts_tl
+\pgfqkeys{/sc/diamond}{
+  filled/.code={%
+    \ifnum\sc@dmono=1
+      \tl_put_right:Nn \l__sc_diam_opts_tl {,fill=black}
+    \else
+      \tl_put_right:Nn \l__sc_diam_opts_tl {,fill=sc@ddraw}
+    \fi},
+  open/.code={\tl_put_right:Nn \l__sc_diam_opts_tl {,fill=white}},
+  .unknown/.code={\modeltex@appendopt\l__sc_diam_opts_tl{#1}}
+}
+\NewDocumentCommand \SCDiamond {O{} m}
+  {
+    \tl_clear:N \l__sc_diam_opts_tl
+    \pgfqkeys{/sc/diamond}{#1}
+    \use:e
+      {
+        \exp_not:N \sc@raw@diamond [\exp_not:V \l__sc_diam_opts_tl]
+          {\exp_not:n {#2}}{}
+      }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Endpoint Resolution and Call Connectors}
+% \textbf{Purpose:} Resolves \cs{ModelTeXViewPort} aliases via \cs{ModelTeXResolveEndpoint}
+% and supplies Structure Chart default anchors (\texttt{.south} for bare callers,
+% \texttt{.north} for bare callees) when no explicit dot-anchor is given. Both \cs{SCCall}
+% and the edge-owned couple commands share \cs{sc@resolve@pair} so a call arrow and its
+% parallel couples always lie on the exact same geometric segment.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sc_resolve_endpoint:Nnn #1#2#3
+  {
+    \ModelTeXResolveEndpoint #1 {#2}
+    \tl_if_in:NnF #1 {.}
+      {
+        \tl_if_in:NnF #1 {(}
+          { \tl_put_right:Nn #1 {.#3} }
+      }
+  }
+\cs_new_protected:Npn \sc@resolve@pair #1#2#3#4
+  {
+    \sc_resolve_endpoint:Nnn #1 {#3} {south}
+    \sc_resolve_endpoint:Nnn #2 {#4} {north}
+  }
+\ExplSyntaxOff
+\ModelTeXDefineConnectorCommand{\sc@raw@call}{structurechart/call}{style={sc call}}
+\ExplSyntaxOn
+\NewDocumentCommand \SCCall {O{} m m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXStageConnection{#2,#3}{\SCCall[#1]{#2}{#3}} }
+      {
+        \sc@resolve@pair \sc@csrc \sc@cdst {#2}{#3}
+        \use:e
+          {
+            \exp_not:N \sc@raw@call [\exp_not:n {#1}]
+              {\exp_not:V \sc@csrc}{\exp_not:V \sc@cdst}{}
+          }
+      }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Edge-Owned Parallel Data and Control Couples}
+% \textbf{Purpose:} Implements \cs{SCDataDown}, \cs{SCDataUp}, \cs{SCControlDown}, and
+% \cs{SCControlUp} as DI edge-owned elements validated during Phase~1 via
+% \cs{ModelTeXStageConnection} and rendered during Phase~5 as a DG vector-offset
+% \texttt{Group}. Given endpoints $A$ and $B$, the midpoint $M = (A)!\texttt{pos}!(B)$ is
+% shifted orthogonally by $\texttt{offset}$ along the left ($-90^\circ$) or right ($+90^\circ$)
+% normal to $B - A$, producing center $P$; endpoints $S$ and $E$ are shifted by
+% $\pm\texttt{len}/2$ parallel to $B - A$ via \texttt{atan2}, and the label is placed at $L$
+% beyond $P$ with its border anchor pointing back toward $P$.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__sc_cpl_side_tl
+\tl_new:N \l__sc_cpl_offset_tl
+\tl_new:N \l__sc_cpl_pos_tl
+\tl_new:N \l__sc_cpl_len_tl
+\tl_new:N \l__sc_cpl_lsep_tl
+\tl_new:N \l__sc_cpl_lanchor_tl
+\tl_new:N \l__sc_cpl_shared_tl
+\tl_new:N \l__sc_cpl_opts_tl
+\pgfqkeys{/sc/couple}{
+  side/.code={\tl_set:Nn \l__sc_cpl_side_tl {#1}},
+  offset/.code={\tl_set:Nn \l__sc_cpl_offset_tl {#1}},
+  pos/.code={\tl_set:Nn \l__sc_cpl_pos_tl {#1}},
+  len/.code={\tl_set:Nn \l__sc_cpl_len_tl {#1}},
+  label~sep/.code={\tl_set:Nn \l__sc_cpl_lsep_tl {#1}},
+  label~anchor/.code={\tl_set:Nn \l__sc_cpl_lanchor_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__sc_cpl_shared_tl {#1}},
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\l__sc_cpl_opts_tl{#1}}
+}
+\cs_new_protected:Npn \sc_draw_couple:nnnnnnn #1#2#3#4#5#6#7
+  % #1=sharedKey, #2=kind(data|control), #3=dir(down|up), #4=opts, #5=src, #6=dst, #7=label
+  {
+    \group_begin:
+      \str_if_eq:nnTF {#3} {down}
+        { \tl_set:Nn \l__sc_cpl_side_tl {left} }
+        { \tl_set:Nn \l__sc_cpl_side_tl {right} }
+      \tl_set:Nn \l__sc_cpl_offset_tl {4.5mm}
+      \tl_set:Nn \l__sc_cpl_pos_tl {0.5}
+      \tl_set:Nn \l__sc_cpl_len_tl {10mm}
+      \tl_set:Nn \l__sc_cpl_lsep_tl {2.7mm}
+      \tl_clear:N \l__sc_cpl_lanchor_tl
+      \tl_set:Nn \l__sc_cpl_shared_tl {#1}
+      \tl_clear:N \l__sc_cpl_opts_tl
+      \pgfqkeys{/sc/couple}{#4}
+      \str_case:VnF \l__sc_cpl_side_tl
+        {
+          {left}  {\def\sc@crot{-90}}
+          {right} {\def\sc@crot{90}}
+        }
+        {
+          \PackageError{modeltex-structurechart}
+            {Unknown~couple~side~`\l__sc_cpl_side_tl'~(use~left~or~right)}{}
+          \def\sc@crot{-90}
+        }
+      \sc@resolve@pair\sc@csrc\sc@cdst{#5}{#6}
+      \modeltexAnchor\sc@fa{\sc@csrc}
+      \modeltexAnchor\sc@fb{\sc@cdst}
+      \edef\sc@shkey{\l__sc_cpl_shared_tl}
+      \modeltex@resolve@shared\sc@shkey\sc@shstyle
+      \str_if_eq:nnTF {#2} {data}
+        {
+          \def\sc@cdefcol{sc@datdraw}
+          \def\sc@ctip{{Circle[open,fill=white,width=3.6pt,length=3.6pt]}-{Stealth[length=4.5pt]}}
+        }
+        {
+          \def\sc@cdefcol{sc@ctldraw}
+          \def\sc@ctip{{Circle[width=3.6pt,length=3.6pt]}-{Stealth[length=4.5pt]}}
+        }
+      \edef\sc@dopts{sc~couple~line,draw=\sc@cdefcol,text=\sc@cdefcol%
+        \ifx\sc@shstyle\@empty\else,\unexpanded\expandafter{\sc@shstyle}\fi
+        \ifnum\sc@dmono=1 ,draw=black,text=black\fi
+        \ifx\l__sc_cpl_opts_tl\@empty\else,\exp_not:V \l__sc_cpl_opts_tl\fi}
+      \edef\sc@lopts{sc~couple~label,text=\sc@cdefcol%
+        \ifx\sc@shstyle\@empty\else,\unexpanded\expandafter{\sc@shstyle}\fi
+        \ifnum\sc@dmono=1 ,text=black\fi
+        ,draw=none,fill=none}
+      \pgfmathsetlengthmacro\sc@chalf{0.5*(\l__sc_cpl_len_tl)}
+      \edef\sc@cpos{\l__sc_cpl_pos_tl}
+      \edef\sc@coffset{\l__sc_cpl_offset_tl}
+      \edef\sc@clsep{\l__sc_cpl_lsep_tl}
+      \edef\sc@clanch{\exp_not:V \l__sc_cpl_lanchor_tl}
+      \sc@draw@couple@geom{#3}{#7}
+    \group_end:
+  }
+\ExplSyntaxOff
+\def\sc@draw@couple@geom#1#2{%
+  \coordinate (sc@A) at (\sc@fa);
+  \coordinate (sc@B) at (\sc@fb);
+  \coordinate (sc@M) at ($(sc@A)!\sc@cpos!(sc@B)$);
+  \coordinate (sc@P) at ($(sc@M)!\sc@coffset!\sc@crot:(sc@B)$);
+  \coordinate (sc@L) at ($(sc@P)!\sc@clsep!\sc@crot:(sc@B)$);
+  \path let \p1 = ($(sc@B)-(sc@A)$),
+            \n1 = {atan2(\y1,\x1)},
+            \n2 = {Mod(\n1+\sc@crot+180,360)} in
+    coordinate (sc@S) at ($(sc@P)+(\n1+180:\sc@chalf)$)
+    coordinate (sc@E) at ($(sc@P)+(\n1:\sc@chalf)$)
+    \pgfextra{\xdef\sc@cang{\n2}};
+  \def\sc@cdir{#1}\def\sc@cdown{down}%
+  \ifx\sc@cdir\sc@cdown
+    \def\sc@cpath{(sc@S) -- (sc@E)}%
+  \else
+    \def\sc@cpath{(sc@E) -- (sc@S)}%
+  \fi
+  \edef\sc@do{\noexpand\draw[\unexpanded\expandafter{\sc@dopts},arrows={\sc@ctip}] \sc@cpath;}%
+  \sc@do
+  \if\relax\detokenize{#2}\relax\else
+    \ifx\sc@clanch\@empty\def\sc@lanch{\sc@cang}\else\let\sc@lanch\sc@clanch\fi
+    \edef\sc@ldo{\noexpand\node[\unexpanded\expandafter{\sc@lopts},anchor=\sc@lanch] at (sc@L) {\unexpanded{#2}};}%
+    \sc@ldo
+  \fi}
+\ExplSyntaxOn
+\NewDocumentCommand \SCDataDown {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\SCDataDown[#1]{#2}{#3}{#4}}}
+      {\sc_draw_couple:nnnnnnn {structurechart/datadown}{data}{down}{#1}{#2}{#3}{#4}}
+  }
+\NewDocumentCommand \SCDataUp {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\SCDataUp[#1]{#2}{#3}{#4}}}
+      {\sc_draw_couple:nnnnnnn {structurechart/dataup}{data}{up}{#1}{#2}{#3}{#4}}
+  }
+\NewDocumentCommand \SCControlDown {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\SCControlDown[#1]{#2}{#3}{#4}}}
+      {\sc_draw_couple:nnnnnnn {structurechart/controldown}{control}{down}{#1}{#2}{#3}{#4}}
+  }
+\NewDocumentCommand \SCControlUp {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\SCControlUp[#1]{#2}{#3}{#4}}}
+      {\sc_draw_couple:nnnnnnn {structurechart/controlup}{control}{up}{#1}{#2}{#3}{#4}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Iterative Loop Arcs (\cs{SCLoop})}
+% \textbf{Purpose:} Draws a curved iteration arrow below a calling module (or explicit
+% \texttt{center=}) crossing its outgoing call arrows. Validation runs during Phase~1 via
+% \cs{ModelTeXStageConnection}, while drawing runs during Phase~6 (\cs{ModelTeXViewAnnotation})
+% so the loop arc sits cleanly over call edges.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__sc_loop_rad_tl
+\tl_new:N \l__sc_loop_start_tl
+\tl_new:N \l__sc_loop_end_tl
+\tl_new:N \l__sc_loop_ctr_tl
+\tl_new:N \l__sc_loop_shared_tl
+\tl_new:N \l__sc_loop_opts_tl
+\pgfqkeys{/sc/loop}{
+  radius/.code={\tl_set:Nn \l__sc_loop_rad_tl {#1}},
+  start/.code={\tl_set:Nn \l__sc_loop_start_tl {#1}},
+  end/.code={\tl_set:Nn \l__sc_loop_end_tl {#1}},
+  center/.code={\tl_set:Nn \l__sc_loop_ctr_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__sc_loop_shared_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__sc_loop_opts_tl{#1}}
+}
+\cs_new_protected:Npn \sc_draw_loop:nnnnn #1#2#3#4#5
+  {
+    \group_begin:
+      \tl_set:Nn \l__sc_loop_rad_tl {9mm}
+      \tl_set:Nn \l__sc_loop_start_tl {210}
+      \tl_set:Nn \l__sc_loop_end_tl {330}
+      \tl_clear:N \l__sc_loop_ctr_tl
+      \tl_set:Nn \l__sc_loop_shared_tl {structurechart/loop}
+      \tl_clear:N \l__sc_loop_opts_tl
+      \pgfqkeys{/sc/loop}{#1}
+      \tl_if_blank:nF {#3} { \tl_set:Nn \l__sc_loop_rad_tl {#3} }
+      \tl_if_blank:nF {#4} { \tl_set:Nn \l__sc_loop_start_tl {#4} }
+      \tl_if_blank:nF {#5} { \tl_set:Nn \l__sc_loop_end_tl {#5} }
+      \tl_if_empty:NTF \l__sc_loop_ctr_tl
+        { \sc_resolve_endpoint:Nnn \sc@lctr {#2} {south} }
+        { \ModelTeXResolveEndpoint \sc@lctr {\l__sc_loop_ctr_tl} }
+      \modeltexAnchor\sc@fc{\sc@lctr}
+      \edef\sc@shkey{\l__sc_loop_shared_tl}
+      \modeltex@resolve@shared\sc@shkey\sc@shstyle
+      \edef\sc@dopts{sc~loop%
+        \ifx\sc@shstyle\@empty\else,\unexpanded\expandafter{\sc@shstyle}\fi
+        \ifnum\sc@dmono=1 ,draw=black,text=black\fi
+        \ifx\l__sc_loop_opts_tl\@empty\else,\exp_not:V \l__sc_loop_opts_tl\fi}
+      \edef\sc@lstart{\l__sc_loop_start_tl}
+      \edef\sc@lend{\l__sc_loop_end_tl}
+      \edef\sc@lrad{\l__sc_loop_rad_tl}
+      \sc@draw@loop@geom
+    \group_end:
+  }
+\ExplSyntaxOff
+\def\sc@draw@loop@geom{%
+  \edef\sc@do{\noexpand\draw[\unexpanded\expandafter{\sc@dopts}]
+    ($(\sc@fc)+(\sc@lstart:\sc@lrad)$)
+    arc[start angle=\sc@lstart,end angle=\sc@lend,radius=\sc@lrad];}%
+  \sc@do}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sc_loop_dispatch:nnnnn #1#2#3#4#5
+  {
+    \ModelTeXIfCollectingTF
+      {
+        \ModelTeXStageConnection{#2}{}
+        \ModelTeXViewAnnotation{\sc_draw_loop:nnnnn {#1}{#2}{#3}{#4}{#5}}
+      }
+      {\sc_draw_loop:nnnnn {#1}{#2}{#3}{#4}{#5}}
+  }
+\cs_new_protected:Npn \sc_loop_read_start:nnnn #1#2#3#4
+  {
+    \peek_meaning_ignore_spaces:NTF \c_group_begin_token
+      { \sc_loop_dispatch:nnnnn {#1}{#2}{#3}{#4} }
+      { \sc_loop_dispatch:nnnnn {#1}{#2}{#3}{#4}{} }
+  }
+\cs_new_protected:Npn \sc_loop_read_rad:nnn #1#2#3
+  {
+    \peek_meaning_ignore_spaces:NTF \c_group_begin_token
+      { \sc_loop_read_start:nnnn {#1}{#2}{#3} }
+      { \sc_loop_dispatch:nnnnn {#1}{#2}{#3}{}{} }
+  }
+\NewDocumentCommand \SCLoop {O{} m}
+  {
+    \peek_meaning_ignore_spaces:NTF \c_group_begin_token
+      { \sc_loop_read_rad:nnn {#1}{#2} }
+      { \sc_loop_dispatch:nnnnn {#1}{#2}{}{}{} }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-structurechart}
+\begin{document}
+% Test 1: Full Structure Chart vocabulary (4 shapes, calls, all 4 couples, loop forms)
+\begin{structurechart}[name=sc-full]
+  \SCModule[at={(0,4.2)}]{root}{Manage\\Requests}
+  \SCDiamond[at={([xshift=9mm]root.south)}]{d1}
+  \SCDiamond[filled,at={([xshift=-9mm]root.south)}]{d2}
+  \SCLibrary[at={(-5.2,0)}]{lib}{Read\\Input}
+  \SCModule[at={(0,0)}]{proc}{Process\\Record}
+  \SCDataStore[at={(5.2,0)}]{store}{Audit\\Log}
+  \SCCall{d2.south west}{lib.north}
+  \SCCall{root}{proc}
+  \SCCall{d1.south east}{store.north}
+  \SCLoop{root}
+  \SCLoop[radius=11mm]{d1}{11mm}{220}{320}
+  \SCDataUp{d2.south west}{lib.north}{record}
+  \SCControlUp[pos=0.34,offset=6mm]{d2.south west}{lib.north}{EOF}
+  \SCDataDown{root}{proc}{record}
+  \SCDataUp{root}{proc}{result}
+  \SCControlDown{d1.south east}{store.north}{write flag}
+\end{structurechart}
+\typeout{SC TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown call/couple/loop endpoints
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{structurechart}[name=sc-invalid]
+  \SCModule[at={(0,2)}]{m1}{Module One}
+  \SCModule[at={(3,2)}]{m1}{Duplicate ID}
+  \SCCall{m1}{missing}
+  \SCDataDown{m1}{ghost}{payload}
+  \SCLoop{nowhere}
+\end{structurechart}
+\endgroup
+\typeout{SC TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{structurechart}[monochrome,name=sc-mono]
+  \SCModule[at={(0,3.6)}]{top}{Controller}
+  \SCDiamond[at={(top.south)}]{sw}
+  \SCLibrary[at={(-4.8,0)}]{inmod}{Read Stream}
+  \SCModule[at={(0,0)}]{core}{Transform}
+  \SCDataStore[at={(4.8,0)}]{outdb}{Master Store}
+  \SCCall{sw.south west}{inmod.north}
+  \SCCall{sw.south}{core.north}
+  \SCCall{sw.south east}{outdb.north}
+  \SCLoop{sw}
+  \SCDataUp{sw.south west}{inmod.north}{item}
+  \SCControlUp[side=left]{sw.south west}{inmod.north}{EOF}
+  \SCDataDown{sw.south}{core.north}{item}
+  \SCControlDown{sw.south}{core.north}{mode}
+  \SCDataDown{sw.south east}{outdb.north}{entry}
+  \SCDataUp{sw.south east}{outdb.north}{ack}
+\end{structurechart}
+\typeout{SC TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle, isolation, and model= binding
+\begingroup
+\ModelTeXModelElement{mod-dispatch}{SCModule}{Dispatch Requests}
+\ModelTeXSetStyle{structurechart/module}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{structurechart/datadown}{draw=teal!80!black,text=teal!80!black}
+\ModelTeXSetStyle{structurechart/loop}{draw=orange!80!black}
+\begin{structurechart}[name=sc-restyle]
+  \SCModule[model=mod-dispatch,at={(0,2.6)}]{s1}{Styled Caller}
+  \SCModule[at={(0,0)}]{s2}{Styled Callee}
+  \SCCall{s1}{s2}
+  \SCDataDown{s1}{s2}{styled couple}
+  \SCLoop{s1}
+\end{structurechart}
+\endgroup
+\begin{structurechart}[name=sc-iso]
+  \SCModule[at={(0,0)}]{s1}{Isolated Module}
+\end{structurechart}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SC TEST restyle-iso passed}
+
+% Test 5: Ports, couple geometry overrides, braces with commas, and loop center
+\begin{structurechart}[name=sc-geometry]
+  \SCModule[at={(0,3.2)}]{g1}{Coordinator}
+  \SCModule[at={(0,0)}]{g2}{Worker}
+  \ModelTeXViewPort{g1}{out}{south west}
+  \ModelTeXViewPort{g2}{in}{north west}
+  \SCCall{g1.out}{g2.in}
+  \SCDataDown[side=left,offset=5mm,pos=0.45,len=9mm,label sep=2mm]{g1.out}{g2.in}{{id, payload}}
+  \SCControlUp[side=right,offset=5mm,pos=0.55,len=9mm]{g1.out}{g2.in}{{ok, err}}
+  \SCLoop[center=g1.south,radius=8.5mm,start=215,end=325]{g1}
+\end{structurechart}
+\typeout{SC TEST geometry passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput

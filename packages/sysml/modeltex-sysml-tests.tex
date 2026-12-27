@@ -1,0 +1,48 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\newcommand\AssertSysNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{modeltex-sysml-tests}{Missing node #1}{}\fi}
+\newcount\SysViewCount
+\AddToHook{env/modeltexcollect/begin}{\global\advance\SysViewCount by 1}
+\extractcolorspec{umlfill-class}\OriginalSysFill
+\begin{sysmldiagram}[kind=ibd,name=Water system,collect,monochrome]
+  \SysConnector{a.out}{b.west}{Water, filtered}
+  \SysPart[at={(0,0)}]{a}{a : Filter}
+  \SysPart[at={(4,0)}]{b}{b : Pump}
+  \ModelTeXViewPort{a}{out}{east}
+  \SysPartFrame{stage}{Delivery stage}{b}
+  \SysPartFrame{system}{Water system}{a,stage}
+  \ModelTeXViewAnnotation{%
+    \AssertSysNode{a}\AssertSysNode{b}\AssertSysNode{stage}\AssertSysNode{system}}
+\end{sysmldiagram}\par
+\ifnum\SysViewCount=1\else
+  \PackageError{modeltex-sysml-tests}{Expected deferred collector}{}\fi
+\extractcolorspec{umlfill-class}\ActualSysFill
+\ifx\ActualSysFill\OriginalSysFill\else
+  \PackageError{modeltex-sysml-tests}{Monochrome state leaked}{}\fi
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+\ExplSyntaxOff
+\newcount\SysInvalidRender
+\begin{sysmldiagram}[kind=req,collect,noframe]
+  \SysSatisfy{agent}{missing}
+  \SysBlock[execute at begin node={\global\advance\SysInvalidRender by 1}]{agent}{Agent}
+\end{sysmldiagram}\par
+\ifnum\SysInvalidRender=0\else
+  \PackageError{modeltex-sysml-tests}{Invalid view rendered a shape}{}\fi
+\begin{sysmldiagram}[kind=req,collect,noframe]
+  \SysSatisfy{agent.east}{req.west}
+  \SysBlock[at={(0,0)}]{agent}{Agent}
+  \SysRequirement[at={(5,0)},text width=2cm,id=R1,text={Report earned credit}]{req}{Report}
+\end{sysmldiagram}\par
+\begin{tikzpicture}[uml diagram]
+  \SysBlock{a}{Immediate}
+  \SysBlock[right=of a]{b}{Normal}
+  \SysGeneralization{a}{b}
+  \AssertSysNode{a}\AssertSysNode{b}
+\end{tikzpicture}
+\end{document}

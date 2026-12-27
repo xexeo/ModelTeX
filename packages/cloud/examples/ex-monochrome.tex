@@ -1,0 +1,23 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{cloudarch}[monochrome,name=aws-monochrome]
+  \CloudClient[at={(0,2.2)}]{client}{Client App}
+  \AWSAPIGateway[at={(5.0,2.2)},sub={REST / JWT}]{api}{Public API}
+  \AWSLambda[at={(9.5,3.2)},sub={Node.js 22}]{fn}{Checkout Fn}
+  \AWSSQS[at={(9.5,1.2)},sub={FIFO}]{sqs}{Fulfillment Q}
+  \AWSDynamoDB[at={(14.0,3.2)},sub={On-Demand}]{ddb}{Orders Table}
+  \AWSCompute[at={(14.0,1.2)},sub={m7g.large}]{ec2}{Worker Pool}
+
+  \CloudZone[kind=vpc,provider=aws,label={AWS VPC · 10.10.0.0/16 (Print-Ready Monochrome)},members={api,fn,sqs,ddb,ec2}]{zvpc}
+
+  \CloudLink[encrypted]{client}{api}{HTTPS}
+  \CloudLink{api}{fn}{invoke}
+  \CloudLink{fn}{ddb}{PutItem}
+  \CloudLink[dashed]{fn}{sqs}{enqueue}
+  \CloudLink{sqs}{ec2}{poll}
+\end{cloudarch}
+\end{document}

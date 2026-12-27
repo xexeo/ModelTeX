@@ -1,0 +1,162 @@
+%%
+%% This is file `modeltex-dmn.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-dmn.dtx  (with options: `package')
+%% modeltex-dmn -- Decision Model and Notation (DRD and decision tables) with TikZ
+%% Copyright (C) 2026 Geraldo Xexéo.
+%% LPPL 1.3c or later. Generated file; edit modeltex-dmn.dtx instead.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-dmn}[2026/12/25 v0.3.1 Decision Model and Notation (DRD and decision tables) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\RequirePackage{modeltex-table-basic}[2026/12/25]
+\usetikzlibrary{shapes.geometric,shapes.misc,shapes.multipart,arrows.meta,fit,calc,positioning}
+\definecolor{mtdmnaccent}{HTML}{25658F}
+\definecolor{mtdmnsoft}{HTML}{E8F4FB}
+\colorlet{dmn@fill}{white}
+\colorlet{dmn@draw}{black}
+\colorlet{dmn@tblhead}{mtdmnsoft}
+\ModelTeXDeclareDiagramKind{dmn/drd}{\modeltexDefaultRoute{straight}}
+\pgfdeclareshape{dmn knowledge shape}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \backgroundpath{
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfmathsetlength{\pgf@xc}{3mm}
+    \pgfpathmoveto{\pgfpoint{\pgf@xa+\pgf@xc}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+\pgf@xc}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@ya}}
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@yb-\pgf@xc}}
+    \pgfpathclose
+  }
+}
+\pgfdeclareshape{dmn source shape}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \backgroundpath{
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya+3mm}}
+    \pgfpathcurveto
+      {\pgfpoint{\pgf@xb-8mm}{\pgf@ya-1.5mm}}
+      {\pgfpoint{\pgf@xa+8mm}{\pgf@ya+7.5mm}}
+      {\pgfpoint{\pgf@xa}{\pgf@ya+3mm}}
+    \pgfpathclose
+  }
+}
+\tikzset{
+  dmn node/.style={draw=dmn@draw,thick,align=center,minimum width=28mm,minimum height=11mm,text width=25mm,
+    inner sep=3pt,font=\small,fill=dmn@fill},
+  dmn color/.style={/utils/exec={\colorlet{dmn@draw}{mtdmnaccent}\colorlet{dmn@fill}{mtdmnsoft}}},
+  dmn edge/.style={draw=dmn@draw,thick},
+  dmn decision/.style={dmn node},
+  dmn input/.style={dmn node,shape=rounded rectangle,rounded rectangle arc length=180},
+  dmn knowledge/.style={dmn node,shape=dmn knowledge shape},
+  dmn source/.style={dmn node,shape=dmn source shape},
+  dmn service/.style={draw=dmn@draw,rounded corners=6mm,thick,inner sep=6mm},
+  dmn annotation/.style={font=\small,align=left,text width=30mm,inner sep=4pt,draw=none,
+    path picture={\draw[thick,draw=dmn@draw] ([xshift=4mm]path picture bounding box.north west)
+      -- (path picture bounding box.north west) -- (path picture bounding box.south west)
+      -- ([xshift=4mm]path picture bounding box.south west);}},
+  dmn information/.style={dmn edge,-{Triangle[length=2.8mm,width=2.4mm]}},
+  dmn knowledge requirement/.style={dmn edge,dashed,-{Straight Barb[length=2.8mm,width=3mm]}},
+  dmn authority/.style={dmn edge,dashed,-{Circle[length=2.2mm]}},
+  dmn association/.style={draw=dmn@draw,thin,dotted,-}}
+\def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}
+\pgfqkeys{/dmn/diagram}{
+  name/.store in=\dmn@dname,
+  monochrome/.code={\def\dmn@dmono{1}\colorlet{dmn@fill}{white}\colorlet{dmn@draw}{black}\colorlet{dmn@tblhead}{white}},
+  .unknown/.code={\expandafter\def\expandafter\dmn@drest\expandafter{\dmn@drest,\pgfkeyscurrentname=#1}}}
+\NewDocumentEnvironment{dmndiagram}{O{}}{%
+  \begingroup
+  \def\dmn@dname{}\def\dmn@dmono{0}\def\dmn@drest{}%
+  \pgfqkeys{/dmn/diagram}{#1}%
+  \edef\dmn@mtargs{kind=dmn/drd%
+    \ifx\dmn@dname\@empty\else,name=\dmn@dname\fi
+    \ifnum\dmn@dmono=1 ,monochrome\fi
+    \ifx\dmn@drest\@empty\else\unexpanded\expandafter{\dmn@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\dmn@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+\ModelTeXDefineShapeCommand{\DMNDecision}{dmn/decision}{dmn decision}
+\ModelTeXDefineShapeCommand{\DMNInput}{dmn/input}{dmn input}
+\ModelTeXDefineShapeCommand{\DMNKnowledge}{dmn/knowledge}{dmn knowledge}
+\ModelTeXDefineShapeCommand{\DMNSource}{dmn/source}{dmn source}
+\ModelTeXDefineShapeCommand{\mtdmn@declisted}{dmn/decisionListed}{dmn decision,rectangle split,rectangle split parts=2,rectangle split part align={center,center}}
+\NewDocumentCommand\DMNDecisionListed{O{} m m m}{%
+  \mtdmn@declisted[#1]{#2}{#3\nodepart{two}\footnotesize #4}}
+\ModelTeXDefineShapeCommand{\mtdmn@annot}{dmn/annotation}{dmn annotation}
+\NewDocumentCommand\DMNAnnotation{O{} m m m}{%
+  \mtdmn@annot[#1]{#2}{#3}%
+  \ModelTeXResolveEndpoint\dmn@ep{#4}%
+  \edef\dmn@eps{#2,\dmn@ep}%
+  \expandafter\ModelTeXStageConnection\expandafter{\dmn@eps}{\draw[dmn association] (#2.west) -- (#4);}}
+\pgfqkeys{/dmn/service}{split/.store in=\dmn@frac,.unknown/.code={\edef\dmn@srest{\dmn@srest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
+\def\dmn@drawservice#1#2#3#4#5{%
+  \node[dmn service,fit=#2,label={[font=\small\bfseries]above:{#3}}#4] (#1) {};
+  \draw[thick,draw=dmn@draw] ($(#1.north west)!#5!(#1.south west)$) -- ($(#1.north east)!#5!(#1.south east)$);}
+\ExplSyntaxOn
+\cs_new_protected:Npn \dmn_stage_service:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \exp_args:NnV \ModelTeXStageGroup {#1} \l_tmpa_tl {#3}
+  }
+\cs_new_eq:NN \dmn@stage@svc \dmn_stage_service:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\DMNService{O{} m m m}{%
+  \begingroup\def\dmn@frac{.35}\def\dmn@srest{}\pgfqkeys{/dmn/service}{#1}%
+  \xdef\dmn@g@svc{\noexpand\dmn@drawservice{#2}{\unexpanded{#3}}{\unexpanded{#4}}{\unexpanded\expandafter{\dmn@srest}}{\dmn@frac}}%
+  \endgroup
+  \ModelTeXIfCollectingTF
+    {\expandafter\dmn@stage@svc@run\expandafter{\dmn@g@svc}{#2}{#3}}%
+    {\dmn@g@svc}}
+\def\dmn@stage@svc@run#1#2#3{\dmn@stage@svc{#2}{#3}{#1}}
+\ModelTeXDefineConnectorCommand{\mtdmn@info}{dmn/information}{style={dmn information}}
+\ModelTeXDefineConnectorCommand{\mtdmn@kreq}{dmn/knowledgeRequirement}{style={dmn knowledge requirement}}
+\ModelTeXDefineConnectorCommand{\mtdmn@auth}{dmn/authority}{style={dmn authority}}
+\ModelTeXDefineConnectorCommand{\mtdmn@assoc}{dmn/association}{style={dmn association}}
+\NewDocumentCommand\DMNInformation{O{} m m}{\mtdmn@info[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNKnowledgeRequirement{O{} m m}{\mtdmn@kreq[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAuthority{O{} m m}{\mtdmn@auth[#1]{#2}{#3}{}}
+\NewDocumentCommand\DMNAssociation{O{} m m}{\mtdmn@assoc[#1]{#2}{#3}{}}
+\TableBasicDeclareStyle{dmn/table-head}{fill=dmn@tblhead,text=black,edge=dmn@draw,bold=true}
+\newif\ifdmn@firstrule
+\NewDocumentCommand\DMNTable{o m m m m}{%
+  \begingroup\IfValueT{#1}{\noindent\textbf{#1}\par\nobreak\smallskip}%
+  \global\dmn@firstruletrue
+  \TableBasicBeginRaw[raw colspec={|>{\centering\arraybackslash}p{7mm}|#3|},
+      rules=grid,head divider=double,head style=dmn/table-head]{\textbf{#2} & #4}%
+    #5%
+  \TableBasicEndRaw\endgroup}
+\newcommand*\DMNRule[2]{%
+  \ifdmn@firstrule\noalign{\global\dmn@firstrulefalse}\else\hline\fi
+  #1 & #2\\}
+\endinput
+%%
+%% End of file `modeltex-dmn.sty'.

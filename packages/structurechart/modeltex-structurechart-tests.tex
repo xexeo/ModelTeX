@@ -1,0 +1,117 @@
+%%
+%% This is file `modeltex-structurechart-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-structurechart.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-structurechart-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-structurechart.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-structurechart}
+\begin{document}
+\begin{structurechart}[name=sc-full]
+  \SCModule[at={(0,4.2)}]{root}{Manage\\Requests}
+  \SCDiamond[at={([xshift=9mm]root.south)}]{d1}
+  \SCDiamond[filled,at={([xshift=-9mm]root.south)}]{d2}
+  \SCLibrary[at={(-5.2,0)}]{lib}{Read\\Input}
+  \SCModule[at={(0,0)}]{proc}{Process\\Record}
+  \SCDataStore[at={(5.2,0)}]{store}{Audit\\Log}
+  \SCCall{d2.south west}{lib.north}
+  \SCCall{root}{proc}
+  \SCCall{d1.south east}{store.north}
+  \SCLoop{root}
+  \SCLoop[radius=11mm]{d1}{11mm}{220}{320}
+  \SCDataUp{d2.south west}{lib.north}{record}
+  \SCControlUp[pos=0.34,offset=6mm]{d2.south west}{lib.north}{EOF}
+  \SCDataDown{root}{proc}{record}
+  \SCDataUp{root}{proc}{result}
+  \SCControlDown{d1.south east}{store.north}{write flag}
+\end{structurechart}
+\typeout{SC TEST full passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{structurechart}[name=sc-invalid]
+  \SCModule[at={(0,2)}]{m1}{Module One}
+  \SCModule[at={(3,2)}]{m1}{Duplicate ID}
+  \SCCall{m1}{missing}
+  \SCDataDown{m1}{ghost}{payload}
+  \SCLoop{nowhere}
+\end{structurechart}
+\endgroup
+\typeout{SC TEST invalid passed}
+
+\begin{structurechart}[monochrome,name=sc-mono]
+  \SCModule[at={(0,3.6)}]{top}{Controller}
+  \SCDiamond[at={(top.south)}]{sw}
+  \SCLibrary[at={(-4.8,0)}]{inmod}{Read Stream}
+  \SCModule[at={(0,0)}]{core}{Transform}
+  \SCDataStore[at={(4.8,0)}]{outdb}{Master Store}
+  \SCCall{sw.south west}{inmod.north}
+  \SCCall{sw.south}{core.north}
+  \SCCall{sw.south east}{outdb.north}
+  \SCLoop{sw}
+  \SCDataUp{sw.south west}{inmod.north}{item}
+  \SCControlUp[side=left]{sw.south west}{inmod.north}{EOF}
+  \SCDataDown{sw.south}{core.north}{item}
+  \SCControlDown{sw.south}{core.north}{mode}
+  \SCDataDown{sw.south east}{outdb.north}{entry}
+  \SCDataUp{sw.south east}{outdb.north}{ack}
+\end{structurechart}
+\typeout{SC TEST monochrome passed}
+
+\begingroup
+\ModelTeXModelElement{mod-dispatch}{SCModule}{Dispatch Requests}
+\ModelTeXSetStyle{structurechart/module}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{structurechart/datadown}{draw=teal!80!black,text=teal!80!black}
+\ModelTeXSetStyle{structurechart/loop}{draw=orange!80!black}
+\begin{structurechart}[name=sc-restyle]
+  \SCModule[model=mod-dispatch,at={(0,2.6)}]{s1}{Styled Caller}
+  \SCModule[at={(0,0)}]{s2}{Styled Callee}
+  \SCCall{s1}{s2}
+  \SCDataDown{s1}{s2}{styled couple}
+  \SCLoop{s1}
+\end{structurechart}
+\endgroup
+\begin{structurechart}[name=sc-iso]
+  \SCModule[at={(0,0)}]{s1}{Isolated Module}
+\end{structurechart}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SC TEST restyle-iso passed}
+
+\begin{structurechart}[name=sc-geometry]
+  \SCModule[at={(0,3.2)}]{g1}{Coordinator}
+  \SCModule[at={(0,0)}]{g2}{Worker}
+  \ModelTeXViewPort{g1}{out}{south west}
+  \ModelTeXViewPort{g2}{in}{north west}
+  \SCCall{g1.out}{g2.in}
+  \SCDataDown[side=left,offset=5mm,pos=0.45,len=9mm,label sep=2mm]{g1.out}{g2.in}{{id, payload}}
+  \SCControlUp[side=right,offset=5mm,pos=0.55,len=9mm]{g1.out}{g2.in}{{ok, err}}
+  \SCLoop[center=g1.south,radius=8.5mm,start=215,end=325]{g1}
+\end{structurechart}
+\typeout{SC TEST geometry passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-structurechart-tests.tex'.

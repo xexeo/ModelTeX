@@ -1,0 +1,51 @@
+name: Render and inspect integrated sites
+on:
+  push:
+    branches: [migration/monorepo]
+    paths:
+      - '.github/workflows/browser-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/migration/monorepo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: migration/monorepo
+          fetch-depth: 0
+      - name: Build preview under exact ModelTeX prefix
+        run: |
+          python3 tools/import_packages.py --verify-only
+          python3 tools/build_site.py --output .build/preview/ModelTeX --preview --strict
+      - name: Chromium visual smoke test
+        run: |
+          npm install --prefix "$RUNNER_TEMP/modeltex-browser" --no-save --package-lock=false playwright-core
+          python3 -m http.server 8765 --directory .build/preview >/tmp/modeltex-http.log 2>&1 &
+          export NODE_PATH="$RUNNER_TEMP/modeltex-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          export SCREEN_DIR=/tmp/modeltex-screens
+          node tools/check_site_browser.cjs
+      - name: Compact contact sheets for manual review
+        if: always()
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          from pathlib import Path
+          import io,base64
+          files=sorted(Path('/tmp/modeltex-screens').glob('*.jpg'))
+          if files:
+              canvas=Image.new('RGB',(900,((len(files)+2)//3)*240),'#dddddd')
+              draw=ImageDraw.Draw(canvas)
+              for i,f in enumerate(files):
+                  im=Image.open(f); im.thumbnail((294,216))
+                  x,y=i%3*300,i//3*240
+                  canvas.paste(im,(x+(300-im.width)//2,y))
+                  draw.text((x+5,y+219),f.stem,fill='black')
+              out=io.BytesIO();canvas.save(out,format='JPEG',quality=70)
+              data=base64.b64encode(out.getvalue()).decode()
+              for i in range(0,len(data),8000):print('MODELTEX_CONTACT_SHEET:'+data[i:i+8000])
+          PY

@@ -1,0 +1,1186 @@
+% \iffalse meta-comment
+%
+% modeltex-sdl.dtx -- ITU-T Z.100 SDL/GR process diagrams with TikZ over modeltex-base (OMG DD 1.1)
+% Copyright (C) 2026 Geraldo Xexéo
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Run  latex modeltex-sdl.ins      to generate modeltex-sdl.sty, manual examples, and tests.
+% Run  lualatex modeltex-sdl.dtx   (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+modeltex-sdl -- ITU-T Z.100 SDL/GR process diagrams with TikZ over OMG DD 1.1 (modeltex-base)
+Copyright (C) 2026 Geraldo Xexéo
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change modeltex-sdl.dtx instead.
+
+\endpreamble
+\generate{
+  \file{modeltex-sdl.sty}{\from{modeltex-sdl.dtx}{package}}
+}
+\nopreamble
+\nopostamble
+\generate{
+  \file{modeltex-sdl-minimal.tex}{\from{modeltex-sdl.dtx}{minimal}}
+  \file{modeltex-sdl-protocol.tex}{\from{modeltex-sdl.dtx}{protocol}}
+  \file{modeltex-sdl-procedure.tex}{\from{modeltex-sdl.dtx}{procedure}}
+  \file{modeltex-sdl-monochrome.tex}{\from{modeltex-sdl.dtx}{monochrome}}
+  \file{modeltex-sdl-catalog.tex}{\from{modeltex-sdl.dtx}{catalog}}
+  \file{modeltex-sdl-tests.tex}{\from{modeltex-sdl.dtx}{test}}
+}
+\endgroup
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+  \InputIfFileExists{ts1lmr.fd}{}{}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage[english]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{modeltex-sdl}
+\EnableCrossrefs
+\setcounter{tocdepth}{2}
+\PageIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-sdl.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-sdl.sty}
+% \title{The \textsf{modeltex-sdl} Package\\\large Version \fileversion{} --- ITU-T Z.100 SDL/GR Process Diagrams for \LaTeX{} and TikZ over OMG DD 1.1}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-sdl} typesets graphical process diagrams conforming to International
+% Telecommunication Union Recommendations \textbf{ITU-T Z.100} and \textbf{ITU-T Z.101}
+% (\emph{Specification and Description Language --- Graphical Representation}, SDL/GR)
+% directly in \LaTeX{} and TikZ. Built on the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture of \textsf{modeltex-base}~v0.6.5+,
+% the package defines normative PGF/TikZ geometries for Start capsules, State rounded
+% rectangles, concave V-notch Signal Inputs, convex pentagon Signal Outputs, slanted
+% Save parallelograms, Task/Timer boxes, Decision diamonds, double-sidebar Procedure Calls,
+% dashed-inset Create Request boxes, Stop \textsf{X} terminators, and framed Process
+% containers. Scoped \cs{ModelTeXSetStyle} overrides, strict black-and-white
+% \texttt{monochrome} output, orthogonal routing (\texttt{route=ortho}), and dual-engine
+% verification operate identically under pdf\LaTeX{} and Lua\LaTeX{}.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction to the Package}
+%
+% \section{Problem Statement and ITU-T Z.100 SDL/GR Scope}
+% Communicating reactive systems, telecommunication protocols, and embedded controllers
+% behave as \emph{Extended Finite State Machines (EFSMs)} that exchange asynchronous
+% signals, manage timers, save deferred inputs, invoke procedures, and spawn concurrent
+% processes. International Telecommunication Union Recommendations \textbf{ITU-T Z.100}
+% (\emph{Overview of SDL-2010}) and \textbf{ITU-T Z.101} (\emph{Basic SDL-2010}) standardize
+% the graphical representation \textbf{SDL/GR} to express this behavior unambiguously.
+%
+% \textsf{modeltex-sdl} solves the authoring problem for technical papers, theses, and
+% protocol specifications by mapping normative SDL/GR constructs directly onto declarative
+% \LaTeX{} macros:
+% \begin{enumerate}
+%   \item \textbf{Control and Wait States:} Capsule Start (\cs{SDLStart}), rounded-corner
+%     State (\cs{SDLState}, supporting state lists and the asterisk wildcard \texttt{*}),
+%     and the normative \textsf{X}-cross Stop terminator (\cs{SDLStop}).
+%   \item \textbf{Asynchronous Signal Interface:} Concave inward V-notch Signal Input
+%     (\cs{SDLInput}), convex outward V-point Signal Output (\cs{SDLOutput}), and slanted
+%     parallelogram Save queue deferral (\cs{SDLSave}).
+%   \item \textbf{Actions, Branching, and Process Structuring:} Sharp-cornered Task and
+%     Timer boxes (\cs{SDLTask}), Decision diamonds (\cs{SDLDecision}), double-sidebar
+%     Procedure Calls (\cs{SDLCall}), dashed-inset Create Requests (\cs{SDLCreate}), and
+%     outer Process frames (\cs{SDLProcess}).
+%   \item \textbf{Transition Routing:} Directed transition flows (\cs{SDLFlow}) and
+%     orthogonal state-to-input/save attachments (\cs{SDLBranch}) with white-pill answer
+%     labels and automatic orthogonal routing (\texttt{route=ortho}).
+% \end{enumerate}
+%
+% \section{Distinction from ISO 5807 Flowcharts and Classical Automata}
+% Although SDL/GR borrows the rectangular action box and decision diamond from flowcharting,
+% its semantics differ fundamentally from both \textbf{ISO~5807 flowcharts}
+% (\textsf{modeltex-flowchart}) and classical \textbf{finite automata}:
+%
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}lXXX@{}}
+%   \toprule
+%   \textbf{Dimension} & \textbf{ISO 5807 Flowchart} & \textbf{Classical Automaton} & \textbf{ITU-T Z.100 SDL/GR} \\
+%   \midrule
+%   \textbf{Execution model} & Sequential single-pass routine control flow. & Synchronous transition graph over an input alphabet. & Asynchronous communicating EFSM with an implicit FIFO input queue. \\
+%   \textbf{Persistent wait states} & Absent; execution proceeds step-by-step until termination. & Primary circles with no internal procedural body. & Explicit rounded \cs{SDLState} boxes waiting for signals or timers. \\
+%   \textbf{Signal I/O \& deferral} & Generic media/I/O parallelograms; no queue deferral. & Labels on transition arcs only. & Concave \cs{SDLInput}, convex \cs{SDLOutput}, and \cs{SDLSave} deferral boxes. \\
+%   \textbf{Procedures \& concurrency} & Subroutine call (\cs{FlowPredefined}) and parallel bar. & Not natively modeled in flat automata. & Double-sidebar \cs{SDLCall}, dynamic \cs{SDLCreate}, and \cs{SDLProcess} frames. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{OMG Diagram Definition 1.1 Division of Responsibilities}
+% \textsf{modeltex-sdl} builds strictly on the OMG~DD~1.1 boundary provided by
+% \textsf{modeltex-base}~v0.6.5+ without reimplementing deferred validation, coordinate
+% storage, or endpoint checking:
+%
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}lXX@{}}
+%   \toprule
+%   \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base} (Shared Core)} & \textbf{\textsf{modeltex-sdl} (Notation)} \\
+%   \midrule
+%   \textbf{Domain Model} & Tracks \cs{ModelTeXModelElement} and validates \texttt{model=} bindings. & Represents SDL processes, procedures, states, signals, and transitions. \\
+%   \textbf{DC (Common)} & Provides \texttt{at=}, \texttt{bounds=\{x,y,w,h\}}, and \texttt{waypoints=}. & Supplies normative SDL/GR proportions, V-notch/V-point depths, and padding. \\
+%   \textbf{DI (Interchange)} & Owns \texttt{modeltexdiagram}, deferred validation, ports, groups, and layout hooks. & Declares \texttt{sdl/process} and \texttt{sdl/procedure} kinds and validates process frames. \\
+%   \textbf{DG (Graphics)} & Owns scoped \texttt{Style}/\texttt{Marker} registries, routes, and edge labels. & Defines custom PGF shapes (Input, Output, Save, Stop), decorations, and \texttt{route=ortho}. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{Installation and Build Pipeline}
+% Run \texttt{latex modeltex-sdl.ins} to extract \texttt{modeltex-sdl.sty}, the manual
+% example snippets, and the standalone verification suite \texttt{modeltex-sdl-tests.tex}.
+% Include both \textsf{modeltex-sdl} and \textsf{modeltex-base} on \texttt{TEXINPUTS}
+% when compiling outside a local TDS tree. The package compiles identically under
+% pdf\LaTeX{} and Lua\LaTeX{} under LPPL~1.3c or later.
+%
+% \clearpage
+% \part{Introduction to ITU-T Z.100 SDL/GR Models and Examples}
+%
+% \section{Minimal SDL/GR Process Transition}
+% The \texttt{sdldiagram} environment wraps \texttt{modeltexdiagram} so forward references
+% between states, inputs, and transitions resolve cleanly. In the minimal example below,
+% line~2 stages the initial transition from \texttt{start} to \texttt{idle} before any
+% node is declared; lines~3--8 declare a Start capsule, State, concave Signal Input,
+% Task, convex Signal Output, and final State.
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-sdl-minimal.tex}
+% \begin{center}\diagramfit{\input{modeltex-sdl-minimal.tex}}\end{center}
+%
+% \section{Complete Protocol EFSM Inside an \cs{SDLProcess} Frame}
+% Real telecommunication protocols handle connection setup, timer management
+% (\texttt{SET}/\texttt{RESET}), signal deferral (\cs{SDLSave}), and timeout recovery.
+% The diagram below frames the entire \texttt{TransportEndpoint} EFSM inside \cs{SDLProcess}
+% and uses \cs{SDLBranch} to attach concave \cs{SDLInput} and slanted \cs{SDLSave} symbols
+% orthogonally below each persistent state.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-sdl-protocol.tex}
+% \begin{center}\diagramfit{\input{modeltex-sdl-protocol.tex}}\end{center}
+%
+% \section{Decisions, Procedure Calls, Process Creation, and Stop}
+% Structured SDL processes delegate validation to procedures (\cs{SDLCall}), branch on
+% Boolean or relational guards (\cs{SDLDecision}) with white-pill labels on
+% \texttt{route=ortho} transitions, spawn worker processes (\cs{SDLCreate}), and terminate
+% execution with the normative \textsf{X}-cross (\cs{SDLStop}).
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-sdl-procedure.tex}
+% \begin{center}\diagramfit{\input{modeltex-sdl-procedure.tex}}\end{center}
+%
+% \section{Monochrome (Pure Black-and-White) and Scoped Styling}
+% Passing \texttt{monochrome} to \texttt{sdldiagram} enforces strict black-and-white
+% output (\texttt{fill=white, draw=black, text=black}) across every node, process frame,
+% connector, and label pill with zero colored inks, preserving print legibility via the
+% distinct SDL/GR geometries alone.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-sdl-monochrome.tex}
+% \begin{center}\diagramfit{\input{modeltex-sdl-monochrome.tex}}\end{center}
+%
+% \section{Complete ITU-T Z.100 SDL/GR Symbol Reference Sheet}
+% The catalog below displays all ten node symbols together inside an \cs{SDLProcess} frame.
+%
+% \begin{center}\diagramfit{\input{modeltex-sdl-catalog.tex}}\end{center}
+%
+% \clearpage
+% \part{Reference Manual and Verification}
+%
+% \section{Environment, Diagram Kinds, and Styling Scope}
+% \begin{description}
+%   \item[] \DescribeEnv{sdldiagram}\texttt{\textbackslash begin\{sdldiagram\}[keys] \dots \textbackslash end\{sdldiagram\}}\par
+%     Opens a scoped OMG~DD~1.1 \texttt{modeltexdiagram}. Supported keys:
+%     \begin{itemize}
+%       \item \texttt{kind=process\textbar{}procedure} (maps to \texttt{sdl/process} or
+%         \texttt{sdl/procedure}; default \texttt{process});
+%       \item \texttt{name=}\meta{title} (stored in \cs{ModelTeXDiagramName});
+%       \item \texttt{monochrome} (forces \texttt{fill=white, draw=black, text=black} on all
+%         shapes, process frames, connectors, and label pills);
+%       \item any standard TikZ picture options.
+%     \end{itemize}
+%     All color rebindings, label pill styles, and diagram registries end with the
+%     environment group.
+% \end{description}
+%
+% Global and local styling follow \textsf{modeltex-base}: \cs{ModelTeXSetStyle}\marg{role}\marg{tikz-keys}
+% overrides any registered shared style (\texttt{sdl/start}, \texttt{sdl/state},
+% \texttt{sdl/input}, \texttt{sdl/output}, \texttt{sdl/save}, \texttt{sdl/task},
+% \texttt{sdl/decision}, \texttt{sdl/call}, \texttt{sdl/create}, \texttt{sdl/stop},
+% \texttt{sdl/process}, \texttt{sdl/flow}, \texttt{sdl/branch}).
+%
+% \section{Normative ITU-T Z.100 SDL/GR Shape Commands}
+% Nine of the ten node commands share the uniform signature \texttt{\textbackslash SDLX[keys]\{id\}\{label\}}
+% and accept \texttt{at=}, \texttt{bounds=\{x,y,w,h\}}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, and arbitrary TikZ options. \cs{SDLStop} omits
+% the label argument and \cs{SDLProcess} groups declared members.
+%
+% \begin{description}
+%   \item[] \DescribeMacro{\SDLStart}\cs{SDLStart}\oarg{keys}\marg{id}\marg{label} --- Capsule/stadium start symbol (\texttt{rounded rectangle}, shared style \texttt{sdl/start}).
+%   \item[] \DescribeMacro{\SDLState}\cs{SDLState}\oarg{keys}\marg{id}\marg{label} --- Rounded-corner wait state with bold text; supports \texttt{*} and comma-separated state lists (shared style \texttt{sdl/state}).
+%   \item[] \DescribeMacro{\SDLInput}\cs{SDLInput}\oarg{keys}\marg{id}\marg{label} --- Signal reception rectangle with a concave inward V-notch on the right side (custom \texttt{sdl input shape}, shared style \texttt{sdl/input}).
+%   \item[] \DescribeMacro{\SDLOutput}\cs{SDLOutput}\oarg{keys}\marg{id}\marg{label} --- Signal emission pentagon with a convex outward V-point on the right side (custom \texttt{sdl output shape}, shared style \texttt{sdl/output}).
+%   \item[] \DescribeMacro{\SDLSave}\cs{SDLSave}\oarg{keys}\marg{id}\marg{label} --- Slanted parallelogram for deferred signal saving (custom \texttt{sdl save shape}, shared style \texttt{sdl/save}).
+%   \item[] \DescribeMacro{\SDLTask}\cs{SDLTask}\oarg{keys}\marg{id}\marg{label} --- Sharp-cornered rectangle for assignments and timer \texttt{SET}/\texttt{RESET} actions (shared style \texttt{sdl/task}).
+%   \item[] \DescribeMacro{\SDLDecision}\cs{SDLDecision}\oarg{keys}\marg{id}\marg{label} --- Decision diamond (\texttt{diamond, aspect=2.0}, shared style \texttt{sdl/decision}).
+%   \item[] \DescribeMacro{\SDLCall}\cs{SDLCall}\oarg{keys}\marg{id}\marg{label} --- Procedure call rectangle with double vertical inner sidebars via \texttt{path picture} (shared style \texttt{sdl/call}).
+%   \item[] \DescribeMacro{\SDLCreate}\cs{SDLCreate}\oarg{keys}\marg{id}\marg{label} --- Create request rectangle with a distinct dashed inner inset frame via \texttt{path picture} (shared style \texttt{sdl/create}).
+%   \item[] \DescribeMacro{\SDLStop}\cs{SDLStop}\oarg{keys}\marg{id} --- Normative SDL \textsf{X}-cross process terminator (custom \texttt{sdl stop shape}, shared style \texttt{sdl/stop}).
+%   \item[] \DescribeMacro{\SDLProcess}\cs{SDLProcess}\oarg{keys}\marg{id}\marg{title}\marg{members} --- Outer process frame staged via \cs{ModelTeXStageGroup} on the \texttt{background} layer with a top-left \texttt{process }\meta{title} header strip (shared style \texttt{sdl/process}).
+% \end{description}
+%
+% \section{Connectors and Semantic Ports}
+% \begin{description}
+%   \item[] \DescribeMacro{\SDLFlow}\cs{SDLFlow}\oarg{keys}\marg{src}\marg{dst}\marg{label}\par
+%     Directed transition flow with arrowhead \texttt{sdl/flow}. Supports
+%     \texttt{route=straight\textbar{}ortho\textbar{}curved\textbar{}hv\textbar{}vh\textbar{}hvh\textbar{}vhv},
+%     \texttt{waypoints=}, \texttt{bend=}, \texttt{turn=}, \texttt{shared style=},
+%     \texttt{end marker=}, and label keys (\texttt{label pos=}, \texttt{label at=},
+%     \texttt{label align=}). Non-empty labels render inside a crisp white pill so guards
+%     such as \texttt{true}, \texttt{false}, and \texttt{> 0} stay legible over lines.
+%   \item[] \DescribeMacro{\SDLBranch}\cs{SDLBranch}\oarg{keys}\marg{src}\marg{dst}\marg{label}\par
+%     Orthogonal state-to-input/save attachment (default \texttt{route=ortho}, undirected
+%     solid line) or labeled decision branch (pass \texttt{end marker=sdl/flow} if an
+%     arrowhead is desired).
+%   \item[] \DescribeMacro{\SDLPort}\cs{SDLPort}\marg{owner}\marg{alias}\marg{anchor}\par
+%     Delegates to \cs{ModelTeXViewPort} to declare semantic port aliases on any SDL node.
+% \end{description}
+%
+% \section{Verification and Executable Test Suite}
+% DocStrip extracts \texttt{modeltex-sdl-tests.tex} under the \texttt{test} guard. Run it
+% with \texttt{pdflatex -halt-on-error} and \texttt{lualatex -halt-on-error}. Five
+% automated tests verify the complete package contract:
+% \begin{enumerate}
+%   \item \textbf{Full SDL/GR Vocabulary and Forward References (\texttt{sdl-full-efsm}):}
+%     \emph{Setup:} Declares forward \cs{SDLFlow} and \cs{SDLPort} aliases before nodes,
+%     then exercises all 10 node symbols, \cs{SDLProcess}, \cs{SDLBranch}, \texttt{route=ortho},
+%     and \texttt{route=curved}.
+%     \emph{Expected:} Compiles cleanly and resolves all ports and shapes.
+%     \emph{Failure shows:} broken deferred staging, port lookup, or PGF shape anchors.
+%   \item \textbf{OMG DD 1.1 Invalid View Suppression (\texttt{sdl-invalid}):}
+%     \emph{Setup:} Redirects \texttt{modeltex} errors to warnings inside a local group.
+%     \emph{Execution:} Injects a duplicate ID, an unknown \cs{SDLFlow} target, an unknown
+%     \cs{SDLBranch} source, and an unknown \cs{SDLProcess} member.
+%     \emph{Expected:} Validation aborts rendering cleanly without cascading TikZ errors.
+%   \item \textbf{Pure Monochrome Mode (\texttt{sdl-monochrome}):}
+%     \emph{Execution:} Renders every SDL/GR shape, \cs{SDLProcess}, \cs{SDLFlow}, and
+%     \cs{SDLBranch} inside \texttt{\textbackslash begin\{sdldiagram\}[monochrome]}.
+%     \emph{Expected:} Compiles cleanly with pure white fills and black strokes/text.
+%   \item \textbf{OMG DD Integration, Scoped Restyling, and Isolation (\texttt{sdl-omgdd-restyle-iso}):}
+%     \emph{Setup:} Registers a \cs{ModelTeXModelElement} and overrides \texttt{sdl/state}
+%     and \texttt{sdl/flow} via \cs{ModelTeXSetStyle} inside a group, placing nodes with
+%     \texttt{model=} and \texttt{bounds=}.
+%     \emph{Execution:} Asserts exact bound model ID and node $x$-coordinates within
+%     0.02\,pt, then opens an unstyled \texttt{sdldiagram} reusing IDs and a plain
+%     \texttt{tikzpicture}.
+%     \emph{Expected:} Exact bounds/model binding and zero style or state leakage.
+%   \item \textbf{Published Examples and Immediate Mode (\texttt{sdl-examples-dual}):}
+%     \emph{Execution:} Compiles all five manual example snippets plus an immediate
+%     \texttt{tikzpicture} using \cs{SDLStart}, \cs{SDLInput}, \cs{SDLOutput}, \cs{SDLSave},
+%     \cs{SDLStop}, \cs{SDLFlow}, and \cs{SDLBranch} outside \texttt{sdldiagram}.
+%     \emph{Expected:} Dual-mode rendering passes identically on pdf\LaTeX{} and Lua\LaTeX{}.
+% \end{enumerate}
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-sdl-tests.tex}
+%
+% \section{References}
+% \begin{itemize}\sloppy
+%   \item International Telecommunication Union (ITU-T). \emph{Recommendation Z.100 (06/2021):
+%     Specification and Description Language --- Overview of SDL-2010}, 2021. No DOI
+%     assigned; official recommendation at
+%     \url{https://www.itu.int/rec/T-REC-Z.100}.
+%   \item International Telecommunication Union (ITU-T). \emph{Recommendation Z.101 (06/2021):
+%     Specification and Description Language --- Basic SDL-2010}, 2021. No DOI assigned;
+%     official recommendation at \url{https://www.itu.int/rec/T-REC-Z.101}.
+%   \item Object Management Group (OMG). \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. No DOI assigned; official specification at
+%     \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \clearpage
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*minimal>
+\begin{sdldiagram}[kind=process,name=Minimal Greeting]
+  \SDLFlow{start.s}{idle.n}{}
+  \SDLStart[at={(0,5.4)}]{start}{Start}
+  \SDLState[at={(0,3.6)}]{idle}{Idle}
+  \SDLInput[at={(0,1.8)}]{in}{PingReq}
+  \SDLTask[at={(0,0.0)}]{tsk}{count := count + 1}
+  \SDLOutput[at={(0,-1.8)}]{out}{PongResp}
+  \SDLState[at={(0,-3.6)}]{done}{Idle}
+  \SDLBranch{idle.s}{in.n}{}
+  \SDLFlow{in.s}{tsk.n}{}
+  \SDLFlow{tsk.s}{out.n}{}
+  \SDLFlow{out.s}{done.n}{}
+\end{sdldiagram}
+%</minimal>
+%<*protocol>
+\begin{sdldiagram}[kind=process,name=TransportEndpoint]
+  \SDLStart[at={(0,8.0)}]{start}{Start}
+  \SDLState[at={(0,6.2)}]{idle}{Idle}
+  \SDLInput[at={(-2.6,4.2)}]{creq}{ConnectReq}
+  \SDLSave[at={(2.6,4.2)}]{savedata}{DataPDU}
+  \SDLTask[at={(-2.6,2.3)}]{settmr}{SET(T1, 5s)\\initSession()}
+  \SDLOutput[at={(-2.6,0.4)}]{ack}{ConnAck}
+  \SDLState[at={(0,-1.4)}]{conn}{Connected}
+  \SDLInput[at={(-2.6,-3.4)}]{datain}{DataPDU}
+  \SDLInput[at={(2.6,-3.4)}]{tout}{T1 (Timeout)}
+  \SDLTask[at={(-2.6,-5.3)}]{deliver}{RESET(T1)\\deliverData()}
+  \SDLOutput[at={(2.6,-5.3)}]{disc}{DiscInd}
+  \SDLState[at={(-2.6,-7.2)}]{conn2}{Connected}
+  \SDLState[at={(2.6,-7.2)}]{idle2}{Idle}
+  \SDLProcess{proc}{TransportEndpoint}{start,idle,creq,savedata,settmr,ack,conn,datain,tout,deliver,disc,conn2,idle2}
+  \SDLFlow{start.s}{idle.n}{}
+  \SDLBranch{idle.s}{creq.n}{}
+  \SDLBranch{idle.s}{savedata.n}{}
+  \SDLFlow{creq.s}{settmr.n}{}
+  \SDLFlow{settmr.s}{ack.n}{}
+  \SDLFlow[route=vh]{ack.s}{conn.w}{}
+  \SDLBranch{conn.s}{datain.n}{}
+  \SDLBranch{conn.s}{tout.n}{}
+  \SDLFlow{datain.s}{deliver.n}{}
+  \SDLFlow{deliver.s}{conn2.n}{}
+  \SDLFlow{tout.s}{disc.n}{}
+  \SDLFlow{disc.s}{idle2.n}{}
+\end{sdldiagram}
+%</protocol>
+%<*procedure>
+\begin{sdldiagram}[kind=process,name=CallDispatcher]
+  \SDLStart[at={(0,7.2)}]{pstart}{Start}
+  \SDLState[at={(0,5.4)}]{wait}{Ready}
+  \SDLInput[at={(0,3.5)}]{req}{AuthRequest(id)}
+  \SDLCall[at={(0,1.6)}]{check}{VerifyToken(id)}
+  \SDLDecision[at={(0,-0.5)}]{dec}{valid?}
+  \SDLCreate[at={(-2.7,-2.6)}]{spawn}{Worker(id)}
+  \SDLOutput[at={(-2.7,-4.5)}]{replyok}{GrantAck}
+  \SDLState[at={(-2.7,-6.4)}]{done}{Ready}
+  \SDLOutput[at={(2.7,-2.6)}]{rej}{RejectInd}
+  \SDLTask[at={(2.7,-4.5)}]{cleanup}{logFailure(id)}
+  \SDLStop[at={(2.7,-6.2)}]{halt}
+  \SDLProcess{proc}{CallDispatcher}{pstart,wait,req,check,dec,spawn,replyok,done,rej,cleanup,halt}
+  \SDLFlow{pstart.s}{wait.n}{}
+  \SDLBranch{wait.s}{req.n}{}
+  \SDLFlow{req.s}{check.n}{}
+  \SDLFlow{check.s}{dec.n}{}
+  \SDLFlow[route=hv,label pos=n,label at=0.36]{dec.w}{spawn.n}{true}
+  \SDLFlow{spawn.s}{replyok.n}{}
+  \SDLFlow{replyok.s}{done.n}{}
+  \SDLFlow[route=hv,label pos=n,label at=0.36]{dec.e}{rej.n}{false}
+  \SDLFlow{rej.s}{cleanup.n}{}
+  \SDLFlow{cleanup.s}{halt.n}{}
+\end{sdldiagram}
+%</procedure>
+%<*monochrome>
+\begin{sdldiagram}[monochrome,name=MonochromeGuard]
+  \SDLStart[at={(0,6.6)}]{s0}{Start}
+  \SDLState[at={(0,4.8)}]{st}{Active}
+  \SDLInput[at={(-2.6,2.8)}]{in1}{Msg(n)}
+  \SDLSave[at={(2.6,2.8)}]{sv}{Hold}
+  \SDLDecision[at={(-2.6,0.8)}]{dec}{$n > 0$?}
+  \SDLCall[at={(-2.6,-1.2)}]{call}{Validate(n)}
+  \SDLOutput[at={(-2.6,-3.1)}]{out}{Accept}
+  \SDLState[at={(-2.6,-5.0)}]{st2}{Active}
+  \SDLTask[at={(2.6,0.8)}]{err}{logError()}
+  \SDLStop[at={(2.6,-1.1)}]{stp}
+  \SDLProcess{p}{MonochromeGuard}{s0,st,in1,sv,dec,call,out,st2,err,stp}
+  \SDLFlow{s0.s}{st.n}{}
+  \SDLBranch{st.s}{in1.n}{}
+  \SDLBranch{st.s}{sv.n}{}
+  \SDLFlow{in1.s}{dec.n}{}
+  \SDLFlow[label pos=e]{dec.s}{call.n}{true}
+  \SDLFlow{call.s}{out.n}{}
+  \SDLFlow{out.s}{st2.n}{}
+  \SDLFlow[label pos=n]{dec.e}{err.w}{false}
+  \SDLFlow{err.s}{stp.n}{}
+\end{sdldiagram}
+%</monochrome>
+%<*catalog>
+\begin{sdldiagram}[kind=process,name=SDL/GR Symbol Sheet]
+  \SDLStart[at={(0,3.2)}]{c1}{Start}
+  \SDLState[at={(3.4,3.2)}]{c2}{State\\A, B}
+  \SDLInput[at={(6.8,3.2)}]{c3}{Input}
+  \SDLOutput[at={(10.2,3.2)}]{c4}{Output}
+  \SDLSave[at={(13.6,3.2)}]{c5}{Save}
+  \SDLTask[at={(0,1.0)}]{c6}{Task / Timer}
+  \SDLDecision[at={(3.4,1.0)}]{c7}{Decision?}
+  \SDLCall[at={(6.8,1.0)}]{c8}{Procedure}
+  \SDLCreate[at={(10.2,1.0)}]{c9}{Create}
+  \SDLStop[at={(13.6,1.0)}]{c10}
+  \SDLProcess{cat}{NormativeSymbols}{c1,c2,c3,c4,c5,c6,c7,c8,c9,c10}
+\end{sdldiagram}
+%</catalog>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-sdl}
+\ExplSyntaxOn
+\msg_new:nnn {sdl-test} {failed} {#1}
+\cs_new_protected:Npn \__sdl_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {sdl-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \SDLTestAssertModel {m m}
+  {\__sdl_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \SDLTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {sdl-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \SDLTestExpectedErrors {}
+  {
+    \msg_redirect_module:nnn {modeltex} {error} {warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Full SDL/GR vocabulary, forward references, ports, ortho and curved routing.
+\begin{sdldiagram}[kind=process,name=sdl-full]
+  \SDLFlow{st.out}{w.in}{}
+  \SDLPort{st}{out}{south}
+  \SDLPort{w}{in}{north}
+  \SDLStart[at={(0,6.5)}]{st}{Start}
+  \SDLState[at={(0,4.7)}]{w}{*}
+  \SDLInput[at={(-2.6,2.8)}]{inp}{SigA}
+  \SDLSave[at={(2.6,2.8)}]{sav}{SigB}
+  \SDLTask[at={(-2.6,0.9)}]{tsk}{SET(T1)}
+  \SDLDecision[at={(-2.6,-1.1)}]{dec}{ok?}
+  \SDLCall[at={(-2.6,-3.1)}]{cal}{Check()}
+  \SDLOutput[at={(-2.6,-5.0)}]{out}{Resp}
+  \SDLCreate[at={(2.6,-1.1)}]{cre}{Worker}
+  \SDLStop[at={(2.6,-3.1)}]{stp}
+  \SDLProcess{fullproc}{FullTest}{st,w,inp,sav,tsk,dec,cal,out,cre,stp}
+  \SDLBranch{w.s}{inp.n}{}
+  \SDLBranch{w.s}{sav.n}{}
+  \SDLFlow{inp.s}{tsk.n}{}
+  \SDLFlow{tsk.s}{dec.n}{}
+  \SDLFlow[label pos=e]{dec.s}{cal.n}{true}
+  \SDLFlow{cal.s}{out.n}{}
+  \SDLFlow[route=ortho,label pos=n]{dec.e}{cre.w}{false}
+  \SDLFlow[route=curved,bend=18]{cre.s}{stp.n}{halt}
+\end{sdldiagram}
+\typeout{SDL TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown endpoints, and unknown process member.
+\begingroup
+\SDLTestExpectedErrors
+\begin{sdldiagram}[name=sdl-invalid]
+  \SDLState[at={(0,2)}]{s1}{Idle}
+  \SDLState[at={(3,2)}]{s1}{Duplicate}
+  \SDLFlow{s1.s}{missing.n}{bad}
+  \SDLBranch{ghost.s}{s1.n}{}
+  \SDLProcess{badp}{Broken}{s1,nobody}
+\end{sdldiagram}
+\endgroup
+\typeout{SDL TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode.
+\diagramfit{\input{modeltex-sdl-monochrome.tex}}\par
+\typeout{SDL TEST monochrome passed}
+
+% Test 4: OMG DD 1.1 model=, bounds=, scoped restyling, and isolation.
+\begingroup
+\ModelTeXModelElement{dom-state}{SDLState}{WaitingAck}
+\ModelTeXSetStyle{sdl/state}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{sdl/flow}{draw=teal!80!black,text=teal!80!black}
+\begin{sdldiagram}[kind=procedure,name=sdl-dd]
+  \SDLState[model=dom-state,bounds={1,2,2.6cm,1.0cm}]{s1}{WaitAck}
+  \SDLOutput[bounds={5.5,2,2.6cm,1.0cm}]{o1}{Ping}
+  \SDLFlow[route=ortho]{s1.e}{o1.w}{send}
+  \ModelTeXViewAnnotation{%
+    \SDLTestAssertModel{s1}{dom-state}%
+    \SDLTestPosition{s1}{1cm}%
+    \SDLTestPosition{o1}{5.5cm}}
+\end{sdldiagram}
+\endgroup
+\begin{sdldiagram}[name=sdl-iso]
+  \SDLState[at={(0,0)}]{s1}{Isolated}
+\end{sdldiagram}
+\begin{tikzpicture}
+  \node[draw] (s1) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SDL TEST omgdd-iso passed}
+
+% Test 5: Published manual examples and immediate tikzpicture mode.
+\diagramfit{\input{modeltex-sdl-minimal.tex}}\par
+\diagramfit{\input{modeltex-sdl-protocol.tex}}\par
+\diagramfit{\input{modeltex-sdl-procedure.tex}}\par
+\diagramfit{\input{modeltex-sdl-catalog.tex}}\par
+\begin{tikzpicture}
+  \SDLStart[at={(0,3.2)}]{i1}{Start}
+  \SDLInput[at={(0,1.6)}]{i2}{In}
+  \SDLOutput[at={(0,0)}]{i3}{Out}
+  \SDLSave[at={(3.2,1.6)}]{i4}{Save}
+  \SDLStop[at={(3.2,0)}]{i5}
+  \SDLFlow{i1.s}{i2.n}{}
+  \SDLFlow{i2.s}{i3.n}{go}
+  \SDLBranch{i2.e}{i4.w}{}
+  \SDLFlow{i4.s}{i5.n}{}
+\end{tikzpicture}
+\typeout{SDL TEST examples-immediate passed}
+\end{document}
+%</test>
+% \fi
+%
+% \section{Implementation of \textsf{modeltex-sdl}}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Libraries, and Semantic Palette}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} (OMG~DD~1.1 core) and the TikZ shape
+% libraries required for rounded-rectangle capsules and geometric diamonds, and defines the
+% package color palette together with \cs{colorlet} aliases (\texttt{sdl@*}) so
+% \texttt{monochrome} mode can rebind every fill, border, and text color locally inside
+% \texttt{sdldiagram}.
+% \textbf{Callers:} Loaded by user documents via \verb|\usepackage{modeltex-sdl}|.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sdl}[2026/12/20 v0.1.0 ITU-T Z.100 SDL/GR process diagrams over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric,shapes.misc}
+
+\definecolor{sdlInk}{HTML}{1B2540}
+\definecolor{sdlStartFill}{HTML}{E8F8F5}  \definecolor{sdlStartDraw}{HTML}{117864}
+\definecolor{sdlStateFill}{HTML}{EFF6FF}  \definecolor{sdlStateDraw}{HTML}{1D4ED8}
+\definecolor{sdlInputFill}{HTML}{FFFFFF}  \definecolor{sdlInputDraw}{HTML}{1B2540}
+\definecolor{sdlOutputFill}{HTML}{E8F8F5} \definecolor{sdlOutputDraw}{HTML}{117864}
+\definecolor{sdlSaveFill}{HTML}{FFFBEB}   \definecolor{sdlSaveDraw}{HTML}{B45309}
+\definecolor{sdlTaskFill}{HTML}{F1F5F9}   \definecolor{sdlTaskDraw}{HTML}{334155}
+\definecolor{sdlDecFill}{HTML}{FEF3C7}    \definecolor{sdlDecDraw}{HTML}{B45309}
+\definecolor{sdlCallFill}{HTML}{EEF2FF}   \definecolor{sdlCallDraw}{HTML}{4338CA}
+\definecolor{sdlCreateFill}{HTML}{F3E8FF} \definecolor{sdlCreateDraw}{HTML}{6B21A8}
+\definecolor{sdlStopDraw}{HTML}{9F1239}
+\definecolor{sdlProcFill}{HTML}{F8FAFC}   \definecolor{sdlProcDraw}{HTML}{1B2540}
+\definecolor{sdlFlowDraw}{HTML}{1B2540}
+
+\colorlet{sdl@ink}{sdlInk}
+\colorlet{sdl@startfill}{sdlStartFill}   \colorlet{sdl@startdraw}{sdlStartDraw}
+\colorlet{sdl@statefill}{sdlStateFill}   \colorlet{sdl@statedraw}{sdlStateDraw}
+\colorlet{sdl@inputfill}{sdlInputFill}   \colorlet{sdl@inputdraw}{sdlInputDraw}
+\colorlet{sdl@outputfill}{sdlOutputFill} \colorlet{sdl@outputdraw}{sdlOutputDraw}
+\colorlet{sdl@savefill}{sdlSaveFill}     \colorlet{sdl@savedraw}{sdlSaveDraw}
+\colorlet{sdl@taskfill}{sdlTaskFill}     \colorlet{sdl@taskdraw}{sdlTaskDraw}
+\colorlet{sdl@decfill}{sdlDecFill}       \colorlet{sdl@decdraw}{sdlDecDraw}
+\colorlet{sdl@callfill}{sdlCallFill}     \colorlet{sdl@calldraw}{sdlCallDraw}
+\colorlet{sdl@createfill}{sdlCreateFill} \colorlet{sdl@createdraw}{sdlCreateDraw}
+\colorlet{sdl@stopdraw}{sdlStopDraw}
+\colorlet{sdl@procfill}{sdlProcFill}     \colorlet{sdl@procdraw}{sdlProcDraw}
+\colorlet{sdl@flowdraw}{sdlFlowDraw}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Custom Normative PGF Shapes (Input, Output, Save, Stop)}
+% \textbf{Purpose:} Defines four dedicated PGF shapes so that \texttt{fill=}, \texttt{draw=},
+% \texttt{color=}, \texttt{bounds=}, and \texttt{monochrome} overrides work natively
+% while rendering exact ITU-T~Z.100 geometries:
+% \begin{itemize}
+%   \item \texttt{sdl input shape}: rectangle with a flat left edge and a concave inward
+%     V-notch on the right side (its \texttt{east} anchor lies at the inward notch vertex,
+%     and \cs{anchorborder} computes exact ray intersections on the notch edges).
+%   \item \texttt{sdl output shape}: rectangle with a flat left edge and a convex outward
+%     V-point on the right side (its \texttt{north east} and \texttt{south east} anchors
+%     sit at the shoulder corners, and \cs{anchorborder} intersects the pointed faces).
+%   \item \texttt{sdl save shape}: rightward-leaning parallelogram for deferred signals.
+%   \item \texttt{sdl stop shape}: open \textsf{X}-cross path so \texttt{monochrome}
+%     \texttt{fill=white, draw=black} draws only the cross strokes without an outer box.
+% \end{itemize}
+%    \begin{modeltexmanualcode}
+\pgfdeclareshape{sdl input shape}{%
+  \inheritsavedanchors[from=rectangle]%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{west}%
+  \inheritanchor[from=rectangle]{north east}\inheritanchor[from=rectangle]{north west}%
+  \inheritanchor[from=rectangle]{south east}\inheritanchor[from=rectangle]{south west}%
+  \anchor{east}{%
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \southwest \pgf@ya=\pgf@y
+    \pgf@yc=0.42\pgf@yb \advance\pgf@yc by -0.42\pgf@ya
+    \ifdim\pgf@yc>4.5mm \pgf@yc=4.5mm \fi
+    \pgf@x=\pgf@xb \advance\pgf@x by -\pgf@yc
+    \pgf@y=0.5\pgf@yb \advance\pgf@y by 0.5\pgf@ya}%
+  \anchorborder{%
+    \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \southwest \pgf@xc=\pgf@x \pgf@yc=\pgf@y
+    % Compute half-width hw and half-height hh
+    \pgf@x=0.5\pgf@xb \advance\pgf@x by -0.5\pgf@xc
+    \pgf@y=0.5\pgf@yb \advance\pgf@y by -0.5\pgf@yc
+    \pgf@xc=\pgf@x \pgf@yc=\pgf@y % hw in \pgf@xc, hh in \pgf@yc
+    % Notch depth d in \pgf@xb
+    \pgf@xb=0.84\pgf@yc \ifdim\pgf@xb>4.5mm \pgf@xb=4.5mm \fi
+    \ifdim\pgf@xa>0pt
+      \pgfmathparse{abs(\pgf@ya)*\pgf@xc <= \pgf@yc*\pgf@xa ? 1 : 0}%
+      \ifnum\pgfmathresult=1
+        \pgfmathsetmacro\sdl@bt{(\pgf@xc-\pgf@xb)/(\pgf@xa - (\pgf@xb/\pgf@yc)*abs(\pgf@ya))}%
+        \pgf@x=\sdl@bt\pgf@xa \pgf@y=\sdl@bt\pgf@ya
+      \else
+        \pgfpointborderrectangle{\pgfpoint{\pgf@xa}{\pgf@ya}}{\pgfpoint{\pgf@xc}{\pgf@yc}}%
+      \fi
+    \else
+      \pgfpointborderrectangle{\pgfpoint{\pgf@xa}{\pgf@ya}}{\pgfpoint{\pgf@xc}{\pgf@yc}}%
+    \fi}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@yc=0.5\pgf@yb \advance\pgf@yc by 0.5\pgf@ya
+    \pgf@xc=0.42\pgf@yb \advance\pgf@xc by -0.42\pgf@ya
+    \ifdim\pgf@xc>4.5mm \pgf@xc=4.5mm \fi
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@yc}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{sdl output shape}{%
+  \inheritsavedanchors[from=rectangle]%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{east}%
+  \inheritanchor[from=rectangle]{west}\inheritanchor[from=rectangle]{north west}%
+  \inheritanchor[from=rectangle]{south west}%
+  \anchor{north east}{%
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \southwest \pgf@ya=\pgf@y
+    \pgf@yc=0.42\pgf@yb \advance\pgf@yc by -0.42\pgf@ya
+    \ifdim\pgf@yc>4.5mm \pgf@yc=4.5mm \fi
+    \pgf@x=\pgf@xb \advance\pgf@x by -\pgf@yc \pgf@y=\pgf@yb}%
+  \anchor{south east}{%
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \southwest \pgf@ya=\pgf@y
+    \pgf@yc=0.42\pgf@yb \advance\pgf@yc by -0.42\pgf@ya
+    \ifdim\pgf@yc>4.5mm \pgf@yc=4.5mm \fi
+    \pgf@x=\pgf@xb \advance\pgf@x by -\pgf@yc \pgf@y=\pgf@ya}%
+  \anchorborder{%
+    \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \southwest \pgf@xc=\pgf@x \pgf@yc=\pgf@y
+    \pgf@x=0.5\pgf@xb \advance\pgf@x by -0.5\pgf@xc
+    \pgf@y=0.5\pgf@yb \advance\pgf@y by -0.5\pgf@yc
+    \pgf@xc=\pgf@x \pgf@yc=\pgf@y % hw in \pgf@xc, hh in \pgf@yc
+    \pgf@xb=0.84\pgf@yc \ifdim\pgf@xb>4.5mm \pgf@xb=4.5mm \fi
+    \ifdim\pgf@xa>0pt
+      \pgfmathparse{abs(\pgf@ya)*(\pgf@xc-\pgf@xb) < \pgf@yc*\pgf@xa ? 1 : 0}%
+      \ifnum\pgfmathresult=1
+        \pgfmathsetmacro\sdl@bt{\pgf@xc/(\pgf@xa + (\pgf@xb/\pgf@yc)*abs(\pgf@ya))}%
+        \pgf@x=\sdl@bt\pgf@xa \pgf@y=\sdl@bt\pgf@ya
+      \else
+        \pgfpointborderrectangle{\pgfpoint{\pgf@xa}{\pgf@ya}}{\pgfpoint{\pgf@xc}{\pgf@yc}}%
+      \fi
+    \else
+      \pgfpointborderrectangle{\pgfpoint{\pgf@xa}{\pgf@ya}}{\pgfpoint{\pgf@xc}{\pgf@yc}}%
+    \fi}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@yc=0.5\pgf@yb \advance\pgf@yc by 0.5\pgf@ya
+    \pgf@xc=0.42\pgf@yb \advance\pgf@xc by -0.42\pgf@ya
+    \ifdim\pgf@xc>4.5mm \pgf@xc=4.5mm \fi
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yc}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{sdl save shape}{%
+  \inheritsavedanchors[from=rectangle]%
+  \inheritanchorborder[from=rectangle]%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}%
+  \anchor{west}{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@yb=\pgf@y
+    \pgf@xc=0.175\pgf@yb \advance\pgf@xc by -0.175\pgf@ya
+    \ifdim\pgf@xc>1.75mm \pgf@xc=1.75mm \fi
+    \pgf@x=\pgf@xa \advance\pgf@x by \pgf@xc
+    \pgf@y=0.5\pgf@yb \advance\pgf@y by 0.5\pgf@ya}%
+  \anchor{east}{%
+    \southwest \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@xc=0.175\pgf@yb \advance\pgf@xc by -0.175\pgf@ya
+    \ifdim\pgf@xc>1.75mm \pgf@xc=1.75mm \fi
+    \pgf@x=\pgf@xb \advance\pgf@x by -\pgf@xc
+    \pgf@y=0.5\pgf@yb \advance\pgf@y by 0.5\pgf@ya}%
+  \anchor{north west}{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@yb=\pgf@y
+    \pgf@xc=0.35\pgf@yb \advance\pgf@xc by -0.35\pgf@ya
+    \ifdim\pgf@xc>3.5mm \pgf@xc=3.5mm \fi
+    \pgf@x=\pgf@xa \advance\pgf@x by \pgf@xc \pgf@y=\pgf@yb}%
+  \inheritanchor[from=rectangle]{north east}%
+  \inheritanchor[from=rectangle]{south west}%
+  \anchor{south east}{%
+    \southwest \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@xc=0.35\pgf@yb \advance\pgf@xc by -0.35\pgf@ya
+    \ifdim\pgf@xc>3.5mm \pgf@xc=3.5mm \fi
+    \pgf@x=\pgf@xb \advance\pgf@x by -\pgf@xc \pgf@y=\pgf@ya}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@xc=0.35\pgf@yb \advance\pgf@xc by -0.35\pgf@ya
+    \ifdim\pgf@xc>3.5mm \pgf@xc=3.5mm \fi
+    \pgfpathmoveto{\pgfpoint{\pgf@xa+\pgf@xc}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb-\pgf@xc}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}%
+    \pgfpathclose}}
+
+\pgfdeclareshape{sdl stop shape}{%
+  \inheritsavedanchors[from=rectangle]%
+  \inheritanchorborder[from=rectangle]%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{east}%
+  \inheritanchor[from=rectangle]{west}\inheritanchor[from=rectangle]{north east}%
+  \inheritanchor[from=rectangle]{north west}\inheritanchor[from=rectangle]{south east}%
+  \inheritanchor[from=rectangle]{south west}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}%
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{DG TikZ Styles for All SDL/GR Elements}
+% \textbf{Purpose:} Configures explicitly prefixed TikZ styles (\texttt{sdl *}) for every
+% SDL/GR symbol, process frame, and connector. Inner decorations (\cs{SDLCall} sidebars,
+% \cs{SDLCreate} dashed-inset frame) omit hardcoded colors in \texttt{path picture} so
+% they automatically inherit the node's active stroke color under default styling,
+% \cs{ModelTeXSetStyle}, per-instance \texttt{draw=}, and \texttt{monochrome}.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  sdl base/.style={
+    modeltex node,
+    line width=0.85pt,
+    minimum width=2.65cm,
+    minimum height=0.95cm,
+    align=center,
+    inner sep=3.5pt,
+    font=\sffamily\small,
+    text=sdl@ink
+  },
+  sdl start/.style={
+    sdl base,
+    rounded rectangle,
+    minimum width=2.45cm,
+    minimum height=0.88cm,
+    draw=sdl@startdraw,
+    fill=sdl@startfill
+  },
+  sdl state/.style={
+    sdl base,
+    rectangle,
+    rounded corners=6pt,
+    font=\sffamily\small\bfseries,
+    draw=sdl@statedraw,
+    fill=sdl@statefill
+  },
+  sdl input/.style={
+    sdl base,
+    shape=sdl input shape,
+    minimum width=2.85cm,
+    inner xsep=6mm,
+    draw=sdl@inputdraw,
+    fill=sdl@inputfill
+  },
+  sdl output/.style={
+    sdl base,
+    shape=sdl output shape,
+    minimum width=2.85cm,
+    inner xsep=6mm,
+    draw=sdl@outputdraw,
+    fill=sdl@outputfill
+  },
+  sdl save/.style={
+    sdl base,
+    shape=sdl save shape,
+    minimum width=2.85cm,
+    inner xsep=5.5mm,
+    draw=sdl@savedraw,
+    fill=sdl@savefill
+  },
+  sdl task/.style={
+    sdl base,
+    rectangle,
+    sharp corners,
+    draw=sdl@taskdraw,
+    fill=sdl@taskfill
+  },
+  sdl decision/.style={
+    sdl base,
+    diamond,
+    aspect=2.0,
+    inner sep=2pt,
+    minimum width=2.65cm,
+    minimum height=1.22cm,
+    draw=sdl@decdraw,
+    fill=sdl@decfill
+  },
+  sdl call/.style={
+    sdl base,
+    rectangle,
+    sharp corners,
+    minimum width=2.85cm,
+    inner xsep=6mm,
+    draw=sdl@calldraw,
+    fill=sdl@callfill,
+    path picture={
+      \draw[sharp corners,solid,line width=0.75pt]
+        ([xshift=2.6mm]path picture bounding box.north west) --
+        ([xshift=2.6mm]path picture bounding box.south west)
+        ([xshift=-2.6mm]path picture bounding box.north east) --
+        ([xshift=-2.6mm]path picture bounding box.south east);
+    }
+  },
+  sdl create/.style={
+    sdl base,
+    rectangle,
+    sharp corners,
+    minimum width=2.85cm,
+    inner sep=6pt,
+    draw=sdl@createdraw,
+    fill=sdl@createfill,
+    path picture={
+      \draw[sharp corners,dashed,dash pattern=on 3pt off 2pt,line width=0.7pt]
+        ([xshift=2.2mm,yshift=-1.6mm]path picture bounding box.north west) rectangle
+        ([xshift=-2.2mm,yshift=1.6mm]path picture bounding box.south east);
+    }
+  },
+  sdl stop/.style={
+    modeltex node,
+    shape=sdl stop shape,
+    minimum width=8.5mm,
+    minimum height=8.5mm,
+    inner sep=0pt,
+    outer sep=0pt,
+    line width=1.45pt,
+    line cap=round,
+    draw=sdl@stopdraw,
+    fill=none,
+    text=sdl@ink
+  },
+  sdl process frame/.style={
+    draw=sdl@procdraw,
+    fill=sdl@procfill,
+    fill opacity=0.45,
+    line width=0.95pt,
+    rounded corners=2pt
+  },
+  sdl process header/.style={
+    font=\sffamily\small,
+    text=sdl@procdraw,
+    inner sep=0pt,
+    align=left
+  },
+  sdl flow/.style={
+    line width=0.8pt,
+    draw=sdl@flowdraw,
+    text=sdl@ink
+  },
+  sdl branch/.style={
+    line width=0.8pt,
+    draw=sdl@flowdraw,
+    text=sdl@ink
+  },
+  sdl label pill/.style={
+    font=\sffamily\scriptsize,
+    fill=white,
+    fill opacity=0.92,
+    text opacity=1,
+    rounded corners=2pt,
+    inner sep=1.8pt,
+    align=center
+  }
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD 1.1 Registration: Styles, Markers, Diagram Kinds, and Shape Commands}
+% \textbf{Purpose:} Registers the package's reusable DG styles (initialized empty so
+% \cs{ModelTeXSetStyle} overrides apply cleanly without clobbering defaults), the
+% transition arrowhead marker \texttt{sdl/flow}, the \texttt{sdl/process} and
+% \texttt{sdl/procedure} diagram kinds, and all 10 shape commands via
+% \cs{ModelTeXDefineShapeCommand}. \cs{SDLStop} wraps \cs{sdl@raw@stop} to omit the
+% text-label argument.
+%    \begin{modeltexmanualcode}
+\ModelTeXDeclareStyle{sdl/start}{}
+\ModelTeXDeclareStyle{sdl/state}{}
+\ModelTeXDeclareStyle{sdl/input}{}
+\ModelTeXDeclareStyle{sdl/output}{}
+\ModelTeXDeclareStyle{sdl/save}{}
+\ModelTeXDeclareStyle{sdl/task}{}
+\ModelTeXDeclareStyle{sdl/decision}{}
+\ModelTeXDeclareStyle{sdl/call}{}
+\ModelTeXDeclareStyle{sdl/create}{}
+\ModelTeXDeclareStyle{sdl/stop}{}
+\ModelTeXDeclareStyle{sdl/process}{}
+\ModelTeXDeclareStyle{sdl/flow}{}
+\ModelTeXDeclareStyle{sdl/branch}{}
+
+\ModelTeXDeclareMarker{sdl/flow}{Stealth[length=2.4mm]}
+\ModelTeXDeclareMarker{sdl/open}{Straight Barb[length=2.3mm]}
+
+\ModelTeXDeclareDiagramKind{sdl/process}{}
+\ModelTeXDeclareDiagramKind{sdl/procedure}{}
+
+\ModelTeXDefineShapeCommand\SDLStart{sdl/start}{sdl start}
+\ModelTeXDefineShapeCommand\SDLState{sdl/state}{sdl state}
+\ModelTeXDefineShapeCommand\SDLInput{sdl/input}{sdl input}
+\ModelTeXDefineShapeCommand\SDLOutput{sdl/output}{sdl output}
+\ModelTeXDefineShapeCommand\SDLSave{sdl/save}{sdl save}
+\ModelTeXDefineShapeCommand\SDLTask{sdl/task}{sdl task}
+\ModelTeXDefineShapeCommand\SDLDecision{sdl/decision}{sdl decision}
+\ModelTeXDefineShapeCommand\SDLCall{sdl/call}{sdl call}
+\ModelTeXDefineShapeCommand\SDLCreate{sdl/create}{sdl create}
+\ModelTeXDefineShapeCommand\sdl@raw@stop{sdl/stop}{sdl stop}
+\NewDocumentCommand\SDLStop{O{} m}{\sdl@raw@stop[#1]{#2}{}}
+\ModelTeXDefineConnectorCommand{\sdl@raw@flow}{sdl/flow}{style={sdl flow},end marker=sdl/flow}
+\ModelTeXDefineConnectorCommand{\sdl@raw@branch}{sdl/branch}{style={sdl branch},arrows={-}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{sdldiagram} Environment and Monochrome Scoping}
+% \textbf{Purpose:} Provides \texttt{sdldiagram} over \texttt{modeltexdiagram} inside a
+% local \TeX{} group. Translates \texttt{kind=process\textbar{}procedure} into
+% \texttt{sdl/*}, sets \texttt{modeltex label} to render crisp white-pill edge labels, and
+% rebinds every \texttt{sdl@*} color alias to \texttt{white} or \texttt{black} when
+% \texttt{monochrome} is active while forwarding \texttt{monochrome} to \textsf{modeltex-base}.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__sdl_kind_tl
+\tl_new:N \l__sdl_name_tl
+\tl_new:N \l__sdl_rest_tl
+\int_new:N \l__sdl_mono_int
+\bool_new:N \l__sdl_in_diag_bool
+\pgfqkeys{/sdl/env}{%
+  kind/.code={\tl_set:Nn \l__sdl_kind_tl {#1}},
+  name/.code={\tl_set:Nn \l__sdl_name_tl {#1}},
+  monochrome/.code={%
+    \int_set:Nn \l__sdl_mono_int {1}
+    \colorlet{sdl@ink}{black}
+    \colorlet{sdl@startfill}{white}\colorlet{sdl@startdraw}{black}
+    \colorlet{sdl@statefill}{white}\colorlet{sdl@statedraw}{black}
+    \colorlet{sdl@inputfill}{white}\colorlet{sdl@inputdraw}{black}
+    \colorlet{sdl@outputfill}{white}\colorlet{sdl@outputdraw}{black}
+    \colorlet{sdl@savefill}{white}\colorlet{sdl@savedraw}{black}
+    \colorlet{sdl@taskfill}{white}\colorlet{sdl@taskdraw}{black}
+    \colorlet{sdl@decfill}{white}\colorlet{sdl@decdraw}{black}
+    \colorlet{sdl@callfill}{white}\colorlet{sdl@calldraw}{black}
+    \colorlet{sdl@createfill}{white}\colorlet{sdl@createdraw}{black}
+    \colorlet{sdl@stopdraw}{black}
+    \colorlet{sdl@procfill}{white}\colorlet{sdl@procdraw}{black}
+    \colorlet{sdl@flowdraw}{black}
+    \tl_put_right:Nn \l__sdl_rest_tl {,monochrome}},
+  .unknown/.code={\modeltex@appendopt\l__sdl_rest_tl{#1}}}
+\NewDocumentEnvironment{sdldiagram}{O{}}
+  {
+    \group_begin:
+    \bool_set_true:N \l__sdl_in_diag_bool
+    \tl_set:Nn \l__sdl_kind_tl {process}
+    \tl_clear:N \l__sdl_name_tl
+    \tl_clear:N \l__sdl_rest_tl
+    \int_zero:N \l__sdl_mono_int
+    \pgfqkeys{/sdl/env}{#1}
+    \int_compare:nNnTF {\l__sdl_mono_int} = {1}
+      {\tikzset{modeltex~label/.append~style={sdl~label~pill,fill=white,fill~opacity=1,text=black}}}
+      {\tikzset{modeltex~label/.append~style={sdl~label~pill}}}
+    \use:e
+      {
+        \exp_not:N \begin{modeltexdiagram}[
+          kind=sdl/\exp_not:V \l__sdl_kind_tl,
+          name={\exp_not:V \l__sdl_name_tl}
+          \exp_not:V \l__sdl_rest_tl]
+      }
+  }
+  {\end{modeltexdiagram}\group_end:}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Process Frame Container (\cs{SDLProcess}) and Semantic Ports (\cs{SDLPort})}
+% \textbf{Purpose:} Implements \cs{SDLProcess}\oarg{opts}\marg{id}\marg{title}\marg{members}
+% on top of \cs{ModelTeXStageGroup} so member IDs are validated during OMG~DD Phase~1 before
+% rendering. On the \texttt{background} layer, an inner padding fit box surrounds all
+% members and extends upward by \texttt{8.5mm} to form a dedicated header strip displaying
+% \textbf{process}~\meta{title} in the top-left corner without ever overlapping internal
+% symbols. \cs{SDLPort} delegates to \cs{ModelTeXViewPort}.
+%    \begin{modeltexmanualcode}
+\tl_new:N \l__sdl_proc_shared_tl
+\tl_new:N \l__sdl_proc_opts_tl
+\tl_new:N \l__sdl_proc_fit_tl
+\pgfqkeys{/sdl/process}{%
+  shared~style/.code={\tl_set:Nn \l__sdl_proc_shared_tl {#1}},
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\l__sdl_proc_opts_tl{#1}}}
+\cs_new_protected:Npn \__sdl_render_process:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \tl_set:Nn \l__sdl_proc_shared_tl {sdl/process}
+      \tl_clear:N \l__sdl_proc_opts_tl
+      \pgfqkeys{/sdl/process}{#1}
+      \edef\sdl@pshkey{\l__sdl_proc_shared_tl}
+      \modeltex@resolve@shared\sdl@pshkey\sdl@pshstyle
+      \tl_clear:N \l__sdl_proc_fit_tl
+      \clist_map_inline:nn {#4} {\tl_put_right:Nn \l__sdl_proc_fit_tl {(##1)}}
+      \edef\sdl@pfopts{sdl~process~frame%
+        \ifx\sdl@pshstyle\@empty\else,\unexpanded\expandafter{\sdl@pshstyle}\fi
+        \ifnum\l__sdl_mono_int=1 ,fill=white,fill~opacity=1,draw=black,text=black\fi
+        \ifx\l__sdl_proc_opts_tl\@empty\else,\exp_not:V \l__sdl_proc_opts_tl\fi}
+      \edef\sdl@phopts{sdl~process~header%
+        \ifnum\l__sdl_mono_int=1 ,text=black\fi}
+      \begin{scope}[on~background~layer]
+        \node[inner~xsep=9mm,inner~ysep=6mm,fit/.expanded={\l__sdl_proc_fit_tl}] (#2-inner) {};
+        \coordinate (#2-toppad) at ([yshift=8.5mm]#2-inner.north~east);
+        \use:e
+          {
+            \noexpand\node[\unexpanded\expandafter{\sdl@pfopts},inner~sep=0pt,
+              fit=(#2-inner.south~west)(#2-toppad)] (#2) {};
+          }
+        \use:e
+          {
+            \noexpand\node[\unexpanded\expandafter{\sdl@phopts},anchor=north~west]
+              at ([xshift=3.5mm,yshift=-2.0mm]#2.north~west)
+              {\noexpand\textbf{process}\tl_if_blank:nF{#3}{~\exp_not:n{#3}}};
+          }
+      \end{scope}
+    \group_end:
+  }
+\NewDocumentCommand \SDLProcess {O{} m +m m}
+  {\ModelTeXStageGroup{#2}{#4}{\__sdl_render_process:nnnn {#1}{#2}{#3}{#4}}}
+\NewDocumentCommand \SDLPort {m m m}
+  {\ModelTeXViewPort{#1}{#2}{#3}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Directed Flow and Orthogonal Branch Connectors (\cs{SDLFlow}, \cs{SDLBranch})}
+% \textbf{Purpose:} Wraps \cs{ModelTeXDefineConnectorCommand} to provide \cs{SDLFlow}
+% (directed transition arrow) and \cs{SDLBranch} (orthogonal state-to-input/save attachment
+% or labeled branch). Both commands stage endpoints in Phase~1 via \cs{ModelTeXStageConnection},
+% resolve \cs{ModelTeXViewPort} aliases via \cs{ModelTeXResolveEndpoint}, and translate
+% \texttt{route=ortho} into the exact orthogonal \textsf{modeltex-base} path operator
+% (\texttt{hv}, \texttt{vh}, \texttt{hvh}, or \texttt{vhv}) matching the resolved
+% source and target anchor faces.
+%    \begin{modeltexmanualcode}
+\tl_new:N \l__sdl_conn_route_tl
+\tl_new:N \l__sdl_conn_rest_tl
+\pgfqkeys{/sdl/conn}{%
+  route/.code={\tl_set:Nn \l__sdl_conn_route_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__sdl_conn_rest_tl{#1}}}
+
+\cs_generate_variant:Nn \regex_match:nnT {nV}
+\cs_new_protected:Npn \__sdl_anchor_axis:NN #1#2
+  % Sets #1 to 'h' if endpoint #2 uses east/west face, 'v' otherwise.
+  {
+    \tl_set:Nn #1 {v}
+    \regex_match:nVT {\.(e|w|east|west)\Z} #2 {\tl_set:Nn #1 {h}}
+  }
+
+\cs_new_protected:Npn \__sdl_resolve_ortho:N #1
+  {
+    \tl_if_eq:NnT #1 {ortho}
+      {
+        \__sdl_anchor_axis:NN \l_tmpa_tl \l__sdl_src_tl
+        \__sdl_anchor_axis:NN \l_tmpb_tl \l__sdl_dst_tl
+        \tl_set:Nx \l_tmpa_tl {\l_tmpa_tl\l_tmpb_tl}
+        \str_case:VnF \l_tmpa_tl
+          {
+            {hv} {\tl_set:Nn #1 {hv}}
+            {vh} {\tl_set:Nn #1 {vh}}
+            {hh} {\tl_set:Nn #1 {hvh}}
+          }
+          {\tl_set:Nn #1 {vhv}}
+      }
+  }
+
+\tl_new:N \l__sdl_src_tl
+\tl_new:N \l__sdl_dst_tl
+\cs_new_protected:Npn \__sdl_dispatch_conn:Nnnnnn #1#2#3#4#5#6
+  % #1=rawCmd, #2=defaultRoute, #3=opts, #4=src, #5=dst, #6=label
+  {
+    \group_begin:
+      \bool_if:NF \l__sdl_in_diag_bool
+        {
+          \int_compare:nNnTF {\l__sdl_mono_int} = {1}
+            {\tikzset{modeltex~label/.append~style={sdl~label~pill,fill=white,fill~opacity=1,text=black}}}
+            {\tikzset{modeltex~label/.append~style={sdl~label~pill}}}
+        }
+      \tl_set:Nn \l__sdl_conn_route_tl {#2}
+      \tl_clear:N \l__sdl_conn_rest_tl
+      \pgfqkeys{/sdl/conn}{#3}
+      \ModelTeXResolveEndpoint \l__sdl_src_tl {#4}
+      \ModelTeXResolveEndpoint \l__sdl_dst_tl {#5}
+      \__sdl_resolve_ortho:N \l__sdl_conn_route_tl
+      \use:e
+        {
+          \exp_not:N #1 [route=\exp_not:V \l__sdl_conn_route_tl
+            \exp_not:V \l__sdl_conn_rest_tl]
+            {\exp_not:V \l__sdl_src_tl}
+            {\exp_not:V \l__sdl_dst_tl}
+            {\exp_not:n {#6}}
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand \SDLFlow {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\SDLFlow[#1]{#2}{#3}{#4}}}
+      {\__sdl_dispatch_conn:Nnnnnn \sdl@raw@flow {straight} {#1}{#2}{#3}{#4}}
+  }
+
+\NewDocumentCommand \SDLBranch {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\SDLBranch[#1]{#2}{#3}{#4}}}
+      {\__sdl_dispatch_conn:Nnnnnn \sdl@raw@branch {ortho} {#1}{#2}{#3}{#4}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+% \Finale
+\endinput

@@ -1,0 +1,1267 @@
+% \iffalse meta-comment
+%
+% modeltex-queueing.dtx -- Queueing systems and queueing network diagrams with TikZ over modeltex-base (OMG DD 1.1)
+% Copyright (C) 2026 Geraldo Xexéo
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX
+% Project Public License (LPPL), version 1.3c or later.
+% https://www.latex-project.org/lppl.txt
+%
+% Run  latex modeltex-queueing.ins      to generate modeltex-queueing.sty, manual examples, and tests.
+% Run  lualatex modeltex-queueing.dtx   (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\begingroup
+\input docstrip.tex
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+modeltex-queueing -- Queueing Systems and Queueing Network diagrams with TikZ over OMG DD 1.1 (modeltex-base)
+Copyright (C) 2026 Geraldo Xexéo
+Distributed under the LaTeX Project Public License, version 1.3c or later.
+GENERATED FILE: do not edit; change modeltex-queueing.dtx instead.
+
+\endpreamble
+\generate{
+  \file{modeltex-queueing.sty}{\from{modeltex-queueing.dtx}{package}}
+}
+\nopreamble
+\nopostamble
+\generate{
+  \file{modeltex-queueing-minimal.tex}{\from{modeltex-queueing.dtx}{minimal}}
+  \file{modeltex-queueing-jackson.tex}{\from{modeltex-queueing.dtx}{jackson}}
+  \file{modeltex-queueing-central.tex}{\from{modeltex-queueing.dtx}{central}}
+  \file{modeltex-queueing-forkjoin.tex}{\from{modeltex-queueing.dtx}{forkjoin}}
+  \file{modeltex-queueing-monochrome.tex}{\from{modeltex-queueing.dtx}{monochrome}}
+  \file{modeltex-queueing-catalog.tex}{\from{modeltex-queueing.dtx}{catalog}}
+  \file{modeltex-queueing-tests.tex}{\from{modeltex-queueing.dtx}{test}}
+}
+\endgroup
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \usepackage{textcomp}
+  \InputIfFileExists{ts1lmr.fd}{}{}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage[english]{babel}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{modeltex-queueing}
+\EnableCrossrefs
+\setcounter{tocdepth}{2}
+\PageIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DocInput{modeltex-queueing.dtx}
+  \PrintChanges
+  \PrintIndex
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-queueing.sty}
+% \title{The \textsf{modeltex-queueing} Package\\\large Version \fileversion{} --- Queueing Systems and Queueing Networks for \LaTeX{} and TikZ over OMG DD 1.1}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-queueing} typesets queueing systems and queueing network diagrams
+% following classical performance-engineering conventions (Kendall 1953; Jackson 1957;
+% Kleinrock 1975--1976) directly in \LaTeX{} and TikZ. Built on the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) architecture of
+% \textsf{modeltex-base}~v0.6.5+, the package provides dedicated PGF/TikZ geometries for
+% open-left slotted buffers (\cs{QueueBuffer}), single- and multi-server centers
+% (\cs{QueueServer}), composite $M/M/1$ and $M/M/c$ stations (\cs{QueueStation}),
+% infinite-server delay centers (\cs{QueueDelay}), arrival sources (\cs{QueueSource}),
+% departure sinks (\cs{QueueSink}), fork/join synchronization bars (\cs{QueueFork},
+% \cs{QueueJoin}), and labeled customer flow arrows (\cs{QueueFlow}). Scoped
+% \cs{ModelTeXSetStyle} overrides, strict black-and-white \texttt{monochrome} output,
+% orthogonal and curved routing, and dual-engine verification run identically under
+% pdf\LaTeX{} and Lua\LaTeX{}.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction to the Package}
+%
+% \section{Problem Statement and Queueing Network Scope}
+% Performance analysts, distributed-systems architects, and operations researchers model
+% contention for shared resources as networks of waiting lines and service centers.
+% Kendall~(1953) codified single-station arrival, service, and server-count notation
+% ($A/B/c$), Jackson~(1957) proved product-form equilibrium for open Markovian networks,
+% and Kleinrock~(1975--1976) established the standard graphical iconography: open-left
+% slotted queues feeding circular servers with probabilistic routing and feedback.
+%
+% \textsf{modeltex-queueing} replaces ad hoc TikZ coordinate wiring with declarative
+% \LaTeX{} macros organized into four functional groups:
+% \begin{enumerate}
+%   \item \textbf{Queues, Servers, and Composite Stations:} Open-left slotted buffers
+%     (\cs{QueueBuffer}) with optional discipline (\texttt{disc=}) and capacity
+%     (\texttt{cap=}) annotations, circular service centers (\cs{QueueServer}) with
+%     multi-server badges (\texttt{servers=}), and single-call composite stations
+%     (\cs{QueueStation}) with Kendall tags (\texttt{kendall=}).
+%   \item \textbf{Delay Centers and Network Terminals:} Infinite-server ($M/G/\infty$)
+%     pure delay centers (\cs{QueueDelay}) rendered with a dashed inner concentric ring,
+%     external arrival sources (\cs{QueueSource}), and external departure sinks
+%     (\cs{QueueSink}).
+%   \item \textbf{Fork-Join Synchronization:} Thin vertical synchronization bars
+%     (\cs{QueueFork} and \cs{QueueJoin}) exposing \texttt{upper east}, \texttt{lower east},
+%     \texttt{upper west}, and \texttt{lower west} anchors for parallel task splitting and
+%     barrier joining.
+%   \item \textbf{Customer Flow Connectors:} Directed flow arcs (\cs{QueueFlow}) with
+%     white-pill arrival rates ($\lambda$) and routing probabilities ($p_{ij}$), supporting
+%     \texttt{route=straight}, \texttt{route=ortho}, \texttt{route=curved},
+%     \texttt{bend left=}, \texttt{bend right=}, and explicit \texttt{waypoints=}.
+% \end{enumerate}
+%
+% \section{Distinction from Flowcharts, Markov Chains, and Petri Nets}
+% Although queueing networks share arrows and circles with general-purpose graph
+% notations, each formalism answers a different modeling question:
+%
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}lXXX@{}}
+%   \toprule
+%   \textbf{Dimension} & \textbf{ISO 5807 Flowchart} & \textbf{Markov Chain / Petri Net} & \textbf{Queueing Network} \\
+%   \midrule
+%   \textbf{Primary abstraction} & Sequential control steps and Boolean branches. & System-wide discrete state space or token markings. & Jobs contending for capacity-constrained buffers and servers. \\
+%   \textbf{Waiting semantics} & Absent; control advances immediately along arcs. & Implicit in self-loops or place capacities. & Explicit open-left slotted \cs{QueueBuffer} with FIFO/LIFO/PS discipline. \\
+%   \textbf{Arc annotations} & Condition guards (\texttt{true}/\texttt{false}). & Transition rates or firing weights. & Arrival rates ($\lambda$), routing probabilities ($p_{ij}$), and feedback ($q$). \\
+%   \textbf{Concurrency} & Parallel split bars without resource service rates. & Transitions and inhibitor arcs. & Multi-server $M/M/c$, infinite-server \cs{QueueDelay}, and \cs{QueueFork}/\cs{QueueJoin}. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{OMG Diagram Definition 1.1 Division of Responsibilities}
+% \textsf{modeltex-queueing} delegates view management, domain binding, validation, and
+% layered rendering to \textsf{modeltex-base}~v0.6.5+ without duplicating OMG~DD~1.1
+% infrastructure:
+%
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}lXX@{}}
+%   \toprule
+%   \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base} (Shared Core)} & \textbf{\textsf{modeltex-queueing} (Notation)} \\
+%   \midrule
+%   \textbf{Domain Model} & Registers \cs{ModelTeXModelElement} entries and checks \texttt{model=} bindings. & Models queues, servers, stations, delay centers, sources, sinks, and flows. \\
+%   \textbf{DC (Common)} & Provides \texttt{at=}, \texttt{bounds=\{x,y,w,h\}}, and \texttt{waypoints=}. & Supplies buffer proportions, circle radii, slot geometry, and badge offsets. \\
+%   \textbf{DI (Interchange)} & Owns \texttt{modeltexdiagram}, deferred validation, ports, and layout hooks. & Registers \texttt{queueing/network}, \texttt{queueing/open}, \texttt{queueing/closed}, and \texttt{queueing/tandem} kinds. \\
+%   \textbf{DG (Graphics)} & Owns scoped \texttt{Style}/\texttt{Marker} registries, routes, and edge labels. & Defines \texttt{queue buffer shape}, \texttt{queue station shape}, \texttt{queue sync shape}, styles, and \texttt{route=ortho}. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{Installation and Build Pipeline}
+% Run \texttt{latex modeltex-queueing.ins} to extract \texttt{modeltex-queueing.sty}, the
+% six manual example snippets, and the standalone verification suite
+% \texttt{modeltex-queueing-tests.tex}. Include both \textsf{modeltex-queueing} and
+% \textsf{modeltex-base} on \texttt{TEXINPUTS} when building outside a local TDS tree.
+% All extracted targets compile identically under pdf\LaTeX{} and Lua\LaTeX{} under
+% LPPL~1.3c or later.
+%
+% \clearpage
+% \part{Introduction to Queueing Models and Examples}
+%
+% \section{Minimal \texorpdfstring{$M/M/1$}{M/M/1} Queue with Separate Buffer and Server}
+% Separating \cs{QueueBuffer} and \cs{QueueServer} exposes the waiting line and the
+% exponential service center as distinct addressable nodes. In the minimal example below,
+% lines~2--3 stage forward flow declarations before nodes exist, lines~4--7 place the
+% arrival source, open-left FIFO buffer, server $\mu$, and departure sink, and lines~8--9
+% complete the forward pipeline.
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-queueing-minimal.tex}
+% \begin{center}\diagramfit{\input{modeltex-queueing-minimal.tex}}\end{center}
+%
+% \section{Open Jackson Network with Split Routing and Feedback}
+% An open Jackson network accepts external Poisson arrivals ($\lambda$), routes customers
+% through multiple service centers with fixed branching probabilities ($p_1, p_2$),
+% allows probabilistic feedback ($q$), and departs with probability $1-q$. The example
+% below combines composite \cs{QueueStation} nodes (Front-End $M/M/1$ and App Server
+% $M/M/c$ with \texttt{servers=3}) with an explicit \cs{QueueBuffer}--\cs{QueueServer}
+% Cache/DB branch and a curved feedback arc.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-queueing-jackson.tex}
+% \begin{center}\diagramfit{\input{modeltex-queueing-jackson.tex}}\end{center}
+%
+% \section{Closed Central-Server Computer System Model}
+% Closed central-server networks (Kleinrock~1976) model a fixed population of $K$ jobs
+% circulating between an infinite-server think-time delay center (\cs{QueueDelay}), a
+% processor-sharing CPU station (\cs{QueueStation} with \texttt{disc=PS}), and two I/O
+% disk stations. Orthogonal (\texttt{route=ortho}) and curved return arcs keep every
+% routing probability ($p_1, p_2, p_0$) legible inside white pills.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-queueing-central.tex}
+% \begin{center}\diagramfit{\input{modeltex-queueing-central.tex}}\end{center}
+%
+% \section{Fork-Join Parallel Service and Delay}
+% Fork-Join queueing systems split an arriving request into parallel subtasks via
+% \cs{QueueFork} and synchronize completion at \cs{QueueJoin}. Semantic anchors
+% \texttt{upper east}, \texttt{lower east}, \texttt{upper west}, and \texttt{lower west}
+% attach parallel branches cleanly to the vertical synchronization bars without node
+% offsets that bypass OMG~DD endpoint validation.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-queueing-forkjoin.tex}
+% \begin{center}\diagramfit{\input{modeltex-queueing-forkjoin.tex}}\end{center}
+%
+% \section{Monochrome (Pure Black-and-White) Tandem and Feedback Model}
+% Passing \texttt{monochrome} to \texttt{queueingdiagram} enforces strict black-and-white
+% output (\texttt{fill=white, draw=black, text=black}) across all buffers, servers,
+% stations, badges, connectors, and label pills with zero colored inks. Print-ready
+% monochrome figures preserve full semantic clarity through distinct geometric forms.
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-queueing-monochrome.tex}
+% \begin{center}\diagramfit{\input{modeltex-queueing-monochrome.tex}}\end{center}
+%
+% \section{Complete Queueing Symbol Reference Sheet}
+% The catalog below displays all eight normative \textsf{modeltex-queueing} node
+% commands side by side.
+%
+% \begin{center}\diagramfit{\input{modeltex-queueing-catalog.tex}}\end{center}
+%
+% \clearpage
+% \part{Reference Manual and Verification}
+%
+% \section{Environment, Diagram Kinds, and Styling Scope}
+% \begin{description}
+%   \item[] \DescribeEnv{queueingdiagram}\texttt{\textbackslash begin\{queueingdiagram\}[keys] \dots \textbackslash end\{queueingdiagram\}}\par
+%     Opens a scoped OMG~DD~1.1 \texttt{modeltexdiagram}. Supported keys:
+%     \begin{itemize}
+%       \item \texttt{kind=network\textbar{}open\textbar{}closed\textbar{}tandem} (maps to
+%         \texttt{queueing/network}, \texttt{queueing/open}, \texttt{queueing/closed}, or
+%         \texttt{queueing/tandem}; default \texttt{network});
+%       \item \texttt{name=}\meta{title} (stored in \cs{ModelTeXDiagramName});
+%       \item \texttt{monochrome} (forces \texttt{fill=white, draw=black, text=black} on all
+%         shapes, badges, connectors, and label pills);
+%       \item any standard TikZ picture options.
+%     \end{itemize}
+%     Every color rebinding, label pill style, and diagram registry entry ends with the
+%     enclosing environment group.
+% \end{description}
+%
+% Users customize package roles globally or inside a local \TeX{} group via
+% \cs{ModelTeXSetStyle}\marg{role}\marg{tikz-keys} for any registered role:
+% \texttt{queue/buffer}, \texttt{queue/server}, \texttt{queue/station},
+% \texttt{queue/delay}, \texttt{queue/source}, \texttt{queue/sink},
+% \texttt{queue/fork}, \texttt{queue/join}, and \texttt{queue/flow}.
+%
+% \section{Normative Queueing Shape Commands}
+% Six node commands follow the three-argument signature
+% \texttt{\textbackslash QueueX[keys]\{id\}\{label\}}, while \cs{QueueFork} and
+% \cs{QueueJoin} omit the label argument. All eight commands accept \texttt{at=},
+% \texttt{bounds=\{x,y,w,h\}}, \texttt{model=}, \texttt{shared style=}, \texttt{color=},
+% and arbitrary TikZ keys.
+%
+% \subsection*{Node Annotation Keys}
+% All queueing node commands share a uniform key parser supporting:
+% \begin{itemize}
+%   \item \texttt{kendall=}\meta{notation} --- places a Kendall descriptor (e.g.,
+%     \texttt{M/M/1}, \texttt{M/M/c}, \texttt{\$M/G/\textbackslash infty\$}) centered above the
+%     node;
+%   \item \texttt{disc=}\meta{discipline} --- records the queueing discipline
+%     (\texttt{FIFO}, \texttt{LIFO}, \texttt{PS}, \texttt{PRIO}) below the node;
+%   \item \texttt{cap=}\meta{capacity} --- appends buffer capacity below the node
+%     (automatically formatted as $K=\meta{capacity}$ when no \texttt{=} sign appears);
+%   \item \texttt{caption=}\meta{text} --- appends custom bottom annotation text;
+%   \item \texttt{servers=}\meta{count} --- attaches a crisp server-count pill badge
+%     ($c=\meta{count}$) on the server rim whenever \meta{count} differs from \texttt{1};
+%   \item \texttt{borderless} --- sets \texttt{draw=none, fill=none} on terminals such as
+%     \cs{QueueSource} or \cs{QueueSink};
+%   \item \texttt{horizontal} --- rotates \cs{QueueFork} or \cs{QueueJoin} into a
+%     horizontal synchronization bar.
+% \end{itemize}
+%
+% \begin{description}
+%   \item[] \DescribeMacro{\QueueBuffer}\cs{QueueBuffer}\oarg{keys}\marg{id}\marg{label} ---
+%     Open-left slotted waiting line (\texttt{queue buffer shape}, shared style
+%     \texttt{queue/buffer}). Three internal vertical slot dividers partition the buffer
+%     interior; \marg{label}, \texttt{disc=}, and \texttt{cap=} render neatly below the
+%     buffer so text never crosses slot bars.
+%   \item[] \DescribeMacro{\QueueServer}\cs{QueueServer}\oarg{keys}\marg{id}\marg{label} ---
+%     Circular service center displaying rate \marg{label} (typically $\mu$, shared style
+%     \texttt{queue/server}). Supports \texttt{servers=}\meta{c} for multi-server centers.
+%   \item[] \DescribeMacro{\QueueStation}\cs{QueueStation}\oarg{keys}\marg{id}\marg{label} ---
+%     Composite single-call queueing station (\texttt{queue station shape}, shared style
+%     \texttt{queue/station}) combining an open-left slotted buffer flush-joined to a
+%     circular server displaying \marg{label}. Supports \texttt{kendall=}, \texttt{servers=},
+%     \texttt{disc=}, and \texttt{cap=}. Exposes \texttt{west} (open buffer mouth),
+%     \texttt{east} (server exit), \texttt{north}, \texttt{south}, \texttt{server center},
+%     \texttt{server north}, \texttt{server south}, \texttt{server se}, and
+%     \texttt{server ne}.
+%   \item[] \DescribeMacro{\QueueDelay}\cs{QueueDelay}\oarg{keys}\marg{id}\marg{label} ---
+%     Infinite-server ($M/G/\infty$) pure delay center without a queue buffer, drawn as a
+%     circle with a dashed inner concentric ring (shared style \texttt{queue/delay}).
+%   \item[] \DescribeMacro{\QueueSource}\cs{QueueSource}\oarg{keys}\marg{id}\marg{label} ---
+%     External arrival source pill (shared style \texttt{queue/source}; pass
+%     \texttt{borderless} for unframed $\lambda$ labels).
+%   \item[] \DescribeMacro{\QueueSink}\cs{QueueSink}\oarg{keys}\marg{id}\marg{label} ---
+%     External departure sink pill (shared style \texttt{queue/sink}).
+%   \item[] \DescribeMacro{\QueueFork}\cs{QueueFork}\oarg{keys}\marg{id} ---
+%     Thin vertical fork synchronization bar (\texttt{queue sync shape}, shared style
+%     \texttt{queue/fork}) exposing \texttt{upper east}, \texttt{lower east},
+%     \texttt{upper west}, and \texttt{lower west}.
+%   \item[] \DescribeMacro{\QueueJoin}\cs{QueueJoin}\oarg{keys}\marg{id} ---
+%     Thin vertical join synchronization bar (\texttt{queue sync shape}, shared style
+%     \texttt{queue/join}).
+% \end{description}
+%
+% \section{Connectors and Semantic Ports}
+% \begin{description}
+%   \item[] \DescribeMacro{\QueueFlow}\cs{QueueFlow}\oarg{keys}\marg{src}\marg{dst}\marg{label}\par
+%     Directed customer flow arrow using marker \texttt{queue/flow} (shared style
+%     \texttt{queue/flow}). Supports
+%     \texttt{route=straight\textbar{}ortho\textbar{}curved\textbar{}hv\textbar{}vh\textbar{}hvh\textbar{}vhv},
+%     \texttt{bend=}\meta{deg}, \texttt{bend left=}\meta{deg},
+%     \texttt{bend right=}\meta{deg}, \texttt{turn=}, \texttt{waypoints=},
+%     \texttt{shared style=}, \texttt{start marker=}, \texttt{end marker=}, and label keys
+%     (\texttt{label pos=}, \texttt{label at=}, \texttt{label align=},
+%     \texttt{label rotate=}). Non-empty labels render inside a crisp white pill so rates
+%     and routing probabilities remain legible over crossing arcs.
+%   \item[] \DescribeMacro{\QueuePort}\cs{QueuePort}\marg{owner}\marg{alias}\marg{anchor}\par
+%     Delegates to \cs{ModelTeXViewPort} to declare semantic port aliases on any queueing node.
+% \end{description}
+%
+% \section{Verification and Executable Test Suite}
+% DocStrip extracts \texttt{modeltex-queueing-tests.tex} under the \texttt{test} guard.
+% Run it with both \texttt{pdflatex -interaction=nonstopmode -halt-on-error} and
+% \texttt{lualatex -interaction=nonstopmode -halt-on-error}. Five automated tests verify
+% the package contract:
+% \begin{enumerate}
+%   \item \textbf{Full Vocabulary and Forward References (\texttt{queue-full-network}):}
+%     \emph{Setup:} Declares forward \cs{QueueFlow} connections and \cs{QueuePort} aliases
+%     before any node exists, then places all eight shape types (\cs{QueueSource},
+%     \cs{QueueBuffer}, \cs{QueueServer}, \cs{QueueStation}, \cs{QueueDelay}, \cs{QueueFork},
+%     \cs{QueueJoin}, \cs{QueueSink}) with \texttt{kendall=}, \texttt{disc=}, \texttt{cap=},
+%     \texttt{servers=}, \texttt{route=ortho}, \texttt{bend left=}, \texttt{bend right=},
+%     and \texttt{waypoints=}.
+%     \emph{Expected:} Compiles cleanly and resolves every port and custom shape anchor.
+%     \emph{Failure shows:} broken deferred staging, port lookup, or PGF anchor definitions.
+%   \item \textbf{OMG DD 1.1 Invalid View Suppression (\texttt{queue-invalid}):}
+%     \emph{Setup:} Redirects \texttt{modeltex} errors to warnings inside a local group.
+%     \emph{Execution:} Injects a duplicate node ID, an unknown \cs{QueueFlow} target, and
+%     an unknown \cs{QueuePort} owner.
+%     \emph{Expected:} Validation aborts rendering cleanly without cascading TikZ errors.
+%     \emph{Failure shows:} missing Phase~1 validation or unguarded rendering after failure.
+%   \item \textbf{Pure Monochrome Mode (\texttt{queue-monochrome}):}
+%     \emph{Execution:} Renders the monochrome tandem-and-feedback example inside
+%     \texttt{\textbackslash begin\{queueingdiagram\}[monochrome]}.
+%     \emph{Expected:} Compiles cleanly with white fills and black strokes/text only.
+%     \emph{Failure shows:} unmapped palette aliases or hardcoded color leaks.
+%   \item \textbf{OMG DD Integration, Scoped Restyling, and Isolation (\texttt{queue-omgdd-restyle-iso}):}
+%     \emph{Setup:} Registers a \cs{ModelTeXModelElement} and overrides
+%     \texttt{queue/station} and \texttt{queue/flow} via \cs{ModelTeXSetStyle} inside a group,
+%     placing nodes with \texttt{model=} and \texttt{bounds=}.
+%     \emph{Execution:} Asserts exact bound model ID and node $x$-coordinates within
+%     0.02\,pt, then opens an unstyled \texttt{queueingdiagram} reusing IDs and a plain
+%     \texttt{tikzpicture}.
+%     \emph{Expected:} Exact bounds/model binding and zero style or state leakage.
+%     \emph{Failure shows:} broken \texttt{bounds=} sizing on custom shapes or leaky global state.
+%   \item \textbf{Published Examples and Immediate Mode (\texttt{queue-examples-dual}):}
+%     \emph{Execution:} Compiles all six manual example snippets plus an immediate
+%     \texttt{tikzpicture} exercising \cs{QueueSource}, \cs{QueueBuffer}, \cs{QueueServer},
+%     \cs{QueueStation}, \cs{QueueDelay}, \cs{QueueFork}, \cs{QueueJoin}, \cs{QueueSink},
+%     and \cs{QueueFlow} outside \texttt{queueingdiagram}.
+%     \emph{Expected:} Dual-mode rendering passes identically on pdf\LaTeX{} and Lua\LaTeX{}.
+%     \emph{Failure shows:} assumptions tied to \texttt{queueingdiagram} when used directly
+%     inside \texttt{tikzpicture}.
+% \end{enumerate}
+%
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em,breaklines=true]{modeltex-queueing-tests.tex}
+%
+% \section{References}
+% \begin{itemize}\sloppy
+%   \item Jackson, James~R. (1957). ``Networks of Waiting Lines.''
+%     \emph{Operations Research}, 5(4), 518--521.
+%     \url{https://doi.org/10.1287/opre.5.4.518}.
+%   \item Kendall, David~G. (1953). ``Stochastic Processes Occurring in the Theory of Queues
+%     and their Analysis by the Method of the Imbedded Markov Chain.''
+%     \emph{The Annals of Mathematical Statistics}, 24(3), 338--354.
+%     \url{https://doi.org/10.1214/aoms/1177728975}.
+%   \item Kleinrock, Leonard (1975--1976). \emph{Queueing Systems} (Vol.~1: \emph{Theory},
+%     1975; Vol.~2: \emph{Computer Applications}, 1976). New York: John Wiley \& Sons.
+%     (No DOI assigned.)
+%   \item Object Management Group (OMG) (2015). \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}). No DOI assigned; official specification at
+%     \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \clearpage
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*minimal>
+\begin{queueingdiagram}[kind=open,name=Minimal M/M/1 Queue]
+  \QueueFlow{arr.e}{buf.w}{$\lambda$}
+  \QueueFlow{buf.e}{srv.w}{}
+  \QueueSource[at={(0,0)}]{arr}{Arrivals}
+  \QueueBuffer[at={(2.6,0)},disc=FIFO]{buf}{}
+  \QueueServer[at={(4.4,0)}]{srv}{$\mu$}
+  \QueueSink[at={(6.8,0)}]{out}{Exit}
+  \QueueFlow{srv.e}{out.w}{}
+\end{queueingdiagram}
+%</minimal>
+%<*jackson>
+\begin{queueingdiagram}[kind=open,name=Open Jackson Network]
+  \QueueSource[at={(0,0)}]{src}{Poisson}
+  \QueueStation[at={(3.2,0)},kendall={M/M/1},disc=FIFO]{fe}{$\mu_1$}
+  \QueueStation[at={(7.6,1.65)},kendall={M/M/c},servers=3]{app}{$\mu_2$}
+  \QueueBuffer[at={(6.6,-1.65)},disc=FIFO]{dbq}{}
+  \QueueServer[at={(8.3,-1.65)},kendall={M/M/1}]{dbs}{$\mu_3$}
+  \QueueSink[at={(11.8,0)}]{sink}{Depart}
+  \QueueFlow{src.e}{fe.w}{$\lambda$}
+  \QueueFlow[route=hv,label pos=nw,label at=0.68]{fe.e}{app.w}{$p_1$}
+  \QueueFlow[route=hv,label pos=sw,label at=0.68]{fe.e}{dbq.w}{$p_2$}
+  \QueueFlow{dbq.e}{dbs.w}{}
+  \QueueFlow[route=hv,label pos=ne,label at=0.35]{app.e}{sink.w}{$1-q$}
+  \QueueFlow[route=hv,label pos=se,label at=0.35]{dbs.e}{sink.w}{$1$}
+  \QueueFlow[bend right=38,label pos=n,label at=0.5]{app.north}{fe.north west}{$q$}
+\end{queueingdiagram}
+%</jackson>
+%<*central>
+\begin{queueingdiagram}[kind=closed,name=Closed Central-Server Network]
+  \QueueDelay[at={(0,0)},caption={$M/G/\infty$}]{think}{$1/Z$}
+  \QueueStation[at={(4.4,0)},kendall={M/M/1},disc=PS]{cpu}{$\mu_0$}
+  \QueueStation[at={(8.8,1.7)},kendall={M/M/1}]{d1}{$\mu_1$}
+  \QueueStation[at={(8.8,-1.7)},kendall={M/M/1}]{d2}{$\mu_2$}
+  \QueueFlow{think.e}{cpu.w}{$K\text{ jobs}$}
+  \QueueFlow[route=hv,label pos=nw,label at=0.72]{cpu.e}{d1.w}{$p_1$}
+  \QueueFlow[route=hv,label pos=sw,label at=0.72]{cpu.e}{d2.w}{$p_2$}
+  \QueueFlow[waypoints={(10.7,1.7),(10.7,3.05),(4.4,3.05)},label pos=n,label at=0.5]{d1.e}{cpu.north}{$1$}
+  \QueueFlow[waypoints={(10.7,-1.7),(10.7,-3.05),(4.4,-3.05)},label pos=s,label at=0.5]{d2.e}{cpu.south}{$1$}
+  \QueueFlow[bend right=38,label pos=n,label at=0.5]{cpu.north west}{think.north}{$p_0$}
+\end{queueingdiagram}
+%</central>
+%<*forkjoin>
+\begin{queueingdiagram}[kind=network,name=Fork-Join Parallel Service]
+  \QueueSource[at={(0,0)}]{in}{Jobs}
+  \QueueFork[at={(2.2,0)}]{fk}
+  \QueueStation[at={(5.2,1.25)},kendall={M/M/1}]{w1}{$\mu_1$}
+  \QueueDelay[at={(5.2,-1.25)},kendall={$M/G/\infty$}]{w2}{$\mu_2$}
+  \QueueJoin[at={(8.2,0)}]{jn}
+  \QueueSink[at={(10.4,0)}]{out}{Done}
+  \QueueFlow{in.e}{fk.w}{$\lambda$}
+  \QueueFlow[route=vh]{fk.upper east}{w1.w}{}
+  \QueueFlow[route=vh]{fk.lower east}{w2.w}{}
+  \QueueFlow[route=hv]{w1.e}{jn.upper west}{}
+  \QueueFlow[route=hv]{w2.e}{jn.lower west}{}
+  \QueueFlow{jn.e}{out.w}{$\gamma$}
+\end{queueingdiagram}
+%</forkjoin>
+%<*monochrome>
+\begin{queueingdiagram}[monochrome,kind=tandem,name=Tandem and Feedback M/M/1]
+  \QueueSource[at={(0,0)}]{src}{Source}
+  \QueueBuffer[at={(2.7,0)},disc=FIFO,cap=10]{q1}{}
+  \QueueServer[at={(4.5,0)},kendall={M/M/1}]{s1}{$\mu_1$}
+  \QueueStation[at={(8.2,0)},kendall={M/M/1},disc=FIFO]{s2}{$\mu_2$}
+  \QueueSink[at={(11.8,0)}]{snk}{Sink}
+  \QueueFlow{src.e}{q1.w}{$\lambda$}
+  \QueueFlow{q1.e}{s1.w}{}
+  \QueueFlow{s1.e}{s2.w}{$1$}
+  \QueueFlow{s2.e}{snk.w}{$1-q$}
+  \QueueFlow[waypoints={(9.8,0),(9.8,1.55),(1.99,1.55)},label pos=n,label at=0.5]{s2.e}{q1.north west}{$q$}
+\end{queueingdiagram}
+%</monochrome>
+%<*catalog>
+\begin{queueingdiagram}[kind=network,name=Queueing Symbol Sheet]
+  \QueueSource[at={(0,2.2)}]{c1}{Source}
+  \QueueBuffer[at={(2.8,2.2)},disc=FIFO,cap=K]{c2}{}
+  \QueueServer[at={(5.6,2.2)},servers=3]{c3}{$\mu$}
+  \QueueStation[at={(8.8,2.2)},kendall={M/M/c},servers=c]{c4}{$\mu$}
+  \QueueDelay[at={(0,-0.4)},kendall={$M/G/\infty$}]{c5}{IS}
+  \QueueFork[at={(2.8,-0.4)},caption=Fork]{c6}
+  \QueueJoin[at={(5.6,-0.4)},caption=Join]{c7}
+  \QueueSink[at={(8.8,-0.4)}]{c8}{Sink}
+\end{queueingdiagram}
+%</catalog>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-queueing}
+\ExplSyntaxOn
+\msg_new:nnn {queue-test} {failed} {#1}
+\cs_new_protected:Npn \__queue_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {queue-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \QueueTestAssertModel {m m}
+  {\__queue_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \QueueTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {queue-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \QueueTestExpectedErrors {}
+  {\msg_redirect_module:nnn {modeltex} {error} {warning}}
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Full queueing vocabulary, forward references, ports, ortho, curved, and waypoints.
+\begin{queueingdiagram}[kind=network,name=queue-full]
+  \QueueFlow{src.out}{buf.in}{$\lambda$}
+  \QueuePort{src}{out}{east}
+  \QueuePort{buf}{in}{west}
+  \QueueSource[at={(0,0)}]{src}{Arr}
+  \QueueBuffer[at={(2.6,0)},disc=FIFO,cap=12]{buf}{}
+  \QueueServer[at={(4.4,0)},servers=2]{srv}{$\mu_1$}
+  \QueueFork[at={(6.4,0)}]{fk}
+  \QueueStation[at={(9.2,1.3)},kendall={M/M/1},disc=PS]{st}{$\mu_2$}
+  \QueueDelay[at={(9.2,-1.3)},kendall={$M/G/\infty$}]{dl}{IS}
+  \QueueJoin[at={(12.0,0)}]{jn}
+  \QueueSink[at={(14.2,0)}]{snk}{Exit}
+  \QueueFlow{buf.e}{srv.w}{}
+  \QueueFlow[route=ortho]{srv.e}{fk.w}{}
+  \QueueFlow[route=vh]{fk.upper east}{st.w}{$p$}
+  \QueueFlow[route=vh]{fk.lower east}{dl.w}{$1-p$}
+  \QueueFlow[route=hv]{st.e}{jn.upper west}{}
+  \QueueFlow[route=hv]{dl.e}{jn.lower west}{}
+  \QueueFlow[bend left=18]{jn.e}{snk.w}{$\gamma$}
+  \QueueFlow[bend right=35]{st.north}{buf.north}{$q$}
+\end{queueingdiagram}
+\typeout{QUEUE TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown endpoints, and unknown port owner.
+\begingroup
+\QueueTestExpectedErrors
+\begin{queueingdiagram}[name=queue-invalid]
+  \QueueStation[at={(0,0)}]{s1}{$\mu$}
+  \QueueStation[at={(3,0)}]{s1}{Duplicate}
+  \QueueFlow{s1.e}{missing.w}{bad}
+  \QueuePort{ghost}{out}{east}
+\end{queueingdiagram}
+\endgroup
+\typeout{QUEUE TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode.
+\diagramfit{\input{modeltex-queueing-monochrome.tex}}\par
+\typeout{QUEUE TEST monochrome passed}
+
+% Test 4: OMG DD 1.1 model=, bounds=, scoped restyling, and isolation.
+\begingroup
+\ModelTeXModelElement{dom-cpu}{QueueStation}{CPU}
+\ModelTeXSetStyle{queue/station}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{queue/flow}{draw=teal!80!black,text=teal!80!black}
+\begin{queueingdiagram}[kind=closed,name=queue-dd]
+  \QueueStation[model=dom-cpu,bounds={1,2,2.4cm,1.0cm}]{cpu}{$\mu_0$}
+  \QueueDelay[bounds={5.5,2,1.1cm,1.1cm}]{think}{IS}
+  \QueueFlow[route=ortho]{cpu.e}{think.w}{$p_0$}
+  \ModelTeXViewAnnotation{%
+    \QueueTestAssertModel{cpu}{dom-cpu}%
+    \QueueTestPosition{cpu}{1cm}%
+    \QueueTestPosition{think}{5.5cm}}
+\end{queueingdiagram}
+\endgroup
+\begin{queueingdiagram}[name=queue-iso]
+  \QueueStation[at={(0,0)}]{cpu}{$\mu_0$}
+\end{queueingdiagram}
+\begin{tikzpicture}
+  \node[draw] (cpu) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{QUEUE TEST omgdd-iso passed}
+
+% Test 5: Published manual examples and immediate tikzpicture mode.
+\diagramfit{\input{modeltex-queueing-minimal.tex}}\par
+\diagramfit{\input{modeltex-queueing-jackson.tex}}\par
+\diagramfit{\input{modeltex-queueing-central.tex}}\par
+\diagramfit{\input{modeltex-queueing-forkjoin.tex}}\par
+\diagramfit{\input{modeltex-queueing-catalog.tex}}\par
+\begin{tikzpicture}
+  \QueueSource[at={(0,0)}]{i1}{In}
+  \QueueBuffer[at={(2.4,0)},disc=FIFO]{i2}{}
+  \QueueServer[at={(4.1,0)}]{i3}{$\mu$}
+  \QueueStation[at={(7.0,0)},kendall={M/M/1}]{i4}{$\mu_2$}
+  \QueueDelay[at={(9.6,0)}]{i5}{IS}
+  \QueueFork[at={(11.4,0)}]{i6}
+  \QueueJoin[at={(12.6,0)}]{i7}
+  \QueueSink[at={(14.4,0)}]{i8}{Out}
+  \QueueFlow{i1.e}{i2.w}{$\lambda$}
+  \QueueFlow{i2.e}{i3.w}{}
+  \QueueFlow{i3.e}{i4.w}{}
+  \QueueFlow{i4.e}{i5.w}{}
+  \QueueFlow{i5.e}{i6.w}{}
+  \QueueFlow{i6.e}{i7.w}{}
+  \QueueFlow{i7.e}{i8.w}{}
+\end{tikzpicture}
+\typeout{QUEUE TEST examples-immediate passed}
+\end{document}
+%</test>
+% \fi
+%
+% \section{Implementation of \textsf{modeltex-queueing}}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Libraries, and Semantic Palette}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} (OMG~DD~1.1 core), \textsf{amsmath} for
+% mathematical rate subscripts and \cs{text}, and TikZ shape libraries. Defines the
+% package palette alongside \cs{colorlet} aliases (\texttt{queue@*}) so
+% \texttt{monochrome} mode rebinds every fill, border, and text color locally inside
+% \texttt{queueingdiagram}.
+% \textbf{Callers:} Loaded by user documents via \verb|\usepackage{modeltex-queueing}|.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-queueing}[2026/12/21 v0.1.0 Queueing systems and queueing networks over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/20]
+\RequirePackage{amsmath}
+\usetikzlibrary{shapes.geometric,shapes.misc}
+
+\definecolor{queueInk}{HTML}{1B2540}
+\definecolor{queueBufFill}{HTML}{EBF5FB}     \definecolor{queueBufDraw}{HTML}{1F618D}
+\definecolor{queueSrvFill}{HTML}{EBF5FB}     \definecolor{queueSrvDraw}{HTML}{1B2540}
+\definecolor{queueStatFill}{HTML}{EBF5FB}    \definecolor{queueStatDraw}{HTML}{1F618D}
+\definecolor{queueDelayFill}{HTML}{FFFBEB}   \definecolor{queueDelayDraw}{HTML}{B45309}
+\definecolor{queueTermFill}{HTML}{F8FAFC}    \definecolor{queueTermDraw}{HTML}{334155}
+\definecolor{queueSinkFill}{HTML}{FEF2F2}    \definecolor{queueSinkDraw}{HTML}{9F1239}
+\definecolor{queueSyncFill}{HTML}{1B2540}    \definecolor{queueSyncDraw}{HTML}{1B2540}
+\definecolor{queueFlowDraw}{HTML}{1B2540}
+
+\colorlet{queue@ink}{queueInk}
+\colorlet{queue@buffill}{queueBufFill}       \colorlet{queue@bufdraw}{queueBufDraw}
+\colorlet{queue@srvfill}{queueSrvFill}       \colorlet{queue@srvdraw}{queueSrvDraw}
+\colorlet{queue@statfill}{queueStatFill}     \colorlet{queue@statdraw}{queueStatDraw}
+\colorlet{queue@delayfill}{queueDelayFill}   \colorlet{queue@delaydraw}{queueDelayDraw}
+\colorlet{queue@termfill}{queueTermFill}     \colorlet{queue@termdraw}{queueTermDraw}
+\colorlet{queue@sinkfill}{queueSinkFill}     \colorlet{queue@sinkdraw}{queueSinkDraw}
+\colorlet{queue@syncfill}{queueSyncFill}     \colorlet{queue@syncdraw}{queueSyncDraw}
+\colorlet{queue@flowdraw}{queueFlowDraw}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Custom Normative PGF Shapes (Buffer, Station, Sync)}
+% \textbf{Purpose:} Defines three custom PGF shapes so \texttt{fill=}, \texttt{draw=},
+% \texttt{bounds=}, \texttt{shared style=}, and \texttt{monochrome} overrides work natively:
+% \begin{itemize}
+%   \item \texttt{queue buffer shape}: rectangle open on the left edge so arrivals enter
+%     directly into the slotted waiting line.
+%   \item \texttt{queue station shape}: composite $M/M/1$ or $M/M/c$ station uniting an
+%     open-left buffer on the left and a circular server centered at the text-box origin on
+%     the right. The \texttt{center}, \texttt{north}, and \texttt{south} anchors align with
+%     the overall bounding box, while \texttt{server center}, \texttt{server north},
+%     \texttt{server south}, \texttt{server ne}, and \texttt{server se} address the server
+%     circle directly.
+%   \item \texttt{queue sync shape}: rectangular fork/join bar adding \texttt{upper east},
+%     \texttt{lower east}, \texttt{upper west}, and \texttt{lower west} anchors at
+%     $\pm 55\%$ of the half-height so parallel arcs attach cleanly away from corners.
+% \end{itemize}
+%    \begin{modeltexmanualcode}
+\newdimen\queue@tmpdim
+\pgfdeclareshape{queue buffer shape}{%
+  \inheritsavedanchors[from=rectangle]%
+  \inheritanchorborder[from=rectangle]%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{east}%
+  \inheritanchor[from=rectangle]{west}\inheritanchor[from=rectangle]{north east}%
+  \inheritanchor[from=rectangle]{north west}\inheritanchor[from=rectangle]{south east}%
+  \inheritanchor[from=rectangle]{south west}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}}}
+
+\pgfdeclareshape{queue station shape}{%
+  \savedanchor\servercenter{%
+    \pgf@x=0.5\wd\pgfnodeparttextbox
+    \pgf@y=0.5\ht\pgfnodeparttextbox
+    \advance\pgf@y by -0.5\dp\pgfnodeparttextbox}%
+  \savedanchor\northeast{%
+    \pgf@x=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xa{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@x by \pgf@xa
+    \pgf@xc=\pgf@x
+    \pgf@y=0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@ya{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@y by \pgf@ya
+    \pgf@yc=\pgf@y
+    \pgfmathveclen{\the\pgf@xc}{\the\pgf@yc}%
+    \pgfmathsetlength\pgf@xb{\pgfmathresult pt}%
+    \pgfmathsetlength\pgf@yb{0.5*(\pgfkeysvalueof{/pgf/minimum height})}%
+    \ifdim\pgf@yb>\pgf@xb \pgf@xb=\pgf@yb \fi
+    \ifdim\pgf@xb<4.6mm \pgf@xb=4.6mm \fi
+    \pgf@x=0.5\wd\pgfnodeparttextbox \advance\pgf@x by \pgf@xb
+    \pgf@y=0.5\ht\pgfnodeparttextbox \advance\pgf@y by -0.5\dp\pgfnodeparttextbox
+    \advance\pgf@y by \pgf@xb}%
+  \savedanchor\southwest{%
+    \pgf@x=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xa{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@x by \pgf@xa
+    \pgf@xc=\pgf@x
+    \pgf@y=0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@ya{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@y by \pgf@ya
+    \pgf@yc=\pgf@y
+    \pgfmathveclen{\the\pgf@xc}{\the\pgf@yc}%
+    \pgfmathsetlength\pgf@xb{\pgfmathresult pt}%
+    \pgfmathsetlength\pgf@yb{0.5*(\pgfkeysvalueof{/pgf/minimum height})}%
+    \ifdim\pgf@yb>\pgf@xb \pgf@xb=\pgf@yb \fi
+    \ifdim\pgf@xb<4.6mm \pgf@xb=4.6mm \fi
+    % Total minimum width vs 2R + default buffer width (1.10cm)
+    \pgfmathsetlength\pgf@xa{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@yc=2\pgf@xb \advance\pgf@yc by 1.10cm
+    \ifdim\pgf@xa>\pgf@yc
+      \pgf@xc=\pgf@xa \advance\pgf@xc by -2\pgf@xb
+    \else
+      \pgf@xc=1.10cm
+    \fi
+    \pgf@x=0.5\wd\pgfnodeparttextbox \advance\pgf@x by -\pgf@xb \advance\pgf@x by -\pgf@xc
+    \pgf@y=0.5\ht\pgfnodeparttextbox \advance\pgf@y by -0.5\dp\pgfnodeparttextbox
+    \advance\pgf@y by -\pgf@xb}%
+  \anchor{center}{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@x=0.5\pgf@xa \advance\pgf@x by 0.5\pgf@xb
+    \pgf@y=0.5\pgf@ya \advance\pgf@y by 0.5\pgf@yb}%
+  \anchor{north}{%
+    \southwest \pgf@xa=\pgf@x
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@x=0.5\pgf@xa \advance\pgf@x by 0.5\pgf@xb
+    \pgf@y=\pgf@yb}%
+  \anchor{south}{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x
+    \pgf@x=0.5\pgf@xa \advance\pgf@x by 0.5\pgf@xb
+    \pgf@y=\pgf@ya}%
+  \anchor{east}{%
+    \southwest \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@x=\pgf@xb
+    \pgf@y=0.5\pgf@ya \advance\pgf@y by 0.5\pgf@yb}%
+  \anchor{west}{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@yb=\pgf@y
+    \pgf@x=\pgf@xa
+    \pgf@y=0.5\pgf@ya \advance\pgf@y by 0.5\pgf@yb}%
+  \anchor{north east}{\northeast}%
+  \anchor{south west}{\southwest}%
+  \anchor{north west}{\southwest \pgf@xa=\pgf@x \northeast \pgf@x=\pgf@xa}%
+  \anchor{south east}{\northeast \pgf@xb=\pgf@x \southwest \pgf@x=\pgf@xb}%
+  \anchor{server center}{\servercenter}%
+  \anchor{server north}{\servercenter \pgf@xa=\pgf@x \northeast \pgf@x=\pgf@xa}%
+  \anchor{server south}{\servercenter \pgf@xa=\pgf@x \southwest \pgf@x=\pgf@xa}%
+  \anchor{server ne}{%
+    \northeast \pgf@yb=\pgf@y \southwest \pgf@ya=\pgf@y
+    \pgf@yc=0.5\pgf@yb \advance\pgf@yc by -0.5\pgf@ya
+    \servercenter \advance\pgf@x by 0.7071\pgf@yc \advance\pgf@y by 0.7071\pgf@yc}%
+  \anchor{server se}{%
+    \northeast \pgf@yb=\pgf@y \southwest \pgf@ya=\pgf@y
+    \pgf@yc=0.5\pgf@yb \advance\pgf@yc by -0.5\pgf@ya
+    \servercenter \advance\pgf@x by 0.7071\pgf@yc \advance\pgf@y by -0.7071\pgf@yc}%
+  \anchorborder{%
+    \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \southwest \pgf@xc=\pgf@x \pgf@yc=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgf@x=0.5\pgf@xb \advance\pgf@x by -0.5\pgf@xc
+    \pgf@y=0.5\pgf@yb \advance\pgf@y by -0.5\pgf@yc
+    \pgfpointborderrectangle{\pgfpoint{\pgf@xa}{\pgf@ya}}{\pgfpoint{\pgf@x}{\pgf@y}}%
+    \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \pgf@x=0.5\pgf@xc \advance\pgf@x by 0.5\pgf@xb \advance\pgf@x by \pgf@xa
+    \pgf@y=0.5\pgf@yc \advance\pgf@y by 0.5\pgf@yb \advance\pgf@y by \pgf@ya}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \queue@tmpdim=0.5\pgf@yb \advance\queue@tmpdim by -0.5\pgf@ya % R
+    \pgf@xd=\pgf@xb \advance\pgf@xd by -2\queue@tmpdim % buffer right x
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xd}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xd}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@ya}}%
+    \pgfpathcircle{\servercenter}{\queue@tmpdim}}}
+
+\pgfdeclareshape{queue sync shape}{%
+  \inheritsavedanchors[from=rectangle]%
+  \inheritanchorborder[from=rectangle]%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{east}%
+  \inheritanchor[from=rectangle]{west}\inheritanchor[from=rectangle]{north east}%
+  \inheritanchor[from=rectangle]{north west}\inheritanchor[from=rectangle]{south east}%
+  \inheritanchor[from=rectangle]{south west}%
+  \anchor{upper east}{\northeast \pgf@y=0.55\pgf@y}%
+  \anchor{lower east}{\northeast \pgf@xb=\pgf@x \southwest \pgf@x=\pgf@xb \pgf@y=0.55\pgf@y}%
+  \anchor{upper west}{\southwest \pgf@xa=\pgf@x \northeast \pgf@x=\pgf@xa \pgf@y=0.55\pgf@y}%
+  \anchor{lower west}{\southwest \pgf@y=0.55\pgf@y}%
+  \backgroundpath{%
+    \southwest \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+    \northeast \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+    \pgfpathmoveto{\pgfpoint{\pgf@xa}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xb}{\pgf@yb}}%
+    \pgfpathlineto{\pgfpoint{\pgf@xa}{\pgf@yb}}%
+    \pgfpathclose}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{DG TikZ Styles and Annotation Decorators}
+% \textbf{Purpose:} Configures explicitly prefixed TikZ styles (\texttt{queue *}) for all
+% eight queueing symbols, annotation tags, server badges, and flow connectors. Slot
+% dividers and dashed delay rings omit hardcoded colors in \texttt{path picture} so they
+% automatically inherit the node's active stroke color under default styling,
+% \cs{ModelTeXSetStyle}, per-instance \texttt{draw=}, and \texttt{monochrome}.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  queue base/.style={
+    modeltex node,
+    line width=0.85pt,
+    align=center,
+    inner sep=3.5pt,
+    font=\sffamily\small,
+    text=queue@ink
+  },
+  queue buffer/.style={
+    queue base,
+    shape=queue buffer shape,
+    minimum width=1.42cm,
+    minimum height=0.84cm,
+    inner sep=2pt,
+    draw=queue@bufdraw,
+    fill=queue@buffill,
+    path picture={
+      \draw[solid,line width=0.6pt]
+        ($(path picture bounding box.south west)!0.25!(path picture bounding box.south east)$) --
+        ($(path picture bounding box.north west)!0.25!(path picture bounding box.north east)$)
+        ($(path picture bounding box.south west)!0.50!(path picture bounding box.south east)$) --
+        ($(path picture bounding box.north west)!0.50!(path picture bounding box.north east)$)
+        ($(path picture bounding box.south west)!0.75!(path picture bounding box.south east)$) --
+        ($(path picture bounding box.north west)!0.75!(path picture bounding box.north east)$);
+    }
+  },
+  queue server/.style={
+    queue base,
+    circle,
+    minimum size=0.98cm,
+    inner sep=2.5pt,
+    draw=queue@srvdraw,
+    fill=queue@srvfill
+  },
+  queue station/.style={
+    queue base,
+    shape=queue station shape,
+    minimum width=2.12cm,
+    minimum height=0.98cm,
+    inner sep=2.5pt,
+    draw=queue@statdraw,
+    fill=queue@statfill,
+    path picture={
+      \pgf@process{\pgfpointanchor{path picture bounding box}{south west}}%
+      \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+      \pgf@process{\pgfpointanchor{path picture bounding box}{north east}}%
+      \pgf@xb=\pgf@x \pgf@yb=\pgf@y
+      \pgf@yc=\pgf@yb \advance\pgf@yc by -\pgf@ya % height = 2R
+      \pgf@xc=\pgf@xb \advance\pgf@xc by -\pgf@yc % buffer right x
+      \advance\pgf@xc by -\pgf@xa % buffer width
+      \pgfsetlinewidth{0.6pt}
+      \pgfpathmoveto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@ya}}
+      \pgfpathlineto{\pgfpoint{\pgf@xa+0.25\pgf@xc}{\pgf@yb}}
+      \pgfpathmoveto{\pgfpoint{\pgf@xa+0.50\pgf@xc}{\pgf@ya}}
+      \pgfpathlineto{\pgfpoint{\pgf@xa+0.50\pgf@xc}{\pgf@yb}}
+      \pgfpathmoveto{\pgfpoint{\pgf@xa+0.75\pgf@xc}{\pgf@ya}}
+      \pgfpathlineto{\pgfpoint{\pgf@xa+0.75\pgf@xc}{\pgf@yb}}
+      \pgfusepath{stroke}
+    }
+  },
+  queue delay/.style={
+    queue base,
+    circle,
+    minimum size=1.02cm,
+    inner sep=3pt,
+    draw=queue@delaydraw,
+    fill=queue@delayfill,
+    path picture={
+      \pgf@process{\pgfpointanchor{path picture bounding box}{center}}%
+      \pgf@xa=\pgf@x \pgf@ya=\pgf@y
+      \pgf@process{\pgfpointanchor{path picture bounding box}{east}}%
+      \pgf@xb=\pgf@x \advance\pgf@xb by -\pgf@xa \advance\pgf@xb by -2.4pt
+      \pgfpathcircle{\pgfpoint{\pgf@xa}{\pgf@ya}}{\pgf@xb}
+      \pgfsetdash{{2.4pt}{1.8pt}}{0pt}
+      \pgfsetlinewidth{0.65pt}
+      \pgfusepath{stroke}
+    }
+  },
+  queue source/.style={
+    queue base,
+    rounded rectangle,
+    minimum width=1.18cm,
+    minimum height=0.66cm,
+    draw=queue@termdraw,
+    fill=queue@termfill
+  },
+  queue sink/.style={
+    queue base,
+    rounded rectangle,
+    minimum width=1.18cm,
+    minimum height=0.66cm,
+    draw=queue@sinkdraw,
+    fill=queue@sinkfill
+  },
+  queue sync/.style={
+    queue base,
+    shape=queue sync shape,
+    minimum width=2.4mm,
+    minimum height=1.55cm,
+    inner sep=0pt,
+    line width=1.05pt,
+    draw=queue@syncdraw,
+    fill=queue@syncfill
+  },
+  queue flow/.style={
+    line width=0.82pt,
+    draw=queue@flowdraw,
+    text=queue@ink
+  },
+  queue label pill/.style={
+    font=\sffamily\scriptsize,
+    fill=white,
+    fill opacity=0.94,
+    text opacity=1,
+    rounded corners=2pt,
+    inner sep=1.8pt,
+    align=center
+  },
+  queue annotation/.style={
+    draw=none,
+    fill=none,
+    font=\sffamily\scriptsize,
+    text=queue@ink,
+    inner sep=1.2pt,
+    align=center
+  },
+  queue badge/.style={
+    fill=white,
+    draw=queue@srvdraw,
+    line width=0.65pt,
+    rounded corners=2pt,
+    inner sep=1.3pt,
+    font=\sffamily\tiny\bfseries,
+    text=queue@ink
+  },
+  queue kendall tag/.style={
+    label={[queue annotation,label distance=1.5pt]above:{#1}}
+  },
+  queue bottom tag/.style={
+    label={[queue annotation,label distance=1.5pt]below:{#1}}
+  },
+  queue servers badge/.style={
+    label={[queue badge,label distance=-3.2pt,anchor=center]south east:{#1}}
+  }
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD 1.1 Registration: Styles, Markers, Diagram Kinds, and Factories}
+% \textbf{Purpose:} Registers all nine reusable DG styles, the transition arrowhead
+% \texttt{queue/flow}, the four queueing diagram kinds, and raw shape/connector commands
+% via \cs{ModelTeXDefineShapeCommand} and \cs{ModelTeXDefineConnectorCommand}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDeclareStyle{queue/buffer}{}
+\ModelTeXDeclareStyle{queue/server}{}
+\ModelTeXDeclareStyle{queue/station}{}
+\ModelTeXDeclareStyle{queue/delay}{}
+\ModelTeXDeclareStyle{queue/source}{}
+\ModelTeXDeclareStyle{queue/sink}{}
+\ModelTeXDeclareStyle{queue/fork}{}
+\ModelTeXDeclareStyle{queue/join}{}
+\ModelTeXDeclareStyle{queue/flow}{}
+
+\ModelTeXDeclareMarker{queue/flow}{Stealth[length=2.3mm]}
+
+\ModelTeXDeclareDiagramKind{queueing/network}{}
+\ModelTeXDeclareDiagramKind{queueing/open}{}
+\ModelTeXDeclareDiagramKind{queueing/closed}{}
+\ModelTeXDeclareDiagramKind{queueing/tandem}{}
+
+\ModelTeXDefineShapeCommand\queue@raw@buffer{queue/buffer}{queue buffer}
+\ModelTeXDefineShapeCommand\queue@raw@server{queue/server}{queue server}
+\ModelTeXDefineShapeCommand\queue@raw@station{queue/station}{queue station}
+\ModelTeXDefineShapeCommand\queue@raw@delay{queue/delay}{queue delay}
+\ModelTeXDefineShapeCommand\queue@raw@source{queue/source}{queue source}
+\ModelTeXDefineShapeCommand\queue@raw@sink{queue/sink}{queue sink}
+\ModelTeXDefineShapeCommand\queue@raw@fork{queue/fork}{queue sync}
+\ModelTeXDefineShapeCommand\queue@raw@join{queue/join}{queue sync}
+\ModelTeXDefineConnectorCommand{\queue@raw@flow}{queue/flow}{style={queue flow},end marker=queue/flow}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{queueingdiagram} Environment and Monochrome Scoping}
+% \textbf{Purpose:} Implements \texttt{queueingdiagram} over \texttt{modeltexdiagram} inside
+% a local \TeX{} group. Translates \texttt{kind=network\textbar{}open\textbar{}closed\textbar{}tandem}
+% into \texttt{queueing/*}, activates white-pill edge labels, and rebinds every
+% \texttt{queue@*} color alias to \texttt{white} or \texttt{black} when \texttt{monochrome}
+% is set while forwarding \texttt{monochrome} to \textsf{modeltex-base}.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__queue_kind_tl
+\tl_new:N \l__queue_name_tl
+\tl_new:N \l__queue_rest_tl
+\int_new:N \l__queue_mono_int
+\bool_new:N \l__queue_in_diag_bool
+\pgfqkeys{/queue/env}{%
+  kind/.code={\tl_set:Nn \l__queue_kind_tl {#1}},
+  name/.code={\tl_set:Nn \l__queue_name_tl {#1}},
+  monochrome/.code={%
+    \int_set:Nn \l__queue_mono_int {1}
+    \colorlet{queue@ink}{black}
+    \colorlet{queue@buffill}{white}\colorlet{queue@bufdraw}{black}
+    \colorlet{queue@srvfill}{white}\colorlet{queue@srvdraw}{black}
+    \colorlet{queue@statfill}{white}\colorlet{queue@statdraw}{black}
+    \colorlet{queue@delayfill}{white}\colorlet{queue@delaydraw}{black}
+    \colorlet{queue@termfill}{white}\colorlet{queue@termdraw}{black}
+    \colorlet{queue@sinkfill}{white}\colorlet{queue@sinkdraw}{black}
+    \colorlet{queue@syncfill}{white}\colorlet{queue@syncdraw}{black}
+    \colorlet{queue@flowdraw}{black}
+    \tl_put_right:Nn \l__queue_rest_tl {,monochrome}},
+  .unknown/.code={\modeltex@appendopt\l__queue_rest_tl{#1}}}
+\NewDocumentEnvironment{queueingdiagram}{O{}}
+  {
+    \group_begin:
+    \bool_set_true:N \l__queue_in_diag_bool
+    \tl_set:Nn \l__queue_kind_tl {network}
+    \tl_clear:N \l__queue_name_tl
+    \tl_clear:N \l__queue_rest_tl
+    \int_zero:N \l__queue_mono_int
+    \pgfqkeys{/queue/env}{#1}
+    \int_compare:nNnTF {\l__queue_mono_int} = {1}
+      {
+        \tikzset{
+          modeltex~label/.append~style={queue~label~pill,fill=white,fill~opacity=1,text=black},
+          queue~annotation/.append~style={text=black},
+          queue~badge/.append~style={fill=white,draw=black,text=black}
+        }
+      }
+      {\tikzset{modeltex~label/.append~style={queue~label~pill}}}
+    \use:e
+      {
+        \exp_not:N \begin{modeltexdiagram}[
+          kind=queueing/\exp_not:V \l__queue_kind_tl,
+          name={\exp_not:V \l__queue_name_tl}
+          \exp_not:V \l__queue_rest_tl]
+      }
+  }
+  {\end{modeltexdiagram}\group_end:}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Uniform Node Option Parser and Public Shape Commands}
+% \textbf{Purpose:} Parses queueing-specific metadata keys (\texttt{kendall=},
+% \texttt{disc=}, \texttt{cap=}, \texttt{caption=}, \texttt{servers=},
+% \texttt{borderless}, \texttt{horizontal}) in a single shared helper
+% \verb|\__queue_dispatch_node:Nnnn| and delegates to the raw
+% \cs{ModelTeXDefineShapeCommand} macros so \texttt{model=}, \texttt{bounds=},
+% \texttt{shared style=}, and \texttt{monochrome} operate uniformly across all eight
+% shapes. For \cs{QueueBuffer}, any non-empty \marg{label} moves below the buffer so text
+% never collides with the vertical slot bars.
+%    \begin{modeltexmanualcode}
+\tl_new:N \l__queue_node_kendall_tl
+\tl_new:N \l__queue_node_disc_tl
+\tl_new:N \l__queue_node_cap_tl
+\tl_new:N \l__queue_node_caption_tl
+\tl_new:N \l__queue_node_servers_tl
+\tl_new:N \l__queue_node_rest_tl
+\tl_new:N \l__queue_node_bottom_tl
+\bool_new:N \l__queue_node_horiz_bool
+\pgfqkeys{/queue/node}{%
+  kendall/.code={\tl_set:Nn \l__queue_node_kendall_tl {#1}},
+  disc/.code={\tl_set:Nn \l__queue_node_disc_tl {#1}},
+  cap/.code={\tl_set:Nn \l__queue_node_cap_tl {#1}},
+  caption/.code={\tl_set:Nn \l__queue_node_caption_tl {#1}},
+  sublabel/.code={\tl_set:Nn \l__queue_node_caption_tl {#1}},
+  servers/.code={\tl_set:Nn \l__queue_node_servers_tl {#1}},
+  borderless/.code={\tl_put_right:Nn \l__queue_node_rest_tl {,draw=none,fill=none}},
+  horizontal/.code={\bool_set_true:N \l__queue_node_horiz_bool},
+  .unknown/.code={\modeltex@appendopt\l__queue_node_rest_tl{#1}}}
+
+\cs_new_protected:Npn \__queue_append_bottom_part:n #1
+  {
+    \tl_if_empty:NF \l__queue_node_bottom_tl
+      {\tl_put_right:Nn \l__queue_node_bottom_tl {,~}}
+    \tl_put_right:Nx \l__queue_node_bottom_tl {#1}
+  }
+
+\cs_new_protected:Npn \__queue_dispatch_node:Nnnn #1#2#3#4
+  % #1=rawCmd, #2=opts, #3=id, #4=innerLabel
+  {
+    \group_begin:
+      \tl_clear:N \l__queue_node_kendall_tl
+      \tl_clear:N \l__queue_node_disc_tl
+      \tl_clear:N \l__queue_node_cap_tl
+      \tl_clear:N \l__queue_node_caption_tl
+      \tl_clear:N \l__queue_node_servers_tl
+      \tl_clear:N \l__queue_node_rest_tl
+      \tl_clear:N \l__queue_node_bottom_tl
+      \bool_set_false:N \l__queue_node_horiz_bool
+      \pgfqkeys{/queue/node}{#2}
+      \bool_if:NT \l__queue_node_horiz_bool
+        {\tl_put_right:Nn \l__queue_node_rest_tl {,minimum~width=1.55cm,minimum~height=2.4mm}}
+      \tl_if_empty:NF \l__queue_node_kendall_tl
+        {
+          \tl_put_right:Nx \l__queue_node_rest_tl
+            {,queue~kendall~tag={\exp_not:V \l__queue_node_kendall_tl}}
+        }
+      \tl_if_empty:NF \l__queue_node_servers_tl
+        {
+          \tl_if_eq:NnF \l__queue_node_servers_tl {1}
+            {
+              \tl_put_right:Nx \l__queue_node_rest_tl
+                {,queue~servers~badge={c=\exp_not:V \l__queue_node_servers_tl}}
+            }
+        }
+      \tl_if_empty:NF \l__queue_node_caption_tl
+        {\__queue_append_bottom_part:n {\exp_not:V \l__queue_node_caption_tl}}
+      \tl_if_empty:NF \l__queue_node_disc_tl
+        {\__queue_append_bottom_part:n {\exp_not:V \l__queue_node_disc_tl}}
+      \tl_if_empty:NF \l__queue_node_cap_tl
+        {
+          \tl_if_in:NnTF \l__queue_node_cap_tl {=}
+            {\__queue_append_bottom_part:n {$\exp_not:V \l__queue_node_cap_tl$}}
+            {\__queue_append_bottom_part:n {$K=\exp_not:V \l__queue_node_cap_tl$}}
+        }
+      \tl_if_empty:NF \l__queue_node_bottom_tl
+        {
+          \tl_put_right:Nx \l__queue_node_rest_tl
+            {,queue~bottom~tag={\exp_not:V \l__queue_node_bottom_tl}}
+        }
+      \use:e
+        {
+          \exp_not:N \group_end:
+          \exp_not:N #1 [\exp_not:V \l__queue_node_rest_tl]
+            {\exp_not:n {#3}}
+            {\exp_not:n {#4}}
+        }
+  }
+
+\NewDocumentCommand \QueueBuffer {O{} m +m}
+  {
+    \tl_if_blank:nTF {#3}
+      {\__queue_dispatch_node:Nnnn \queue@raw@buffer {#1}{#2}{}}
+      {\__queue_dispatch_node:Nnnn \queue@raw@buffer {caption={#3},#1}{#2}{}}
+  }
+\NewDocumentCommand \QueueServer {O{} m +m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@server {#1}{#2}{#3}}
+\NewDocumentCommand \QueueStation {O{} m +m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@station {#1}{#2}{#3}}
+\NewDocumentCommand \QueueDelay {O{} m +m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@delay {#1}{#2}{#3}}
+\NewDocumentCommand \QueueSource {O{} m +m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@source {#1}{#2}{#3}}
+\NewDocumentCommand \QueueSink {O{} m +m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@sink {#1}{#2}{#3}}
+\NewDocumentCommand \QueueFork {O{} m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@fork {#1}{#2}{}}
+\NewDocumentCommand \QueueJoin {O{} m}
+  {\__queue_dispatch_node:Nnnn \queue@raw@join {#1}{#2}{}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Directed Flow Connector (\cs{QueueFlow}) and Semantic Ports (\cs{QueuePort})}
+% \textbf{Purpose:} Stages \cs{QueueFlow} connections in OMG~DD Phase~1 via
+% \cs{ModelTeXStageConnection}, resolves \cs{ModelTeXViewPort} aliases via
+% \cs{ModelTeXResolveEndpoint}, translates \texttt{route=ortho} into \texttt{hv},
+% \texttt{vh}, \texttt{hvh}, or \texttt{vhv} based on resolved endpoint faces, and
+% maps \texttt{bend left=}/\texttt{bend right=} onto curved routing. \cs{QueuePort}
+% delegates directly to \cs{ModelTeXViewPort}.
+%    \begin{modeltexmanualcode}
+\tl_new:N \l__queue_conn_route_tl
+\tl_new:N \l__queue_conn_rest_tl
+\tl_new:N \l__queue_src_tl
+\tl_new:N \l__queue_dst_tl
+\pgfqkeys{/queue/conn}{%
+  route/.code={\tl_set:Nn \l__queue_conn_route_tl {#1}},
+  bend~left/.code={%
+    \tl_set:Nn \l__queue_conn_route_tl {curved}
+    \tl_put_right:Nx \l__queue_conn_rest_tl {,bend={#1}}},
+  bend~right/.code={%
+    \tl_set:Nn \l__queue_conn_route_tl {curved}
+    \tl_put_right:Nx \l__queue_conn_rest_tl {,bend={-#1}}},
+  .unknown/.code={\modeltex@appendopt\l__queue_conn_rest_tl{#1}}}
+
+\cs_generate_variant:Nn \regex_match:nnT {nV}
+\cs_new_protected:Npn \__queue_anchor_axis:NN #1#2
+  {
+    \tl_set:Nn #1 {v}
+    \regex_match:nVT {\.(e|w|east|west|upper~east|lower~east|upper~west|lower~west)\Z} #2
+      {\tl_set:Nn #1 {h}}
+  }
+
+\cs_new_protected:Npn \__queue_resolve_ortho:N #1
+  {
+    \tl_if_eq:NnT #1 {ortho}
+      {
+        \__queue_anchor_axis:NN \l_tmpa_tl \l__queue_src_tl
+        \__queue_anchor_axis:NN \l_tmpb_tl \l__queue_dst_tl
+        \tl_set:Nx \l_tmpa_tl {\l_tmpa_tl\l_tmpb_tl}
+        \str_case:VnF \l_tmpa_tl
+          {
+            {hv} {\tl_set:Nn #1 {hv}}
+            {vh} {\tl_set:Nn #1 {vh}}
+            {hh} {\tl_set:Nn #1 {hvh}}
+          }
+          {\tl_set:Nn #1 {vhv}}
+      }
+  }
+
+\cs_new_protected:Npn \__queue_dispatch_flow:nnnn #1#2#3#4
+  % #1=opts, #2=src, #3=dst, #4=label
+  {
+    \group_begin:
+      \bool_if:NF \l__queue_in_diag_bool
+        {
+          \int_compare:nNnTF {\l__queue_mono_int} = {1}
+            {\tikzset{modeltex~label/.append~style={queue~label~pill,fill=white,fill~opacity=1,text=black}}}
+            {\tikzset{modeltex~label/.append~style={queue~label~pill}}}
+        }
+      \tl_set:Nn \l__queue_conn_route_tl {straight}
+      \tl_clear:N \l__queue_conn_rest_tl
+      \pgfqkeys{/queue/conn}{#1}
+      \ModelTeXResolveEndpoint \l__queue_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__queue_dst_tl {#3}
+      \__queue_resolve_ortho:N \l__queue_conn_route_tl
+      \use:e
+        {
+          \exp_not:N \queue@raw@flow [route=\exp_not:V \l__queue_conn_route_tl
+            \exp_not:V \l__queue_conn_rest_tl]
+            {\exp_not:V \l__queue_src_tl}
+            {\exp_not:V \l__queue_dst_tl}
+            {\exp_not:n {#4}}
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand \QueueFlow {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\QueueFlow[#1]{#2}{#3}{#4}}}
+      {\__queue_dispatch_flow:nnnn {#1}{#2}{#3}{#4}}
+  }
+
+\NewDocumentCommand \QueuePort {m m m}
+  {\ModelTeXViewPort{#1}{#2}{#3}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+% \Finale
+\endinput

@@ -1,0 +1,813 @@
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyvrb}
+\usepackage{hyperref}
+\usepackage{modeltex-dsm}
+\DisableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+  \DocInput{modeltex-dsm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{\textsf{ModelTeX-dsm}\\Declarative Design Structure Matrices (DSM) and $N^2$ Charts over \textsf{modeltex-table-basic}}
+% \author{Geraldo Xexéo\\Programa de Engenharia de Sistemas e Computação, COPPE\\Universidade Federal do Rio de Janeiro}
+% \date{2026/12/26 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-dsm} renders Design Structure Matrices (DSM) and $N^2$ interface
+% charts in \LaTeX{} and TikZ over \textsf{modeltex-table-basic} and
+% \textsf{modeltex-base}. Authors declare ordered system elements, directed semantic
+% dependencies (\cs{DSMDep}\marg{from}\marg{to}), and optional modular or coupled
+% clusters (\cs{DSMCluster}). The same semantic model projects into Inputs-in-Rows
+% (\texttt{convention=ir}), Inputs-in-Columns (\texttt{convention=ic}), or $N^2$
+% (\texttt{mode=n2}) matrices with automatic feedback highlighting, zero TikZ views when
+% no cluster overlay is requested, and strict \texttt{monochrome} print output.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \clearpage
+% \part{Introduction and Architecture}
+%
+% \section{Purpose and Semantic Conventions}
+% A Design Structure Matrix (DSM) represents a directed dependency graph of $N$ system
+% elements (tasks, components, or teams) as an $N \times N$ square matrix. Two reading
+% conventions coexist in the engineering literature:
+% \begin{itemize}
+%   \item \textbf{Inputs in Rows (\texttt{convention=ir}, Steward / MIT default):} a mark
+%     in row $i$, column $j$ means element $i$ depends on element $j$ ($j \to i$). Marks
+%     below the diagonal ($i > j$) denote feedforward flow; marks above the diagonal
+%     ($i < j$) denote feedback or rework loops.
+%   \item \textbf{Inputs in Columns (\texttt{convention=ic}, Browning / $N^2$):} a mark in
+%     row $i$, column $j$ means element $i$ provides an output to element $j$ ($i \to j$).
+%     Marks above the diagonal ($i < j$) denote feedforward; marks below ($i > j$) denote
+%     feedback.
+% \end{itemize}
+% \textsf{modeltex-dsm} separates semantics from orientation: \cs{DSMDep}\marg{from}\marg{to}
+% always states ``\meta{from} feeds \meta{to}'', and the package places the mark and
+% detects feedback automatically according to the active convention. In \texttt{mode=n2},
+% element names populate the shaded diagonal cells directly (Lano's $N^2$ chart).
+%
+% \section{References}
+% \begin{itemize}
+%   \item Donald V. Steward, ``The design structure system: A method for managing the
+%     design of complex systems,'' \emph{IEEE Transactions on Engineering Management}
+%     EM-28, no.~3 (1981): 71--74,
+%     \url{https://doi.org/10.1109/TEM.1981.6448589}.
+%   \item T.~R. Browning, ``Applying the design structure matrix to system decomposition
+%     and integration problems: a review and new directions,'' \emph{IEEE Transactions on
+%     Engineering Management} 48, no.~3 (2001): 292--306,
+%     \url{https://doi.org/10.1109/17.946528}.
+%   \item Tyson R. Browning, ``Design Structure Matrix Extensions and Innovations: A Survey
+%     and New Opportunities,'' \emph{IEEE Transactions on Engineering Management} 63, no.~1
+%     (2016): 27--52,
+%     \url{https://doi.org/10.1109/TEM.2015.2491283}.
+%   \item Steven D. Eppinger and Tyson R. Browning, \emph{Design Structure Matrix Methods
+%     and Applications} (Cambridge, MA: MIT Press, 2012),
+%     \url{https://doi.org/10.7551/mitpress/8896.001.0001}.
+%   \item Robert J. Lano, \emph{The $N^2$ Chart}, TRW Software Series TRW-SS-77-04
+%     (Redondo Beach, CA: TRW Defense and Space Systems Group, 1977; no DOI).
+% \end{itemize}
+%
+% \clearpage
+% \part{Models and Examples}
+%
+% \section{Minimal Process DSM (Inputs in Rows)}
+% A five-task process DSM rendered as a native \textsf{modeltex-table-basic} table (zero
+% TikZ views). Feedforward marks appear below the diagonal; the single rework loop
+% (\texttt{test} $\to$ \texttt{design}) appears above the diagonal and is highlighted.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/dsm-minimal.tex}
+% \begin{center}\input{examples/dsm-minimal.tex}\end{center}
+%
+% \section{Clustered Architecture DSM with Weighted Marks}
+% Combines weighted dependency marks (\texttt{weight=}) and architectural/coupled
+% clusters (\cs{DSMCluster}) overlaid via \cs{TablePanel}.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/dsm-clustered.tex}
+% \begin{center}\diagramfit{\input{examples/dsm-clustered.tex}}\end{center}
+%
+% \section{$N^2$ Interface Chart (\texttt{mode=n2})}
+% Places system components on the diagonal and named interface flows off the diagonal
+% using the Inputs-in-Columns orientation.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/dsm-n2.tex}
+% \begin{center}\diagramfit{\input{examples/dsm-n2.tex}}\end{center}
+%
+% \section{Strict Black-and-White Print Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} enforces pure white backgrounds and pure black strokes,
+% marks, and cluster outlines locally.
+% \VerbatimInput[fontsize=\scriptsize,numbers=left,xleftmargin=2em]{examples/dsm-mono.tex}
+% \begin{center}\diagramfit{\input{examples/dsm-mono.tex}}\end{center}
+%
+% \clearpage
+% \part{Reference and Verification}
+%
+% \section{Environment and Options}
+% \begin{center}
+% \small
+% \begin{tabularx}{\linewidth}{@{}llX@{}}
+%   \toprule
+%   \textbf{Option} & \textbf{Default} & \textbf{Meaning} \\
+%   \midrule
+%   \texttt{id=}\meta{id} & \texttt{mt-dsm} & Base view identifier when clusters trigger \texttt{wrap view}. \\
+%   \texttt{mode=} & \texttt{dsm} & \texttt{dsm} (stub + diagonal blocks) or \texttt{n2} (named diagonal cells). \\
+%   \texttt{convention=} & \texttt{ir} & \texttt{ir} (Inputs in Rows) or \texttt{ic} (Inputs in Columns; default for \texttt{n2}). \\
+%   \texttt{title=} & empty & Optional spanning title row. \\
+%   \texttt{corner=} & \texttt{Element} & Stub column header label in \texttt{dsm} mode. \\
+%   \texttt{show numbers} & \texttt{true} & Numbers elements $1\dots N$ in headers and stub labels. \\
+%   \texttt{highlight feedback} & \texttt{true} & Shades feedback cells automatically. \\
+%   \texttt{label width=} & \texttt{36mm} & Stub column width in \texttt{dsm} mode. \\
+%   \texttt{cell width=} & \texttt{9mm} & Data column width (\texttt{22mm} default in \texttt{n2} mode). \\
+%   \texttt{row height=} & \texttt{7.5mm} & Row height (\texttt{10mm} default in \texttt{n2} mode). \\
+%   \texttt{font=} & \cs{small} & Local font switch inside the matrix. \\
+%   \texttt{footnote=} & empty & Accessible note printed below the matrix. \\
+%   \texttt{monochrome} & \texttt{false} & Enforces strict white background and black foreground locally. \\
+%   \bottomrule
+% \end{tabularx}
+% \end{center}
+%
+% \section{Commands}
+% \begin{description}
+%   \item[] \DescribeMacro{\DSMElement}\cs{DSMElement}\oarg{opts}\marg{id}\marg{label}\par
+%     Declares a matrix element in order. Options: \texttt{code=} (short column header),
+%     \texttt{model=}.
+%   \item[] \DescribeMacro{\DSMDep}\cs{DSMDep}\oarg{opts}\marg{from}\marg{to}\par
+%     Declares a directed dependency \meta{from} $\to$ \meta{to}. Options: \texttt{mark=}
+%     (default \cs{textbullet}), \texttt{weight=} (shorthand for \texttt{mark=}),
+%     \texttt{fill=}, \texttt{feedback}.
+%   \item[] \DescribeMacro{\DSMCluster}\cs{DSMCluster}\oarg{opts}\marg{start-id}\marg{end-id}\par
+%     Draws a square cluster/module frame spanning \meta{start-id}..\meta{end-id}. Options:
+%     \texttt{label=}, \texttt{color=}, \texttt{dashed}.
+%   \item[] \DescribeMacro{\DSMMonochrome}\cs{DSMMonochrome}\par
+%     Scoped black-and-white palette switch.
+% \end{description}
+%
+% \section{Diagnostics}
+% Validation errors suppress output:
+% \texttt{empty} (no elements), \texttt{duplicate-id}, \texttt{unknown-id},
+% \texttt{self-dep} (\meta{from}$=$\meta{to}), \texttt{invalid-cluster}
+% (start index $>$ end index), and \texttt{outside-dsm}.
+%
+% \StopEventually{}
+%
+% \clearpage
+% \part{Annotated Implementation}
+%
+% \section{Package Implementation}
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-dsm}[2026/12/26 v0.1.0 Declarative Design Structure Matrices and N2 charts]
+\RequirePackage{modeltex-table-basic}[2026/12/26]
+
+\definecolor{mtDSMDiag}{HTML}{DCEBF2}
+\definecolor{mtDSMN2Diag}{HTML}{EBF3F5}
+\definecolor{mtDSMFeedback}{HTML}{FADBD8}
+\definecolor{mtDSMFeedbackText}{HTML}{9E2A2B}
+\definecolor{mtDSMCluster}{HTML}{1B2540}
+
+\TableBasicDeclareStyle{dsm/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{dsm/body}{fill=none,text=mttbText,edge=mttbEdge}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-dsm}{empty}
+  {A~DSM~requires~at~least~one~\token_to_str:N \DSMElement.}
+\msg_new:nnn {modeltex-dsm}{duplicate-id}
+  {DSM~element~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex-dsm}{unknown-id}
+  {DSM~reference~to~undeclared~element~'#1'.}
+\msg_new:nnn {modeltex-dsm}{self-dep}
+  {Self-dependency~on~element~'#1'~is~not~allowed.}
+\msg_new:nnn {modeltex-dsm}{invalid-cluster}
+  {Cluster~'#1..#2'~must~start~at~or~before~its~end~element.}
+\msg_new:nnn {modeltex-dsm}{outside-dsm}
+  {Use~DSM~declarations~inside~a~dsm~environment.}
+
+\bool_new:N \l__mtdsm_in_dsm_bool
+\bool_new:N \l__mtdsm_valid_bool
+\bool_new:N \l__mtdsm_mono_bool
+\bool_new:N \l__mtdsm_conv_set_bool
+\bool_new:N \l__mtdsm_cell_w_set_bool
+\bool_new:N \l__mtdsm_row_h_set_bool
+\bool_new:N \l__mtdsm_numbers_bool
+\bool_new:N \l__mtdsm_hi_fb_bool
+
+\tl_new:N \l__mtdsm_id_tl
+\tl_new:N \l__mtdsm_mode_tl
+\tl_new:N \l__mtdsm_conv_tl
+\tl_new:N \l__mtdsm_title_tl
+\tl_new:N \l__mtdsm_corner_tl
+\tl_new:N \l__mtdsm_font_tl
+\tl_new:N \l__mtdsm_footnote_tl
+\dim_new:N \l__mtdsm_label_w_dim
+\dim_new:N \l__mtdsm_cell_w_dim
+\dim_new:N \l__mtdsm_row_h_dim
+
+\int_new:N \l__mtdsm_n_int
+\seq_new:N \l__mtdsm_elems_seq
+\prop_new:N \l__mtdsm_idx_prop
+\prop_new:N \l__mtdsm_label_prop
+\prop_new:N \l__mtdsm_code_prop
+\seq_new:N \l__mtdsm_deps_seq
+\prop_new:N \l__mtdsm_cell_mark_prop
+\prop_new:N \l__mtdsm_cell_fill_prop
+\prop_new:N \l__mtdsm_cell_fb_prop
+\seq_new:N \l__mtdsm_clusters_seq
+
+\tl_new:N \l__mtdsm_el_code_tl
+\tl_new:N \l__mtdsm_el_model_tl
+\tl_new:N \l__mtdsm_dp_mark_tl
+\tl_new:N \l__mtdsm_dp_fill_tl
+\bool_new:N \l__mtdsm_dp_fb_bool
+\tl_new:N \l__mtdsm_cl_label_tl
+\tl_new:N \l__mtdsm_cl_color_tl
+\bool_new:N \l__mtdsm_cl_dashed_bool
+
+\NewDocumentCommand \DSMMonochrome {}
+  {
+    \bool_set_true:N \l__mtdsm_mono_bool
+    \TableBasicMonochrome
+    \colorlet{mtDSMDiag}{white}
+    \colorlet{mtDSMN2Diag}{white}
+    \colorlet{mtDSMFeedback}{white}
+    \colorlet{mtDSMFeedbackText}{black}
+    \colorlet{mtDSMCluster}{black}
+  }
+
+\keys_define:nn {modeltex-dsm/grid}
+  {
+    id .tl_set:N = \l__mtdsm_id_tl,
+    mode .tl_set:N = \l__mtdsm_mode_tl,
+    convention .code:n =
+      {
+        \bool_set_true:N \l__mtdsm_conv_set_bool
+        \tl_set:Nn \l__mtdsm_conv_tl {#1}
+      },
+    title .tl_set:N = \l__mtdsm_title_tl,
+    corner .tl_set:N = \l__mtdsm_corner_tl,
+    show~numbers .bool_set:N = \l__mtdsm_numbers_bool,
+    show~numbers .default:n = true,
+    highlight~feedback .bool_set:N = \l__mtdsm_hi_fb_bool,
+    highlight~feedback .default:n = true,
+    label~width .dim_set:N = \l__mtdsm_label_w_dim,
+    cell~width .code:n =
+      {
+        \bool_set_true:N \l__mtdsm_cell_w_set_bool
+        \dim_set:Nn \l__mtdsm_cell_w_dim {#1}
+      },
+    row~height .code:n =
+      {
+        \bool_set_true:N \l__mtdsm_row_h_set_bool
+        \dim_set:Nn \l__mtdsm_row_h_dim {#1}
+      },
+    font .tl_set:N = \l__mtdsm_font_tl,
+    footnote .tl_set:N = \l__mtdsm_footnote_tl,
+    monochrome .code:n = \DSMMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-dsm/elem}
+  {
+    code .tl_set:N = \l__mtdsm_el_code_tl,
+    model .tl_set:N = \l__mtdsm_el_model_tl
+  }
+\keys_define:nn {modeltex-dsm/dep}
+  {
+    mark .tl_set:N = \l__mtdsm_dp_mark_tl,
+    weight .tl_set:N = \l__mtdsm_dp_mark_tl,
+    fill .tl_set:N = \l__mtdsm_dp_fill_tl,
+    feedback .bool_set:N = \l__mtdsm_dp_fb_bool,
+    feedback .default:n = true
+  }
+\keys_define:nn {modeltex-dsm/cluster}
+  {
+    label .tl_set:N = \l__mtdsm_cl_label_tl,
+    color .tl_set:N = \l__mtdsm_cl_color_tl,
+    dashed .bool_set:N = \l__mtdsm_cl_dashed_bool,
+    dashed .default:n = true
+  }
+
+\cs_new_protected:Npn \__mtdsm_require_dsm:
+  {
+    \bool_if:NF \l__mtdsm_in_dsm_bool
+      {\msg_error:nn {modeltex-dsm}{outside-dsm}}
+  }
+
+\NewDocumentCommand \DSMElement {O{} m +m}
+  {
+    \__mtdsm_require_dsm:
+    \tl_clear:N \l__mtdsm_el_code_tl
+    \tl_clear:N \l__mtdsm_el_model_tl
+    \keys_set:nn {modeltex-dsm/elem} {#1}
+    \prop_if_in:NnTF \l__mtdsm_idx_prop {#2}
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \msg_error:nnn {modeltex-dsm}{duplicate-id}{#2}
+      }
+      {
+        \int_incr:N \l__mtdsm_n_int
+        \seq_put_right:Nn \l__mtdsm_elems_seq {#2}
+        \prop_put:Nnx \l__mtdsm_idx_prop {#2} {\int_use:N \l__mtdsm_n_int}
+        \prop_put:Nnn \l__mtdsm_label_prop {#2} {#3}
+        \prop_put:NnV \l__mtdsm_code_prop {#2} \l__mtdsm_el_code_tl
+      }
+  }
+\NewDocumentCommand \DSMDep {O{} m m}
+  {
+    \__mtdsm_require_dsm:
+    \tl_set:Nn \l__mtdsm_dp_mark_tl {\textbullet}
+    \tl_clear:N \l__mtdsm_dp_fill_tl
+    \bool_set_false:N \l__mtdsm_dp_fb_bool
+    \keys_set:nn {modeltex-dsm/dep} {#1}
+    \seq_put_right:Nx \l__mtdsm_deps_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\exp_not:V \l__mtdsm_dp_mark_tl}
+        {\exp_not:V \l__mtdsm_dp_fill_tl}
+        {\bool_if:NTF \l__mtdsm_dp_fb_bool {1}{0}}
+      }
+  }
+\NewDocumentCommand \DSMCluster {O{} m m}
+  {
+    \__mtdsm_require_dsm:
+    \tl_clear:N \l__mtdsm_cl_label_tl
+    \tl_set:Nn \l__mtdsm_cl_color_tl {mtDSMCluster}
+    \bool_set_false:N \l__mtdsm_cl_dashed_bool
+    \keys_set:nn {modeltex-dsm/cluster} {#1}
+    \seq_put_right:Nx \l__mtdsm_clusters_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\exp_not:V \l__mtdsm_cl_label_tl}
+        {\exp_not:V \l__mtdsm_cl_color_tl}
+        {\bool_if:NTF \l__mtdsm_cl_dashed_bool {1}{0}}
+      }
+  }
+
+\cs_new_protected:Npn \__mtdsm_resolve_dep:nnnnn #1#2#3#4#5
+  {
+    \bool_if:nTF
+      {\prop_if_in_p:Nn \l__mtdsm_idx_prop {#1} && \prop_if_in_p:Nn \l__mtdsm_idx_prop {#2}}
+      {
+        \str_if_eq:nnTF {#1}{#2}
+          {
+            \bool_set_false:N \l__mtdsm_valid_bool
+            \msg_error:nnn {modeltex-dsm}{self-dep}{#1}
+          }
+          {
+            \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtdsm_idx_prop {#1}}
+            \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtdsm_idx_prop {#2}}
+            \str_if_eq:VnTF \l__mtdsm_conv_tl {ic}
+              {
+                \tl_set:Nx \l_tmpa_tl {\int_use:N \l_tmpa_int/\int_use:N \l_tmpb_int}
+                \bool_set:Nn \l__mtdsm_dp_fb_bool
+                  {\int_compare_p:n {\l_tmpa_int > \l_tmpb_int} || \str_if_eq_p:nn {#5}{1}}
+              }
+              {
+                \tl_set:Nx \l_tmpa_tl {\int_use:N \l_tmpb_int/\int_use:N \l_tmpa_int}
+                \bool_set:Nn \l__mtdsm_dp_fb_bool
+                  {\int_compare_p:n {\l_tmpb_int < \l_tmpa_int} || \str_if_eq_p:nn {#5}{1}}
+              }
+            \prop_put:Nee \l__mtdsm_cell_mark_prop {\l_tmpa_tl} {\exp_not:n {#3}}
+            \prop_put:Nee \l__mtdsm_cell_fill_prop {\l_tmpa_tl} {\exp_not:n {#4}}
+            \prop_put:Nee \l__mtdsm_cell_fb_prop {\l_tmpa_tl} {\bool_if:NTF \l__mtdsm_dp_fb_bool {1}{0}}
+          }
+      }
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#1}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#1}}
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#2}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#2}}
+      }
+  }
+
+\tl_new:N \l__mtdsm_overlay_tl
+\cs_new_protected:Npn \__mtdsm_resolve_cluster:nnnnn #1#2#3#4#5
+  {
+    \bool_if:nTF
+      {\prop_if_in_p:Nn \l__mtdsm_idx_prop {#1} && \prop_if_in_p:Nn \l__mtdsm_idx_prop {#2}}
+      {
+        \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtdsm_idx_prop {#1}}
+        \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtdsm_idx_prop {#2}}
+        \int_compare:nNnTF {\l_tmpa_int} > {\l_tmpb_int}
+          {
+            \bool_set_false:N \l__mtdsm_valid_bool
+            \msg_error:nnnn {modeltex-dsm}{invalid-cluster}{#1}{#2}
+          }
+          {
+            \tl_set:Nx \l_tmpa_tl {\int_eval:n {\l_tmpa_int - 1}}
+            \tl_set:Nx \l_tmpb_tl {\int_use:N \l_tmpb_int}
+            \tl_put_right:Nx \l__mtdsm_overlay_tl
+              {
+                \exp_not:N \draw[
+                  draw=\bool_if:NTF \l__mtdsm_mono_bool {black}{#4},
+                  line~width=1.4pt,
+                  \str_if_eq:nnT {#5}{1}{dashed,}
+                ]
+                  ({\l_tmpa_tl+0.04},{\l_tmpa_tl+0.04}) rectangle ({\l_tmpb_tl-0.04},{\l_tmpb_tl-0.04});
+              }
+            \tl_if_blank:nF {#3}
+              {
+                \tl_put_right:Nx \l__mtdsm_overlay_tl
+                  {
+                    \exp_not:N \node[
+                      anchor=north~east,
+                      font=\exp_not:N \tiny\exp_not:N \bfseries,
+                      text=\bool_if:NTF \l__mtdsm_mono_bool {black}{#4},
+                      fill=white,
+                      inner~sep=1.2pt
+                    ]
+                      at ({\l_tmpb_tl-0.08},{\l_tmpa_tl+0.08}) {\exp_not:n {#3}};
+                  }
+              }
+          }
+      }
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#1}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#1}}
+        \prop_if_in:NnF \l__mtdsm_idx_prop {#2}
+          {\msg_error:nnn {modeltex-dsm}{unknown-id}{#2}}
+      }
+  }
+
+\tl_new:N \l__mtdsm_row_tl
+\bool_new:N \l__mtdsm_first_cell_bool
+\cs_new_protected:Npn \__mtdsm_row_append:n #1
+  {
+    \bool_if:NTF \l__mtdsm_first_cell_bool
+      {\bool_set_false:N \l__mtdsm_first_cell_bool}
+      {\tl_put_right:Nn \l__mtdsm_row_tl {,}}
+    \tl_put_right:Nn \l__mtdsm_row_tl {{#1}}
+  }
+\cs_generate_variant:Nn \__mtdsm_row_append:n {x}
+
+\NewDocumentEnvironment{dsm}{O{}}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtdsm_in_dsm_bool
+    \bool_set_true:N \l__mtdsm_valid_bool
+    \bool_set_false:N \l__mtdsm_conv_set_bool
+    \bool_set_false:N \l__mtdsm_cell_w_set_bool
+    \bool_set_false:N \l__mtdsm_row_h_set_bool
+    \bool_set_true:N \l__mtdsm_numbers_bool
+    \bool_set_true:N \l__mtdsm_hi_fb_bool
+    \tl_set:Nn \l__mtdsm_id_tl {mt-dsm}
+    \tl_set:Nn \l__mtdsm_mode_tl {dsm}
+    \tl_set:Nn \l__mtdsm_conv_tl {ir}
+    \tl_clear:N \l__mtdsm_title_tl
+    \tl_set:Nn \l__mtdsm_corner_tl {Element}
+    \dim_set:Nn \l__mtdsm_label_w_dim {36mm}
+    \dim_set:Nn \l__mtdsm_cell_w_dim {9mm}
+    \dim_set:Nn \l__mtdsm_row_h_dim {7.5mm}
+    \tl_set:Nn \l__mtdsm_font_tl {\small}
+    \tl_clear:N \l__mtdsm_footnote_tl
+    \int_zero:N \l__mtdsm_n_int
+    \seq_clear:N \l__mtdsm_elems_seq
+    \prop_clear:N \l__mtdsm_idx_prop
+    \prop_clear:N \l__mtdsm_label_prop
+    \prop_clear:N \l__mtdsm_code_prop
+    \seq_clear:N \l__mtdsm_deps_seq
+    \prop_clear:N \l__mtdsm_cell_mark_prop
+    \prop_clear:N \l__mtdsm_cell_fill_prop
+    \prop_clear:N \l__mtdsm_cell_fb_prop
+    \seq_clear:N \l__mtdsm_clusters_seq
+    \keys_set:nn {modeltex-dsm/grid} {#1}
+    \str_if_eq:VnT \l__mtdsm_mode_tl {n2}
+      {
+        \bool_if:NF \l__mtdsm_conv_set_bool {\tl_set:Nn \l__mtdsm_conv_tl {ic}}
+        \bool_if:NF \l__mtdsm_cell_w_set_bool {\dim_set:Nn \l__mtdsm_cell_w_dim {22mm}}
+        \bool_if:NF \l__mtdsm_row_h_set_bool {\dim_set:Nn \l__mtdsm_row_h_dim {10mm}}
+      }
+  }
+  {
+    \bool_set_false:N \l__mtdsm_in_dsm_bool
+    \int_compare:nNnT {\l__mtdsm_n_int} = {0}
+      {
+        \bool_set_false:N \l__mtdsm_valid_bool
+        \msg_error:nn {modeltex-dsm}{empty}
+      }
+    \bool_if:NT \l__mtdsm_valid_bool
+      {
+        \seq_map_inline:Nn \l__mtdsm_deps_seq {\__mtdsm_resolve_dep:nnnnn ##1}
+        \tl_clear:N \l__mtdsm_overlay_tl
+        \seq_if_empty:NF \l__mtdsm_clusters_seq
+          {
+            \tl_put_right:Nx \l__mtdsm_overlay_tl
+              {
+                \exp_not:N \begin{scope}
+                  [
+                    shift={([xshift=\exp_not:N \TableGridLabelPitch]\exp_not:N \TableGridID-grid.north~west)},
+                    x=\exp_not:N \TableGridXPitch,
+                    y=-\exp_not:N \TableGridYPitch
+                  ]
+                \exp_not:N \begin{scope}[shift={(0,\exp_not:N \TableGridHeaderRows)}]
+              }
+            \seq_map_inline:Nn \l__mtdsm_clusters_seq {\__mtdsm_resolve_cluster:nnnnn ##1}
+            \tl_put_right:Nn \l__mtdsm_overlay_tl {\end{scope}\end{scope}}
+            \tl_if_blank:VF \l__mtdsm_footnote_tl
+              {
+                \tl_put_right:Nx \l__mtdsm_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=north~west,font=\exp_not:N \footnotesize,
+                      text=mttbText,inner~sep=0pt]
+                      at ([yshift=-4pt]\exp_not:N \TableGridID-grid.south~west)
+                      {\exp_not:V \l__mtdsm_footnote_tl};
+                  }
+              }
+          }
+      }
+    \bool_if:NT \l__mtdsm_valid_bool
+      {
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                id=\exp_not:V \l__mtdsm_id_tl,
+                rules=grid,
+                \str_if_eq:VnF \l__mtdsm_mode_tl {n2}
+                  {
+                    stub,
+                    stub~align=l,
+                    stub~width=\dim_use:N \l__mtdsm_label_w_dim,
+                    corner={\exp_not:V \l__mtdsm_corner_tl},
+                  }
+                col~width=\dim_use:N \l__mtdsm_cell_w_dim,
+                row~height=\dim_use:N \l__mtdsm_row_h_dim,
+                tabcolsep=2pt,
+                arraystretch=1,
+                valign=m,
+                align=c,
+                font=\exp_not:V \l__mtdsm_font_tl,
+                head~style=dsm/head,
+                body~style=dsm/body,
+                \bool_if:NT \l__mtdsm_mono_bool {monochrome,}
+                \seq_if_empty:NTF \l__mtdsm_clusters_seq
+                  {
+                    \tl_if_blank:VF \l__mtdsm_footnote_tl
+                      {footnote={\exp_not:V \l__mtdsm_footnote_tl},}
+                  }
+                  {wrap~view,}
+                \tl_if_blank:VF \l__mtdsm_title_tl
+                  {
+                    title={
+                      \exp_not:N \rule[\dim_eval:n{-0.5\l__mtdsm_row_h_dim+0.33em}]{0pt}{\dim_use:N \l__mtdsm_row_h_dim}
+                      \exp_not:V \l__mtdsm_title_tl
+                    },
+                  }
+              ]
+          }
+        \int_step_inline:nn {\l__mtdsm_n_int}
+          {
+            \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdsm_elems_seq {##1}}
+            \prop_get:NVN \l__mtdsm_code_prop \l_tmpa_tl \l_tmpb_tl
+            \tl_if_blank:VTF \l_tmpb_tl
+              {\use:e {\exp_not:N \TableColumn{c##1}{##1}}}
+              {\use:e {\exp_not:N \TableColumn{c##1}{\exp_not:V \l_tmpb_tl}}}
+          }
+        \int_step_inline:nn {\l__mtdsm_n_int}
+          {
+            \tl_clear:N \l__mtdsm_row_tl
+            \bool_set_true:N \l__mtdsm_first_cell_bool
+            \int_step_inline:nn {\l__mtdsm_n_int}
+              {
+                \int_compare:nNnTF {##1} = {####1}
+                  {
+                    \str_if_eq:VnTF \l__mtdsm_mode_tl {n2}
+                      {
+                        \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdsm_elems_seq {##1}}
+                        \prop_get:NVN \l__mtdsm_label_prop \l_tmpa_tl \l_tmpb_tl
+                        \__mtdsm_row_append:x
+                          {
+                            \exp_not:N \TableCell[fill=mtDSMN2Diag,bold,align=c,valign=m]
+                              {\exp_not:N \shortstack{\exp_not:V \l_tmpb_tl}}
+                          }
+                      }
+                      {
+                        \bool_if:NTF \l__mtdsm_mono_bool
+                          {\__mtdsm_row_append:x {\exp_not:N \TableCell[bold]{\exp_not:N \textemdash}}}
+                          {\__mtdsm_row_append:x {\exp_not:N \TableCell[fill=mtDSMDiag]{}}}
+                      }
+                  }
+                  {
+                    \prop_get:NeNTF \l__mtdsm_cell_mark_prop {##1/####1} \l_tmpa_tl
+                      {
+                        \prop_get:NeN \l__mtdsm_cell_fill_prop {##1/####1} \l_tmpb_tl
+                        \prop_get:NeN \l__mtdsm_cell_fb_prop {##1/####1} \l__mttb_inspect_tl
+                        \bool_if:nTF
+                          {\l__mtdsm_hi_fb_bool && \str_if_eq_p:Vn \l__mttb_inspect_tl {1}}
+                          {
+                            \__mtdsm_row_append:x
+                              {
+                                \exp_not:N \TableCell
+                                  [
+                                    fill=\tl_if_blank:VTF \l_tmpb_tl {mtDSMFeedback}{\exp_not:V \l_tmpb_tl},
+                                    text=mtDSMFeedbackText,
+                                    bold
+                                  ]
+                                  {\exp_not:V \l_tmpa_tl}
+                              }
+                          }
+                          {
+                            \tl_if_blank:VTF \l_tmpb_tl
+                              {\__mtdsm_row_append:x {\exp_not:V \l_tmpa_tl}}
+                              {
+                                \__mtdsm_row_append:x
+                                  {
+                                    \exp_not:N \TableCell[fill=\exp_not:V \l_tmpb_tl]
+                                      {\exp_not:V \l_tmpa_tl}
+                                  }
+                              }
+                          }
+                      }
+                      {\__mtdsm_row_append:n {}}
+                  }
+              }
+            \str_if_eq:VnTF \l__mtdsm_mode_tl {n2}
+              {\use:e {\exp_not:N \TableRow {\exp_not:V \l__mtdsm_row_tl}}}
+              {
+                \tl_set:Nx \l_tmpa_tl {\seq_item:Nn \l__mtdsm_elems_seq {##1}}
+                \prop_get:NVN \l__mtdsm_label_prop \l_tmpa_tl \l_tmpb_tl
+                \prop_get:NVN \l__mtdsm_code_prop \l_tmpa_tl \l__mttb_inspect_tl
+                \use:e
+                  {
+                    \exp_not:N \TableMatrixRow
+                      {
+                        \bool_if:NT \l__mtdsm_numbers_bool
+                          {
+                            \tl_if_blank:VTF \l__mttb_inspect_tl
+                              {\exp_not:N \textbf{##1.}~}
+                              {\exp_not:N \textbf{\exp_not:V \l__mttb_inspect_tl.}~}
+                          }
+                        \exp_not:V \l_tmpb_tl
+                      }
+                      {\exp_not:V \l__mtdsm_row_tl}
+                  }
+              }
+          }
+        \seq_if_empty:NF \l__mtdsm_clusters_seq
+          {\use:e {\exp_not:N \TablePanel{overlay}{dsm-clusters}{\exp_not:V \l__mtdsm_overlay_tl}}}
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+%</package>
+%    \end{macrocode}
+%
+% \iffalse
+%<*ex-minimal>
+\begin{dsm}[footnote={Inputs in Rows (IR): marks above the diagonal indicate feedback.}]
+  \DSMElement{req}{Requirements}
+  \DSMElement{arch}{Architecture}
+  \DSMElement{des}{Detailed design}
+  \DSMElement{impl}{Implementation}
+  \DSMElement{test}{Verification}
+  \DSMDep{req}{arch}
+  \DSMDep{arch}{des}
+  \DSMDep{des}{impl}
+  \DSMDep{impl}{test}
+  \DSMDep{req}{test}
+  \DSMDep{test}{des}
+\end{dsm}
+%</ex-minimal>
+%<*ex-clustered>
+\begin{dsm}[title={Product Architecture DSM},label width=34mm,cell width=9mm,
+    footnote={Solid frames mark modules; dashed frame marks coupled iteration block.}]
+  \DSMElement[code=A]{pow}{Power supply}
+  \DSMElement[code=B]{ctl}{Controller}
+  \DSMElement[code=C]{sen}{Sensor array}
+  \DSMElement[code=D]{act}{Actuator}
+  \DSMElement[code=E]{ui}{Operator UI}
+  \DSMDep[weight=3]{pow}{ctl}
+  \DSMDep[weight=2]{pow}{act}
+  \DSMDep[weight=3]{ctl}{act}
+  \DSMDep[weight=2]{sen}{ctl}
+  \DSMDep[weight=1]{act}{sen}
+  \DSMDep[weight=2]{ctl}{ui}
+  \DSMDep[weight=1]{ui}{ctl}
+  \DSMCluster[label=Core]{ctl}{act}
+  \DSMCluster[dashed]{sen}{act}
+\end{dsm}
+%</ex-clustered>
+%<*ex-n2>
+\begin{dsm}[mode=n2,cell width=24mm,row height=10mm,
+    footnote={$N^2$ chart (Lano): components on diagonal, interfaces off diagonal.}]
+  \DSMElement{ui}{User\\Interface}
+  \DSMElement{api}{Service\\API}
+  \DSMElement{db}{Data\\Store}
+  \DSMDep[mark=HTTP request]{ui}{api}
+  \DSMDep[mark=JSON view]{api}{ui}
+  \DSMDep[mark=SQL query]{api}{db}
+  \DSMDep[mark=Result set]{db}{api}
+\end{dsm}
+%</ex-n2>
+%<*ex-mono>
+\begin{dsm}[monochrome,label width=32mm,cell width=9mm]
+  \DSMElement{a}{Requirements}
+  \DSMElement{b}{Design}
+  \DSMElement{c}{Build}
+  \DSMElement{d}{Test}
+  \DSMDep{a}{b}
+  \DSMDep{b}{c}
+  \DSMDep{c}{d}
+  \DSMDep[mark=$\times$]{d}{b}
+  \DSMCluster[label=Loop]{b}{d}
+\end{dsm}
+%</ex-mono>
+%<*test>
+\documentclass{article}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage{modeltex-dsm}
+\newcount\DSMViewCount
+\AddToHook{env/modeltexview/begin}{\global\advance\DSMViewCount by 1}
+\begin{document}
+% 1. Minimal native DSM opens zero modeltexview environments.
+\input{examples/dsm-minimal.tex}\par
+\ifnum\DSMViewCount=0\else
+  \PackageError{modeltex-dsm-tests}{Expected 0 views for native DSM, got \the\DSMViewCount}{}
+\fi
+\typeout{DSM TEST 1 minimal native passed}
+
+% 2. Clustered DSM opens 1 modeltexview for cluster frames.
+\input{examples/dsm-clustered.tex}\par
+\ifnum\DSMViewCount=1\else
+  \PackageError{modeltex-dsm-tests}{Expected 1 view for clustered DSM, got \the\DSMViewCount}{}
+\fi
+\typeout{DSM TEST 2 clustered passed}
+
+% 3. N2 chart mode (native, still 1 view total).
+\input{examples/dsm-n2.tex}\par
+\ifnum\DSMViewCount=1\else
+  \PackageError{modeltex-dsm-tests}{N2 chart without clusters opened a view}{}
+\fi
+\typeout{DSM TEST 3 n2 passed}
+
+% 4. Strict monochrome isolation and palette restoration.
+\extractcolorspec{mtDSMDiag}\DSMOrigDiag
+\input{examples/dsm-mono.tex}\par
+\begingroup
+  \DSMMonochrome
+  \extractcolorspec{mtDSMDiag}\DSMMonoDiag
+  \extractcolorspec{white}\DSMWhite
+  \ifx\DSMMonoDiag\DSMWhite\else
+    \PackageError{modeltex-dsm-tests}{Monochrome diagonal is not white}{}
+  \fi
+\endgroup
+\extractcolorspec{mtDSMDiag}\DSMAfterDiag
+\ifx\DSMAfterDiag\DSMOrigDiag\else
+  \PackageError{modeltex-dsm-tests}{Monochrome palette leaked}{}
+\fi
+\typeout{DSM TEST 4 monochrome isolation passed}
+
+% 5. Inputs-in-Columns (convention=ic) orientation.
+\begin{dsm}[convention=ic]
+  \DSMElement{a}{Alpha}
+  \DSMElement{b}{Beta}
+  \DSMElement{c}{Gamma}
+  \DSMDep{a}{b}
+  \DSMDep{b}{c}
+  \DSMDep{c}{a}
+\end{dsm}\par
+\typeout{DSM TEST 5 ic convention passed}
+
+% 6. Validation errors suppress output cleanly.
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-dsm}{empty}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{duplicate-id}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{unknown-id}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{self-dep}{warning}
+\msg_redirect_name:nnn {modeltex-dsm}{invalid-cluster}{warning}
+\ExplSyntaxOff
+\begin{dsm}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMElement{a}{Dup}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMDep{a}{missing}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMDep{a}{a}\end{dsm}
+\begin{dsm}\DSMElement{a}{One}\DSMElement{b}{Two}\DSMCluster{b}{a}\end{dsm}
+\typeout{DSM TEST 6 validation passed}
+
+% 7. Plain TikZ coexistence.
+\begin{tikzpicture}\node[draw,fill=red]{Plain TikZ};\end{tikzpicture}\par
+\typeout{DSM TEST 7 coexistence passed}
+\end{document}
+%</test>
+% \fi

@@ -1,0 +1,247 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-demo}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+\DocInput{modeltex-demo.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-demo} Package\\
+%   \large Dietz DEMO Enterprise Ontology Construction Models for \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-demo} package implements Jan L. G. Dietz's DEMO
+% (Design and Engineering Methodology for Organizations) Enterprise Ontology
+% Organization Construction Diagrams (OCD) in \LaTeX{} using TikZ and
+% \textsf{modeltex-base}. It provides Elementary and Composite Actor Roles,
+% Transaction Kinds (normative red diamond inscribed in a circle),
+% Initiator links, Executor links terminated by a solid black diamond/square
+% marker, Information Access links, Scope of Interest (SoI) boundaries, and
+% a print-ready \texttt{monochrome} option.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% DEMO Enterprise Ontology (Dietz, 2006; Dietz and Mulder, 2020) models the
+% ontological essence of an organization independently of its implementation.
+% In the Organization Construction Diagram (OCD), Elementary Actor Roles
+% execute Transaction Kinds (depicted as a red production diamond inside a
+% coordination disk), while Initiator and Executor links specify authority
+% and responsibility across the Scope of Interest (SoI).
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-demo}
+% \usepackage[monochrome]{modeltex-demo}
+% \end{verbatim}
+%
+% \section{User Commands}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{demomodel\}[tikz opts] ... \textbackslash end\{demomodel\}}
+%   \item \texttt{\textbackslash DEMOActor[at=(x,y), code=A01, composite=false, width=2.4cm, height=1.3cm]\{id\}\{Name\}}: Elementary (white) or Composite/Environmental (gray) Actor Role.
+%   \item \texttt{\textbackslash DEMOTrans[at=(x,y), code=T01, label pos=below]\{id\}\{Label\}}: Transaction Kind (red diamond inscribed in a circle).
+%   \item \texttt{\textbackslash DEMOInit[route=straight,hv,vh,bendleft,bendright]\{actor\}\{trans\}}: Initiator link.
+%   \item \texttt{\textbackslash DEMOExec[route=straight,hv,vh,bendleft,bendright]\{trans\}\{actor\}}: Executor link ending in a filled black square on the actor boundary.
+%   \item \texttt{\textbackslash DEMOInfo[route=straight,hv,vh,bendleft,bendright]\{actor\}\{trans\}}: Dashed information-bank access link.
+%   \item \texttt{\textbackslash DEMOScope[fit=...]\{id\}\{SoI Title\}}: Scope of Interest boundary frame.
+% \end{itemize}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item Dietz, Jan L. G. Enterprise Ontology: Theory and Methodology. Springer, Berlin, 2006. DOI: 10.1007/3-540-33149-2
+%   \item Dietz, Jan L. G., and Hans B. F. Mulder. Enterprise Ontology: A Human-Centric Approach to Understanding the Essence of Organisation. The Enterprise Engineering Series, Springer, 2020. DOI: 10.1007/978-3-030-38854-6
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-demo}[2026/12/27 v0.1.0 ModelTeX Dietz DEMO Enterprise Ontology]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric}
+
+\pgfdeclarelayer{demoouter}
+\pgfsetlayers{demoouter,background,main}
+
+\newif\ifdemo@monochrome
+\demo@monochromefalse
+\DeclareOption{monochrome}{\demo@monochrometrue}
+\ProcessOptions\relax
+
+% DEMO 4 normative color palette
+\definecolor{demoActorFill}{HTML}{FFFFFF}
+\definecolor{demoActorBorder}{HTML}{0F172A}
+\definecolor{demoCompFill}{HTML}{E2E8F0}
+\definecolor{demoCompBorder}{HTML}{334155}
+\definecolor{demoDiskFill}{HTML}{FFFFFF}
+\definecolor{demoDiskBorder}{HTML}{0F172A}
+\definecolor{demoProdFill}{HTML}{FEE2E2}
+\definecolor{demoProdBorder}{HTML}{DC2626}
+\definecolor{demoLine}{HTML}{0F172A}
+\definecolor{demoScopeFill}{HTML}{F8FAFC}
+\definecolor{demoScopeBorder}{HTML}{475569}
+\definecolor{demoInk}{HTML}{0F172A}
+
+\ifdemo@monochrome
+  \definecolor{demoActorFill}{HTML}{FFFFFF}
+  \definecolor{demoActorBorder}{HTML}{000000}
+  \definecolor{demoCompFill}{HTML}{E5E7EB}
+  \definecolor{demoCompBorder}{HTML}{000000}
+  \definecolor{demoDiskFill}{HTML}{FFFFFF}
+  \definecolor{demoDiskBorder}{HTML}{000000}
+  \definecolor{demoProdFill}{HTML}{FFFFFF}
+  \definecolor{demoProdBorder}{HTML}{000000}
+  \definecolor{demoLine}{HTML}{000000}
+  \definecolor{demoScopeFill}{HTML}{FFFFFF}
+  \definecolor{demoScopeBorder}{HTML}{000000}
+  \definecolor{demoInk}{HTML}{000000}
+\fi
+
+\newif\ifdemo@comp
+\pgfkeys{
+  /demo/node/.is family, /demo/node,
+  at/.store in=\demo@at,
+  at={(0,0)},
+  code/.store in=\demo@code,
+  code={A01},
+  composite/.is if=demo@comp,
+  composite=false,
+  width/.store in=\demo@w,
+  width=2.5cm,
+  height/.store in=\demo@h,
+  height=1.25cm,
+  label pos/.store in=\demo@lpos,
+  label pos=below,
+  fit/.store in=\demo@fit,
+  fit={},
+  extra/.store in=\demo@extra,
+  extra={}
+}
+
+\pgfkeys{
+  /demo/link/.is family, /demo/link,
+  route/.store in=\demo@route,
+  route=straight,
+  bend/.store in=\demo@bend,
+  bend=20,
+  extra/.store in=\demo@lextra,
+  extra={}
+}
+
+\newcommand{\DEMOActor}[3][]{% #1=opts, #2=id, #3=Name
+  \pgfkeys{/demo/node, at={(0,0)}, code={A01}, composite=false, width=2.5cm, height=1.25cm, extra={}}%
+  \pgfkeys{/demo/node, #1}%
+  \ModelTeXPlaceCoordinate{\demo@at}{demo@pos@#2}%
+  \ifdemo@comp
+    \node[rectangle, draw=demoCompBorder, fill=demoCompFill, line width=1pt,
+      minimum width=\demo@w, minimum height=\demo@h, align=center,
+      font=\sffamily\scriptsize\bfseries, text=demoInk, inner sep=5pt] (#2) at (demo@pos@#2) {\rule{0pt}{8pt}\\[2pt]#3};
+  \else
+    \node[rectangle, draw=demoActorBorder, fill=demoActorFill, line width=1.1pt,
+      minimum width=\demo@w, minimum height=\demo@h, align=center,
+      font=\sffamily\scriptsize\bfseries, text=demoInk, inner sep=5pt] (#2) at (demo@pos@#2) {\rule{0pt}{8pt}\\[2pt]#3};
+  \fi
+  \node[anchor=north west, font=\sffamily\tiny\bfseries, text=demoCompBorder, inner sep=2.5pt] at (#2.north west) {\demo@code};
+}
+
+\newcommand{\DEMOTrans}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/demo/node, at={(0,0)}, code={T01}, label pos=below, extra={}}%
+  \pgfkeys{/demo/node, #1}%
+  \ModelTeXPlaceCoordinate{\demo@at}{demo@pos@#2}%
+  \node[circle, draw=demoDiskBorder, fill=demoDiskFill, line width=1pt, minimum size=0.92cm, inner sep=0pt] (#2) at (demo@pos@#2) {};
+  \node[diamond, draw=demoProdBorder, fill=demoProdFill, line width=1.05pt, minimum size=0.84cm, inner sep=0pt, font=\sffamily\tiny\bfseries, text=demoProdBorder] (#2-d) at (demo@pos@#2) {\demo@code};
+  \def\demo@lbl{#3}%
+  \ifx\demo@lbl\@empty\else
+    \node[\demo@lpos=2pt of #2, align=center, font=\sffamily\tiny, text=demoInk] (#2-lbl) {#3};
+  \fi
+}
+
+\newcommand{\demo@draw@link}[4]{% #1=opts, #2=style, #3=from, #4=to
+  \pgfkeys{/demo/link, route=straight, bend=20, extra={}}%
+  \pgfkeys{/demo/link, #1}%
+  \def\demo@r@hv{hv}\def\demo@r@vh{vh}\def\demo@r@bl{bendleft}\def\demo@r@br{bendright}%
+  \ifx\demo@route\demo@r@hv
+    \draw[#2, \demo@lextra] (#3) -| (#4);
+  \else\ifx\demo@route\demo@r@vh
+    \draw[#2, \demo@lextra] (#3) |- (#4);
+  \else\ifx\demo@route\demo@r@bl
+    \draw[#2, \demo@lextra] (#3) to[bend left=\demo@bend] (#4);
+  \else\ifx\demo@route\demo@r@br
+    \draw[#2, \demo@lextra] (#3) to[bend right=\demo@bend] (#4);
+  \else
+    \draw[#2, \demo@lextra] (#3) -- (#4);
+  \fi\fi\fi\fi
+}
+
+\newcommand{\DEMOInit}[3][]{%
+  \demo@draw@link{#1}{draw=demoLine, line width=0.95pt}{#2}{#3}%
+}
+
+\newcommand{\DEMOExec}[3][]{%
+  \demo@draw@link{#1}{draw=demoLine, line width=0.95pt, -{Square[length=5pt,width=5pt,fill=demoLine]}}{#2}{#3}%
+}
+
+\newcommand{\DEMOInfo}[3][]{%
+  \demo@draw@link{#1}{draw=demoScopeBorder, dashed, line width=0.85pt}{#2}{#3}%
+}
+
+\newcommand{\DEMOScope}[3][]{% #1=fit=..., #2=id, #3=SoI Name
+  \pgfkeys{/demo/node, fit={}, extra={}}%
+  \pgfkeys{/demo/node, #1}%
+  \begin{pgfonlayer}{demoouter}
+    \edef\demo@scmd{\noexpand\node[draw=demoScopeBorder, fill=demoScopeFill, line width=1.1pt, rounded corners=4pt, inner xsep=18pt, inner ysep=22pt, fit=\demo@fit, \demo@extra] (#2) {};}%
+    \demo@scmd
+    \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=demoScopeBorder] at ([xshift=6pt, yshift=-4pt]#2.north west) {SoI: #3};
+  \end{pgfonlayer}
+}
+
+\newenvironment{demomodel}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \Finale
+\endinput

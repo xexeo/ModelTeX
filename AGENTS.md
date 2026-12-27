@@ -1,6 +1,6 @@
 # Programação literária na família ModelTeX (OMG DD 1.1)
 
-Esta seção rege o trabalho de migração e desenvolvimento em todos os repositórios da família ModelTeX sobre o núcleo `modeltex-base` (v0.6.1+, OMG Diagram Definition 1.1) e o front-end `modeltex-basic`. Mantenha o arquivo `.dtx` como fonte única do manual, dos exemplos, dos testes e da implementação distribuída.
+Esta seção rege o trabalho de migração e desenvolvimento em todos os módulos da família ModelTeX sobre o núcleo `modeltex-base` (v0.6.1+, OMG Diagram Definition 1.1) e o front-end `modeltex-basic`. Mantenha o arquivo `.dtx` como fonte única do manual, dos exemplos, dos testes e da implementação distribuída.
 
 Consulte [OMGDD.md](OMGDD.md) para os contratos do núcleo (`DC`/`DI`/`DG`), as fábricas públicas (`\ModelTeXDefineShapeCommand`, `\ModelTeXDefineConnectorCommand`, `\ModelTeXResolveEndpoint`) e os exemplos de migração.
 
@@ -28,27 +28,31 @@ O estado de uma figura deve acabar com o grupo da figura. Use atribuições loca
 
 ### Leitura obrigatória antes de iniciar qualquer repositório
 
-Antes de criar ou alterar qualquer repositório da família ModelTeX, leia **sempre** no hub (`ModelTeX`):
+Antes de criar ou alterar qualquer módulo da família ModelTeX, leia **sempre** no hub (`ModelTeX`):
 
 1. `AGENTS.md` (este documento);
 2. `OMGDD.md` (contratos `DC`/`DI`/`DG` do `modeltex-base`);
 3. `padronizacaologo.md` (padrão visual de `favicon.svg` e `logo.svg`, incluindo fonte e brilho dourado `#E08A2E` no canto superior direito);
 4. `TODOLIST.md` (backlog compartilhado com outras IAs);
-5. Um site de referência completo do padrão ModelTeX (por exemplo `ModelTeX-flowchart/docs/index.html`, `docs/pt/index.html` e `docs/style.css`).
+5. Um site de referência completo do padrão ModelTeX, por exemplo `packages/flowchart/docs/index.html`, `packages/flowchart/docs/pt/index.html` e `packages/flowchart/docs/style.css`.
 
-### Coordenação na `TODOLIST.md` e bootstrap de novos pacotes
+### Coordenação no monorepositório
 
-1. **Um modelo por vez:** faça `git pull` no hub `ModelTeX`, remova apenas a linha do modelo escolhido em `TODOLIST.md` (preservando UTF-8), faça `commit` e `push` imediatamente antes de começar, e anuncie ao usuário qual modelo está iniciando.
-2. **Bootstrap completo antes do `.dtx`:** crie e publique primeiro o repositório `xexeo/ModelTeX-<pacote>` com `README.md`, `favicon.svg`, `logo.svg`, `.gitignore`, `docs/.nojekyll`, páginas WIP bilíngues (`docs/index.html` e `docs/pt/index.html`) no padrão completo, `README.md` em todas as subpastas, ative o GitHub Pages em `main /docs`, adicione o card `In development` / `Em desenvolvimento` e o logo no hub `ModelTeX`, **atualize sempre o header e o footer padrão em `ModelTeX/docs/assets/modeltex-chrome.js` mantendo a lista em ordem alfabética**, **atualize TODOS os contadores de pacotes e totais por categoria/status em `ModelTeX/docs/index.html` e `docs/pt/index.html` e mantenha os cards do catálogo em estrita ordem alfabética** (tanto ao adicionar como WIP quanto ao marcar como lançado), faça `push` e informe imediatamente a URL `https://xexeo.github.io/ModelTeX-<pacote>/`.
+1. A raiz `xexeo/ModelTeX` é a fonte canônica depois da aprovação da migração. Antes do merge, trabalhar na branch `migration/monorepo`; para desenvolvimento normal, criar branches curtas `feature/<slug>-<assunto>` ou `fix/<slug>-<assunto>`. Nunca criar submódulos Git nem repositórios encaixados. Use worktrees/cópias independentes em C:\GitHub para agentes simultâneos.
+2. Um modelo por vez: conferir backlog e issues/PRs, reservar a tarefa por um mecanismo explícito de coordenação, anunciar o início e trabalhar somente em `packages/<slug>/`. Não remover a linha do backlog no main nem fazer push direto no main para reservar tarefa.
+3. Pacote novo: criar diretório `packages/<slug>/`, símbolo, logo, README em cada subpasta, documentação EN/PT, .dtx/.ins, testes e exemplos. Incluir uma entrada WIP no manifesto `packages.yml`. O gerador `tools/build_site.py` deriva cards e contadores nas duas línguas e as barras padrão. O site canônico será `https://xexeo.github.io/ModelTeX/<slug>/`. Não criar Pages individuais.
+4. Um PR contém mudanças no módulo, manifesto e documentação afetada; mantenha o mesmo nome de pacote e os contratos de API. `modeltex-base.dtx` é a fonte única de base e basic. Multiview é opcional, sem dependências reversas. Ao alterar base ou ferramentas comuns, executar regressões de todos os dependentes.
+5. Antes do merge, verificar os dois motores, os artefatos e o catálogo/site. Tags de release são qualificadas por módulo. Consultar `migration/MIGRACAO_MONOREPO.md` para organização, migração, publicação e retirada dos antigos repositórios. Não alterar o Pages de produção nem excluir repositórios antes da aprovação explícita.
+6. Orientações locais em `packages/<slug>/AGENTS.md` complementam as regras centrais. Durante a migração, instruções legadas que mandem criar repositórios separados, fazer push para repositórios antigos ou editar o hub por fora não se aplicam; histórico preservado no Git. As regras de literate programming, OMG DD e verificação permanecem obrigatórias.
 
 ### Padrão obrigatório de `README.md`
 
-- **Raiz do repositório:** todo `README.md` na raiz de um repositório ModelTeX **deve exibir o `logo.svg` do pacote** no topo (por exemplo `<p align="center"><img src="logo.svg" alt="ModelTeX-<pacote> logo" width="440"></p>`).
-- **Todas as subpastas:** toda subpasta versionada do repositório (`docs/`, `docs/pt/`, `examples/`, `scripts/`, etc.) **deve possuir seu próprio `README.md`** descrevendo de forma concisa seu conteúdo e finalidade.
+- **Raiz do repositório:** todo `README.md` na raiz de um módulo ModelTeX **deve exibir o `logo.svg` do pacote** no topo (por exemplo `<p align="center"><img src="logo.svg" alt="ModelTeX-<pacote> logo" width="440"></p>`).
+- **Todas as subpastas:** toda subpasta versionada do módulo (`docs/`, `docs/pt/`, `examples/`, `scripts/`, etc.) **deve possuir seu próprio `README.md`** descrevendo de forma concisa seu conteúdo e finalidade.
 
 ### Padrão obrigatório das páginas web (`docs/`)
 
-- **Template único da família:** use nas duas línguas, inclusive durante o desenvolvimento, o estilo de `ModelTeX-flowchart/docs/` e a sequência visual do ModelTeX-uml. Apresente o cabeçalho Geraldo Xexéo, o cabeçalho ModelTeX, a seleção de idioma, o logo e uma explicação breve. Use folhas de estilo dedicadas, seções alternadas, grades responsivas e figuras da própria compilação.
+- **Template único da família:** use nas duas línguas, inclusive durante o desenvolvimento, o estilo de `packages/flowchart/docs/` e a sequência visual do ModelTeX-uml. Apresente o cabeçalho Geraldo Xexéo, o cabeçalho ModelTeX, a seleção de idioma, o logo e uma explicação breve. Use folhas de estilo dedicadas, seções alternadas, grades responsivas e figuras da própria compilação.
 - **Botões após a explicação:** coloque GitHub, Manual, Referência rápida e ModelTeX, nessa ordem, imediatamente após a explicação e antes do corpo. Use os destinos do pacote e do idioma correspondente. A referência rápida pode ser um PDF, uma página dedicada ou uma seção da página.
 - **Rodapés:** depois do corpo, apresente o rodapé da família ModelTeX e em seguida o rodapé Geraldo Xexéo.
 - **Chrome compartilhado:** carregar ao final do `<body>`, com `defer`:

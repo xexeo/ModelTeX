@@ -1,0 +1,1660 @@
+% \iffalse meta-comment
+%
+% modeltex-grafcet.dtx -- IEC 60848 GRAFCET Sequential Function Charts with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-grafcet.ins
+%      to generate modeltex-grafcet.sty and modeltex-grafcet-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-grafcet.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-grafcet}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-grafcet.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-grafcet.sty}
+% \title{The \textsf{modeltex-grafcet} package\\\large IEC 60848 GRAFCET Sequential Function Charts with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-grafcet} typesets top-down \textbf{IEC~60848:2013 GRAFCET}
+% sequential function charts on top of the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}.
+% It provides Initial Steps (\cs{GrafcetInitStep}), Normal Steps (\cs{GrafcetStep}),
+% Macro-Steps (\cs{GrafcetMacroStep}) with optional active-token indicators,
+% qualified and conditional Actions (\cs{GrafcetAction}) with horizontal chaining
+% and automatic vertical stacking, horizontal Transition bars with receptivities and
+% transition numbers (\cs{GrafcetTransition}), directed links (\cs{GrafcetLink}),
+% orthogonal feedback return rails (\cs{GrafcetReturn}), simultaneous parallel AND
+% divergence/convergence double bars (\cs{GrafcetAndSplit}, \cs{GrafcetAndJoin}),
+% and alternative selection OR divergence/convergence single bars (\cs{GrafcetOrSplit},
+% \cs{GrafcetOrJoin}). Scoped \cs{ModelTeXSetStyle}, strict pure black-and-white
+% \texttt{monochrome} print output, and dual-engine verification (\texttt{pdfLaTeX}
+% and \texttt{LuaLaTeX}) are built in.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and GRAFCET Notation}
+%
+% GRAFCET (\emph{Graphe Fonctionnel de Commande \'Etape-Transition}), standardized
+% internationally as \textbf{IEC~60848:2013}, is a formal graphical specification
+% language for sequential logic controllers and discrete-event automation systems.
+% A GRAFCET chart alternates \emph{steps} (representing stable controller states and
+% their associated actions) with \emph{transitions} (representing conditions or
+% receptivities that govern state evolution), structured sequentially, in parallel
+% simultaneous branches (\textsc{and}), or in mutually exclusive selection branches
+% (\textsc{or}).
+%
+% \textsf{modeltex-grafcet} implements this notation inside the OMG Diagram
+% Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) pipeline provided by
+% \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-grafcet} delegates two-phase view collection, identifier and
+% endpoint validation, domain-element binding, and scoped style registries to
+% \textsf{modeltex-base}, while owning custom PGF step and transition bar shapes,
+% qualified/conditional action composition, orthogonal feedback rails, and
+% double/single \textsc{and}/\textsc{or} structuring bars.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-grafcet}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-grafcet}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Step, macro-step, transition, action, and branch semantics\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & $9\text{mm}\times 9\text{mm}$ step squares, $6\text{mm}$ bars, return offsets\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{grafcet} (\texttt{grafcet/sfc}), multi-branch staging\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Custom PGF shapes, qualifier cells, \textsc{and}/\textsc{or} bars, return arrows\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Summary of IEC 60848 Elements and Structuring Macros}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Core GRAFCET macros in \textsf{modeltex-grafcet}.}
+% \begin{tabular}{@{}p{3.9cm}p{3.4cm}p{4.3cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Visual Form} & \textbf{IEC 60848 Role}\\
+% \midrule
+% \cs{GrafcetInitStep} & Double-bordered square & Initial active step on startup\\
+% \cs{GrafcetStep} & Single-bordered square & Normal sequential step\\
+% \cs{GrafcetMacroStep} & Square + top/bottom bars & Encapsulated macro-step expansion\\
+% \cs{GrafcetAction} & Attached action rectangle & Continuous, qualified, or conditional action\\
+% \cs{GrafcetTransition} & Bold $6\text{mm}$ horizontal bar & Transition with receptivity \& optional index\\
+% \cs{GrafcetLink} & Directed orthogonal/straight link & Top-down (plain) or bottom-up (arrow)\\
+% \cs{GrafcetReturn} & Outer orthogonal return rail & Bottom-to-top feedback loop with upward arrow\\
+% \cs{GrafcetAndSplit}, \cs{GrafcetAndJoin} & Double horizontal bar ($1.6\text{pt}$) & Simultaneous parallel branch split/merge\\
+% \cs{GrafcetOrSplit}, \cs{GrafcetOrJoin} & Single horizontal bar & Alternative selection branch split/merge\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Orientation, Actions, Precedence, and Validation}
+%
+% \begin{itemize}
+%   \item \textbf{Top-down IEC~60848 orientation:} Sequences progress downward from
+%     \texttt{south} to \texttt{north}. Per IEC~60848, downward links carry no
+%     arrowhead, whereas bottom-to-top links and \cs{GrafcetReturn} rails carry a
+%     midpoint upward arrowhead.
+%   \item \textbf{Qualified and conditional actions:} \cs{GrafcetAction} attaches a
+%     compact left qualifier cell (\texttt{N}, \texttt{S}, \texttt{R}, \texttt{D},
+%     \texttt{L}, \texttt{P}, \texttt{C}) whenever \texttt{qualifier=} is set, draws the
+%     IEC~60848 conditional assignment mark on top when \texttt{cond=} is set, chains
+%     horizontally via \texttt{chain=}, and stacks cleanly downward on repeated calls
+%     for the same step.
+%   \item \textbf{Style precedence and scoping:} Every \texttt{grafcet} environment runs
+%     inside a local \TeX{} group; styles follow package base $\rightarrow$
+%     \cs{ModelTeXSetStyle} $\rightarrow$ \texttt{shared style=} $\rightarrow$
+%     \texttt{monochrome} override (pure black strokes and white fills) $\rightarrow$
+%     explicit per-element TikZ keys.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers,
+%     missing endpoints in \cs{GrafcetLink}, \cs{GrafcetReturn}, \cs{GrafcetAction},
+%     and \textsc{and}/\textsc{or} split/join bars, as well as undeclared
+%     \texttt{model=} references fail in Phase~1 before TikZ rendering.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Sequential GRAFCET with Feedback Return Loop}
+%
+% A minimal batch-mixing cycle exercises \cs{GrafcetInitStep} (with \texttt{active}),
+% \cs{GrafcetTransition} (Boolean and timed receptivities), \cs{GrafcetStep},
+% qualified \cs{GrafcetAction} boxes (\texttt{N}, \texttt{S}, \texttt{R}),
+% \cs{GrafcetLink}, and a left-side \cs{GrafcetReturn}.
+%
+% \begin{modeltexmanualexample}
+% \begin{grafcet}[title={Batch Mixing Tank (Sequential GRAFCET)}]
+%   \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+%   \GrafcetTransition[at={(0,-1.25)},num={1}]{t1}{Start $\cdot$ Empty}
+%   \GrafcetStep[at={(0,-2.5)}]{s1}{1}
+%   \GrafcetAction[qualifier=N]{s1}{Open Feed Valve V1}
+%   \GrafcetTransition[at={(0,-3.75)},num={2}]{t2}{Level\_High}
+%   \GrafcetStep[at={(0,-5.0)}]{s2}{2}
+%   \GrafcetAction[qualifier=S]{s2}{Run Agitator M1}
+%   \GrafcetTransition[at={(0,-6.25)},num={3}]{t3}{5s/X2}
+%   \GrafcetStep[at={(0,-7.5)}]{s3}{3}
+%   \GrafcetAction[qualifier=R]{s3}{Stop Agitator M1}
+%   \GrafcetAction[qualifier=N,cond={Drain\_OK}]{s3}{Open Drain V2}
+%   \GrafcetTransition[at={(0,-9.65)},num={4}]{t4}{Level\_Low}
+%   \GrafcetLink{s0}{t1}\GrafcetLink{t1}{s1}
+%   \GrafcetLink{s1}{t2}\GrafcetLink{t2}{s2}
+%   \GrafcetLink{s2}{t3}\GrafcetLink{t3}{s3}
+%   \GrafcetLink{s3}{t4}
+%   \GrafcetReturn[side=left,offset=1.6cm]{t4}{s0}
+% \end{grafcet}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[0.72\linewidth]{%
+% \begin{grafcet}[title={Batch Mixing Tank (Sequential GRAFCET)}]
+%   \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+%   \GrafcetTransition[at={(0,-1.25)},num={1}]{t1}{Start $\cdot$ Empty}
+%   \GrafcetStep[at={(0,-2.5)}]{s1}{1}
+%   \GrafcetAction[qualifier=N]{s1}{Open Feed Valve V1}
+%   \GrafcetTransition[at={(0,-3.75)},num={2}]{t2}{Level\_High}
+%   \GrafcetStep[at={(0,-5.0)}]{s2}{2}
+%   \GrafcetAction[qualifier=S]{s2}{Run Agitator M1}
+%   \GrafcetTransition[at={(0,-6.25)},num={3}]{t3}{5s/X2}
+%   \GrafcetStep[at={(0,-7.5)}]{s3}{3}
+%   \GrafcetAction[qualifier=R]{s3}{Stop Agitator M1}
+%   \GrafcetAction[qualifier=N,cond={Drain\_OK}]{s3}{Open Drain V2}
+%   \GrafcetTransition[at={(0,-9.65)},num={4}]{t4}{Level\_Low}
+%   \GrafcetLink{s0}{t1}\GrafcetLink{t1}{s1}
+%   \GrafcetLink{s1}{t2}\GrafcetLink{t2}{s2}
+%   \GrafcetLink{s2}{t3}\GrafcetLink{t3}{s3}
+%   \GrafcetLink{s3}{t4}
+%   \GrafcetReturn[side=left,offset=1.6cm]{t4}{s0}
+% \end{grafcet}}
+% \end{center}
+%
+% \subsection{Intermediate Packaging Cell: Parallel AND, Selection OR, and Macro-Step}
+%
+% This chart combines simultaneous \textsc{and} divergence/convergence
+% (\cs{GrafcetAndSplit}, \cs{GrafcetAndJoin}), alternative \textsc{or} selection
+% (\cs{GrafcetOrSplit}, \cs{GrafcetOrJoin}), chained actions (\texttt{chain=}),
+% and a \cs{GrafcetMacroStep}.
+%
+% \begin{modeltexmanualexample}
+% \begin{grafcet}[title={Automated Packaging Cell}]
+%   \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+%   \GrafcetTransition[at={(0,-1.15)},num={1}]{t1}{Part\_Ready}
+%   \GrafcetAndSplit{t1}{s1,s2}
+%   \GrafcetStep[at={(-2.6,-2.6)}]{s1}{1}
+%   \GrafcetAction[id=a1,qualifier=N]{s1}{Fill Carton}
+%   \GrafcetAction[chain=a1,qualifier=P]{s1}{Count}
+%   \GrafcetTransition[at={(-2.6,-3.9)},num={2}]{t2}{Fill\_Done}
+%   \GrafcetMacroStep[at={(-2.6,-5.2)}]{m1}{M1}
+%   \GrafcetStep[at={(2.6,-2.6)}]{s2}{2}
+%   \GrafcetAction[qualifier=N]{s2}{Print Label}
+%   \GrafcetTransition[at={(2.6,-3.9)},num={3}]{t3}{Label\_OK}
+%   \GrafcetStep[at={(2.6,-5.2)}]{s3}{3}
+%   \GrafcetAction[qualifier=D]{s3}{Apply Seal}
+%   \GrafcetLink{s0}{t1}\GrafcetLink{s1}{t2}\GrafcetLink{t2}{m1}
+%   \GrafcetLink{s2}{t3}\GrafcetLink{t3}{s3}
+%   \GrafcetAndJoin{m1,s3}{t4}
+%   \GrafcetTransition[at={(0,-6.65)},num={4}]{t4}{Sync}
+%   \GrafcetStep[at={(0,-7.9)}]{s4}{4}
+%   \GrafcetOrSplit{s4}{t5,t6}
+%   \GrafcetTransition[at={(-2.2,-9.35)},num={5}]{t5}{Pass}
+%   \GrafcetTransition[at={(2.2,-9.35)},num={6}]{t6}{$\overline{\text{Pass}}$}
+%   \GrafcetStep[at={(-2.2,-10.6)}]{s5}{5}
+%   \GrafcetAction[qualifier=N]{s5}{Dispatch}
+%   \GrafcetStep[at={(2.2,-10.6)}]{s6}{6}
+%   \GrafcetAction[qualifier=N]{s6}{Reject}
+%   \GrafcetLink{t4}{s4}\GrafcetLink{t5}{s5}\GrafcetLink{t6}{s6}
+%   \GrafcetTransition[at={(-2.2,-11.85)},num={7}]{t7}{Cleared}
+%   \GrafcetTransition[at={(2.2,-11.85)},num={8}]{t8}{Bin\_Ack}
+%   \GrafcetLink{s5}{t7}\GrafcetLink{s6}{t8}
+%   \GrafcetOrJoin{t7,t8}{s7}
+%   \GrafcetStep[at={(0,-13.2)}]{s7}{7}
+%   \GrafcetTransition[at={(0,-14.4)},num={9}]{t9}{Cycle\_Done}
+%   \GrafcetLink{s7}{t9}
+%   \GrafcetReturn[side=left,offset=4.2cm]{t9}{s0}
+% \end{grafcet}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{grafcet}[title={Automated Packaging Cell}]
+%   \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+%   \GrafcetTransition[at={(0,-1.15)},num={1}]{t1}{Part\_Ready}
+%   \GrafcetAndSplit{t1}{s1,s2}
+%   \GrafcetStep[at={(-2.6,-2.6)}]{s1}{1}
+%   \GrafcetAction[id=a1,qualifier=N]{s1}{Fill Carton}
+%   \GrafcetAction[chain=a1,qualifier=P]{s1}{Count}
+%   \GrafcetTransition[at={(-2.6,-3.9)},num={2}]{t2}{Fill\_Done}
+%   \GrafcetMacroStep[at={(-2.6,-5.2)}]{m1}{M1}
+%   \GrafcetStep[at={(2.6,-2.6)}]{s2}{2}
+%   \GrafcetAction[qualifier=N]{s2}{Print Label}
+%   \GrafcetTransition[at={(2.6,-3.9)},num={3}]{t3}{Label\_OK}
+%   \GrafcetStep[at={(2.6,-5.2)}]{s3}{3}
+%   \GrafcetAction[qualifier=D]{s3}{Apply Seal}
+%   \GrafcetLink{s0}{t1}\GrafcetLink{s1}{t2}\GrafcetLink{t2}{m1}
+%   \GrafcetLink{s2}{t3}\GrafcetLink{t3}{s3}
+%   \GrafcetAndJoin{m1,s3}{t4}
+%   \GrafcetTransition[at={(0,-6.65)},num={4}]{t4}{Sync}
+%   \GrafcetStep[at={(0,-7.9)}]{s4}{4}
+%   \GrafcetOrSplit{s4}{t5,t6}
+%   \GrafcetTransition[at={(-2.2,-9.35)},num={5}]{t5}{Pass}
+%   \GrafcetTransition[at={(2.2,-9.35)},num={6}]{t6}{$\overline{\text{Pass}}$}
+%   \GrafcetStep[at={(-2.2,-10.6)}]{s5}{5}
+%   \GrafcetAction[qualifier=N]{s5}{Dispatch}
+%   \GrafcetStep[at={(2.2,-10.6)}]{s6}{6}
+%   \GrafcetAction[qualifier=N]{s6}{Reject}
+%   \GrafcetLink{t4}{s4}\GrafcetLink{t5}{s5}\GrafcetLink{t6}{s6}
+%   \GrafcetTransition[at={(-2.2,-11.85)},num={7}]{t7}{Cleared}
+%   \GrafcetTransition[at={(2.2,-11.85)},num={8}]{t8}{Bin\_Ack}
+%   \GrafcetLink{s5}{t7}\GrafcetLink{s6}{t8}
+%   \GrafcetOrJoin{t7,t8}{s7}
+%   \GrafcetStep[at={(0,-13.2)}]{s7}{7}
+%   \GrafcetTransition[at={(0,-14.4)},num={9}]{t9}{Cycle\_Done}
+%   \GrafcetLink{s7}{t9}
+%   \GrafcetReturn[side=left,offset=4.2cm]{t9}{s0}
+% \end{grafcet}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Print GRAFCET (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} strips all colors across steps, active-step tokens,
+% action boxes, qualifier cells, condition marks, transition bars, and return rails
+% for archival and monochrome print production.
+%
+% \begin{modeltexmanualexample}
+% \begin{grafcet}[monochrome]
+%   \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+%   \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Run}
+%   \GrafcetAndSplit{t1}{s1,s2}
+%   \GrafcetStep[at={(-2.3,-2.7)}]{s1}{1}
+%   \GrafcetAction[qualifier=N]{s1}{Pump A}
+%   \GrafcetStep[at={(2.3,-2.7)}]{s2}{2}
+%   \GrafcetAction[qualifier=L,cond={Temp\_OK}]{s2}{Heater H1}
+%   \GrafcetAndJoin{s1,s2}{t2}
+%   \GrafcetTransition[at={(0,-4.2)},num={2}]{t2}{Ready}
+%   \GrafcetLink{s0}{t1}
+%   \GrafcetReturn[side=left,offset=3.4cm]{t2}{s0}
+% \end{grafcet}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[0.82\linewidth]{%
+% \begin{grafcet}[monochrome]
+%   \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+%   \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Run}
+%   \GrafcetAndSplit{t1}{s1,s2}
+%   \GrafcetStep[at={(-2.3,-2.7)}]{s1}{1}
+%   \GrafcetAction[qualifier=N]{s1}{Pump A}
+%   \GrafcetStep[at={(2.3,-2.7)}]{s2}{2}
+%   \GrafcetAction[qualifier=L,cond={Temp\_OK}]{s2}{Heater H1}
+%   \GrafcetAndJoin{s1,s2}{t2}
+%   \GrafcetTransition[at={(0,-4.2)},num={2}]{t2}{Ready}
+%   \GrafcetLink{s0}{t1}
+%   \GrafcetReturn[side=left,offset=3.4cm]{t2}{s0}
+% \end{grafcet}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{grafcet}\texttt{\textbackslash begin\{grafcet\}[opts]\ldots\textbackslash end\{grafcet\}}\\
+%     opens an OMG~DD diagram of kind \texttt{grafcet/sfc}. Accepts \texttt{monochrome},
+%     \texttt{name=<id>}, \texttt{title=<text>}, and arbitrary TikZ \texttt{tikzpicture}
+%     keys. Executed inside a local \TeX{} group for full state isolation.
+% \end{itemize}
+%
+% \subsection{Step Commands}
+%
+% All step commands accept \texttt{at=\{(x,y)\}}, \texttt{bounds=\{x,y,w,h\}},
+% \texttt{active}, \texttt{model=<id>}, \texttt{shared style=<id>},
+% \texttt{color=<color>}, and arbitrary TikZ node keys. Default geometry is a
+% $9\text{mm}\times 9\text{mm}$ square.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GrafcetInitStep}\cs{GrafcetInitStep}\oarg{opts}\marg{id}\marg{num}
+%     --- Double-bordered square Initial Step with step number \meta{num}.
+%   \item[] \DescribeMacro{\GrafcetStep}\cs{GrafcetStep}\oarg{opts}\marg{id}\marg{num}
+%     --- Single-bordered square Normal Step with step number \meta{num}.
+%   \item[] \DescribeMacro{\GrafcetMacroStep}\cs{GrafcetMacroStep}\oarg{opts}\marg{id}\marg{M1}
+%     --- Square Macro-Step with horizontal inner bars near the top and bottom edges.
+% \end{itemize}
+%
+% \subsection{Action Command}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GrafcetAction}\cs{GrafcetAction}\oarg{opts}\marg{stepId}\marg{action text}
+%     --- Attaches a rectangular action box horizontally to \meta{stepId}. Options:
+%     \texttt{qualifier=<N\textbar S\textbar R\textbar D\textbar L\textbar P\textbar C>} (compact left qualifier cell separated by a
+%     vertical divider), \texttt{cond=<expr>} (IEC~60848 conditional assignment stem
+%     and expression above the box), \texttt{side=right\textbar left} (default \texttt{right}),
+%     \texttt{chain=<prevActionId>} (horizontal chaining against a prior action),
+%     \texttt{id=<actionId>}, \texttt{gap=<dim>} (default \texttt{5mm} from step,
+%     \texttt{0pt} when chained), \texttt{stack sep=<dim>} (vertical spacing when
+%     automatically stacking multiple actions on one step), \texttt{shared style=},
+%     \texttt{color=}, and arbitrary TikZ keys.
+% \end{itemize}
+%
+% \subsection{Transition Command}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GrafcetTransition}\cs{GrafcetTransition}\oarg{opts}\marg{id}\marg{receptivity}
+%     --- Draws a bold $6\text{mm}$ horizontal transition bar centered at \texttt{at=}
+%     with \meta{receptivity} placed to the right and optional \texttt{num=<idx>} placed
+%     to the left. Accepts \texttt{bounds=}, \texttt{model=}, \texttt{shared style=},
+%     and TikZ keys.
+% \end{itemize}
+%
+% \subsection{Links, Return Rails, and AND/OR Structuring Bars}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\GrafcetLink}\cs{GrafcetLink}\oarg{opts}\marg{src}\marg{dst}
+%     --- Vertical or orthogonal directed link. Supports \texttt{route=auto\textbar straight\textbar vh\textbar hv\textbar vhv\textbar hvh},
+%     \texttt{turn=<0..1>}, \texttt{waypoints=\{\ldots\}}, \texttt{arrow=auto\textbar up\textbar down\textbar none}
+%     (default \texttt{auto}: plain downward, midpoint upward arrow when \meta{dst} lies
+%     above \meta{src}), \texttt{label=}, and \texttt{shared style=}.
+%   \item[] \DescribeMacro{\GrafcetReturn}\cs{GrafcetReturn}\oarg{opts}\marg{bottomId}\marg{topId}
+%     --- Orthogonal feedback loop routed outside via \texttt{side=left\textbar right} (default
+%     \texttt{left}) at distance \texttt{offset=<dim>} (default \texttt{1.6cm}) with
+%     \texttt{drop=<dim>} (default \texttt{4.5mm}), \texttt{rise=<dim>} (default
+%     \texttt{4.5mm}), and an upward arrowhead on the vertical return rail.
+%   \item[] \DescribeMacro{\GrafcetAndSplit}\cs{GrafcetAndSplit}\oarg{opts}\marg{transId}\marg{step1,step2,\ldots}
+%     --- Double horizontal bar (\texttt{bar sep=1.6pt}, \texttt{drop=4.5mm},
+%     \texttt{overhang=4.5mm}) splitting \meta{transId} into simultaneous parallel branches.
+%   \item[] \DescribeMacro{\GrafcetAndJoin}\cs{GrafcetAndJoin}\oarg{opts}\marg{step1,step2,\ldots}\marg{transId}
+%     --- Double horizontal bar (\texttt{bar sep=1.6pt}, \texttt{rise=4.5mm},
+%     \texttt{overhang=4.5mm}) synchronizing parallel branches into \meta{transId}.
+%   \item[] \DescribeMacro{\GrafcetOrSplit}\cs{GrafcetOrSplit}\oarg{opts}\marg{stepId}\marg{trans1,trans2,\ldots}
+%     --- Single horizontal bar (\texttt{drop=4.5mm}, \texttt{overhang=0pt}) splitting
+%     \meta{stepId} into alternative selection transitions.
+%   \item[] \DescribeMacro{\GrafcetOrJoin}\cs{GrafcetOrJoin}\oarg{opts}\marg{trans1,trans2,\ldots}\marg{stepId}
+%     --- Single horizontal bar (\texttt{rise=4.5mm}, \texttt{overhang=0pt}) merging
+%     alternative selection transitions into \meta{stepId}.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Use \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} to restyle:
+% \texttt{grafcet/init}, \texttt{grafcet/step}, \texttt{grafcet/macro},
+% \texttt{grafcet/action}, \texttt{grafcet/transition}, \texttt{grafcet/link},
+% \texttt{grafcet/return}, \texttt{grafcet/andsplit}, \texttt{grafcet/andjoin},
+% \texttt{grafcet/orsplit}, and \texttt{grafcet/orjoin}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-grafcet.ins}
+% extracts \texttt{modeltex-grafcet-tests.tex}, a 5-test verification suite passing on
+% both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{grf-seq-return}):} Sequential GRAFCET with
+%     \cs{GrafcetInitStep}[active], \cs{GrafcetStep}, qualified \cs{GrafcetAction}
+%     (\texttt{N}, \texttt{S}, \texttt{R}, \texttt{cond=}), automatic vertical action
+%     stacking, \cs{GrafcetTransition}, \cs{GrafcetLink}, and \cs{GrafcetReturn}.
+%   \item \textbf{Test~2 (\texttt{grf-and-bars}):} Simultaneous parallel branches
+%     with \cs{GrafcetAndSplit}, \cs{GrafcetAndJoin}, horizontal \texttt{chain=}
+%     actions, and explicit geometric anchor assertions.
+%   \item \textbf{Test~3 (\texttt{grf-or-macro}):} Selection branches with
+%     \cs{GrafcetOrSplit}, \cs{GrafcetOrJoin}, \cs{GrafcetMacroStep}, and left-side
+%     actions.
+%   \item \textbf{Test~4 (\texttt{grf-monochrome}):} Verifies \texttt{[monochrome]} and
+%     \cs{ModelTeXMonochrome} across steps, actions, qualifiers, condition marks,
+%     bars, and return rails, plus scoped \cs{ModelTeXSetStyle} isolation into plain
+%     \texttt{tikzpicture}.
+%   \item \textbf{Test~5 (\texttt{grf-validation-omgdd}):} Redirects \texttt{modeltex}
+%     errors to warnings to verify Phase-1 failure on duplicate IDs, missing endpoints,
+%     and unknown \texttt{model=} targets, followed by valid \cs{ModelTeXModelElement}
+%     binding (\texttt{model=}), \texttt{bounds=}, and \texttt{waypoints=}.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item IEC~60848:2013, \emph{GRAFCET specification language for sequential function
+%     charts}, 3rd~ed. International Electrotechnical Commission, 2013
+%     (\url{https://webstore.iec.ch/en/publication/3702}, no DOI assigned).
+%   \item R.~David, ``Grafcet: a powerful tool for specification of logic controllers,''
+%     \emph{IEEE Transactions on Control Systems Technology}, vol.~3, no.~3,
+%     pp.~253--268, 1995.
+%     DOI: \href{https://doi.org/10.1109/87.406973}{\texttt{10.1109/87.406973}}
+%     (verified via \texttt{doi.org}).
+%   \item R.~David and H.~Alla, \emph{Discrete, Continuous, and Hybrid Petri Nets}.
+%     Berlin/Heidelberg: Springer-Verlag, 2005.
+%     DOI: \href{https://doi.org/10.1007/b138130}{\texttt{10.1007/b138130}}
+%     (verified via \texttt{doi.org}).
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-grafcet} loads \textsf{modeltex-base}. Every stroke, fill, qualifier
+% cell, condition mark, and active-step token references semantic \cs{colorlet} tokens
+% so \cs{grf@apply@mono} cleanly forces pure \texttt{black} and \texttt{white} output
+% inside monochrome diagrams without leaking outside the group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-grafcet}[2026/12/21 v0.1.0 IEC 60848 GRAFCET Sequential Function Charts with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\definecolor{grfink}{HTML}{1B2540}
+\definecolor{grfteal}{HTML}{1D6F8A}
+\definecolor{grftealsoft}{HTML}{EBF6FA}
+\definecolor{grfnavy}{HTML}{2C3A5E}
+\definecolor{grfnavysoft}{HTML}{EEF2F7}
+\definecolor{grfgold}{HTML}{B45309}
+\definecolor{grfgoldsoft}{HTML}{FFF7EB}
+\definecolor{grfslate}{HTML}{475569}
+\definecolor{grfslatebg}{HTML}{F8FAFC}
+\colorlet{grf@ink}{grfink}
+\colorlet{grf@initdraw}{grfteal}
+\colorlet{grf@initfill}{grftealsoft}
+\colorlet{grf@stepdraw}{grfink}
+\colorlet{grf@stepfill}{white}
+\colorlet{grf@macrodraw}{grfnavy}
+\colorlet{grf@macrofill}{grfnavysoft}
+\colorlet{grf@actdraw}{grfnavy}
+\colorlet{grf@actfill}{grfslatebg}
+\colorlet{grf@actqfill}{grftealsoft}
+\colorlet{grf@actqtext}{grfteal}
+\colorlet{grf@conddraw}{grfgold}
+\colorlet{grf@condtext}{grfgold}
+\colorlet{grf@transdraw}{grfink}
+\colorlet{grf@transtext}{grfink}
+\colorlet{grf@transnum}{grfslate}
+\colorlet{grf@wiredraw}{grfink}
+\colorlet{grf@bardraw}{grfink}
+\colorlet{grf@tokencolor}{grfteal}
+\colorlet{grf@titlefill}{grftealsoft}
+\colorlet{grf@titledraw}{grfteal}
+%    \end{modeltexmanualcode}
+%
+% \cs{grf@apply@mono} maps all semantic color aliases to \texttt{black} and
+% \texttt{white}, and \cs{grf@sync@mono} synchronizes \cs{ModelTeXMonochrome} prior to
+% rendering. One diagram kind (\texttt{grafcet/sfc}) and eleven
+% \cs{ModelTeXDeclareStyle} keys are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\grf@dmono{0}
+\def\grf@apply@mono{%
+  \def\grf@dmono{1}%
+  \colorlet{grf@ink}{black}%
+  \colorlet{grf@initdraw}{black}\colorlet{grf@initfill}{white}%
+  \colorlet{grf@stepdraw}{black}\colorlet{grf@stepfill}{white}%
+  \colorlet{grf@macrodraw}{black}\colorlet{grf@macrofill}{white}%
+  \colorlet{grf@actdraw}{black}\colorlet{grf@actfill}{white}%
+  \colorlet{grf@actqfill}{white}\colorlet{grf@actqtext}{black}%
+  \colorlet{grf@conddraw}{black}\colorlet{grf@condtext}{black}%
+  \colorlet{grf@transdraw}{black}\colorlet{grf@transtext}{black}\colorlet{grf@transnum}{black}%
+  \colorlet{grf@wiredraw}{black}\colorlet{grf@bardraw}{black}%
+  \colorlet{grf@tokencolor}{black}%
+  \colorlet{grf@titlefill}{white}\colorlet{grf@titledraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \grf_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\grf@apply@mono} }
+\cs_new_eq:NN \grf@sync@mono \grf_sync_mono:
+\ModelTeXDeclareDiagramKind{grafcet/sfc}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\grf@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{grafcet/init}{}
+\ModelTeXDeclareStyle{grafcet/step}{}
+\ModelTeXDeclareStyle{grafcet/macro}{}
+\ModelTeXDeclareStyle{grafcet/action}{}
+\ModelTeXDeclareStyle{grafcet/transition}{}
+\ModelTeXDeclareStyle{grafcet/link}{}
+\ModelTeXDeclareStyle{grafcet/return}{}
+\ModelTeXDeclareStyle{grafcet/andsplit}{}
+\ModelTeXDeclareStyle{grafcet/andjoin}{}
+\ModelTeXDeclareStyle{grafcet/orsplit}{}
+\ModelTeXDeclareStyle{grafcet/orjoin}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Custom Normative PGF Shapes (Initial Step, Macro-Step, Transition Bar)}
+%
+% Native PGF shapes guarantee exact boundary anchors and clean stroke/fill geometry on
+% both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}: \texttt{grf init step} draws the
+% double-bordered square (outer plus inset inner frame), \texttt{grf macro step} adds
+% the horizontal inner bars near top and bottom, and \texttt{grf transition} provides a
+% $6\text{mm}\times 1.6\text{pt}$ solid bar whose \texttt{north} and \texttt{south}
+% anchors meet vertical links with zero gap.
+%
+%    \begin{modeltexmanualcode}
+\newdimen\grf@hw\newdimen\grf@hh\newdimen\grf@inset\newdimen\grf@ihw\newdimen\grf@ihh
+\pgfdeclareshape{grf init step}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \advance\pgf@xa by 1.2mm
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\ht\pgfnodeparttextbox \advance\pgf@xa by 0.5\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xa by\pgf@xb
+    \advance\pgf@xa by 1.2mm
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@y=\halfheight}%
+  \anchor{north west}{\pgf@x=-\halfwidth \pgf@y=\halfheight}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox}%
+  \backgroundpath{%
+    \grf@hw=\halfwidth \grf@hh=\halfheight \grf@inset=1.15mm
+    \pgfpathrectangle{\pgfpoint{-\grf@hw}{-\grf@hh}}{\pgfpoint{2\grf@hw}{2\grf@hh}}%
+    \grf@ihw=\grf@hw \advance\grf@ihw by -\grf@inset
+    \grf@ihh=\grf@hh \advance\grf@ihh by -\grf@inset
+    \pgfpathrectangle{\pgfpoint{-\grf@ihw}{-\grf@ihh}}{\pgfpoint{2\grf@ihw}{2\grf@ihh}}}}
+
+\pgfdeclareshape{grf macro step}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\wd\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner xsep}}%
+    \advance\pgf@xa by\pgf@xb
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x
+    \pgf@xa=0.5\ht\pgfnodeparttextbox \advance\pgf@xa by 0.5\dp\pgfnodeparttextbox
+    \pgfmathsetlength\pgf@xb{\pgfkeysvalueof{/pgf/inner ysep}}%
+    \advance\pgf@xa by\pgf@xb
+    \advance\pgf@xa by 1.4mm
+    \ifdim\pgf@xa>\pgf@x \pgf@x=\pgf@xa\fi}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@y=\halfheight}%
+  \anchor{north west}{\pgf@x=-\halfwidth \pgf@y=\halfheight}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \anchor{text}{%
+    \pgf@x=-0.5\wd\pgfnodeparttextbox
+    \pgf@y=-0.5\ht\pgfnodeparttextbox \advance\pgf@y by 0.5\dp\pgfnodeparttextbox}%
+  \backgroundpath{%
+    \grf@hw=\halfwidth \grf@hh=\halfheight \grf@inset=1.4mm
+    \pgfpathrectangle{\pgfpoint{-\grf@hw}{-\grf@hh}}{\pgfpoint{2\grf@hw}{2\grf@hh}}%
+    \pgf@ya=\grf@hh \advance\pgf@ya by -\grf@inset
+    \pgfpathmoveto{\pgfpoint{-\grf@hw}{\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\grf@hw}{\pgf@ya}}%
+    \pgfpathmoveto{\pgfpoint{-\grf@hw}{-\pgf@ya}}%
+    \pgfpathlineto{\pgfpoint{\grf@hw}{-\pgf@ya}}}}
+
+\pgfdeclareshape{grf transition}{%
+  \saveddimen\halfwidth{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum width}}%
+    \pgf@x=0.5\pgf@x}%
+  \saveddimen\halfheight{%
+    \pgfmathsetlength\pgf@x{\pgfkeysvalueof{/pgf/minimum height}}%
+    \pgf@x=0.5\pgf@x}%
+  \anchor{center}{\pgfpointorigin}%
+  \anchor{north}{\pgf@x=0pt \pgf@y=\halfheight}%
+  \anchor{south}{\pgf@x=0pt \pgf@y=-\halfheight}%
+  \anchor{east}{\pgf@x=\halfwidth \pgf@y=0pt}%
+  \anchor{west}{\pgf@x=-\halfwidth \pgf@y=0pt}%
+  \anchor{north east}{\pgf@x=\halfwidth \pgf@y=\halfheight}%
+  \anchor{north west}{\pgf@x=-\halfwidth \pgf@y=\halfheight}%
+  \anchor{south east}{\pgf@x=\halfwidth \pgf@y=-\halfheight}%
+  \anchor{south west}{\pgf@x=-\halfwidth \pgf@y=-\halfheight}%
+  \backgroundpath{%
+    \grf@hw=\halfwidth \grf@hh=\halfheight
+    \pgfpathrectangle{\pgfpoint{-\grf@hw}{-\grf@hh}}{\pgfpoint{2\grf@hw}{2\grf@hh}}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Steps, Actions, Transitions, and Structuring Bars}
+%
+% Base TikZ styles control $9\text{mm}\times 9\text{mm}$ step geometry, $6\text{mm}$
+% transition bars, $6.5\text{mm}$ action cells, and $1.6\text{pt}$ double-bar strokes.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  grf base step/.style={modeltex node,minimum width=9mm,minimum height=9mm,
+    inner sep=1.2mm,line width=0.95pt,align=center,
+    font=\sffamily\bfseries\small,text=grf@ink},
+  grf init step/.style={grf base step,shape=grf init step,
+    draw=grf@initdraw,fill=grf@initfill},
+  grf step/.style={grf base step,rectangle,
+    draw=grf@stepdraw,fill=grf@stepfill},
+  grf macro step/.style={grf base step,shape=grf macro step,
+    draw=grf@macrodraw,fill=grf@macrofill},
+  grf action box/.style={modeltex node,rectangle,minimum height=6.5mm,
+    minimum width=10mm,inner xsep=2.4mm,inner ysep=1.2mm,line width=0.85pt,
+    align=left,font=\sffamily\scriptsize,draw=grf@actdraw,fill=grf@actfill,
+    text=grf@ink},
+  grf action qual/.style={modeltex node,rectangle,minimum height=6.5mm,
+    minimum width=5.4mm,inner xsep=1.2mm,inner ysep=1.2mm,line width=0.85pt,
+    align=center,font=\sffamily\bfseries\scriptsize,draw=grf@actdraw,
+    fill=grf@actqfill,text=grf@actqtext},
+  grf action cond/.style={font=\sffamily\scriptsize,text=grf@condtext,
+    inner sep=1.2pt,align=left},
+  grf transition/.style={shape=grf transition,minimum width=6mm,
+    minimum height=1.5pt,inner sep=0pt,outer sep=0pt,line width=0.4pt,
+    draw=grf@transdraw,fill=grf@transdraw},
+  grf receptivity/.style={font=\sffamily\scriptsize,text=grf@transtext,
+    inner sep=1.5pt,align=left},
+  grf transnum/.style={font=\sffamily\scriptsize,text=grf@transnum,
+    inner sep=1.5pt,align=right},
+  grf wire/.style={draw=grf@wiredraw,line width=0.85pt,line cap=round,
+    line join=round},
+  grf bar/.style={draw=grf@bardraw,line width=1.1pt,line cap=butt},
+  grf title/.style={draw=grf@titledraw,fill=grf@titlefill,text=grf@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5pt,inner ysep=2.2pt,
+    font=\sffamily\bfseries\footnotesize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{grafcet})}
+%
+% The \texttt{grafcet} environment opens a local \TeX{} group, parses \texttt{name=},
+% \texttt{title=}, \texttt{monochrome}, and arbitrary TikZ options, and delegates to
+% \texttt{modeltexdiagram} with kind \texttt{grafcet/sfc}.
+%
+%    \begin{modeltexmanualcode}
+\def\grf@dname{}\def\grf@dtitle{}\def\grf@drest{}
+\pgfqkeys{/grf/diagram}{
+  name/.store in=\grf@dname,
+  title/.store in=\grf@dtitle,
+  monochrome/.code={\grf@apply@mono},
+  .unknown/.code={\modeltex@appendopt\grf@drest{#1}}}
+\def\grf@begin@diagram#1{%
+  \begingroup
+  \def\grf@dname{}\def\grf@dtitle{}\def\grf@dmono{0}\def\grf@drest{}%
+  \pgfqkeys{/grf/diagram}{#1}%
+  \edef\grf@mtargs{kind=grafcet/sfc%
+    \ifx\grf@dname\@empty\else,name=\grf@dname\fi
+    \ifnum\grf@dmono=1 ,monochrome\fi
+    \ifx\grf@drest\@empty\else\unexpanded\expandafter{\grf@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\grf@mtargs]%
+  \ifx\grf@dtitle\@empty\else
+    \edef\grf@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\grf@draw@title{\unexpanded\expandafter{\grf@dtitle}}}}%
+    \grf@mktitle
+  \fi}
+\def\grf@draw@title#1{%
+  \grf@sync@mono
+  \ifnum\grf@dmono=1\relax
+    \node[grf title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[grf title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{grafcet}{O{}}
+  {\grf@begin@diagram{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Step Renderers (\cs{GrafcetInitStep}, \cs{GrafcetStep}, \cs{GrafcetMacroStep})}
+%
+% Step commands share key parsing for \texttt{at=}, \texttt{bounds=}, \texttt{active},
+% \texttt{shared style=}, \texttt{model=}, \texttt{color=}, and unknown TikZ keys.
+% When \texttt{active} is active, \cs{grf@draw@token} places a crisp filled active-token
+% dot inside the bottom-right corner of the step square.
+%
+%    \begin{modeltexmanualcode}
+\def\grf@at{(0,0)}\def\grf@col{}\def\grf@shared{}\def\grf@bdims{}\def\grf@rest{}
+\def\grf@active{0}
+\def\grf@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\grf@at{(#1,#2)}%
+  \def\grf@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/grf/step}{
+  at/.store in=\grf@at,
+  bounds/.code={\grf@parse@bounds#1\@nil},
+  shared style/.store in=\grf@shared,
+  model/.code={},
+  color/.store in=\grf@col,
+  active/.code={\def\grf@active{1}},
+  .unknown/.code={\modeltex@appendopt\grf@rest{#1}}}
+\def\grf@draw@token#1#2{% #1=id, #2=inset (e.g. 2.15mm or 1.85mm)
+  \ifnum\grf@active=1\relax
+    \ifnum\grf@dmono=1\relax
+      \fill[black] ([xshift=-#2,yshift=#2]#1.south east) circle[radius=0.8mm];
+    \else
+      \fill[grf@tokencolor] ([xshift=-#2,yshift=#2]#1.south east) circle[radius=0.8mm];
+    \fi
+  \fi}
+\def\grf@render@stepbase#1#2#3#4#5#6{% #1=style-id,#2=tikz-base,#3=token-inset,#4=opts,#5=id,#6=label
+  \begingroup
+  \grf@sync@mono
+  \def\grf@at{(0,0)}\def\grf@col{}\def\grf@shared{}\def\grf@bdims{}\def\grf@rest{}%
+  \def\grf@active{0}%
+  \pgfqkeys{/grf/step}{#4}%
+  \def\grf@st{#1}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@shared\grf@ush
+  \edef\grf@opts{#2%
+    \ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi
+    \ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi
+    \grf@bdims
+    \ifnum\grf@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\grf@col\@empty\else,fill=\grf@col\fi
+    \fi
+    \unexpanded\expandafter{\grf@rest}}%
+  \edef\grf@do{\noexpand\node[\unexpanded\expandafter{\grf@opts}] (#5) at \grf@at {\unexpanded{#6}};}%
+  \grf@do
+  \grf@draw@token{#5}{#3}%
+  \endgroup}
+\def\grf@render@init#1#2#3{\grf@render@stepbase{grafcet/init}{grf init step}{2.15mm}{#1}{#2}{#3}}
+\def\grf@render@step#1#2#3{\grf@render@stepbase{grafcet/step}{grf step}{1.75mm}{#1}{#2}{#3}}
+\def\grf@render@macro#1#2#3{\grf@render@stepbase{grafcet/macro}{grf macro step}{2.1mm}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{grafcet/init}{\grf@render@init}
+\ModelTeXDeclareShapeMapping{grafcet/step}{\grf@render@step}
+\ModelTeXDeclareShapeMapping{grafcet/macro}{\grf@render@macro}
+\NewDocumentCommand\GrafcetInitStep{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{grafcet/init}{#2}{#3}}
+    {\grf@render@init{#1}{#2}{#3}}}
+\NewDocumentCommand\GrafcetStep{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{grafcet/step}{#2}{#3}}
+    {\grf@render@step{#1}{#2}{#3}}}
+\NewDocumentCommand\GrafcetMacroStep{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{grafcet/macro}{#2}{#3}}
+    {\grf@render@macro{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Action Renderer (\cs{GrafcetAction})}
+%
+% \cs{GrafcetAction} composes optional left qualifier cells (\texttt{N}, \texttt{S},
+% \texttt{R}, \texttt{D}, \texttt{L}, \texttt{P}, \texttt{C}), optional top conditional
+% assignment marks (\texttt{cond=}), explicit horizontal chaining (\texttt{chain=}),
+% and automatic vertical stacking for repeated actions on the same step.
+%
+%    \begin{modeltexmanualcode}
+\newsavebox\grf@qbox
+\newdimen\grf@ax\newdimen\grf@ay\newdimen\grf@bx\newdimen\grf@by\newdimen\grf@cx\newdimen\grf@cy
+\newdimen\grf@qwd\newdimen\grf@actht\newdimen\grf@gapd\newdimen\grf@stackd
+\def\grf@aqual{}\def\grf@acond{}\def\grf@aside{right}\def\grf@achain{}\def\grf@aid{}
+\def\grf@agap{}\def\grf@astack{}\def\grf@ashared{}\def\grf@acol{}\def\grf@arest{}
+\def\grf@aside@right{1}\def\grf@aside@left{2}
+\pgfqkeys{/grf/action}{
+  qualifier/.store in=\grf@aqual,
+  cond/.store in=\grf@acond,
+  side/.store in=\grf@aside,
+  chain/.store in=\grf@achain,
+  id/.store in=\grf@aid,
+  gap/.store in=\grf@agap,
+  stack sep/.store in=\grf@astack,
+  shared style/.store in=\grf@ashared,
+  color/.store in=\grf@acol,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\grf@arest{#1}}}
+\def\grf@tmp@actid{}\def\grf@tmp@side{}\def\grf@tmp@cnt{}
+\def\grf@render@action#1#2#3{% #1=opts, #2=stepId, #3=action text
+  \begingroup
+  \grf@sync@mono
+  \def\grf@aqual{}\def\grf@acond{}\def\grf@aside{right}\def\grf@achain{}\def\grf@aid{}%
+  \def\grf@agap{}\def\grf@astack{}\def\grf@ashared{}\def\grf@acol{}\def\grf@arest{}%
+  \pgfqkeys{/grf/action}{#1}%
+  \@ifundefined{grf@aside@\grf@aside}%
+    {\PackageError{modeltex-grafcet}{Unknown action side `\grf@aside' (use right or left)}{}}{}%
+  \edef\grf@dir{\csname grf@aside@\grf@aside\endcsname}%
+  \@ifundefined{grf@actcnt@#2@\grf@dir}%
+    {\def\grf@cnt{1}}{\edef\grf@cnt{\number\numexpr\csname grf@actcnt@#2@\grf@dir\endcsname+1\relax}}%
+  \ifx\grf@aid\@empty
+    \edef\grf@curid{#2-act\grf@dir-\grf@cnt}%
+  \else
+    \edef\grf@curid{\grf@aid}%
+  \fi
+  \def\grf@previd{}%
+  \ifx\grf@achain\@empty
+    \ifnum\grf@cnt>1\relax
+      \@ifundefined{grf@lastact@#2@\grf@dir}{}%
+        {\edef\grf@previd{\csname grf@lastact@#2@\grf@dir\endcsname}}%
+    \fi
+  \fi
+  \def\grf@st{grafcet/action}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@ashared\grf@ush
+  \edef\grf@topts{grf action box%
+    \ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi
+    \ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi
+    \ifnum\grf@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\grf@acol\@empty\else,fill=\grf@acol\fi
+    \fi
+    \unexpanded\expandafter{\grf@arest}}%
+  \edef\grf@qopts{grf action qual%
+    \ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi
+    \ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi
+    \ifnum\grf@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\grf@acol\@empty\else,fill=\grf@acol\fi
+    \fi}%
+  \edef\grf@wopts{grf wire\ifnum\grf@dmono=1 ,draw=black\fi}%
+  \ifx\grf@aqual\@empty
+    \grf@qwd=0pt\relax
+  \else
+    \begingroup
+    \let\selectfont\pgf@selectfontorig
+    \sbox\grf@qbox{\sffamily\bfseries\scriptsize\grf@aqual}%
+    \expandafter\endgroup\expandafter\grf@qwd\the\wd\grf@qbox\relax
+    \advance\grf@qwd by 2.4mm
+    \ifdim\grf@qwd<5.4mm \grf@qwd=5.4mm\fi
+  \fi
+  \ifx\grf@agap\@empty
+    \ifx\grf@achain\@empty \def\grf@agap{5mm}\else \def\grf@agap{0pt}\fi
+  \fi
+  \ifx\grf@astack\@empty
+    \ifx\grf@acond\@empty \def\grf@astack{3.2mm}\else \def\grf@astack{6.2mm}\fi
+  \fi
+  \grf@gapd=\grf@agap\relax
+  \grf@stackd=\grf@astack\relax
+  \ifx\grf@achain\@empty
+    \ifx\grf@previd\@empty
+      % First action attached directly to stepId
+      \ifnum\grf@dir=1\relax
+        \ifx\grf@aqual\@empty
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=west] (\grf@curid-t) at ([xshift=\the\grf@gapd]#2.east) {\unexpanded{#3}};}%
+          \grf@dot
+          \node[fit=(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \else
+          \pgf@xa=\grf@gapd \advance\pgf@xa by \grf@qwd \advance\pgf@xa by -0.85pt
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=west] (\grf@curid-t) at ([xshift=\the\pgf@xa]#2.east) {\unexpanded{#3}};}%
+          \grf@dot
+          \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@curid-t}{north}}%
+          \pgfextracty{\grf@by}{\pgfpointanchor{\grf@curid-t}{south}}%
+          \grf@actht=\grf@ay \advance\grf@actht by -\grf@by
+          \edef\grf@doq{\noexpand\node[\unexpanded\expandafter{\grf@qopts},minimum width=\the\grf@qwd,minimum height=\the\grf@actht,anchor=east] (\grf@curid-q) at ([xshift=0.85pt]\grf@curid-t.west) {\unexpanded\expandafter{\grf@aqual}};}%
+          \grf@doq
+          \node[fit=(\grf@curid-q)(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \fi
+        \edef\grf@dow{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (#2.east) -- (\grf@curid.west);}%
+        \grf@dow
+      \else
+        \ifx\grf@aqual\@empty
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=east] (\grf@curid-t) at ([xshift=-\the\grf@gapd]#2.west) {\unexpanded{#3}};}%
+          \grf@dot
+          \node[fit=(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \else
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=east] (\grf@curid-t) at ([xshift=-\the\grf@gapd]#2.west) {\unexpanded{#3}};}%
+          \grf@dot
+          \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@curid-t}{north}}%
+          \pgfextracty{\grf@by}{\pgfpointanchor{\grf@curid-t}{south}}%
+          \grf@actht=\grf@ay \advance\grf@actht by -\grf@by
+          \edef\grf@doq{\noexpand\node[\unexpanded\expandafter{\grf@qopts},minimum width=\the\grf@qwd,minimum height=\the\grf@actht,anchor=east] (\grf@curid-q) at ([xshift=0.85pt]\grf@curid-t.west) {\unexpanded\expandafter{\grf@aqual}};}%
+          \grf@doq
+          \node[fit=(\grf@curid-q)(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \fi
+        \edef\grf@dow{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (#2.west) -- (\grf@curid.east);}%
+        \grf@dow
+      \fi
+    \else
+      % Automatic vertical stacking below previous action on same step
+      \ifnum\grf@dir=1\relax
+        \ifx\grf@aqual\@empty
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=north west] (\grf@curid-t) at ([yshift=-\the\grf@stackd]\grf@previd.south west) {\unexpanded{#3}};}%
+          \grf@dot
+          \node[fit=(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \else
+          \pgf@xa=\grf@qwd \advance\pgf@xa by -0.85pt
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=north west] (\grf@curid-t) at ([xshift=\the\pgf@xa,yshift=-\the\grf@stackd]\grf@previd.south west) {\unexpanded{#3}};}%
+          \grf@dot
+          \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@curid-t}{north}}%
+          \pgfextracty{\grf@by}{\pgfpointanchor{\grf@curid-t}{south}}%
+          \grf@actht=\grf@ay \advance\grf@actht by -\grf@by
+          \edef\grf@doq{\noexpand\node[\unexpanded\expandafter{\grf@qopts},minimum width=\the\grf@qwd,minimum height=\the\grf@actht,anchor=east] (\grf@curid-q) at ([xshift=0.85pt]\grf@curid-t.west) {\unexpanded\expandafter{\grf@aqual}};}%
+          \grf@doq
+          \node[fit=(\grf@curid-q)(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \fi
+        \pgfextractx{\grf@ax}{\pgfpointanchor{#2}{east}}%
+        \pgfextractx{\grf@bx}{\pgfpointanchor{\grf@curid}{west}}%
+        \grf@cx=\grf@ax \advance\grf@cx by \grf@bx \grf@cx=0.5\grf@cx
+        \pgfextracty{\grf@ay}{\pgfpointanchor{#2}{east}}%
+        \edef\grf@dow{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@ay) |- (\grf@curid.west);}%
+        \grf@dow
+      \else
+        \ifx\grf@aqual\@empty
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=north east] (\grf@curid-t) at ([yshift=-\the\grf@stackd]\grf@previd.south east) {\unexpanded{#3}};}%
+          \grf@dot
+          \node[fit=(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \else
+          \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=north east] (\grf@curid-t) at ([yshift=-\the\grf@stackd]\grf@previd.south east) {\unexpanded{#3}};}%
+          \grf@dot
+          \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@curid-t}{north}}%
+          \pgfextracty{\grf@by}{\pgfpointanchor{\grf@curid-t}{south}}%
+          \grf@actht=\grf@ay \advance\grf@actht by -\grf@by
+          \edef\grf@doq{\noexpand\node[\unexpanded\expandafter{\grf@qopts},minimum width=\the\grf@qwd,minimum height=\the\grf@actht,anchor=east] (\grf@curid-q) at ([xshift=0.85pt]\grf@curid-t.west) {\unexpanded\expandafter{\grf@aqual}};}%
+          \grf@doq
+          \node[fit=(\grf@curid-q)(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+        \fi
+        \pgfextractx{\grf@ax}{\pgfpointanchor{#2}{west}}%
+        \pgfextractx{\grf@bx}{\pgfpointanchor{\grf@curid}{east}}%
+        \grf@cx=\grf@ax \advance\grf@cx by \grf@bx \grf@cx=0.5\grf@cx
+        \pgfextracty{\grf@ay}{\pgfpointanchor{#2}{west}}%
+        \edef\grf@dow{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@ay) |- (\grf@curid.east);}%
+        \grf@dow
+      \fi
+    \fi
+  \else
+    % Explicit horizontal chaining from chain=<prevActionId>
+    \@ifundefined{pgf@sh@ns@\grf@achain}%
+      {\PackageError{modeltex-grafcet}{Unknown chain action `\grf@achain'}{}}{}%
+    \ifnum\grf@dir=1\relax
+      \ifx\grf@aqual\@empty
+        \ifdim\grf@gapd=0pt\relax \grf@gapd=-0.85pt\fi
+        \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=west] (\grf@curid-t) at ([xshift=\the\grf@gapd]\grf@achain.east) {\unexpanded{#3}};}%
+        \grf@dot
+        \node[fit=(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+      \else
+        \ifdim\grf@gapd=0pt\relax
+          \pgf@xa=\grf@qwd \advance\pgf@xa by -1.7pt
+        \else
+          \pgf@xa=\grf@gapd \advance\pgf@xa by \grf@qwd \advance\pgf@xa by -0.85pt
+        \fi
+        \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=west] (\grf@curid-t) at ([xshift=\the\pgf@xa]\grf@achain.east) {\unexpanded{#3}};}%
+        \grf@dot
+        \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@curid-t}{north}}%
+        \pgfextracty{\grf@by}{\pgfpointanchor{\grf@curid-t}{south}}%
+        \grf@actht=\grf@ay \advance\grf@actht by -\grf@by
+        \edef\grf@doq{\noexpand\node[\unexpanded\expandafter{\grf@qopts},minimum width=\the\grf@qwd,minimum height=\the\grf@actht,anchor=east] (\grf@curid-q) at ([xshift=0.85pt]\grf@curid-t.west) {\unexpanded\expandafter{\grf@aqual}};}%
+        \grf@doq
+        \node[fit=(\grf@curid-q)(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+      \fi
+      \ifdim\grf@gapd>0pt\relax
+        \edef\grf@dow{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@achain.east) -- (\grf@curid.west);}%
+        \grf@dow
+      \fi
+    \else
+      \ifx\grf@aqual\@empty
+        \ifdim\grf@gapd=0pt\relax \grf@gapd=-0.85pt\fi
+        \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=east] (\grf@curid-t) at ([xshift=-\the\grf@gapd]\grf@achain.west) {\unexpanded{#3}};}%
+        \grf@dot
+        \node[fit=(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+      \else
+        \ifdim\grf@gapd=0pt\relax \grf@gapd=-0.85pt\fi
+        \edef\grf@dot{\noexpand\node[\unexpanded\expandafter{\grf@topts},anchor=east] (\grf@curid-t) at ([xshift=-\the\grf@gapd]\grf@achain.west) {\unexpanded{#3}};}%
+        \grf@dot
+        \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@curid-t}{north}}%
+        \pgfextracty{\grf@by}{\pgfpointanchor{\grf@curid-t}{south}}%
+        \grf@actht=\grf@ay \advance\grf@actht by -\grf@by
+        \edef\grf@doq{\noexpand\node[\unexpanded\expandafter{\grf@qopts},minimum width=\the\grf@qwd,minimum height=\the\grf@actht,anchor=east] (\grf@curid-q) at ([xshift=0.85pt]\grf@curid-t.west) {\unexpanded\expandafter{\grf@aqual}};}%
+        \grf@doq
+        \node[fit=(\grf@curid-q)(\grf@curid-t),inner sep=0pt,outer sep=0pt,draw=none,fill=none] (\grf@curid) {};
+      \fi
+      \ifdim\grf@gapd>0pt\relax
+        \edef\grf@dow{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@achain.west) -- (\grf@curid.east);}%
+        \grf@dow
+      \fi
+    \fi
+  \fi
+  % IEC 60848 conditional assignment stem & label on top of the action box
+  \ifx\grf@acond\@empty\else
+    \edef\grf@copts{draw=\ifnum\grf@dmono=1 black\else grf@conddraw\fi,line width=0.75pt}%
+    \edef\grf@doc{%
+      \noexpand\draw[\unexpanded\expandafter{\grf@copts},-{Stealth[length=1.6mm,width=1.2mm]}]
+        ([xshift=2.4mm,yshift=3.4mm]\grf@curid-t.north west) -- ([xshift=2.4mm]\grf@curid-t.north west);%
+      \noexpand\draw[\unexpanded\expandafter{\grf@copts}]
+        ([xshift=1.2mm,yshift=3.4mm]\grf@curid-t.north west) -- ([xshift=3.6mm,yshift=3.4mm]\grf@curid-t.north west);%
+      \noexpand\node[grf action cond\ifnum\grf@dmono=1 ,text=black\fi,anchor=west]
+        at ([xshift=4.0mm,yshift=2.6mm]\grf@curid-t.north west) {\unexpanded\expandafter{\grf@acond}};}%
+    \grf@doc
+  \fi
+  \xdef\grf@tmp@actid{\grf@curid}%
+  \xdef\grf@tmp@side{\grf@dir}%
+  \xdef\grf@tmp@cnt{\grf@cnt}%
+  \endgroup
+  \ifx\grf@achain\@empty
+    \expandafter\let\csname grf@lastact@#2@\grf@tmp@side\endcsname\grf@tmp@actid
+    \expandafter\let\csname grf@actcnt@#2@\grf@tmp@side\endcsname\grf@tmp@cnt
+  \fi}
+\NewDocumentCommand\GrafcetAction{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2}{\grf@render@action{#1}{#2}{#3}}}
+    {\grf@render@action{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Transition Renderer (\cs{GrafcetTransition})}
+%
+% \cs{GrafcetTransition} renders the bold $6\text{mm}$ horizontal bar centered at
+% \texttt{at=}, placing the receptivity expression to its right and optional
+% \texttt{num=} index to its left.
+%
+%    \begin{modeltexmanualcode}
+\def\grf@tnum{}
+\pgfqkeys{/grf/trans}{
+  at/.store in=\grf@at,
+  bounds/.code={\grf@parse@bounds#1\@nil},
+  shared style/.store in=\grf@shared,
+  model/.code={},
+  color/.store in=\grf@col,
+  num/.store in=\grf@tnum,
+  .unknown/.code={\modeltex@appendopt\grf@rest{#1}}}
+\def\grf@render@trans#1#2#3{% #1=opts, #2=id, #3=receptivity
+  \begingroup
+  \grf@sync@mono
+  \def\grf@at{(0,0)}\def\grf@col{}\def\grf@shared{}\def\grf@bdims{}\def\grf@rest{}%
+  \def\grf@tnum{}%
+  \pgfqkeys{/grf/trans}{#1}%
+  \def\grf@st{grafcet/transition}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@shared\grf@ush
+  \edef\grf@opts{grf transition%
+    \ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi
+    \ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi
+    \grf@bdims
+    \ifnum\grf@dmono=1 ,fill=black,draw=black\else
+      \ifx\grf@col\@empty\else,fill=\grf@col,draw=\grf@col\fi
+    \fi
+    \unexpanded\expandafter{\grf@rest}}%
+  \edef\grf@do{\noexpand\node[\unexpanded\expandafter{\grf@opts}] (#2) at \grf@at {};}%
+  \grf@do
+  \def\grf@rarg{#3}%
+  \ifx\grf@rarg\@empty\else
+    \edef\grf@dor{\noexpand\node[grf receptivity\ifnum\grf@dmono=1 ,text=black\fi,anchor=west] at ([xshift=2.2mm]#2.east) {\unexpanded{#3}};}%
+    \grf@dor
+  \fi
+  \ifx\grf@tnum\@empty\else
+    \edef\grf@don{\noexpand\node[grf transnum\ifnum\grf@dmono=1 ,text=black\fi,anchor=east] at ([xshift=-2.0mm]#2.west) {(\unexpanded\expandafter{\grf@tnum})};}%
+    \grf@don
+  \fi
+  \endgroup}
+\ModelTeXDeclareShapeMapping{grafcet/transition}{\grf@render@trans}
+\NewDocumentCommand\GrafcetTransition{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{grafcet/transition}{#2}{#3}}
+    {\grf@render@trans{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Directed Links (\cs{GrafcetLink}), Return Loops (\cs{GrafcetReturn}), and AND/OR Bars}
+%
+% \cs{GrafcetLink} routes vertical/orthogonal connections and draws a midpoint upward
+% arrowhead whenever the target lies above the source (or \texttt{arrow=up} is set).
+% \cs{GrafcetReturn} draws a clean orthogonal feedback rail offset by \texttt{1.6cm}
+% (default) on the \texttt{left} or \texttt{right} with an upward midpoint arrowhead.
+% \cs{GrafcetAndSplit}, \cs{GrafcetAndJoin}, \cs{GrafcetOrSplit}, and
+% \cs{GrafcetOrJoin} validate all branch endpoints in Phase~1 and render double
+% ($1.6\text{pt}$) or single horizontal bars spanning the connected branches.
+%
+%    \begin{modeltexmanualcode}
+\def\grf@lroute{auto}\def\grf@lturn{0.5}\def\grf@larrow{auto}\def\grf@llabel{}
+\def\grf@lwp{}\def\grf@lshared{}\def\grf@lrest{}
+\def\grf@arr@auto{0}\def\grf@arr@up{1}\def\grf@arr@down{2}\def\grf@arr@none{3}
+\pgfqkeys{/grf/link}{
+  route/.store in=\grf@lroute,
+  turn/.store in=\grf@lturn,
+  arrow/.store in=\grf@larrow,
+  label/.store in=\grf@llabel,
+  waypoints/.store in=\grf@lwp,
+  shared style/.store in=\grf@lshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\grf@lrest{#1}}}
+\def\grf@hasdot#1.#2\@nil{\def\grf@dotpart{#2}}
+\def\grf@split@na#1.#2\@nil#3#4{\edef#3{#1}\edef#4{#2}}
+\def\grf@resolve@defaultanchor#1#2#3{% #1=outmacro, #2=raw-resolved, #3=default-anchor
+  \edef\grf@tmpdot{#2.}\expandafter\grf@hasdot\grf@tmpdot\@nil
+  \ifx\grf@dotpart\@empty
+    \edef#1{#2.#3}%
+  \else
+    \edef#1{#2}%
+  \fi}
+\def\grf@pointof#1#2#3{% #1=x dimen, #2=y dimen, #3=node.anchor
+  \expandafter\grf@split@na#3\@nil\grf@pnode\grf@panc
+  \pgfextractx{#1}{\pgfpointanchor{\grf@pnode}{\grf@panc}}%
+  \pgfextracty{#2}{\pgfpointanchor{\grf@pnode}{\grf@panc}}}
+\def\grf@render@link#1#2#3{% #1=opts, #2=src, #3=dst
+  \begingroup
+  \grf@sync@mono
+  \def\grf@lroute{auto}\def\grf@lturn{0.5}\def\grf@larrow{auto}\def\grf@llabel{}%
+  \def\grf@lwp{}\def\grf@lshared{}\def\grf@lrest{}%
+  \pgfqkeys{/grf/link}{#1}%
+  \@ifundefined{grf@arr@\grf@larrow}%
+    {\PackageError{modeltex-grafcet}{Unknown arrow mode `\grf@larrow' (use auto, up, down, none)}{}}{}%
+  \edef\grf@arrmode{\csname grf@arr@\grf@larrow\endcsname}%
+  \ModelTeXResolveEndpoint\grf@rawsrc{#2}%
+  \ModelTeXResolveEndpoint\grf@rawdst{#3}%
+  \modeltexAnchorName\grf@sname{\grf@rawsrc}%
+  \modeltexAnchorName\grf@dname{\grf@rawdst}%
+  \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@sname}{center}}%
+  \pgfextracty{\grf@by}{\pgfpointanchor{\grf@dname}{center}}%
+  \ifdim\grf@by>\dimexpr\grf@ay+0.5pt\relax
+    \def\grf@isup{1}%
+    \grf@resolve@defaultanchor\grf@src{\grf@rawsrc}{north}%
+    \grf@resolve@defaultanchor\grf@dst{\grf@rawdst}{south}%
+  \else
+    \def\grf@isup{0}%
+    \grf@resolve@defaultanchor\grf@src{\grf@rawsrc}{south}%
+    \grf@resolve@defaultanchor\grf@dst{\grf@rawdst}{north}%
+  \fi
+  \def\grf@st{grafcet/link}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@lshared\grf@ush
+  \edef\grf@wopts{grf wire%
+    \ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi
+    \ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi
+    \ifnum\grf@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\grf@lrest}}%
+  \def\grf@needup{0}\def\grf@needdn{0}%
+  \ifnum\grf@arrmode=0\relax
+    \ifnum\grf@isup=1\relax \def\grf@needup{1}\fi
+  \else\ifnum\grf@arrmode=1\relax
+    \def\grf@needup{1}%
+  \else\ifnum\grf@arrmode=2\relax
+    \def\grf@needdn{1}%
+  \fi\fi\fi
+  \def\grf@rt@auto{auto}\def\grf@rt@str{straight}\def\grf@rt@vh{vh}\def\grf@rt@hv{hv}%
+  \def\grf@rt@vhv{vhv}\def\grf@rt@hvh{hvh}%
+  \ifx\grf@lwp\@empty
+    \grf@pointof{\grf@ax}{\grf@ay}{\grf@src}%
+    \grf@pointof{\grf@bx}{\grf@by}{\grf@dst}%
+    \ifx\grf@lroute\grf@rt@auto
+      \grf@cx=\grf@ax \advance\grf@cx by -\grf@bx
+      \ifdim\grf@cx<0pt \grf@cx=-\grf@cx\fi
+      \ifdim\grf@cx<0.5pt\relax \def\grf@lroute{straight}\else \def\grf@lroute{vhv}\fi
+    \fi
+    \ifx\grf@lroute\grf@rt@str
+      \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@src) -- (\grf@dst);}%
+      \grf@do
+      \ifnum\grf@needup=1\relax
+        \grf@cx=0.5\grf@ax \advance\grf@cx by 0.5\grf@bx
+        \grf@cy=0.5\grf@ay \advance\grf@cy by 0.5\grf@by
+        \edef\grf@doa{\noexpand\draw[\unexpanded\expandafter{\grf@wopts},-{Stealth[length=2.1mm,width=1.6mm]}] (\the\grf@cx,\the\dimexpr\grf@cy-0.5pt\relax) -- (\the\grf@cx,\the\dimexpr\grf@cy+1.2pt\relax);}%
+        \grf@doa
+      \else\ifnum\grf@needdn=1\relax
+        \grf@cx=0.5\grf@ax \advance\grf@cx by 0.5\grf@bx
+        \grf@cy=0.5\grf@ay \advance\grf@cy by 0.5\grf@by
+        \edef\grf@doa{\noexpand\draw[\unexpanded\expandafter{\grf@wopts},-{Stealth[length=2.1mm,width=1.6mm]}] (\the\grf@cx,\the\dimexpr\grf@cy+0.5pt\relax) -- (\the\grf@cx,\the\dimexpr\grf@cy-1.2pt\relax);}%
+        \grf@doa
+      \fi\fi
+    \else\ifx\grf@lroute\grf@rt@vh
+      \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@src) |- (\grf@dst);}%
+      \grf@do
+      \ifnum\grf@needup=1\relax
+        \grf@cy=0.5\grf@ay \advance\grf@cy by 0.5\grf@by
+        \edef\grf@doa{\noexpand\draw[\unexpanded\expandafter{\grf@wopts},-{Stealth[length=2.1mm,width=1.6mm]}] (\the\grf@ax,\the\dimexpr\grf@cy-0.5pt\relax) -- (\the\grf@ax,\the\dimexpr\grf@cy+1.2pt\relax);}%
+        \grf@doa
+      \fi
+    \else\ifx\grf@lroute\grf@rt@hv
+      \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@src) -| (\grf@dst);}%
+      \grf@do
+      \ifnum\grf@needup=1\relax
+        \grf@cy=0.5\grf@ay \advance\grf@cy by 0.5\grf@by
+        \edef\grf@doa{\noexpand\draw[\unexpanded\expandafter{\grf@wopts},-{Stealth[length=2.1mm,width=1.6mm]}] (\the\grf@bx,\the\dimexpr\grf@cy-0.5pt\relax) -- (\the\grf@bx,\the\dimexpr\grf@cy+1.2pt\relax);}%
+        \grf@doa
+      \fi
+    \else\ifx\grf@lroute\grf@rt@hvh
+      \pgfmathsetlength\grf@cx{\grf@ax+\grf@lturn*(\grf@bx-\grf@ax)}%
+      \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@src) -- (\the\grf@cx,\the\grf@ay) -- (\the\grf@cx,\the\grf@by) -- (\grf@dst);}%
+      \grf@do
+      \ifnum\grf@needup=1\relax
+        \grf@cy=0.5\grf@ay \advance\grf@cy by 0.5\grf@by
+        \edef\grf@doa{\noexpand\draw[\unexpanded\expandafter{\grf@wopts},-{Stealth[length=2.1mm,width=1.6mm]}] (\the\grf@cx,\the\dimexpr\grf@cy-0.5pt\relax) -- (\the\grf@cx,\the\dimexpr\grf@cy+1.2pt\relax);}%
+        \grf@doa
+      \fi
+    \else
+      \pgfmathsetlength\grf@cy{\grf@ay+\grf@lturn*(\grf@by-\grf@ay)}%
+      \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@src) -- (\the\grf@ax,\the\grf@cy) -- (\the\grf@bx,\the\grf@cy) -- (\grf@dst);}%
+      \grf@do
+    \fi\fi\fi\fi
+  \else
+    \modeltex@build@waypoints\grf@lwp\grf@wppath
+    \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\grf@src) \grf@wppath -- (\grf@dst);}%
+    \grf@do
+  \fi
+  \ifx\grf@llabel\@empty\else
+    \grf@pointof{\grf@ax}{\grf@ay}{\grf@src}%
+    \grf@pointof{\grf@bx}{\grf@by}{\grf@dst}%
+    \grf@cx=0.5\grf@ax \advance\grf@cx by 0.5\grf@bx
+    \grf@cy=0.5\grf@ay \advance\grf@cy by 0.5\grf@by
+    \edef\grf@dol{\noexpand\node[grf receptivity\ifnum\grf@dmono=1 ,text=black\fi,anchor=west] at (\the\dimexpr\grf@cx+2pt\relax,\the\grf@cy) {\unexpanded\expandafter{\grf@llabel}};}%
+    \grf@dol
+  \fi
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{grafcet/link}{\grf@render@link}
+\NewDocumentCommand\GrafcetLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\grf@render@link{#1}{#2}{#3}}}
+    {\grf@render@link{#1}{#2}{#3}}}
+
+\def\grf@rside{left}\def\grf@roff{1.6cm}\def\grf@rdrop{4.5mm}\def\grf@rrise{4.5mm}
+\def\grf@rlabel{}\def\grf@rshared{}\def\grf@rrest{}
+\def\grf@rside@left{1}\def\grf@rside@right{2}
+\pgfqkeys{/grf/return}{
+  side/.store in=\grf@rside,
+  offset/.store in=\grf@roff,
+  drop/.store in=\grf@rdrop,
+  rise/.store in=\grf@rrise,
+  label/.store in=\grf@rlabel,
+  shared style/.store in=\grf@rshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\grf@rrest{#1}}}
+\def\grf@render@return#1#2#3{% #1=opts, #2=bottomId, #3=topId
+  \begingroup
+  \grf@sync@mono
+  \def\grf@rside{left}\def\grf@roff{1.6cm}\def\grf@rdrop{4.5mm}\def\grf@rrise{4.5mm}%
+  \def\grf@rlabel{}\def\grf@rshared{}\def\grf@rrest{}%
+  \pgfqkeys{/grf/return}{#1}%
+  \@ifundefined{grf@rside@\grf@rside}%
+    {\PackageError{modeltex-grafcet}{Unknown return side `\grf@rside' (use left or right)}{}}{}%
+  \edef\grf@dir{\csname grf@rside@\grf@rside\endcsname}%
+  \def\grf@st{grafcet/return}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@rshared\grf@ush
+  \edef\grf@wopts{grf wire%
+    \ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi
+    \ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi
+    \ifnum\grf@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\grf@rrest}}%
+  \pgfextractx{\grf@ax}{\pgfpointanchor{#2}{south}}%
+  \pgfextracty{\grf@ay}{\pgfpointanchor{#2}{south}}%
+  \pgfextractx{\grf@bx}{\pgfpointanchor{#3}{north}}%
+  \pgfextracty{\grf@by}{\pgfpointanchor{#3}{north}}%
+  \grf@cy=\grf@ay \advance\grf@cy by -\grf@rdrop\relax
+  \pgf@ya=\grf@by \advance\pgf@ya by \grf@rrise\relax
+  \ifnum\grf@dir=1\relax
+    \grf@cx=\grf@ax \ifdim\grf@bx<\grf@cx \grf@cx=\grf@bx\fi
+    \advance\grf@cx by -\grf@roff\relax
+  \else
+    \grf@cx=\grf@ax \ifdim\grf@bx>\grf@cx \grf@cx=\grf@bx\fi
+    \advance\grf@cx by \grf@roff\relax
+  \fi
+  \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}]
+    (\the\grf@ax,\the\grf@ay) -- (\the\grf@ax,\the\grf@cy) --
+    (\the\grf@cx,\the\grf@cy) -- (\the\grf@cx,\the\pgf@ya) --
+    (\the\grf@bx,\the\pgf@ya) -- (\the\grf@bx,\the\grf@by);}%
+  \grf@do
+  \pgf@yb=0.5\grf@cy \advance\pgf@yb by 0.5\pgf@ya
+  \edef\grf@doa{\noexpand\draw[\unexpanded\expandafter{\grf@wopts},-{Stealth[length=2.2mm,width=1.7mm]}]
+    (\the\grf@cx,\the\dimexpr\pgf@yb-0.5pt\relax) -- (\the\grf@cx,\the\dimexpr\pgf@yb+1.2pt\relax);}%
+  \grf@doa
+  \ifx\grf@rlabel\@empty\else
+    \ifnum\grf@dir=1\relax
+      \edef\grf@dol{\noexpand\node[grf receptivity\ifnum\grf@dmono=1 ,text=black\fi,anchor=east] at (\the\dimexpr\grf@cx-2pt\relax,\the\pgf@yb) {\unexpanded\expandafter{\grf@rlabel}};}%
+    \else
+      \edef\grf@dol{\noexpand\node[grf receptivity\ifnum\grf@dmono=1 ,text=black\fi,anchor=west] at (\the\dimexpr\grf@cx+2pt\relax,\the\pgf@yb) {\unexpanded\expandafter{\grf@rlabel}};}%
+    \fi
+    \grf@dol
+  \fi
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{grafcet/return}{\grf@render@return}
+\NewDocumentCommand\GrafcetReturn{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\grf@render@return{#1}{#2}{#3}}}
+    {\grf@render@return{#1}{#2}{#3}}}
+
+\def\grf@bdrop{4.5mm}\def\grf@brise{4.5mm}\def\grf@bsep{1.6pt}\def\grf@bover{4.5mm}
+\def\grf@bshared{}\def\grf@brest{}
+\pgfqkeys{/grf/bar}{
+  drop/.store in=\grf@bdrop,
+  rise/.store in=\grf@brise,
+  bar sep/.store in=\grf@bsep,
+  overhang/.store in=\grf@bover,
+  shared style/.store in=\grf@bshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\grf@brest{#1}}}
+\def\grf@find@xspan#1#2{% #1=refnode, #2=clist -> sets \grf@ax (xmin), \grf@bx (xmax)
+  \pgfextractx{\grf@ax}{\pgfpointanchor{#1}{center}}%
+  \grf@bx=\grf@ax
+  \edef\grf@clist{\zap@space#2 \@empty}%
+  \@for\grf@ch:=\grf@clist\do{%
+    \ifx\grf@ch\@empty\else
+      \pgfextractx{\grf@cx}{\pgfpointanchor{\grf@ch}{center}}%
+      \ifdim\grf@cx<\grf@ax \grf@ax=\grf@cx\fi
+      \ifdim\grf@cx>\grf@bx \grf@bx=\grf@cx\fi
+    \fi}%
+  \advance\grf@ax by -\grf@bover\relax
+  \advance\grf@bx by \grf@bover\relax}
+\def\grf@render@andsplit#1#2#3{% #1=opts, #2=transId, #3=steps
+  \begingroup
+  \grf@sync@mono
+  \def\grf@bdrop{4.5mm}\def\grf@bsep{1.6pt}\def\grf@bover{4.5mm}%
+  \def\grf@bshared{}\def\grf@brest{}%
+  \pgfqkeys{/grf/bar}{#1}%
+  \def\grf@st{grafcet/andsplit}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@bshared\grf@ush
+  \edef\grf@wopts{grf wire\ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi\ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi\ifnum\grf@dmono=1 ,draw=black\fi\unexpanded\expandafter{\grf@brest}}%
+  \edef\grf@baropts{grf bar\ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi\ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi\ifnum\grf@dmono=1 ,draw=black\fi\unexpanded\expandafter{\grf@brest}}%
+  \grf@find@xspan{#2}{#3}%
+  \pgfextractx{\grf@cx}{\pgfpointanchor{#2}{south}}%
+  \pgfextracty{\grf@ay}{\pgfpointanchor{#2}{south}}%
+  \grf@cy=\grf@ay \advance\grf@cy by -\grf@bdrop\relax
+  \pgf@ya=\grf@cy \advance\pgf@ya by -\grf@bsep\relax
+  \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@ay) -- (\the\grf@cx,\the\grf@cy);%
+    \noexpand\draw[\unexpanded\expandafter{\grf@baropts}] (\the\grf@ax,\the\grf@cy) -- (\the\grf@bx,\the\grf@cy);%
+    \noexpand\draw[\unexpanded\expandafter{\grf@baropts}] (\the\grf@ax,\the\pgf@ya) -- (\the\grf@bx,\the\pgf@ya);}%
+  \grf@do
+  \@for\grf@ch:=\grf@clist\do{%
+    \ifx\grf@ch\@empty\else
+      \pgfextractx{\grf@cx}{\pgfpointanchor{\grf@ch}{north}}%
+      \pgfextracty{\grf@by}{\pgfpointanchor{\grf@ch}{north}}%
+      \edef\grf@doc{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\pgf@ya) -- (\the\grf@cx,\the\grf@by);}%
+      \grf@doc
+    \fi}%
+  \endgroup}
+\def\grf@render@andjoin#1#2#3{% #1=opts, #2=steps, #3=transId
+  \begingroup
+  \grf@sync@mono
+  \def\grf@brise{4.5mm}\def\grf@bsep{1.6pt}\def\grf@bover{4.5mm}%
+  \def\grf@bshared{}\def\grf@brest{}%
+  \pgfqkeys{/grf/bar}{#1}%
+  \def\grf@st{grafcet/andjoin}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@bshared\grf@ush
+  \edef\grf@wopts{grf wire\ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi\ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi\ifnum\grf@dmono=1 ,draw=black\fi\unexpanded\expandafter{\grf@brest}}%
+  \edef\grf@baropts{grf bar\ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi\ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi\ifnum\grf@dmono=1 ,draw=black\fi\unexpanded\expandafter{\grf@brest}}%
+  \grf@find@xspan{#3}{#2}%
+  \pgfextractx{\grf@cx}{\pgfpointanchor{#3}{north}}%
+  \pgfextracty{\grf@by}{\pgfpointanchor{#3}{north}}%
+  \grf@cy=\grf@by \advance\grf@cy by \grf@brise\relax
+  \pgf@ya=\grf@cy \advance\pgf@ya by \grf@bsep\relax
+  \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@baropts}] (\the\grf@ax,\the\pgf@ya) -- (\the\grf@bx,\the\pgf@ya);%
+    \noexpand\draw[\unexpanded\expandafter{\grf@baropts}] (\the\grf@ax,\the\grf@cy) -- (\the\grf@bx,\the\grf@cy);%
+    \noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@cy) -- (\the\grf@cx,\the\grf@by);}%
+  \grf@do
+  \@for\grf@ch:=\grf@clist\do{%
+    \ifx\grf@ch\@empty\else
+      \pgfextractx{\grf@cx}{\pgfpointanchor{\grf@ch}{south}}%
+      \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@ch}{south}}%
+      \edef\grf@doc{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@ay) -- (\the\grf@cx,\the\pgf@ya);}%
+      \grf@doc
+    \fi}%
+  \endgroup}
+\def\grf@render@orsplit#1#2#3{% #1=opts, #2=stepId, #3=transitions
+  \begingroup
+  \grf@sync@mono
+  \def\grf@bdrop{4.5mm}\def\grf@bover{0pt}\def\grf@bshared{}\def\grf@brest{}%
+  \pgfqkeys{/grf/bar}{#1}%
+  \def\grf@st{grafcet/orsplit}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@bshared\grf@ush
+  \edef\grf@wopts{grf wire\ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi\ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi\ifnum\grf@dmono=1 ,draw=black\fi\unexpanded\expandafter{\grf@brest}}%
+  \grf@find@xspan{#2}{#3}%
+  \pgfextractx{\grf@cx}{\pgfpointanchor{#2}{south}}%
+  \pgfextracty{\grf@ay}{\pgfpointanchor{#2}{south}}%
+  \grf@cy=\grf@ay \advance\grf@cy by -\grf@bdrop\relax
+  \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@ay) -- (\the\grf@cx,\the\grf@cy);%
+    \noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@ax,\the\grf@cy) -- (\the\grf@bx,\the\grf@cy);}%
+  \grf@do
+  \@for\grf@ch:=\grf@clist\do{%
+    \ifx\grf@ch\@empty\else
+      \pgfextractx{\grf@cx}{\pgfpointanchor{\grf@ch}{north}}%
+      \pgfextracty{\grf@by}{\pgfpointanchor{\grf@ch}{north}}%
+      \edef\grf@doc{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@cy) -- (\the\grf@cx,\the\grf@by);}%
+      \grf@doc
+    \fi}%
+  \endgroup}
+\def\grf@render@orjoin#1#2#3{% #1=opts, #2=transitions, #3=stepId
+  \begingroup
+  \grf@sync@mono
+  \def\grf@brise{4.5mm}\def\grf@bover{0pt}\def\grf@bshared{}\def\grf@brest{}%
+  \pgfqkeys{/grf/bar}{#1}%
+  \def\grf@st{grafcet/orjoin}\modeltex@resolve@shared\grf@st\grf@sh
+  \modeltex@resolve@shared\grf@bshared\grf@ush
+  \edef\grf@wopts{grf wire\ifx\grf@sh\@empty\else,\unexpanded\expandafter{\grf@sh}\fi\ifx\grf@ush\@empty\else,\unexpanded\expandafter{\grf@ush}\fi\ifnum\grf@dmono=1 ,draw=black\fi\unexpanded\expandafter{\grf@brest}}%
+  \grf@find@xspan{#3}{#2}%
+  \pgfextractx{\grf@cx}{\pgfpointanchor{#3}{north}}%
+  \pgfextracty{\grf@by}{\pgfpointanchor{#3}{north}}%
+  \grf@cy=\grf@by \advance\grf@cy by \grf@brise\relax
+  \edef\grf@do{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@ax,\the\grf@cy) -- (\the\grf@bx,\the\grf@cy);%
+    \noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@cy) -- (\the\grf@cx,\the\grf@by);}%
+  \grf@do
+  \@for\grf@ch:=\grf@clist\do{%
+    \ifx\grf@ch\@empty\else
+      \pgfextractx{\grf@cx}{\pgfpointanchor{\grf@ch}{south}}%
+      \pgfextracty{\grf@ay}{\pgfpointanchor{\grf@ch}{south}}%
+      \edef\grf@doc{\noexpand\draw[\unexpanded\expandafter{\grf@wopts}] (\the\grf@cx,\the\grf@ay) -- (\the\grf@cx,\the\grf@cy);}%
+      \grf@doc
+    \fi}%
+  \endgroup}
+\ExplSyntaxOn
+\tl_new:N \l__grf_ep_tl
+\cs_new_protected:Npn \grf_stage_pair:nnn #1#2#3
+  {
+    \tl_clear:N \l__grf_ep_tl
+    \tl_if_blank:nF {#1} {\tl_put_right:Nn \l__grf_ep_tl {#1}}
+    \tl_if_blank:nF {#2}
+      {
+        \tl_if_empty:NF \l__grf_ep_tl {\tl_put_right:Nn \l__grf_ep_tl {,}}
+        \tl_put_right:Nn \l__grf_ep_tl {#2}
+      }
+    \exp_args:NV \ModelTeXStageConnection \l__grf_ep_tl {#3}
+  }
+\cs_new_eq:NN \grf@stage@pair \grf_stage_pair:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\GrafcetAndSplit{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\grf@stage@pair{#2}{#3}{\grf@render@andsplit{#1}{#2}{#3}}}
+    {\grf@render@andsplit{#1}{#2}{#3}}}
+\NewDocumentCommand\GrafcetAndJoin{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\grf@stage@pair{#2}{#3}{\grf@render@andjoin{#1}{#2}{#3}}}
+    {\grf@render@andjoin{#1}{#2}{#3}}}
+\NewDocumentCommand\GrafcetOrSplit{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\grf@stage@pair{#2}{#3}{\grf@render@orsplit{#1}{#2}{#3}}}
+    {\grf@render@orsplit{#1}{#2}{#3}}}
+\NewDocumentCommand\GrafcetOrJoin{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\grf@stage@pair{#2}{#3}{\grf@render@orjoin{#1}{#2}{#3}}}
+    {\grf@render@orjoin{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{modeltex-grafcet}
+\ExplSyntaxOn
+\msg_new:nnn {grf-test} {failed} {#1}
+\NewDocumentCommand \GrfTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {grf-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \GrfTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.05pt}
+      {\msg_fatal:nnn {grf-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \GrfTestAssertAnchorY {m m m}
+  {
+    \pgfextracty{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.5pt}
+      {\msg_fatal:nnn {grf-test} {failed} {Unexpected~y~coordinate~for~'#1.#2'.}}
+  }
+\NewDocumentCommand \GrfTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {grf-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Sequential GRAFCET with InitStep, Actions (qualified, cond, auto-stacking), Transitions, Links, Return
+\begin{grafcet}[name=grf-seq-return,title={Sequential Batch Mixing}]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Start}
+  \GrafcetStep[at={(0,-2.4)}]{s1}{1}
+  \GrafcetAction[id=a1,qualifier=N]{s1}{Open Valve V1}
+  \GrafcetAction[id=a2,qualifier=S,cond={Ready}]{s1}{Latch Pump}
+  \GrafcetTransition[at={(0,-4.1)},num={2}]{t2}{5s/X1}
+  \GrafcetStep[at={(0,-5.3)}]{s2}{2}
+  \GrafcetAction[qualifier=R]{s2}{Reset Pump}
+  \GrafcetTransition[at={(0,-6.5)},num={3}]{t3}{Empty}
+  \GrafcetLink{s0}{t1}
+  \GrafcetLink{t1}{s1}
+  \GrafcetLink{s1}{t2}
+  \GrafcetLink{t2}{s2}
+  \GrafcetLink{s2}{t3}
+  \GrafcetReturn[side=left,offset=1.6cm]{t3}{s0}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertExists{s0}%
+    \GrfTestAssertExists{t1}%
+    \GrfTestAssertExists{s1}%
+    \GrfTestAssertExists{a1}%
+    \GrfTestAssertExists{a2}%
+    \GrfTestAssertExists{t3}%
+    \GrfTestAssertX{s0}{0cm}%
+    \GrfTestAssertX{t1}{0cm}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST seq-return passed}
+
+% Test 2: Simultaneous parallel AND divergence/convergence + horizontal action chaining
+\begin{grafcet}[name=grf-and-bars]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Run}
+  \GrafcetAndSplit{t1}{s1,s2}
+  \GrafcetStep[at={(-2.4,-2.6)}]{s1}{1}
+  \GrafcetAction[id=p1,qualifier=N]{s1}{Fill}
+  \GrafcetAction[id=p2,chain=p1,qualifier=P]{s1}{Log}
+  \GrafcetStep[at={(2.4,-2.6)}]{s2}{2}
+  \GrafcetAction[qualifier=N]{s2}{Heat}
+  \GrafcetAndJoin{s1,s2}{t2}
+  \GrafcetTransition[at={(0,-4.1)},num={2}]{t2}{Done}
+  \GrafcetLink{s0}{t1}
+  \GrafcetReturn[side=left,offset=3.4cm]{t2}{s0}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertExists{p1}%
+    \GrfTestAssertExists{p2}%
+    \GrfTestAssertX{s1}{-2.4cm}%
+    \GrfTestAssertX{s2}{2.4cm}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST and-bars passed}
+
+% Test 3: Alternative OR selection + Macro-step + left-side action + upward link
+\begin{grafcet}[name=grf-or-macro]
+  \GrafcetInitStep[at={(0,0)}]{s0}{0}
+  \GrafcetOrSplit{s0}{t1,t2}
+  \GrafcetTransition[at={(-2.2,-1.3)},num={1}]{t1}{Mode A}
+  \GrafcetTransition[at={(2.2,-1.3)},num={2}]{t2}{Mode B}
+  \GrafcetMacroStep[at={(-2.2,-2.6)}]{m1}{M1}
+  \GrafcetStep[at={(2.2,-2.6)}]{s2}{2}
+  \GrafcetAction[side=left,qualifier=D]{s2}{Delay B}
+  \GrafcetLink{t1}{m1}
+  \GrafcetLink{t2}{s2}
+  \GrafcetTransition[at={(-2.2,-3.9)},num={3}]{t3}{End A}
+  \GrafcetTransition[at={(2.2,-3.9)},num={4}]{t4}{End B}
+  \GrafcetLink{m1}{t3}
+  \GrafcetLink{s2}{t4}
+  \GrafcetOrJoin{t3,t4}{s3}
+  \GrafcetStep[at={(0,-5.3)}]{s3}{3}
+  \GrafcetReturn[side=right,offset=3.5cm]{s3}{s0}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertExists{m1}%
+    \GrfTestAssertExists{s3}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST or-macro passed}
+
+% Test 4: Monochrome mode ([monochrome] and \ModelTeXMonochrome) + scoped ModelTeXSetStyle & isolation
+\begin{grafcet}[monochrome,name=grf-mono-opt]
+  \GrafcetInitStep[at={(0,0)},active]{s0}{0}
+  \GrafcetTransition[at={(0,-1.2)},num={1}]{t1}{Start}
+  \GrafcetStep[at={(0,-2.4)}]{s1}{1}
+  \GrafcetAction[qualifier=C,cond={Safe}]{s1}{Drive}
+  \GrafcetLink{s0}{t1}
+  \GrafcetLink{t1}{s1}
+  \GrafcetReturn[side=left,offset=1.4cm]{s1}{s0}
+\end{grafcet}
+\begingroup
+\ModelTeXSetStyle{grafcet/step}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{grafcet/link}{draw=blue,thick}
+\begin{grafcet}[name=grf-restyle]
+  \GrafcetInitStep[at={(0,0)}]{rs0}{0}
+  \GrafcetTransition[at={(0,-1.2)}]{rt1}{Go}
+  \GrafcetStep[at={(0,-2.4)}]{rs1}{1}
+  \GrafcetLink{rs0}{rt1}
+  \GrafcetLink{rt1}{rs1}
+\end{grafcet}
+\endgroup
+\begin{tikzpicture}
+  \GrafcetInitStep[at={(0,0)},active]{imm0}{0}
+  \GrafcetTransition[at={(0,-1.2)}]{immt1}{Imm}
+  \GrafcetMacroStep[at={(0,-2.4)}]{imm1}{M2}
+  \GrafcetLink{imm0}{immt1}
+  \GrafcetLink{immt1}{imm1}
+\end{tikzpicture}
+\typeout{GRAFCET TEST monochrome-iso passed}
+
+% Test 5: Phase-1 validation catches errors cleanly + OMG DD 1.1 model=/bounds=/waypoints=
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{grafcet}[name=grf-invalid]
+  \GrafcetInitStep[at={(0,0)},model=missing_model]{e1}{0}
+  \GrafcetStep[at={(0,-2)}]{e1}{1}
+  \GrafcetLink{e1}{missing_target}
+  \GrafcetReturn{e1}{missing_top}
+  \GrafcetAndSplit{e1}{missing_branch}
+  \GrafcetAction{missing_step}{Bad Action}
+\end{grafcet}
+\endgroup
+\begin{grafcet}[name=grf-omgdd]
+  \ModelTeXModelElement{dom-init}{GrafcetInitStep}{Idle Step}
+  \ModelTeXModelElement{dom-s1}{GrafcetStep}{Active Step}
+  \GrafcetInitStep[model=dom-init,bounds={1,0,9mm,9mm}]{o0}{0}
+  \GrafcetTransition[at={(1,-1.2)},num={1}]{ot1}{Trigger}
+  \GrafcetStep[model=dom-s1,bounds={4,-2.4,9mm,9mm}]{o1}{1}
+  \GrafcetLink{o0}{ot1}
+  \GrafcetLink[waypoints={(1,-1.8),(4,-1.8)}]{ot1}{o1}
+  \ModelTeXViewAnnotation{%
+    \GrfTestAssertModel{o0}{dom-init}%
+    \GrfTestAssertModel{o1}{dom-s1}%
+    \GrfTestAssertX{o0}{1cm}%
+    \GrfTestAssertX{o1}{4cm}%
+  }
+\end{grafcet}
+\typeout{GRAFCET TEST validation-omgdd passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

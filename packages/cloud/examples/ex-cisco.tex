@@ -1,0 +1,45 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-cloud}
+\begin{document}
+\begin{nettopology}[profile=cisco,name=cisco-spine-leaf]
+  % Edge & Security
+  \CloudInternet[at={(0,5.2)}]{inet}{ISP / WAN}
+  \CloudFirewall[at={(3.4,5.2)},sub={ASA / NGFW}]{fw}{Perimeter FW}
+  \CloudRouter[at={(6.8,5.2)},sub={BGP AS 65001}]{edge}{Border Router}
+
+  % Spine Layer
+  \CloudSpine[at={(11.4,6.0)},sub={Nexus 9500}]{sp1}{Spine 1}
+  \CloudSpine[at={(16.2,6.0)},sub={Nexus 9500}]{sp2}{Spine 2}
+
+  % Leaf Layer
+  \CloudLeaf[at={(10.2,2.4)},sub={ToR-01}]{lf1}{Leaf 1}
+  \CloudLeaf[at={(13.8,2.4)},sub={ToR-02}]{lf2}{Leaf 2}
+  \CloudLeaf[at={(17.4,2.4)},sub={ToR-03}]{lf3}{Leaf 3}
+
+  % Southbound Hosts & Wireless
+  \CloudServer[at={(10.2,-0.8)},sub={ESXi Cluster}]{srv}{App Cluster}
+  \CloudDB[at={(13.8,-0.8)},sub={Oracle RAC}]{db}{Core DB}
+  \CloudAP[at={(17.4,-0.8)},sub={Wi-Fi 7}]{ap}{Campus AP}
+
+  \CloudZone[kind=fabric,label={Data Center Spine-Leaf Fabric · VXLAN / EVPN (100GbE)},members={sp1,sp2,lf1,lf2,lf3}]{zfab}
+
+  \CloudLink[bidirectional,encrypted]{inet}{fw}{10G}
+  \CloudLink[redundant,src port={Gi0/0},dst port={Gi0/1}]{fw}{edge}{}
+  \CloudLink[route=hvh]{edge}{sp1}{}
+  \CloudLink[bend left=22]{edge}{sp2}{}
+  % Full-mesh Spine-Leaf
+  \CloudLink[src port={Eth1/1},dst port={Eth1/49}]{sp1}{lf1}{}
+  \CloudLink{sp1}{lf2}{}
+  \CloudLink{sp1}{lf3}{}
+  \CloudLink{sp2}{lf1}{}
+  \CloudLink{sp2}{lf2}{}
+  \CloudLink[src port={Eth1/3},dst port={Eth1/50}]{sp2}{lf3}{}
+  % Southbound
+  \CloudLink[redundant,pos=0.66]{lf1}{srv}{25G}
+  \CloudLink[redundant,pos=0.66]{lf2}{db}{25G}
+  \CloudLink[pos=0.66]{lf3}{ap}{PoE++}
+\end{nettopology}
+\end{document}
