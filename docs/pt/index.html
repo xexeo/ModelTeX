@@ -40,6 +40,13 @@
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
   <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
   <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
 </head>
 <body>
   <header class="hero">
@@ -89,7 +96,32 @@
               <p>Formulário de busca, lista de produtos e visualização de detalhes com DataBindings, ConditionalExpressions, eventos de borda, fluxos de navegação com ParameterBindings e fluxo de dados.</p>
               <a href="https://github.com/xexeo/ModelTeX-ifml/blob/main/examples/ex-search-detail.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+\begin{ifmldiagram}[title={Search, Selection, and Detail Flow (OMG IFML 1.0)}]
+  \IFMLComponent[at={(0,0)}, type=form, width=3.1cm, fields={query : String\\category : Enum}]{srch}{Search Form}
+  \IFMLEvent[on=srch, side=east, type=submit, label pos=above]{evSub}{submit}
+
+  \IFMLComponent[at={(5.6,0)}, type=list, width=3.3cm, binding={Product}, cond={name contains q}]{lst}{Product List}
+  \IFMLEvent[on=lst, side=east, type=select, label pos=above]{evSel}{select}
+
+  \IFMLComponent[at={(11.5,0)}, type=details, width=3.4cm, binding={Product}, cond={id = prodId}]{det}{Product Details}
+
+  \IFMLContainer[fit=(srch)(lst), landmark, default, window, inner sep=14pt]{cCat}{Catalog}
+  \IFMLContainer[fit=(det), window, inner sep=14pt]{cDet}{Product Page}
+
+  \IFMLNavFlow[params={query $\to$ q}]{evSub}{lst}
+  \IFMLNavFlow[params={selected.id $\to$ prodId}]{evSel}{det}
+  \IFMLDataFlow[bend=-28, label={default category}, swap]{srch}{lst}
+\end{ifmldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-action-checkout.png" alt="Ação de pagamento, ActionEvents, temporizador e diálogo modal" loading="lazy">
             <div class="ex-body">
@@ -97,7 +129,37 @@
               <p>Ação hexagonal <code>Process Payment</code> disparada por evento de envio, emitindo ActionEvents <code>ok</code>/<code>error</code> e evento de temporizador do sistema.</p>
               <a href="https://github.com/xexeo/ModelTeX-ifml/blob/main/examples/ex-action-checkout.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+\begin{ifmldiagram}[title={Checkout Action, ActionEvents, and Modal Dialog (OMG IFML 1.0)}]
+  \IFMLComponent[at={(0,0)}, type=form, width=3.2cm, fields={cardNo : String\\amount : Decimal}]{cart}{Checkout Form}
+  \IFMLEvent[on=cart, side=east, type=submit, label pos=above]{evPay}{pay}
+  \IFMLContainer[fit=(cart), window, landmark, inner sep=13pt]{cCart}{Shopping Cart}
+
+  \IFMLAction[at={(5.6,0)}, width=2.9cm]{actPay}{Process Payment}
+  \IFMLEvent[on=actPay, side=east, yshift=7pt, type=action, label pos=above]{evOk}{ok}
+  \IFMLEvent[on=actPay, side=east, yshift=-7pt, type=action, label pos=below]{evErr}{error}
+  \IFMLEvent[on=actPay, side=south, type=timer, label pos=below]{evTm}{timeout (30s)}
+
+  \IFMLComponent[at={(11.4,1.75)}, type=details, width=3.2cm, binding={Receipt}]{rec}{Order Receipt}
+  \IFMLContainer[fit=(rec), window, inner sep=12pt]{cConf}{Confirmation}
+
+  \IFMLComponent[at={(11.4,-1.75)}, type=details, width=3.2cm, fields={code : Int\\message : String}]{err}{Payment Error}
+  \IFMLContainer[fit=(err), modal, inner sep=12pt]{cErr}{Error Alert}
+
+  \IFMLNavFlow[params={cardNo, amount}]{evPay}{actPay}
+  \IFMLNavFlow[params={txId $\to$ receiptId}]{evOk}{rec}
+  \IFMLNavFlow[params={reason $\to$ message}]{evErr}{err}
+  \IFMLNavFlow[bend=32, label={retry}, swap]{evTm}{cart.south}
+\end{ifmldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-xor-mobile.png" alt="Contêineres XOR em abas e módulo IFML com portas" loading="lazy">
             <div class="ex-body">
@@ -105,7 +167,37 @@
               <p>Contêiner <code>[XOR]</code> com subcontêineres Landmark/Default, sincronização via fluxo de dados e módulo <code>Billing Module</code> com portas de entrada e saída.</p>
               <a href="https://github.com/xexeo/ModelTeX-ifml/blob/main/examples/ex-xor-mobile.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+\begin{ifmldiagram}[title={XOR Tabbed ViewContainers and Modularization (OMG IFML 1.0)}]
+  \IFMLComponent[at={(0,1.4)}, type=list, width=3.0cm, binding={NewsFeed}]{cFeed}{Feed List}
+  \IFMLContainer[fit=(cFeed), landmark, default, inner sep=11pt]{vHome}{Home}
+
+  \IFMLComponent[at={(0,-1.6)}, type=details, width=3.0cm, binding={UserProfile}]{cProf}{Account Info}
+  \IFMLEvent[on=cProf, side=east, type=view, label pos=above]{evBill}{billing}
+  \IFMLContainer[fit=(cProf), landmark, inner sep=11pt]{vProf}{Profile}
+
+  \IFMLContainer[fit=(vHome)(vProf), outer, xor, window, inner sep=14pt]{vShell}{App Shell}
+
+  \IFMLModule[at={(6.4,-1.6)}, width=3.1cm]{mBill}{Billing Module}
+  \IFMLPort[on=mBill, side=west, label pos=above]{pIn}{userId}
+  \IFMLPort[on=mBill, side=east, label pos=above]{pOut}{status}
+
+  \IFMLComponent[at={(6.4,1.4)}, type=details, width=3.1cm, binding={Notification}]{cNotif}{Alert Banner}
+  \IFMLContainer[fit=(cNotif), inner sep=11pt]{vTop}{Status Bar}
+
+  \IFMLNavFlow[params={user.id $\to$ userId}]{evBill}{pIn}
+  \IFMLDataFlow[bend=-20, label={sync}, swap]{cProf}{cFeed}
+  \IFMLNavFlow[bend=-28, label={updated}, swap]{pOut.north}{cNotif.east}
+\end{ifmldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-webml-catalog.png" alt="Modelo de hipertexto WebML para catálogo" loading="lazy">
             <div class="ex-body">
@@ -113,7 +205,31 @@
               <p>Área e páginas combinando Entry, Index, Scroller e Data Units ligadas por enlaces Normal, Automático (<code>[A]</code>) e de Transporte.</p>
               <a href="https://github.com/xexeo/ModelTeX-ifml/blob/main/examples/ex-webml-catalog.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+\begin{webmldiagram}[title={WebML Hypertext Model — Catalog Site View}]
+  \WebMLUnit[at={(0,0)}, type=entry, width=2.9cm, entity={Book}]{uSrch}{Search Form}
+  \WebMLUnit[at={(4.8,0)}, type=index, width=3.1cm, entity={Book}, selector={title contains kw}]{uIdx}{Book Index}
+  \WebMLUnit[at={(4.8,-2.5)}, type=scroller, width=3.1cm, entity={Book}, selector={block = 10}]{uScr}{Page Scroller}
+  \WebMLUnit[at={(10.0,0)}, type=data, width=3.1cm, entity={Book}, selector={oid = bookId}]{uDet}{Book Details}
+
+  \WebMLPage[fit=(uSrch), home, landmark, inner sep=12pt]{pHome}{Home}
+  \WebMLPage[fit=(uIdx)(uScr), landmark, inner sep=12pt]{pList}{Catalog}
+  \WebMLPage[fit=(uDet), inner sep=12pt]{pDet}{Book Page}
+  \WebMLArea[fit=(pHome)(pList)(pDet), inner sep=15pt]{aStore}{Bookstore Area}
+
+  \WebMLLink[type=normal, params={kw $\to$ title}]{uSrch}{uIdx}
+  \WebMLLink[type=auto, params={oid $\to$ bookId}]{uIdx}{uDet}
+  \WebMLLink[type=transport, label={current block}]{uScr}{uIdx}
+\end{webmldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-webml-operations.png" alt="Unidades de operação WebML com enlaces OK e KO" loading="lazy">
             <div class="ex-body">
@@ -121,7 +237,33 @@
               <p>Página de edição acionando unidades <code>Modify</code> e <code>Delete</code> externas às páginas, com desvio por enlaces <code>OK</code> (verde) e <code>KO</code> (vermelho tracejado).</p>
               <a href="https://github.com/xexeo/ModelTeX-ifml/blob/main/examples/ex-webml-operations.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ifml}
+
+\begin{document}
+\begin{webmldiagram}[title={WebML Operation Units — Create, Modify, and OK/KO Links}]
+  \WebMLUnit[at={(0,0)}, type=entry, width=3.0cm, entity={Book}]{uForm}{Edit Book Form}
+  \WebMLPage[fit=(uForm), landmark, inner sep=12pt]{pEdit}{Editor Page}
+
+  \WebMLUnit[at={(5.3,1.25)}, type=modify, width=3.0cm, entity={Book}, selector={oid = id}]{opMod}{Update Record}
+  \WebMLUnit[at={(5.3,-1.25)}, type=delete, width=3.0cm, entity={Book}, selector={oid = id}]{opDel}{Delete Record}
+
+  \WebMLUnit[at={(10.6,0)}, type=data, width=3.0cm, entity={Book}]{uView}{Saved Book}
+  \WebMLPage[fit=(uView), inner sep=12pt]{pConf}{Confirmation}
+
+  \WebMLLink[type=normal, label={save}]{uForm}{opMod}
+  \WebMLLink[type=normal, label={remove}, swap]{uForm}{opDel}
+  \WebMLLink[type=ok]{opMod}{uView}
+  \WebMLLink[type=ok, swap]{opDel}{uView}
+  \WebMLLink[type=ko, bend=-24]{opMod.north west}{uForm.north east}
+  \WebMLLink[type=ko, bend=24, swap]{opDel.south west}{uForm.south east}
+\end{webmldiagram}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-monochrome.png" alt="Edição monocromática para impressão" loading="lazy">
             <div class="ex-body">
@@ -129,7 +271,32 @@
               <p>Saída em preto e branco puro ativada por <code>\usepackage[monochrome]{modeltex-ifml}</code> para artigos e livros acadêmicos.</p>
               <a href="https://github.com/xexeo/ModelTeX-ifml/blob/main/examples/ex-monochrome.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=10pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[monochrome]{modeltex-ifml}
+
+\begin{document}
+\begin{ifmldiagram}[title={Monochrome Search and Detail Flow (Print Edition)}]
+  \IFMLComponent[at={(0,0)}, type=form, width=3.1cm, fields={query : String\\category : Enum}]{srch}{Search Form}
+  \IFMLEvent[on=srch, side=east, type=submit, label pos=above]{evSub}{submit}
+
+  \IFMLComponent[at={(5.6,0)}, type=list, width=3.3cm, binding={Product}, cond={name contains q}]{lst}{Product List}
+  \IFMLEvent[on=lst, side=east, type=select, label pos=above]{evSel}{select}
+
+  \IFMLComponent[at={(11.5,0)}, type=details, width=3.4cm, binding={Product}, cond={id = prodId}]{det}{Product Details}
+
+  \IFMLContainer[fit=(srch)(lst), landmark, default, window, inner sep=14pt]{cCat}{Catalog}
+  \IFMLContainer[fit=(det), window, inner sep=14pt]{cDet}{Product Page}
+
+  \IFMLNavFlow[params={query $\to$ q}]{evSub}{lst}
+  \IFMLNavFlow[params={selected.id $\to$ prodId}]{evSel}{det}
+  \IFMLDataFlow[bend=-28, label={default category}, swap]{srch}{lst}
+\end{ifmldiagram}
+\end{document}</code></pre></details>
+</article>
         </div>
       </div>
     </section>
