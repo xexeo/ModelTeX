@@ -1,0 +1,23 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-vsm}
+\begin{document}
+\begin{vsmdiagram}[kind=current,monochrome,name=vsm-monochrome-example]
+  \VSMControl[at={(5.4,2.5)}]{pc}{Schedule}
+  \VSMGoSee[at={(2.2,2.5)}]{gs}{Go See}
+  \VSMSafetyStock[safety,at={(0,0)}]{ss}{2 d}
+  \VSMProcess[shared,operators=2,at={(3.6,0)}]{heat}{Heat Treat}{C/T = 90 s \\ Batch = 50 \\ Uptime = 92\%}
+  \VSMSafetyStock[buffer,at={(7.2,0)}]{buf}{1 d}
+  \VSMProcess[operators=1,at={(10.6,0)}]{pack}{Pack}{C/T = 30 s \\ C/O = 5 min \\ Uptime = 99\%}
+
+  \VSMManualInfo[label pos=n]{pc}{gs}{Check}
+  \VSMManualInfo[label pos=e]{pc.south}{heat.north}{Batch List}
+  \VSMPush{ss}{heat}
+  \VSMPush{heat}{buf}
+  \VSMPush{buf}{pack}
+
+  \VSMTimeline[total={PLT=3 d, VA=120 s}]{ss/high/2 d, heat/low/90 s, buf/high/1 d, pack/low/30 s}
+\end{vsmdiagram}
+\end{document}
