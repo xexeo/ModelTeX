@@ -1,0 +1,644 @@
+%%
+%% This is file `modeltex-gantt.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-gantt.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Generated file. Edit modeltex-gantt.dtx instead.
+\NeedsTeXFormat{LaTeX2e}[2021-11-15]
+\ProvidesPackage{modeltex-gantt}[2026/12/26 v0.1.0 Declarative Gantt charts over modeltex-table-basic]
+\RequirePackage{modeltex-table-basic}[2026/12/26]
+\usetikzlibrary{arrows.meta,calc}
+
+\definecolor{mtGanttBar}{HTML}{DCEBF2}
+\definecolor{mtGanttBarEdge}{HTML}{3B6B82}
+\definecolor{mtGanttProgress}{HTML}{3B6B82}
+\definecolor{mtGanttCritBar}{HTML}{FADBD8}
+\definecolor{mtGanttCritEdge}{HTML}{9E2A2B}
+\definecolor{mtGanttCritProgress}{HTML}{9E2A2B}
+\definecolor{mtGanttGroup}{HTML}{1B2540}
+\definecolor{mtGanttMilestone}{HTML}{E08A2E}
+\definecolor{mtGanttMilestoneEdge}{HTML}{1B2540}
+\definecolor{mtGanttToday}{HTML}{C0392B}
+\definecolor{mtGanttLink}{HTML}{4F5D75}
+\definecolor{mtGanttCritLink}{HTML}{9E2A2B}
+
+\TableBasicDeclareStyle{gantt/head}{fill=mttbHead,text=mttbText,edge=mttbEdge,bold=true}
+\TableBasicDeclareStyle{gantt/body}{fill=none,text=mttbText,edge=mttbEdge}
+
+\ExplSyntaxOn
+\msg_new:nnn {modeltex-gantt}{invalid-range}
+  {Invalid~Gantt~horizon:~start~(#1)~exceeds~end~(#2).}
+\msg_new:nnn {modeltex-gantt}{out-of-bounds}
+  {Gantt~item~'#1'~range~(#2)~falls~outside~horizon~#3..#4.}
+\msg_new:nnn {modeltex-gantt}{invalid-progress}
+  {Gantt~task~'#1'~progress~(#2)~must~be~between~0~and~100.}
+\msg_new:nnn {modeltex-gantt}{duplicate-id}
+  {Gantt~item~identifier~'#1'~is~already~in~use.}
+\msg_new:nnn {modeltex-gantt}{unknown-id}
+  {Gantt~link~references~unknown~item~'#1'.}
+\msg_new:nnn {modeltex-gantt}{bad-labels}
+  {Gantt~time~labels~count~(#1)~does~not~match~horizon~length~(#2).}
+\msg_new:nnn {modeltex-gantt}{outside-chart}
+  {Use~Gantt~declarations~inside~a~ganttchart~environment.}
+
+\bool_new:N \l__mtg_in_chart_bool
+\bool_new:N \l__mtg_valid_bool
+\bool_new:N \l__mtg_mono_bool
+\bool_new:N \l__mtg_has_groups_bool
+\bool_new:N \l__mtg_has_today_bool
+\int_new:N \l__mtg_start_int
+\int_new:N \l__mtg_end_int
+\int_new:N \l__mtg_slots_int
+\int_new:N \l__mtg_rows_int
+\int_new:N \l__mtg_today_int
+
+\tl_new:N \l__mtg_id_tl
+\tl_new:N \l__mtg_title_tl
+\tl_new:N \l__mtg_corner_tl
+\tl_new:N \l__mtg_prefix_tl
+\tl_new:N \l__mtg_font_tl
+\tl_new:N \l__mtg_footnote_tl
+\tl_new:N \l__mtg_today_label_tl
+\dim_new:N \l__mtg_label_w_dim
+\dim_new:N \l__mtg_slot_w_dim
+\dim_new:N \l__mtg_row_h_dim
+
+\seq_new:N \l__mtg_hgroups_seq
+\seq_new:N \l__mtg_tlabels_seq
+\seq_new:N \l__mtg_items_seq
+\seq_new:N \l__mtg_links_seq
+\prop_new:N \l__mtg_item_row_prop
+\prop_new:N \l__mtg_item_start_prop
+\prop_new:N \l__mtg_item_end_prop
+\prop_new:N \l__mtg_item_kind_prop
+
+\tl_new:N \l__mtg_it_progress_tl
+\bool_new:N \l__mtg_it_crit_bool
+\tl_new:N \l__mtg_it_note_tl
+\tl_new:N \l__mtg_it_fill_tl
+\tl_new:N \l__mtg_it_model_tl
+
+\tl_new:N \l__mtg_lk_type_tl
+\bool_new:N \l__mtg_lk_crit_bool
+
+\NewDocumentCommand \GanttMonochrome {}
+  {
+    \bool_set_true:N \l__mtg_mono_bool
+    \TableBasicMonochrome
+    \colorlet{mtGanttBar}{white}
+    \colorlet{mtGanttBarEdge}{black}
+    \colorlet{mtGanttProgress}{black}
+    \colorlet{mtGanttCritBar}{white}
+    \colorlet{mtGanttCritEdge}{black}
+    \colorlet{mtGanttCritProgress}{black}
+    \colorlet{mtGanttGroup}{black}
+    \colorlet{mtGanttMilestone}{black}
+    \colorlet{mtGanttMilestoneEdge}{black}
+    \colorlet{mtGanttToday}{black}
+    \colorlet{mtGanttLink}{black}
+    \colorlet{mtGanttCritLink}{black}
+  }
+
+\keys_define:nn {modeltex-gantt/chart}
+  {
+    id .tl_set:N = \l__mtg_id_tl,
+    title .tl_set:N = \l__mtg_title_tl,
+    corner .tl_set:N = \l__mtg_corner_tl,
+    unit~prefix .tl_set:N = \l__mtg_prefix_tl,
+    label~width .dim_set:N = \l__mtg_label_w_dim,
+    slot~width .dim_set:N = \l__mtg_slot_w_dim,
+    row~height .dim_set:N = \l__mtg_row_h_dim,
+    font .tl_set:N = \l__mtg_font_tl,
+    footnote .tl_set:N = \l__mtg_footnote_tl,
+    monochrome .code:n = \GanttMonochrome,
+    monochrome .value_forbidden:n = true
+  }
+\keys_define:nn {modeltex-gantt/item}
+  {
+    progress .tl_set:N = \l__mtg_it_progress_tl,
+    critical .bool_set:N = \l__mtg_it_crit_bool,
+    critical .default:n = true,
+    note .tl_set:N = \l__mtg_it_note_tl,
+    fill .tl_set:N = \l__mtg_it_fill_tl,
+    bar~fill .tl_set:N = \l__mtg_it_fill_tl,
+    model .tl_set:N = \l__mtg_it_model_tl
+  }
+\keys_define:nn {modeltex-gantt/link}
+  {
+    type .tl_set:N = \l__mtg_lk_type_tl,
+    critical .bool_set:N = \l__mtg_lk_crit_bool,
+    critical .default:n = true
+  }
+\keys_define:nn {modeltex-gantt/today}
+  {
+    label .tl_set:N = \l__mtg_today_label_tl
+  }
+
+\cs_new_protected:Npn \__mtg_require_chart:
+  {
+    \bool_if:NF \l__mtg_in_chart_bool
+      {\msg_error:nn {modeltex-gantt}{outside-chart}}
+  }
+\cs_new_protected:Npn \__mtg_reset_item_keys:
+  {
+    \tl_set:Nn \l__mtg_it_progress_tl {0}
+    \bool_set_false:N \l__mtg_it_crit_bool
+    \tl_clear:N \l__mtg_it_note_tl
+    \tl_clear:N \l__mtg_it_fill_tl
+    \tl_clear:N \l__mtg_it_model_tl
+  }
+
+\NewDocumentCommand \GanttHeaderGroup {O{} +m m}
+  {
+    \__mtg_require_chart:
+    \seq_put_right:Nn \l__mtg_hgroups_seq {{#1}{#2}{#3}}
+  }
+\NewDocumentCommand \GanttTimeLabels {+m}
+  {
+    \__mtg_require_chart:
+    \seq_set_split:Nnn \l__mtg_tlabels_seq {,} {#1}
+  }
+\cs_new_protected:Npn \__mtg_register_item:nnnnnn #1#2#3#4#5#6
+  {
+    \__mtg_require_chart:
+    \__mtg_reset_item_keys:
+    \keys_set:nn {modeltex-gantt/item} {#2}
+    \prop_if_in:NnTF \l__mtg_item_row_prop {#3}
+      {
+        \bool_set_false:N \l__mtg_valid_bool
+        \msg_error:nnn {modeltex-gantt}{duplicate-id}{#3}
+      }
+      {
+        \bool_if:nTF
+          {
+            \int_compare_p:n {#5 < \l__mtg_start_int}
+            || \int_compare_p:n {#6 > \l__mtg_end_int}
+            || \int_compare_p:n {#5 > #6}
+          }
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnnnnn {modeltex-gantt}{out-of-bounds}{#3}{#5..#6}
+              {\int_use:N \l__mtg_start_int}{\int_use:N \l__mtg_end_int}
+          }
+          {
+            \bool_if:nT
+              {
+                \int_compare_p:n {\l__mtg_it_progress_tl < 0}
+                || \int_compare_p:n {\l__mtg_it_progress_tl > 100}
+              }
+              {
+                \bool_set_false:N \l__mtg_valid_bool
+                \msg_error:nnnn {modeltex-gantt}{invalid-progress}{#3}{\l__mtg_it_progress_tl}
+              }
+          }
+        \int_incr:N \l__mtg_rows_int
+        \prop_put:Nnx \l__mtg_item_row_prop {#3} {\int_use:N \l__mtg_rows_int}
+        \prop_put:Nnx \l__mtg_item_start_prop {#3} {\int_eval:n {#5}}
+        \prop_put:Nnx \l__mtg_item_end_prop {#3} {\int_eval:n {#6}}
+        \prop_put:Nnn \l__mtg_item_kind_prop {#3} {#1}
+        \str_if_eq:nnT {#1}{group} {\bool_set_true:N \l__mtg_has_groups_bool}
+        \seq_put_right:Nx \l__mtg_items_seq
+          {
+            {#1}
+            {\int_use:N \l__mtg_rows_int}
+            {\exp_not:n {#3}}
+            {\exp_not:n {#4}}
+            {\int_eval:n {#5}}
+            {\int_eval:n {#6}}
+            {\exp_not:V \l__mtg_it_progress_tl}
+            {\bool_if:NTF \l__mtg_it_crit_bool {1}{0}}
+            {\exp_not:V \l__mtg_it_note_tl}
+            {\exp_not:V \l__mtg_it_fill_tl}
+          }
+      }
+  }
+\NewDocumentCommand \GanttGroup {O{} m +m m m}
+  {\__mtg_register_item:nnnnnn {group}{#1}{#2}{#3}{#4}{#5}}
+\NewDocumentCommand \GanttTask {O{} m +m m m}
+  {\__mtg_register_item:nnnnnn {task}{#1}{#2}{#3}{#4}{#5}}
+\NewDocumentCommand \GanttMilestone {O{} m +m m}
+  {\__mtg_register_item:nnnnnn {milestone}{#1}{#2}{#3}{#4}{#4}}
+\NewDocumentCommand \GanttLink {O{} m m}
+  {
+    \__mtg_require_chart:
+    \tl_set:Nn \l__mtg_lk_type_tl {fs}
+    \bool_set_false:N \l__mtg_lk_crit_bool
+    \keys_set:nn {modeltex-gantt/link} {#1}
+    \seq_put_right:Nx \l__mtg_links_seq
+      {
+        {\exp_not:n {#2}}
+        {\exp_not:n {#3}}
+        {\exp_not:V \l__mtg_lk_type_tl}
+        {\bool_if:NTF \l__mtg_lk_crit_bool {1}{0}}
+      }
+  }
+\NewDocumentCommand \GanttToday {O{} m}
+  {
+    \__mtg_require_chart:
+    \tl_clear:N \l__mtg_today_label_tl
+    \keys_set:nn {modeltex-gantt/today} {#1}
+    \bool_if:nTF
+      {\int_compare_p:n {#2 < \l__mtg_start_int} || \int_compare_p:n {#2 > \l__mtg_end_int}}
+      {
+        \bool_set_false:N \l__mtg_valid_bool
+        \msg_error:nnnnnn {modeltex-gantt}{out-of-bounds}{today}{#2}
+          {\int_use:N \l__mtg_start_int}{\int_use:N \l__mtg_end_int}
+      }
+      {
+        \bool_set_true:N \l__mtg_has_today_bool
+        \int_set:Nn \l__mtg_today_int {#2}
+      }
+  }
+
+\tl_new:N \l__mtg_empty_cells_tl
+\tl_new:N \l__mtg_overlay_tl
+
+\cs_new_protected:Npn \__mtg_build_empty_cells:
+  {
+    \tl_clear:N \l__mtg_empty_cells_tl
+    \int_step_inline:nn {\l__mtg_slots_int - 1}
+      {\tl_put_right:Nn \l__mtg_empty_cells_tl {,}}
+  }
+
+\cs_new_protected:Npn \__mtg_append_item_tikz:nnnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {\__mtg_append_item_tikz_aux:nnnnnnnnn {#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}{#9}}
+\cs_new_protected:Npn \__mtg_append_item_tikz_aux:nnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {
+    \tl_set:Nn \l__mtg_it_note_tl {#9}
+    \__mtg_append_item_tikz_body:nnnnnnnnn {#1}{#2}{#3}{#4}{#5}{#6}{#7}{#8}
+  }
+\cs_new_protected:Npn \__mtg_append_item_tikz_body:nnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {
+    \tl_set:Nx \l_tmpa_tl {\int_eval:n {#5 - \l__mtg_start_int}}
+    \tl_set:Nx \l_tmpb_tl {\int_eval:n {#6 - \l__mtg_start_int + 1}}
+    \str_case:nn {#1}
+      {
+        {group}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \path[fill=mtGanttGroup]
+                  ({\l_tmpa_tl+0.06},{#2-0.74}) -- ({\l_tmpb_tl-0.06},{#2-0.74})
+                  -- ({\l_tmpb_tl-0.06},{#2-0.24}) -- ({\l_tmpb_tl-0.24},{#2-0.46})
+                  -- ({\l_tmpa_tl+0.24},{#2-0.46}) -- ({\l_tmpa_tl+0.06},{#2-0.24}) -- cycle;
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-w) at ({\l_tmpa_tl+0.06},{#2-0.5}) {};
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-e) at ({\l_tmpb_tl-0.06},{#2-0.5}) {};
+              }
+          }
+        {task}
+          {
+            \tl_set:Nx \l__mttb_inspect_tl
+              {
+                \tl_if_blank:nTF {#9}
+                  {\str_if_eq:nnTF {#8}{1}{mtGanttCritBar}{mtGanttBar}}
+                  {#9}
+              }
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \path[
+                  draw=\str_if_eq:nnTF {#8}{1}{mtGanttCritEdge}{mtGanttBarEdge},
+                  fill=\exp_not:V \l__mttb_inspect_tl,
+                  line~width=\bool_if:nTF {\l__mtg_mono_bool && \str_if_eq_p:nn {#8}{1}}{1.35pt}{0.75pt},
+                  rounded~corners=1.6pt
+                ]
+                  ({\l_tmpa_tl+0.08},{#2-0.78}) rectangle ({\l_tmpb_tl-0.08},{#2-0.22});
+              }
+            \int_compare:nNnT {#7} > {0}
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \path[
+                      fill=\str_if_eq:nnTF {#8}{1}{mtGanttCritProgress}{mtGanttProgress},
+                      rounded~corners=1.2pt
+                    ]
+                      ({\l_tmpa_tl+0.08},{#2-0.78}) rectangle
+                      ({\fp_eval:n {\l_tmpa_tl + 0.08 + (#7/100)*(\l_tmpb_tl - \l_tmpa_tl - 0.16)}},{#2-0.22});
+                  }
+              }
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-w) at ({\l_tmpa_tl+0.08},{#2-0.5}) {};
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-e) at ({\l_tmpb_tl-0.08},{#2-0.5}) {};
+              }
+            \tl_if_blank:VF \l__mtg_it_note_tl
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=west,font=\exp_not:N \scriptsize\exp_not:N \itshape,
+                      text=mttbText,inner~sep=2pt]
+                      at ({\l_tmpb_tl-0.02},{#2-0.5}) {\exp_not:V \l__mtg_it_note_tl};
+                  }
+              }
+          }
+        {milestone}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \path[
+                  draw=\str_if_eq:nnTF {#8}{1}{mtGanttCritEdge}{mtGanttMilestoneEdge},
+                  fill=\str_if_eq:nnTF {#8}{1}{mtGanttCritProgress}{mtGanttMilestone},
+                  line~width=0.8pt
+                ]
+                  ({\l_tmpa_tl+0.5},{#2-0.80}) -- ({\l_tmpa_tl+0.78},{#2-0.50})
+                  -- ({\l_tmpa_tl+0.5},{#2-0.20}) -- ({\l_tmpa_tl+0.22},{#2-0.50}) -- cycle;
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-w) at ({\l_tmpa_tl+0.22},{#2-0.5}) {};
+                \exp_not:N \node[inner~sep=0pt,minimum~width=0pt,minimum~height=0pt]
+                  (\exp_not:V \l__mtg_id_tl-t-#3-e) at ({\l_tmpa_tl+0.78},{#2-0.5}) {};
+              }
+            \tl_if_blank:VF \l__mtg_it_note_tl
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=west,font=\exp_not:N \scriptsize\exp_not:N \itshape,
+                      text=mttbText,inner~sep=2pt]
+                      at ({\l_tmpa_tl+0.84},{#2-0.5}) {\exp_not:V \l__mtg_it_note_tl};
+                  }
+              }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__mtg_append_link_tikz:nnnn #1#2#3#4
+  {
+    \int_set:Nn \l_tmpa_int {\prop_item:Nn \l__mtg_item_row_prop {#1}}
+    \int_set:Nn \l_tmpb_int {\prop_item:Nn \l__mtg_item_row_prop {#2}}
+    \tl_set:Nx \l_tmpa_tl {\int_eval:n {\prop_item:Nn \l__mtg_item_end_prop {#1} - \l__mtg_start_int + 1}}
+    \tl_set:Nx \l_tmpb_tl {\int_eval:n {\prop_item:Nn \l__mtg_item_start_prop {#2} - \l__mtg_start_int}}
+    \tl_set:Nx \l__mttb_inspect_tl
+      {
+        draw=\str_if_eq:nnTF {#4}{1}{mtGanttCritLink}{mtGanttLink},
+        line~width=\str_if_eq:nnTF {#4}{1}{0.95pt}{0.7pt},
+        -{Latex[length=4pt,width=3pt]}
+      }
+    \str_case:nn {#3}
+      {
+        {fs}
+          {
+            \int_compare:nTF {\l_tmpb_tl >= \l_tmpa_tl}
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                      (\exp_not:V \l__mtg_id_tl-t-#1-e) -- ++(0.14,0)
+                      |- (\exp_not:V \l__mtg_id_tl-t-#2-w);
+                  }
+              }
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                      (\exp_not:V \l__mtg_id_tl-t-#1-e) -- ++(0.16,0)
+                      -- ({\l_tmpa_tl+0.08},{\int_use:N \l_tmpa_int})
+                      -- ({\l_tmpb_tl-0.14},{\int_use:N \l_tmpa_int})
+                      |- (\exp_not:V \l__mtg_id_tl-t-#2-w);
+                  }
+              }
+          }
+        {ss}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                  (\exp_not:V \l__mtg_id_tl-t-#1-w) -- ++(-0.16,0)
+                  |- (\exp_not:V \l__mtg_id_tl-t-#2-w);
+              }
+          }
+        {ff}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                  (\exp_not:V \l__mtg_id_tl-t-#1-e) -- ++(0.16,0)
+                  |- (\exp_not:V \l__mtg_id_tl-t-#2-e);
+              }
+          }
+        {sf}
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[\exp_not:V \l__mttb_inspect_tl]
+                  (\exp_not:V \l__mtg_id_tl-t-#1-w) -- ++(-0.16,0)
+                  -- ({\int_eval:n {\prop_item:Nn \l__mtg_item_start_prop {#1} - \l__mtg_start_int}-0.08},{\int_use:N \l_tmpa_int})
+                  -- ({\int_eval:n {\prop_item:Nn \l__mtg_item_end_prop {#2} - \l__mtg_start_int + 1}+0.16},{\int_use:N \l_tmpa_int})
+                  |- (\exp_not:V \l__mtg_id_tl-t-#2-e);
+              }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \__mtg_emit_row_entry:nnnnnnnnnn #1#2#3#4#5#6#7#8#9
+  {\__mtg_emit_row_entry_finish:nnn {#1}{#4}}
+\cs_new_protected:Npn \__mtg_emit_row_entry_finish:nnn #1#2#3
+  {
+    \str_if_eq:nnTF {#1}{group}
+      {
+        \use:e
+          {
+            \exp_not:N \TableMatrixRow
+              {\exp_not:N \textbf{\exp_not:n {#2}}}
+              {\exp_not:V \l__mtg_empty_cells_tl}
+          }
+      }
+      {
+        \use:e
+          {
+            \exp_not:N \TableMatrixRow
+              {
+                \bool_if:NT \l__mtg_has_groups_bool {\exp_not:N \hspace{0.6em}}
+                \exp_not:n {#2}
+              }
+              {\exp_not:V \l__mtg_empty_cells_tl}
+          }
+      }
+  }
+
+\NewDocumentEnvironment{ganttchart}{O{} m m}
+  {
+    \group_begin:
+    \bool_set_true:N \l__mtg_in_chart_bool
+    \bool_set_true:N \l__mtg_valid_bool
+    \bool_set_false:N \l__mtg_has_groups_bool
+    \bool_set_false:N \l__mtg_has_today_bool
+    \tl_set:Nn \l__mtg_id_tl {mt-gantt}
+    \tl_clear:N \l__mtg_title_tl
+    \tl_set:Nn \l__mtg_corner_tl {Task}
+    \tl_clear:N \l__mtg_prefix_tl
+    \dim_set:Nn \l__mtg_label_w_dim {36mm}
+    \dim_set:Nn \l__mtg_slot_w_dim {8.5mm}
+    \dim_set:Nn \l__mtg_row_h_dim {7.5mm}
+    \tl_set:Nn \l__mtg_font_tl {\small}
+    \tl_clear:N \l__mtg_footnote_tl
+    \tl_clear:N \l__mtg_today_label_tl
+    \int_set:Nn \l__mtg_start_int {#2}
+    \int_set:Nn \l__mtg_end_int {#3}
+    \int_zero:N \l__mtg_rows_int
+    \seq_clear:N \l__mtg_hgroups_seq
+    \seq_clear:N \l__mtg_tlabels_seq
+    \seq_clear:N \l__mtg_items_seq
+    \seq_clear:N \l__mtg_links_seq
+    \prop_clear:N \l__mtg_item_row_prop
+    \prop_clear:N \l__mtg_item_start_prop
+    \prop_clear:N \l__mtg_item_end_prop
+    \prop_clear:N \l__mtg_item_kind_prop
+    \keys_set:nn {modeltex-gantt/chart} {#1}
+    \int_compare:nNnTF {\l__mtg_start_int} > {\l__mtg_end_int}
+      {
+        \bool_set_false:N \l__mtg_valid_bool
+        \msg_error:nnnn {modeltex-gantt}{invalid-range}
+          {\int_use:N \l__mtg_start_int}{\int_use:N \l__mtg_end_int}
+      }
+      {\int_set:Nn \l__mtg_slots_int {\l__mtg_end_int - \l__mtg_start_int + 1}}
+  }
+  {
+    \bool_set_false:N \l__mtg_in_chart_bool
+    \seq_if_empty:NF \l__mtg_tlabels_seq
+      {
+        \int_compare:nNnF {\seq_count:N \l__mtg_tlabels_seq} = {\l__mtg_slots_int}
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnnn {modeltex-gantt}{bad-labels}
+              {\int_eval:n {\seq_count:N \l__mtg_tlabels_seq}}
+              {\int_use:N \l__mtg_slots_int}
+          }
+      }
+    \seq_map_inline:Nn \l__mtg_links_seq
+      {
+        \prop_if_in:NeF \l__mtg_item_row_prop {\use_i:nnnn ##1}
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnn {modeltex-gantt}{unknown-id}{\use_i:nnnn ##1}
+          }
+        \prop_if_in:NeF \l__mtg_item_row_prop {\use_ii:nnnn ##1}
+          {
+            \bool_set_false:N \l__mtg_valid_bool
+            \msg_error:nnn {modeltex-gantt}{unknown-id}{\use_ii:nnnn ##1}
+          }
+      }
+    \bool_if:NT \l__mtg_valid_bool
+      {
+        \__mtg_build_empty_cells:
+        \tl_clear:N \l__mtg_overlay_tl
+        \tl_put_right:Nx \l__mtg_overlay_tl
+          {
+            \exp_not:N \begin{scope}
+              [
+                shift={([xshift=\exp_not:N \TableGridLabelPitch]\exp_not:N \TableGridID-grid.north~west)},
+                x=\exp_not:N \TableGridXPitch,
+                y=-\exp_not:N \TableGridYPitch
+              ]
+            \exp_not:N \begin{scope}[shift={(0,\exp_not:N \TableGridHeaderRows)}]
+          }
+        \bool_if:NT \l__mtg_has_today_bool
+          {
+            \tl_set:Nx \l_tmpa_tl {\int_eval:n {\l__mtg_today_int - \l__mtg_start_int}}
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \draw[draw=mtGanttToday,dashed,line~width=0.9pt]
+                  ({\l_tmpa_tl+0.5},0) -- ({\l_tmpa_tl+0.5},\exp_not:N \TableGridRows);
+              }
+            \tl_if_blank:VF \l__mtg_today_label_tl
+              {
+                \tl_put_right:Nx \l__mtg_overlay_tl
+                  {
+                    \exp_not:N \node[anchor=north,font=\exp_not:N \tiny\exp_not:N \bfseries,
+                      text=mtGanttToday,fill=white,inner~sep=1.2pt]
+                      at ({\l_tmpa_tl+0.5},{\exp_not:N \TableGridRows+0.06}) {\exp_not:V \l__mtg_today_label_tl};
+                  }
+              }
+          }
+        \seq_map_inline:Nn \l__mtg_items_seq {\__mtg_append_item_tikz:nnnnnnnnnn ##1}
+        \seq_map_inline:Nn \l__mtg_links_seq {\__mtg_append_link_tikz:nnnn ##1}
+        \tl_put_right:Nn \l__mtg_overlay_tl {\end{scope}\end{scope}}
+        \tl_if_blank:VF \l__mtg_footnote_tl
+          {
+            \tl_put_right:Nx \l__mtg_overlay_tl
+              {
+                \exp_not:N \node[anchor=north~west,font=\exp_not:N \footnotesize,
+                  text=mttbText,inner~sep=0pt]
+                  at ([yshift=-4pt]\exp_not:N \TableGridID-grid.south~west)
+                  {\exp_not:V \l__mtg_footnote_tl};
+              }
+          }
+        \use:e
+          {
+            \exp_not:N \begin{tablebasic}
+              [
+                id=\exp_not:V \l__mtg_id_tl,
+                rules=grid,
+                stub,
+                stub~align=l,
+                stub~width=\dim_use:N \l__mtg_label_w_dim,
+                col~width=\dim_use:N \l__mtg_slot_w_dim,
+                row~height=\dim_use:N \l__mtg_row_h_dim,
+                tabcolsep=2pt,
+                arraystretch=1,
+                valign=m,
+                align=c,
+                font=\exp_not:V \l__mtg_font_tl,
+                head~style=gantt/head,
+                body~style=gantt/body,
+                corner={\exp_not:V \l__mtg_corner_tl},
+                wrap~view,
+                \bool_if:NT \l__mtg_mono_bool {monochrome,}
+                \tl_if_blank:VF \l__mtg_title_tl
+                  {
+                    title={
+                      \exp_not:N \rule[\dim_eval:n{-0.5\l__mtg_row_h_dim+0.33em}]{0pt}{\dim_use:N \l__mtg_row_h_dim}
+                      \exp_not:V \l__mtg_title_tl
+                    },
+                  }
+              ]
+          }
+        \seq_map_inline:Nn \l__mtg_hgroups_seq
+          {
+            \use:e
+              {
+                \exp_not:N \TableHeaderGroup[\use_i:nnn ##1]
+                  {
+                    \exp_not:N \rule[\dim_eval:n{-0.5\l__mtg_row_h_dim+0.33em}]{0pt}{\dim_use:N \l__mtg_row_h_dim}
+                    \exp_not:n {\use_ii:nnn ##1}
+                  }
+                  {\use_iii:nnn ##1}
+              }
+          }
+        \seq_if_empty:NTF \l__mtg_tlabels_seq
+          {
+            \int_step_inline:nnn {\l__mtg_start_int}{\l__mtg_end_int}
+              {
+                \use:e
+                  {
+                    \exp_not:N \TableColumn{t##1}
+                      {\exp_not:V \l__mtg_prefix_tl ##1}
+                  }
+              }
+          }
+          {
+            \int_zero:N \l_tmpa_int
+            \seq_map_inline:Nn \l__mtg_tlabels_seq
+              {
+                \int_incr:N \l_tmpa_int
+                \use:e
+                  {
+                    \exp_not:N \TableColumn{t\int_use:N \l_tmpa_int}
+                      {\exp_not:n {##1}}
+                  }
+              }
+          }
+        \seq_map_inline:Nn \l__mtg_items_seq {\__mtg_emit_row_entry:nnnnnnnnnn ##1}
+        \use:e {\exp_not:N \TablePanel{overlay}{gantt-bars}{\exp_not:V \l__mtg_overlay_tl}}
+        \end{tablebasic}
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-gantt.sty'.
