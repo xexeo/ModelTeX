@@ -17,6 +17,46 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 - **Derivados de OMG DD (concluída):** ~~`modeltex-bowtie` (v0.1.0)~~ → ~~`modeltex-eventstorming` (v0.2.0)~~ → ~~`modeltex-wardley` (v0.1.0)~~ → ~~`modeltex-serviceblueprint` (v0.1.0)~~ → ~~`modeltex-cloud` (v0.1.0)~~.
 - **Família de grades (concluída):** ~~`table-basic` (v0.2.0) + `modeltex-tables` (v0.4.0)~~ → ~~`modeltex-gantt` (v0.1.0)~~ → ~~`modeltex-dsm` (v0.1.0)~~ → ~~`modeltex-storymap` (v0.1.0)~~.
 
+## Proposta de expansão — 2026-12-27
+
+O autor solicitou incluir as propostas abaixo no backlog. A ordem é inicial, sujeita aos critérios de prioridade acima e à verificação de sobreposição com o catálogo atual, CTAN e normas. A entrada na lista não autoriza construir todos os repositórios simultaneamente. Não se propõem bibliotecas de padrões GoF/GRASP nem layout automático.
+
+### Extensão ortogonal em desenvolvimento
+
+- `modeltex-multiview` — definir modelos uma vez, selecionar etapas/níveis/vistas, aplicar deltas, compor painéis manualmente, ligar ocorrências por âncoras qualificadas e comparar instantâneos por IDs. Dependência obrigatória exclusiva de `modeltex-base`; sem alterações ou dependências recíprocas nos demais pacotes. Repositório: https://github.com/xexeo/ModelTeX-multiview. Comandos com prefixo MV.
+
+### Novos modelos candidatos
+
+| Pacote | Perfis e entrega inicial | Delimitação e pré-condição |
+|---|---|---|
+| `modeltex-graph` | Grafos dirigidos/não dirigidos, multigrafos, hiperarestas, construtores de caminho/ciclo/grade cartesiana, matrizes de adjacência e incidência, componentes, subgrafos e caminhos. | Comparar tkz-graph, tkz-berge, basic, hasse, cgt e boardgame; exigir ganho semântico, não apenas formas. |
+| `modeltex-eip` | Notação de integração de mensagens: canais, endpoints, pub/sub, roteamento, splitter, aggregator, translator e gateway. | Notação para representar integrações, **não** biblioteca de padrões ou gerador de arquiteturas; comparar BPMN, C4 e cloud e verificar licença dos símbolos. |
+| `modeltex-research` | PRISMA 2020 e CONSORT 2025; contagens, fontes, exclusões, braços e perdas, com validação de unidades e totais. | Comparar prisma-flow-diagram; atribuir templates conforme licença; SPIRIT e outros relatos somente após especificação. |
+| `modeltex-causal` | DAGs causais e DAGitty, path analysis, SEM/PLS-SEM (perfis distintos): variáveis, latentes, indicadores, coeficientes, covariâncias. | Distinguir causalidade de probabilidade e SD, não estimar ou inferir causalidade automaticamente. |
+| `modeltex-problemframes` | Problem Frames de Jackson: contexto, máquina, domínios, interfaces, fenômenos e requisitos, cinco famílias. | Não duplicar JSP/JSD; comparar exemplos do livro de Jackson (2001). |
+| `modeltex-compiler` | AST/parse tree, CFG, call graph, dependência de dados/programa, dominadores, SSA, DAG de expressões. | Reusar grammar, trees e automata quando aplicável; não implementar compilador. |
+| `modeltex-ir` | Índice invertido e posicional, postings, skip pointers, matriz termo-documento, etapas de interseção. | Validação de índices e posições; HNSW e recuperação híbrida posteriormente; não implementar motor de busca. |
+| `modeltex-memory` | Mapa de endereços, cache, paginação, TLB, alocação, pilha e registros de ativação. | Comparar bytefield, pipeline e datastructures; não simular arquitetura completa. |
+| `modeltex-datavault` | Hubs, links, satellites, chaves de negócio, histórico, origens; PIT/bridge posterior. | Verificar se extensão de ER/dimensional é suficiente; não repetir estrela/OLAP. |
+| `modeltex-semnet` | Redes semânticas, frames e grafos conceituais de Sowa; slots, relações e tipos/instâncias. | Comparar KG, ontology, concept e ODM; não repetir RDF/LPG/VOWL. |
+| `modeltex-sets` | Diagramas de Venn, Euler, UpSet, regiões e contagens de interseções. | Comparar venndiagram; não inventar proporções nem cálculo automático de regiões. |
+| `modeltex-wireframe` | Wireframes de baixa fidelidade desktop/móvel, componentes, grupos, formulários e estados. | Não repetir navigation, IFML ou taskmodels; sem reconstrução de interfaces proprietárias. |
+
+### Novos perfis e melhorias de pacotes existentes
+
+- `modeltex-petri`: primeiro marcações e disparos explícitos P/T ordinária; depois matrizes Pre/Post/incidência, grafo de alcançabilidade limitado, árvores de cobertura para classes admissíveis, workflow nets e PNML. Diferenciar semânticas de P/T, CPN, inibidor, reset e redes temporizadas. Multiview apenas opcional no documento.
+- `modeltex-automata`: PDA, Mealy/Moore, máquinas de Turing, transdutores e Büchi, com configurações sucessivas opcionais.
+- `modeltex-trees`: B+, k-d, R, Huffman e árvores de busca; perfis de árvores de álgebra relacional e planos físicos de consultas (scan, sort, join, aggregate). Avaliar `modeltex-queryplan` separado somente se a extensão de trees não bastar; EXPLAIN JSON posterior, custos e cardinalidades fornecidos, não inventados.
+- `modeltex-datastructures`: skip lists, Union-Find, hashing aberto/cuckoo, Bloom filters, suffix arrays, matrizes esparsas.
+- `modeltex-gametree` e `modeltex-cgt`: minimax, alfa-beta, MCTS, forma normal e melhores respostas, valores Sprague–Grundy para casos finitos acíclicos; coordenar com trees.
+- `modeltex-boardgame`: topologia comum, estados de ocupação, conservação de IDs, movimentos e setas entre posições; sem simulação genérica de regras.
+- `modeltex-sacm`: avaliar perfis GSN e CAE, preservando seus símbolos e semântica.
+- `modeltex-quadrants` e `modeltex-tables`: BCG, Eisenhower, poder/interesse, impacto/esforço, Ansoff, GE–McKinsey, Pugh, AHP, rastreabilidade; usar table-basic onde adequado.
+- `modeltex-concept`: V epistemológico de Gowin (domínios conceitual e metodológico); avaliar perfil ou pacote educacional próprio.
+- `modeltex-uml`, `modeltex-trace` e `modeltex-msc`: avaliar AUML/FIPA, diferenças evolutivas e protocolos distribuídos; ICONIX apenas se houver lacuna além dos estereótipos existentes.
+
+A especificação de 27/12/2026 contém os contratos, validações, exemplos e referências de partida para cada item (documento de trabalho `ModelTeX_Especificacao_Expansao.md`).
+
 ## Notas do ModelTeX-dimensional
 
 O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/) implementa vistas de Kimball, BEAM* e DFM sobre um modelo comum.
@@ -100,10 +140,10 @@ Ideias anotadas a pedido do autor. Não estão na fila nem no backlog, e não au
 
 - `modeltex-oohistory` — Notações históricas de orientação a objetos, um perfil por método: Booch, OMT (Rumbaugh), OOSE/Objectory (Jacobson), Coad–Yourdon, Shlaer–Mellor, Martin–Odell e cartões CRC; começar por OMT e Booch. Booch, OMT, Coad e Shlaer são citados nos livros do autor de Análise de Sistemas e de Engenharia de Software (conferido por busca de nomes; falta ver se há diagramas). Datas e referências a conferir.
 - Perfil de busca no `modeltex-trees` — Árvores de busca, minimax, poda alfa-beta e A* com custos. Especificar junto com `modeltex-gametree` para não duplicar minimax.
-- `modeltex-semnet` — Redes semânticas, *frames* e grafos conceituais de Sowa.
+- Redes semânticas e grafos conceituais foram movidos para a proposta de expansão de 27/12/2026 (`modeltex-semnet`).
 - `modeltex-agents` — Fluxos de LLM, RAG, ferramentas e sistemas multiagente; não se achou notação estável.
 - Diagramas de requisitos ainda não explorados (levantados em 2026-12-21; referências de memória, a conferir; falta pesquisar se já há pacotes LaTeX):
-  - *Problem Frames* (M. Jackson, 2001): máquina, domínios do mundo e requisito. Seria o primeiro a considerar.
+  - *Problem Frames* (M. Jackson, 2001): movido para a proposta de expansão de 27/12/2026 (`modeltex-problemframes`).
   - Mapa de histórias, *user story mapping* (Patton, 2014): atividades, tarefas e fatias de entrega; pacote ou canvaskit.
   - *Event Storming* (Brandolini): eventos, comandos, atores e políticas em linha do tempo.
   - *Impact Mapping* (Adzic, 2012): objetivo, atores, impactos e entregas; talvez perfil de `modeltex-goals`.
