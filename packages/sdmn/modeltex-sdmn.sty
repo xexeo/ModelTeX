@@ -1,0 +1,132 @@
+%%
+%% This is file `modeltex-sdmn.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-sdmn.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo. LPPL 1.3c or later.
+%% Generated file. Edit modeltex-sdmn.dtx.
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{modeltex-sdmn}[2026/12/20 v0.3.0 Shared data models with TikZ]
+\RequirePackage{modeltex-basic}[2026/12/20]
+\usetikzlibrary{shapes.misc,shapes.multipart}
+\definecolor{sdmnInk}{HTML}{2A4B43}
+\definecolor{sdmnDataFill}{HTML}{EAF6EF}
+\definecolor{sdmnTypeFill}{HTML}{EDF2FC}
+
+\pgfdeclareshape{sdmn folder outline}{
+  \inheritsavedanchors[from=rectangle]
+  \inheritanchorborder[from=rectangle]
+  \inheritanchor[from=rectangle]{center}
+  \inheritanchor[from=rectangle]{north}
+  \inheritanchor[from=rectangle]{south}
+  \inheritanchor[from=rectangle]{east}
+  \inheritanchor[from=rectangle]{west}
+  \inheritanchor[from=rectangle]{north east}
+  \inheritanchor[from=rectangle]{north west}
+  \inheritanchor[from=rectangle]{south east}
+  \inheritanchor[from=rectangle]{south west}
+  \inheritanchor[from=rectangle]{base}
+  \backgroundpath{%
+    \southwest
+    \edef\sdmn@left{\the\pgf@x}%
+    \edef\sdmn@bottom{\the\pgf@y}%
+    \northeast
+    \edef\sdmn@right{\the\pgf@x}%
+    \edef\sdmn@top{\the\pgf@y}%
+    \def\sdmn@nw{\pgfpoint{\sdmn@left}{\sdmn@top}}%
+    \pgfpathmoveto{\southwest}%
+    \pgfpathlineto{\pgfpoint{\sdmn@right}{\sdmn@bottom}}%
+    \pgfpathlineto{\pgfpointadd{\northeast}{\pgfpoint{0pt}{-2mm}}}%
+    \pgfpathlineto{\pgfpointadd{\pgfpointlineattime{.62}{\sdmn@nw}{\northeast}}%
+      {\pgfpoint{0pt}{-2mm}}}%
+    \pgfpathlineto{\pgfpointlineattime{.56}{\sdmn@nw}{\northeast}}%
+    \pgfpathlineto{\sdmn@nw}%
+    \pgfpathclose}}
+\pgfdeclarearrow{
+  name=SDMNCrossCircle,
+  setup code={%
+    \pgfarrowssettipend{1.2mm}%
+    \pgfarrowssetbackend{-1.2mm}%
+    \pgfarrowssetlineend{-1.2mm}%
+    \pgfarrowssetvisualbackend{-1.2mm}},
+  drawing code={%
+    \pgfsetlinewidth{.35pt}%
+    \pgfpathcircle{\pgfpointorigin}{1.05mm}\pgfusepathqstroke
+    \pgfpathmoveto{\pgfpoint{-1.05mm}{0pt}}%
+    \pgfpathlineto{\pgfpoint{1.05mm}{0pt}}%
+    \pgfpathmoveto{\pgfpoint{0pt}{-1.05mm}}%
+    \pgfpathlineto{\pgfpoint{0pt}{1.05mm}}%
+    \pgfusepathqstroke}}
+
+\tikzset{
+  sdmn element/.style={modeltex node,draw=sdmnInk,text width=32mm,
+    minimum height=11mm,inner sep=3pt,outer sep=0pt},
+  sdmn data item/.style={sdmn element,fill=sdmnDataFill,
+    chamfered rectangle,chamfered rectangle corners={north east},
+    chamfered rectangle sep=1.25mm,
+    path picture={\draw[sdmnInk]
+      ([xshift=-2.5mm]path picture bounding box.north east)
+      -- ++(0,-2.5mm) -- ++(2.5mm,0);}},
+  sdmn folder/.style={sdmn element,sdmn folder outline,fill=sdmnDataFill},
+  sdmn containment/.style={draw=sdmnInk,{SDMNCrossCircle}-{Straight Barb[angle=45:2.2mm]}},
+  sdmn item definition/.style={sdmn element,fill=sdmnTypeFill,
+    rectangle split,rectangle split parts=2},
+  sdmn context/.style={sdmn element,densely dashed,rounded corners=2pt,fill=white},
+  sdmn composition/.style={draw=sdmnInk,{Diamond[length=2.4mm]}-{Straight Barb[angle=45:2.2mm]}},
+  sdmn reference/.style={draw=sdmnInk,dash pattern=on 5pt off 2.5pt,
+    -{Straight Barb[angle=45:2.2mm]}},
+  sdmn data association/.style={draw=sdmnInk,densely dotted,
+    -{Straight Barb[angle=45:2.2mm]}},
+  sdmn annotation/.style={draw=sdmnInk,densely dotted,-},
+}
+\NewDocumentEnvironment{sdmndiagram}{O{}}
+  {\begin{tikzpicture}[node distance=12mm,#1]}
+  {\end{tikzpicture}}
+\NewDocumentEnvironment{sdmnview}{O{}}
+  {\tikzset{monochrome/.code={\ModelTeXMonochrome
+    \colorlet{sdmnInk}{black}\colorlet{sdmnDataFill}{white}%
+    \colorlet{sdmnTypeFill}{white}}}%
+   \begin{basicdiagram}[node distance=12mm,#1]}
+  {\end{basicdiagram}}
+\NewDocumentCommand\sdmnfit{O{\linewidth} m}{\diagramfit[#1]{#2}}
+\ModelTeXDefineShapeCommand\SDMNDataItem{sdmn/data-item}{sdmn data item}
+\ModelTeXDefineShapeCommand\SDMNFolder{sdmn/folder}{sdmn folder}
+\ModelTeXDefineShapeCommand\sdmn@definition{sdmn/item-definition}{sdmn item definition}
+\ModelTeXDefineShapeCommand\sdmn@context{sdmn/context}{sdmn context}
+\NewDocumentCommand\SDMNItemDefinition{O{} m m m}
+  {\sdmn@definition[#1]{#2}{\textbf{#3}\nodepart{two}#4}}
+\NewDocumentCommand\SDMNContext{O{} m m m}
+  {\sdmn@context[#1]{#2}{\textit{\scriptsize #3}\\#4}}
+
+\newcommand\sdmn@link[5]{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#3,#4}{%
+       \begingroup
+       \ModelTeXResolveEndpoint\sdmn@source{#3}%
+       \ModelTeXResolveEndpoint\sdmn@target{#4}%
+       \sdmn@drawlink{#1}{#2}{\sdmn@source}{\sdmn@target}{#5}%
+       \endgroup}}
+    {\sdmn@drawlink{#1}{#2}{#3}{#4}{#5}}}
+\newcommand\sdmn@drawlink[5]{%
+  \begingroup
+  \tikzset{modeltex link/.append style={#1},
+    modeltex label/.append style={fill=white}}
+  \modeltexLink[#2]{#3}{#4}{#5}%
+  \endgroup}
+\NewDocumentCommand\SDMNContainment{O{} m m}
+  {\sdmn@link{sdmn containment}{#1}{#2}{#3}{}}
+\NewDocumentCommand\SDMNComposition{O{} m m}
+  {\sdmn@link{sdmn composition}{#1}{#2}{#3}{}}
+\NewDocumentCommand\SDMNReference{O{} m m}
+  {\sdmn@link{sdmn reference}{#1}{#2}{#3}{}}
+\NewDocumentCommand\SDMNDataAssociation{O{} m m O{}}
+  {\sdmn@link{sdmn data association}{#1}{#2}{#3}{#4}}
+\NewDocumentCommand\SDMNType{O{} m m}
+  {\sdmn@link{sdmn annotation}{#1}{#2}{#3}{type}}
+\NewDocumentCommand\SDMNUse{O{} m m}
+  {\sdmn@link{sdmn annotation}{#1}{#2}{#3}{}}
+\endinput
+%%
+%% End of file `modeltex-sdmn.sty'.
