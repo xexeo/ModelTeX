@@ -1,0 +1,793 @@
+% \iffalse meta-comment
+%
+% modeltex-ssm.dtx -- Soft Systems Methodology (SSM) Conceptual Activity Models with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-ssm.ins     to generate modeltex-ssm.sty and modeltex-ssm-tests.tex.
+% Run  lualatex modeltex-ssm.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-ssm}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-ssm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-ssm.sty}
+% \title{The \textsf{modeltex-ssm} package\\\large Checkland Soft Systems Methodology Conceptual Activity Models with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-ssm} typesets Checkland Soft Systems Methodology (SSM) Conceptual Activity
+% Models in \LaTeX{} and TikZ (Checkland 1981, 2000; Checkland and Scholes 1990; Checkland
+% and Poulter 2006). Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+% core of \textsf{modeltex-base}, the package separates purposeful system semantics from visual
+% styling by providing numbered operational activity bubbles, 3E/5E monitoring and control bubbles,
+% external environment nodes, operational system boundaries, nested monitoring-and-control
+% subsystems, logical dependency arrows, feedback arcs, boundary-crossing inputs, scoped
+% \cs{ModelTeXSetStyle} overrides, and strict black-and-white \texttt{monochrome} rendering across
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}. Informal Rich Pictures lie outside the package scope.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Soft Systems Methodology (SSM) treats complex organizational situations through purposeful
+% human activity systems---holons derived from explicit Root Definitions and CATWOE analyses
+% (Checkland 1981, 2000). A Conceptual Activity Model expresses the minimum necessary set of
+% imperative activities required to achieve a transformation, together with their logical
+% dependencies, system boundary, and monitoring-and-control subsystem grounded in the 3E
+% (Efficacy, Efficiency, Effectiveness) or 5E (adding Ethicality and Elegance) criteria
+% (Checkland and Scholes 1990; Checkland and Poulter 2006).
+%
+% \subsection{Explicit Exclusion of Rich Pictures}
+%
+% Practitioners begin SSM inquiries by sketching \emph{Rich Pictures} to capture structures,
+% climates, conflicts, and stakeholders in the problem situation. \textsf{modeltex-ssm}
+% intentionally excludes Rich Pictures. Rich Pictures rely on freehand cartoons, idiosyncratic
+% icons, and unstructured spatial metaphors that resist deterministic grammar, formal endpoint
+% validation, and OMG~DD~1.1 interchange. The package addresses the formal, structured modeling
+% artifact of SSM: the Conceptual Activity Model.
+%
+% \subsection{Distinction from Data Flow Diagrams and IDEF0}
+%
+% Conceptual Activity Models resemble other box-and-arrow notations superficially, yet encode
+% fundamentally different semantics:
+% \begin{itemize}
+%   \item \textbf{Data Flow Diagrams (DFD)} trace data packets moving among processes, external
+%     entities, and data stores. In SSM, connecting arrows represent \emph{logical dependency}
+%     (``activity~$A$ is logically needed before activity~$B$''), not data transmission, and
+%     the notation contains no data stores.
+%   \item \textbf{IDEF0} assigns fixed directional semantics to each side of a rectangular
+%     function box (Inputs on the left, Controls on the top, Outputs on the right, Mechanisms
+%     on the bottom). SSM models purposeful human verbs in rounded bubbles without rigid ICOM
+%     port constraints, pairing operational activities with a dedicated 3E/5E monitoring and
+%     control subsystem.
+% \end{itemize}
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-ssm} delegates view collection, identifier validation, endpoint resolution,
+% group-nesting checks, shared style lookup, and monochrome coercion to \textsf{modeltex-base}
+% (v0.6.5+), while owning the visual and semantic vocabulary of SSM Conceptual Activity Models.
+% Table~\ref{tab:omgdd} summarizes the division of responsibilities across the OMG Diagram
+% Definition 1.1 layers.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-ssm}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lp{4.1cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-ssm}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, and \cs{diagramfit} & Bubble sizing, padding, number prefixes, and 3E/5E tags\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID, endpoint, and group checks & \texttt{ssmdiagram}, activities, monitor, control, and boundaries\\
+% DG (Graphics) & \cs{ModelTeXSetStyle} and \texttt{monochrome} coercion & Double/bold borders, dashed feedback, and B\&W rules\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Every shape command wraps \cs{ModelTeXDefineShapeCommand}, every connector command wraps
+% \cs{ModelTeXDefineConnectorCommand}, and both container commands register through
+% \cs{ModelTeXStageGroup}. Consequently, \textsf{modeltex-ssm} enforces duplicate-ID detection,
+% unknown-endpoint diagnostics, acyclic container nesting, \texttt{model=} bindings, and
+% environment-scoped state automatically.
+%
+% \section{SSM Conceptual Activity Models and Examples}
+%
+% \subsection{Minimal Operational Model}
+%
+% The simplest SSM Conceptual Activity Model declares numbered operational activities via
+% \cs{SSMActivity} with \texttt{num=}, links them by logical dependencies via \cs{SSMDepend},
+% and encloses them within an operational boundary via \cs{SSMBoundary}.
+%
+% \begin{modeltexmanualexample}
+% \begin{ssmdiagram}
+%   \SSMActivity[num=1,at={(-4.2,0)}]{a1}{Appreciate\\the situation}
+%   \SSMActivity[num=2,at={(0,0)}]{a2}{Formulate root\\definitions}
+%   \SSMActivity[num=3,at={(4.2,0)}]{a3}{Build conceptual\\models}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMBoundary{sys}{SSM Inquiry System}{(a1)(a2)(a3)}
+% \end{ssmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ssmdiagram}
+%   \SSMActivity[num=1,at={(-4.2,0)}]{a1}{Appreciate\\the situation}
+%   \SSMActivity[num=2,at={(0,0)}]{a2}{Formulate root\\definitions}
+%   \SSMActivity[num=3,at={(4.2,0)}]{a3}{Build conceptual\\models}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMBoundary{sys}{SSM Inquiry System}{(a1)(a2)(a3)}
+% \end{ssmdiagram}}
+% \end{center}
+%
+% \subsection{Complete Course-Improvement System with 3E Control}
+%
+% A full Conceptual Activity Model pairs operational activities with a nested
+% \cs{SSMControlSystem} containing a double-bordered \cs{SSMMonitor} (annotated with 3E
+% criteria via \texttt{criteria=}) and a bold-bordered \cs{SSMControl} action bubble.
+% Declaring \cs{SSMControlSystem} before \cs{SSMBoundary} allows \cs{SSMBoundary} to reference
+% the nested subsystem ID directly while honoring OMG~DD~1.1 acyclic group validation.
+%
+% \begin{modeltexmanualexample}
+% \begin{ssmdiagram}
+%   \SSMActivity[num=1,at={(-5.0,2.8)}]{a1}{Appreciate\\course context}
+%   \SSMActivity[num=2,at={(0.0,2.8)}]{a2}{Define learning\\outcomes}
+%   \SSMActivity[num=3,at={(5.0,2.8)}]{a3}{Design syllabus\\\& assessments}
+%   \SSMActivity[num=4,at={(5.0,0.2)}]{a4}{Deliver lectures\\\& mentoring}
+%   \SSMActivity[num=5,at={(0.0,0.2)}]{a5}{Evaluate student\\performance}
+%   \SSMActivity[num=6,at={(-5.0,0.2)}]{a6}{Review teaching\\effectiveness}
+%   \SSMMonitor[num=7,criteria={E1 Efficacy, E2 Efficiency, E3 Effectiveness},at={(-2.3,-2.9)}]{mon}{Monitor course\\operations}
+%   \SSMControl[num=8,at={(3.4,-2.9)}]{ctl}{Take control\\action}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMDepend{a3}{a4}{}
+%   \SSMDepend{a4}{a5}{}
+%   \SSMDepend{a5}{a6}{}
+%   \SSMDepend{a2}{a5}{}
+%   \SSMDepend{mon}{ctl}{3E gap}
+%   \SSMFeedback[bend right=14,label at=0.36]{a6.south}{mon.north west}{review}
+%   \SSMFeedback[label at=0.45]{a5.south west}{mon.north east}{metrics}
+%   \SSMFeedback[bend right=16,label at=0.55]{ctl.north east}{a4.south}{adjust delivery}
+%   \SSMFeedback[bend right=44,label at=0.45]{ctl.east}{a3.east}{revise design}
+%   \SSMControlSystem{ctrl}{Monitoring \& Control Subsystem (3E)}{(mon)(ctl)}
+%   \SSMBoundary{sys}{University Course-Improvement System}{(a1)(a2)(a3)(a4)(a5)(a6)(ctrl)}
+% \end{ssmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ssmdiagram}
+%   \SSMActivity[num=1,at={(-5.0,2.8)}]{a1}{Appreciate\\course context}
+%   \SSMActivity[num=2,at={(0.0,2.8)}]{a2}{Define learning\\outcomes}
+%   \SSMActivity[num=3,at={(5.0,2.8)}]{a3}{Design syllabus\\\& assessments}
+%   \SSMActivity[num=4,at={(5.0,0.2)}]{a4}{Deliver lectures\\\& mentoring}
+%   \SSMActivity[num=5,at={(0.0,0.2)}]{a5}{Evaluate student\\performance}
+%   \SSMActivity[num=6,at={(-5.0,0.2)}]{a6}{Review teaching\\effectiveness}
+%   \SSMMonitor[num=7,criteria={E1 Efficacy, E2 Efficiency, E3 Effectiveness},at={(-2.3,-2.9)}]{mon}{Monitor course\\operations}
+%   \SSMControl[num=8,at={(3.4,-2.9)}]{ctl}{Take control\\action}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMDepend{a3}{a4}{}
+%   \SSMDepend{a4}{a5}{}
+%   \SSMDepend{a5}{a6}{}
+%   \SSMDepend{a2}{a5}{}
+%   \SSMDepend{mon}{ctl}{3E gap}
+%   \SSMFeedback[bend right=14,label at=0.36]{a6.south}{mon.north west}{review}
+%   \SSMFeedback[label at=0.45]{a5.south west}{mon.north east}{metrics}
+%   \SSMFeedback[bend right=16,label at=0.55]{ctl.north east}{a4.south}{adjust delivery}
+%   \SSMFeedback[bend right=44,label at=0.45]{ctl.east}{a3.east}{revise design}
+%   \SSMControlSystem{ctrl}{Monitoring \& Control Subsystem (3E)}{(mon)(ctl)}
+%   \SSMBoundary{sys}{University Course-Improvement System}{(a1)(a2)(a3)(a4)(a5)(a6)(ctrl)}
+% \end{ssmdiagram}}
+% \end{center}
+%
+% \subsection{5E Control Criteria and External Environment Inputs}
+%
+% Checkland and Scholes (1990) extend 3E monitoring with Ethicality (E4) and Elegance (E5).
+% External stakeholders, mandates, resources, and outputs sit outside \cs{SSMBoundary} as
+% \cs{SSMExternal} nodes linked across the boundary via \cs{SSMInput}.
+%
+% \begin{modeltexmanualexample}
+% \begin{ssmdiagram}
+%   \SSMExternal[at={(-8.2,2.4)}]{ext_in}{Citizen Demand\\\& Policy Mandates}
+%   \SSMExternal[at={(-8.2,-0.2)}]{ext_res}{Public Budget\\\& Fleet Assets}
+%   \SSMExternal[at={(-8.2,-2.9)}]{ext_eth}{Ethics Board \&\\Community Norms}
+%   \SSMExternal[at={(8.8,2.4)}]{ext_out}{Equitable Urban\\Accessibility}
+%   \SSMActivity[num=1,at={(-3.8,2.4)}]{a1}{Assess mobility\\needs}
+%   \SSMActivity[num=2,at={(0.2,2.4)}]{a2}{Schedule clean\\transit routes}
+%   \SSMActivity[num=3,at={(4.2,2.4)}]{a3}{Operate accessible\\services}
+%   \SSMActivity[num=4,at={(-1.8,-0.2)}]{a4}{Allocate fleet\\resources}
+%   \SSMActivity[num=5,at={(3.0,-0.2)}]{a5}{Publish service\\performance}
+%   \SSMMonitor[num=6,criteria={E1 Efficacy, E2 Efficiency, E3 Effectiveness\\E4 Ethicality, E5 Elegance},at={(-2.0,-2.9)}]{mon5}{Monitor operations\\against 5E criteria}
+%   \SSMControl[num=7,at={(4.1,-2.9)}]{ctl5}{Rebalance routes\\\& governance}
+%   \SSMInput{ext_in}{a1}{mandate}
+%   \SSMInput{ext_res}{a4}{funding}
+%   \SSMInput{ext_eth}{mon5}{E4 norms}
+%   \SSMInput{a3}{ext_out}{outcome}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMDepend{a4}{a2}{enables}
+%   \SSMDepend{a3}{a5}{}
+%   \SSMDepend{mon5}{ctl5}{5E gap}
+%   \SSMFeedback{a5.south west}{mon5.north east}{telemetry}
+%   \SSMFeedback[bend right=24]{ctl5.north east}{a3.south east}{adjust service}
+%   \SSMControlSystem{cs5}{5E Monitoring \& Control Subsystem}{(mon5)(ctl5)}
+%   \SSMBoundary{bnd5}{Sustainable Urban Mobility System}{(a1)(a2)(a3)(a4)(a5)(cs5)}
+% \end{ssmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ssmdiagram}
+%   \SSMExternal[at={(-8.2,2.4)}]{ext_in}{Citizen Demand\\\& Policy Mandates}
+%   \SSMExternal[at={(-8.2,-0.2)}]{ext_res}{Public Budget\\\& Fleet Assets}
+%   \SSMExternal[at={(-8.2,-2.9)}]{ext_eth}{Ethics Board \&\\Community Norms}
+%   \SSMExternal[at={(8.8,2.4)}]{ext_out}{Equitable Urban\\Accessibility}
+%   \SSMActivity[num=1,at={(-3.8,2.4)}]{a1}{Assess mobility\\needs}
+%   \SSMActivity[num=2,at={(0.2,2.4)}]{a2}{Schedule clean\\transit routes}
+%   \SSMActivity[num=3,at={(4.2,2.4)}]{a3}{Operate accessible\\services}
+%   \SSMActivity[num=4,at={(-1.8,-0.2)}]{a4}{Allocate fleet\\resources}
+%   \SSMActivity[num=5,at={(3.0,-0.2)}]{a5}{Publish service\\performance}
+%   \SSMMonitor[num=6,criteria={E1 Efficacy, E2 Efficiency, E3 Effectiveness\\E4 Ethicality, E5 Elegance},at={(-2.0,-2.9)}]{mon5}{Monitor operations\\against 5E criteria}
+%   \SSMControl[num=7,at={(4.1,-2.9)}]{ctl5}{Rebalance routes\\\& governance}
+%   \SSMInput{ext_in}{a1}{mandate}
+%   \SSMInput{ext_res}{a4}{funding}
+%   \SSMInput{ext_eth}{mon5}{E4 norms}
+%   \SSMInput{a3}{ext_out}{outcome}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMDepend{a4}{a2}{enables}
+%   \SSMDepend{a3}{a5}{}
+%   \SSMDepend{mon5}{ctl5}{5E gap}
+%   \SSMFeedback{a5.south west}{mon5.north east}{telemetry}
+%   \SSMFeedback[bend right=24]{ctl5.north east}{a3.south east}{adjust service}
+%   \SSMControlSystem{cs5}{5E Monitoring \& Control Subsystem}{(mon5)(ctl5)}
+%   \SSMBoundary{bnd5}{Sustainable Urban Mobility System}{(a1)(a2)(a3)(a4)(a5)(cs5)}
+% \end{ssmdiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome}) and Scoped Styling}
+%
+% Passing \texttt{monochrome} to \texttt{ssmdiagram} coerces every node fill to white, the outer
+% boundary fill to \texttt{none} so inner containers remain unoccluded, and every stroke and
+% label to black. Geometric and line-style cues preserve role legibility in monochrome print:
+% single solid bubbles mark \cs{SSMActivity}, double-bordered bubbles mark \cs{SSMMonitor},
+% bold-bordered bubbles mark \cs{SSMControl}, dashed rectangles mark \cs{SSMExternal},
+% solid frames mark \cs{SSMBoundary}, dashed inner frames mark \cs{SSMControlSystem}, and
+% dashed feedback arrows mark \cs{SSMFeedback}.
+%
+% \begin{modeltexmanualexample}
+% \begin{ssmdiagram}[monochrome]
+%   \SSMExternal[at={(-8.2,1.8)}]{ext_req}{Research\\Data Deposits}
+%   \SSMExternal[at={(8.8,1.8)}]{ext_pub}{Certified\\Preserved Archive}
+%   \SSMActivity[num=1,at={(-3.8,1.8)}]{a1}{Ingest \& validate\\packages}
+%   \SSMActivity[num=2,at={(0.3,1.8)}]{a2}{Assign persistent\\identifiers}
+%   \SSMActivity[num=3,at={(4.4,1.8)}]{a3}{Store \& replicate\\bitstreams}
+%   \SSMMonitor[num=4,criteria={E1, E2, E3},at={(-1.6,-1.2)}]{mon}{Audit integrity\\against 3E}
+%   \SSMControl[num=5,at={(3.6,-1.2)}]{ctl}{Migrate formats\\\& repair}
+%   \SSMInput{ext_req}{a1}{deposit}
+%   \SSMInput{a3}{ext_pub}{access}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMDepend{mon}{ctl}{3E gap}
+%   \SSMFeedback{a3.south west}{mon.north east}{checksums}
+%   \SSMFeedback[bend right=20]{ctl.north east}{a3.south}{remediate}
+%   \SSMControlSystem{cs}{Monitoring \& Control (3E)}{(mon)(ctl)}
+%   \SSMBoundary{bnd}{Digital Preservation System}{(a1)(a2)(a3)(cs)}
+% \end{ssmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ssmdiagram}[monochrome]
+%   \SSMExternal[at={(-8.2,1.8)}]{ext_req}{Research\\Data Deposits}
+%   \SSMExternal[at={(8.8,1.8)}]{ext_pub}{Certified\\Preserved Archive}
+%   \SSMActivity[num=1,at={(-3.8,1.8)}]{a1}{Ingest \& validate\\packages}
+%   \SSMActivity[num=2,at={(0.3,1.8)}]{a2}{Assign persistent\\identifiers}
+%   \SSMActivity[num=3,at={(4.4,1.8)}]{a3}{Store \& replicate\\bitstreams}
+%   \SSMMonitor[num=4,criteria={E1, E2, E3},at={(-1.6,-1.2)}]{mon}{Audit integrity\\against 3E}
+%   \SSMControl[num=5,at={(3.6,-1.2)}]{ctl}{Migrate formats\\\& repair}
+%   \SSMInput{ext_req}{a1}{deposit}
+%   \SSMInput{a3}{ext_pub}{access}
+%   \SSMDepend{a1}{a2}{}
+%   \SSMDepend{a2}{a3}{}
+%   \SSMDepend{mon}{ctl}{3E gap}
+%   \SSMFeedback{a3.south west}{mon.north east}{checksums}
+%   \SSMFeedback[bend right=20]{ctl.north east}{a3.south}{remediate}
+%   \SSMControlSystem{cs}{Monitoring \& Control (3E)}{(mon)(ctl)}
+%   \SSMBoundary{bnd}{Digital Preservation System}{(a1)(a2)(a3)(cs)}
+% \end{ssmdiagram}}
+% \end{center}
+%
+% Scoped calls to \cs{ModelTeXSetStyle} restyle any registered SSM role locally inside a
+% \TeX{} group without affecting subsequent figures:
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{ssm/activity}{fill=teal!12,draw=teal!80!black}
+% \ModelTeXSetStyle{ssm/depend}{draw=teal!80!black}
+% \begin{ssmdiagram}
+%   \SSMActivity[num=1,at={(-2.6,0)}]{s1}{Identify\\stakeholders}
+%   \SSMActivity[num=2,at={(2.6,0)}]{s2}{Agree desirable\\changes}
+%   \SSMDepend{s1}{s2}{enables}
+% \end{ssmdiagram}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Diagram Options}
+% \begin{itemize}\sloppy
+%   \item[] \DescribeEnv{ssmdiagram}\texttt{\textbackslash begin\{ssmdiagram\}[opts]...\textbackslash end\{ssmdiagram\}} opens an OMG~DD~1.1 view of kind \texttt{ssm/diagram}. Accepted options are \texttt{name=<id>}, \texttt{monochrome}, and standard TikZ picture keys. All color rebindings, key updates, and OMG~DD~1.1 registries remain scoped to the environment group.
+% \end{itemize}
+%
+% \subsection{Shapes and System Containers}
+% All shape commands share the signature \oarg{opts}\marg{id}\marg{text}, supporting \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{shared style=<key>}, \texttt{model=<id>}, and arbitrary TikZ node keys.
+% \begin{itemize}\sloppy
+%   \item[] \DescribeMacro{\SSMActivity}\cs{SSMActivity}\oarg{opts}\marg{id}\marg{text} --- Operational purposeful activity rendered as a rounded stadium bubble (shared style \texttt{ssm/activity}). Accepts \texttt{num=<n>} to prepend a bold number prefix (\textbf{1.}).
+%   \item[] \DescribeMacro{\SSMMonitor}\cs{SSMMonitor}\oarg{opts}\marg{id}\marg{text} --- Monitoring activity rendered as a double-bordered amber/ochre rounded bubble (shared style \texttt{ssm/monitor}). Accepts \texttt{num=<n>} and \texttt{criteria=<text>} to display 3E or 5E performance criteria below the activity text.
+%   \item[] \DescribeMacro{\SSMControl}\cs{SSMControl}\oarg{opts}\marg{id}\marg{text} --- Control action activity rendered as a bold-bordered navy/slate rounded bubble (shared style \texttt{ssm/control}). Accepts \texttt{num=<n>} and \texttt{criteria=<text>}.
+%   \item[] \DescribeMacro{\SSMExternal}\cs{SSMExternal}\oarg{opts}\marg{id}\marg{text} --- External environmental input, output, or stakeholder reference outside the system boundary, rendered as a dashed rectangle (shared style \texttt{ssm/external}).
+%   \item[] \DescribeMacro{\SSMBoundary}\cs{SSMBoundary}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Operational Human Activity System boundary drawn on the TikZ \texttt{backgrounds} layer around \marg{members} (accepts \texttt{a,b} or \texttt{(a)(b)}, including earlier containers; shared style \texttt{ssm/boundary}). Defaults to \texttt{fill=none} so nested subsystems remain fully visible.
+%   \item[] \DescribeMacro{\SSMControlSystem}\cs{SSMControlSystem}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Nested Monitoring \& Control (3E/5E) subsystem container drawn as a dashed inner frame on the \texttt{backgrounds} layer (shared style \texttt{ssm/controlsystem}). Declare before any enclosing \cs{SSMBoundary}.
+% \end{itemize}
+%
+% \subsection{Connectors}
+% All connector commands share the signature \oarg{opts}\marg{src}\marg{dst}\marg{label}, supporting \texttt{route=} (\texttt{straight}, \texttt{curved}, \texttt{hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv}), \texttt{bend=<deg>}, \texttt{bend left=<deg>}, \texttt{bend right=<deg>}, \texttt{turn=<0..1>}, \texttt{waypoints=\{(x1,y1),...\}}, \texttt{label at=<0..1>}, \texttt{label pos=}, \texttt{label align=}, \texttt{label rotate=}, \texttt{start marker=}, \texttt{end marker=}, \texttt{shared style=}, and \texttt{model=}. Passing \texttt{bend=}, \texttt{bend left=}, or \texttt{bend right=} automatically enables \texttt{route=curved}.
+% \begin{itemize}\sloppy
+%   \item[] \DescribeMacro{\SSMDepend}\cs{SSMDepend}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Solid logical dependency arrow meaning ``\marg{src} is logically needed before \marg{dst}'' (shared style \texttt{ssm/depend}).
+%   \item[] \DescribeMacro{\SSMFeedback}\cs{SSMFeedback}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed monitoring or control feedback arrow (shared style \texttt{ssm/feedback}). Use \texttt{bend left=<deg>} or \texttt{bend right=<deg>} for curved feedback loops.
+%   \item[] \DescribeMacro{\SSMInput}\cs{SSMInput}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- External input or output arrow crossing the system boundary (shared style \texttt{ssm/input}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-ssm.ins} extracts \texttt{modeltex-ssm-tests.tex}, an
+% executable verification suite run with \texttt{-halt-on-error} on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}. Each test checks a distinct package contract:
+% \begin{enumerate}
+%   \item \textbf{Full Vocabulary (\texttt{ssm-full}):} Exercises \cs{SSMActivity} with
+%     \texttt{num=}, \cs{SSMMonitor} with \texttt{num=} and \texttt{criteria=}, \cs{SSMControl},
+%     \cs{SSMExternal}, nested \cs{SSMControlSystem} inside \cs{SSMBoundary}, and all three
+%     connectors (\cs{SSMDepend}, \cs{SSMFeedback}, \cs{SSMInput}). A failure indicates broken
+%     TikZ geometry, container nesting, or connector styling.
+%   \item \textbf{OMG DD Validation (\texttt{ssm-invalid}):} Redirects \texttt{modeltex} errors
+%     to warnings inside a group and injects a duplicate ID, an unknown edge endpoint, and a
+%     non-existent group member (\texttt{ghost}). A compilation failure or absent warning
+%     exposes a regression in \textsf{modeltex-base} deferred validation.
+%   \item \textbf{Monochrome Enforcement (\texttt{ssm-mono}):} Typesets all four node types,
+%     both containers, and all three connectors under \texttt{[monochrome]}, verifying strict
+%     black-and-white coercion without errors or occluded inner containers.
+%   \item \textbf{Scoped Restyling, Isolation, and Model Binding (\texttt{ssm-restyle-iso}):}
+%     Updates \texttt{ssm/activity} and \texttt{ssm/feedback} via \cs{ModelTeXSetStyle} inside
+%     a \TeX{} group, binds a domain object via \cs{ModelTeXModelElement} and \texttt{model=},
+%     and then renders an unstyled \texttt{ssmdiagram} plus a plain \texttt{tikzpicture} to verify
+%     zero option or color leakage.
+%   \item \textbf{Curved Routing and Group Syntax (\texttt{ssm-routing}):} Tests
+%     \cs{SSMFeedback} with \texttt{bend left=22}, \texttt{bend right=24}, and \texttt{bend=18},
+%     \cs{SSMDepend} with \texttt{route=hvh,turn=0.4}, \texttt{label at=0.35}, comma-containing
+%     \texttt{criteria=} and edge labels in braces, and parenthesized member lists \texttt{(a)(b)}.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item P.~Checkland, ``Soft systems methodology: a thirty year retrospective,''
+%     \emph{Systems Research and Behavioral Science}, vol.~17, no.~S1, pp.~S11--S58, 2000.
+%     DOI: \href{https://doi.org/10.1002/1099-1743(200011)17:1+<::AID-SRES374>3.0.CO;2-O}{\nolinkurl{10.1002/1099-1743(200011)17:1+<::AID-SRES374>3.0.CO;2-O}}.
+%   \item P.~B.~Checkland, \emph{Systems Thinking, Systems Practice}. Chichester: John Wiley \&
+%     Sons, 1981 (monograph; no DOI assigned).
+%   \item P.~Checkland and J.~Scholes, \emph{Soft Systems Methodology in Action}. Chichester:
+%     John Wiley \& Sons, 1990 (monograph; no DOI assigned).
+%   \item P.~Checkland and J.~Poulter, \emph{Learning for Action: A Short Definitive Account of
+%     Soft Systems Methodology, and its use for Practitioners, Teachers and Students}. Chichester:
+%     John Wiley \& Sons, 2006 (monograph; no DOI assigned).
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD), Version 1.1}, 2015.
+%     URL: \href{https://www.omg.org/spec/DD/1.1/}{\texttt{https://www.omg.org/spec/DD/1.1/}}
+%     (formal specification; no DOI assigned).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Declarations}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} and the TikZ libraries needed for rounded
+% bubbles, background containers, and midpoint routing. Semantic \cs{colorlet} aliases
+% (\texttt{ssm@*}) isolate palette bindings so \texttt{monochrome} mode resets every fill,
+% border, and text color locally inside the diagram group.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ssm}[2026/12/20 v0.1.0 Soft Systems Methodology Conceptual Activity Models with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.misc,fit,backgrounds}
+\definecolor{ssmink}{HTML}{1B2540}
+\definecolor{ssmactfill}{HTML}{EFF6FF}   \definecolor{ssmactdraw}{HTML}{1D4ED8}
+\definecolor{ssmmonfill}{HTML}{FFFBEB}   \definecolor{ssmmondraw}{HTML}{B45309}
+\definecolor{ssmctlfill}{HTML}{F1F5F9}   \definecolor{ssmctldraw}{HTML}{1E3A8A}
+\definecolor{ssmextfill}{HTML}{F8FAFC}   \definecolor{ssmextdraw}{HTML}{475569}
+\definecolor{ssmbnddraw}{HTML}{1E3A8A}
+\definecolor{ssmcsfill}{HTML}{FFFDF5}    \definecolor{ssmcsdraw}{HTML}{9A5810}
+\definecolor{ssmfbdraw}{HTML}{9F1239}
+\definecolor{ssmindraw}{HTML}{0F766E}
+\colorlet{ssm@draw}{ssmink}
+\colorlet{ssm@afill}{ssmactfill}   \colorlet{ssm@adraw}{ssmactdraw}
+\colorlet{ssm@mfill}{ssmmonfill}   \colorlet{ssm@mdraw}{ssmmondraw}
+\colorlet{ssm@cfill}{ssmctlfill}   \colorlet{ssm@cdraw}{ssmctldraw}
+\colorlet{ssm@efill}{ssmextfill}   \colorlet{ssm@edraw}{ssmextdraw}
+\colorlet{ssm@bdraw}{ssmbnddraw}
+\colorlet{ssm@csfill}{ssmcsfill}   \colorlet{ssm@csdraw}{ssmcsdraw}
+\colorlet{ssm@ddraw}{ssmink}
+\colorlet{ssm@fdraw}{ssmfbdraw}
+\colorlet{ssm@idraw}{ssmindraw}
+\ModelTeXDeclareDiagramKind{ssm/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{ssm/activity}{}
+\ModelTeXDeclareStyle{ssm/monitor}{}
+\ModelTeXDeclareStyle{ssm/control}{}
+\ModelTeXDeclareStyle{ssm/external}{}
+\ModelTeXDeclareStyle{ssm/boundary}{}
+\ModelTeXDeclareStyle{ssm/controlsystem}{}
+\ModelTeXDeclareStyle{ssm/depend}{}
+\ModelTeXDeclareStyle{ssm/feedback}{}
+\ModelTeXDeclareStyle{ssm/input}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% \textbf{Purpose:} Assigns distinct geometry, border multiplicity, line weights, and dash
+% patterns to every SSM element so conceptual models stay clear in both color and monochrome
+% output. \cs{SSMMonitor} uses a double border, \cs{SSMControl} uses a bold 1.45\,pt border,
+% \cs{SSMExternal} uses a dashed rectangle, and \cs{SSMBoundary} uses \texttt{fill=none} so
+% nested \cs{SSMControlSystem} containers remain unoccluded.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  ssm node/.style={modeltex node,line width=0.85pt,align=center,
+    font=\sffamily\footnotesize,text=ssm@draw,inner xsep=3.6mm,inner ysep=2.2mm},
+  ssm activity/.style={ssm node,rounded rectangle,rounded rectangle arc length=140,
+    minimum width=27mm,minimum height=10.5mm,draw=ssm@adraw,fill=ssm@afill},
+  ssm monitor/.style={ssm node,rounded rectangle,rounded rectangle arc length=140,
+    double,double distance=1.3pt,line width=0.75pt,
+    minimum width=30mm,minimum height=11.5mm,draw=ssm@mdraw,fill=ssm@mfill},
+  ssm control/.style={ssm node,rounded rectangle,rounded rectangle arc length=140,
+    line width=1.45pt,minimum width=27mm,minimum height=10.5mm,
+    draw=ssm@cdraw,fill=ssm@cfill,font=\sffamily\bfseries\footnotesize},
+  ssm external/.style={ssm node,rectangle,rounded corners=2.5pt,
+    dashed,dash pattern=on 3.5pt off 2.2pt,line width=0.8pt,
+    minimum width=24mm,minimum height=9.5mm,draw=ssm@edraw,fill=ssm@efill},
+  ssm boundary/.style={draw=ssm@bdraw,fill=none,line width=1.1pt,rounded corners=10pt,
+    inner xsep=7mm,inner ysep=8mm},
+  ssm controlsystem/.style={draw=ssm@csdraw,fill=ssm@csfill,
+    dashed,dash pattern=on 4.5pt off 2.5pt,line width=0.85pt,rounded corners=7pt,
+    inner xsep=5.5mm,inner ysep=6.5mm},
+  ssm linkbase/.style={modeltex link,line width=0.85pt,
+    -{Stealth[length=2.3mm]},above/.style={anchor=center},
+    modeltex label/.append style={draw=none,fill=white,inner sep=1.7pt,
+      rounded corners=1.5pt,font=\sffamily\itshape\scriptsize}},
+  ssm depend/.style={ssm linkbase,draw=ssm@ddraw,text=ssm@ddraw},
+  ssm feedback/.style={ssm linkbase,draw=ssm@fdraw,text=ssm@fdraw,
+    dashed,dash pattern=on 4pt off 2.4pt,line width=0.9pt},
+  ssm input/.style={ssm linkbase,draw=ssm@idraw,text=ssm@idraw}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{ssmdiagram} Environment}
+% \textbf{Purpose:} Wraps \texttt{modeltexdiagram} with \texttt{kind=ssm/diagram} inside a
+% local \TeX{} group. When \texttt{monochrome} is active, all internal colorlets rebind locally
+% to \texttt{white} or \texttt{black} and \texttt{monochrome} forwards to \textsf{modeltex-base}.
+%    \begin{modeltexmanualcode}
+\def\ssm@dname{}\def\ssm@dmono{0}\def\ssm@drest{}
+\pgfqkeys{/ssm/diagram}{
+  name/.store in=\ssm@dname,
+  monochrome/.code={\def\ssm@dmono{1}%
+    \colorlet{ssm@draw}{black}%
+    \colorlet{ssm@afill}{white}\colorlet{ssm@adraw}{black}%
+    \colorlet{ssm@mfill}{white}\colorlet{ssm@mdraw}{black}%
+    \colorlet{ssm@cfill}{white}\colorlet{ssm@cdraw}{black}%
+    \colorlet{ssm@efill}{white}\colorlet{ssm@edraw}{black}%
+    \colorlet{ssm@bdraw}{black}%
+    \colorlet{ssm@csfill}{white}\colorlet{ssm@csdraw}{black}%
+    \colorlet{ssm@ddraw}{black}\colorlet{ssm@fdraw}{black}\colorlet{ssm@idraw}{black}},
+  .unknown/.code={\modeltex@appendopt\ssm@drest{#1}}}
+\NewDocumentEnvironment{ssmdiagram}{O{}}{%
+  \begingroup
+  \def\ssm@dname{}\def\ssm@dmono{0}\def\ssm@drest{}%
+  \pgfqkeys{/ssm/diagram}{#1}%
+  \edef\ssm@mtargs{kind=ssm/diagram%
+    \ifx\ssm@dname\@empty\else,name=\ssm@dname\fi
+    \ifnum\ssm@dmono=1 ,monochrome\fi
+    \ifx\ssm@drest\@empty\else\unexpanded\expandafter{\ssm@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\ssm@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Shape Commands and Key Adapters}
+% \textbf{Purpose:} Registers all four SSM node types through \cs{ModelTeXDefineShapeCommand},
+% then wraps \cs{SSMActivity}, \cs{SSMMonitor}, and \cs{SSMControl} in an \texttt{expl3}
+% key adapter (\texttt{/ssm/shape}) that extracts \texttt{num=} and \texttt{criteria=} without
+% prematurely expanding user text tokens while forwarding all OMG~DD~1.1 and TikZ keys.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\ssm@raw@activity}{ssm/activity}{ssm activity}
+\ModelTeXDefineShapeCommand{\ssm@raw@monitor}{ssm/monitor}{ssm monitor}
+\ModelTeXDefineShapeCommand{\ssm@raw@control}{ssm/control}{ssm control}
+\ModelTeXDefineShapeCommand{\SSMExternal}{ssm/external}{ssm external}
+\ExplSyntaxOn
+\tl_new:N \l__ssm_shape_opts_tl
+\tl_new:N \l__ssm_shape_num_tl
+\tl_new:N \l__ssm_shape_crit_tl
+\tl_new:N \l__ssm_shape_body_tl
+\seq_new:N \l__ssm_crit_lines_seq
+\pgfqkeys{/ssm/shape}{
+  num/.code={\tl_set:Nn \l__ssm_shape_num_tl {#1}},
+  criteria/.code={\tl_set:Nn \l__ssm_shape_crit_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__ssm_shape_opts_tl{#1}}
+}
+\cs_new_protected:Npn \ssm_invoke_shape:Nnnn #1#2#3#4
+  {
+    \tl_clear:N \l__ssm_shape_opts_tl
+    \tl_clear:N \l__ssm_shape_num_tl
+    \tl_clear:N \l__ssm_shape_crit_tl
+    \pgfqkeys{/ssm/shape}{#2}
+    \tl_set:Nn \l__ssm_shape_body_tl {#4}
+    \tl_if_empty:NF \l__ssm_shape_num_tl
+      {
+        \tl_put_left:Nx \l__ssm_shape_body_tl
+          { \exp_not:N \textbf{\exp_not:V \l__ssm_shape_num_tl .}\exp_not:N \nobreakspace }
+      }
+    \tl_if_empty:NF \l__ssm_shape_crit_tl
+      {
+        \seq_set_split:NnV \l__ssm_crit_lines_seq { \\ } \l__ssm_shape_crit_tl
+        \tl_set:Nx \l__ssm_shape_crit_tl
+          { [\seq_use:Nn \l__ssm_crit_lines_seq { \exp_not:N \\ }] }
+        \seq_set_split:NnV \l__ssm_crit_lines_seq { \\ } \l__ssm_shape_crit_tl
+        \tl_put_right:Nn \l__ssm_shape_body_tl { \\[2pt] }
+        \int_zero:N \l_tmpa_int
+        \seq_map_inline:Nn \l__ssm_crit_lines_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \int_compare:nNnT {\l_tmpa_int} > {1}
+              { \tl_put_right:Nn \l__ssm_shape_body_tl { \\ } }
+            \tl_put_right:Nx \l__ssm_shape_body_tl
+              { {\exp_not:N \scriptsize\exp_not:N \itshape \exp_not:n {##1}} }
+          }
+      }
+    \use:e
+      {
+        \exp_not:N #1 [\exp_not:V \l__ssm_shape_opts_tl]
+          {\exp_not:n {#3}}{\exp_not:V \l__ssm_shape_body_tl}
+      }
+  }
+\NewDocumentCommand \SSMActivity {O{} m +m}
+  {\ssm_invoke_shape:Nnnn \ssm@raw@activity {#1}{#2}{#3}}
+\NewDocumentCommand \SSMMonitor {O{} m +m}
+  {\ssm_invoke_shape:Nnnn \ssm@raw@monitor {#1}{#2}{#3}}
+\NewDocumentCommand \SSMControl {O{} m +m}
+  {\ssm_invoke_shape:Nnnn \ssm@raw@control {#1}{#2}{#3}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{System Boundary and Monitoring Subsystem Containers}
+% \textbf{Purpose:} Implements \cs{SSMBoundary} and \cs{SSMControlSystem} over
+% \cs{ModelTeXStageGroup}. \cs{ssm@stage@group} normalizes both comma-separated
+% (\texttt{a,b}) and parenthesized (\texttt{(a)(b)}) member lists. When \texttt{monochrome} is
+% active, \cs{SSMBoundary} coerces to \texttt{fill=none,draw=black,text=black} so inner
+% \cs{SSMControlSystem} containers (rendered earlier per OMG~DD~1.1 order) remain visible.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__ssm_group_fit_tl
+\cs_new_protected:Npn \ssm_parse_members:nNN #1#2#3
+  {
+    \tl_set:Nn #2 {#1}
+    \regex_replace_all:nnN { \)\s*\( } { , } #2
+    \regex_replace_all:nnN { [\(\)\s] } { } #2
+    \tl_clear:N #3
+    \exp_args:NV \clist_map_inline:nn #2
+      { \tl_put_right:Nn #3 { (##1) } }
+  }
+\cs_new_protected:Npn \ssm_stage_group:nnn #1#2#3
+  {
+    \ssm_parse_members:nNN {#2} \l_tmpa_tl \l__ssm_group_fit_tl
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageGroup {#1} {\exp_not:V \l_tmpa_tl}
+          { \exp_not:n {#3} {\exp_not:V \l__ssm_group_fit_tl} }
+      }
+  }
+\cs_new_protected:Npn \ssm_fit_from_arg:nN #1#2
+  {\ssm_parse_members:nNN {#1} \l_tmpa_tl #2}
+\cs_new_eq:NN \ssm@stage@group \ssm_stage_group:nnn
+\cs_new_eq:NN \ssm@fit@from@arg \ssm_fit_from_arg:nN
+\ExplSyntaxOff
+\def\ssm@drawgroup#1#2#3#4#5#6#7#8{% #1=baseStyle, #2=sharedKey, #3=titleCol, #4=monoFill, #5=opts, #6=id, #7=title, #8=fitList
+  \begingroup
+  \def\ssm@gkey{#2}\modeltex@resolve@shared\ssm@gkey\ssm@gstyle
+  \begin{scope}[on background layer]
+    \edef\ssm@gdo{\noexpand\node[#1%
+      \ifx\ssm@gstyle\@empty\else,\unexpanded\expandafter{\ssm@gstyle}\fi
+      \ifnum\ssm@dmono=1 ,fill=#4,draw=black,text=black\fi
+      ,fit=\unexpanded{#8},\unexpanded{#5}] (\unexpanded{#6}) {};}%
+    \ssm@gdo
+    \if\relax\detokenize{#7}\relax\else
+      \ifnum\ssm@dmono=1 \def\ssm@glcol{black}\else\def\ssm@glcol{#3}\fi
+      \node[draw=none,fill=white,rounded corners=2pt,anchor=west,inner sep=2pt,
+        font=\sffamily\bfseries\scriptsize,text=\ssm@glcol]
+        at ([xshift=4mm]#6.north west) {#7};
+    \fi
+  \end{scope}
+  \endgroup}
+\NewDocumentCommand\SSMBoundary{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ssm@stage@group{#2}{#4}{\ssm@drawgroup{ssm boundary}{ssm/boundary}{ssm@bdraw}{none}{#1}{#2}{#3}}}
+    {\ssm@fit@from@arg{#4}\ssm@fit@tmp\ssm@drawgroup{ssm boundary}{ssm/boundary}{ssm@bdraw}{none}{#1}{#2}{#3}{\ssm@fit@tmp}}}
+\NewDocumentCommand\SSMControlSystem{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ssm@stage@group{#2}{#4}{\ssm@drawgroup{ssm controlsystem}{ssm/controlsystem}{ssm@csdraw}{white}{#1}{#2}{#3}}}
+    {\ssm@fit@from@arg{#4}\ssm@fit@tmp\ssm@drawgroup{ssm controlsystem}{ssm/controlsystem}{ssm@csdraw}{white}{#1}{#2}{#3}{\ssm@fit@tmp}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands}
+% \textbf{Purpose:} Registers \cs{SSMDepend}, \cs{SSMFeedback}, and \cs{SSMInput} via
+% \cs{ModelTeXDefineConnectorCommand} and translates \texttt{bend=}, \texttt{bend left=}, and
+% \texttt{bend right=} into canonical \textsf{modeltex-base} \texttt{route=curved,bend=<deg>}
+% options inside \texttt{/ssm/conn}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\ssm@raw@depend}{ssm/depend}{style={ssm depend}}
+\ModelTeXDefineConnectorCommand{\ssm@raw@feedback}{ssm/feedback}{style={ssm feedback}}
+\ModelTeXDefineConnectorCommand{\ssm@raw@input}{ssm/input}{style={ssm input}}
+\ExplSyntaxOn
+\tl_new:N \l__ssm_conn_opts_tl
+\pgfqkeys{/ssm/conn}{
+  bend~left/.code={\tl_put_right:Nn \l__ssm_conn_opts_tl {,route=curved,bend=#1}},
+  bend~left/.default={20},
+  bend~right/.code={\tl_put_right:Nx \l__ssm_conn_opts_tl {,route=curved,bend=\fp_eval:n {-(#1)}}},
+  bend~right/.default={20},
+  bend/.code={\tl_put_right:Nn \l__ssm_conn_opts_tl {,route=curved,bend=#1}},
+  .unknown/.code={\modeltex@appendopt\l__ssm_conn_opts_tl{#1}}
+}
+\cs_new_protected:Npn \ssm_invoke_conn:Nnnnn #1#2#3#4#5
+  {
+    \tl_clear:N \l__ssm_conn_opts_tl
+    \pgfqkeys{/ssm/conn}{#2}
+    \use:e
+      {
+        \exp_not:N #1 [\exp_not:V \l__ssm_conn_opts_tl]
+          {\exp_not:n {#3}}{\exp_not:n {#4}}{\exp_not:n {#5}}
+      }
+  }
+\NewDocumentCommand \SSMDepend {O{} m m +m}
+  {\ssm_invoke_conn:Nnnnn \ssm@raw@depend {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \SSMFeedback {O{} m m +m}
+  {\ssm_invoke_conn:Nnnnn \ssm@raw@feedback {#1}{#2}{#3}{#4}}
+\NewDocumentCommand \SSMInput {O{} m m +m}
+  {\ssm_invoke_conn:Nnnnn \ssm@raw@input {#1}{#2}{#3}{#4}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-ssm}
+\begin{document}
+% Test 1: Full SSM vocabulary (4 node types, nested containers, 3 connectors)
+\begin{ssmdiagram}[name=ssm-full]
+  \SSMExternal[at={(-7.5,2.0)}]{ext_in}{Stakeholder\\Needs}
+  \SSMExternal[at={(7.5,2.0)}]{ext_out}{Improved\\Service}
+  \SSMActivity[num=1,at={(-3.2,2.0)}]{a1}{Appreciate\\situation}
+  \SSMActivity[num=2,at={(0.4,2.0)}]{a2}{Formulate\\plan}
+  \SSMActivity[num=3,at={(4.0,2.0)}]{a3}{Execute\\operations}
+  \SSMMonitor[num=4,criteria={E1, E2, E3},at={(-1.4,-1.0)}]{m1}{Monitor\\against 3E}
+  \SSMControl[num=5,at={(3.0,-1.0)}]{c1}{Take control\\action}
+  \SSMInput{ext_in}{a1}{mandate}
+  \SSMInput{a3}{ext_out}{output}
+  \SSMDepend{a1}{a2}{}
+  \SSMDepend{a2}{a3}{}
+  \SSMDepend{m1}{c1}{3E gap}
+  \SSMFeedback{a3.south west}{m1.north east}{metrics}
+  \SSMFeedback[bend right=20]{c1.north east}{a3.south}{adjust}
+  \SSMControlSystem{cs1}{Monitoring \& Control (3E)}{(m1)(c1)}
+  \SSMBoundary{bnd1}{Operational Human Activity System}{(a1)(a2)(a3)(cs1)}
+\end{ssmdiagram}
+\typeout{SSM TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown endpoint, invalid group member
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ssmdiagram}[name=ssm-invalid]
+  \SSMActivity[num=1,at={(0,0)}]{x}{First Activity}
+  \SSMActivity[num=2,at={(3,0)}]{x}{Duplicate ID}
+  \SSMDepend{x}{missing}{depends}
+  \SSMBoundary{bg}{Bad Boundary}{x,ghost}
+\end{ssmdiagram}
+\endgroup
+\typeout{SSM TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{ssmdiagram}[monochrome,name=ssm-mono]
+  \SSMExternal[at={(-7.0,1.6)}]{em1}{External Input}
+  \SSMActivity[num=1,at={(-2.8,1.6)}]{am1}{Activity One}
+  \SSMActivity[num=2,at={(2.0,1.6)}]{am2}{Activity Two}
+  \SSMMonitor[num=3,criteria={E1, E2, E3, E4, E5},at={(-2.2,-1.2)}]{mm1}{Monitor 5E}
+  \SSMControl[num=4,at={(2.4,-1.2)}]{cm1}{Control Action}
+  \SSMInput{em1}{am1}{in}
+  \SSMDepend{am1}{am2}{requires}
+  \SSMDepend{mm1}{cm1}{5E gap}
+  \SSMFeedback[bend left=18]{am2.south west}{mm1.north east}{measure}
+  \SSMFeedback[bend right=18]{cm1.north}{am2.south}{adjust}
+  \SSMControlSystem{csm}{5E Subsystem}{(mm1)(cm1)}
+  \SSMBoundary{bm}{System Boundary}{(am1)(am2)(csm)}
+\end{ssmdiagram}
+\typeout{SSM TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle, isolation, and model= binding
+\begingroup
+\ModelTeXModelElement{act-model}{PurposefulActivity}{Core Activity}
+\ModelTeXSetStyle{ssm/activity}{fill=teal!14,draw=teal!80!black}
+\ModelTeXSetStyle{ssm/feedback}{draw=blue!70!black}
+\begin{ssmdiagram}[name=ssm-restyle]
+  \SSMActivity[num=1,model=act-model,at={(0,0)}]{s1}{Styled Activity}
+  \SSMMonitor[num=2,at={(4.4,0)}]{s2}{Monitor}
+  \SSMFeedback[bend left=20]{s1}{s2}{styled arc}
+\end{ssmdiagram}
+\endgroup
+\begin{ssmdiagram}[name=ssm-iso]
+  \SSMActivity[num=1,at={(0,0)}]{s1}{Isolated Activity}
+\end{ssmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SSM TEST restyle-iso passed}
+
+% Test 5: Curved routing (bend left/right/bend), hvh, braces/commas, parenthesized groups
+\begin{ssmdiagram}[name=ssm-routing]
+  \SSMActivity[num=1,at={(0,0)}]{r1}{Activity A}
+  \SSMMonitor[num=2,criteria={{E1: Efficacy\\E2: Efficiency}},at={(5.8,0)}]{r2}{Monitor B}
+  \SSMFeedback[bend left=24,label at=0.45]{r1}{r2}{{feedback, check}}
+  \SSMFeedback[bend right=24,label at=0.5]{r2}{r1}{corrective loop}
+  \SSMDepend[route=hvh,turn=0.4]{r1.south}{r2.south}{step}
+  \SSMControlSystem{rc}{Control}{(r1)(r2)}
+  \SSMBoundary{rb}{Outer}{r1,r2,rc}
+\end{ssmdiagram}
+\typeout{SSM TEST routing passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
