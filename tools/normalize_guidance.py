@@ -20,7 +20,13 @@ for p in manifest["packages"]:
 modified=[]
 for f in paths:
     if not f.is_file():continue
-    text=f.read_text(encoding="utf-8")
+    raw=f.read_bytes()
+    try: text=raw.decode("utf-8"); recode=False
+    except UnicodeDecodeError:
+        try: text=raw.decode("cp1252"); recode=True
+        except UnicodeDecodeError:
+            print("SKIP unknown encoding",f); continue
+        print("Convert Windows-1252 to UTF-8:",f)
     s=page.sub(lambda m:"https://xexeo.github.io/ModelTeX/"+m[1].lower(),text)
     s=repo.sub(lambda m:"https://github.com/xexeo/ModelTeX/"+(m[2] or "tree")+"/main/packages/"+m[1].lower(),s)
     if f.name=="AGENTS.md" and f.parts[0]=="packages" and "Monorepository precedence" not in s:
@@ -28,7 +34,7 @@ for f in paths:
         omg=Path(os.path.relpath("OMGDD.md",f.parent)).as_posix()
         s=f"> **Monorepository precedence.** Read [{base}]({base}) and [{omg}]({omg}) in the current checkout. This directory is the package module. Keep package-specific technical rules below; any legacy instruction to create a separate Git repository, push to an old repository, or deploy individual GitHub Pages is superseded by the root rules.\n\n"+s
         s=s.replace("https://github.com/xexeo/ModelTeX/blob/main/AGENTS.md",base).replace("https://github.com/xexeo/ModelTeX/blob/main/OMGDD.md",omg)
-    if s!=text:
+    if s!=text or recode:
         f.write_text(s,encoding="utf-8")
         modified.append(str(f))
 print("Normalized",len(modified),"Markdown files:")
