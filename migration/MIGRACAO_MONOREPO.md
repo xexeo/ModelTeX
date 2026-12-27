@@ -233,4 +233,4 @@ Os fontes, exemplos, módulos e ferramentas de build devem estar no checkout; re
 
 - [Auditoria de portabilidade e DFD em pdfLaTeX/LuaLaTeX](https://github.com/xexeo/ModelTeX/actions/runs/52151314468): 3/3 jobs aprovados. Auditoria de 1.079 fontes TeX, 112 estilos e 3.299 caminhos versionados, zero ocorrências. Em cada motor, 1 extração DocStrip e 4 documentos/testes DFD (incluindo os dois diagramas do livro) aprovados sem exceção.
 - [Conferência final de históricos, heads e site integrado](https://github.com/xexeo/ModelTeX/actions/runs/52151392695): aprovada; 110 árvores importadas e históricos preservados, nenhum head de origem alterado e build estrito do hub concluído.
-- [Regressão integral após a inclusão das figuras](https://github.com/xexeo/ModelTeX/actions/runs/52151312140): nova matriz de todos os pacotes e motores.
+- [Regressão integral após a inclusão das figuras](https://github.com/xexeo/ModelTeX/actions/runs/52151312140): 12/12 jobs aprovados, todos os 110 módulos verificados com pdfLaTeX e LuaLaTeX, sem exclusões dos drivers DFD.
