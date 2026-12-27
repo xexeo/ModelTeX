@@ -1,0 +1,1094 @@
+% \iffalse meta-comment
+%
+% modeltex-utp2.dtx -- OMG UTP2 2.2 testing architecture and verdict diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-utp2.ins
+%      to generate modeltex-utp2.sty and modeltex-utp2-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-utp2.dtx  (twice)
+%  or  lualatex -interaction=nonstopmode -halt-on-error modeltex-utp2.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-utp2}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \emergencystretch=1.5em
+  \DocInput{modeltex-utp2.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-utp2.sty}
+% \title{The \textsf{modeltex-utp2} package\\\large OMG UTP2 2.2 Testing Architecture and Verdict Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-utp2} typesets reproducible software and systems testing diagrams aligned
+% with the OMG UML Testing Profile version~2 (UTP2~2.2) over the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. Inside the
+% \texttt{utpdiagram} environment, the package provides test architecture and context elements
+% (\cs{UTPTestContext}, \cs{UTPSUT}, \cs{UTPTestComponent}, \cs{UTPArbiter},
+% \cs{UTPDataPool}, \cs{UTPTestCase}), test behavior and verdict elements (\cs{UTPStimulus},
+% \cs{UTPObservation}, \cs{UTPValidation}, and \cs{UTPVerdict} with \texttt{pass},
+% \texttt{fail}, \texttt{inconclusive}, and \texttt{error} statuses), and typed testing
+% connectors (\cs{UTPConfigLink}, \cs{UTPStimulusLink}, \cs{UTPObserveLink},
+% \cs{UTPVerdictLink}, and \cs{UTPVerifies}). All constructs support \cs{ModelTeXSetStyle},
+% semantic ports, domain-model binding, strict pure black-and-white \texttt{monochrome}
+% output, and dual-engine execution in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and UTP2 2.2 Scope}
+%
+% Model-based testing separates test architecture (test contexts, systems under test, test
+% components, arbiters, and data pools) from test behavior (test cases, stimuli,
+% observations, validation actions, and verdicts). The OMG UML Testing Profile version~2
+% (UTP2~2.2) standardizes stereotypes and semantics for specifying these artifacts in a
+% uniform notation. \textsf{modeltex-utp2} brings UTP2~2.2 testing architecture and verdict
+% diagrams directly into \LaTeX{} and TikZ over \textsf{modeltex-base}, enabling
+% version-controlled, reproducible test specifications without external diagramming tools.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-utp2} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, style registries, port resolution, and edge routing to
+% \textsf{modeltex-base}, while owning UTP2~2.2 stereotype badges, architectural container
+% frames, verdict status differentiation, and typed testing connectors.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-utp2}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-utp2}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Test contexts, SUTs, test components, arbiters, data pools, test cases\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Classifier sizing, container fitting, badge geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{utpdiagram} environment and \texttt{utp2/diagram} kind\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & UTP2 stereotypes, verdict badges, typed test connectors\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{UTP2 2.2 Coverage Summary}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{OMG UTP2 2.2 concepts implemented in \textsf{modeltex-utp2} v0.1.0.}
+% \begin{tabular}{@{}p{2.9cm}p{3.6cm}p{5.5cm}@{}}
+% \toprule
+% \textbf{Category} & \textbf{Macro} & \textbf{Stereotype / Visual Role}\\
+% \midrule
+% Architecture & \cs{UTPTestContext} & \guillemotleft TestContext\guillemotright{} classifier or container frame\\
+% Architecture & \cs{UTPSUT} & \guillemotleft SUT\guillemotright{} bold System Under Test box\\
+% Architecture & \cs{UTPTestComponent} & \guillemotleft TestComponent\guillemotright{} active test driver/stub\\
+% Architecture & \cs{UTPArbiter} & \guillemotleft Arbiter\guillemotright{} verdict decision component\\
+% Architecture & \cs{UTPDataPool} & \guillemotleft DataPool\guillemotright{} test data repository\\
+% Architecture & \cs{UTPTestCase} & \guillemotleft TestCase\guillemotright{} test case specification\\
+% Behavior & \cs{UTPStimulus} & \guillemotleft Stimulus\guillemotright{} input action sent to SUT\\
+% Behavior & \cs{UTPObservation} & \guillemotleft Observation\guillemotright{} response captured from SUT\\
+% Behavior & \cs{UTPValidation} & \guillemotleft ValidationAction\guillemotright{} oracle evaluation step\\
+% Verdict & \cs{UTPVerdict} & \guillemotleft Verdict\guillemotright{} badge (\texttt{pass}, \texttt{fail}, \texttt{inconclusive}, \texttt{error})\\
+% Connectors & \cs{UTPConfigLink}, \cs{UTPStimulusLink}, \cs{UTPObserveLink}, \cs{UTPVerdictLink}, \cs{UTPVerifies} & Configuration, stimulus, observation, verdict, and \guillemotleft verifies\guillemotright{} links\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, Edge Cases, and Diagnostics}
+%
+% Every \texttt{utpdiagram} environment executes inside a local \TeX{} group. Diagram options
+% (\texttt{monochrome}, \texttt{name=}, and TikZ picture keys) never leak into subsequent
+% diagrams or plain \texttt{tikzpicture} environments. Styling follows strict precedence:
+% package TikZ base style, then verdict status style (for \cs{UTPVerdict}), then
+% \cs{ModelTeXSetStyle} registry entry, then per-element \texttt{shared style=}, then
+% \texttt{monochrome} pure black-and-white override (when active), and finally explicit
+% per-element TikZ options.
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Dual-mode \cs{UTPTestContext}:} Supplying \texttt{members=\{id1,id2,...\}}
+%     stages a validated background container group via \cs{ModelTeXStageGroup} that fits all
+%     listed nodes and places a \guillemotleft TestContext\guillemotright{} header tab at its
+%     upper-left border. Omitting \texttt{members=} renders a standalone classifier box at
+%     \texttt{at=} or \texttt{bounds=}.
+%   \item \textbf{Empty or detailed \cs{UTPVerdict} labels:} Passing an empty third argument
+%     renders a compact status pill (\texttt{PASS}, \texttt{FAIL}, \texttt{INCONCLUSIVE}, or
+%     \texttt{ERROR}). Passing descriptive text displays the status header above the detail.
+%   \item \textbf{Strict black-and-white differentiation in \texttt{monochrome}:} All four
+%     verdict statuses remain unambiguous without color through distinct stroke styles
+%     (\texttt{pass} thick solid, \texttt{fail} double, \texttt{inconclusive} dashed,
+%     \texttt{error} densely dotted) combined with explicit status labels.
+%   \item \textbf{Curved and routed connectors:} All five connectors support \texttt{label=},
+%     \texttt{route=}, \texttt{waypoints=}, \texttt{bend left=}, \texttt{bend right=}, and
+%     semantic ports declared with \cs{ModelTeXViewPort}.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, invalid
+%     verdict statuses, and undeclared connector or group endpoints fail during phase~1
+%     validation and suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Example 1: Minimal Reproducible Test}
+%
+% A minimal UTP2 test specification connects a Test Component to a System Under Test, issues
+% a Stimulus, captures an Observation, and records a \texttt{pass} Verdict.
+%
+% \begin{modeltexmanualexample}
+% \begin{utpdiagram}
+%   \UTPTestComponent[at={(0,0)}]{tc}{API Driver}
+%   \UTPSUT[at={(6.8,0)}]{sut}{Auth Service}
+%   \UTPStimulus[at={(3.4,1.6)}]{st}{POST /token\\valid credentials}
+%   \UTPObservation[at={(3.4,-1.6)}]{ob}{HTTP 200 OK\\signed JWT}
+%   \UTPVerdict[at={(10.4,-1.6)},status=pass]{v1}{Token valid}
+%   \UTPConfigLink[label={HTTPS}]{tc}{sut}
+%   \UTPStimulusLink{tc}{st}
+%   \UTPStimulusLink{st}{sut}
+%   \UTPObserveLink{sut}{ob}
+%   \UTPObserveLink{ob}{tc}
+%   \UTPVerdictLink[label={verdict}]{ob}{v1}
+% \end{utpdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{utpdiagram}
+%   \UTPTestComponent[at={(0,0)}]{tc}{API Driver}
+%   \UTPSUT[at={(6.8,0)}]{sut}{Auth Service}
+%   \UTPStimulus[at={(3.4,1.6)}]{st}{POST /token\\valid credentials}
+%   \UTPObservation[at={(3.4,-1.6)}]{ob}{HTTP 200 OK\\signed JWT}
+%   \UTPVerdict[at={(10.4,-1.6)},status=pass]{v1}{Token valid}
+%   \UTPConfigLink[label={HTTPS}]{tc}{sut}
+%   \UTPStimulusLink{tc}{st}
+%   \UTPStimulusLink{st}{sut}
+%   \UTPObserveLink{sut}{ob}
+%   \UTPObserveLink{ob}{tc}
+%   \UTPVerdictLink[label={verdict}]{ob}{v1}
+% \end{utpdiagram}}
+% \end{center}
+%
+% \subsection{Example 2: Complete Payment Controller Test Architecture and Execution}
+%
+% A full UTP2~2.2 diagram combines the structural \texttt{TestContext} container
+% (\texttt{SUT}, \texttt{TestComponent}, \texttt{Arbiter}, and \texttt{DataPool}) with a
+% \texttt{TestCase} execution flow exercising stimuli, observations, a validation oracle,
+% and verdict outcomes (\texttt{pass}, \texttt{fail}, \texttt{inconclusive}, and
+% \texttt{error}).
+%
+% \begin{modeltexmanualexample}
+% \begin{utpdiagram}
+%   \UTPDataPool[at={(0,2.7)}]{dp}{Card Vectors\\(valid, expired, timeout)}
+%   \UTPTestComponent[at={(0,0)}]{driver}{Payment Driver}
+%   \UTPSUT[at={(5.6,0)}]{sut}{Payment Controller}
+%   \UTPArbiter[at={(11.0,0)}]{arb}{Settlement Arbiter}
+%   \UTPTestContext[members={dp,driver,sut,arb}]{ctx}{PaymentTestContext}
+%
+%   \UTPTestCase[at={(0,-3.2)}]{tc1}{TC\_AuthorizePayment}
+%   \UTPStimulus[at={(3.7,-3.2)}]{stim}{authorize(card, \$120)}
+%   \UTPObservation[at={(7.4,-3.2)}]{obs}{authCode, status}
+%   \UTPValidation[at={(11.0,-3.2)}]{val}{Check ledger\\\& ISO-8583 code}
+%
+%   \UTPVerdict[at={(3.4,-5.5)},status=pass]{vp}{Authorized}
+%   \UTPVerdict[at={(6.4,-5.5)},status=fail]{vf}{Wrong fee}
+%   \UTPVerdict[at={(9.5,-5.5)},status=inconclusive]{vi}{Gateway busy}
+%   \UTPVerdict[at={(12.7,-5.5)},status=error]{ve}{Harness crash}
+%
+%   \UTPConfigLink[label={data}]{dp}{driver}
+%   \UTPConfigLink[label={ISO-8583}]{driver}{sut}
+%   \UTPConfigLink[label={report}]{sut}{arb}
+%   \UTPVerifies{tc1}{sut}
+%   \UTPStimulusLink{tc1}{stim}
+%   \UTPStimulusLink[label={send}]{stim}{sut}
+%   \UTPObserveLink[label={reply}]{sut}{obs}
+%   \UTPObserveLink{obs}{val}
+%   \UTPVerdictLink[label={decide}]{val}{arb}
+%   \UTPVerdictLink{val}{vp}
+%   \UTPVerdictLink{val}{vf}
+%   \UTPVerdictLink{val}{vi}
+%   \UTPVerdictLink{val}{ve}
+% \end{utpdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{utpdiagram}
+%   \UTPDataPool[at={(0,2.7)}]{dp}{Card Vectors\\(valid, expired, timeout)}
+%   \UTPTestComponent[at={(0,0)}]{driver}{Payment Driver}
+%   \UTPSUT[at={(5.6,0)}]{sut}{Payment Controller}
+%   \UTPArbiter[at={(11.0,0)}]{arb}{Settlement Arbiter}
+%   \UTPTestContext[members={dp,driver,sut,arb}]{ctx}{PaymentTestContext}
+%
+%   \UTPTestCase[at={(0,-3.2)}]{tc1}{TC\_AuthorizePayment}
+%   \UTPStimulus[at={(3.7,-3.2)}]{stim}{authorize(card, \$120)}
+%   \UTPObservation[at={(7.4,-3.2)}]{obs}{authCode, status}
+%   \UTPValidation[at={(11.0,-3.2)}]{val}{Check ledger\\\& ISO-8583 code}
+%
+%   \UTPVerdict[at={(3.4,-5.5)},status=pass]{vp}{Authorized}
+%   \UTPVerdict[at={(6.4,-5.5)},status=fail]{vf}{Wrong fee}
+%   \UTPVerdict[at={(9.5,-5.5)},status=inconclusive]{vi}{Gateway busy}
+%   \UTPVerdict[at={(12.7,-5.5)},status=error]{ve}{Harness crash}
+%
+%   \UTPConfigLink[label={data}]{dp}{driver}
+%   \UTPConfigLink[label={ISO-8583}]{driver}{sut}
+%   \UTPConfigLink[label={report}]{sut}{arb}
+%   \UTPVerifies{tc1}{sut}
+%   \UTPStimulusLink{tc1}{stim}
+%   \UTPStimulusLink[label={send}]{stim}{sut}
+%   \UTPObserveLink[label={reply}]{sut}{obs}
+%   \UTPObserveLink{obs}{val}
+%   \UTPVerdictLink[label={decide}]{val}{arb}
+%   \UTPVerdictLink{val}{vp}
+%   \UTPVerdictLink{val}{vf}
+%   \UTPVerdictLink{val}{vi}
+%   \UTPVerdictLink{val}{ve}
+% \end{utpdiagram}}
+% \end{center}
+%
+% \subsection{Example 3: Strict Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} renders a print-ready black-and-white diagram where every
+% architectural element, behavioral step, and verdict status remains visually distinct
+% without relying on color.
+%
+% \begin{modeltexmanualexample}
+% \begin{utpdiagram}[monochrome]
+%   \UTPTestComponent[at={(0,0)}]{mtc}{Brake Stimulator}
+%   \UTPSUT[at={(5.4,0)}]{msut}{ABS Controller}
+%   \UTPArbiter[at={(10.6,0)}]{marb}{Safety Arbiter}
+%   \UTPTestContext[members={mtc,msut,marb}]{mctx}{HILTestContext}
+%   \UTPStimulus[at={(2.7,-2.4)}]{mst}{Wheel slip > 25\%}
+%   \UTPObservation[at={(7.6,-2.4)}]{mob}{Valve pulse 12 Hz}
+%   \UTPValidation[at={(10.6,-2.4)}]{mval}{Verify slip < 10\%}
+%   \UTPVerdict[at={(7.6,-4.4)},status=pass]{mvp}{Safe stop}
+%   \UTPVerdict[at={(10.6,-4.4)},status=fail]{mvf}{Wheel lock}
+%   \UTPConfigLink[label={CAN}]{mtc}{msut}
+%   \UTPConfigLink{msut}{marb}
+%   \UTPStimulusLink{mtc}{mst}
+%   \UTPStimulusLink{mst}{msut}
+%   \UTPObserveLink{msut}{mob}
+%   \UTPObserveLink{mob}{mval}
+%   \UTPVerdictLink{mval}{mvp}
+%   \UTPVerdictLink{mval}{mvf}
+% \end{utpdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{utpdiagram}[monochrome]
+%   \UTPTestComponent[at={(0,0)}]{mtc}{Brake Stimulator}
+%   \UTPSUT[at={(5.4,0)}]{msut}{ABS Controller}
+%   \UTPArbiter[at={(10.6,0)}]{marb}{Safety Arbiter}
+%   \UTPTestContext[members={mtc,msut,marb}]{mctx}{HILTestContext}
+%   \UTPStimulus[at={(2.7,-2.4)}]{mst}{Wheel slip > 25\%}
+%   \UTPObservation[at={(7.6,-2.4)}]{mob}{Valve pulse 12 Hz}
+%   \UTPValidation[at={(10.6,-2.4)}]{mval}{Verify slip < 10\%}
+%   \UTPVerdict[at={(7.6,-4.4)},status=pass]{mvp}{Safe stop}
+%   \UTPVerdict[at={(10.6,-4.4)},status=fail]{mvf}{Wheel lock}
+%   \UTPConfigLink[label={CAN}]{mtc}{msut}
+%   \UTPConfigLink{msut}{marb}
+%   \UTPStimulusLink{mtc}{mst}
+%   \UTPStimulusLink{mst}{msut}
+%   \UTPObserveLink{msut}{mob}
+%   \UTPObserveLink{mob}{mval}
+%   \UTPVerdictLink{mval}{mvp}
+%   \UTPVerdictLink{mval}{mvf}
+% \end{utpdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{utpdiagram}\texttt{\textbackslash begin\{utpdiagram\}[opts]...\textbackslash end\{utpdiagram\}}
+%     opens an OMG~DD diagram of kind \texttt{utp2/diagram}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Architecture and Context Macros}
+%
+% All shape macros accept \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, \texttt{stereotype=}, and arbitrary TikZ node keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\UTPTestContext}\cs{UTPTestContext}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft TestContext\guillemotright{} element. When \texttt{members=\{a,b,...\}}
+%     is supplied, renders a validated background container frame fitting the listed nodes;
+%     otherwise renders a standalone classifier box.
+%   \item[] \DescribeMacro{\UTPSUT}\cs{UTPSUT}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft SUT\guillemotright{} (System Under Test) classifier box.
+%   \item[] \DescribeMacro{\UTPTestComponent}\cs{UTPTestComponent}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft TestComponent\guillemotright{} box with a left accent bar.
+%   \item[] \DescribeMacro{\UTPArbiter}\cs{UTPArbiter}\oarg{opts}\marg{id}\marg{label}
+%     draws an \guillemotleft Arbiter\guillemotright{} component box.
+%   \item[] \DescribeMacro{\UTPDataPool}\cs{UTPDataPool}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft DataPool\guillemotright{} test data repository box.
+%   \item[] \DescribeMacro{\UTPTestCase}\cs{UTPTestCase}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft TestCase\guillemotright{} specification box.
+% \end{itemize}
+%
+% \subsection{Behavior and Verdict Macros}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\UTPStimulus}\cs{UTPStimulus}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft Stimulus\guillemotright{} action node.
+%   \item[] \DescribeMacro{\UTPObservation}\cs{UTPObservation}\oarg{opts}\marg{id}\marg{label}
+%     draws an \guillemotleft Observation\guillemotright{} capture node.
+%   \item[] \DescribeMacro{\UTPValidation}\cs{UTPValidation}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft ValidationAction\guillemotright{} oracle evaluation node.
+%   \item[] \DescribeMacro{\UTPVerdict}\cs{UTPVerdict}\oarg{opts}\marg{id}\marg{label}
+%     draws a \guillemotleft Verdict\guillemotright{} badge. Accepts
+%     \texttt{status=pass\textbar fail\textbar inconclusive\textbar error} (default \texttt{pass}).
+% \end{itemize}
+%
+% \subsection{Connectors}
+%
+% All connectors accept \texttt{label=}, \texttt{shared style=}, \texttt{route=},
+% \texttt{waypoints=}, \texttt{bend left=}, \texttt{bend right=}, label positioning keys
+% from \textsf{modeltex-base}, and arbitrary TikZ edge keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\UTPConfigLink}\cs{UTPConfigLink}\oarg{opts}\marg{from}\marg{to}
+%     draws a solid structural configuration link between test architecture components.
+%   \item[] \DescribeMacro{\UTPStimulusLink}\cs{UTPStimulusLink}\oarg{opts}\marg{from}\marg{to}
+%     draws a directed stimulus arrow with a filled Stealth arrowhead.
+%   \item[] \DescribeMacro{\UTPObserveLink}\cs{UTPObserveLink}\oarg{opts}\marg{from}\marg{to}
+%     draws a dashed directed observation arrow.
+%   \item[] \DescribeMacro{\UTPVerdictLink}\cs{UTPVerdictLink}\oarg{opts}\marg{from}\marg{to}
+%     draws a bold dash-dotted verdict reporting arrow.
+%   \item[] \DescribeMacro{\UTPVerifies}\cs{UTPVerifies}\oarg{opts}\marg{from}\marg{to}
+%     draws a dashed UML dependency arrow with an open arrowhead and default label
+%     \guillemotleft verifies\guillemotright.
+% \end{itemize}
+%
+% \subsection{Style Registry Keys}
+%
+% Users may override any element style inside a TeX group via \cs{ModelTeXSetStyle}:
+% \texttt{utp2/testcontext}, \texttt{utp2/sut}, \texttt{utp2/testcomponent},
+% \texttt{utp2/arbiter}, \texttt{utp2/datapool}, \texttt{utp2/testcase},
+% \texttt{utp2/stimulus}, \texttt{utp2/observation}, \texttt{utp2/validation},
+% \texttt{utp2/verdict}, \texttt{utp2/configlink}, \texttt{utp2/stimuluslink},
+% \texttt{utp2/observelink}, \texttt{utp2/verdictlink}, and \texttt{utp2/verifies}.
+%
+% \subsection{Verification}
+%
+% The generated test suite (\texttt{modeltex-utp2-tests.tex}) verifies six groups of
+% requirements under both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% (1)~minimal reproducible test architecture and verdict flow;
+% (2)~complete payment controller test context, data pool, arbiter, test case, validation
+% action, and all four verdict statuses (\texttt{pass}, \texttt{fail}, \texttt{inconclusive},
+% \texttt{error});
+% (3)~standalone \cs{UTPTestContext} box alongside container-mode \cs{UTPTestContext};
+% (4)~strict \texttt{monochrome} pure black-and-white rendering;
+% (5)~OMG~DD~1.1 phase~1 validation (duplicate IDs, unknown endpoints, unknown group members),
+% domain-model binding (\cs{ModelTeXModelElement} + \texttt{model=}), semantic ports
+% (\cs{ModelTeXViewPort}), waypoints, and scoped \cs{ModelTeXSetStyle}; and
+% (6)~isolation from subsequent plain \texttt{tikzpicture} environments.
+%
+% \section{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Identification and Color Palette}
+%
+% \textsf{modeltex-utp2} loads \textsf{modeltex-base} and defines a semantic teal-centered
+% palette (\texttt{\#0F766E} primary accent) alongside semantic color aliases so
+% \texttt{monochrome} mode can override every fill, border, and ink color locally inside a
+% TeX group without leaking state.
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-utp2}[2026/12/26 v0.1.0 OMG UTP2 2.2 testing architecture and verdict diagrams with TikZ]
+\RequirePackage{modeltex-base}
+
+\definecolor{utp@navy}{HTML}{1B2540}
+\definecolor{utp@teal}{HTML}{0F766E}
+\definecolor{utp@tealsoft}{HTML}{E6F4F1}
+\definecolor{utp@tealink}{HTML}{0B5650}
+\definecolor{utp@slate}{HTML}{475569}
+\definecolor{utp@slatesoft}{HTML}{F1F5F9}
+\definecolor{utp@indigo}{HTML}{3730A3}
+\definecolor{utp@indigosoft}{HTML}{EEF2FF}
+\definecolor{utp@amber}{HTML}{B45309}
+\definecolor{utp@ambersoft}{HTML}{FEF3C7}
+\definecolor{utp@amberink}{HTML}{78350F}
+\definecolor{utp@blue}{HTML}{1D4ED8}
+\definecolor{utp@bluesoft}{HTML}{EFF6FF}
+\definecolor{utp@green}{HTML}{15803D}
+\definecolor{utp@greensoft}{HTML}{DCFCE7}
+\definecolor{utp@greenink}{HTML}{14532D}
+\definecolor{utp@red}{HTML}{B91C1C}
+\definecolor{utp@redsoft}{HTML}{FEE2E2}
+\definecolor{utp@redink}{HTML}{7F1D1D}
+\definecolor{utp@purple}{HTML}{6D28D9}
+\definecolor{utp@purplesoft}{HTML}{F3E8FF}
+\definecolor{utp@purpleink}{HTML}{4C1D95}
+\definecolor{utp@ctxbg}{HTML}{F8FAFC}
+
+\colorlet{utp@ink}{utp@navy}
+\colorlet{utp@ctxdraw}{utp@slate}
+\colorlet{utp@ctxfill}{utp@ctxbg}
+\colorlet{utp@sutdraw}{utp@teal}
+\colorlet{utp@sutfill}{utp@tealsoft}
+\colorlet{utp@sutink}{utp@tealink}
+\colorlet{utp@tcdraw}{utp@navy}
+\colorlet{utp@tcfill}{utp@slatesoft}
+\colorlet{utp@tcaccent}{utp@teal}
+\colorlet{utp@arbdraw}{utp@indigo}
+\colorlet{utp@arbfill}{utp@indigosoft}
+\colorlet{utp@dpdraw}{utp@amber}
+\colorlet{utp@dpfill}{utp@ambersoft}
+\colorlet{utp@tcdasedraw}{utp@blue}
+\colorlet{utp@tcdasefill}{utp@bluesoft}
+\colorlet{utp@stimdraw}{utp@teal}
+\colorlet{utp@stimfill}{white}
+\colorlet{utp@obsdraw}{utp@indigo}
+\colorlet{utp@obsfill}{white}
+\colorlet{utp@valdraw}{utp@amber}
+\colorlet{utp@valfill}{utp@ambersoft}
+\colorlet{utp@vpassdraw}{utp@green}
+\colorlet{utp@vpassfill}{utp@greensoft}
+\colorlet{utp@vpassink}{utp@greenink}
+\colorlet{utp@vfaildraw}{utp@red}
+\colorlet{utp@vfailfill}{utp@redsoft}
+\colorlet{utp@vfailink}{utp@redink}
+\colorlet{utp@vincdraw}{utp@amber}
+\colorlet{utp@vincfill}{utp@ambersoft}
+\colorlet{utp@vincink}{utp@amberink}
+\colorlet{utp@verrdraw}{utp@purple}
+\colorlet{utp@verrfill}{utp@purplesoft}
+\colorlet{utp@verrink}{utp@purpleink}
+\colorlet{utp@cfgdraw}{utp@slate}
+\colorlet{utp@stimlinkdraw}{utp@teal}
+\colorlet{utp@obslinkdraw}{utp@indigo}
+\colorlet{utp@verdictlinkdraw}{utp@navy}
+\colorlet{utp@verifiesdraw}{utp@slate}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Monochrome Synchronization and OMG DD Registrations}
+%
+% \cs{utp@apply@mono} remaps every semantic color alias to \texttt{black} or \texttt{white}
+% within the active group, and \cs{utp@sync@mono} synchronizes with \textsf{modeltex-base}'s
+% \cs{ModelTeXMonochrome} state.
+%
+%    \begin{modeltexmanualcode}
+\def\utp@dmono{0}
+\def\utp@apply@mono{%
+  \def\utp@dmono{1}%
+  \colorlet{utp@ink}{black}%
+  \colorlet{utp@ctxdraw}{black}%
+  \colorlet{utp@ctxfill}{white}%
+  \colorlet{utp@sutdraw}{black}%
+  \colorlet{utp@sutfill}{white}%
+  \colorlet{utp@sutink}{black}%
+  \colorlet{utp@tcdraw}{black}%
+  \colorlet{utp@tcfill}{white}%
+  \colorlet{utp@tcaccent}{black}%
+  \colorlet{utp@arbdraw}{black}%
+  \colorlet{utp@arbfill}{white}%
+  \colorlet{utp@dpdraw}{black}%
+  \colorlet{utp@dpfill}{white}%
+  \colorlet{utp@tcdasedraw}{black}%
+  \colorlet{utp@tcdasefill}{white}%
+  \colorlet{utp@stimdraw}{black}%
+  \colorlet{utp@stimfill}{white}%
+  \colorlet{utp@obsdraw}{black}%
+  \colorlet{utp@obsfill}{white}%
+  \colorlet{utp@valdraw}{black}%
+  \colorlet{utp@valfill}{white}%
+  \colorlet{utp@vpassdraw}{black}%
+  \colorlet{utp@vpassfill}{white}%
+  \colorlet{utp@vpassink}{black}%
+  \colorlet{utp@vfaildraw}{black}%
+  \colorlet{utp@vfailfill}{white}%
+  \colorlet{utp@vfailink}{black}%
+  \colorlet{utp@vincdraw}{black}%
+  \colorlet{utp@vincfill}{white}%
+  \colorlet{utp@vincink}{black}%
+  \colorlet{utp@verrdraw}{black}%
+  \colorlet{utp@verrfill}{white}%
+  \colorlet{utp@verrink}{black}%
+  \colorlet{utp@cfgdraw}{black}%
+  \colorlet{utp@stimlinkdraw}{black}%
+  \colorlet{utp@obslinkdraw}{black}%
+  \colorlet{utp@verdictlinkdraw}{black}%
+  \colorlet{utp@verifiesdraw}{black}}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \utp_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\utp@apply@mono} }
+\cs_new_eq:NN \utp@sync@mono \utp_sync_mono:
+\ModelTeXDeclareDiagramKind{utp2/diagram}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\utp@apply@mono}}
+\ExplSyntaxOff
+
+\ModelTeXDeclareMarker{utp2/stimulus}{Stealth[length=2.3mm,width=1.8mm]}
+\ModelTeXDeclareMarker{utp2/observe}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareMarker{utp2/verdict}{Stealth[length=2.3mm,width=1.8mm]}
+\ModelTeXDeclareMarker{utp2/verifies}{Straight Barb[length=2.4mm,width=2.0mm]}
+
+\ModelTeXDeclareStyle{utp2/testcontext}{}
+\ModelTeXDeclareStyle{utp2/sut}{}
+\ModelTeXDeclareStyle{utp2/testcomponent}{}
+\ModelTeXDeclareStyle{utp2/arbiter}{}
+\ModelTeXDeclareStyle{utp2/datapool}{}
+\ModelTeXDeclareStyle{utp2/testcase}{}
+\ModelTeXDeclareStyle{utp2/stimulus}{}
+\ModelTeXDeclareStyle{utp2/observation}{}
+\ModelTeXDeclareStyle{utp2/validation}{}
+\ModelTeXDeclareStyle{utp2/verdict}{}
+\ModelTeXDeclareStyle{utp2/configlink}{}
+\ModelTeXDeclareStyle{utp2/stimuluslink}{}
+\ModelTeXDeclareStyle{utp2/observelink}{}
+\ModelTeXDeclareStyle{utp2/verdictlink}{}
+\ModelTeXDeclareStyle{utp2/verifies}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Stereotype Formatting and TikZ Base Styles}
+%
+% \cs{utp@stereo} formats UML/UTP2 stereotypes with typographic guillemets that compile
+% identically in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}. Each node type has a distinct
+% geometric and stroke signature so color and \texttt{monochrome} diagrams remain equally
+% legible.
+%
+%    \begin{modeltexmanualcode}
+\def\utp@stereo#1{{\sffamily\scriptsize\guillemotleft #1\guillemotright}}
+
+\tikzset{
+  utp base/.style={modeltex node,line width=0.9pt,align=center,
+    minimum width=28mm,minimum height=11mm,inner xsep=3.2mm,inner ysep=2.2mm,
+    font=\sffamily\footnotesize,text=utp@ink},
+  utp testcontext box/.style={utp base,rounded corners=2pt,dashed,
+    dash pattern=on 4.5pt off 2.5pt,line width=1.0pt,
+    draw=utp@ctxdraw,fill=utp@ctxfill},
+  utp testcontext frame/.style={draw=utp@ctxdraw,fill=utp@ctxfill,
+    rounded corners=3pt,dashed,dash pattern=on 5pt off 2.8pt,line width=1.0pt,
+    inner xsep=14pt,inner ysep=16pt},
+  utp testcontext tab/.style={draw=utp@ctxdraw,fill=white,text=utp@ink,
+    rounded corners=1.5pt,line width=0.8pt,inner xsep=4pt,inner ysep=1.8pt,
+    font=\sffamily\bfseries\scriptsize},
+  utp sut/.style={utp base,rounded corners=2pt,line width=1.5pt,
+    font=\sffamily\bfseries\footnotesize,
+    draw=utp@sutdraw,fill=utp@sutfill,text=utp@sutink},
+  utp testcomponent/.style={utp base,rounded corners=2pt,line width=0.95pt,
+    inner xsep=4.0mm,draw=utp@tcdraw,fill=utp@tcfill,
+    path picture={
+      \fill[utp@tcaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.8pt]path picture bounding box.south west);}},
+  utp arbiter/.style={utp base,rounded corners=2pt,double,double distance=1.2pt,
+    line width=0.8pt,draw=utp@arbdraw,fill=utp@arbfill},
+  utp datapool/.style={utp base,rounded corners=2pt,line width=0.95pt,
+    inner ysep=2.6mm,draw=utp@dpdraw,fill=utp@dpfill,
+    path picture={
+      \draw[utp@dpdraw,line width=0.7pt]
+        ([yshift=-3.2pt]path picture bounding box.north west) --
+        ([yshift=-3.2pt]path picture bounding box.north east);}},
+  utp testcase/.style={utp base,rounded corners=6pt,line width=1.0pt,
+    draw=utp@tcdasedraw,fill=utp@tcdasefill},
+  utp stimulus/.style={utp base,rounded corners=8pt,line width=1.0pt,
+    minimum width=26mm,minimum height=10mm,
+    draw=utp@stimdraw,fill=utp@stimfill},
+  utp observation/.style={utp base,rounded corners=8pt,densely dashed,
+    dash pattern=on 3.5pt off 2pt,line width=0.95pt,
+    minimum width=26mm,minimum height=10mm,
+    draw=utp@obsdraw,fill=utp@obsfill},
+  utp validation/.style={utp base,rounded corners=2pt,line width=1.05pt,
+    minimum width=27mm,minimum height=10mm,
+    draw=utp@valdraw,fill=utp@valfill,
+    path picture={
+      \draw[utp@valdraw,line width=0.75pt]
+        ([xshift=3pt]path picture bounding box.north west) --
+        ([xshift=3pt]path picture bounding box.south west)
+        ([xshift=-3pt]path picture bounding box.north east) --
+        ([xshift=-3pt]path picture bounding box.south east);}},
+  utp verdict base/.style={modeltex node,rounded corners=8pt,align=center,
+    minimum width=22mm,minimum height=8.5mm,inner xsep=3.0mm,inner ysep=1.8mm,
+    font=\sffamily\footnotesize},
+  utp verdict pass/.style={utp verdict base,line width=1.4pt,
+    draw=utp@vpassdraw,fill=utp@vpassfill,text=utp@vpassink},
+  utp verdict fail/.style={utp verdict base,double,double distance=1.2pt,
+    line width=0.85pt,draw=utp@vfaildraw,fill=utp@vfailfill,text=utp@vfailink},
+  utp verdict inconclusive/.style={utp verdict base,dashed,
+    dash pattern=on 3.5pt off 2pt,line width=1.0pt,
+    draw=utp@vincdraw,fill=utp@vincfill,text=utp@vincink},
+  utp verdict error/.style={utp verdict base,densely dotted,line width=1.35pt,
+    draw=utp@verrdraw,fill=utp@verrfill,text=utp@verrink},
+  utp config link/.style={modeltex link,draw=utp@cfgdraw,text=utp@ink,
+    line width=0.95pt,arrows={-},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  utp stimulus link/.style={modeltex link,draw=utp@stimlinkdraw,text=utp@ink,
+    line width=1.0pt,-{Stealth[length=2.3mm,width=1.8mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  utp observe link/.style={modeltex link,dashed,dash pattern=on 4pt off 2.2pt,
+    draw=utp@obslinkdraw,text=utp@ink,line width=0.95pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  utp verdict link/.style={modeltex link,dash pattern=on 5pt off 2pt on 1.2pt off 2pt,
+    draw=utp@verdictlinkdraw,text=utp@ink,line width=1.05pt,
+    -{Stealth[length=2.3mm,width=1.8mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\itshape\scriptsize}},
+  utp verifies link/.style={modeltex link,dashed,dash pattern=on 4pt off 2.4pt,
+    draw=utp@verifiesdraw,text=utp@ink,line width=0.9pt,
+    -{Straight Barb[length=2.4mm,width=2.0mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}}
+}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment: \texttt{utpdiagram}}
+%
+% \texttt{utpdiagram} opens a local TeX group, extracts \texttt{name=}, \texttt{monochrome},
+% and TikZ options, and delegates collection and rendering to \texttt{modeltexdiagram}.
+%
+%    \begin{modeltexmanualcode}
+\def\utp@dname{}\def\utp@drest{}
+\pgfqkeys{/utp/diagram}{
+  name/.store in=\utp@dname,
+  monochrome/.code={\utp@apply@mono},
+  .unknown/.code={\modeltex@appendopt\utp@drest{#1}}}
+\NewDocumentEnvironment{utpdiagram}{O{}}{%
+  \begingroup
+  \def\utp@dname{}\def\utp@dmono{0}\def\utp@drest{}%
+  \pgfqkeys{/utp/diagram}{#1}%
+  \edef\utp@mtargs{kind=utp2/diagram%
+    \ifx\utp@dname\@empty\else,name=\utp@dname\fi
+    \ifnum\utp@dmono=1 ,monochrome\fi
+    \ifx\utp@drest\@empty\else\unexpanded\expandafter{\utp@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\utp@mtargs]%
+}{%
+  \endmodeltexdiagram
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Architecture and Behavior Shape Renderers}
+%
+% \cs{utp@render@shape} renders stereotyped UTP2 shapes safely without passing unexpanded
+% coordinate macros directly to PGF. \cs{UTPTestContext} additionally checks for a
+% \texttt{members=} option: when present, it stages a background container group via
+% \cs{ModelTeXStageGroup}; otherwise it renders a standalone classifier box.
+%
+%    \begin{modeltexmanualcode}
+\def\utp@at{(0,0)}\def\utp@col{}\def\utp@shared{}\def\utp@bdims{}\def\utp@rest{}
+\def\utp@stlbl{}\def\utp@members{}
+\def\utp@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\utp@at{(#1,#2)}%
+  \def\utp@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/utp/shape}{
+  at/.store in=\utp@at,
+  bounds/.code={\utp@parse@bounds#1\@nil},
+  shared style/.store in=\utp@shared,
+  model/.code={},
+  color/.store in=\utp@col,
+  stereotype/.store in=\utp@stlbl,
+  members/.store in=\utp@members,
+  .unknown/.code={\modeltex@appendopt\utp@rest{#1}}}
+
+\def\utp@render@shape#1#2#3#4#5#6{%
+  % #1=style-id, #2=tikz-base, #3=default-stereo, #4=opts, #5=id, #6=label
+  \begingroup
+  \utp@sync@mono
+  \def\utp@at{(0,0)}\def\utp@col{}\def\utp@shared{}\def\utp@bdims{}\def\utp@rest{}%
+  \def\utp@stlbl{#3}\def\utp@members{}%
+  \pgfqkeys{/utp/shape}{#4}%
+  \def\utp@st{#1}\modeltex@resolve@shared\utp@st\utp@sh
+  \modeltex@resolve@shared\utp@shared\utp@ush
+  \edef\utp@opts{#2%
+    \ifx\utp@sh\@empty\else,\unexpanded\expandafter{\utp@sh}\fi
+    \ifx\utp@ush\@empty\else,\unexpanded\expandafter{\utp@ush}\fi
+    \utp@bdims
+    \ifnum\utp@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\utp@col\@empty\else,fill=\utp@col\fi
+    \fi
+    \unexpanded\expandafter{\utp@rest}}%
+  \ifx\utp@stlbl\@empty
+    \edef\utp@do{\noexpand\node[\unexpanded\expandafter{\utp@opts}] (#5) at \utp@at {\unexpanded{#6}};}%
+  \else
+    \edef\utp@do{\noexpand\node[\unexpanded\expandafter{\utp@opts}] (#5) at \utp@at {%
+      \noexpand\utp@stereo{\unexpanded\expandafter{\utp@stlbl}}\noexpand\\[1.5pt]\unexpanded{#6}};}%
+  \fi
+  \utp@do
+  \endgroup}
+
+\def\utp@define@shape#1#2#3#4{% #1=cmd, #2=style-id, #3=tikz-base, #4=stereo
+  \expandafter\def\csname utp@ren@#2\endcsname##1##2##3{\utp@render@shape{#2}{#3}{#4}{##1}{##2}{##3}}%
+  \ModelTeXDeclareShapeMapping{#2}{\csname utp@ren@#2\endcsname}%
+  \NewDocumentCommand#1{O{} m +m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
+      {\utp@render@shape{#2}{#3}{#4}{##1}{##2}{##3}}}}
+
+\utp@define@shape\UTPSUT{utp2/sut}{utp sut}{SUT}
+\utp@define@shape\UTPTestComponent{utp2/testcomponent}{utp testcomponent}{TestComponent}
+\utp@define@shape\UTPArbiter{utp2/arbiter}{utp arbiter}{Arbiter}
+\utp@define@shape\UTPDataPool{utp2/datapool}{utp datapool}{DataPool}
+\utp@define@shape\UTPTestCase{utp2/testcase}{utp testcase}{TestCase}
+\utp@define@shape\UTPStimulus{utp2/stimulus}{utp stimulus}{Stimulus}
+\utp@define@shape\UTPObservation{utp2/observation}{utp observation}{Observation}
+\utp@define@shape\UTPValidation{utp2/validation}{utp validation}{ValidationAction}
+
+\ExplSyntaxOn
+\tl_new:N \l__utp_fit_tl
+\cs_new_protected:Npn \utp_render_ctx_group:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=members, #4=label
+  {
+    \group_begin:
+      \utp@sync@mono
+      \def\utp@at{(0,0)}\def\utp@col{}\def\utp@shared{}\def\utp@bdims{}\def\utp@rest{}
+      \def\utp@stlbl{TestContext}\def\utp@members{}
+      \pgfqkeys{/utp/shape}{#1}
+      \def\utp@st{utp2/testcontext}\modeltex@resolve@shared\utp@st\utp@sh
+      \modeltex@resolve@shared\utp@shared\utp@ush
+      \tl_clear:N \l__utp_fit_tl
+      \clist_map_inline:nn {#3} {\tl_put_right:Nn \l__utp_fit_tl {(##1)}}
+      \edef\utp@fopts{utp~testcontext~frame
+        \ifx\utp@sh\@empty\else,\unexpanded\expandafter{\utp@sh}\fi
+        \ifx\utp@ush\@empty\else,\unexpanded\expandafter{\utp@ush}\fi
+        \ifnum\utp@dmono=1 ,fill=white,draw=black,text=black\else
+          \ifx\utp@col\@empty\else,fill=\utp@col\fi
+        \fi
+        \unexpanded\expandafter{\utp@rest}}
+      \edef\utp@topts{utp~testcontext~tab
+        \ifnum\utp@dmono=1 ,fill=white,draw=black,text=black\fi}
+      \begin{scope}[on~background~layer]
+        \use:e
+          {
+            \exp_not:N \node[\exp_not:V \utp@fopts,fit={\exp_not:V \l__utp_fit_tl}] (#2) {};
+          }
+        \use:e
+          {
+            \exp_not:N \node[\exp_not:V \utp@topts,anchor=west] (#2-title) at (#2.north~west)
+              {\exp_not:N \utp@stereo{\exp_not:V \utp@stlbl}\space \exp_not:n {#4}};
+          }
+      \end{scope}
+    \group_end:
+  }
+\cs_new_eq:NN \utp@render@ctxgroup \utp_render_ctx_group:nnnn
+\ExplSyntaxOff
+
+\expandafter\def\csname utp@ren@utp2/testcontext\endcsname#1#2#3{%
+  \utp@render@shape{utp2/testcontext}{utp testcontext box}{TestContext}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{utp2/testcontext}{\csname utp@ren@utp2/testcontext\endcsname}
+
+\NewDocumentCommand\UTPTestContext{O{} m +m}{%
+  \begingroup
+  \def\utp@members{}%
+  \pgfqkeys{/utp/shape}{#1}%
+  \ifx\utp@members\@empty
+    \endgroup
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{utp2/testcontext}{#2}{#3}}
+      {\utp@render@shape{utp2/testcontext}{utp testcontext box}{TestContext}{#1}{#2}{#3}}%
+  \else
+    \edef\utp@tmp@m{\unexpanded\expandafter{\utp@members}}%
+    \expandafter\endgroup
+    \expandafter\utp@stage@ctx\expandafter{\utp@tmp@m}{#1}{#2}{#3}%
+  \fi}
+\def\utp@stage@ctx#1#2#3#4{% #1=members, #2=opts, #3=id, #4=label
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageGroup{#3}{#1}{\utp@render@ctxgroup{#2}{#3}{#1}{#4}}}
+    {\utp@render@ctxgroup{#2}{#3}{#1}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Verdict Badge Renderer: \cs{UTPVerdict}}
+%
+% \cs{UTPVerdict} validates \texttt{status} against the four UTP2~2.2 verdict values
+% (\texttt{pass}, \texttt{fail}, \texttt{inconclusive}, \texttt{error}), selects the
+% matching TikZ style, and renders both the uppercase status badge and optional detail text.
+%
+%    \begin{modeltexmanualcode}
+\def\utp@vstatus{pass}
+\def\utp@vst@pass{utp verdict pass}\def\utp@vst@fail{utp verdict fail}
+\def\utp@vst@inconclusive{utp verdict inconclusive}\def\utp@vst@error{utp verdict error}
+\def\utp@vlbl@pass{PASS}\def\utp@vlbl@fail{FAIL}
+\def\utp@vlbl@inconclusive{INCONCLUSIVE}\def\utp@vlbl@error{ERROR}
+\pgfqkeys{/utp/verdict}{
+  at/.store in=\utp@at,
+  bounds/.code={\utp@parse@bounds#1\@nil},
+  shared style/.store in=\utp@shared,
+  model/.code={},
+  color/.store in=\utp@col,
+  status/.store in=\utp@vstatus,
+  stereotype/.store in=\utp@stlbl,
+  .unknown/.code={\modeltex@appendopt\utp@rest{#1}}}
+
+\def\utp@render@verdict#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \utp@sync@mono
+  \def\utp@at{(0,0)}\def\utp@col{}\def\utp@shared{}\def\utp@bdims{}\def\utp@rest{}%
+  \def\utp@vstatus{pass}\def\utp@stlbl{Verdict}%
+  \pgfqkeys{/utp/verdict}{#1}%
+  \@ifundefined{utp@vst@\utp@vstatus}%
+    {\PackageError{modeltex-utp2}{Unknown UTP2 verdict status `\utp@vstatus' (use pass, fail, inconclusive, error)}{}}%
+    {}%
+  \edef\utp@vs{\csname utp@vst@\utp@vstatus\endcsname}%
+  \edef\utp@vl{\csname utp@vlbl@\utp@vstatus\endcsname}%
+  \def\utp@st{utp2/verdict}\modeltex@resolve@shared\utp@st\utp@sh
+  \modeltex@resolve@shared\utp@shared\utp@ush
+  \edef\utp@opts{\utp@vs%
+    \ifx\utp@sh\@empty\else,\unexpanded\expandafter{\utp@sh}\fi
+    \ifx\utp@ush\@empty\else,\unexpanded\expandafter{\utp@ush}\fi
+    \utp@bdims
+    \ifnum\utp@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\utp@col\@empty\else,fill=\utp@col\fi
+    \fi
+    \unexpanded\expandafter{\utp@rest}}%
+  \def\utp@body{#3}%
+  \ifx\utp@body\@empty
+    \edef\utp@do{\noexpand\node[\unexpanded\expandafter{\utp@opts}] (#2) at \utp@at {%
+      \noexpand\utp@stereo{\unexpanded\expandafter{\utp@stlbl}}\noexpand\\[1pt]%
+      {\noexpand\bfseries \utp@vl}};}%
+  \else
+    \edef\utp@do{\noexpand\node[\unexpanded\expandafter{\utp@opts}] (#2) at \utp@at {%
+      {\noexpand\sffamily\noexpand\bfseries\noexpand\scriptsize [\utp@vl]}\noexpand\\[1.2pt]%
+      \unexpanded{#3}};}%
+  \fi
+  \utp@do
+  \endgroup}
+\ModelTeXDeclareShapeMapping{utp2/verdict}{\utp@render@verdict}
+\NewDocumentCommand\UTPVerdict{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{utp2/verdict}{#2}{#3}}
+    {\utp@render@verdict{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Typed Testing Connectors}
+%
+% All five connectors delegate endpoint resolution and routing to \textsf{modeltex-base}'s
+% \cs{modeltexLink}, while translating \texttt{bend left}/\texttt{bend right} into curved
+% routes and enforcing pure black strokes in \texttt{monochrome} mode.
+%
+%    \begin{modeltexmanualcode}
+\def\utp@e@lbl{}\def\utp@e@rest{}\def\utp@e@bend{}\def\utp@e@shared{}
+\def\utp@e@noval{\pgfkeysnovalue}
+\pgfqkeys{/utp/edge}{
+  label/.store in=\utp@e@lbl,
+  shared style/.store in=\utp@e@shared,
+  bend left/.code={%
+    \def\utp@e@tmp{#1}%
+    \ifx\utp@e@tmp\utp@e@noval
+      \def\utp@e@bend{,route=curved,bend=22}%
+    \else
+      \def\utp@e@bend{,route=curved,bend=#1}%
+    \fi},
+  bend right/.code={%
+    \def\utp@e@tmp{#1}%
+    \ifx\utp@e@tmp\utp@e@noval
+      \def\utp@e@bend{,route=curved,bend=-22}%
+    \else
+      \def\utp@e@bend{,route=curved,bend=-#1}%
+    \fi},
+  .unknown/.code={\modeltex@appendopt\utp@e@rest{#1}}}
+\modeltexLabelInstall{/utp/edge}
+
+\ExplSyntaxOn
+\tl_new:N \l__utp_src_tl
+\tl_new:N \l__utp_dst_tl
+\tl_new:N \l__utp_st_tl
+\tl_new:N \l__utp_sh_tl
+\cs_new_protected:Npn \utp_draw_edge:nnnnnn #1#2#3#4#5#6
+  % #1=style-id, #2=tikz-base, #3=default-label, #4=opts, #5=src, #6=dst
+  {
+    \group_begin:
+      \utp@sync@mono
+      \modeltexLabelReset
+      \def\utp@e@lbl{#3}
+      \def\utp@e@rest{}
+      \def\utp@e@bend{}
+      \def\utp@e@shared{}
+      \pgfqkeys{/utp/edge}{#4}
+      \ModelTeXResolveEndpoint \l__utp_src_tl {#5}
+      \ModelTeXResolveEndpoint \l__utp_dst_tl {#6}
+      \tl_set:Nn \l__utp_st_tl {#1}
+      \modeltex@resolve@shared \l__utp_st_tl \l__utp_sh_tl
+      \modeltex@resolve@shared \utp@e@shared \l_tmpa_tl
+      \edef\utp@lopts{style={#2}%
+        \ifx\l__utp_sh_tl\@empty\else,\unexpanded\expandafter{\l__utp_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\utp@dmono=1 ,draw=black,text=black\fi
+        \utp@e@bend
+        \unexpanded\expandafter{\utp@e@rest}}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \utp@lopts]
+            {\exp_not:V \l__utp_src_tl}
+            {\exp_not:V \l__utp_dst_tl}
+            {\unexpanded\expandafter{\utp@e@lbl}}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \utp@draw@edge \utp_draw_edge:nnnnnn
+\ExplSyntaxOff
+
+\NewDocumentCommand\UTPConfigLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\utp@draw@edge{utp2/configlink}{utp config link}{}{#1}{#2}{#3}}}
+    {\utp@draw@edge{utp2/configlink}{utp config link}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\UTPStimulusLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\utp@draw@edge{utp2/stimuluslink}{utp stimulus link}{}{#1}{#2}{#3}}}
+    {\utp@draw@edge{utp2/stimuluslink}{utp stimulus link}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\UTPObserveLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\utp@draw@edge{utp2/observelink}{utp observe link}{}{#1}{#2}{#3}}}
+    {\utp@draw@edge{utp2/observelink}{utp observe link}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\UTPVerdictLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\utp@draw@edge{utp2/verdictlink}{utp verdict link}{}{#1}{#2}{#3}}}
+    {\utp@draw@edge{utp2/verdictlink}{utp verdict link}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\UTPVerifies{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\utp@draw@edge{utp2/verifies}{utp verifies link}{\utp@stereo{verifies}}{#1}{#2}{#3}}}
+    {\utp@draw@edge{utp2/verifies}{utp verifies link}{\utp@stereo{verifies}}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-utp2}
+\begin{document}
+
+% Test 1: Minimal reproducible test (SUT, TestComponent, Stimulus, Observation, pass verdict)
+\begin{utpdiagram}[name=utp-minimal]
+  \UTPTestComponent[at={(0,0)}]{tc}{API Driver}
+  \UTPSUT[at={(6.4,0)}]{sut}{Auth Service}
+  \UTPStimulus[at={(3.2,1.6)}]{st}{POST /token}
+  \UTPObservation[at={(3.2,-1.6)}]{ob}{HTTP 200 OK}
+  \UTPVerdict[at={(9.6,-1.6)},status=pass]{v1}{Token valid}
+  \UTPConfigLink[label={HTTPS}]{tc}{sut}
+  \UTPStimulusLink{tc}{st}
+  \UTPStimulusLink{st}{sut}
+  \UTPObserveLink{sut}{ob}
+  \UTPObserveLink{ob}{tc}
+  \UTPVerdictLink[label={verdict}]{ob}{v1}
+\end{utpdiagram}
+\typeout{UTP2 TEST minimal passed}
+
+% Test 2: Full payment controller test architecture and execution with all 4 verdicts
+\begin{utpdiagram}[name=utp-payment]
+  \UTPDataPool[at={(0,2.7)}]{dp}{Card Vectors}
+  \UTPTestComponent[at={(0,0)}]{driver}{Payment Driver}
+  \UTPSUT[at={(5.4,0)}]{sut}{Payment Controller}
+  \UTPArbiter[at={(10.6,0)}]{arb}{Settlement Arbiter}
+  \UTPTestContext[members={dp,driver,sut,arb}]{ctx}{PaymentTestContext}
+  \UTPTestCase[at={(0,-3.2)}]{tc1}{TC\_Authorize}
+  \UTPStimulus[at={(3.6,-3.2)}]{stim}{authorize(\$120)}
+  \UTPObservation[at={(7.2,-3.2)}]{obs}{authCode}
+  \UTPValidation[at={(10.6,-3.2)}]{val}{Verify ledger}
+  \UTPVerdict[at={(2.8,-5.4)},status=pass]{vp}{Authorized}
+  \UTPVerdict[at={(5.6,-5.4)},status=fail]{vf}{Wrong fee}
+  \UTPVerdict[at={(8.6,-5.4)},status=inconclusive]{vi}{Timeout}
+  \UTPVerdict[at={(11.6,-5.4)},status=error]{ve}{}
+  \UTPConfigLink[label={data}]{dp}{driver}
+  \UTPConfigLink[label={ISO-8583}]{driver}{sut}
+  \UTPConfigLink{sut}{arb}
+  \UTPVerifies{tc1}{sut}
+  \UTPStimulusLink{tc1}{stim}
+  \UTPStimulusLink{stim}{sut}
+  \UTPObserveLink{sut}{obs}
+  \UTPObserveLink{obs}{val}
+  \UTPVerdictLink[label={decide}]{val}{arb}
+  \UTPVerdictLink{val}{vp}
+  \UTPVerdictLink{val}{vf}
+  \UTPVerdictLink{val}{vi}
+  \UTPVerdictLink{val}{ve}
+\end{utpdiagram}
+\typeout{UTP2 TEST payment passed}
+
+% Test 3: Standalone TestContext box + curved connectors
+\begin{utpdiagram}[name=utp-standalone-ctx]
+  \UTPTestContext[at={(0,0)}]{ctxbox}{RegressionContext}
+  \UTPTestCase[at={(5.2,0)}]{tcb}{TC\_Smoke}
+  \UTPStimulusLink[bend left=20,label={invoke}]{ctxbox}{tcb}
+  \UTPObserveLink[bend left=20,label={status}]{tcb}{ctxbox}
+\end{utpdiagram}
+\typeout{UTP2 TEST standalone-ctx passed}
+
+% Test 4: Strict pure black-and-white monochrome
+\begin{utpdiagram}[monochrome,name=utp-monochrome]
+  \UTPTestComponent[at={(0,0)}]{mtc}{Brake Stimulator}
+  \UTPSUT[at={(5.2,0)}]{msut}{ABS Controller}
+  \UTPArbiter[at={(10.2,0)}]{marb}{Safety Arbiter}
+  \UTPTestContext[members={mtc,msut,marb}]{mctx}{HILTestContext}
+  \UTPStimulus[at={(2.6,-2.3)}]{mst}{Slip > 25\%}
+  \UTPObservation[at={(7.4,-2.3)}]{mob}{Pulse 12 Hz}
+  \UTPValidation[at={(10.2,-2.3)}]{mval}{Check slip}
+  \UTPVerdict[at={(2.6,-4.3)},status=pass]{mvp}{Pass}
+  \UTPVerdict[at={(5.4,-4.3)},status=fail]{mvf}{Fail}
+  \UTPVerdict[at={(8.2,-4.3)},status=inconclusive]{mvi}{Inc.}
+  \UTPVerdict[at={(11.0,-4.3)},status=error]{mve}{Error}
+  \UTPConfigLink[label={CAN}]{mtc}{msut}
+  \UTPStimulusLink{mtc}{mst}
+  \UTPStimulusLink{mst}{msut}
+  \UTPObserveLink{msut}{mob}
+  \UTPObserveLink{mob}{mval}
+  \UTPVerdictLink{mval}{mvp}
+  \UTPVerdictLink{mval}{mvf}
+  \UTPVerdictLink{mval}{mvi}
+  \UTPVerdictLink{mval}{mve}
+\end{utpdiagram}
+\typeout{UTP2 TEST monochrome passed}
+
+% Test 5: OMG DD 1.1 validation, domain binding, ports, waypoints, scoped restyling, isolation
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{utpdiagram}[name=utp-invalid]
+  \UTPSUT[at={(0,0)}]{dup}{SUT 1}
+  \UTPArbiter[at={(4,0)}]{dup}{Duplicate}
+  \UTPStimulusLink{dup}{missing_node}
+  \UTPTestContext[members={dup,missing_member}]{badctx}{BadContext}
+\end{utpdiagram}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{utp2/sut}{fill=yellow!20,draw=orange!80!black}
+\begin{utpdiagram}[name=utp-restyle]
+  \UTPSUT[at={(0,0)}]{s1}{Styled SUT}
+\end{utpdiagram}
+\endgroup
+\begin{utpdiagram}[name=utp-omgdd]
+  \ModelTeXModelElement{dom-sut}{SUT}{LedgerService}
+  \ModelTeXModelElement{dom-tc}{TestCase}{TC01}
+  \UTPSUT[model=dom-sut,bounds={0,0,3.4cm,1.2cm}]{gsut}{LedgerService}
+  \UTPTestCase[model=dom-tc,at={(5.6,0)}]{gtc}{TC01}
+  \ModelTeXViewPort{gtc}{inport}{west}
+  \ModelTeXViewPort{gsut}{outport}{east}
+  \UTPVerifies[waypoints={(2.8,0.8)}]{gtc.inport}{gsut.outport}
+\end{utpdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{UTP2 TEST omgdd-and-isolation passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

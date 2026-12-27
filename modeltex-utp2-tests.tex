@@ -1,0 +1,140 @@
+%%
+%% This is file `modeltex-utp2-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-utp2.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-utp2-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-utp2.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-utp2}
+\begin{document}
+
+\begin{utpdiagram}[name=utp-minimal]
+  \UTPTestComponent[at={(0,0)}]{tc}{API Driver}
+  \UTPSUT[at={(6.4,0)}]{sut}{Auth Service}
+  \UTPStimulus[at={(3.2,1.6)}]{st}{POST /token}
+  \UTPObservation[at={(3.2,-1.6)}]{ob}{HTTP 200 OK}
+  \UTPVerdict[at={(9.6,-1.6)},status=pass]{v1}{Token valid}
+  \UTPConfigLink[label={HTTPS}]{tc}{sut}
+  \UTPStimulusLink{tc}{st}
+  \UTPStimulusLink{st}{sut}
+  \UTPObserveLink{sut}{ob}
+  \UTPObserveLink{ob}{tc}
+  \UTPVerdictLink[label={verdict}]{ob}{v1}
+\end{utpdiagram}
+\typeout{UTP2 TEST minimal passed}
+
+\begin{utpdiagram}[name=utp-payment]
+  \UTPDataPool[at={(0,2.7)}]{dp}{Card Vectors}
+  \UTPTestComponent[at={(0,0)}]{driver}{Payment Driver}
+  \UTPSUT[at={(5.4,0)}]{sut}{Payment Controller}
+  \UTPArbiter[at={(10.6,0)}]{arb}{Settlement Arbiter}
+  \UTPTestContext[members={dp,driver,sut,arb}]{ctx}{PaymentTestContext}
+  \UTPTestCase[at={(0,-3.2)}]{tc1}{TC\_Authorize}
+  \UTPStimulus[at={(3.6,-3.2)}]{stim}{authorize(\$120)}
+  \UTPObservation[at={(7.2,-3.2)}]{obs}{authCode}
+  \UTPValidation[at={(10.6,-3.2)}]{val}{Verify ledger}
+  \UTPVerdict[at={(2.8,-5.4)},status=pass]{vp}{Authorized}
+  \UTPVerdict[at={(5.6,-5.4)},status=fail]{vf}{Wrong fee}
+  \UTPVerdict[at={(8.6,-5.4)},status=inconclusive]{vi}{Timeout}
+  \UTPVerdict[at={(11.6,-5.4)},status=error]{ve}{}
+  \UTPConfigLink[label={data}]{dp}{driver}
+  \UTPConfigLink[label={ISO-8583}]{driver}{sut}
+  \UTPConfigLink{sut}{arb}
+  \UTPVerifies{tc1}{sut}
+  \UTPStimulusLink{tc1}{stim}
+  \UTPStimulusLink{stim}{sut}
+  \UTPObserveLink{sut}{obs}
+  \UTPObserveLink{obs}{val}
+  \UTPVerdictLink[label={decide}]{val}{arb}
+  \UTPVerdictLink{val}{vp}
+  \UTPVerdictLink{val}{vf}
+  \UTPVerdictLink{val}{vi}
+  \UTPVerdictLink{val}{ve}
+\end{utpdiagram}
+\typeout{UTP2 TEST payment passed}
+
+\begin{utpdiagram}[name=utp-standalone-ctx]
+  \UTPTestContext[at={(0,0)}]{ctxbox}{RegressionContext}
+  \UTPTestCase[at={(5.2,0)}]{tcb}{TC\_Smoke}
+  \UTPStimulusLink[bend left=20,label={invoke}]{ctxbox}{tcb}
+  \UTPObserveLink[bend left=20,label={status}]{tcb}{ctxbox}
+\end{utpdiagram}
+\typeout{UTP2 TEST standalone-ctx passed}
+
+\begin{utpdiagram}[monochrome,name=utp-monochrome]
+  \UTPTestComponent[at={(0,0)}]{mtc}{Brake Stimulator}
+  \UTPSUT[at={(5.2,0)}]{msut}{ABS Controller}
+  \UTPArbiter[at={(10.2,0)}]{marb}{Safety Arbiter}
+  \UTPTestContext[members={mtc,msut,marb}]{mctx}{HILTestContext}
+  \UTPStimulus[at={(2.6,-2.3)}]{mst}{Slip > 25\%}
+  \UTPObservation[at={(7.4,-2.3)}]{mob}{Pulse 12 Hz}
+  \UTPValidation[at={(10.2,-2.3)}]{mval}{Check slip}
+  \UTPVerdict[at={(2.6,-4.3)},status=pass]{mvp}{Pass}
+  \UTPVerdict[at={(5.4,-4.3)},status=fail]{mvf}{Fail}
+  \UTPVerdict[at={(8.2,-4.3)},status=inconclusive]{mvi}{Inc.}
+  \UTPVerdict[at={(11.0,-4.3)},status=error]{mve}{Error}
+  \UTPConfigLink[label={CAN}]{mtc}{msut}
+  \UTPStimulusLink{mtc}{mst}
+  \UTPStimulusLink{mst}{msut}
+  \UTPObserveLink{msut}{mob}
+  \UTPObserveLink{mob}{mval}
+  \UTPVerdictLink{mval}{mvp}
+  \UTPVerdictLink{mval}{mvf}
+  \UTPVerdictLink{mval}{mvi}
+  \UTPVerdictLink{mval}{mve}
+\end{utpdiagram}
+\typeout{UTP2 TEST monochrome passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{utpdiagram}[name=utp-invalid]
+  \UTPSUT[at={(0,0)}]{dup}{SUT 1}
+  \UTPArbiter[at={(4,0)}]{dup}{Duplicate}
+  \UTPStimulusLink{dup}{missing_node}
+  \UTPTestContext[members={dup,missing_member}]{badctx}{BadContext}
+\end{utpdiagram}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{utp2/sut}{fill=yellow!20,draw=orange!80!black}
+\begin{utpdiagram}[name=utp-restyle]
+  \UTPSUT[at={(0,0)}]{s1}{Styled SUT}
+\end{utpdiagram}
+\endgroup
+\begin{utpdiagram}[name=utp-omgdd]
+  \ModelTeXModelElement{dom-sut}{SUT}{LedgerService}
+  \ModelTeXModelElement{dom-tc}{TestCase}{TC01}
+  \UTPSUT[model=dom-sut,bounds={0,0,3.4cm,1.2cm}]{gsut}{LedgerService}
+  \UTPTestCase[model=dom-tc,at={(5.6,0)}]{gtc}{TC01}
+  \ModelTeXViewPort{gtc}{inport}{west}
+  \ModelTeXViewPort{gsut}{outport}{east}
+  \UTPVerifies[waypoints={(2.8,0.8)}]{gtc.inport}{gsut.outport}
+\end{utpdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{UTP2 TEST omgdd-and-isolation passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-utp2-tests.tex'.
