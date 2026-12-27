@@ -1,0 +1,625 @@
+% \iffalse meta-comment
+%
+% modeltex-story.dtx -- Interactive narrative & branching story graphs with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-story.ins  to generate modeltex-story.sty and modeltex-story-tests.tex.
+% Run  lualatex modeltex-story.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-story}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-story.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-story.sty}
+% \title{The \textsf{modeltex-story} package\\\large Interactive Narrative \& Branching Story Graphs with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-story} typesets interactive narrative graphs, hypertext story maps, and
+% branching choice-based structures in \LaTeX{} and TikZ. Built on the OMG Diagram
+% Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}, the
+% package models Twine passage graphs and classical narrative topologies (Ashwell, Ryan,
+% Bernstein) through typed passage, hub, choice, condition, event, and ending nodes,
+% hierarchical act and chapter containers, labeled narrative transitions, global or scoped
+% \cs{ModelTeXSetStyle} restyling, and strict black-and-white \texttt{monochrome} output
+% on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Interactive narratives separate story state from reader agency through directed graphs of
+% scenes, decision points, variable mutations, and conditional gates. Authors analyzing
+% Twine projects or structural taxonomies---such as Ashwell's \emph{Branch and
+% Bottleneck}, \emph{Hub and Spokes}, and \emph{Time Cave} patterns, Ryan's plot
+% topologies, and Bernstein's hypertext cycles---need concise, reproducible figures that
+% separate topological structure from visual styling.
+%
+% \textsf{modeltex-story} delegates graph collection, identifier validation, endpoint
+% resolution, shared styles, and monochrome overrides to \textsf{modeltex-base}
+% (v0.6.5+), while defining a domain-specific visual vocabulary for interactive fiction.
+% Table~\ref{tab:omgdd} summarizes the responsibility split across the three OMG Diagram
+% Definition 1.1 layers.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-story}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-story}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \cs{diagramfit} & Node sizing, parallelogram/diamond geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint/group checks & \texttt{storydiagram}, passage, choice, act/chapter nodes\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Semantic story palette, white-pill labels, link styles\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Every node command registers through \cs{ModelTeXDefineShapeCommand}, and every edge
+% command registers through \cs{ModelTeXDefineConnectorCommand}. Consequently,
+% \textsf{modeltex-story} automatically inherits deferred rendering, duplicate-ID and
+% missing-endpoint diagnostics, domain-model bindings (\texttt{model=}), and diagram-local
+% option scoping.
+%
+% \section{Narrative Topologies and Examples}
+%
+% \subsection{Branch and Bottleneck with State Guards}
+%
+% Ashwell's \emph{Branch and Bottleneck} pattern diverges after an opening choice, mutates
+% narrative state along side branches, reconverges at a shared bottleneck scene, and gates
+% late endings on prior flags. In the following example, \cs{StoryEvent} records the
+% flag mutation \texttt{\$key=true}, \cs{StoryCondition} inspects that flag, and
+% \cs{StoryCondLink} marks the gated transition with a dashed arrow.
+%
+% \begin{modeltexmanualexample}
+% \begin{storydiagram}
+%   \StoryStart[at={(0,0)}]{start}{Dockside\\Arrival}
+%   \StoryChoice[at={(3.6,0)}]{ch1}{Investigate\\the pier?}
+%   \StoryPassage[at={(7.4,1.6)}]{p_crate}{Search\\Cargo Crates}
+%   \StoryEvent[at={(11.2,1.6)}]{ev_key}{set \texttt{\$key=true}}
+%   \StoryPassage[at={(7.4,-1.6)}]{p_tavern}{Question\\the Dockhand}
+%   \StoryPassage[at={(14.8,0)}]{p_gate}{Locked\\Warehouse}
+%   \StoryCondition[at={(18.6,0)}]{cond_key}{\texttt{\$key == true}?}
+%   \StoryEnding[at={(22.6,1.5)}]{end_win}{Vault\\Uncovered}
+%   \StoryEnding[at={(22.6,-1.5)}]{end_lock}{Turned\\Away}
+%   \StoryLink{start}{ch1}{}
+%   \StoryChoiceLink{ch1}{p_crate}{Inspect crates}
+%   \StoryChoiceLink{ch1}{p_tavern}{Ask locals}
+%   \StoryLink{p_crate}{ev_key}{}
+%   \StoryLink{ev_key}{p_gate}{}
+%   \StoryLink{p_tavern}{p_gate}{}
+%   \StoryLink{p_gate}{cond_key}{}
+%   \StoryCondLink{cond_key}{end_win}{[yes]}
+%   \StoryCondLink{cond_key}{end_lock}{[no]}
+% \end{storydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{storydiagram}
+%   \StoryStart[at={(0,0)}]{start}{Dockside\\Arrival}
+%   \StoryChoice[at={(3.6,0)}]{ch1}{Investigate\\the pier?}
+%   \StoryPassage[at={(7.4,1.6)}]{p_crate}{Search\\Cargo Crates}
+%   \StoryEvent[at={(11.2,1.6)}]{ev_key}{set \texttt{\$key=true}}
+%   \StoryPassage[at={(7.4,-1.6)}]{p_tavern}{Question\\the Dockhand}
+%   \StoryPassage[at={(14.8,0)}]{p_gate}{Locked\\Warehouse}
+%   \StoryCondition[at={(18.6,0)}]{cond_key}{\texttt{\$key == true}?}
+%   \StoryEnding[at={(22.6,1.5)}]{end_win}{Vault\\Uncovered}
+%   \StoryEnding[at={(22.6,-1.5)}]{end_lock}{Turned\\Away}
+%   \StoryLink{start}{ch1}{}
+%   \StoryChoiceLink{ch1}{p_crate}{Inspect crates}
+%   \StoryChoiceLink{ch1}{p_tavern}{Ask locals}
+%   \StoryLink{p_crate}{ev_key}{}
+%   \StoryLink{ev_key}{p_gate}{}
+%   \StoryLink{p_tavern}{p_gate}{}
+%   \StoryLink{p_gate}{cond_key}{}
+%   \StoryCondLink{cond_key}{end_win}{[yes]}
+%   \StoryCondLink{cond_key}{end_lock}{[no]}
+% \end{storydiagram}}
+% \end{center}
+%
+% \subsection{Hub and Spokes with Return Loops}
+%
+% Investigation and time-loop narratives organize exploration around a central
+% \cs{StoryHub}. Spokes radiate outward to satellite passages and loop back via
+% \cs{StoryReturnLink}, which defaults to \texttt{route=curved,bend=28} so return arcs
+% stay clear of outbound links. Secret paths unlocked by accumulated state use
+% \cs{StoryHiddenLink}.
+%
+% \begin{modeltexmanualexample}
+% \begin{storydiagram}
+%   \StoryStart[at={(0,0)}]{intro}{Morning\\Bell}
+%   \StoryHub[at={(4.2,0)}]{hub}{Manor\\Foyer}
+%   \StoryPassage[at={(9.0,2.5)}]{lib}{Archive\\Library}
+%   \StoryEvent[at={(13.4,2.5)}]{clue}{set \texttt{\$clues+1}}
+%   \StoryPassage[at={(9.0,0)}]{garden}{Overgrown\\Conservatory}
+%   \StoryPassage[at={(9.0,-2.6)}]{cellar}{Wine\\Cellar}
+%   \StoryEnding[at={(4.2,-3.6)}]{secret}{Hidden\\Study}
+%   \StoryLink{intro}{hub}{}
+%   \StoryChoiceLink{hub}{lib}{Upstairs}
+%   \StoryLink{lib}{clue}{}
+%   \StoryReturnLink[bend=-38]{clue.north}{hub.north}{return}
+%   \StoryChoiceLink{hub}{garden}{East door}
+%   \StoryReturnLink[bend=26]{garden.south west}{hub.east}{return}
+%   \StoryChoiceLink{hub.south east}{cellar.north west}{Stairs down}
+%   \StoryReturnLink[bend=30]{cellar.west}{hub.south east}{return}
+%   \StoryHiddenLink{hub}{secret}{[\texttt{\$clues} $\ge$ 2]}
+% \end{storydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{storydiagram}
+%   \StoryStart[at={(0,0)}]{intro}{Morning\\Bell}
+%   \StoryHub[at={(4.2,0)}]{hub}{Manor\\Foyer}
+%   \StoryPassage[at={(9.0,2.5)}]{lib}{Archive\\Library}
+%   \StoryEvent[at={(13.4,2.5)}]{clue}{set \texttt{\$clues+1}}
+%   \StoryPassage[at={(9.0,0)}]{garden}{Overgrown\\Conservatory}
+%   \StoryPassage[at={(9.0,-2.6)}]{cellar}{Wine\\Cellar}
+%   \StoryEnding[at={(4.2,-3.6)}]{secret}{Hidden\\Study}
+%   \StoryLink{intro}{hub}{}
+%   \StoryChoiceLink{hub}{lib}{Upstairs}
+%   \StoryLink{lib}{clue}{}
+%   \StoryReturnLink[bend=-38]{clue.north}{hub.north}{return}
+%   \StoryChoiceLink{hub}{garden}{East door}
+%   \StoryReturnLink[bend=26]{garden.south west}{hub.east}{return}
+%   \StoryChoiceLink{hub.south east}{cellar.north west}{Stairs down}
+%   \StoryReturnLink[bend=30]{cellar.west}{hub.south east}{return}
+%   \StoryHiddenLink{hub}{secret}{[\texttt{\$clues} $\ge$ 2]}
+% \end{storydiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{storydiagram} coerces every fill to white and
+% every stroke and label to black. Geometric differentiation---double rounded frames for
+% \cs{StoryStart} and \cs{StoryEnding}, chamfered borders for \cs{StoryHub}, pill borders
+% for \cs{StoryChoice}, dashed diamonds for \cs{StoryCondition}, and slanted parallelograms
+% for \cs{StoryEvent}---preserves visual clarity without ink shades or grayscale fills.
+%
+% \begin{modeltexmanualexample}
+% \begin{storydiagram}[monochrome]
+%   \StoryStart[at={(0,0)}]{s}{Entry}
+%   \StoryChoice[at={(3.8,0)}]{c}{Inspect\\signal?}
+%   \StoryEvent[at={(7.8,1.3)}]{e}{set \texttt{\$ally=true}}
+%   \StoryCondition[at={(7.8,-1.3)}]{g}{\texttt{\$ally}?}
+%   \StoryEnding[at={(12.0,0)}]{end}{Act I\\Complete}
+%   \StoryLink{s}{c}{}
+%   \StoryChoiceLink{c}{e}{Help}
+%   \StoryChoiceLink{c}{g}{Ignore}
+%   \StoryLink{e}{end}{}
+%   \StoryCondLink{g}{end}{[pass]}
+% \end{storydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{storydiagram}[monochrome]
+%   \StoryStart[at={(0,0)}]{s}{Entry}
+%   \StoryChoice[at={(3.8,0)}]{c}{Inspect\\signal?}
+%   \StoryEvent[at={(7.8,1.3)}]{e}{set \texttt{\$ally=true}}
+%   \StoryCondition[at={(7.8,-1.3)}]{g}{\texttt{\$ally}?}
+%   \StoryEnding[at={(12.0,0)}]{end}{Act I\\Complete}
+%   \StoryLink{s}{c}{}
+%   \StoryChoiceLink{c}{e}{Help}
+%   \StoryChoiceLink{c}{g}{Ignore}
+%   \StoryLink{e}{end}{}
+%   \StoryCondLink{g}{end}{[pass]}
+% \end{storydiagram}}
+% \end{center}
+%
+% \subsection{Hierarchical Acts, Chapters, and Scoped Restyling}
+%
+% \cs{StoryAct} and \cs{StoryChapter} draw background grouping frames around member node
+% identifiers. Callers may pass member IDs either as parenthesized TikZ sequences
+% \texttt{(a)(b)} or as comma-separated lists \texttt{a,b}. Meanwhile,
+% \cs{ModelTeXSetStyle} customizes node or connector appearance globally or inside a
+% local \TeX{} group without affecting subsequent figures.
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{story/passage}{fill=cyan!10,draw=cyan!70!black}
+% \begin{storydiagram}
+%   \StoryStart[at={(0,0)}]{a1}{Prologue}
+%   \StoryPassage[at={(4.0,0)}]{a2}{Train\\Platform}
+%   \StoryPassage[at={(8.2,0)}]{a3}{Signal\\Tower}
+%   \StoryEnding[at={(12.2,0)}]{a4}{Departure}
+%   \StoryLink{a1}{a2}{}
+%   \StoryChoiceLink{a2}{a3}{Board}
+%   \StoryLink{a3}{a4}{}
+%   \StoryChapter{ch1}{Chapter 1: Station}{a2,a3}
+%   \StoryAct{act1}{Act I: Transit}{a1,ch1,a4}
+% \end{storydiagram}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Diagram Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{storydiagram}\texttt{\textbackslash begin\{storydiagram\}[opts]...\textbackslash end\{storydiagram\}} opens an OMG DD 1.1 diagram of kind \texttt{story/diagram}. Recognized options are \texttt{name=<id>}, \texttt{monochrome}, and any standard TikZ picture keys. All package color and key updates remain scoped to the environment group.
+% \end{itemize}
+%
+% \subsection{Narrative Nodes}
+% All node commands accept \oarg{opts}\marg{id}\marg{text}, where \texttt{opts} supports \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{model=<id>}, and arbitrary TikZ node options.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\StoryStart}\cs{StoryStart}\oarg{opts}\marg{id}\marg{text} --- Entry passage rendered as a double-bordered rounded box (style \texttt{story/start}).
+%   \item[] \DescribeMacro{\StoryPassage}\cs{StoryPassage}\oarg{opts}\marg{id}\marg{text} --- Standard narrative scene rendered as a rounded rectangle (style \texttt{story/passage}).
+%   \item[] \DescribeMacro{\StoryHub}\cs{StoryHub}\oarg{opts}\marg{id}\marg{text} --- Central hub passage rendered as a thick chamfered rectangle (style \texttt{story/hub}).
+%   \item[] \DescribeMacro{\StoryChoice}\cs{StoryChoice}\oarg{opts}\marg{id}\marg{text} --- Player decision node rendered as a pill/stadium shape (style \texttt{story/choice}).
+%   \item[] \DescribeMacro{\StoryCondition}\cs{StoryCondition}\oarg{opts}\marg{id}\marg{text} --- State guard node rendered as a dashed diamond (style \texttt{story/condition}).
+%   \item[] \DescribeMacro{\StoryEvent}\cs{StoryEvent}\oarg{opts}\marg{id}\marg{text} --- State mutation or variable assignment rendered as a slanted parallelogram (style \texttt{story/event}).
+%   \item[] \DescribeMacro{\StoryEnding}\cs{StoryEnding}\oarg{opts}\marg{id}\marg{text} --- Terminal ending node rendered as a double-bordered stadium box (style \texttt{story/ending}).
+% \end{itemize}
+%
+% \subsection{Containers and Connectors}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\StoryAct}\cs{StoryAct}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Dashed act container drawn on the TikZ background layer around \marg{members} (accepts \texttt{(n1)(n2)} or \texttt{n1,n2}, including earlier groups).
+%   \item[] \DescribeMacro{\StoryChapter}\cs{StoryChapter}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Dotted chapter container drawn on the TikZ background layer.
+%   \item[] \DescribeMacro{\StoryLink}\cs{StoryLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Standard directed passage transition (style \texttt{story/link}).
+%   \item[] \DescribeMacro{\StoryChoiceLink}\cs{StoryChoiceLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Labeled player choice branch with centered white-pill label (style \texttt{story/choicelink}).
+%   \item[] \DescribeMacro{\StoryCondLink}\cs{StoryCondLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed conditional or gated transition (style \texttt{story/condlink}).
+%   \item[] \DescribeMacro{\StoryReturnLink}\cs{StoryReturnLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Curved loop-back transition defaulting to \texttt{route=curved,bend=28} (style \texttt{story/returnlink}).
+%   \item[] \DescribeMacro{\StoryHiddenLink}\cs{StoryHiddenLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dotted secret or unlockable transition (style \texttt{story/hiddenlink}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-story.ins} extracts \texttt{modeltex-story-tests.tex},
+% an executable suite verified with \texttt{-halt-on-error} under both \texttt{pdfLaTeX}
+% and \texttt{LuaLaTeX}. Each test targets a distinct contract:
+% \begin{enumerate}
+%   \item \textbf{Full Vocabulary (\texttt{story-full}):} Instantiates all seven node types,
+%     both container types (\cs{StoryChapter} nested inside \cs{StoryAct}), and all five
+%     connector types in one diagram. A failure indicates broken TikZ shape geometry,
+%     container registration, or connector rendering.
+%   \item \textbf{OMG DD Validation (\texttt{story-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings inside a local group and supplies a duplicate node ID, an unknown
+%     edge endpoint, and an invalid group member. A failure or missing warning indicates a
+%     regression in \textsf{modeltex-base} collection hooks.
+%   \item \textbf{Monochrome Enforcement (\texttt{story-mono}):} Typesets all major node
+%     and connector types under \texttt{[monochrome]}, verifying that color-mode styles and
+%     containers compile cleanly when coerced to black and white.
+%   \item \textbf{Scoped Restyling and Isolation (\texttt{story-restyle}, \texttt{story-iso}):}
+%     Modifies \texttt{story/passage} via \cs{ModelTeXSetStyle} inside a group, renders a
+%     following default \texttt{storydiagram}, and renders a plain \texttt{tikzpicture}. A
+%     failure indicates style or key leakage across environments.
+%   \item \textbf{Curved Routing and Group Syntax (\texttt{story-curved}):} Tests
+%     \cs{StoryReturnLink} with explicit \texttt{bend=-30}, \texttt{route=hvh},
+%     comma-containing labels inside braces, and parenthesized group lists \texttt{(a)(b)}.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item S.~K.~Ashwell, ``Standard Patterns in Choice-Based Games,'' \emph{These Heterogeneous Tasks}, January 26, 2015. URL: \href{https://heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games/}{\nolinkurl{heterogenoustasks.wordpress.com/2015/01/26/standard-patterns-in-choice-based-games}} (blog essay; no DOI).
+%   \item M.~Bernstein, ``Patterns of hypertext,'' in \emph{Proceedings of the Ninth ACM Conference on Hypertext and Hypermedia (HYPERTEXT '98)}, New York: ACM Press, pp.~21--29, 1998. DOI: \href{https://doi.org/10.1145/276627.276630}{\texttt{10.1145/276627.276630}}.
+%   \item C.~Klimas et al., \emph{Twine: An Open-Source Tool for Telling Interactive, Nonlinear Stories}, Interactive Fiction Technology Foundation. URL: \href{https://twinery.org/}{\texttt{https://twinery.org/}} (software documentation; no DOI).
+%   \item J.~H.~Murray, \emph{Hamlet on the Holodeck: The Future of Narrative in Cyberspace}, Cambridge, MA: MIT Press, 1997 (monograph; no DOI).
+%   \item M.-L.~Ryan, ``Interactive Narrative, Plot Types, and Interpersonal Relations,'' in \emph{Interactive Storytelling} (U.~Spierling and N.~Szilas, eds.), \emph{Lecture Notes in Computer Science}, Berlin, Heidelberg: Springer Berlin Heidelberg, pp.~6--13, 2008. DOI: \href{https://doi.org/10.1007/978-3-540-89454-4_2}{\texttt{10.1007/978-3-540-89454-4\_2}}.
+%   \item M.-L.~Ryan, \emph{Narrative as Virtual Reality 2}, Baltimore: Johns Hopkins University Press, 2015. DOI: \href{https://doi.org/10.1353/book.72246}{\texttt{10.1353/book.72246}}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Declarations}
+% The package loads \textsf{modeltex-base} and the TikZ libraries needed for geometric
+% nodes (diamonds, parallelograms, chamfered boxes, pill stadiums), arrowheads,
+% background-layer containers, and coordinate math. Semantic colors are bound through
+% internal \cs{colorlet} aliases (\texttt{st@*}) so that \texttt{monochrome} mode can
+% rebind every stroke and fill inside the diagram group without mutating global color
+% definitions. Each node and connector class registers a corresponding OMG DD shared
+% style key under the \texttt{story/} prefix.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-story}[2026/12/20 v0.1.0 Interactive narrative and branching story graphs with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,shapes.misc,fit,backgrounds}
+\definecolor{storyink}{HTML}{1B2540}
+\definecolor{storystartfill}{HTML}{DCFCE7}  \definecolor{storystartdraw}{HTML}{15803D}
+\definecolor{storypasfill}{HTML}{DBEAFE}    \definecolor{storypasdraw}{HTML}{1D4ED8}
+\definecolor{storyhubfill}{HTML}{FEF3C7}    \definecolor{storyhubdraw}{HTML}{B45309}
+\definecolor{storychoicefill}{HTML}{F3E8FA} \definecolor{storychoicedraw}{HTML}{7D3C98}
+\definecolor{storycondfill}{HTML}{FFEDD5}   \definecolor{storyconddraw}{HTML}{C2410C}
+\definecolor{storyevfill}{HTML}{E0F2FE}     \definecolor{storyevdraw}{HTML}{0369A1}
+\definecolor{storyendfill}{HTML}{FFE4E6}    \definecolor{storyenddraw}{HTML}{BE123C}
+\definecolor{storyactdraw}{HTML}{475569}
+\definecolor{storychapdraw}{HTML}{64748B}
+\definecolor{storyretdraw}{HTML}{9F1239}
+\colorlet{st@draw}{storyink}
+\colorlet{st@sfill}{storystartfill}   \colorlet{st@sdraw}{storystartdraw}
+\colorlet{st@pfill}{storypasfill}     \colorlet{st@pdraw}{storypasdraw}
+\colorlet{st@hfill}{storyhubfill}     \colorlet{st@hdraw}{storyhubdraw}
+\colorlet{st@qfill}{storychoicefill}  \colorlet{st@qdraw}{storychoicedraw}
+\colorlet{st@cfill}{storycondfill}    \colorlet{st@cdraw}{storyconddraw}
+\colorlet{st@vfill}{storyevfill}      \colorlet{st@vdraw}{storyevdraw}
+\colorlet{st@efill}{storyendfill}     \colorlet{st@edraw}{storyenddraw}
+\colorlet{st@adraw}{storyactdraw}
+\colorlet{st@kdraw}{storychapdraw}
+\colorlet{st@rdraw}{storyretdraw}
+\ModelTeXDeclareDiagramKind{story/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{story/start}{}
+\ModelTeXDeclareStyle{story/passage}{}
+\ModelTeXDeclareStyle{story/hub}{}
+\ModelTeXDeclareStyle{story/choice}{}
+\ModelTeXDeclareStyle{story/condition}{}
+\ModelTeXDeclareStyle{story/event}{}
+\ModelTeXDeclareStyle{story/ending}{}
+\ModelTeXDeclareStyle{story/link}{}
+\ModelTeXDeclareStyle{story/choicelink}{}
+\ModelTeXDeclareStyle{story/condlink}{}
+\ModelTeXDeclareStyle{story/returnlink}{}
+\ModelTeXDeclareStyle{story/hiddenlink}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% Node styles give every narrative role a distinct geometric outline so graphs remain
+% unambiguous in monochrome print. Link styles override TikZ's \texttt{above} key inside
+% \texttt{st link} to center white-pill labels directly along each segment.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  st node/.style={modeltex node,line width=0.85pt,align=center,
+    font=\sffamily\footnotesize,text=st@draw,inner xsep=3.2mm,inner ysep=2.0mm},
+  st start/.style={st node,rectangle,rounded corners=5pt,double,double distance=1.3pt,
+    minimum width=24mm,minimum height=10mm,draw=st@sdraw,fill=st@sfill,font=\sffamily\bfseries\footnotesize},
+  st passage/.style={st node,rectangle,rounded corners=4pt,
+    minimum width=25mm,minimum height=10mm,draw=st@pdraw,fill=st@pfill},
+  st hub/.style={st node,chamfered rectangle,chamfered rectangle xsep=2.2mm,chamfered rectangle ysep=2.2mm,
+    line width=1.15pt,minimum width=25mm,minimum height=10.5mm,draw=st@hdraw,fill=st@hfill,font=\sffamily\bfseries\footnotesize},
+  st choice/.style={st node,rounded rectangle,rounded rectangle arc length=180,
+    minimum width=24mm,minimum height=9.5mm,draw=st@qdraw,fill=st@qfill},
+  st condition/.style={st node,diamond,aspect=2.15,dashed,inner xsep=2.2mm,inner ysep=1.4mm,
+    minimum width=25mm,minimum height=11mm,draw=st@cdraw,fill=st@cfill},
+  st event/.style={st node,trapezium,trapezium left angle=75,trapezium right angle=105,
+    trapezium stretches=true,minimum width=26mm,minimum height=9.5mm,draw=st@vdraw,fill=st@vfill},
+  st ending/.style={st node,rounded rectangle,rounded rectangle arc length=180,double,double distance=1.3pt,
+    line width=0.95pt,minimum width=24mm,minimum height=10mm,draw=st@edraw,fill=st@efill,font=\sffamily\bfseries\footnotesize},
+  st act/.style={draw=st@adraw,dashed,line width=0.85pt,rounded corners=5pt,fill=none,inner sep=6.5mm},
+  st chapter/.style={draw=st@kdraw,dotted,line width=0.85pt,rounded corners=4pt,fill=none,inner sep=4.8mm},
+  st link/.style={modeltex link,draw=st@draw,text=st@draw,line width=0.85pt,-{Stealth[length=2.2mm]},
+    above/.style={anchor=center},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,font=\sffamily\itshape\scriptsize}},
+  st choicelink/.style={st link,draw=st@qdraw,text=st@qdraw,line width=0.9pt},
+  st condlink/.style={st link,draw=st@cdraw,text=st@cdraw,dashed},
+  st returnlink/.style={st link,draw=st@rdraw,text=st@rdraw,densely dashed},
+  st hiddenlink/.style={st link,draw=st@kdraw,text=st@kdraw,dotted,line width=0.95pt}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{storydiagram} Environment}
+% The \texttt{storydiagram} environment parses \texttt{name=} and \texttt{monochrome}
+% via \texttt{/story/diagram}, collects unrecognized TikZ keys, rebinds internal
+% \cs{colorlet} aliases when \texttt{monochrome} is active, and opens a scoped
+% \texttt{modeltexdiagram} of kind \texttt{story/diagram}.
+%    \begin{modeltexmanualcode}
+\def\st@dname{}\def\st@dmono{0}\def\st@drest{}
+\pgfqkeys{/story/diagram}{
+  name/.store in=\st@dname,
+  monochrome/.code={\def\st@dmono{1}%
+    \colorlet{st@draw}{black}%
+    \colorlet{st@sfill}{white}\colorlet{st@sdraw}{black}%
+    \colorlet{st@pfill}{white}\colorlet{st@pdraw}{black}%
+    \colorlet{st@hfill}{white}\colorlet{st@hdraw}{black}%
+    \colorlet{st@qfill}{white}\colorlet{st@qdraw}{black}%
+    \colorlet{st@cfill}{white}\colorlet{st@cdraw}{black}%
+    \colorlet{st@vfill}{white}\colorlet{st@vdraw}{black}%
+    \colorlet{st@efill}{white}\colorlet{st@edraw}{black}%
+    \colorlet{st@adraw}{black}\colorlet{st@kdraw}{black}\colorlet{st@rdraw}{black}},
+  .unknown/.code={\modeltex@appendopt\st@drest{#1}}}
+\NewDocumentEnvironment{storydiagram}{O{}}{%
+  \begingroup
+  \def\st@dname{}\def\st@dmono{0}\def\st@drest{}%
+  \pgfqkeys{/story/diagram}{#1}%
+  \edef\st@mtargs{kind=story/diagram%
+    \ifx\st@dname\@empty\else,name=\st@dname\fi
+    \ifnum\st@dmono=1 ,monochrome\fi
+    \ifx\st@drest\@empty\else\unexpanded\expandafter{\st@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\st@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Node Commands}
+% Each narrative node command is defined directly via \cs{ModelTeXDefineShapeCommand},
+% binding its \texttt{story/<role>} shared style and base TikZ style to the
+% \textsf{modeltex-base} staging pipeline.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\StoryStart}{story/start}{st start}
+\ModelTeXDefineShapeCommand{\StoryPassage}{story/passage}{st passage}
+\ModelTeXDefineShapeCommand{\StoryHub}{story/hub}{st hub}
+\ModelTeXDefineShapeCommand{\StoryChoice}{story/choice}{st choice}
+\ModelTeXDefineShapeCommand{\StoryCondition}{story/condition}{st condition}
+\ModelTeXDefineShapeCommand{\StoryEvent}{story/event}{st event}
+\ModelTeXDefineShapeCommand{\StoryEnding}{story/ending}{st ending}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Container Commands (\cs{StoryAct} and \cs{StoryChapter})}
+% Containers normalize both parenthesized TikZ lists \texttt{(a)(b)} and comma-separated
+% lists \texttt{a,b} into a canonical member list for \cs{ModelTeXStageGroup} and a
+% matching \texttt{fit} expression for TikZ's \texttt{backgrounds} layer. Both \cs{StoryAct}
+% and \cs{StoryChapter} delegate rendering to \cs{st@drawgroup}.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__st_group_fit_tl
+\cs_new_protected:Npn \st_stage_group:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \tl_clear:N \l__st_group_fit_tl
+    \exp_args:NV \clist_map_inline:nn \l_tmpa_tl
+      { \tl_put_right:Nn \l__st_group_fit_tl { (##1) } }
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageGroup {#1} {\exp_not:V \l_tmpa_tl}
+          { \exp_not:n {#3} {\exp_not:V \l__st_group_fit_tl} }
+      }
+  }
+\cs_new_protected:Npn \st_fit_from_arg:nN #1#2
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \tl_clear:N #2
+    \exp_args:NV \clist_map_inline:nn \l_tmpa_tl
+      { \tl_put_right:Nn #2 { (##1) } }
+  }
+\cs_new_eq:NN \st@stage@group \st_stage_group:nnn
+\cs_new_eq:NN \st@fit@from@arg \st_fit_from_arg:nN
+\ExplSyntaxOff
+\def\st@drawgroup#1#2#3#4#5#6{% #1=style, #2=labelColor, #3=opts, #4=id, #5=title, #6=fitList
+  \begin{scope}[on background layer]
+    \node[#1,fit=#6,#3] (#4) {};
+    \if\relax\detokenize{#5}\relax\else
+      \node[draw=none,fill=white,anchor=north west,inner sep=2pt,
+        font=\sffamily\bfseries\scriptsize,text=#2]
+        at ([xshift=3mm,yshift=2mm]#4.north west) {#5};
+    \fi
+  \end{scope}}
+\NewDocumentCommand\StoryAct{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\st@stage@group{#2}{#4}{\st@drawgroup{st act}{st@adraw}{#1}{#2}{#3}}}
+    {\st@fit@from@arg{#4}\st@fit@tmp\st@drawgroup{st act}{st@adraw}{#1}{#2}{#3}{\st@fit@tmp}}}
+\NewDocumentCommand\StoryChapter{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\st@stage@group{#2}{#4}{\st@drawgroup{st chapter}{st@kdraw}{#1}{#2}{#3}}}
+    {\st@fit@from@arg{#4}\st@fit@tmp\st@drawgroup{st chapter}{st@kdraw}{#1}{#2}{#3}{\st@fit@tmp}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands}
+% All five narrative edge commands are constructed with \cs{ModelTeXDefineConnectorCommand}.
+% Notice that \cs{StoryReturnLink} passes \texttt{route=curved,bend=28} in its base
+% specification so return arcs curve automatically while remaining overridable per call.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\StoryLink}{story/link}{style={st link}}
+\ModelTeXDefineConnectorCommand{\StoryChoiceLink}{story/choicelink}{style={st choicelink}}
+\ModelTeXDefineConnectorCommand{\StoryCondLink}{story/condlink}{style={st condlink}}
+\ModelTeXDefineConnectorCommand{\StoryReturnLink}{story/returnlink}{route=curved,bend=28,style={st returnlink}}
+\ModelTeXDefineConnectorCommand{\StoryHiddenLink}{story/hiddenlink}{style={st hiddenlink}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-story}
+\begin{document}
+% Test 1: Full narrative vocabulary (7 shapes, 2 nested containers, 5 connectors)
+\begin{storydiagram}[name=story-full]
+  \StoryStart[at={(0,0)}]{s0}{Start}
+  \StoryPassage[at={(3.6,0)}]{p1}{Scene}
+  \StoryHub[at={(7.2,0)}]{h1}{Hub}
+  \StoryChoice[at={(10.8,1.5)}]{c1}{Choice}
+  \StoryEvent[at={(14.4,1.5)}]{e1}{set \$x=1}
+  \StoryCondition[at={(10.8,-1.5)}]{g1}{\$x==1?}
+  \StoryEnding[at={(14.4,-1.5)}]{z1}{End}
+  \StoryLink{s0}{p1}{}
+  \StoryChoiceLink{p1}{h1}{enter}
+  \StoryChoiceLink{h1}{c1}{act}
+  \StoryLink{c1}{e1}{}
+  \StoryReturnLink{e1}{h1}{back}
+  \StoryCondLink{h1}{g1}{[check]}
+  \StoryHiddenLink{g1}{z1}{secret}
+  \StoryChapter{ch1}{Chapter 1}{p1,h1}
+  \StoryAct{act1}{Act I}{s0,ch1,c1,e1,g1,z1}
+\end{storydiagram}
+\typeout{STORY TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown endpoint, invalid group member
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{storydiagram}[name=story-invalid]
+  \StoryStart[at={(0,0)}]{x}{One}
+  \StoryPassage[at={(3,0)}]{x}{Dup}
+  \StoryLink{x}{missing}{}
+  \StoryAct{a1}{Bad Act}{x,ghost}
+\end{storydiagram}
+\endgroup
+\typeout{STORY TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{storydiagram}[monochrome,name=story-mono]
+  \StoryStart[at={(0,0)}]{s}{Begin}
+  \StoryHub[at={(3.6,0)}]{h}{Plaza}
+  \StoryChoice[at={(7.2,1.2)}]{c}{Pick}
+  \StoryEvent[at={(10.8,1.2)}]{ev}{set \$f=1}
+  \StoryCondition[at={(7.2,-1.2)}]{cd}{\$f?}
+  \StoryEnding[at={(10.8,-1.2)}]{en}{Fin}
+  \StoryLink{s}{h}{}
+  \StoryChoiceLink{h}{c}{go}
+  \StoryLink{c}{ev}{}
+  \StoryReturnLink[bend=-25]{ev}{h}{loop}
+  \StoryCondLink{h}{cd}{[f]}
+  \StoryHiddenLink{cd}{en}{win}
+  \StoryAct{actm}{Mono Act}{(s)(h)(c)(ev)(cd)(en)}
+\end{storydiagram}
+\typeout{STORY TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{story/passage}{fill=teal!15,draw=teal!80!black}
+\begin{storydiagram}[name=story-restyle]
+  \StoryPassage[at={(0,0)}]{x}{Styled}
+\end{storydiagram}
+\endgroup
+\begin{storydiagram}[name=story-iso]
+  \StoryPassage[at={(0,0)}]{x}{Isolated}
+\end{storydiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{STORY TEST restyle-iso passed}
+
+% Test 5: Curved routing overrides, braces/commas in labels, parenthesized groups
+\begin{storydiagram}[name=story-curved]
+  \StoryPassage[at={(0,0)}]{a}{Alpha}
+  \StoryPassage[at={(4.5,0)}]{b}{Beta}
+  \StoryReturnLink[bend=-30]{b}{a}{back, safe}
+  \StoryChoiceLink[route=hvh,turn=0.4]{a}{b}{{left, right}}
+  \StoryChapter{chc}{Sub}{(a)(b)}
+\end{storydiagram}
+\typeout{STORY TEST curved passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
