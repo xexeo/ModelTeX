@@ -1,0 +1,578 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xexeo
+% Licensed under the LaTeX Project Public License, version 1.3c or later.
+%
+%<*driver>
+\documentclass[11pt,a4paper]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{hyperref}
+\usepackage{modeltex-causal}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={modeltex-causal Manual},
+  pdfauthor={Geraldo Xexeo}
+}
+
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  firstnumber=last
+}
+
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  gobble=2
+}
+
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+
+\begin{document}
+  \DocInput{modeltex-causal.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-causal} Package\\[4pt]
+%   \large Causal DAGs, DAGitty, Path Analysis, and SEM/PLS-SEM for \textsf{ModelTeX}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 \quad v0.1.0}
+%
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-causal} provides declarative \LaTeX{} notation for causal
+% directed acyclic graphs (DAGs) following Pearl and DAGitty conventions, path
+% analysis diagrams, and structural equation models (SEM and PLS-SEM). Built on
+% \textsf{modeltex-base} and TikZ, the package separates causal semantics from
+% generic probability graphs and system dynamics without performing automated
+% statistical estimation or causal discovery. Every diagram compiles under both
+% pdf\LaTeX{} and Lua\LaTeX{} and supports a pure \texttt{monochrome} option for
+% print publications.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Scope and Modeling Profiles}
+%
+% Three distinct profiles organize the package commands:
+% \begin{enumerate}
+%   \item \textbf{Causal DAGs and DAGitty:} observed variables, exposure nodes
+%     with a play-triangle badge, outcome nodes with an outcome-bar badge,
+%     confounders, colliders, mediators, adjusted (conditioned) variables,
+%     instrumental variables, unobserved (dashed) confounders, causal paths,
+%     biasing paths, and bidirected confounding arcs.
+%   \item \textbf{Path Analysis:} manifest variables connected by directed
+%     structural paths carrying standardized or unstandardized path coefficients
+%     and exogenous covariances.
+%   \item \textbf{SEM and PLS-SEM:} elliptical latent constructs, rectangular
+%     manifest indicators, circular error or disturbance terms, reflective and
+%     formative loadings, structural inner-model paths, and measurement block
+%     enclosures.
+% \end{enumerate}
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{p{0.34\textwidth} p{0.61\textwidth}}
+% \toprule
+% \textbf{Command / Environment} & \textbf{Purpose and Key Options} \\
+% \midrule
+% \endhead
+% \texttt{causaldiagram} & Top-level TikZ environment wrapping a causal or SEM diagram. \\
+% \texttt{\textbackslash CausalVar[opts]\{id\}\{label\}} & Causal or path-analysis node. Keys: \texttt{at}, \texttt{role} (\texttt{observed}, \texttt{exposure}, \texttt{outcome}, \texttt{confounder}, \texttt{collider}, \texttt{mediator}, \texttt{adjusted}, \texttt{unobserved}, \texttt{instrument}), \texttt{shape} (\texttt{circle}, \texttt{ellipse}, \texttt{rect}, \texttt{rounded}), \texttt{width}, \texttt{height}. \\
+% \texttt{\textbackslash CausalLatent[opts]\{id\}\{label\}} & Elliptical latent construct for SEM/PLS-SEM. Keys: \texttt{at}, \texttt{role} (\texttt{exogenous}, \texttt{endogenous}, \texttt{construct}), \texttt{width}, \texttt{height}. \\
+% \texttt{\textbackslash CausalIndicator[opts]\{id\}\{label\}} & Rectangular manifest indicator for SEM/PLS-SEM. Keys: \texttt{at}, \texttt{width}, \texttt{height}. \\
+% \texttt{\textbackslash CausalError[opts]\{id\}\{label\}} & Small circular error or disturbance term ($\varepsilon$, $\delta$, $\zeta$). Keys: \texttt{at}, \texttt{size}. \\
+% \texttt{\textbackslash CausalEdge[opts]\{from\}\{to\}} & Directed edge. Keys: \texttt{kind} (\texttt{causal}, \texttt{biasing}, \texttt{mediated}, \texttt{loading}, \texttt{error}, \texttt{dashed}), \texttt{label}, \texttt{pos}, \texttt{bend}, \texttt{label pos}. \\
+% \texttt{\textbackslash CausalBidirected[opts]\{from\}\{to\}} & Curved double-headed arc for unobserved confounding (\texttt{kind=confound}) or covariance (\texttt{kind=cov}). Keys: \texttt{bend}, \texttt{label}, \texttt{pos}, \texttt{label pos}. \\
+% \texttt{\textbackslash CausalGroup[opts]\{id\}} & Dashed enclosure around a measurement or structural block. Keys: \texttt{fit}, \texttt{label}. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Worked Examples}
+%
+% \subsection{Causal DAG with Confounding and Mediation (DAGitty Style)}
+%
+% \begin{center}
+% \begin{causaldiagram}
+%   \CausalVar[at={(0,0)}, role=exposure]{X}{Treatment\\$X$}
+%   \CausalVar[at={(3.4,0)}, role=mediator]{M}{Adherence\\$M$}
+%   \CausalVar[at={(6.8,0)}, role=outcome]{Y}{Recovery\\$Y$}
+%   \CausalVar[at={(3.4,2.2)}, role=confounder]{C}{Severity\\$C$}
+%   \CausalVar[at={(6.8,2.2)}, role=unobserved]{U}{Genetics\\$U$}
+%   \CausalVar[at={(0,2.2)}, role=adjusted]{Z}{Age\\$Z$}
+%
+%   \CausalEdge[kind=mediated, label={$\alpha$}]{X}{M}
+%   \CausalEdge[kind=mediated, label={$\beta$}]{M}{Y}
+%   \CausalEdge[kind=causal, bend=-24, label={$\tau$}, label pos=below]{X}{Y}
+%   \CausalEdge[kind=biasing]{C}{X}
+%   \CausalEdge[kind=biasing]{C}{Y}
+%   \CausalEdge[kind=causal]{Z}{C}
+%   \CausalEdge[kind=causal]{Z}{X}
+%   \CausalEdge[kind=dashed]{U}{M}
+%   \CausalEdge[kind=dashed]{U}{Y}
+% \end{causaldiagram}
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+%   \begin{causaldiagram}
+%     \CausalVar[at={(0,0)}, role=exposure]{X}{Treatment\\$X$}
+%     \CausalVar[at={(3.4,0)}, role=mediator]{M}{Adherence\\$M$}
+%     \CausalVar[at={(6.8,0)}, role=outcome]{Y}{Recovery\\$Y$}
+%     \CausalVar[at={(3.4,2.2)}, role=confounder]{C}{Severity\\$C$}
+%     \CausalVar[at={(6.8,2.2)}, role=unobserved]{U}{Genetics\\$U$}
+%     \CausalVar[at={(0,2.2)}, role=adjusted]{Z}{Age\\$Z$}
+%     \CausalEdge[kind=mediated, label={$\alpha$}]{X}{M}
+%     \CausalEdge[kind=mediated, label={$\beta$}]{M}{Y}
+%     \CausalEdge[kind=causal, bend=-24, label={$\tau$}, label pos=below]{X}{Y}
+%     \CausalEdge[kind=biasing]{C}{X}
+%     \CausalEdge[kind=biasing]{C}{Y}
+%     \CausalEdge[kind=causal]{Z}{C}
+%     \CausalEdge[kind=causal]{Z}{X}
+%     \CausalEdge[kind=dashed]{U}{M}
+%     \CausalEdge[kind=dashed]{U}{Y}
+%   \end{causaldiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Structural Equation Model (SEM / PLS-SEM)}
+%
+% \begin{center}
+% \begin{causaldiagram}
+%   \CausalLatent[at={(2.8,1.5)}, role=exogenous]{xi1}{Usability\\$\xi_1$}
+%   \CausalLatent[at={(2.8,-1.5)}, role=exogenous]{xi2}{Trust\\$\xi_2$}
+%   \CausalLatent[at={(7.0,0)}, role=endogenous]{eta1}{Adoption\\$\eta_1$}
+%
+%   \CausalIndicator[at={(0,2.3)}]{x1}{$x_1$}
+%   \CausalIndicator[at={(0,0.7)}]{x2}{$x_2$}
+%   \CausalIndicator[at={(0,-0.7)}]{x3}{$x_3$}
+%   \CausalIndicator[at={(0,-2.3)}]{x4}{$x_4$}
+%   \CausalIndicator[at={(10.2,0.9)}]{y1}{$y_1$}
+%   \CausalIndicator[at={(10.2,-0.9)}]{y2}{$y_2$}
+%   \CausalError[at={(7.0,-2.0)}]{z1}{$\zeta_1$}
+%
+%   \CausalEdge[kind=loading, label={$\lambda_{11}$}]{xi1}{x1}
+%   \CausalEdge[kind=loading, label={$\lambda_{21}$}, label pos=below]{xi1}{x2}
+%   \CausalEdge[kind=loading, label={$\lambda_{32}$}]{xi2}{x3}
+%   \CausalEdge[kind=loading, label={$\lambda_{42}$}, label pos=below]{xi2}{x4}
+%   \CausalEdge[kind=loading, label={$\lambda_{y1}$}]{eta1}{y1}
+%   \CausalEdge[kind=loading, label={$\lambda_{y2}$}, label pos=below]{eta1}{y2}
+%   \CausalEdge[kind=causal, label={$\gamma_1 = 0.48$}]{xi1}{eta1}
+%   \CausalEdge[kind=causal, label={$\gamma_2 = 0.37$}, label pos=below]{xi2}{eta1}
+%   \CausalEdge[kind=error]{z1}{eta1}
+%   \CausalBidirected[kind=cov, bend=-35, label={$\phi_{12}$}, label pos=right]{xi1}{xi2}
+% \end{causaldiagram}
+% \end{center}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Pearl, Judea (2009). \emph{Causality}. 2nd ed. Cambridge University Press.
+%     DOI: \href{https://doi.org/10.1017/CBO9780511803161}{10.1017/CBO9780511803161}.
+%   \item Textor, Johannes; van der Zander, Benito; Gilthorpe, Mark S.; Li\'skiewicz, Maciej; Ellison, George T. H. (2017).
+%     Robust causal inference using directed acyclic graphs: the R package `dagitty'.
+%     \emph{International Journal of Epidemiology}, dyw341.
+%     DOI: \href{https://doi.org/10.1093/ije/dyw341}{10.1093/ije/dyw341}.
+%   \item Bollen, Kenneth A. (1989). \emph{Structural Equations with Latent Variables}.
+%     Wiley Series in Probability and Statistics. Wiley.
+%     DOI: \href{https://doi.org/10.1002/9781118619179}{10.1002/9781118619179}.
+%   \item Hair, Joseph F.; Hult, G. Tomas M.; Ringle, Christian M.; Sarstedt, Marko; Danks, Nicholas P.; Ray, Soumya (2021).
+%     \emph{Partial Least Squares Structural Equation Modeling (PLS-SEM) Using R}.
+%     Classroom Companion: Business. Springer International Publishing.
+%     DOI: \href{https://doi.org/10.1007/978-3-030-80519-7}{10.1007/978-3-030-80519-7}.
+% \end{itemize}
+%
+% \section{Implementation}
+%
+% The package builds on \textsf{modeltex-base} and loads the TikZ libraries
+% \texttt{arrows.meta}, \texttt{shapes.geometric}, \texttt{fit},
+% \texttt{backgrounds}, and \texttt{calc}.
+%
+% \begin{modeltexmanualcode}[firstnumber=1]
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-causal}[2026/12/27 v0.1.0 Causal DAGs, DAGitty, Path Analysis, and SEM/PLS-SEM for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxcausal@mono
+\mtxcausal@monofalse
+\DeclareOption{monochrome}{\mtxcausal@monotrue}
+\ProcessOptions\relax
+
+% ------------------------------------------------------------------
+% Color Palette (semantic DAGitty / SEM hues + monochrome override)
+% ------------------------------------------------------------------
+\ifmtxcausal@mono
+  \definecolor{MTXCausalObsFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalObsStroke}{HTML}{222222}
+  \definecolor{MTXCausalExpFill}{HTML}{EFEFEF}
+  \definecolor{MTXCausalExpStroke}{HTML}{111111}
+  \definecolor{MTXCausalOutFill}{HTML}{E5E5E5}
+  \definecolor{MTXCausalOutStroke}{HTML}{111111}
+  \definecolor{MTXCausalConfFill}{HTML}{F7F7F7}
+  \definecolor{MTXCausalConfStroke}{HTML}{333333}
+  \definecolor{MTXCausalCollFill}{HTML}{F2F2F2}
+  \definecolor{MTXCausalCollStroke}{HTML}{333333}
+  \definecolor{MTXCausalMedFill}{HTML}{FAFAFA}
+  \definecolor{MTXCausalMedStroke}{HTML}{222222}
+  \definecolor{MTXCausalAdjFill}{HTML}{DCDCDC}
+  \definecolor{MTXCausalAdjStroke}{HTML}{111111}
+  \definecolor{MTXCausalInstFill}{HTML}{F5F5F5}
+  \definecolor{MTXCausalInstStroke}{HTML}{333333}
+  \definecolor{MTXCausalUnobsFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalUnobsStroke}{HTML}{444444}
+  \definecolor{MTXCausalLatExoFill}{HTML}{F3F3F3}
+  \definecolor{MTXCausalLatExoStroke}{HTML}{222222}
+  \definecolor{MTXCausalLatEndoFill}{HTML}{E8E8E8}
+  \definecolor{MTXCausalLatEndoStroke}{HTML}{111111}
+  \definecolor{MTXCausalIndFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalIndStroke}{HTML}{222222}
+  \definecolor{MTXCausalErrFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalErrStroke}{HTML}{555555}
+  \definecolor{MTXCausalEdgeMain}{HTML}{111111}
+  \definecolor{MTXCausalEdgeBias}{HTML}{444444}
+  \definecolor{MTXCausalEdgeMed}{HTML}{111111}
+  \definecolor{MTXCausalEdgeLoad}{HTML}{333333}
+  \definecolor{MTXCausalEdgeErr}{HTML}{666666}
+  \definecolor{MTXCausalGroupStroke}{HTML}{555555}
+\else
+  \definecolor{MTXCausalObsFill}{HTML}{F8FAFC}
+  \definecolor{MTXCausalObsStroke}{HTML}{334155}
+  \definecolor{MTXCausalExpFill}{HTML}{DCFCE7}
+  \definecolor{MTXCausalExpStroke}{HTML}{15803D}
+  \definecolor{MTXCausalOutFill}{HTML}{DBEAFE}
+  \definecolor{MTXCausalOutStroke}{HTML}{1D4ED8}
+  \definecolor{MTXCausalConfFill}{HTML}{FEF3C7}
+  \definecolor{MTXCausalConfStroke}{HTML}{B45309}
+  \definecolor{MTXCausalCollFill}{HTML}{F3E8FF}
+  \definecolor{MTXCausalCollStroke}{HTML}{7E22CE}
+  \definecolor{MTXCausalMedFill}{HTML}{CCFBF1}
+  \definecolor{MTXCausalMedStroke}{HTML}{0F766E}
+  \definecolor{MTXCausalAdjFill}{HTML}{E2E8F0}
+  \definecolor{MTXCausalAdjStroke}{HTML}{0F172A}
+  \definecolor{MTXCausalInstFill}{HTML}{E0F2FE}
+  \definecolor{MTXCausalInstStroke}{HTML}{0369A1}
+  \definecolor{MTXCausalUnobsFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalUnobsStroke}{HTML}{64748B}
+  \definecolor{MTXCausalLatExoFill}{HTML}{EFF6FF}
+  \definecolor{MTXCausalLatExoStroke}{HTML}{1D4ED8}
+  \definecolor{MTXCausalLatEndoFill}{HTML}{ECFDF5}
+  \definecolor{MTXCausalLatEndoStroke}{HTML}{047857}
+  \definecolor{MTXCausalIndFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalIndStroke}{HTML}{334155}
+  \definecolor{MTXCausalErrFill}{HTML}{F8FAFC}
+  \definecolor{MTXCausalErrStroke}{HTML}{64748B}
+  \definecolor{MTXCausalEdgeMain}{HTML}{1E293B}
+  \definecolor{MTXCausalEdgeBias}{HTML}{DC2626}
+  \definecolor{MTXCausalEdgeMed}{HTML}{15803D}
+  \definecolor{MTXCausalEdgeLoad}{HTML}{475569}
+  \definecolor{MTXCausalEdgeErr}{HTML}{64748B}
+  \definecolor{MTXCausalGroupStroke}{HTML}{64748B}
+\fi
+
+% ------------------------------------------------------------------
+% Named TikZ Styles
+% ------------------------------------------------------------------
+\tikzset{
+  mtx causal base/.style={
+    font=\sffamily\footnotesize,
+    align=center,
+    line width=1.0pt,
+    inner sep=3.5pt
+  },
+  mtx causal role observed/.style={
+    draw=MTXCausalObsStroke, fill=MTXCausalObsFill
+  },
+  mtx causal role exposure/.style={
+    draw=MTXCausalExpStroke, fill=MTXCausalExpFill, line width=1.2pt
+  },
+  mtx causal role outcome/.style={
+    draw=MTXCausalOutStroke, fill=MTXCausalOutFill, line width=1.2pt
+  },
+  mtx causal role confounder/.style={
+    draw=MTXCausalConfStroke, fill=MTXCausalConfFill
+  },
+  mtx causal role collider/.style={
+    draw=MTXCausalCollStroke, fill=MTXCausalCollFill
+  },
+  mtx causal role mediator/.style={
+    draw=MTXCausalMedStroke, fill=MTXCausalMedFill
+  },
+  mtx causal role adjusted/.style={
+    draw=MTXCausalAdjStroke, fill=MTXCausalAdjFill, double, double distance=1.1pt
+  },
+  mtx causal role instrument/.style={
+    draw=MTXCausalInstStroke, fill=MTXCausalInstFill
+  },
+  mtx causal role unobserved/.style={
+    draw=MTXCausalUnobsStroke, fill=MTXCausalUnobsFill, dashed
+  },
+  mtx causal shape circle/.style={circle},
+  mtx causal shape ellipse/.style={ellipse},
+  mtx causal shape rect/.style={rectangle},
+  mtx causal shape rounded/.style={rectangle, rounded corners=4pt},
+  mtx causal latent exogenous/.style={
+    mtx causal base, ellipse,
+    draw=MTXCausalLatExoStroke, fill=MTXCausalLatExoFill, line width=1.1pt
+  },
+  mtx causal latent endogenous/.style={
+    mtx causal base, ellipse,
+    draw=MTXCausalLatEndoStroke, fill=MTXCausalLatEndoFill, line width=1.1pt
+  },
+  mtx causal latent construct/.style={
+    mtx causal base, ellipse,
+    draw=MTXCausalObsStroke, fill=MTXCausalObsFill, line width=1.1pt
+  },
+  mtx causal indicator/.style={
+    mtx causal base, rectangle,
+    draw=MTXCausalIndStroke, fill=MTXCausalIndFill
+  },
+  mtx causal error/.style={
+    mtx causal base, circle, font=\sffamily\scriptsize, inner sep=1.5pt,
+    draw=MTXCausalErrStroke, fill=MTXCausalErrFill, line width=0.8pt
+  },
+  mtx causal edge causal/.style={
+    -{Stealth[length=5.5pt,width=4.2pt]}, line width=1.05pt, draw=MTXCausalEdgeMain
+  },
+  mtx causal edge biasing/.style={
+    -{Stealth[length=5.5pt,width=4.2pt]}, line width=1.1pt, draw=MTXCausalEdgeBias
+  },
+  mtx causal edge mediated/.style={
+    -{Stealth[length=5.5pt,width=4.2pt]}, line width=1.2pt, draw=MTXCausalEdgeMed
+  },
+  mtx causal edge loading/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, draw=MTXCausalEdgeLoad
+  },
+  mtx causal edge error/.style={
+    -{Stealth[length=4.5pt,width=3.4pt]}, line width=0.8pt, draw=MTXCausalEdgeErr
+  },
+  mtx causal edge dashed/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, dashed, draw=MTXCausalEdgeLoad
+  },
+  mtx causal bi confound/.style={
+    {Stealth[length=5pt,width=3.8pt]}-{Stealth[length=5pt,width=3.8pt]},
+    line width=0.95pt, dashed, draw=MTXCausalEdgeBias
+  },
+  mtx causal bi cov/.style={
+    {Stealth[length=5pt,width=3.8pt]}-{Stealth[length=5pt,width=3.8pt]},
+    line width=0.95pt, draw=MTXCausalEdgeLoad
+  },
+  mtx causal group/.style={
+    draw=MTXCausalGroupStroke, dashed, rounded corners=5pt,
+    line width=0.85pt, inner sep=10pt
+  }
+}
+
+% ------------------------------------------------------------------
+% Environment
+% ------------------------------------------------------------------
+\newenvironment{causaldiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+% ------------------------------------------------------------------
+% Key Definitions
+% ------------------------------------------------------------------
+\pgfkeys{
+  /mtxcausal/var/.is family, /mtxcausal/var,
+  at/.store in=\mtxc@at,
+  role/.store in=\mtxc@role,
+  shape/.store in=\mtxc@shape,
+  width/.store in=\mtxc@w,
+  height/.store in=\mtxc@h,
+  /mtxcausal/latent/.is family, /mtxcausal/latent,
+  at/.store in=\mtxc@at,
+  role/.store in=\mtxc@role,
+  width/.store in=\mtxc@w,
+  height/.store in=\mtxc@h,
+  /mtxcausal/ind/.is family, /mtxcausal/ind,
+  at/.store in=\mtxc@at,
+  width/.store in=\mtxc@w,
+  height/.store in=\mtxc@h,
+  /mtxcausal/err/.is family, /mtxcausal/err,
+  at/.store in=\mtxc@at,
+  size/.store in=\mtxc@sz,
+  /mtxcausal/edge/.is family, /mtxcausal/edge,
+  kind/.store in=\mtxc@kind,
+  label/.store in=\mtxc@lbl,
+  pos/.store in=\mtxc@pos,
+  bend/.store in=\mtxc@bend,
+  label pos/.store in=\mtxc@lpos,
+  /mtxcausal/bi/.is family, /mtxcausal/bi,
+  kind/.store in=\mtxc@kind,
+  label/.store in=\mtxc@lbl,
+  pos/.store in=\mtxc@pos,
+  bend/.store in=\mtxc@bend,
+  label pos/.store in=\mtxc@lpos,
+  /mtxcausal/group/.is family, /mtxcausal/group,
+  fit/.store in=\mtxc@fit,
+  label/.store in=\mtxc@lbl,
+}
+
+% ------------------------------------------------------------------
+% \CausalVar[opts]{id}{label}
+% ------------------------------------------------------------------
+\newcommand{\CausalVar}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@role{observed}%
+  \def\mtxc@shape{ellipse}%
+  \def\mtxc@w{1.9cm}%
+  \def\mtxc@h{1.05cm}%
+  \pgfkeys{/mtxcausal/var, #1}%
+  \node[
+    mtx causal base,
+    mtx causal role \mtxc@role,
+    mtx causal shape \mtxc@shape,
+    minimum width=\mtxc@w,
+    minimum height=\mtxc@h
+  ] (#2) at \mtxc@at {#3};%
+  % DAGitty badges placed cleanly at top-right exterior of node
+  \def\mtxc@tmpexp{exposure}%
+  \def\mtxc@tmpout{outcome}%
+  \ifx\mtxc@role\mtxc@tmpexp
+    \begin{scope}[shift={(#2.north east)}, xshift=2.5pt, yshift=1pt]
+      \fill[MTXCausalExpStroke] (-3pt,-3pt) -- (3pt,0pt) -- (-3pt,3pt) -- cycle;
+    \end{scope}
+  \fi
+  \ifx\mtxc@role\mtxc@tmpout
+    \begin{scope}[shift={(#2.north east)}, xshift=2.5pt, yshift=1pt]
+      \fill[MTXCausalOutStroke] (-1.2pt,-3.2pt) rectangle (1.2pt,3.2pt);
+    \end{scope}
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \CausalLatent[opts]{id}{label}
+% ------------------------------------------------------------------
+\newcommand{\CausalLatent}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@role{construct}%
+  \def\mtxc@w{2.3cm}%
+  \def\mtxc@h{1.2cm}%
+  \pgfkeys{/mtxcausal/latent, #1}%
+  \node[
+    mtx causal latent \mtxc@role,
+    minimum width=\mtxc@w,
+    minimum height=\mtxc@h
+  ] (#2) at \mtxc@at {#3};%
+}
+
+% ------------------------------------------------------------------
+% \CausalIndicator[opts]{id}{label}
+% ------------------------------------------------------------------
+\newcommand{\CausalIndicator}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@w{1.45cm}%
+  \def\mtxc@h{0.72cm}%
+  \pgfkeys{/mtxcausal/ind, #1}%
+  \node[
+    mtx causal indicator,
+    minimum width=\mtxc@w,
+    minimum height=\mtxc@h
+  ] (#2) at \mtxc@at {#3};%
+}
+
+% ------------------------------------------------------------------
+% \CausalError[opts]{id}{label}
+% ------------------------------------------------------------------
+\newcommand{\CausalError}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@sz{0.68cm}%
+  \pgfkeys{/mtxcausal/err, #1}%
+  \node[
+    mtx causal error,
+    minimum size=\mtxc@sz
+  ] (#2) at \mtxc@at {#3};%
+}
+
+% ------------------------------------------------------------------
+% \CausalEdge[opts]{from}{to}
+% ------------------------------------------------------------------
+\newcommand{\CausalEdge}[3][]{%
+  \def\mtxc@kind{causal}%
+  \def\mtxc@lbl{}%
+  \def\mtxc@pos{0.5}%
+  \def\mtxc@bend{0}%
+  \def\mtxc@lpos{above}%
+  \pgfkeys{/mtxcausal/edge, #1}%
+  \ifx\mtxc@lbl\@empty
+    \draw[mtx causal edge \mtxc@kind] (#2) to[bend left=\mtxc@bend] (#3);%
+  \else
+    \draw[mtx causal edge \mtxc@kind] (#2) to[bend left=\mtxc@bend]
+      node[pos=\mtxc@pos, \mtxc@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxc@lbl}
+      (#3);%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \CausalBidirected[opts]{from}{to}
+% ------------------------------------------------------------------
+\newcommand{\CausalBidirected}[3][]{%
+  \def\mtxc@kind{confound}%
+  \def\mtxc@lbl{}%
+  \def\mtxc@pos{0.5}%
+  \def\mtxc@bend{28}%
+  \def\mtxc@lpos{above}%
+  \pgfkeys{/mtxcausal/bi, #1}%
+  \ifx\mtxc@lbl\@empty
+    \draw[mtx causal bi \mtxc@kind] (#2) to[bend left=\mtxc@bend] (#3);%
+  \else
+    \draw[mtx causal bi \mtxc@kind] (#2) to[bend left=\mtxc@bend]
+      node[pos=\mtxc@pos, \mtxc@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxc@lbl}
+      (#3);%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \CausalGroup[opts]{id}
+% ------------------------------------------------------------------
+\newcommand{\CausalGroup}[2][]{%
+  \def\mtxc@fit{}%
+  \def\mtxc@lbl{}%
+  \pgfkeys{/mtxcausal/group, #1}%
+  \begin{pgfonlayer}{background}
+    \node[mtx causal group, fit=\mtxc@fit] (#2) {};%
+    \ifx\mtxc@lbl\@empty\else
+      \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=MTXCausalGroupStroke, inner sep=4pt]
+        at (#2.north west) {\mtxc@lbl};%
+    \fi
+  \end{pgfonlayer}
+}
+%</package>
+% \end{modeltexmanualcode}
+%
+% \Finale
+\endinput

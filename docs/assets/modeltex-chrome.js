@@ -42,6 +42,7 @@
     { slug: 'modeltex-bowtie',     short: 'Bowtie',          full: 'modeltex-bowtie',     url: 'https://xexeo.github.io/ModelTeX-bowtie/',     hasPt: true },
     { slug: 'modeltex-bpmn',       short: 'BPMN',            full: 'modeltex-bpmn',       url: 'https://xexeo.github.io/ModelTeX-bpmn/',       hasPt: false },
     { slug: 'modeltex-c4',         short: 'C4',              full: 'modeltex-c4',         url: 'https://xexeo.github.io/ModelTeX-c4/',         hasPt: true },
+    { slug: 'modeltex-causal', short: 'Causal / SEM', full: 'modeltex-causal', url: 'https://xexeo.github.io/ModelTeX/causal/', hasPt: true },
     { slug: 'modeltex-cgt',        short: 'CGT',             full: 'modeltex-cgt',        url: 'https://xexeo.github.io/ModelTeX-cgt/',        hasPt: true },
     { slug: 'modeltex-circuits',   short: 'Circuits',        full: 'modeltex-circuits',   url: 'https://xexeo.github.io/ModelTeX-circuits/',   hasPt: true },
     { slug: 'modeltex-cloud',      short: 'Cloud',           full: 'modeltex-cloud',      url: 'https://xexeo.github.io/ModelTeX-cloud/',      hasPt: true },

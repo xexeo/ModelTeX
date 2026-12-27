@@ -1,0 +1,333 @@
+%%
+%% This is file `modeltex-causal.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-causal.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-causal}[2026/12/27 v0.1.0 Causal DAGs, DAGitty, Path Analysis, and SEM/PLS-SEM for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxcausal@mono
+\mtxcausal@monofalse
+\DeclareOption{monochrome}{\mtxcausal@monotrue}
+\ProcessOptions\relax
+
+\ifmtxcausal@mono
+  \definecolor{MTXCausalObsFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalObsStroke}{HTML}{222222}
+  \definecolor{MTXCausalExpFill}{HTML}{EFEFEF}
+  \definecolor{MTXCausalExpStroke}{HTML}{111111}
+  \definecolor{MTXCausalOutFill}{HTML}{E5E5E5}
+  \definecolor{MTXCausalOutStroke}{HTML}{111111}
+  \definecolor{MTXCausalConfFill}{HTML}{F7F7F7}
+  \definecolor{MTXCausalConfStroke}{HTML}{333333}
+  \definecolor{MTXCausalCollFill}{HTML}{F2F2F2}
+  \definecolor{MTXCausalCollStroke}{HTML}{333333}
+  \definecolor{MTXCausalMedFill}{HTML}{FAFAFA}
+  \definecolor{MTXCausalMedStroke}{HTML}{222222}
+  \definecolor{MTXCausalAdjFill}{HTML}{DCDCDC}
+  \definecolor{MTXCausalAdjStroke}{HTML}{111111}
+  \definecolor{MTXCausalInstFill}{HTML}{F5F5F5}
+  \definecolor{MTXCausalInstStroke}{HTML}{333333}
+  \definecolor{MTXCausalUnobsFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalUnobsStroke}{HTML}{444444}
+  \definecolor{MTXCausalLatExoFill}{HTML}{F3F3F3}
+  \definecolor{MTXCausalLatExoStroke}{HTML}{222222}
+  \definecolor{MTXCausalLatEndoFill}{HTML}{E8E8E8}
+  \definecolor{MTXCausalLatEndoStroke}{HTML}{111111}
+  \definecolor{MTXCausalIndFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalIndStroke}{HTML}{222222}
+  \definecolor{MTXCausalErrFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalErrStroke}{HTML}{555555}
+  \definecolor{MTXCausalEdgeMain}{HTML}{111111}
+  \definecolor{MTXCausalEdgeBias}{HTML}{444444}
+  \definecolor{MTXCausalEdgeMed}{HTML}{111111}
+  \definecolor{MTXCausalEdgeLoad}{HTML}{333333}
+  \definecolor{MTXCausalEdgeErr}{HTML}{666666}
+  \definecolor{MTXCausalGroupStroke}{HTML}{555555}
+\else
+  \definecolor{MTXCausalObsFill}{HTML}{F8FAFC}
+  \definecolor{MTXCausalObsStroke}{HTML}{334155}
+  \definecolor{MTXCausalExpFill}{HTML}{DCFCE7}
+  \definecolor{MTXCausalExpStroke}{HTML}{15803D}
+  \definecolor{MTXCausalOutFill}{HTML}{DBEAFE}
+  \definecolor{MTXCausalOutStroke}{HTML}{1D4ED8}
+  \definecolor{MTXCausalConfFill}{HTML}{FEF3C7}
+  \definecolor{MTXCausalConfStroke}{HTML}{B45309}
+  \definecolor{MTXCausalCollFill}{HTML}{F3E8FF}
+  \definecolor{MTXCausalCollStroke}{HTML}{7E22CE}
+  \definecolor{MTXCausalMedFill}{HTML}{CCFBF1}
+  \definecolor{MTXCausalMedStroke}{HTML}{0F766E}
+  \definecolor{MTXCausalAdjFill}{HTML}{E2E8F0}
+  \definecolor{MTXCausalAdjStroke}{HTML}{0F172A}
+  \definecolor{MTXCausalInstFill}{HTML}{E0F2FE}
+  \definecolor{MTXCausalInstStroke}{HTML}{0369A1}
+  \definecolor{MTXCausalUnobsFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalUnobsStroke}{HTML}{64748B}
+  \definecolor{MTXCausalLatExoFill}{HTML}{EFF6FF}
+  \definecolor{MTXCausalLatExoStroke}{HTML}{1D4ED8}
+  \definecolor{MTXCausalLatEndoFill}{HTML}{ECFDF5}
+  \definecolor{MTXCausalLatEndoStroke}{HTML}{047857}
+  \definecolor{MTXCausalIndFill}{HTML}{FFFFFF}
+  \definecolor{MTXCausalIndStroke}{HTML}{334155}
+  \definecolor{MTXCausalErrFill}{HTML}{F8FAFC}
+  \definecolor{MTXCausalErrStroke}{HTML}{64748B}
+  \definecolor{MTXCausalEdgeMain}{HTML}{1E293B}
+  \definecolor{MTXCausalEdgeBias}{HTML}{DC2626}
+  \definecolor{MTXCausalEdgeMed}{HTML}{15803D}
+  \definecolor{MTXCausalEdgeLoad}{HTML}{475569}
+  \definecolor{MTXCausalEdgeErr}{HTML}{64748B}
+  \definecolor{MTXCausalGroupStroke}{HTML}{64748B}
+\fi
+
+\tikzset{
+  mtx causal base/.style={
+    font=\sffamily\footnotesize,
+    align=center,
+    line width=1.0pt,
+    inner sep=3.5pt
+  },
+  mtx causal role observed/.style={
+    draw=MTXCausalObsStroke, fill=MTXCausalObsFill
+  },
+  mtx causal role exposure/.style={
+    draw=MTXCausalExpStroke, fill=MTXCausalExpFill, line width=1.2pt
+  },
+  mtx causal role outcome/.style={
+    draw=MTXCausalOutStroke, fill=MTXCausalOutFill, line width=1.2pt
+  },
+  mtx causal role confounder/.style={
+    draw=MTXCausalConfStroke, fill=MTXCausalConfFill
+  },
+  mtx causal role collider/.style={
+    draw=MTXCausalCollStroke, fill=MTXCausalCollFill
+  },
+  mtx causal role mediator/.style={
+    draw=MTXCausalMedStroke, fill=MTXCausalMedFill
+  },
+  mtx causal role adjusted/.style={
+    draw=MTXCausalAdjStroke, fill=MTXCausalAdjFill, double, double distance=1.1pt
+  },
+  mtx causal role instrument/.style={
+    draw=MTXCausalInstStroke, fill=MTXCausalInstFill
+  },
+  mtx causal role unobserved/.style={
+    draw=MTXCausalUnobsStroke, fill=MTXCausalUnobsFill, dashed
+  },
+  mtx causal shape circle/.style={circle},
+  mtx causal shape ellipse/.style={ellipse},
+  mtx causal shape rect/.style={rectangle},
+  mtx causal shape rounded/.style={rectangle, rounded corners=4pt},
+  mtx causal latent exogenous/.style={
+    mtx causal base, ellipse,
+    draw=MTXCausalLatExoStroke, fill=MTXCausalLatExoFill, line width=1.1pt
+  },
+  mtx causal latent endogenous/.style={
+    mtx causal base, ellipse,
+    draw=MTXCausalLatEndoStroke, fill=MTXCausalLatEndoFill, line width=1.1pt
+  },
+  mtx causal latent construct/.style={
+    mtx causal base, ellipse,
+    draw=MTXCausalObsStroke, fill=MTXCausalObsFill, line width=1.1pt
+  },
+  mtx causal indicator/.style={
+    mtx causal base, rectangle,
+    draw=MTXCausalIndStroke, fill=MTXCausalIndFill
+  },
+  mtx causal error/.style={
+    mtx causal base, circle, font=\sffamily\scriptsize, inner sep=1.5pt,
+    draw=MTXCausalErrStroke, fill=MTXCausalErrFill, line width=0.8pt
+  },
+  mtx causal edge causal/.style={
+    -{Stealth[length=5.5pt,width=4.2pt]}, line width=1.05pt, draw=MTXCausalEdgeMain
+  },
+  mtx causal edge biasing/.style={
+    -{Stealth[length=5.5pt,width=4.2pt]}, line width=1.1pt, draw=MTXCausalEdgeBias
+  },
+  mtx causal edge mediated/.style={
+    -{Stealth[length=5.5pt,width=4.2pt]}, line width=1.2pt, draw=MTXCausalEdgeMed
+  },
+  mtx causal edge loading/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, draw=MTXCausalEdgeLoad
+  },
+  mtx causal edge error/.style={
+    -{Stealth[length=4.5pt,width=3.4pt]}, line width=0.8pt, draw=MTXCausalEdgeErr
+  },
+  mtx causal edge dashed/.style={
+    -{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, dashed, draw=MTXCausalEdgeLoad
+  },
+  mtx causal bi confound/.style={
+    {Stealth[length=5pt,width=3.8pt]}-{Stealth[length=5pt,width=3.8pt]},
+    line width=0.95pt, dashed, draw=MTXCausalEdgeBias
+  },
+  mtx causal bi cov/.style={
+    {Stealth[length=5pt,width=3.8pt]}-{Stealth[length=5pt,width=3.8pt]},
+    line width=0.95pt, draw=MTXCausalEdgeLoad
+  },
+  mtx causal group/.style={
+    draw=MTXCausalGroupStroke, dashed, rounded corners=5pt,
+    line width=0.85pt, inner sep=10pt
+  }
+}
+
+\newenvironment{causaldiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxcausal/var/.is family, /mtxcausal/var,
+  at/.store in=\mtxc@at,
+  role/.store in=\mtxc@role,
+  shape/.store in=\mtxc@shape,
+  width/.store in=\mtxc@w,
+  height/.store in=\mtxc@h,
+  /mtxcausal/latent/.is family, /mtxcausal/latent,
+  at/.store in=\mtxc@at,
+  role/.store in=\mtxc@role,
+  width/.store in=\mtxc@w,
+  height/.store in=\mtxc@h,
+  /mtxcausal/ind/.is family, /mtxcausal/ind,
+  at/.store in=\mtxc@at,
+  width/.store in=\mtxc@w,
+  height/.store in=\mtxc@h,
+  /mtxcausal/err/.is family, /mtxcausal/err,
+  at/.store in=\mtxc@at,
+  size/.store in=\mtxc@sz,
+  /mtxcausal/edge/.is family, /mtxcausal/edge,
+  kind/.store in=\mtxc@kind,
+  label/.store in=\mtxc@lbl,
+  pos/.store in=\mtxc@pos,
+  bend/.store in=\mtxc@bend,
+  label pos/.store in=\mtxc@lpos,
+  /mtxcausal/bi/.is family, /mtxcausal/bi,
+  kind/.store in=\mtxc@kind,
+  label/.store in=\mtxc@lbl,
+  pos/.store in=\mtxc@pos,
+  bend/.store in=\mtxc@bend,
+  label pos/.store in=\mtxc@lpos,
+  /mtxcausal/group/.is family, /mtxcausal/group,
+  fit/.store in=\mtxc@fit,
+  label/.store in=\mtxc@lbl,
+}
+
+\newcommand{\CausalVar}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@role{observed}%
+  \def\mtxc@shape{ellipse}%
+  \def\mtxc@w{1.9cm}%
+  \def\mtxc@h{1.05cm}%
+  \pgfkeys{/mtxcausal/var, #1}%
+  \node[
+    mtx causal base,
+    mtx causal role \mtxc@role,
+    mtx causal shape \mtxc@shape,
+    minimum width=\mtxc@w,
+    minimum height=\mtxc@h
+  ] (#2) at \mtxc@at {#3};%
+  % DAGitty badges placed cleanly at top-right exterior of node
+  \def\mtxc@tmpexp{exposure}%
+  \def\mtxc@tmpout{outcome}%
+  \ifx\mtxc@role\mtxc@tmpexp
+    \begin{scope}[shift={(#2.north east)}, xshift=2.5pt, yshift=1pt]
+      \fill[MTXCausalExpStroke] (-3pt,-3pt) -- (3pt,0pt) -- (-3pt,3pt) -- cycle;
+    \end{scope}
+  \fi
+  \ifx\mtxc@role\mtxc@tmpout
+    \begin{scope}[shift={(#2.north east)}, xshift=2.5pt, yshift=1pt]
+      \fill[MTXCausalOutStroke] (-1.2pt,-3.2pt) rectangle (1.2pt,3.2pt);
+    \end{scope}
+  \fi
+}
+
+\newcommand{\CausalLatent}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@role{construct}%
+  \def\mtxc@w{2.3cm}%
+  \def\mtxc@h{1.2cm}%
+  \pgfkeys{/mtxcausal/latent, #1}%
+  \node[
+    mtx causal latent \mtxc@role,
+    minimum width=\mtxc@w,
+    minimum height=\mtxc@h
+  ] (#2) at \mtxc@at {#3};%
+}
+
+\newcommand{\CausalIndicator}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@w{1.45cm}%
+  \def\mtxc@h{0.72cm}%
+  \pgfkeys{/mtxcausal/ind, #1}%
+  \node[
+    mtx causal indicator,
+    minimum width=\mtxc@w,
+    minimum height=\mtxc@h
+  ] (#2) at \mtxc@at {#3};%
+}
+
+\newcommand{\CausalError}[3][]{%
+  \def\mtxc@at{(0,0)}%
+  \def\mtxc@sz{0.68cm}%
+  \pgfkeys{/mtxcausal/err, #1}%
+  \node[
+    mtx causal error,
+    minimum size=\mtxc@sz
+  ] (#2) at \mtxc@at {#3};%
+}
+
+\newcommand{\CausalEdge}[3][]{%
+  \def\mtxc@kind{causal}%
+  \def\mtxc@lbl{}%
+  \def\mtxc@pos{0.5}%
+  \def\mtxc@bend{0}%
+  \def\mtxc@lpos{above}%
+  \pgfkeys{/mtxcausal/edge, #1}%
+  \ifx\mtxc@lbl\@empty
+    \draw[mtx causal edge \mtxc@kind] (#2) to[bend left=\mtxc@bend] (#3);%
+  \else
+    \draw[mtx causal edge \mtxc@kind] (#2) to[bend left=\mtxc@bend]
+      node[pos=\mtxc@pos, \mtxc@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxc@lbl}
+      (#3);%
+  \fi
+}
+
+\newcommand{\CausalBidirected}[3][]{%
+  \def\mtxc@kind{confound}%
+  \def\mtxc@lbl{}%
+  \def\mtxc@pos{0.5}%
+  \def\mtxc@bend{28}%
+  \def\mtxc@lpos{above}%
+  \pgfkeys{/mtxcausal/bi, #1}%
+  \ifx\mtxc@lbl\@empty
+    \draw[mtx causal bi \mtxc@kind] (#2) to[bend left=\mtxc@bend] (#3);%
+  \else
+    \draw[mtx causal bi \mtxc@kind] (#2) to[bend left=\mtxc@bend]
+      node[pos=\mtxc@pos, \mtxc@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxc@lbl}
+      (#3);%
+  \fi
+}
+
+\newcommand{\CausalGroup}[2][]{%
+  \def\mtxc@fit{}%
+  \def\mtxc@lbl{}%
+  \pgfkeys{/mtxcausal/group, #1}%
+  \begin{pgfonlayer}{background}
+    \node[mtx causal group, fit=\mtxc@fit] (#2) {};%
+    \ifx\mtxc@lbl\@empty\else
+      \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=MTXCausalGroupStroke, inner sep=4pt]
+        at (#2.north west) {\mtxc@lbl};%
+    \fi
+  \end{pgfonlayer}
+}
+\endinput
+%%
+%% End of file `modeltex-causal.sty'.
