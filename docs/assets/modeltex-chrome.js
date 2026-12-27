@@ -58,6 +58,7 @@
     { slug: 'modeltex-dmn',        short: 'DMN',             full: 'modeltex-dmn',        url: 'https://xexeo.github.io/ModelTeX-dmn/',        hasPt: true },
     { slug: 'modeltex-dsm', short: 'DSM', full: 'modeltex-dsm', url: 'https://xexeo.github.io/ModelTeX-dsm/', hasPt: true },
     { slug: 'modeltex-e3value',    short: 'e3-value',        full: 'modeltex-e3value',    url: 'https://xexeo.github.io/ModelTeX-e3value/',    hasPt: true },
+    { slug: 'modeltex-eip', short: 'EIP', full: 'modeltex-eip', url: 'https://xexeo.github.io/ModelTeX/eip/', hasPt: true },
     { slug: 'modeltex-er',         short: 'ER',              full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
     { slug: 'modeltex-essence',      short: 'Essence',         full: 'modeltex-essence',      url: 'https://xexeo.github.io/ModelTeX-essence/',      hasPt: true },
     { slug: 'modeltex-eventstorming', short: 'Event Storming', full: 'modeltex-eventstorming', url: 'https://xexeo.github.io/ModelTeX-eventstorming/', hasPt: true },

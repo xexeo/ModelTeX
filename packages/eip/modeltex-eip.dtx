@@ -1,0 +1,367 @@
+% \iffalse meta-comment
+%
+% modeltex-eip.dtx -- Enterprise Integration Patterns Messaging Notation for ModelTeX
+% Copyright (C) 2026 Geraldo Xexéo
+% Programa de Engenharia de Sistemas e Computação, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\usepackage{modeltex-eip}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  gobble=2,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=1,
+  xleftmargin=2.4em,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25}
+}
+\begin{document}
+\DocInput{modeltex-eip.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-eip} Package\\
+%   \large Version 0.1.0 --- Enterprise Integration Patterns Messaging Notation on OMG DD 1.1}
+% \author{Geraldo Xexéo\\
+%   Programa de Engenharia de Sistemas e Computação, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{27 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% The \textsf{modeltex-eip} package renders Enterprise Integration Patterns
+% (Hohpe \& Woolf, 2003) messaging diagrams natively over \textsf{modeltex-base}
+% (OMG Diagram Definition~1.1). Every channel, endpoint, gateway, router,
+% filter, splitter, aggregator, translator, enricher, and wire tap is a clean
+% original vector \texttt{Shape} supporting \texttt{DG::Transform} and strict
+% \texttt{[monochrome]} printing under both \textsf{pdfLaTeX} and
+% \textsf{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and Rendered Examples}
+%
+% \section{Example: Order Processing Pipeline (Splitter, CBR, Translator, Aggregator)}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{eipdiagram}
+%   \EIPEndpoint[at={(0,0)}, type=gateway]{gw}{Order\\Gateway}
+%   \EIPChannel[at={(2.4,0)}, type=p2p]{ch1}{Orders}
+%   \EIPTransform[at={(4.8,0)}, type=splitter]{sp}{Splitter}
+%   \EIPRouter[at={(7.2,0)}, type=cbr]{cbr}{Item\\Router}
+%   \EIPTransform[at={(9.8,1.3)}, type=translator]{tr1}{Book\\Translator}
+%   \EIPTransform[at={(9.8,-1.3)}, type=enricher]{en1}{Inventory\\Enricher}
+%   \EIPTransform[at={(12.4,0)}, type=aggregator]{agg}{Order\\Aggregator}
+%   \EIPEndpoint[at={(14.8,0)}, type=app]{erp}{ERP\\Fulfillment}
+%
+%   \EIPFlow{gw.east}{ch1.west}
+%   \EIPFlow{ch1.east}{sp.west}
+%   \EIPFlow{sp.east}{cbr.west}
+%   \EIPFlow[route=hvh, offset=0.45cm, label=Books]{cbr.east}{tr1.west}
+%   \EIPFlow[route=hvh, offset=0.45cm, label=Hardware, swap]{cbr.east}{en1.west}
+%   \EIPFlow[route=hv]{tr1.east}{agg.north}
+%   \EIPFlow[route=hv]{en1.east}{agg.south}
+%   \EIPFlow{agg.east}{erp.west}
+% \end{eipdiagram}%
+% }
+% \end{center}
+%
+% \part{Command Reference and Bibliographic References}
+%
+% \section{Command Reference}
+% \begin{longtable}{@{}p{3.4cm}p{5.8cm}p{5.6cm}@{}}
+% \caption{Public commands of \textsf{modeltex-eip}.}\\
+% \toprule
+% \textbf{Command} & \textbf{Key Options} & \textbf{Description} \\
+% \midrule
+% \endfirsthead
+% \cs{EIPChannel} & \texttt{at=}, \texttt{type=p2p, pubsub, dlq, invalid} & Point-to-point queue, publish-subscribe topic, or dead-letter channel. \\
+% \cs{EIPEndpoint} & \texttt{at=}, \texttt{type=app, gateway, adapter, service} & Application, messaging gateway, channel adapter, or service activator. \\
+% \cs{EIPRouter} & \texttt{at=}, \texttt{type=cbr, filter, recipient, resequencer} & Content-Based Router, Message Filter, Recipient List, or Resequencer. \\
+% \cs{EIPTransform} & \texttt{at=}, \texttt{type=splitter, aggregator, translator, enricher} & Splitter, Aggregator, Message Translator, or Content Enricher. \\
+% \cs{EIPWireTap} & \texttt{at=} & Non-intrusive Wire Tap / message monitor. \\
+% \cs{EIPFlow} & \texttt{route=straight, hv, vh, hvh}, \texttt{offset=0.45cm}, \texttt{kind=msg, dlq, tap}, \texttt{label=}, \texttt{swap} & Connects EIP shapes with semantic message arrows. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item Hohpe, Gregor, and Bobby Woolf (2003). \emph{Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions}. Boston: Addison-Wesley (no DOI; ISBN 978-0-321-20068-6; \url{https://www.enterpriseintegrationpatterns.com/}).
+%   \item Object Management Group (2015). \emph{Diagram Definition (DD)}, Version~1.1 (\texttt{formal/2015-06-01}) (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+% \end{itemize}
+%
+% \clearpage
+% \part{Literate Implementation}
+%
+% \section{Package Header and Palette}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}[firstnumber=1]
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-eip}[2026/12/27 v0.1.0 ModelTeX Enterprise Integration Patterns]
+
+\RequirePackage{modeltex-base}[2026/12/27]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+\newif\ifeip@monochrome
+\eip@monochromefalse
+\DeclareOption{monochrome}{\eip@monochrometrue}
+\ProcessOptions\relax
+
+\definecolor{eipGreenFill}{HTML}{DCFCE7}
+\definecolor{eipGreenBorder}{HTML}{15803D}
+\definecolor{eipBlueFill}{HTML}{DBEAFE}
+\definecolor{eipBlueBorder}{HTML}{1D4ED8}
+\definecolor{eipAmberFill}{HTML}{FEF3C7}
+\definecolor{eipAmberBorder}{HTML}{B45309}
+\definecolor{eipRedFill}{HTML}{FEE2E2}
+\definecolor{eipRedBorder}{HTML}{B91C1C}
+\definecolor{eipSlateFill}{HTML}{F1F5F9}
+\definecolor{eipSlateBorder}{HTML}{334155}
+\definecolor{eipInk}{HTML}{0F172A}
+
+\ifeip@monochrome
+  \definecolor{eipGreenFill}{HTML}{F3F4F6}
+  \definecolor{eipGreenBorder}{HTML}{000000}
+  \definecolor{eipBlueFill}{HTML}{FFFFFF}
+  \definecolor{eipBlueBorder}{HTML}{000000}
+  \definecolor{eipAmberFill}{HTML}{F9FAFB}
+  \definecolor{eipAmberBorder}{HTML}{000000}
+  \definecolor{eipRedFill}{HTML}{E5E7EB}
+  \definecolor{eipRedBorder}{HTML}{000000}
+  \definecolor{eipSlateFill}{HTML}{FFFFFF}
+  \definecolor{eipSlateBorder}{HTML}{000000}
+  \definecolor{eipInk}{HTML}{000000}
+\fi
+%    \end{modeltexmanualcode}
+%
+% \section{EIP Shapes and Connectors}
+%    \begin{modeltexmanualcode}
+\newif\ifeip@swap
+\pgfkeys{
+  /eip/node/.is family, /eip/node,
+  at/.store in=\eip@at, at={(0,0)},
+  type/.store in=\eip@type, type=p2p
+}
+\pgfkeys{
+  /eip/edge/.is family, /eip/edge,
+  route/.store in=\eip@route, route=straight,
+  offset/.store in=\eip@off, offset=0.45cm,
+  kind/.store in=\eip@ekind, kind=msg,
+  label/.store in=\eip@elbl, label={},
+  pos/.store in=\eip@epos, pos=0.5,
+  swap/.is if=eip@swap, swap=false
+}
+
+\newcommand{\EIPChannel}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/eip/node, at={(0,0)}, type=p2p, #1}%
+  \ModelTeXPlaceCoordinate{\eip@at}{eip@pt@#2}%
+  \def\eip@t@dlq{dlq}\def\eip@t@pub{pubsub}\edef\eip@t@cur{\eip@type}%
+  \ifx\eip@t@cur\eip@t@dlq
+    \def\eip@cf{eipRedFill}\def\eip@cb{eipRedBorder}%
+  \else\ifx\eip@t@cur\eip@t@pub
+    \def\eip@cf{eipAmberFill}\def\eip@cb{eipAmberBorder}%
+  \else
+    \def\eip@cf{eipGreenFill}\def\eip@cb{eipGreenBorder}%
+  \fi\fi
+  \node[rectangle, rounded corners=3pt, draw=\eip@cb, fill=\eip@cf, line width=1.05pt,
+    minimum width=1.45cm, minimum height=0.68cm, inner sep=0pt] (#2) at (eip@pt@#2) {};
+  \begin{scope}[shift={(#2)}]
+    \ifx\eip@t@cur\eip@t@dlq
+      \draw[\eip@cb, line width=1pt] (-0.22,-0.16) -- (0.22,0.16) (-0.22,0.16) -- (0.22,-0.16);
+    \else\ifx\eip@t@cur\eip@t@pub
+      \draw[\eip@cb, line width=0.9pt, -{Stealth[length=3.5pt]}] (-0.42,0) -- (0.05,0) -- (0.42,0.18);
+      \draw[\eip@cb, line width=0.9pt, -{Stealth[length=3.5pt]}] (0.05,0) -- (0.42,-0.18);
+    \else
+      \draw[\eip@cb, fill=white, line width=0.75pt] (-0.42,-0.15) rectangle (-0.18,0.15);
+      \draw[\eip@cb, fill=white, line width=0.75pt] (-0.12,-0.15) rectangle (0.12,0.15);
+      \draw[\eip@cb, fill=white, line width=0.75pt] (0.18,-0.15) rectangle (0.42,0.15);
+    \fi\fi
+  \end{scope}
+  \node[below=2.5pt of #2, align=center, font=\sffamily\scriptsize\bfseries, text=eipInk] {#3};
+}
+
+\newcommand{\EIPEndpoint}[3][]{%
+  \pgfkeys{/eip/node, at={(0,0)}, type=app, #1}%
+  \ModelTeXPlaceCoordinate{\eip@at}{eip@pt@#2}%
+  \def\eip@t@gw{gateway}\edef\eip@t@cur{\eip@type}%
+  \ifx\eip@t@cur\eip@t@gw
+    \def\eip@ef{eipBlueFill}\def\eip@eb{eipBlueBorder}%
+  \else
+    \def\eip@ef{eipSlateFill}\def\eip@eb{eipSlateBorder}%
+  \fi
+  \node[rectangle, rounded corners=4pt, draw=\eip@eb, fill=\eip@ef, line width=1.1pt,
+    minimum width=1.45cm, minimum height=1.0cm, align=center, font=\sffamily\scriptsize\bfseries,
+    text=eipInk, inner sep=4pt] (#2) at (eip@pt@#2) {#3};
+}
+
+\newcommand{\EIPRouter}[3][]{%
+  \pgfkeys{/eip/node, at={(0,0)}, type=cbr, #1}%
+  \ModelTeXPlaceCoordinate{\eip@at}{eip@pt@#2}%
+  \def\eip@t@flt{filter}\edef\eip@t@cur{\eip@type}%
+  \node[rectangle, rounded corners=3pt, draw=eipGreenBorder, fill=eipGreenFill, line width=1.05pt,
+    minimum width=1.15cm, minimum height=0.95cm, inner sep=0pt] (#2) at (eip@pt@#2) {};
+  \begin{scope}[shift={(#2)}]
+    \ifx\eip@t@cur\eip@t@flt
+      \draw[eipGreenBorder, fill=white, line width=0.9pt] (-0.28,0.26) -- (0.28,0.26) -- (0.07,-0.02) -- (0.07,-0.26) -- (-0.07,-0.26) -- (-0.07,-0.02) -- cycle;
+    \else
+      \draw[eipGreenBorder, line width=1pt, -{Stealth[length=3.5pt]}] (-0.36,0) -- (0,0) -- (0.34,0.24);
+      \draw[eipGreenBorder, line width=1pt, -{Stealth[length=3.5pt]}] (0,0) -- (0.34,-0.24);
+      \fill[eipGreenBorder] (0,0) circle (2pt);
+    \fi
+  \end{scope}
+  \node[below=2.5pt of #2, align=center, font=\sffamily\scriptsize\bfseries, text=eipInk] {#3};
+}
+
+\newcommand{\EIPTransform}[3][]{%
+  \pgfkeys{/eip/node, at={(0,0)}, type=translator, #1}%
+  \ModelTeXPlaceCoordinate{\eip@at}{eip@pt@#2}%
+  \def\eip@t@sp{splitter}\def\eip@t@ag{aggregator}\def\eip@t@en{enricher}\edef\eip@t@cur{\eip@type}%
+  \node[rectangle, rounded corners=3pt, draw=eipGreenBorder, fill=eipGreenFill, line width=1.05pt,
+    minimum width=1.15cm, minimum height=0.95cm, inner sep=0pt] (#2) at (eip@pt@#2) {};
+  \begin{scope}[shift={(#2)}]
+    \ifx\eip@t@cur\eip@t@sp
+      \draw[eipGreenBorder, fill=white, line width=0.8pt] (-0.38,-0.14) rectangle (-0.12,0.14);
+      \draw[eipGreenBorder, fill=white, line width=0.75pt] (0.14,0.14) rectangle (0.36,0.32);
+      \draw[eipGreenBorder, fill=white, line width=0.75pt] (0.14,-0.09) rectangle (0.36,0.09);
+      \draw[eipGreenBorder, fill=white, line width=0.75pt] (0.14,-0.32) rectangle (0.36,-0.14);
+      \draw[eipGreenBorder, line width=0.8pt] (-0.12,0) -- (0.14,0.23) (-0.12,0) -- (0.14,0) (-0.12,0) -- (0.14,-0.23);
+    \else\ifx\eip@t@cur\eip@t@ag
+      \draw[eipGreenBorder, fill=white, line width=0.75pt] (-0.36,0.14) rectangle (-0.14,0.32);
+      \draw[eipGreenBorder, fill=white, line width=0.75pt] (-0.36,-0.09) rectangle (-0.14,0.09);
+      \draw[eipGreenBorder, fill=white, line width=0.75pt] (-0.36,-0.32) rectangle (-0.14,-0.14);
+      \draw[eipGreenBorder, fill=white, line width=0.8pt] (0.12,-0.14) rectangle (0.38,0.14);
+      \draw[eipGreenBorder, line width=0.8pt] (-0.14,0.23) -- (0.12,0) (-0.14,0) -- (0.12,0) (-0.14,-0.23) -- (0.12,0);
+    \else\ifx\eip@t@cur\eip@t@en
+      \draw[eipGreenBorder, fill=white, line width=0.8pt] (-0.32,-0.14) rectangle (-0.04,0.14);
+      \draw[eipGreenBorder, line width=1pt] (0.12,0) -- (0.34,0) (0.23,-0.11) -- (0.23,0.11);
+    \else
+      \draw[eipGreenBorder, fill=white, line width=0.8pt] (-0.38,-0.16) rectangle (-0.10,0.16);
+      \draw[eipGreenBorder, line width=0.85pt, -{Stealth[length=3.5pt]}] (-0.08,0) -- (0.10,0);
+      \draw[eipGreenBorder, fill=eipBlueFill, line width=0.8pt] (0.12,-0.16) rectangle (0.38,0.16);
+    \fi\fi\fi
+  \end{scope}
+  \node[below=2.5pt of #2, align=center, font=\sffamily\scriptsize\bfseries, text=eipInk] {#3};
+}
+
+\newcommand{\EIPWireTap}[3][]{%
+  \pgfkeys{/eip/node, at={(0,0)}, #1}%
+  \ModelTeXPlaceCoordinate{\eip@at}{eip@pt@#2}%
+  \node[rectangle, rounded corners=3pt, draw=eipAmberBorder, fill=eipAmberFill, line width=1.05pt,
+    minimum width=1.15cm, minimum height=0.85cm, inner sep=0pt] (#2) at (eip@pt@#2) {};
+  \begin{scope}[shift={(#2)}]
+    \draw[eipAmberBorder, line width=0.95pt, -{Stealth[length=3.5pt]}] (-0.38,0.10) -- (0.38,0.10);
+    \draw[eipAmberBorder, dashed, line width=0.9pt, -{Stealth[length=3.5pt]}] (0,0.10) -- (0,-0.28);
+  \end{scope}
+  \node[below=2.5pt of #2, align=center, font=\sffamily\scriptsize\bfseries, text=eipInk] {#3};
+}
+
+\tikzset{
+  eip flow msg/.style={draw=eipSlateBorder, line width=1pt, -{Stealth[length=4.5pt]}},
+  eip flow dlq/.style={draw=eipRedBorder, dashed, line width=0.95pt, -{Stealth[length=4.5pt]}},
+  eip flow tap/.style={draw=eipAmberBorder, dashed, line width=0.9pt, -{Stealth[length=4.5pt]}}
+}
+
+\newcommand{\EIPFlow}[3][]{%
+  \pgfkeys{/eip/edge, route=straight, offset=0.45cm, kind=msg, label={}, pos=0.5, swap=false, #1}%
+  \ifeip@swap\def\eip@side{below}\else\def\eip@side{above}\fi
+  \def\eip@k@dlq{dlq}\def\eip@k@tap{tap}\edef\eip@k@cur{\eip@ekind}%
+  \ifx\eip@k@cur\eip@k@dlq
+    \def\eip@fst{eip flow dlq}%
+  \else\ifx\eip@k@cur\eip@k@tap
+    \def\eip@fst{eip flow tap}%
+  \else
+    \def\eip@fst{eip flow msg}%
+  \fi\fi
+  \def\eip@r@hv{hv}\def\eip@r@vh{vh}\def\eip@r@hvh{hvh}%
+  \ifx\eip@elbl\@empty
+    \ifx\eip@route\eip@r@hv\draw[\eip@fst] (#2) -| (#3);
+    \else\ifx\eip@route\eip@r@vh\draw[\eip@fst] (#2) |- (#3);
+    \else\ifx\eip@route\eip@r@hvh\draw[\eip@fst] (#2) -- ++(\eip@off,0) |- (#3);
+    \else\draw[\eip@fst] (#2) -- (#3);
+    \fi\fi\fi
+  \else
+    \ifx\eip@route\eip@r@hv\draw[\eip@fst] (#2) -| node[pos=\eip@epos, \eip@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1pt] {\eip@elbl} (#3);
+    \else\ifx\eip@route\eip@r@vh\draw[\eip@fst] (#2) |- node[pos=\eip@epos, \eip@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1pt] {\eip@elbl} (#3);
+    \else\ifx\eip@route\eip@r@hvh\draw[\eip@fst] (#2) -- ++(\eip@off,0) |- node[pos=\eip@epos, \eip@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1pt] {\eip@elbl} (#3);
+    \else\draw[\eip@fst] (#2) -- node[pos=\eip@epos, \eip@side, font=\sffamily\tiny\bfseries, fill=white, inner sep=1pt] {\eip@elbl} (#3);
+    \fi\fi\fi
+  \fi
+}
+
+\newenvironment{eipdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-eip}
+\begin{document}
+\begin{eipdiagram}
+  \EIPEndpoint[at={(0,0)}, type=gateway]{g}{GW}
+  \EIPChannel[at={(2.4,0)}, type=p2p]{c}{Queue}
+  \EIPRouter[at={(4.8,0)}, type=filter]{f}{Filter}
+  \EIPTransform[at={(7.2,0)}, type=translator]{t}{Translator}
+  \EIPWireTap[at={(9.6,0)}]{w}{Audit}
+  \EIPFlow{g.east}{c.west}
+  \EIPFlow{c.east}{f.west}
+  \EIPFlow{f.east}{t.west}
+  \EIPFlow{t.east}{w.west}
+\end{eipdiagram}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput
