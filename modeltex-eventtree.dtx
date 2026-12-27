@@ -16,7 +16,21 @@
 \usepackage{lmodern,amsmath,booktabs}
 \usepackage{modeltex-eventtree}
 \usepackage{hyperref}
+\usepackage{xcolor}
 \usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
 \DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
   {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
@@ -238,12 +252,12 @@
 %
 % \StopEventually{}
 % \section{Implementation}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{modeltex-eventtree}{2026/12/21}{0.1.0}{Event tree analysis (IEC 62502)}
 \RequirePackage{modeltex-base}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{State}
 % The model is collected in global containers, so that the commands work at any
@@ -251,7 +265,7 @@
 % Everything is cleared by |\__et_reset:| when the next |eventtree| begins.
 % Barrier data is keyed by column number; sequences by the normalised path
 % (|/s,-,f,|), whose every prefix is also registered.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \seq_new:N \g__et_ids_seq      \seq_new:N \g__et_seqs_seq
 \seq_new:N \g__et_order_seq    \seq_new:N \l__et_tmp_seq
 \prop_new:N \g__et_bar_prop    \prop_new:N \g__et_cond_prop
@@ -275,11 +289,11 @@
 \fp_new:N \l__et_sum_fp
 \msg_new:nnn {modeltex-eventtree} {model} { #1:~#2.~Nothing~is~drawn. }
 \msg_new:nnn {modeltex-eventtree} {assert} { Assertion~failed:~#1 }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Options and styles}
 % Options are read by the environment and are local to it.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \keys_define:nn { et }
   {
     column~width .dim_set:N = \l__et_colw_dim,
@@ -321,13 +335,13 @@
   et~catastrophic/.style={fill=red!30,line~width=1.4pt},
   et~plain/.style={fill=white},
 }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Diagnostics}
 % |\__et_error:nn| is the only way an invalid model is reported. It marks the
 % figure as bad, so that later checks and drawing are skipped. Under
 % |\ETExpectError| the expected code is recorded instead of raising it.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_error:nn #1#2
   {
     \bool_if:NF \g__et_bad_bool
@@ -342,12 +356,12 @@
       }
   }
 \cs_generate_variant:Nn \__et_error:nn {ne}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Collecting the model}
 % The public commands only store. |\__et_id:n| is shared by the initiating event
 % and the barriers so that identifiers are unique across both.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_pending:n #1
   { \tl_if_empty:NT \g__et_pending_tl { \tl_gset:Nn \g__et_pending_tl {#1} } }
 \cs_generate_variant:Nn \__et_pending:n {e}
@@ -392,10 +406,10 @@
     \__et_states:eV { \l__et_id_tl } \l__et_b_tl
     \group_end:
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % |\__et_states:nn| splits |name=value| items. The first argument is the column
 % number, or a path prefix for a conditional override made with |\ETProb|.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_states:nn #1#2
   {
     \seq_clear:N \l__et_tmp_seq
@@ -438,11 +452,11 @@
       }
     \group_end:
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Validation}
 % Checks run in an order in which each may rely on the previous ones.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_validate:
   {
     \bool_if:NF \g__et_seen_bool { \__et_error:nn {ET-NOIE} {no~initiating~event} }
@@ -478,9 +492,9 @@
     \bool_if:NF \g__et_bad_bool { \__et_check_probs: }
   }
 \cs_generate_variant:Nn \clist_if_in:nnF {ee}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Either every barrier has probabilities or none has; each set adds to one.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_check_probs:
   {
     \int_zero:N \l_tmpa_int
@@ -522,7 +536,7 @@
 \cs_generate_variant:Nn \__et_check_sum:nn {ee}
 \cs_generate_variant:Nn \clist_map_inline:nn {en}
 \cs_generate_variant:Nn \clist_item:nn {en}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Layout}
 % |\__et_node:nnn| receives a path prefix, the number of barriers already decided
@@ -530,7 +544,7 @@
 % between its first and last child. Vertical coordinates are global because the
 % recursion reads them after the children return. Barrier $k$ splits a quarter of
 % the way into column $k$.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new:Npn \__et_x:n #1 { \fp_eval:n { ( (#1) - 0.75 ) * \l__et_w_fp } }
 \cs_new_protected:Npn \__et_node:nnn #1#2#3
   {
@@ -598,10 +612,10 @@
       }
     \bool_if:NF \g__et_bad_bool { \__et_stems:nn {#1} {#2} }
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The probability of state |#3| after prefix |#1|: an override made with |\ETProb|
 % wins over the value of the barrier.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new:Npn \__et_p:nnn #1#2#3
   {
     \prop_if_in:NnTF \g__et_cond_prop {#1!#3}
@@ -614,10 +628,10 @@
       { \fp_eval:n { (#4) * \__et_p:nnn {#1} {#2} {#3} } }
       {0}
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Once the height of a branching is known, the horizontal stems to its children
 % are drawn, each with its probability (or yes/no in a qualitative tree).
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_stems:nn #1#2
   {
     \tl_set:Ne \l__et_c_tl
@@ -665,12 +679,12 @@
   }
 \cs_new_protected:Npn \__et_draw:n #1 { \tl_gput_right:Nn \g__et_draw_tl {#1} }
 \cs_generate_variant:Nn \__et_draw:n {e}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Numbers and notation}
 % Frequencies between $0.01$ and $999$ are printed in decimal form, others in
 % scientific notation with three significant digits.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_format:n #1
   {
     \fp_compare:nNnTF {#1} = {0}
@@ -696,10 +710,10 @@
       }
   }
 \cs_generate_variant:Nn \__et_format:n {e}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The path notation writes a success as the barrier code, a failure with a bar and
 % any other state as an index.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_notation:n #1
   {
     \tl_set:Nn \l__et_c_tl {I}
@@ -728,13 +742,13 @@
       }
   }
 \tl_const:Ne \c__et_sub_tl { \char_generate:nn {`\_} {8} }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Emission}
 % |\__et_outcomes:| walks the leaves from top to bottom, computing totals even
 % when nothing is drawn. |\__et_emit:| then sends the collected strokes to the
 % core: boxes with |\ModelTeXViewShape|, everything else as annotations.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_outcomes:
   {
     \int_zero:N \l_tmpb_int
@@ -809,9 +823,9 @@
           { \exp_not:V \l__et_a_tl \exp_not:V \g__et_unit_tl }
       }
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % |\__et_at:nnn| places a text to the right of the last barrier column.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_at:nnn #1#2#3
   {
     \use:e
@@ -901,9 +915,9 @@
       { \__et_table: }
     \end{modeltexdiagram}
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % The optional summary lists the classes present, from the least severe.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_table:
   {
     \tl_clear:N \l__et_c_tl
@@ -933,10 +947,10 @@
           }
       }
   }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Environment and commands}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_reset:
   {
     \seq_gclear:N \g__et_ids_seq \seq_gclear:N \g__et_seqs_seq
@@ -989,12 +1003,12 @@
 \NewDocumentCommand \ETBarrier {O{} m +m} { \__et_barrier:nnn {#1} {#2} {#3} }
 \NewDocumentCommand \ETProb {m m} { \__et_prob:nn {#1} {#2} }
 \NewDocumentCommand \ETSequence {O{} m +m} { \__et_sequence:nnn {#1} {#2} {#3} }
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Assertions}
 % Used by the tests after an |eventtree|. Values are compared with a relative
 % tolerance of $10^{-6}$.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \cs_new_protected:Npn \__et_assert:nn #1#2
   {
     \bool_if:nTF {#1}
@@ -1038,10 +1052,10 @@
 \NewDocumentCommand \ETAssertDiagnosed {}
   { \__et_assert:nn { \bool_if_p:N \g__et_diagnosed_bool } {diagnosed} }
 %</package>
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 %
 % \subsection{Tests}
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 %<*test>
 \documentclass{article}
 \usepackage[T1]{fontenc}
@@ -1172,6 +1186,6 @@
 \begin{tikzpicture}\node[draw]{plain};\end{tikzpicture}
 \end{document}
 %</test>
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \Finale
 \endinput
