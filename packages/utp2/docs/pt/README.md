@@ -1,3 +1,3 @@
-# Documentação em Português — ModelTeX-utp2
+# DocumentaÃ§Ã£o em PortuguÃªs â€” ModelTeX-utp2
 
-Versão em português da página de documentação do pacote `modeltex-utp2`.
+VersÃ£o em portuguÃªs da pÃ¡gina de documentaÃ§Ã£o do pacote `modeltex-utp2`.

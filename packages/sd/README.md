@@ -2,9 +2,9 @@
 
 # ModelTeX-sd
 
-**v0.1.0.** System Dynamics diagrams for LaTeX/TikZ on [ModelTeX-base](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1). Draw Causal Loop Diagrams (`sdcld`) and Stock-and-Flow Diagrams (`sdsfd`). Switch between `notation=vensim` (default) and `notation=stella` for the same model declarations, and use `monochrome` for pure black-and-white academic figures.
+**v0.1.0.** System Dynamics diagrams for LaTeX/TikZ on [ModelTeX-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1). Draw Causal Loop Diagrams (`sdcld`) and Stock-and-Flow Diagrams (`sdsfd`). Switch between `notation=vensim` (default) and `notation=stella` for the same model declarations, and use `monochrome` for pure black-and-white academic figures.
 
-- [Project site](https://xexeo.github.io/ModelTeX-sd/) · [Português](https://xexeo.github.io/ModelTeX-sd/pt/)
+- [Project site](https://xexeo.github.io/ModelTeX/sd/) · [Português](https://xexeo.github.io/ModelTeX/sd/pt/)
 - [Manual and reference](docs/manual.pdf)
 - [Standalone examples](examples/)
 - [OASIS XMILE 1.0](https://docs.oasis-open.org/xmile/xmile/v1.0/xmile-v1.0.html) (sections 4–6) informs the SFD vocabulary (`\SDStock`, `\SDAux`, `\SDFlow`, `\SDInfluence`, clouds).

@@ -1,3 +1,3 @@
-# Documentação em Português — ModelTeX-raaml
+# DocumentaÃ§Ã£o em PortuguÃªs â€” ModelTeX-raaml
 
-Versão em português da página de documentação do pacote `modeltex-raaml`.
+VersÃ£o em portuguÃªs da pÃ¡gina de documentaÃ§Ã£o do pacote `modeltex-raaml`.

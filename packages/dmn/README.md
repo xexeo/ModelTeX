@@ -6,7 +6,7 @@ Decision Model and Notation (DMN 1.3) diagrams in LaTeX: decision requirements d
 
 **Status:** v0.2.0 — the symbols follow the DMN 1.3 notation, with authority requirements drawn with a filled circle, decision services, listed inputs, tables with hit policy, and a complete manual.
 **Reference:** [OMG DMN 1.3](https://www.omg.org/spec/DMN/1.3).
-**Site:** <https://xexeo.github.io/ModelTeX-dmn/>
+**Site:** <https://xexeo.github.io/ModelTeX/dmn/>
 
 ## Examples
 
@@ -101,7 +101,7 @@ Use the concise modeling commands above, or the underlying TikZ styles: `dmn dec
 ## Build and install
 
 - Engines: pdfLaTeX and LuaLaTeX.
-- Depends on [modeltex-base](https://github.com/xexeo/ModelTeX-base), which must be installed first.
+- Depends on [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base), which must be installed first.
 - Run `pdflatex modeltex-dmn.ins` to generate the package.
 - Compile the manual with `pdflatex modeltex-dmn.dtx` or `lualatex modeltex-dmn.dtx`.
 - Run the demo from the package root with `pdflatex examples/demo.tex`.
@@ -112,7 +112,7 @@ Initial DRD subset and explicit tabular presentation only. XML/DMNDI import, ful
 
 ## Links
 
-- Site: <https://xexeo.github.io/ModelTeX-dmn/>
+- Site: <https://xexeo.github.io/ModelTeX/dmn/>
 - ModelTeX hub: <https://github.com/xexeo/ModelTeX>
 - Reference: [OMG DMN 1.3](https://www.omg.org/spec/DMN/1.3)
 

@@ -2,9 +2,9 @@
 
 # ModelTeX-sysml
 
-SysML 1.7 diagrams in LaTeX/TikZ: block definition, internal block, requirement and parametric diagrams, on top of [modeltex-uml](https://github.com/xexeo/ModelTeX-uml).
+SysML 1.7 diagrams in LaTeX/TikZ: block definition, internal block, requirement and parametric diagrams, on top of [modeltex-uml](https://github.com/xexeo/ModelTeX/tree/main/packages/uml).
 
-[Português](README-pt-br.md) · [Manual](docs/manual.pdf) · [Site](https://xexeo.github.io/ModelTeX-sysml/)
+[Português](README-pt-br.md) · [Manual](docs/manual.pdf) · [Site](https://xexeo.github.io/ModelTeX/sysml/)
 
 ```latex
 \usepackage[T1]{fontenc}
@@ -35,7 +35,7 @@ SysML 1.7 diagrams in LaTeX/TikZ: block definition, internal block, requirement 
 
 Use `collect` in bdd, ibd, par, req and pkg diagrams to enable deferred
 validation and rendering. Add `monochrome` for black-and-white printing.
-The [gallery](https://xexeo.github.io/ModelTeX-sysml/) shows a composition
+The [gallery](https://xexeo.github.io/ModelTeX/sysml/) shows a composition
 declared before its blocks and includes the source.
 
 ## Build

@@ -6,9 +6,9 @@
 
 **W3C PROV-DM / PROV-N data provenance diagrams (Moreau & Missier 2013; Moreau et al. 2015) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-provenance/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-provenance/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-provenance/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/provenance/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/provenance/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/provenance/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

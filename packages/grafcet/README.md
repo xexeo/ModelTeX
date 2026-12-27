@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **IEC 60848:2013 GRAFCET** (Sequential Function Charts for industrial automation and sequential logic controllers), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-grafcet/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-grafcet/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/grafcet/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/grafcet/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-grafcet
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/grafcet
 
 ## Features
 

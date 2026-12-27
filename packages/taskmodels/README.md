@@ -6,7 +6,7 @@
 
 **ConcurTaskTrees (CTT)** and **W3C MBUI** Task Models (Fabio Paternò) for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-taskmodels/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/taskmodels/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

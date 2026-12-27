@@ -4,10 +4,10 @@
 
 **Interactive Narrative & Branching Story Graphs (Twine, Ashwell, Ryan, Bernstein) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-story/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-story/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-story/manual.pdf
-- **Repository:** https://github.com/xexeo/ModelTeX-story
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/story/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/story/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/story/manual.pdf
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/story
 - **Version:** `0.1.0`
 
 ## Features

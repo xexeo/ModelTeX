@@ -6,7 +6,7 @@
 
 **OMG DD 1.1** Electrical & Electronic Schematics, Microcontroller Boards (`Arduino Uno`, `ESP32`, `Raspberry Pi Pico`), and Inline Oscilloscope Signal Probes for LaTeX/TikZ — built 100% natively on `modeltex-base` v0.8.0 (`DG::Transform`) with **zero dependency on `CircuiTikZ`**.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-circuits/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/circuits/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

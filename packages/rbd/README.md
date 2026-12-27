@@ -4,10 +4,10 @@
 
 # ModelTeX-rbd
 
-**IEC 61078:2016 Reliability Block Diagrams (RBDs)** in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1).
+**IEC 61078:2016 Reliability Block Diagrams (RBDs)** in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-rbd/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-rbd/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/rbd/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/rbd/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

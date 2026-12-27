@@ -6,10 +6,10 @@
 
 LaTeX / TikZ package for **ITU-T Z.120 Message Sequence Charts (MSC)** — outer `msc <name>` frames with top-left pentagon tabs, solid instance lifelines with termination foot bars and `X` stop markers, horizontal/sloped messages, environment frame gates (`left`/`right`), spanning hexagonal conditions, local actions, hourglass timers (`\MSCTimerSet`/`\MSCTimerTimeout`/`\MSCTimerReset`), dashed bracketed coregions, and inline expressions (`alt`/`opt`/`loop`/`par`/`exc`) — built on `modeltex-base` (OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-msc/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-msc/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/msc/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/msc/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
-- **Repository:** https://github.com/xexeo/ModelTeX-msc
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/msc
 
 ## Features
 

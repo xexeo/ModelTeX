@@ -1,6 +1,8 @@
+> **Monorepository precedence.** Read [../../AGENTS.md](../../AGENTS.md) and [../../OMGDD.md](../../OMGDD.md) in the current checkout. This directory is the package module. Keep package-specific technical rules below; any legacy instruction to create a separate Git repository, push to an old repository, or deploy individual GitHub Pages is superseded by the root rules.
+
 # Development instructions
 
-Follow the current family rules in [ModelTeX/AGENTS.md](https://github.com/xexeo/ModelTeX/blob/main/AGENTS.md) and [OMGDD.md](https://github.com/xexeo/ModelTeX/blob/main/OMGDD.md).
+Follow the current family rules in [ModelTeX/AGENTS.md](../../AGENTS.md) and [OMGDD.md](../../OMGDD.md).
 
 - Keep diagram selection, temporal deltas, composition and comparison orthogonal to OMG DD. Do not modify ModelTeX-base or require notation packages to know Multiview.
 - Use only the public base API for drawing. Document any internal PGF compatibility checks.

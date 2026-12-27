@@ -6,9 +6,9 @@
 
 **C4 software architecture diagrams for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-c4/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-c4/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-c4/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/c4/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/c4/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/c4/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

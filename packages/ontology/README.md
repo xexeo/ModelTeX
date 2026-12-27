@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **W3C OWL 2 & VOWL 2.0 Ontology Diagrams** (TBox schemas with class circles, `owl:Thing`, equivalent/external/deprecated classes, yellow datatype/literal rectangles, blue object-property and green datatype-property label boxes, `rdfs:subClassOf` hollow-triangle arrows, disjointness and set-operator circles, cardinality badges, and strict `[monochrome]` B&W print support), built on `modeltex-base` (`v0.6.5+`, OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-ontology/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-ontology/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/ontology/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/ontology/pt/
 - **Manual:** [docs/manual.pdf](docs/manual.pdf)
 - **Examples:** [examples/](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-ontology
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/ontology
 
 ## Quick Start
 

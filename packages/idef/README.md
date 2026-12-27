@@ -2,11 +2,11 @@
 
 # modeltex-idef - IDEF diagrams (IDEF0, IDEF1, IDEF1X, IDEF3, IDEF5) with TikZ
 
-The IDEF collection for LaTeX and TikZ. Part of the ModelTeX family of diagram packages (`modeltex-bpmn`, `modeltex-uml`, `modeltex-base`, ...); it builds on [modeltex-base](https://github.com/xexeo/ModelTeX-base) for nodes, links, routing (`straight`, `curved`, `hv`, `vh`), and label placement (`label pos`, `label at`, `label align`, `label rotate`).
+The IDEF collection for LaTeX and TikZ. Part of the ModelTeX family of diagram packages (`modeltex-bpmn`, `modeltex-uml`, `modeltex-base`, ...); it builds on [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) for nodes, links, routing (`straight`, `curved`, `hv`, `vh`), and label placement (`label pos`, `label at`, `label align`, `label rotate`).
 
 Status: v0.2.0. Complete support for **IDEF0** (function boxes, node numbers, ICOM arrows, call arrows, tunneled arrows, and orthogonal flows), **IDEF3** (UOBs, synchronous/asynchronous AND/OR/XOR junctions, precedence, relational and object-flow links, referents, and states), **IDEF5** (circle/oval kinds, individuals, labeled and boxed relations, subkind and part-of links, state transitions), and **IDEF1/IDEF1X** via `modeltex-er`.
 
-Web site: https://xexeo.github.io/ModelTeX-idef/
+Web site: https://xexeo.github.io/ModelTeX/idef/
 
 Every diagram has two languages: an **easy language** (short declarative commands) and a **TikZ language** (modular styles and primitives on which the easy language is built).
 

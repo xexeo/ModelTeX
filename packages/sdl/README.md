@@ -6,10 +6,10 @@
 
 LaTeX / TikZ package for **ITU-T Z.100 / Z.101 SDL/GR (Specification and Description Language — Graphical Representation)** process diagrams, built on `modeltex-base` (OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-sdl/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-sdl/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/sdl/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/sdl/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
-- **Repository:** https://github.com/xexeo/ModelTeX-sdl
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/sdl
 
 ## Features
 

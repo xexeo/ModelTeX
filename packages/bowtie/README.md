@@ -18,8 +18,8 @@ lualatex -halt-on-error modeltex-bowtie.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-bowtie/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-bowtie/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/bowtie/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/bowtie/pt/
 
 ## Author & License
 

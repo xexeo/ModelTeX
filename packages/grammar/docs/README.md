@@ -1,6 +1,6 @@
 # `docs/` — GitHub Pages Site for ModelTeX-grammar
 
-Published GitHub Pages site (`https://xexeo.github.io/ModelTeX-grammar/`), including:
+Published GitHub Pages site (`https://xexeo.github.io/ModelTeX/grammar/`), including:
 
 - `index.html` and `style.css` — English landing page following the standard ModelTeX web template.
 - `pt/` — Portuguese (PT-BR) landing page (see [`pt/README.md`](pt/README.md)).

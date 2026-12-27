@@ -6,7 +6,7 @@
 
 Gordijn & Akkermans **$e^3$-value** Business Value Networks for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-e3value/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/e3value/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

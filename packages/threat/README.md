@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Attack & Attack–Defense Trees** (Schneier 1999; Mauw & Oostdijk 2006; Kordy et al. 2014; Jhawar et al. 2015) and **STRIDE Trust-Boundary Diagrams** (Shostack 2014), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-threat/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-threat/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/threat/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/threat/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-threat
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/threat
 
 ## Features
 

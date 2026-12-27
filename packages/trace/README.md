@@ -21,8 +21,8 @@ lualatex -interaction=nonstopmode -halt-on-error modeltex-trace.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-trace/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-trace/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/trace/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/trace/pt/
 - Manual (PDF): [docs/manual.pdf](docs/manual.pdf)
 
 ## Author & License

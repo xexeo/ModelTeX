@@ -4,10 +4,10 @@
 
 # ModelTeX-navigation
 
-Site maps and screen-to-screen navigation diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG Diagram Definition 1.1).
+Site maps and screen-to-screen navigation diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG Diagram Definition 1.1).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-navigation/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-navigation/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/navigation/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/navigation/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

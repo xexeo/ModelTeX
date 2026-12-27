@@ -4,7 +4,7 @@
 
 # ModelTeX-ifml
 
-**OMG IFML 1.0** (*Interaction Flow Modeling Language*) and **WebML** (*Web Modeling Language*) diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG Diagram Definition 1.1).
+**OMG IFML 1.0** (*Interaction Flow Modeling Language*) and **WebML** (*Web Modeling Language*) diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG Diagram Definition 1.1).
 
 **Estado:** repositório de preparação.
 **Norma de referência:** [IFML 1.0](https://www.omg.org/spec/IFML/1.0).

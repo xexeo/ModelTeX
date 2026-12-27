@@ -6,9 +6,9 @@
 
 **Syntax / Railroad Diagrams (Wirth 1977 / EBNF / SQLite style) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family. Because syntax railroad diagrams are compositional recursive box-and-track trees rather than node-and-edge graphs, `grammardiagram` composes baseline-aligned TikZ boxes directly while reusing `modeltex-base` for `\ModelTeXDeclareStyle` / `\ModelTeXSetStyle` and `\diagramfit`.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-grammar/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-grammar/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-grammar/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/grammar/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/grammar/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/grammar/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

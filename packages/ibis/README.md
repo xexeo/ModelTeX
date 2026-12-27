@@ -6,9 +6,9 @@
 
 **IBIS, gIBIS, Compendium & QOC Design Rationale Diagrams (Kunz & Rittel 1970; Conklin & Begeman 1988; MacLean et al. 1991) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-ibis/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-ibis/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-ibis/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/ibis/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/ibis/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/ibis/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

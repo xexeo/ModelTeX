@@ -30,7 +30,7 @@ disponível para desenho imediato.
 
 ## Instalação e uso
 
-Coloque [modeltex-sdmn.sty](modeltex-sdmn.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX-base/blob/main/modeltex-base.sty) e `modeltex-basic.sty` no projeto ou na sua árvore TeX. A dependência usada na validação foi o **ModelTeX-base 0.6.4**.
+Coloque [modeltex-sdmn.sty](modeltex-sdmn.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX/blob/main/packages/base/modeltex-base.sty) e `modeltex-basic.sty` no projeto ou na sua árvore TeX. A dependência usada na validação foi o **ModelTeX-base 0.6.4**.
 
     \usepackage{modeltex-sdmn}
 

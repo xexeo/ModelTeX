@@ -6,9 +6,9 @@
 
 **Machinations game economy diagrams (Dormans 2012; Adams & Dormans 2012) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-machinations/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-machinations/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-machinations/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/machinations/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/machinations/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/machinations/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

@@ -18,8 +18,8 @@ lualatex -halt-on-error modeltex-eventstorming.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-eventstorming/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-eventstorming/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/eventstorming/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/eventstorming/pt/
 
 ## Author & License
 

@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Probabilistic Graphical Models (PGMs)** — **Bayesian Networks (DAGs)**, **Markov Random Fields**, **Factor Graphs**, and **Nested Plate Notation** (Koller & Friedman, 2009; Buntine, 1994; Kschischang, Frey & Loeliger, 2001) — built on `modeltex-base` (`v0.6.5+`, OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-bayes/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-bayes/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/bayes/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/bayes/pt/
 - **Manual:** [docs/manual.pdf](docs/manual.pdf)
 - **Examples:** [examples/](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-bayes
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/bayes
 
 ## Quick Start
 

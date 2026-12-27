@@ -1,10 +1,10 @@
 # modeltex-archimate
 
-**Complete Open Group ArchiMate 3.2 Enterprise Architecture diagrams in LaTeX and TikZ**, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base).
+**Complete Open Group ArchiMate 3.2 Enterprise Architecture diagrams in LaTeX and TikZ**, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base).
 
 - **Version:** `1.0.0` (Complete ArchiMate 3.2 Specification)
 - **Author:** Geraldo Xexéo (Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro)
-- **Website & Live Gallery:** [xexeo.github.io/ModelTeX-archimate](https://xexeo.github.io/ModelTeX-archimate/) ([Português](https://xexeo.github.io/ModelTeX-archimate/pt/))
+- **Website & Live Gallery:** [xexeo.github.io/ModelTeX-archimate](https://xexeo.github.io/ModelTeX/archimate/) ([Português](https://xexeo.github.io/ModelTeX/archimate/pt/))
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **License:** LPPL 1.3c
 

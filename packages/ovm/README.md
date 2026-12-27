@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Orthogonal Variability Models (OVM)** following **Pohl, Böckle & van der Linden (2005)** and **ISO/IEC 26550:2015** (mandatory/optional Variation Point triangles, Variant rectangles, dashed base-artifact nodes with dotted traceability links, mandatory/optional/alternative `[min..max]` dependencies, `requires`/`excludes` constraints, and print-ready `[monochrome]` output), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1). Complements `ModelTeX-feature`.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-ovm/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-ovm/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/ovm/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/ovm/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-ovm
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/ovm
 
 ## Build & Verify
 

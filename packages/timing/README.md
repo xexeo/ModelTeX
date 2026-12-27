@@ -21,8 +21,8 @@ lualatex -interaction=nonstopmode -halt-on-error modeltex-timing.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-timing/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-timing/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/timing/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/timing/pt/
 - Manual (PDF): [docs/manual.pdf](docs/manual.pdf)
 
 ## Author & License

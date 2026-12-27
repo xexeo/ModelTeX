@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Checkland Soft Systems Methodology (SSM) Conceptual Activity Models** (Checkland 1981, 2000; Checkland & Scholes 1990; Checkland & Poulter 2006) — numbered purposeful activity bubbles, logical dependency arrows, operational system boundaries, nested 3E/5E monitoring-and-control subsystems, and pure black-and-white `[monochrome]` print output. Informal Rich Pictures lie outside the package scope.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-ssm/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-ssm/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/ssm/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/ssm/pt/
 - **Reference manual:** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-ssm
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/ssm
 
 ## Quick Start
 

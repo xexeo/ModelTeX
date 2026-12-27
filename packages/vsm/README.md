@@ -26,8 +26,8 @@ lualatex -interaction=nonstopmode -halt-on-error modeltex-vsm.dtx
 
 ## Documentation & Examples
 
-- Website (EN): https://xexeo.github.io/ModelTeX-vsm/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-vsm/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/vsm/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/vsm/pt/
 - Reference Manual: [`docs/manual.pdf`](docs/manual.pdf)
 - Standalone Examples: [`examples/`](examples/) (`ex-current.tex`, `ex-future.tex`, `ex-monochrome.tex`)
 

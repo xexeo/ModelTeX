@@ -10,7 +10,7 @@ A single model generates Kimball stars, snowflakes, fact constellations, bus mat
 
 BEAM* hierarchy charts use level ticks and alternate rollup paths. Event matrices group workshop details by question and distinguish creation, reference, ownership, and interest. The order table shows verbs and prepositions, a separate question and code row, and a closing double rule.
 
-The examples adapt the customer-order and joint-account cases in Geraldo Xexéo's *Data Warehouse*. The [manual](docs/manual.pdf), [English site](https://xexeo.github.io/ModelTeX-dimensional/), and [Brazilian Portuguese site](https://xexeo.github.io/ModelTeX-dimensional/pt/) show the compiled views. The BEAM* codes and story themes follow the [authors' reference card](https://modelstorming.com/s/BEAM_Reference_Card.pdf), with localized codes retained as written.
+The examples adapt the customer-order and joint-account cases in Geraldo Xexéo's *Data Warehouse*. The [manual](docs/manual.pdf), [English site](https://xexeo.github.io/ModelTeX/dimensional/), and [Brazilian Portuguese site](https://xexeo.github.io/ModelTeX/dimensional/pt/) show the compiled views. The BEAM* codes and story themes follow the [authors' reference card](https://modelstorming.com/s/BEAM_Reference_Card.pdf), with localized codes retained as written.
 
 ## OLAP cubes (v0.2.0)
 

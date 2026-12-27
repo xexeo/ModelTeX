@@ -18,8 +18,8 @@ pdflatex -halt-on-error modeltex-serviceblueprint.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-serviceblueprint/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-serviceblueprint/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/serviceblueprint/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/serviceblueprint/pt/
 
 ## Author & License
 

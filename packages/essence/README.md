@@ -7,7 +7,7 @@ Alphas, work products, activities, activity spaces, competencies, states, practi
 **Status:** v0.2.0. Symbols follow the notation of the standard; the kernel catalogue, interchange and advanced card layouts are still planned.
 **Reference:** [OMG Essence 1.2, clause 9](https://www.omg.org/spec/Essence/1.2).
 **Engines:** pdfLaTeX and LuaLaTeX.
-**Depends on:** [modeltex-base](https://github.com/xexeo/ModelTeX-base).
+**Depends on:** [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base).
 
 ## Example
 
@@ -61,7 +61,7 @@ Source files are in `examples/`:
 
 ## Build and install
 
-Install [modeltex-base](https://github.com/xexeo/ModelTeX-base) first.
+Install [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) first.
 
 ```sh
 pdflatex modeltex-essence.ins          # generates the package
@@ -71,7 +71,7 @@ pdflatex examples/demo.tex             # run the example from the package root
 
 ## Links
 
-- Documentation: https://xexeo.github.io/ModelTeX-essence/
+- Documentation: https://xexeo.github.io/ModelTeX/essence/
 - ModelTeX hub: https://github.com/xexeo/ModelTeX
 
 ## Declaration of AI use

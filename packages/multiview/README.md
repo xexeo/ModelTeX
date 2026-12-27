@@ -2,9 +2,9 @@
 
 # ModelTeX-multiview
 
-**Version 0.1.0** — reusable diagram occurrences, evolving views, manually placed panels, correspondence links and snapshot comparisons. An optional extension of [ModelTeX-base](https://github.com/xexeo/ModelTeX-base) (0.8.1 or later). No notation package requires Multiview; no automatic graph layout.
+**Version 0.1.0** — reusable diagram occurrences, evolving views, manually placed panels, correspondence links and snapshot comparisons. An optional extension of [ModelTeX-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (0.8.1 or later). No notation package requires Multiview; no automatic graph layout.
 
-[English](https://xexeo.github.io/ModelTeX-multiview/) · [Português](https://xexeo.github.io/ModelTeX-multiview/pt/) · [Manual (PDF)](docs/manual.pdf) · [Verification](VERIFICATION.md)
+[English](https://xexeo.github.io/ModelTeX/multiview/) · [Português](https://xexeo.github.io/ModelTeX/multiview/pt/) · [Manual (PDF)](docs/manual.pdf) · [Verification](VERIFICATION.md)
 
 ## Example
 

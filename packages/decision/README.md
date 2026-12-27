@@ -4,10 +4,10 @@
 
 **Decision Trees (Raiffa, 1968) & Influence Diagrams (Howard & Matheson, 1984/2005) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core. Distinct from OMG DMN (`ModelTeX-dmn`).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-decision/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-decision/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-decision/manual.pdf
-- **Repository:** https://github.com/xexeo/ModelTeX-decision
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/decision/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/decision/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/decision/manual.pdf
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/decision
 - **Version:** `0.1.0`
 
 ## Features

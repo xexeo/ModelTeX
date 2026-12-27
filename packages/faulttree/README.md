@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Fault Tree Analysis (FTA)** following **IEC 61025:2006** and the **NASA / NRC Fault Tree Handbooks**, built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-faulttree/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-faulttree/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/faulttree/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/faulttree/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-faulttree
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/faulttree
 
 ## Features
 

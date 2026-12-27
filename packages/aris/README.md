@@ -2,11 +2,11 @@
 
 # modeltex-aris - ARIS / EPC and eEPC diagrams with TikZ
 
-Event-driven Process Chains (EPC), Extended EPCs (eEPC), process interfaces, value-added chains, and ARIS House views. Part of the ModelTeX family of diagram packages (`modeltex-bpmn`, `modeltex-uml`, `modeltex-base`, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX-base) for shared nodes, links, routing (`straight`, `curved`, `hv`, `vh`), anchors (`id.west`), and label keys (`label pos`, `label at`, `label align`, `label rotate`).
+Event-driven Process Chains (EPC), Extended EPCs (eEPC), process interfaces, value-added chains, and ARIS House views. Part of the ModelTeX family of diagram packages (`modeltex-bpmn`, `modeltex-uml`, `modeltex-base`, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) for shared nodes, links, routing (`straight`, `curved`, `hv`, `vh`), anchors (`id.west`), and label keys (`label pos`, `label at`, `label align`, `label rotate`).
 
 Status: **v0.2.0**. Complete EPC and eEPC support: hexagonal events, rounded green functions, circular logical connectors (`AND` ∧, `OR` ∨, `XOR` ×), pentagonal process interfaces, yellow oval organizational units with vertical bar, blue double-bordered IT/application systems, beige information objects, wavy-bottom documents, business goals, value-added chain chevrons, and the five-view ARIS House.
 
-Web site: https://xexeo.github.io/ModelTeX-aris/
+Web site: https://xexeo.github.io/ModelTeX/aris/
 
 Manual: [docs/manual.pdf](docs/manual.pdf)
 

@@ -4,10 +4,10 @@
 
 # ModelTeX-pipeline
 
-Processor **pipeline timing diagrams** (`IF/ID/EX/MEM/WB`, stall bubbles, branch flushes, data forwarding, superscalar issue) and **pipelined datapath diagrams** (`IF/ID`, `ID/EX`, `EX/MEM`, `MEM/WB` stage registers) in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1).
+Processor **pipeline timing diagrams** (`IF/ID/EX/MEM/WB`, stall bubbles, branch flushes, data forwarding, superscalar issue) and **pipelined datapath diagrams** (`IF/ID`, `ID/EX`, `EX/MEM`, `MEM/WB` stage registers) in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-pipeline/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-pipeline/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/pipeline/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/pipeline/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

@@ -6,9 +6,9 @@
 
 **Nassi–Shneiderman structograms (DIN 66261) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family. Because a structogram is a recursive top-down tiled layout rather than a node-and-edge graph, `nassidiagram` renders directly on `tikzpicture` while reusing `modeltex-base` for the shared `DG::Style` registry (`\ModelTeXDeclareStyle` / `\ModelTeXSetStyle`) and `\diagramfit`.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-nassi/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-nassi/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-nassi/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/nassi/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/nassi/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/nassi/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

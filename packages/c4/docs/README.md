@@ -1,6 +1,6 @@
 # `docs/` — GitHub Pages Site for ModelTeX-c4
 
-Published GitHub Pages site (`https://xexeo.github.io/ModelTeX-c4/`), including:
+Published GitHub Pages site (`https://xexeo.github.io/ModelTeX/c4/`), including:
 
 - `index.html` and `style.css` — English landing page following the standard ModelTeX web template.
 - `pt/` — Portuguese (PT-BR) landing page (see [`pt/README.md`](pt/README.md)).

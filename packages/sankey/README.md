@@ -14,8 +14,8 @@
 
 ## Documentation
 
-- [Website (EN)](https://xexeo.github.io/ModelTeX-sankey/)
-- [Website (PT-BR)](https://xexeo.github.io/ModelTeX-sankey/pt/)
+- [Website (EN)](https://xexeo.github.io/ModelTeX/sankey/)
+- [Website (PT-BR)](https://xexeo.github.io/ModelTeX/sankey/pt/)
 - [PDF manual](docs/manual.pdf)
 - [Examples](examples/)
 

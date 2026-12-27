@@ -6,7 +6,7 @@
 
 Domain-Driven Design (**DDD**) Strategic **Context Maps** (Eric Evans / Vaughn Vernon / Context Mapper) for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-contextmap/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/contextmap/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

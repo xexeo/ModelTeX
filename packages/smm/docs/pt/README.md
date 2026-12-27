@@ -1,3 +1,3 @@
-# Documentação em Português — ModelTeX-smm
+# DocumentaÃ§Ã£o em PortuguÃªs â€” ModelTeX-smm
 
-Versão em português da página de documentação do pacote `modeltex-smm`.
+VersÃ£o em portuguÃªs da pÃ¡gina de documentaÃ§Ã£o do pacote `modeltex-smm`.

@@ -4,10 +4,10 @@
 
 # ModelTeX-ishikawa
 
-**Ishikawa** (*Fishbone / Cause-and-Effect*) quality diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1).
+**Ishikawa** (*Fishbone / Cause-and-Effect*) quality diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-ishikawa/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-ishikawa/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/ishikawa/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/ishikawa/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

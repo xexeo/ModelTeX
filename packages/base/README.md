@@ -2,7 +2,7 @@
 
 # modeltex-base
 
-Common core of the ModelTeX family of LaTeX diagram packages ([modeltex-bpmn](https://github.com/xexeo/ModelTeX-bpmn), [modeltex-uml](https://github.com/xexeo/ModelTeX-uml), [modeltex-er](https://github.com/xexeo/ModelTeX-er), modeltex-dfd, modeltex-idef, modeltex-pertcpm, modeltex-aris, modeltex-organogram, modeltex-archimate).
+Common core of the ModelTeX family of LaTeX diagram packages ([modeltex-bpmn](https://github.com/xexeo/ModelTeX/tree/main/packages/bpmn), [modeltex-uml](https://github.com/xexeo/ModelTeX/tree/main/packages/uml), [modeltex-er](https://github.com/xexeo/ModelTeX/tree/main/packages/er), modeltex-dfd, modeltex-idef, modeltex-pertcpm, modeltex-aris, modeltex-organogram, modeltex-archimate).
 
 The core supports declared diagram views alongside the existing immediate TikZ helpers. The general-purpose authoring package `modeltex-basic` is generated from the same literate source.
 

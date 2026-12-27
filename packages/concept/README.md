@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Concept Maps** following **Novak, Gowin, and Kahle (1984)** and **IHMC CmapTools** (focus questions, hierarchical concept nodes, borderless propositional linking phrases, domain clusters, undirected links, and dashed curved cross-links), built on `modeltex-base` (`v0.6.5+`, OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-concept/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-concept/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/concept/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/concept/pt/
 - **Manual:** [docs/manual.pdf](docs/manual.pdf)
 - **Examples:** [examples/](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-concept
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/concept
 
 ## Quick Start
 

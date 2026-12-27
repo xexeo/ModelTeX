@@ -4,11 +4,11 @@
 
 PERT and CPM project scheduling diagrams in both **Activity-on-Node / Precedence Diagram Method (AON/PDM)** and **Activity-on-Arrow (AOA)** notations, with automatic forward/backward pass computation, total slack, milestones, PDM dependencies (`FS`, `SS`, `FF`, `SF` with lags), and critical path highlighting.
 
-Part of the ModelTeX family of diagram packages; built on [modeltex-base](https://github.com/xexeo/ModelTeX-base) for shared node/link macros, routing (`straight`, `curved`, `hv`, `vh`), and arrow-label positioning (`label pos`, `label at`, `label align`, `label rotate`).
+Part of the ModelTeX family of diagram packages; built on [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) for shared node/link macros, routing (`straight`, `curved`, `hv`, `vh`), and arrow-label positioning (`label pos`, `label at`, `label align`, `label rotate`).
 
 Version: **v0.2.0** (2026-12-19)
 
-Web site & manual: https://xexeo.github.io/ModelTeX-pertcpm/
+Web site & manual: https://xexeo.github.io/ModelTeX/pertcpm/
 
 Every diagram supports two layers: an **easy language** (`pertnet`, `pertaoa`) for concise declarative modeling and a **TikZ language** (`pert box`, `pert box 6`, `pert milestone`, `pert event`, `pert critical`, `pert dummy`, etc.) for full visual control.
 

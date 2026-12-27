@@ -6,9 +6,9 @@
 
 **FODA Feature Models (Kang et al. 1990; FeatureIDE, Thüm et al. 2014) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-feature/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-feature/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-feature/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/feature/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/feature/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/feature/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

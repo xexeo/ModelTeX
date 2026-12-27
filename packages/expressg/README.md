@@ -6,7 +6,7 @@
 
 ISO 10303-11 (STEP) **EXPRESS-G** graphical data modeling diagrams for LaTeX, built on `modeltex-base` and TikZ.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-expressg/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/expressg/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

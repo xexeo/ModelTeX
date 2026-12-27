@@ -4,10 +4,10 @@
 
 # ModelTeX-uaf
 
-**OMG Unified Architecture Framework (UAF 1.2)**, **DoDAF 2.02** (including **OV-1 High-Level Operational Concept Graphic**), and **NATO Architecture Framework (NAF v4)** diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1).
+**OMG Unified Architecture Framework (UAF 1.2)**, **DoDAF 2.02** (including **OV-1 High-Level Operational Concept Graphic**), and **NATO Architecture Framework (NAF v4)** diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-uaf/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-uaf/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/uaf/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/uaf/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

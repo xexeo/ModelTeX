@@ -6,7 +6,7 @@
 
 **IEC 61499** Distributed Function Block Networks and Execution Control Charts (ECC) for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-iec61499/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/iec61499/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

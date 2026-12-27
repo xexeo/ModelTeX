@@ -6,7 +6,7 @@ Business ends, means, influencers, assessments and labelled relationships. Part 
 
 **Status:** v0.2.0 — visual convention by category, named metamodel relations, SWOT and complete manual; not a full conformance claim.
 **Reference:** [OMG BMM 1.1](https://www.omg.org/spec/BMM/1.1).
-**Documentation:** [xexeo.github.io/ModelTeX-bmm](https://xexeo.github.io/ModelTeX-bmm/) (also in [Português](https://xexeo.github.io/ModelTeX-bmm/pt/)) · Family hub: [ModelTeX](https://github.com/xexeo/ModelTeX).
+**Documentation:** [xexeo.github.io/ModelTeX-bmm](https://xexeo.github.io/ModelTeX/bmm/) (also in [Português](https://xexeo.github.io/ModelTeX/bmm/pt/)) · Family hub: [ModelTeX](https://github.com/xexeo/ModelTeX).
 
 ## Example
 
@@ -102,7 +102,7 @@ Relation commands accept placement options such as `[label pos=e]`.
 
 ## Build and install
 
-Install [modeltex-base](https://github.com/xexeo/ModelTeX-base) first.
+Install [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) first.
 Run `pdflatex modeltex-bmm.ins` to generate the package.
 Compile the manual using `pdflatex modeltex-bmm.dtx` or `lualatex modeltex-bmm.dtx`. Run the example from the package root with `pdflatex examples/demo.tex`.
 

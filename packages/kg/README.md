@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Knowledge Graphs** in two canonical profiles — **W3C RDF 1.1 / RDF-star (RDF 1.2)** (IRI ovals, typed/language-tagged literal boxes, blank nodes, Named Graphs, and quoted-triple annotations) and **Labeled Property Graphs (LPG / Neo4j Arrows / ISO/IEC 39075 GQL)** (two-compartment `:Label` cards with `{key: value}` node and edge properties) — built on `modeltex-base` (`v0.6.5+`, OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-kg/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-kg/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/kg/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/kg/pt/
 - **Manual:** [docs/manual.pdf](docs/manual.pdf)
 - **Examples:** [examples/](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-kg
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/kg
 
 ## Quick Start
 

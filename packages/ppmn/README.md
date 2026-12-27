@@ -22,7 +22,7 @@ A entrada liga a entidade à ocorrência na direção em que os dados fluem. A d
 
 ## Instalação e uso
 
-Coloque [modeltex-ppmn.sty](modeltex-ppmn.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX-base/blob/main/modeltex-base.sty) ao lado do documento ou na sua árvore TeX. A versão de ModelTeX-base usada na verificação foi a **0.4.1**.
+Coloque [modeltex-ppmn.sty](modeltex-ppmn.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX/blob/main/packages/base/modeltex-base.sty) ao lado do documento ou na sua árvore TeX. A versão de ModelTeX-base usada na verificação foi a **0.4.1**.
 
 Carregue o pacote com \usepackage{modeltex-ppmn}. Este trecho declara uma fonte, uma ocorrência e sua saída.
 

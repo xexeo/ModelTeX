@@ -2,11 +2,11 @@
 
 # modeltex-er - Entity-relationship diagrams with TikZ
 
-Chen, crow's foot, UML and IDEF1X notations from one description. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX-base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
+Chen, crow's foot, UML and IDEF1X notations from one description. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
 
 Status: version 0.3.0 (icons, n-ary relationships, IDEF1X cardinalities, total participation, ISA).
 
-Web site: https://xexeo.github.io/ModelTeX-er/
+Web site: https://xexeo.github.io/ModelTeX/er/
 
 Every diagram has two languages: an **easy language** (short commands) and a **TikZ language** (styles and macros on which the easy one is built).
 

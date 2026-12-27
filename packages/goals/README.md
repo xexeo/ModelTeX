@@ -6,10 +6,10 @@
 
 LaTeX / TikZ package for **Goal-Oriented Requirements Engineering (GORE)** — **iStar 2.0**, **ITU-T Z.151 GRL**, and **KAOS** goal models (actors, roles, agents, dashed actor boundaries, goals, cloud softgoals/qualities, hexagon tasks, resources, beliefs, AND/OR refinements, contribution badges, `—D→` social dependencies, and KAOS goals, requirements, obstacles, agents, operations, and refinement junctions) — built natively on `modeltex-base` (OMG Diagram Definition 1.1), with built-in pure black-and-white `[monochrome]` output.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-goals/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-goals/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/goals/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/goals/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
-- **Repository:** https://github.com/xexeo/ModelTeX-goals
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/goals
 
 ## Build and Verify
 

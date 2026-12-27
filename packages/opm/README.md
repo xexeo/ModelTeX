@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Object-Process Methodology (OPM / ISO 19450)** diagrams (Dori 2002, 2016), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-opm/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-opm/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/opm/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/opm/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-opm
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/opm
 
 ## Features
 

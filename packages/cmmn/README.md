@@ -4,10 +4,10 @@
 
 > **Status:** Released (`v0.1.0`) — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family.
 
-LaTeX / TikZ package for **OMG Case Management Model and Notation (CMMN 1.1)** diagrams — cases (`\CMMNCase`), expanded and collapsed stages (`\CMMNStage`, `\CMMNCollapsedStage`), tasks (`\CMMNTask`, including `discretionary`), milestones (`\CMMNMilestone`), event listeners (`\CMMNEvent`), case file items (`\CMMNCaseFileItem`), entry and exit criteria (`\CMMNEntry`, `\CMMNExit`), OnPart connectors (`\CMMNOnPart`), and associations (`\CMMNAssociation`) — built natively on [ModelTeX-base](https://github.com/xexeo/ModelTeX-base) (OMG Diagram Definition 1.1), with built-in pure black-and-white `[monochrome]` output.
+LaTeX / TikZ package for **OMG Case Management Model and Notation (CMMN 1.1)** diagrams — cases (`\CMMNCase`), expanded and collapsed stages (`\CMMNStage`, `\CMMNCollapsedStage`), tasks (`\CMMNTask`, including `discretionary`), milestones (`\CMMNMilestone`), event listeners (`\CMMNEvent`), case file items (`\CMMNCaseFileItem`), entry and exit criteria (`\CMMNEntry`, `\CMMNExit`), OnPart connectors (`\CMMNOnPart`), and associations (`\CMMNAssociation`) — built natively on [ModelTeX-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG Diagram Definition 1.1), with built-in pure black-and-white `[monochrome]` output.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-cmmn/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-cmmn/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/cmmn/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/cmmn/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
 - **Norma de referência:** [OMG CMMN 1.1](https://www.omg.org/spec/CMMN/1.1/) · [OMG DD 1.1](https://www.omg.org/spec/DD/1.1/)

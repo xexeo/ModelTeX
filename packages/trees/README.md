@@ -6,10 +6,10 @@
 
 LaTeX / TikZ package for **Data Structure & Algorithm Trees** (BST, AVL with balance-factor/height badges, Red-Black Trees with monochrome-safe double-ring encoding, `NIL` sentinels, rotation subtrees, multi-key B-Trees with indexed child pointers, Binary Heaps with synchronized 1-indexed arrays, and Tries with terminal double-circles), built on `modeltex-base` (v0.6.5+, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-trees/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-trees/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/trees/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/trees/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
-- **Repository:** https://github.com/xexeo/ModelTeX-trees
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/trees
 
 ## Build & Verify
 

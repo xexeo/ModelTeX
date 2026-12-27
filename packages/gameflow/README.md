@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Game Design Loops, Progression Maps, and Game State / Screen Flows** (core and meta gameplay loops, hubs, levels, unlock gates, boss milestones, and UI screen transitions), built natively on `modeltex-base` (`v0.6.5+`, OMG Diagram Definition 1.1). Strictly distinct from `modeltex-machinations` (internal token economies) and `modeltex-fluxogram` (ISO 5807 algorithmic flowcharts).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-gameflow/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-gameflow/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/gameflow/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/gameflow/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-gameflow
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/gameflow
 
 ## Vocabulary (`v0.1.0`)
 

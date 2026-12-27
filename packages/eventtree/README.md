@@ -28,8 +28,8 @@ sh scripts/build.sh              # tests, examples, manual (both engines)
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-eventtree/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-eventtree/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/eventtree/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/eventtree/pt/
 
 ## Author & License
 

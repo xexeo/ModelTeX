@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Hasse Diagrams** of partially ordered sets (posets), lattices, and Boolean algebras (Davey & Priestley, *Introduction to Lattices and Order*; Grätzer, *Lattice Theory: Foundation*; Stanley, *Enumerative Combinatorics*), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-hasse/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-hasse/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/hasse/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/hasse/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-hasse
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/hasse
 
 ## Features
 

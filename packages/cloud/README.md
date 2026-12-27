@@ -6,8 +6,8 @@
 
 **Network Topology & Cloud Architecture Diagrams (Cisco/Network, AWS, Google Cloud, Microsoft Azure, Kubernetes)** in LaTeX/TikZ, built on top of **ModelTeX-base** (OMG Diagram Definition 1.1).
 
-- **Documentation & Live Gallery (EN):** https://xexeo.github.io/ModelTeX-cloud/
-- **Documentação e Galeria (PT-BR):** https://xexeo.github.io/ModelTeX-cloud/pt/
+- **Documentation & Live Gallery (EN):** https://xexeo.github.io/ModelTeX/cloud/
+- **Documentação e Galeria (PT-BR):** https://xexeo.github.io/ModelTeX/cloud/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Family Hub:** https://xexeo.github.io/ModelTeX/
 

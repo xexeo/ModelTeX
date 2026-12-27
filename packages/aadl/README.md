@@ -4,10 +4,10 @@
 
 # ModelTeX-aadl
 
-**SAE AS5506 AADL** (*Architecture Analysis & Design Language*) graphical notation in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1).
+**SAE AS5506 AADL** (*Architecture Analysis & Design Language*) graphical notation in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-aadl/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-aadl/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/aadl/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/aadl/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

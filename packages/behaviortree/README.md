@@ -6,8 +6,8 @@
 
 **Behavior Trees for Robotics and Game AI** (Colledanchise & Ögren, 2018, DOI `10.1201/9780429489105`) in LaTeX & TikZ on top of `modeltex-base` (OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-behaviortree/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-behaviortree/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/behaviortree/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/behaviortree/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **Version:** `0.1.0` (Released, dual-engine verified on `pdfLaTeX` and `LuaLaTeX`)
 - **Author:** Geraldo Xexéo — Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro

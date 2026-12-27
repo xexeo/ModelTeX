@@ -18,8 +18,8 @@ pdflatex -halt-on-error modeltex-wardley.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-wardley/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-wardley/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/wardley/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/wardley/pt/
 
 ## Author & License
 

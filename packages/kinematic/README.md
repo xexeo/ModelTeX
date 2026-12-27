@@ -6,7 +6,7 @@
 
 **ISO 3952** Kinematic Diagrams and Planar/Spatial Mechanisms for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-kinematic/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/kinematic/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

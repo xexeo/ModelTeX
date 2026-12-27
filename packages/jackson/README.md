@@ -6,9 +6,9 @@
 
 **Jackson Structured Programming (JSP, 1975) and Jackson System Development (JSD, 1983) diagrams for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-jackson/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-jackson/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-jackson/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/jackson/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/jackson/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/jackson/manual.pdf
 - **Version:** `0.2.0`
 
 ## Features Across All 4 Jackson Diagram Families

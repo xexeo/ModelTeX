@@ -6,7 +6,7 @@
 
 Alur–Dill (1994) and **UPPAAL Timed Automata** for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-timedautomata/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/timedautomata/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

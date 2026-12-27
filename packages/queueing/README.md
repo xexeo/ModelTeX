@@ -6,10 +6,10 @@
 
 LaTeX / TikZ package for **Queueing Systems & Queueing Network Diagrams** (Kendall, 1953; Jackson, 1957; Kleinrock, 1975–1976) — open-left slotted buffers, single- and multi-server centers ($M/M/1$, $M/M/c$), composite stations, infinite-server delay centers ($M/G/\infty$), arrival sources, departure sinks, fork/join synchronization bars, and probabilistic routing flows — built on `modeltex-base` (OMG Diagram Definition 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-queueing/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-queueing/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/queueing/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/queueing/pt/
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
-- **Repository:** https://github.com/xexeo/ModelTeX-queueing
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/queueing
 
 ## Features
 

@@ -1,3 +1,3 @@
-# Documentação em Português — ModelTeX-sacm
+# DocumentaÃ§Ã£o em PortuguÃªs â€” ModelTeX-sacm
 
-Versão em português da página de documentação do pacote `modeltex-sacm`.
+VersÃ£o em portuguÃªs da pÃ¡gina de documentaÃ§Ã£o do pacote `modeltex-sacm`.

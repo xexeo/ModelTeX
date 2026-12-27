@@ -4,10 +4,10 @@
 
 # ModelTeX-datastructures
 
-Classic computer-science **data structure diagrams** (arrays, singly and doubly linked lists, hash tables with chaining, stacks, queues, and pointer-cursor invariants) in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) and complementing [`ModelTeX-trees`](https://github.com/xexeo/ModelTeX-trees).
+Classic computer-science **data structure diagrams** (arrays, singly and doubly linked lists, hash tables with chaining, stacks, queues, and pointer-cursor invariants) in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) and complementing [`ModelTeX-trees`](https://github.com/xexeo/ModelTeX/tree/main/packages/trees).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-datastructures/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-datastructures/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/datastructures/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/datastructures/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

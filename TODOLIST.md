@@ -59,7 +59,7 @@ A especificação de 27/12/2026 contém os contratos, validações, exemplos e r
 
 ## Notas do ModelTeX-dimensional
 
-O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/) implementa vistas de Kimball, BEAM* e DFM sobre um modelo comum.
+O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX/dimensional/pt/) implementa vistas de Kimball, BEAM* e DFM sobre um modelo comum.
 
 **Uso nos livros do autor:** o livro de Data Warehouse (`MaterialEducacional/LivroDataWarehouse.pdf`) usa o Modelo Estrela de Kimball e o método BEAM*. Partir das notações e exemplos dele.
 
@@ -93,9 +93,9 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 ## Em seguida (itens 8 a 14 — concluídos)
 
 Todos os itens 12–14 foram concluídos e publicados em v0.1.0:
-- ~~12. `modeltex-ifml`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX-ifml/
-- ~~13. `modeltex-navigation`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX-navigation/
-- ~~14. `modeltex-uaf`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX-uaf/
+- ~~12. `modeltex-ifml`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX/ifml/
+- ~~13. `modeltex-navigation`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX/navigation/
+- ~~14. `modeltex-uaf`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX/uaf/
 
 ## Backlog priorizado (itens 16 a 35 — concluídos)
 
@@ -103,24 +103,24 @@ Todos os itens 16–35 do backlog priorizado foram concluídos, verificados em p
 
 | Ordem | Pacote | Versão | Site |
 |---:|---|---|---|
-| 16 | `modeltex-rbd` | v0.1.0 | https://xexeo.github.io/ModelTeX-rbd/ |
-| 18 | `modeltex-aadl` | v0.1.0 | https://xexeo.github.io/ModelTeX-aadl/ |
-| 19 | `modeltex-usecasemap` | v0.1.0 | https://xexeo.github.io/ModelTeX-usecasemap/ |
-| 20 | `modeltex-stpa` | v0.1.0 | https://xexeo.github.io/ModelTeX-stpa/ |
-| 21 | `modeltex-ishikawa` | v0.1.0 | https://xexeo.github.io/ModelTeX-ishikawa/ |
-| 22 | `modeltex-datastructures` | v0.1.0 | https://xexeo.github.io/ModelTeX-datastructures/ |
-| 23 | `modeltex-pipeline` | v0.1.0 | https://xexeo.github.io/ModelTeX-pipeline/ |
-| 24 | `modeltex-expressg` | v0.1.0 | https://xexeo.github.io/ModelTeX-expressg/ |
-| 25 | `modeltex-yang` | v0.1.0 | https://xexeo.github.io/ModelTeX-yang/ |
-| 26 | `modeltex-iec61499` | v0.1.0 | https://xexeo.github.io/ModelTeX-iec61499/ |
-| 27 | `modeltex-kinematic` | v0.1.0 | https://xexeo.github.io/ModelTeX-kinematic/ |
-| 28 | `modeltex-ffbd` | v0.1.0 | https://xexeo.github.io/ModelTeX-ffbd/ |
-| 29 | `modeltex-contextmap` | v0.1.0 | https://xexeo.github.io/ModelTeX-contextmap/ |
-| 30 | `modeltex-timedautomata` | v0.1.0 | https://xexeo.github.io/ModelTeX-timedautomata/ |
-| 32 | `modeltex-taskmodels` | v0.1.0 | https://xexeo.github.io/ModelTeX-taskmodels/ |
-| 33 | `modeltex-fram` | v0.1.0 | https://xexeo.github.io/ModelTeX-fram/ |
-| 34 | `modeltex-demo` | v0.1.0 | https://xexeo.github.io/ModelTeX-demo/ |
-| 35 | `modeltex-e3value` | v0.1.0 | https://xexeo.github.io/ModelTeX-e3value/ |
+| 16 | `modeltex-rbd` | v0.1.0 | https://xexeo.github.io/ModelTeX/rbd/ |
+| 18 | `modeltex-aadl` | v0.1.0 | https://xexeo.github.io/ModelTeX/aadl/ |
+| 19 | `modeltex-usecasemap` | v0.1.0 | https://xexeo.github.io/ModelTeX/usecasemap/ |
+| 20 | `modeltex-stpa` | v0.1.0 | https://xexeo.github.io/ModelTeX/stpa/ |
+| 21 | `modeltex-ishikawa` | v0.1.0 | https://xexeo.github.io/ModelTeX/ishikawa/ |
+| 22 | `modeltex-datastructures` | v0.1.0 | https://xexeo.github.io/ModelTeX/datastructures/ |
+| 23 | `modeltex-pipeline` | v0.1.0 | https://xexeo.github.io/ModelTeX/pipeline/ |
+| 24 | `modeltex-expressg` | v0.1.0 | https://xexeo.github.io/ModelTeX/expressg/ |
+| 25 | `modeltex-yang` | v0.1.0 | https://xexeo.github.io/ModelTeX/yang/ |
+| 26 | `modeltex-iec61499` | v0.1.0 | https://xexeo.github.io/ModelTeX/iec61499/ |
+| 27 | `modeltex-kinematic` | v0.1.0 | https://xexeo.github.io/ModelTeX/kinematic/ |
+| 28 | `modeltex-ffbd` | v0.1.0 | https://xexeo.github.io/ModelTeX/ffbd/ |
+| 29 | `modeltex-contextmap` | v0.1.0 | https://xexeo.github.io/ModelTeX/contextmap/ |
+| 30 | `modeltex-timedautomata` | v0.1.0 | https://xexeo.github.io/ModelTeX/timedautomata/ |
+| 32 | `modeltex-taskmodels` | v0.1.0 | https://xexeo.github.io/ModelTeX/taskmodels/ |
+| 33 | `modeltex-fram` | v0.1.0 | https://xexeo.github.io/ModelTeX/fram/ |
+| 34 | `modeltex-demo` | v0.1.0 | https://xexeo.github.io/ModelTeX/demo/ |
+| 35 | `modeltex-e3value` | v0.1.0 | https://xexeo.github.io/ModelTeX/e3value/ |
 
 ## Escopo e dependências
 

@@ -20,10 +20,10 @@ Pacote da família [ModelTeX](https://github.com/xexeo/ModelTeX) para diagramas 
 \end{neuraldiagram}
 ```
 
-Requer [modeltex-base](https://github.com/xexeo/ModelTeX-base). Para gerar e conferir: `sh scripts/build.sh`.
+Requer [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base). Para gerar e conferir: `sh scripts/build.sh`.
 
 - [Manual](docs/manual.pdf)
 - [Análise e especificação](ESPECIFICACAO.md) (inclui o que ainda não foi implementado)
-- Página: https://xexeo.github.io/ModelTeX-neural/
+- Página: https://xexeo.github.io/ModelTeX/neural/
 
 Licença: LPPL 1.3c. Autor: Geraldo Xexéo.

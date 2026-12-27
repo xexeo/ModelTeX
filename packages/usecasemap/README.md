@@ -4,10 +4,10 @@
 
 # ModelTeX-usecasemap
 
-**ITU-T Z.151 Use Case Maps (UCM)** scenario diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) (OMG DD 1.1) and complementing [`ModelTeX-goals`](https://github.com/xexeo/ModelTeX-goals) (GRL).
+**ITU-T Z.151 Use Case Maps (UCM)** scenario diagrams in LaTeX/TikZ, built on [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) (OMG DD 1.1) and complementing [`ModelTeX-goals`](https://github.com/xexeo/ModelTeX/tree/main/packages/goals) (GRL).
 
-- **Documentation (EN):** https://xexeo.github.io/ModelTeX-usecasemap/
-- **Documentação (PT):** https://xexeo.github.io/ModelTeX-usecasemap/pt/
+- **Documentation (EN):** https://xexeo.github.io/ModelTeX/usecasemap/
+- **Documentação (PT):** https://xexeo.github.io/ModelTeX/usecasemap/pt/
 - **Reference Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **ModelTeX Hub:** https://xexeo.github.io/ModelTeX/
 

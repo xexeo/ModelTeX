@@ -6,7 +6,7 @@
 
 Jan L. G. Dietz's **DEMO** (Design and Engineering Methodology for Organizations) **Enterprise Ontology** Organization Construction Diagrams (OCD) for LaTeX/TikZ, built on `modeltex-base`.
 
-- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX-demo/>
+- **Documentation & Live Gallery:** <https://xexeo.github.io/ModelTeX/demo/>
 - **Manual (PDF):** [docs/manual.pdf](docs/manual.pdf)
 - **ModelTeX Hub:** <https://xexeo.github.io/modeltex/>
 

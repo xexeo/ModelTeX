@@ -25,7 +25,7 @@ A API de desenho imediato continua disponível em `spemdiagram`.
 
 ## Instalação e exemplo
 
-Coloque [modeltex-spem.sty](modeltex-spem.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX-base/blob/main/modeltex-base.sty) e `modeltex-basic.sty` no projeto ou em sua árvore TeX. A versão de ModelTeX-base usada na verificação foi a **0.6.4**. Os diagramas foram compilados com pdfLaTeX e LuaLaTeX.
+Coloque [modeltex-spem.sty](modeltex-spem.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX/blob/main/packages/base/modeltex-base.sty) e `modeltex-basic.sty` no projeto ou em sua árvore TeX. A versão de ModelTeX-base usada na verificação foi a **0.6.4**. Os diagramas foram compilados com pdfLaTeX e LuaLaTeX.
 
 Carregue o pacote no preâmbulo com \usepackage{modeltex-spem}. Este trecho mostra um papel que realiza uma tarefa e um produto que sai dela.
 

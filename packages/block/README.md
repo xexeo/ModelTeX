@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Control Systems Block Diagrams** (Ogata, *Modern Control Engineering*; Åström & Murray, *Feedback Systems*; MathWorks Simulink), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-block/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-block/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/block/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/block/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-block
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/block
 
 ## Features
 

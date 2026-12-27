@@ -6,9 +6,9 @@
 
 **Place/Transition (P/T) Petri Nets and Colored Petri Nets (CPN) for LaTeX / TikZ** — part of the [ModelTeX](https://xexeo.github.io/ModelTeX/) family, built natively on the OMG Diagram Definition 1.1 (`modeltex-base`) core.
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-petri/
-- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX-petri/pt/
-- **Manual (PDF):** https://xexeo.github.io/ModelTeX-petri/manual.pdf
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/petri/
+- **Página Web (PT-BR):** https://xexeo.github.io/ModelTeX/petri/pt/
+- **Manual (PDF):** https://xexeo.github.io/ModelTeX/petri/manual.pdf
 - **Version:** `0.1.0`
 
 ## Features

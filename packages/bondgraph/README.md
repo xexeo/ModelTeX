@@ -6,11 +6,11 @@
 
 LaTeX / TikZ package for **Bond Graphs** of multi-domain mechatronic and physical systems (Paynter; Karnopp, Margolis & Rosenberg; Borutzky), built on `modeltex-base` (`v0.6.5+`, OMG DD 1.1).
 
-- **Web page (EN):** https://xexeo.github.io/ModelTeX-bondgraph/
-- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX-bondgraph/pt/
+- **Web page (EN):** https://xexeo.github.io/ModelTeX/bondgraph/
+- **Página web (PT-BR):** https://xexeo.github.io/ModelTeX/bondgraph/pt/
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **Standalone examples:** [`examples/`](examples/)
-- **Repository:** https://github.com/xexeo/ModelTeX-bondgraph
+- **Repository:** https://github.com/xexeo/ModelTeX/tree/main/packages/bondgraph
 
 ## Features
 

@@ -2,11 +2,11 @@
 
 # modeltex-organogram - Organization charts (organogramas) with TikZ
 
-Hierarchies drawn from a short description. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX-base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
+Hierarchies drawn from a short description. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
 
 Status: v0.2.0. Organization charts and work breakdown structures (WBS) are trees of boxes; the same engine draws both. Circular charts are not drawn here and the oval (ARIS) charts belong to modeltex-aris.
 
-Web site: https://xexeo.github.io/ModelTeX-organogram/
+Web site: https://xexeo.github.io/ModelTeX/organogram/
 
 Every diagram has two languages: an **easy language** (short commands) and a **TikZ language** (styles and macros on which the easy one is built).
 

@@ -7,10 +7,10 @@ boundary, control and entity) and the use case diagram (actors, use cases, subje
 include and extend, with the OMG examples), colour for every element and stereotypes defined
 by the user, with the four archetypes of UML in Color, and the sequence diagram (lifelines, messages, activations, creation and destruction, combined fragments), the package diagram (nesting, imports, merges, models and profiles) and the state machine diagram (states, regions, pseudostates, transitions, graphical transition symbols, protocol state machines) and the activity diagram (actions, control and object nodes, pins, flows, swimlanes, regions, exception handlers, pins), and the component and composite structure diagram (components, ports, provided and required interfaces, parts, connectors, collaborations), and the deployment diagram (nodes, devices, execution environments, artifacts, deployment specifications, communication paths), and the communication diagram (lifelines, connectors, numbered messages), the timing diagram, the interaction overview diagram and the object diagram and the profile diagram, that is, the fourteen diagrams of UML 2.5.1; 1.0.0 is the first complete version.
 
-Web site: https://xexeo.github.io/ModelTeX-uml/
+Web site: https://xexeo.github.io/ModelTeX/uml/
 
 Deferred views in 1.1.0 use ModelTeX-base 0.6.4 or later and
-[modeltex-basic](https://github.com/xexeo/ModelTeX-base).
+[modeltex-basic](https://github.com/xexeo/ModelTeX/tree/main/packages/base).
 Use `umlview` for drawings that need forward references and the shared
 shape, group and connector phases. Existing immediate TikZ figures and
 the sequence and timing environments keep their original syntax.

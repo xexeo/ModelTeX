@@ -2,12 +2,12 @@
 
 # ModelTeX-flowchart
 
-**ISO 5807:1985 traditional flowcharts for LaTeX and TikZ**, built natively on the **OMG Diagram Definition 1.1** architecture of [`modeltex-base`](https://github.com/xexeo/ModelTeX-base) v0.6.5 or later.
+**ISO 5807:1985 traditional flowcharts for LaTeX and TikZ**, built natively on the **OMG Diagram Definition 1.1** architecture of [`modeltex-base`](https://github.com/xexeo/ModelTeX/tree/main/packages/base) v0.6.5 or later.
 
 - **Version:** `0.2.0`
 - **Standard:** ISO 5807:1985 (all 23 Data, Process, and Special symbols + 3 Line symbols)
 - **Author:** Geraldo Xexéo (Programa de Engenharia de Sistemas e Computação, COPPE, Universidade Federal do Rio de Janeiro)
-- **Website:** [English](https://xexeo.github.io/ModelTeX-flowchart/) · [Português](https://xexeo.github.io/ModelTeX-flowchart/pt/)
+- **Website:** [English](https://xexeo.github.io/ModelTeX/flowchart/) · [Português](https://xexeo.github.io/ModelTeX/flowchart/pt/)
 - **Manual (PDF):** [`docs/manual.pdf`](docs/manual.pdf)
 - **License:** LPPL 1.3c or later
 

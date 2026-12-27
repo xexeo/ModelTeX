@@ -2,11 +2,11 @@
 
 # modeltex-dfd - Data flow diagrams with TikZ
 
-Gane & Sarson and Yourdon notations, curved arrows by default. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX-base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
+Gane & Sarson and Yourdon notations, curved arrows by default. Part of the ModelTeX family of diagram packages (modeltex-bpmn, modeltex-uml, modeltex-base, ...); it uses [modeltex-base](https://github.com/xexeo/ModelTeX/tree/main/packages/base) for what every package does the same way: nodes, links, routing (straight, curved, orthogonal) and the label keys `label pos`, `label at`, `label align`, `label rotate`.
 
 Status: v1.0.0. Three notations — Yourdon/DeMarco (including Ward–Mellor control processes, control flows, and continuous flows), Gane & Sarson (with `location=` footers and `duplicate` markers), and SSADM v4 — plus hierarchical auto-numbering (`parent=`, `level=`, `auto number`), multi-segment flows (`hvh`, `vhv`, `via=`), bidirectional Stealth arrows, and DeMarco/Yourdon data-dictionary helpers (`datadictionary`, `\DDEntry`). Verified on both pdfLaTeX and LuaLaTeX.
 
-Web site: https://xexeo.github.io/ModelTeX-dfd/
+Web site: https://xexeo.github.io/ModelTeX/dfd/
 
 Every diagram has two languages: an **easy language** (short commands) and a **TikZ language** (styles and macros on which the easy one is built).
 

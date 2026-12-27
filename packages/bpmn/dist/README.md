@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://xexeo.github.io/ModelTeX-bpmn/">Website &amp; Docs</a> ·
+  <a href="https://xexeo.github.io/ModelTeX/bpmn/">Website &amp; Docs</a> ·
   <a href="modeltex-bpmn.pdf">Complete Manual (PDF)</a> ·
   <a href="modeltex-bpmn-quickref.pdf">Quick Reference (PDF)</a> ·
   <a href="README-pt-br.md">Versão em Português</a>

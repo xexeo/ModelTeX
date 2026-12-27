@@ -22,8 +22,8 @@ lualatex -interaction=nonstopmode -halt-on-error modeltex-argument.dtx
 
 ## Documentation
 
-- Website (EN): https://xexeo.github.io/ModelTeX-argument/
-- Website (PT-BR): https://xexeo.github.io/ModelTeX-argument/pt/
+- Website (EN): https://xexeo.github.io/ModelTeX/argument/
+- Website (PT-BR): https://xexeo.github.io/ModelTeX/argument/pt/
 - Manual (PDF): [docs/manual.pdf](docs/manual.pdf)
 
 ## Author & License
