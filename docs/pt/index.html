@@ -39,6 +39,13 @@
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
   <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
   <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
 </head>
 <body>
   <header class="hero">
@@ -88,7 +95,28 @@
               <p><code>E_CYCLE</code> acionando <code>AI_READ</code>, <code>PID_CTRL</code> e <code>AO_WRITE</code> com conexões de evento em vermelho e dados em azul.</p>
               <a href="https://github.com/xexeo/ModelTeX-iec61499/blob/main/examples/ex-fb-network.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-iec61499}
+
+\begin{document}
+\begin{iec61499}
+  \FBBlock[at={(0,0)}, width=2.8cm, instance=timer, ei={START,STOP}, eo={EO}, di={DT}, do={}]{clk}{E\_CYCLE}
+  \FBBlock[at={(4.8,0)}, width=3.1cm, instance=sensor, ei={INIT,REQ}, eo={INITO,CNF}, di={CH}, do={PV,OK}]{sns}{AI\_READ}
+  \FBBlock[at={(9.9,0)}, width=3.2cm, instance=ctrl, ei={INIT,REQ}, eo={INITO,CNF}, di={PV,SP}, do={MV}]{pid}{PID\_CTRL}
+  \FBBlock[at={(14.9,0)}, width=2.9cm, instance=valve, ei={INIT,REQ}, eo={INITO,CNF}, di={OUT}, do={}]{act}{AO\_WRITE}
+
+  \FBEventFlow[route=hvh,offset=0.45cm]{clk-EO}{sns-REQ}{}
+  \FBEventFlow[route=hvh,offset=0.45cm]{sns-CNF}{pid-REQ}{}
+  \FBEventFlow[route=hvh,offset=0.45cm]{pid-CNF}{act-REQ}{}
+  \FBDataFlow[route=hvh,offset=0.55cm]{sns-PV}{pid-PV}{}
+  \FBDataFlow[route=hvh,offset=0.55cm]{pid-MV}{act-OUT}{}
+\end{iec61499}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-ecc-basic.png" alt="Carta de Controle de Execução (ECC)" loading="lazy">
             <div class="ex-body">
@@ -96,7 +124,33 @@
               <p>Máquina de estados de Bloco Funcional Básico com estados <code>START</code>, <code>INIT</code>, <code>RUN</code> e <code>FAULT</code> e ações algoritmo/evento.</p>
               <a href="https://github.com/xexeo/ModelTeX-iec61499/blob/main/examples/ex-ecc-basic.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-iec61499}
+
+\begin{document}
+\begin{iec61499}
+  \ECCState[at={(-3.8,0.2)}, initial]{s0}{START}
+  \ECCState[at={(0,2.2)}]{s1}{INIT}
+  \ECCState[at={(0,0.2)}]{s2}{RUN}
+  \ECCState[at={(0,-1.8)}]{s3}{FAULT}
+
+  \ECCAction[state=s1, xshift=1.1cm]{a1}{INIT\_ALG}{INITO}
+  \ECCAction[state=s2, xshift=1.1cm]{a2}{CALC\_PID}{CNF}
+  \ECCAction[state=s3, xshift=1.1cm]{a3}{SAFE\_STOP}{ERR}
+
+  \ECCTrans[route=bendleft,bend=24,pos=0.45]{s0}{s1}{INIT}
+  \ECCTrans[pos=0.42,swap]{s1}{s0}{1}
+  \ECCTrans[route=bendleft,bend=14,pos=0.5]{s0}{s2}{REQ \&amp; OK}
+  \ECCTrans[route=bendleft,bend=14,swap,pos=0.5]{s2}{s0}{1}
+  \ECCTrans[pos=0.5,swap]{s2}{s3}{!OK}
+  \ECCTrans[route=bendleft,bend=24,swap,pos=0.5]{s3}{s0}{RESET}
+\end{iec61499}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-distributed-plc.png" alt="Implantação Distribuída em Dois CLPs IEC 61499" loading="lazy">
             <div class="ex-body">
@@ -104,7 +158,33 @@
               <p>Blocos implantados em <code>PLC_FIELD_01</code> e <code>PLC_SUPERV_02</code> comunicando-se via <code>PUBLISH_1</code> / <code>SUBSCRIBE_1</code>.</p>
               <a href="https://github.com/xexeo/ModelTeX-iec61499/blob/main/examples/ex-distributed-plc.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-iec61499}
+
+\begin{document}
+\begin{iec61499}
+  \FBBlock[at={(0,0)}, width=3.0cm, instance=acq, ei={REQ}, eo={CNF}, di={RAW}, do={TEMP}]{b1}{TEMP\_CONV}
+  \FBBlock[at={(5.2,0)}, width=3.0cm, instance=pub, ei={INIT,REQ}, eo={INITO,CNF}, di={SD1}, do={}]{b2}{PUBLISH\_1}
+  \FBBlock[at={(10.8,0)}, width=3.0cm, instance=sub, ei={INIT,RSP}, eo={INITO,IND}, di={}, do={RD1}]{b3}{SUBSCRIBE\_1}
+  \FBBlock[at={(15.8,0)}, width=3.0cm, instance=alm, ei={REQ}, eo={CNF}, di={VAL}, do={TRIP}]{b4}{ALARM\_CHK}
+
+  \FBEventFlow[route=hvh,offset=0.45cm]{b1-CNF}{b2-REQ}{}
+  \FBDataFlow[route=hvh,offset=0.55cm]{b1-TEMP}{b2-SD1}{}
+  \FBEventFlow[extra={dashed},pos=0.5]{b2-CNF}{b3-RSP}{UDP / OPC-UA}
+  \FBEventFlow[route=hvh,offset=0.45cm]{b3-IND}{b4-REQ}{}
+  \FBDataFlow[route=hvh,offset=0.55cm]{b3-RD1}{b4-VAL}{}
+
+  \FBResource[fit=(b1-box)(b2-box)]{r1}{EMB\_RES\_1}
+  \FBDevice[fit=(r1)]{d1}{PLC\_FIELD\_01}
+  \FBResource[fit=(b3-box)(b4-box)]{r2}{EMB\_RES\_2}
+  \FBDevice[fit=(r2)]{d2}{PLC\_SUPERV\_02}
+\end{iec61499}
+\end{document}</code></pre></details>
+</article>
           <article class="ex-card">
             <img src="../ex-monochrome.png" alt="Edição Monocromática IEC 61499" loading="lazy">
             <div class="ex-body">
@@ -112,7 +192,21 @@
               <p>Rede de Blocos Funcionais em preto e branco puro com <code>\usepackage[monochrome]{modeltex-iec61499}</code>.</p>
               <a href="https://github.com/xexeo/ModelTeX-iec61499/blob/main/examples/ex-monochrome.tex" target="_blank" rel="noopener">Ver código LaTeX ↗</a>
             </div>
-          </article>
+          
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[monochrome]{modeltex-iec61499}
+
+\begin{document}
+\begin{iec61499}
+  \FBBlock[at={(0,0)}, width=3.0cm, instance=enc, ei={START,STOP}, eo={EO}, di={DT}, do={}]{fb1}{E\_CYCLE}
+  \FBBlock[at={(5.2,0)}, width=3.2cm, instance=drv, ei={INIT,REQ}, eo={INITO,CNF}, di={POS,VEL}, do={CMD}]{fb2}{MOTOR\_DRV}
+  \FBEventFlow[route=hvh,offset=0.5cm]{fb1-EO}{fb2-REQ}{tick}
+\end{iec61499}
+\end{document}</code></pre></details>
+</article>
         </div>
       </div>
     </section>
