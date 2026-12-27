@@ -1,0 +1,1084 @@
+% \iffalse meta-comment
+%
+% modeltex-raaml.dtx -- OMG RAAML 1.1 risk analysis, FTA, and FMEA diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-raaml.ins
+%      to generate modeltex-raaml.sty and modeltex-raaml-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-raaml.dtx  (twice)
+%      or lualatex -interaction=nonstopmode -halt-on-error modeltex-raaml.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-raaml}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \emergencystretch=1.5em
+  \DocInput{modeltex-raaml.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-raaml.sty}
+% \title{The \textsf{modeltex-raaml} package\\\large OMG RAAML 1.1 Risk Analysis, Fault Tree Analysis, and FMEA Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-raaml} typesets OMG Risk Analysis and Assessment Modeling Language
+% (RAAML~1.1) diagrams and traceability tables over the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. The package
+% provides three integrated safety-engineering views:
+% (1)~Fault Tree Analysis (FTA) diagrams (\texttt{raamlfta} and \texttt{raamldiagram})
+% supporting Top, Intermediate, Basic, Undeveloped, Dormant, and Conditional events,
+% standard logic gates (AND, OR, XOR, Inhibit, Priority-AND), and causal tree links;
+% (2)~Situation, Hazard, Loss, Failure, Effect, and Mitigation/Control chain diagrams
+% (\cs{RAAMLSituation}, \cs{RAAMLHazard}, \cs{RAAMLLoss}, \cs{RAAMLFailure},
+% \cs{RAAMLEffect}, \cs{RAAMLMitigation}, \cs{RAAMLCauses}, \cs{RAAMLMitigates}); and
+% (3)~Failure Mode and Effects Analysis (FMEA) traceability tables (\texttt{raamlfmea})
+% using native \textsf{booktabs} and \textsf{tabularx} with automatic Risk Priority Number
+% ($\mathrm{RPN} = S \times O \times D$) calculation. All views support scoped
+% \cs{ModelTeXSetStyle} customization, semantic ports, domain binding, strict pure
+% black-and-white \texttt{monochrome} rendering, and dual-engine compilation in
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Safety-critical engineering in automotive (ISO~26262), avionics (ARP4761), and industrial
+% systems combines deductive Fault Tree Analysis (FTA), inductive Failure Mode and Effects
+% Analysis (FMEA), and causal hazard-to-loss traceability. The Object Management Group
+% Risk Analysis and Assessment Modeling Language (OMG~RAAML~1.1,
+% \url{https://www.omg.org/spec/RAAML/1.1}) standardizes these concepts into a unified
+% modeling profile. \textsf{modeltex-raaml} brings RAAML~1.1 notation directly into
+% \LaTeX/TikZ documents without external drawing tools.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-raaml} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding (\texttt{model=}), style registries, semantic ports,
+% and edge routing to \textsf{modeltex-base}. In turn, \textsf{modeltex-raaml} owns
+% RAAML event geometry, IEC~61025/RAAML~1.1 logic gate silhouettes, causal chain
+% stereotypes, and FMEA table formatting with automatic RPN evaluation.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-raaml}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-raaml}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Events, gates, hazards, losses, failures, controls\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Event boxes, circular/diamond nodes, gate anchors\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{raamldiagram}, \texttt{raamlfta}, \texttt{raamlfmea}\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Gate paths (AND/OR/XOR/INH/PAND), stereotypes, RPN badges\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Styling Precedence, and Validation}
+%
+% Every \texttt{raamldiagram}, \texttt{raamlfta}, and \texttt{raamlfmea} environment
+% executes inside a local TeX group so options never leak into subsequent figures or plain
+% \texttt{tikzpicture} environments. Styling precedence follows the ModelTeX contract:
+% package TikZ base style, then \cs{ModelTeXSetStyle} registry entry, then per-element
+% \texttt{shared style=}, then \texttt{monochrome} pure black-and-white override (when
+% active), and finally explicit per-element TikZ options.
+%
+% In \texttt{monochrome} mode, every event type, logic gate, causal stereotype, and FMEA
+% RPN badge remains distinguishable strictly through black-and-white geometry, line weight,
+% dash patterns, and typography. Duplicate identifiers, invalid identifiers, and undeclared
+% connector endpoints fail during phase~1 validation in \textsf{modeltex-base} and suppress
+% TikZ drawing.
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Fault Tree with AND and OR Gates}
+%
+% A minimal FTA diagram combines a Top Event, an OR gate, an Intermediate Event, an AND
+% gate, and three Basic Events inside \texttt{raamlfta}.
+%
+% \begin{modeltexmanualexample}
+% \begin{raamlfta}
+%   \RAAMLTopEvent[at={(0,0)},text width=3.8cm]{top}{Loss of Power Supply}
+%   \RAAMLOrGate[at={(0,-1.8)}]{g1}{OR}
+%   \RAAMLBasicEvent[at={(-2.8,-3.7)},text width=2.2cm]{b1}{Main Bus\\Short}
+%   \RAAMLIntermediateEvent[at={(2.6,-3.5)},text width=3.2cm]{i1}{Dual Source\\Failure}
+%   \RAAMLAndGate[at={(2.6,-5.2)}]{g2}{AND}
+%   \RAAMLBasicEvent[at={(0.8,-7.1)},text width=2.0cm]{b2}{Primary\\Rectifier}
+%   \RAAMLBasicEvent[at={(4.4,-7.1)},text width=2.0cm]{b3}{Backup\\Battery}
+%   \RAAMLCausalLink{g1.north}{top.south}
+%   \RAAMLCausalLink{b1.north}{g1.south}
+%   \RAAMLCausalLink{i1.north}{g1.south}
+%   \RAAMLCausalLink{g2.north}{i1.south}
+%   \RAAMLCausalLink{b2.north}{g2.south}
+%   \RAAMLCausalLink{b3.north}{g2.south}
+% \end{raamlfta}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{raamlfta}
+%   \RAAMLTopEvent[at={(0,0)},text width=3.8cm]{top}{Loss of Power Supply}
+%   \RAAMLOrGate[at={(0,-1.8)}]{g1}{OR}
+%   \RAAMLBasicEvent[at={(-2.8,-3.7)},text width=2.2cm]{b1}{Main Bus\\Short}
+%   \RAAMLIntermediateEvent[at={(2.6,-3.5)},text width=3.2cm]{i1}{Dual Source\\Failure}
+%   \RAAMLAndGate[at={(2.6,-5.2)}]{g2}{AND}
+%   \RAAMLBasicEvent[at={(0.8,-7.1)},text width=2.0cm]{b2}{Primary\\Rectifier}
+%   \RAAMLBasicEvent[at={(4.4,-7.1)},text width=2.0cm]{b3}{Backup\\Battery}
+%   \RAAMLCausalLink{g1.north}{top.south}
+%   \RAAMLCausalLink{b1.north}{g1.south}
+%   \RAAMLCausalLink{i1.north}{g1.south}
+%   \RAAMLCausalLink{g2.north}{i1.south}
+%   \RAAMLCausalLink{b2.north}{g2.south}
+%   \RAAMLCausalLink{b3.north}{g2.south}
+% \end{raamlfta}}
+% \end{center}
+%
+% \subsection{Automotive Braking Safety Case: Complete FTA, Hazard Chain, and FMEA}
+%
+% This complete electro-hydraulic braking safety case exercises all five FTA logic gates
+% (OR, AND, XOR, Inhibit, Priority-AND) and all six event types (Top, Intermediate, Basic,
+% Undeveloped, Dormant, Conditional), followed by a RAAML Situation--Hazard--Loss--Control
+% chain and a matching FMEA traceability table.
+%
+% \begin{modeltexmanualexample}
+% \begin{raamlfta}
+%   \RAAMLTopEvent[at={(0,0)},text width=4.2cm]{top}{Uncommanded Loss of Braking}
+%   \RAAMLOrGate[at={(0,-1.8)}]{gor}{OR}
+%   \RAAMLIntermediateEvent[at={(-4.4,-3.5)},text width=3.2cm]{ihyd}{Hydraulic\\Pressure Loss}
+%   \RAAMLIntermediateEvent[at={(0,-3.5)},text width=3.2cm]{iecu}{Electronic\\Control Failure}
+%   \RAAMLIntermediateEvent[at={(4.4,-3.5)},text width=3.2cm]{ifade}{Thermal\\Brake Fade}
+%   \RAAMLAndGate[at={(-4.4,-5.2)}]{gand}{AND}
+%   \RAAMLXorGate[at={(0,-5.2)}]{gxor}{XOR}
+%   \RAAMLInhibitGate[at={(4.4,-5.2)}]{ginh}{INH}
+%   \RAAMLConditionalEvent[at={(7.5,-5.2)},text width=2.4cm]{c1}{Steep Descent\\$>8\%$}
+%   \RAAMLBasicEvent[at={(-6.0,-7.2)},text width=1.9cm]{b1}{Primary\\Seal Leak}
+%   \RAAMLDormantEvent[at={(-2.8,-7.2)},text width=1.9cm]{d1}{Reserve\\Valve Stuck}
+%   \RAAMLPriorityAndGate[at={(0,-7.1)}]{gpand}{PAND}
+%   \RAAMLBasicEvent[at={(-1.5,-9.1)},text width=1.9cm]{b2}{MCU\\Watchdog}
+%   \RAAMLUndevelopedEvent[at={(1.7,-9.1)},text width=2.0cm]{u1}{CAN Bus\\EMI Fault}
+%   \RAAMLBasicEvent[at={(4.4,-7.2)},text width=1.9cm]{b3}{Pad Wear\\Limit}
+%   \RAAMLCausalLink{gor.north}{top.south}
+%   \RAAMLCausalLink{ihyd.north}{gor.south}
+%   \RAAMLCausalLink{iecu.north}{gor.south}
+%   \RAAMLCausalLink{ifade.north}{gor.south}
+%   \RAAMLCausalLink{gand.north}{ihyd.south}
+%   \RAAMLCausalLink{b1.north}{gand.south}
+%   \RAAMLCausalLink{d1.north}{gand.south}
+%   \RAAMLCausalLink{gxor.north}{iecu.south}
+%   \RAAMLCausalLink{gpand.north}{gxor.south}
+%   \RAAMLCausalLink{b2.north}{gpand.south}
+%   \RAAMLCausalLink{u1.north}{gpand.south}
+%   \RAAMLCausalLink{ginh.north}{ifade.south}
+%   \RAAMLCausalLink{b3.north}{ginh.south}
+%   \RAAMLInhibitCondition{c1.west}{ginh.east}
+% \end{raamlfta}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{raamlfta}
+%   \RAAMLTopEvent[at={(0,0)},text width=4.2cm]{top}{Uncommanded Loss of Braking}
+%   \RAAMLOrGate[at={(0,-1.8)}]{gor}{OR}
+%   \RAAMLIntermediateEvent[at={(-4.4,-3.5)},text width=3.2cm]{ihyd}{Hydraulic\\Pressure Loss}
+%   \RAAMLIntermediateEvent[at={(0,-3.5)},text width=3.2cm]{iecu}{Electronic\\Control Failure}
+%   \RAAMLIntermediateEvent[at={(4.4,-3.5)},text width=3.2cm]{ifade}{Thermal\\Brake Fade}
+%   \RAAMLAndGate[at={(-4.4,-5.2)}]{gand}{AND}
+%   \RAAMLXorGate[at={(0,-5.2)}]{gxor}{XOR}
+%   \RAAMLInhibitGate[at={(4.4,-5.2)}]{ginh}{INH}
+%   \RAAMLConditionalEvent[at={(7.5,-5.2)},text width=2.4cm]{c1}{Steep Descent\\$>8\%$}
+%   \RAAMLBasicEvent[at={(-6.0,-7.2)},text width=1.9cm]{b1}{Primary\\Seal Leak}
+%   \RAAMLDormantEvent[at={(-2.8,-7.2)},text width=1.9cm]{d1}{Reserve\\Valve Stuck}
+%   \RAAMLPriorityAndGate[at={(0,-7.1)}]{gpand}{PAND}
+%   \RAAMLBasicEvent[at={(-1.5,-9.1)},text width=1.9cm]{b2}{MCU\\Watchdog}
+%   \RAAMLUndevelopedEvent[at={(1.7,-9.1)},text width=2.0cm]{u1}{CAN Bus\\EMI Fault}
+%   \RAAMLBasicEvent[at={(4.4,-7.2)},text width=1.9cm]{b3}{Pad Wear\\Limit}
+%   \RAAMLCausalLink{gor.north}{top.south}
+%   \RAAMLCausalLink{ihyd.north}{gor.south}
+%   \RAAMLCausalLink{iecu.north}{gor.south}
+%   \RAAMLCausalLink{ifade.north}{gor.south}
+%   \RAAMLCausalLink{gand.north}{ihyd.south}
+%   \RAAMLCausalLink{b1.north}{gand.south}
+%   \RAAMLCausalLink{d1.north}{gand.south}
+%   \RAAMLCausalLink{gxor.north}{iecu.south}
+%   \RAAMLCausalLink{gpand.north}{gxor.south}
+%   \RAAMLCausalLink{b2.north}{gpand.south}
+%   \RAAMLCausalLink{u1.north}{gpand.south}
+%   \RAAMLCausalLink{ginh.north}{ifade.south}
+%   \RAAMLCausalLink{b3.north}{ginh.south}
+%   \RAAMLInhibitCondition{c1.west}{ginh.east}
+% \end{raamlfta}}
+% \end{center}
+%
+% Next, the RAAML causal risk chain links the operational situation, failure mode, effect,
+% hazard, loss, and safety mitigation controls.
+%
+% \begin{modeltexmanualexample}
+% \begin{raamldiagram}
+%   \RAAMLSituation[at={(0,0)},text width=2.8cm]{sit}{Highway Braking\\at 120 km/h}
+%   \RAAMLFailure[at={(0,-2.3)},text width=2.8cm]{fm}{Primary Seal\\Rupture}
+%   \RAAMLEffect[at={(4.4,-2.3)},text width=2.8cm]{eff}{Extended Stopping\\Distance}
+%   \RAAMLHazard[at={(4.4,0)},text width=2.8cm]{haz}{Inadequate\\Deceleration}
+%   \RAAMLLoss[at={(8.8,0)},text width=2.8cm]{loss}{Rear-End\\Collision}
+%   \RAAMLMitigation[at={(8.8,-2.3)},text width=2.9cm]{mit}{Dual-Circuit\\Hydraulic Split}
+%   \RAAMLCauses{sit}{haz}
+%   \RAAMLCauses{fm}{eff}
+%   \RAAMLCauses{eff}{haz}
+%   \RAAMLCauses{haz}{loss}
+%   \RAAMLMitigates{mit}{eff}
+% \end{raamldiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{raamldiagram}
+%   \RAAMLSituation[at={(0,0)},text width=2.8cm]{sit}{Highway Braking\\at 120 km/h}
+%   \RAAMLFailure[at={(0,-2.3)},text width=2.8cm]{fm}{Primary Seal\\Rupture}
+%   \RAAMLEffect[at={(4.4,-2.3)},text width=2.8cm]{eff}{Extended Stopping\\Distance}
+%   \RAAMLHazard[at={(4.4,0)},text width=2.8cm]{haz}{Inadequate\\Deceleration}
+%   \RAAMLLoss[at={(8.8,0)},text width=2.8cm]{loss}{Rear-End\\Collision}
+%   \RAAMLMitigation[at={(8.8,-2.3)},text width=2.9cm]{mit}{Dual-Circuit\\Hydraulic Split}
+%   \RAAMLCauses{sit}{haz}
+%   \RAAMLCauses{fm}{eff}
+%   \RAAMLCauses{eff}{haz}
+%   \RAAMLCauses{haz}{loss}
+%   \RAAMLMitigates{mit}{eff}
+% \end{raamldiagram}}
+% \end{center}
+%
+% The corresponding FMEA traceability table computes $\mathrm{RPN} = S \times O \times D$
+% automatically for each failure mode and traces causes, effects, and controls.
+%
+% \begin{modeltexmanualexample}
+% \begin{raamlfmea}
+%   \RAAMLFMEARow{Primary seal rupture}{Elastomer fatigue under high pressure}
+%     {Hydraulic pressure drop; extended stopping distance}{9}{3}{4}
+%     {Dual-circuit split and pressure sensor warning}
+%   \RAAMLFMEARow{ECU watchdog timeout}{Transient memory bit-flip}
+%     {Loss of ABS modulation; wheel lock risk}{8}{2}{3}
+%     {Lockstep dual-core MCU with fail-silent fallback}
+%   \RAAMLFMEARow{Pad thermal fade}{Prolonged descent with worn linings}
+%     {Reduced friction coefficient and braking torque}{7}{4}{5}
+%     {Wear indicator sensor and regenerative engine braking}
+% \end{raamlfmea}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{raamlfmea}
+%   \RAAMLFMEARow{Primary seal rupture}{Elastomer fatigue under high pressure}
+%     {Hydraulic pressure drop; extended stopping distance}{9}{3}{4}
+%     {Dual-circuit split and pressure sensor warning}
+%   \RAAMLFMEARow{ECU watchdog timeout}{Transient memory bit-flip}
+%     {Loss of ABS modulation; wheel lock risk}{8}{2}{3}
+%     {Lockstep dual-core MCU with fail-silent fallback}
+%   \RAAMLFMEARow{Pad thermal fade}{Prolonged descent with worn linings}
+%     {Reduced friction coefficient and braking torque}{7}{4}{5}
+%     {Wear indicator sensor and regenerative engine braking}
+% \end{raamlfmea}
+% \end{center}
+%
+% \subsection{Strict Pure Black-and-White Output (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} to \texttt{raamlfta}, \texttt{raamldiagram}, or
+% \texttt{raamlfmea} enforces strict pure black-and-white strokes, fills, and badges for
+% print journals and regulatory submissions.
+%
+% \begin{modeltexmanualexample}
+% \begin{raamldiagram}[monochrome]
+%   \RAAMLFailure[at={(0,0)},text width=2.8cm]{mf}{Sensor Drift}
+%   \RAAMLHazard[at={(4.4,0)},text width=2.8cm]{mh}{Late Braking\\Command}
+%   \RAAMLLoss[at={(8.8,0)},text width=2.8cm]{ml}{Vehicle\\Impact}
+%   \RAAMLMitigation[at={(4.4,-2.2)},text width=3.2cm]{mm}{Dual-Channel\\Plausibility Check}
+%   \RAAMLCauses{mf}{mh}
+%   \RAAMLCauses{mh}{ml}
+%   \RAAMLMitigates{mm}{mh}
+% \end{raamldiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{raamldiagram}[monochrome]
+%   \RAAMLFailure[at={(0,0)},text width=2.8cm]{mf}{Sensor Drift}
+%   \RAAMLHazard[at={(4.4,0)},text width=2.8cm]{mh}{Late Braking\\Command}
+%   \RAAMLLoss[at={(8.8,0)},text width=2.8cm]{ml}{Vehicle\\Impact}
+%   \RAAMLMitigation[at={(4.4,-2.2)},text width=3.2cm]{mm}{Dual-Channel\\Plausibility Check}
+%   \RAAMLCauses{mf}{mh}
+%   \RAAMLCauses{mh}{ml}
+%   \RAAMLMitigates{mm}{mh}
+% \end{raamldiagram}}
+% \end{center}
+%
+% \begin{center}
+% \begin{raamlfmea}[monochrome]
+%   \RAAMLFMEARow{Sensor drift}{Calibration offset over temperature}
+%     {Delayed braking command}{8}{4}{4}
+%     {Dual-channel plausibility monitor and fault flag}
+% \end{raamlfmea}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environments}
+%
+% \begin{description}
+%   \item[\texttt{\textbackslash begin\{raamldiagram\}[options]}] Opens an OMG~DD~1.1
+%     diagram of kind \texttt{raaml/diagram} with straight default routing. Accepts
+%     \texttt{name=}, \texttt{monochrome}, and standard TikZ picture options.
+%   \item[\texttt{\textbackslash begin\{raamlfta\}[options]}] Opens an OMG~DD~1.1 Fault
+%     Tree Analysis diagram of kind \texttt{raaml/fta} with orthogonal (\texttt{vhv})
+%     default routing. Accepts \texttt{name=}, \texttt{monochrome}, and TikZ options.
+%   \item[\texttt{\textbackslash begin\{raamlfmea\}[options]}] Typesets an 8-column FMEA
+%     traceability table (\texttt{Failure Mode}, \texttt{Cause}, \texttt{Effect},
+%     \texttt{S}, \texttt{O}, \texttt{D}, \texttt{RPN}, \texttt{Mitigation / Control})
+%     using \textsf{booktabs} and \textsf{tabularx}. Accepts \texttt{width=},
+%     \texttt{font=}, \texttt{threshold=} (RPN highlight threshold, default \texttt{100}),
+%     and \texttt{monochrome}.
+% \end{description}
+%
+% \subsection{FTA Events, Logic Gates, and Causal Links}
+%
+% \begin{description}
+%   \item[\cs{RAAMLTopEvent}\oarg{opts}\marg{id}\marg{label}] Top-level undesired event
+%     (bold rectangular frame with top safety accent bar; style \texttt{raaml/topevent}).
+%   \item[\cs{RAAMLIntermediateEvent}\oarg{opts}\marg{id}\marg{label}] Intermediate fault
+%     event (rectangular frame; style \texttt{raaml/intermediate}).
+%   \item[\cs{RAAMLBasicEvent}\oarg{opts}\marg{id}\marg{label}] Initiating basic event
+%     (circular node; style \texttt{raaml/basic}).
+%   \item[\cs{RAAMLUndevelopedEvent}\oarg{opts}\marg{id}\marg{label}] Undeveloped event
+%     not decomposed further (diamond node; style \texttt{raaml/undeveloped}).
+%   \item[\cs{RAAMLDormantEvent}\oarg{opts}\marg{id}\marg{label}] Dormant or latent event
+%     (double-bordered diamond node; style \texttt{raaml/dormant}).
+%   \item[\cs{RAAMLConditionalEvent}\oarg{opts}\marg{id}\marg{label}] Conditioning event
+%     for Inhibit or Priority-AND gates (elliptical node; style \texttt{raaml/conditional}).
+%   \item[\cs{RAAMLAndGate}\oarg{opts}\marg{id}\marg{label}] Logical AND gate (flat base,
+%     semicircular top; style \texttt{raaml/andgate}).
+%   \item[\cs{RAAMLOrGate}\oarg{opts}\marg{id}\marg{label}] Logical OR gate (concave base,
+%     pointed top; style \texttt{raaml/orgate}).
+%   \item[\cs{RAAMLXorGate}\oarg{opts}\marg{id}\marg{label}] Exclusive-OR gate (OR profile
+%     with double base arc; style \texttt{raaml/xorgate}).
+%   \item[\cs{RAAMLInhibitGate}\oarg{opts}\marg{id}\marg{label}] Inhibit gate (hexagonal
+%     profile; style \texttt{raaml/inhibitgate}).
+%   \item[\cs{RAAMLPriorityAndGate}\oarg{opts}\marg{id}\marg{label}] Priority-AND gate (AND
+%     profile with inner horizontal priority bar; style \texttt{raaml/pandgate}).
+%   \item[\cs{RAAMLCausalLink}\oarg{opts}\marg{from}\marg{to}] Tree or causal connection
+%     from \meta{from} to \meta{to} (style \texttt{raaml/causallink}).
+%   \item[\cs{RAAMLInhibitCondition}\oarg{opts}\marg{cond}\marg{gate}] Dashed horizontal
+%     conditioning link from a Conditional Event to an Inhibit or PAND gate (style
+%     \texttt{raaml/inhibitcond}).
+% \end{description}
+%
+% \subsection{Situation, Hazard, Loss, and Control Chain Elements}
+%
+% \begin{description}
+%   \item[\cs{RAAMLSituation}\oarg{opts}\marg{id}\marg{label}] Operational situation node
+%     with \texttt{<<Situation>>} header (style \texttt{raaml/situation}).
+%   \item[\cs{RAAMLHazard}\oarg{opts}\marg{id}\marg{label}] Hazard node with
+%     \texttt{<<Hazard>>} header (style \texttt{raaml/hazard}).
+%   \item[\cs{RAAMLLoss}\oarg{opts}\marg{id}\marg{label}] Loss/harm node with
+%     \texttt{<<Loss>>} header (style \texttt{raaml/loss}).
+%   \item[\cs{RAAMLFailure}\oarg{opts}\marg{id}\marg{label}] Failure mode node with
+%     \texttt{<<FailureMode>>} header (style \texttt{raaml/failure}).
+%   \item[\cs{RAAMLEffect}\oarg{opts}\marg{id}\marg{label}] Effect node with
+%     \texttt{<<Effect>>} header (style \texttt{raaml/effect}).
+%   \item[\cs{RAAMLMitigation}\oarg{opts}\marg{id}\marg{label}] Mitigation/control node
+%     with \texttt{<<Mitigation>>} header (style \texttt{raaml/mitigation}).
+%   \item[\cs{RAAMLCauses}\oarg{opts}\marg{from}\marg{to}] Directed causal link labeled
+%     \texttt{causes} by default (style \texttt{raaml/causes}).
+%   \item[\cs{RAAMLMitigates}\oarg{opts}\marg{from}\marg{to}] Dashed control link labeled
+%     \texttt{mitigates} by default (style \texttt{raaml/mitigates}).
+% \end{description}
+%
+% \subsection{FMEA Traceability Row}
+%
+% \begin{description}
+%   \item[\cs{RAAMLFMEARow}\oarg{opts}\marg{failure}\marg{cause}\marg{effect}\marg{S}\marg{O}\marg{D}\marg{mitigation}]
+%     Appends one FMEA row inside \texttt{raamlfmea}. Computes $\mathrm{RPN} = S \times O
+%     \times D$ automatically via \cs{numexpr} and highlights values at or above the table
+%     \texttt{threshold} (default \texttt{100}).
+% \end{description}
+%
+% \subsection{Verification}
+%
+% The DocStrip source \texttt{modeltex-raaml.dtx} extracts both
+% \texttt{modeltex-raaml.sty} and the executable test suite
+% \texttt{modeltex-raaml-tests.tex}. Verification covers:
+% \begin{enumerate}
+%   \item Minimal FTA with AND and OR gates;
+%   \item Full FTA exercising all six event types and all five gate types;
+%   \item Situation--Hazard--Loss--Failure--Effect--Mitigation causal chain;
+%   \item FMEA traceability table with automatic RPN calculation;
+%   \item Strict pure black-and-white \texttt{[monochrome]} diagrams and FMEA tables;
+%   \item Phase~1 OMG~DD~1.1 validation (duplicate IDs, missing endpoints), domain binding,
+%     semantic ports, scoped \cs{ModelTeXSetStyle}, and plain \texttt{tikzpicture} isolation.
+% \end{enumerate}
+% All tests and this manual compile without errors in both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
+%
+% \section{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Dependencies, and Palette}
+%
+% \textsf{modeltex-raaml} loads \textsf{modeltex-base}, \textsf{booktabs},
+% \textsf{tabularx}, \textsf{array}, and the \texttt{shapes.geometric} TikZ library for
+% diamond, ellipse, and polygonal event/gate primitives. All colors are aliased through
+% semantic \texttt{raaml@*} names so \texttt{monochrome} mode overrides them locally
+% inside the active TeX group without leaking.
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-raaml}[2026/12/26 v0.1.0 OMG RAAML 1.1 risk analysis and FMEA diagrams with TikZ]
+\RequirePackage{modeltex-base}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{array}
+\usetikzlibrary{shapes.geometric}
+
+\definecolor{raamlcrimson}{HTML}{B91C1C}
+\definecolor{raamlcrimsonsoft}{HTML}{FEF2F2}
+\definecolor{raamlcrimsonink}{HTML}{7F1D1D}
+\definecolor{raamlnavy}{HTML}{1B2540}
+\definecolor{raamlnavysoft}{HTML}{EFF3F8}
+\definecolor{raamlamber}{HTML}{B45309}
+\definecolor{raamlambersoft}{HTML}{FFFBEB}
+\definecolor{raamlamberink}{HTML}{78350F}
+\definecolor{raamlslate}{HTML}{475569}
+\definecolor{raamlslatesoft}{HTML}{F8FAFC}
+\definecolor{raamlgreen}{HTML}{15803D}
+\definecolor{raamlgreensoft}{HTML}{F0FDF4}
+\definecolor{raamlgreenink}{HTML}{14532D}
+\definecolor{raamlpurple}{HTML}{6D28D9}
+\definecolor{raamlpurplesoft}{HTML}{F5F3FF}
+
+\colorlet{raaml@ink}{raamlnavy}
+\colorlet{raaml@topdraw}{raamlcrimson}
+\colorlet{raaml@topfill}{raamlcrimsonsoft}
+\colorlet{raaml@topaccent}{raamlcrimson}
+\colorlet{raaml@intdraw}{raamlnavy}
+\colorlet{raaml@intfill}{raamlnavysoft}
+\colorlet{raaml@basicdraw}{raamlslate}
+\colorlet{raaml@basicfill}{raamlslatesoft}
+\colorlet{raaml@undevdraw}{raamlamber}
+\colorlet{raaml@undevfill}{raamlambersoft}
+\colorlet{raaml@dormdraw}{raamlpurple}
+\colorlet{raaml@dormfill}{raamlpurplesoft}
+\colorlet{raaml@conddraw}{raamlslate}
+\colorlet{raaml@condfill}{white}
+\colorlet{raaml@gatedraw}{raamlnavy}
+\colorlet{raaml@gatefill}{raamlslatesoft}
+\colorlet{raaml@sitdraw}{raamlslate}
+\colorlet{raaml@sitfill}{raamlslatesoft}
+\colorlet{raaml@hazdraw}{raamlamber}
+\colorlet{raaml@hazfill}{raamlambersoft}
+\colorlet{raaml@hazink}{raamlamberink}
+\colorlet{raaml@lossdraw}{raamlcrimson}
+\colorlet{raaml@lossfill}{raamlcrimsonsoft}
+\colorlet{raaml@lossink}{raamlcrimsonink}
+\colorlet{raaml@faildraw}{raamlcrimson}
+\colorlet{raaml@failfill}{white}
+\colorlet{raaml@effdraw}{raamlnavy}
+\colorlet{raaml@efffill}{raamlnavysoft}
+\colorlet{raaml@mitdraw}{raamlgreen}
+\colorlet{raaml@mitfill}{raamlgreensoft}
+\colorlet{raaml@mitink}{raamlgreenink}
+\colorlet{raaml@edgedraw}{raamlnavy}
+\colorlet{raaml@mitlinkdraw}{raamlgreen}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Monochrome Synchronization and OMG DD Registrations}
+%
+% \cs{raaml@apply@mono} overrides every semantic color alias to \texttt{black} or
+% \texttt{white} locally. Two diagram kinds (\texttt{raaml/diagram} and
+% \texttt{raaml/fta}), two DG markers, and twenty-one style keys are registered with
+% \textsf{modeltex-base}.
+%
+%    \begin{modeltexmanualcode}
+\def\raaml@dmono{0}
+\def\raaml@apply@mono{%
+  \def\raaml@dmono{1}%
+  \colorlet{raaml@ink}{black}%
+  \colorlet{raaml@topdraw}{black}%
+  \colorlet{raaml@topfill}{white}%
+  \colorlet{raaml@topaccent}{black}%
+  \colorlet{raaml@intdraw}{black}%
+  \colorlet{raaml@intfill}{white}%
+  \colorlet{raaml@basicdraw}{black}%
+  \colorlet{raaml@basicfill}{white}%
+  \colorlet{raaml@undevdraw}{black}%
+  \colorlet{raaml@undevfill}{white}%
+  \colorlet{raaml@dormdraw}{black}%
+  \colorlet{raaml@dormfill}{white}%
+  \colorlet{raaml@conddraw}{black}%
+  \colorlet{raaml@condfill}{white}%
+  \colorlet{raaml@gatedraw}{black}%
+  \colorlet{raaml@gatefill}{white}%
+  \colorlet{raaml@sitdraw}{black}%
+  \colorlet{raaml@sitfill}{white}%
+  \colorlet{raaml@hazdraw}{black}%
+  \colorlet{raaml@hazfill}{white}%
+  \colorlet{raaml@hazink}{black}%
+  \colorlet{raaml@lossdraw}{black}%
+  \colorlet{raaml@lossfill}{white}%
+  \colorlet{raaml@lossink}{black}%
+  \colorlet{raaml@faildraw}{black}%
+  \colorlet{raaml@failfill}{white}%
+  \colorlet{raaml@effdraw}{black}%
+  \colorlet{raaml@efffill}{white}%
+  \colorlet{raaml@mitdraw}{black}%
+  \colorlet{raaml@mitfill}{white}%
+  \colorlet{raaml@mitink}{black}%
+  \colorlet{raaml@edgedraw}{black}%
+  \colorlet{raaml@mitlinkdraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \raaml_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\raaml@apply@mono} }
+\cs_new_eq:NN \raaml@sync@mono \raaml_sync_mono:
+\ModelTeXDeclareDiagramKind{raaml/diagram}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\raaml@apply@mono}}
+\ModelTeXDeclareDiagramKind{raaml/fta}{%
+  \modeltexDefaultRoute{vhv}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\raaml@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareMarker{raaml/causal}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareMarker{raaml/mitigate}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareStyle{raaml/topevent}{}
+\ModelTeXDeclareStyle{raaml/intermediate}{}
+\ModelTeXDeclareStyle{raaml/basic}{}
+\ModelTeXDeclareStyle{raaml/undeveloped}{}
+\ModelTeXDeclareStyle{raaml/dormant}{}
+\ModelTeXDeclareStyle{raaml/conditional}{}
+\ModelTeXDeclareStyle{raaml/andgate}{}
+\ModelTeXDeclareStyle{raaml/orgate}{}
+\ModelTeXDeclareStyle{raaml/xorgate}{}
+\ModelTeXDeclareStyle{raaml/inhibitgate}{}
+\ModelTeXDeclareStyle{raaml/pandgate}{}
+\ModelTeXDeclareStyle{raaml/causallink}{}
+\ModelTeXDeclareStyle{raaml/inhibitcond}{}
+\ModelTeXDeclareStyle{raaml/situation}{}
+\ModelTeXDeclareStyle{raaml/hazard}{}
+\ModelTeXDeclareStyle{raaml/loss}{}
+\ModelTeXDeclareStyle{raaml/failure}{}
+\ModelTeXDeclareStyle{raaml/effect}{}
+\ModelTeXDeclareStyle{raaml/mitigation}{}
+\ModelTeXDeclareStyle{raaml/causes}{}
+\ModelTeXDeclareStyle{raaml/mitigates}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles}
+%
+% Every FTA event and RAAML causal-chain block carries a distinct silhouette and border
+% signature so diagrams remain unambiguous in both color and \texttt{monochrome} modes.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  raaml topevent/.style={modeltex node,rounded corners=1.5pt,line width=1.45pt,align=center,
+    minimum width=30mm,minimum height=10mm,inner xsep=3.2mm,inner ysep=2.6mm,
+    font=\sffamily\bfseries\footnotesize,draw=raaml@topdraw,fill=raaml@topfill,text=raaml@ink,
+    path picture={
+      \fill[raaml@topaccent]
+        (path picture bounding box.north west) rectangle
+        ([yshift=-2.4pt]path picture bounding box.north east);}},
+  raaml intermediate/.style={modeltex node,rounded corners=1.2pt,line width=0.95pt,align=center,
+    minimum width=26mm,minimum height=9.5mm,inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=raaml@intdraw,fill=raaml@intfill,text=raaml@ink},
+  raaml basic/.style={modeltex node,circle,line width=0.95pt,align=center,
+    minimum size=16mm,inner sep=1.8mm,
+    font=\sffamily\scriptsize,draw=raaml@basicdraw,fill=raaml@basicfill,text=raaml@ink},
+  raaml undeveloped/.style={modeltex node,diamond,aspect=1.45,line width=0.95pt,align=center,
+    minimum width=22mm,minimum height=14mm,inner sep=1.2mm,
+    font=\sffamily\scriptsize,draw=raaml@undevdraw,fill=raaml@undevfill,text=raaml@ink},
+  raaml dormant/.style={modeltex node,diamond,aspect=1.45,double,double distance=1.4pt,
+    line width=0.8pt,align=center,minimum width=22mm,minimum height=14mm,inner sep=1.2mm,
+    font=\sffamily\scriptsize,draw=raaml@dormdraw,fill=raaml@dormfill,text=raaml@ink},
+  raaml conditional/.style={modeltex node,ellipse,line width=0.9pt,align=center,
+    minimum width=22mm,minimum height=11mm,inner sep=1.6mm,
+    font=\sffamily\itshape\scriptsize,draw=raaml@conddraw,fill=raaml@condfill,text=raaml@ink},
+  raaml gate box/.style={draw=none,fill=none,minimum width=13mm,minimum height=13mm,
+    inner sep=0pt,align=center,font=\sffamily\bfseries\scriptsize,text=raaml@ink},
+  raaml situation/.style={modeltex node,rounded corners=4pt,line width=0.9pt,align=center,
+    minimum width=28mm,minimum height=11mm,inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=raaml@sitdraw,fill=raaml@sitfill,text=raaml@ink},
+  raaml hazard/.style={modeltex node,rounded corners=2pt,line width=1.2pt,align=center,
+    minimum width=28mm,minimum height=11mm,inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=raaml@hazdraw,fill=raaml@hazfill,text=raaml@hazink},
+  raaml loss/.style={modeltex node,rounded corners=2pt,double,double distance=1.3pt,
+    line width=0.95pt,align=center,minimum width=28mm,minimum height=11mm,
+    inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\bfseries\footnotesize,draw=raaml@lossdraw,fill=raaml@lossfill,text=raaml@lossink},
+  raaml failure/.style={modeltex node,rounded corners=1.2pt,dashed,dash pattern=on 4pt off 2.2pt,
+    line width=1.0pt,align=center,minimum width=28mm,minimum height=11mm,
+    inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=raaml@faildraw,fill=raaml@failfill,text=raaml@ink},
+  raaml effect/.style={modeltex node,rounded corners=1.5pt,line width=0.95pt,align=center,
+    minimum width=28mm,minimum height=11mm,inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=raaml@effdraw,fill=raaml@efffill,text=raaml@ink},
+  raaml mitigation/.style={modeltex node,rounded corners=6pt,line width=1.15pt,align=center,
+    minimum width=28mm,minimum height=11mm,inner xsep=3.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=raaml@mitdraw,fill=raaml@mitfill,text=raaml@mitink},
+  raaml causallink/.style={modeltex link,draw=raaml@edgedraw,text=raaml@ink,line width=0.95pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1pt,
+      font=\sffamily\scriptsize}},
+  raaml inhibitcond/.style={modeltex link,dashed,dash pattern=on 3.5pt off 2pt,
+    draw=raaml@edgedraw,text=raaml@ink,line width=0.85pt,arrows={-}},
+  raaml causes/.style={modeltex link,draw=raaml@edgedraw,text=raaml@ink,line width=0.95pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1pt,
+      font=\sffamily\itshape\scriptsize}},
+  raaml mitigates/.style={modeltex link,dashed,dash pattern=on 4.2pt off 2.4pt,
+    draw=raaml@mitlinkdraw,text=raaml@mitink,line width=1.0pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1pt,
+      font=\sffamily\itshape\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environments: \texttt{raamldiagram} and \texttt{raamlfta}}
+%
+% \cs{raaml@begin@diagram} opens a local TeX group, extracts \texttt{name=},
+% \texttt{monochrome}, and TikZ options, and delegates to \texttt{modeltexdiagram}.
+%
+%    \begin{modeltexmanualcode}
+\def\raaml@dname{}\def\raaml@drest{}
+\pgfqkeys{/raaml/diagram}{
+  name/.store in=\raaml@dname,
+  monochrome/.code={\raaml@apply@mono},
+  .unknown/.code={\modeltex@appendopt\raaml@drest{#1}}}
+\def\raaml@begin@diagram#1#2{% #1=kind, #2=opts
+  \begingroup
+  \def\raaml@dname{}\def\raaml@dmono{0}\def\raaml@drest{}%
+  \pgfqkeys{/raaml/diagram}{#2}%
+  \edef\raaml@mtargs{kind=#1%
+    \ifx\raaml@dname\@empty\else,name=\raaml@dname\fi
+    \ifnum\raaml@dmono=1 ,monochrome\fi
+    \ifx\raaml@drest\@empty\else\unexpanded\expandafter{\raaml@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\raaml@mtargs]}
+\NewDocumentEnvironment{raamldiagram}{O{}}
+  {\raaml@begin@diagram{raaml/diagram}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{raamlfta}{O{}}
+  {\raaml@begin@diagram{raaml/fta}{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{FTA Events and RAAML Chain Shapes}
+%
+% \cs{raaml@render@shape} handles standard FTA events and stereotyped causal-chain blocks
+% uniformly via \cs{modeltexMake}, keeping coordinates safe under PGF and respecting
+% \cs{ModelTeXSetStyle}, \texttt{shared style=}, \texttt{bounds=}, and \texttt{monochrome}.
+%
+%    \begin{modeltexmanualcode}
+\def\raaml@at{(0,0)}\def\raaml@col{}\def\raaml@shared{}\def\raaml@bdims{}\def\raaml@rest{}
+\def\raaml@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\raaml@at{(#1,#2)}%
+  \def\raaml@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/raaml/shape}{
+  at/.store in=\raaml@at,
+  bounds/.code={\raaml@parse@bounds#1\@nil},
+  shared style/.store in=\raaml@shared,
+  model/.code={},
+  color/.store in=\raaml@col,
+  .unknown/.code={\modeltex@appendopt\raaml@rest{#1}}}
+\def\raaml@render@shape#1#2#3#4#5#6{%
+  % #1=style-id, #2=tikz-base, #3=stereotype (or empty), #4=opts, #5=id, #6=label
+  \begingroup
+  \raaml@sync@mono
+  \def\raaml@at{(0,0)}\def\raaml@col{}\def\raaml@shared{}\def\raaml@bdims{}\def\raaml@rest{}%
+  \pgfqkeys{/raaml/shape}{#4}%
+  \def\raaml@st{#1}\modeltex@resolve@shared\raaml@st\raaml@sh
+  \modeltex@resolve@shared\raaml@shared\raaml@ush
+  \edef\raaml@opts{#2%
+    \ifx\raaml@sh\@empty\else,\unexpanded\expandafter{\raaml@sh}\fi
+    \ifx\raaml@ush\@empty\else,\unexpanded\expandafter{\raaml@ush}\fi
+    \raaml@bdims
+    \ifnum\raaml@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\raaml@col\@empty\else,fill=\raaml@col\fi
+    \fi
+    \unexpanded\expandafter{\raaml@rest}}%
+  \ModelTeXPlaceCoordinate{\raaml@at}{raaml@pos@#5}%
+  \def\raaml@stereo{#3}%
+  \ifx\raaml@stereo\@empty
+    \edef\raaml@do{\noexpand\node[\unexpanded\expandafter{\raaml@opts}] (#5) at (raaml@pos@#5) {\unexpanded{#6}};}%
+  \else
+    \edef\raaml@do{\noexpand\node[\unexpanded\expandafter{\raaml@opts}] (#5) at (raaml@pos@#5) {%
+      {\noexpand\tiny\noexpand\sffamily\noexpand\upshape $\noexpand\ll$\unexpanded{#3}$\noexpand\gg$}\noexpand\\[1.5pt]\unexpanded{#6}};}%
+  \fi
+  \raaml@do
+  \endgroup}
+\def\raaml@define@shape#1#2#3#4{% #1=cmd, #2=style-id, #3=tikz-base, #4=stereotype
+  \expandafter\def\csname raaml@ren@#2\endcsname##1##2##3{\raaml@render@shape{#2}{#3}{#4}{##1}{##2}{##3}}%
+  \ModelTeXDeclareShapeMapping{#2}{\csname raaml@ren@#2\endcsname}%
+  \NewDocumentCommand#1{O{} m +m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
+      {\raaml@render@shape{#2}{#3}{#4}{##1}{##2}{##3}}}}
+
+\raaml@define@shape\RAAMLTopEvent{raaml/topevent}{raaml topevent}{}
+\raaml@define@shape\RAAMLIntermediateEvent{raaml/intermediate}{raaml intermediate}{}
+\raaml@define@shape\RAAMLBasicEvent{raaml/basic}{raaml basic}{}
+\raaml@define@shape\RAAMLUndevelopedEvent{raaml/undeveloped}{raaml undeveloped}{}
+\raaml@define@shape\RAAMLDormantEvent{raaml/dormant}{raaml dormant}{}
+\raaml@define@shape\RAAMLConditionalEvent{raaml/conditional}{raaml conditional}{}
+
+\raaml@define@shape\RAAMLSituation{raaml/situation}{raaml situation}{Situation}
+\raaml@define@shape\RAAMLHazard{raaml/hazard}{raaml hazard}{Hazard}
+\raaml@define@shape\RAAMLLoss{raaml/loss}{raaml loss}{Loss}
+\raaml@define@shape\RAAMLFailure{raaml/failure}{raaml failure}{FailureMode}
+\raaml@define@shape\RAAMLEffect{raaml/effect}{raaml effect}{Effect}
+\raaml@define@shape\RAAMLMitigation{raaml/mitigation}{raaml mitigation}{Mitigation}
+%    \end{modeltexmanualcode}
+%
+% \subsection{FTA Logic Gates: AND, OR, XOR, Inhibit, Priority-AND}
+%
+% Each gate uses \cs{ModelTeXBeginShiftedScope} to place its center safely at \texttt{at=},
+% strokes the exact IEC~61025/RAAML~1.1 gate silhouette in local millimeter coordinates,
+% and places a matching anchor node \texttt{(\meta{id})} so \cs{RAAMLCausalLink} and
+% \cs{RAAMLInhibitCondition} attach cleanly to \texttt{.north}, \texttt{.south},
+% \texttt{.east}, and \texttt{.west}.
+%
+%    \begin{modeltexmanualcode}
+\def\raaml@draw@gatepath@and#1{% #1=draw/fill opts
+  \draw[#1] (-6mm,-6mm) -- (6mm,-6mm) -- (6mm,0.5mm) arc[start angle=0,end angle=180,radius=6mm] -- cycle;}
+\def\raaml@draw@gatepath@or#1{%
+  \draw[#1] (-6mm,-6mm) .. controls (-2.5mm,-4mm) and (2.5mm,-4mm) .. (6mm,-6mm)
+    .. controls (5.8mm,0.5mm) and (3.2mm,4.5mm) .. (0mm,6.5mm)
+    .. controls (-3.2mm,4.5mm) and (-5.8mm,0.5mm) .. (-6mm,-6mm) -- cycle;}
+\def\raaml@draw@gatepath@xor#1{%
+  \draw[#1] (-6mm,-6mm) .. controls (-2.5mm,-4mm) and (2.5mm,-4mm) .. (6mm,-6mm)
+    .. controls (5.8mm,0.5mm) and (3.2mm,4.5mm) .. (0mm,6.5mm)
+    .. controls (-3.2mm,4.5mm) and (-5.8mm,0.5mm) .. (-6mm,-6mm) -- cycle;
+  \draw[line width=0.8pt,draw=raaml@gatedraw]
+    (-5.2mm,-4.2mm) .. controls (-2.0mm,-2.4mm) and (2.0mm,-2.4mm) .. (5.2mm,-4.2mm);}
+\def\raaml@draw@gatepath@inhibit#1{%
+  \draw[#1] (0mm,6.5mm) -- (6.2mm,3.2mm) -- (6.2mm,-3.2mm) -- (0mm,-6.5mm)
+    -- (-6.2mm,-3.2mm) -- (-6.2mm,3.2mm) -- cycle;}
+\def\raaml@draw@gatepath@pand#1{%
+  \draw[#1] (-6mm,-6mm) -- (6mm,-6mm) -- (6mm,0.5mm) arc[start angle=0,end angle=180,radius=6mm] -- cycle;
+  \draw[line width=0.8pt,draw=raaml@gatedraw] (-6mm,-3.4mm) -- (6mm,-3.4mm);}
+
+\def\raaml@draw@gate#1#2{\csname raaml@draw@gatepath@#1\endcsname{#2}}
+\def\raaml@render@gate#1#2#3#4#5{% #1=style-id, #2=gate-key, #3=opts, #4=id, #5=label
+  \begingroup
+  \raaml@sync@mono
+  \def\raaml@at{(0,0)}\def\raaml@col{}\def\raaml@shared{}\def\raaml@bdims{}\def\raaml@rest{}%
+  \pgfqkeys{/raaml/shape}{#3}%
+  \def\raaml@st{#1}\modeltex@resolve@shared\raaml@st\raaml@sh
+  \modeltex@resolve@shared\raaml@shared\raaml@ush
+  \edef\raaml@gopts{line width=1.0pt,draw=raaml@gatedraw,fill=raaml@gatefill%
+    \ifx\raaml@sh\@empty\else,\unexpanded\expandafter{\raaml@sh}\fi
+    \ifx\raaml@ush\@empty\else,\unexpanded\expandafter{\raaml@ush}\fi
+    \ifnum\raaml@dmono=1 ,fill=white,draw=black\else
+      \ifx\raaml@col\@empty\else,fill=\raaml@col\fi
+    \fi
+    \unexpanded\expandafter{\raaml@rest}}%
+  \edef\raaml@do{\noexpand\raaml@draw@gate{#2}{\unexpanded\expandafter{\raaml@gopts}}}%
+  \ModelTeXBeginShiftedScope{\raaml@at}%
+    \raaml@do
+    \node[raaml gate box] (#4) at (0,0) {#5};%
+  \ModelTeXEndShiftedScope
+  \endgroup}
+\def\raaml@define@gate#1#2#3{% #1=cmd, #2=style-id, #3=gate-key
+  \expandafter\def\csname raaml@ren@#2\endcsname##1##2##3{\raaml@render@gate{#2}{#3}{##1}{##2}{##3}}%
+  \ModelTeXDeclareShapeMapping{#2}{\csname raaml@ren@#2\endcsname}%
+  \NewDocumentCommand#1{O{} m +m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[##1]{#2}{##2}{##3}}
+      {\raaml@render@gate{#2}{#3}{##1}{##2}{##3}}}}
+
+\raaml@define@gate\RAAMLAndGate{raaml/andgate}{and}
+\raaml@define@gate\RAAMLOrGate{raaml/orgate}{or}
+\raaml@define@gate\RAAMLXorGate{raaml/xorgate}{xor}
+\raaml@define@gate\RAAMLInhibitGate{raaml/inhibitgate}{inhibit}
+\raaml@define@gate\RAAMLPriorityAndGate{raaml/pandgate}{pand}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Causal and Control Connectors}
+%
+% \cs{raaml@draw@edge} wraps \cs{modeltexLink} with \texttt{label=},
+% \texttt{shared style=}, semantic port resolution via \cs{ModelTeXResolveEndpoint}, and
+% \texttt{monochrome} synchronization.
+%
+%    \begin{modeltexmanualcode}
+\def\raaml@e@lbl{}\def\raaml@e@rest{}\def\raaml@e@shared{}
+\pgfqkeys{/raaml/edge}{
+  label/.store in=\raaml@e@lbl,
+  shared style/.store in=\raaml@e@shared,
+  .unknown/.code={\modeltex@appendopt\raaml@e@rest{#1}}}
+\modeltexLabelInstall{/raaml/edge}
+\ExplSyntaxOn
+\tl_new:N \l__raaml_src_tl
+\tl_new:N \l__raaml_dst_tl
+\tl_new:N \l__raaml_st_tl
+\tl_new:N \l__raaml_sh_tl
+\cs_new_protected:Npn \raaml_draw_edge:nnnnnn #1#2#3#4#5#6
+  % #1=style-id, #2=tikz-base, #3=default-label, #4=opts, #5=src, #6=dst
+  {
+    \group_begin:
+      \raaml@sync@mono
+      \modeltexLabelReset
+      \def\raaml@e@lbl{#3}
+      \def\raaml@e@rest{}
+      \def\raaml@e@shared{}
+      \pgfqkeys{/raaml/edge}{#4}
+      \ModelTeXResolveEndpoint \l__raaml_src_tl {#5}
+      \ModelTeXResolveEndpoint \l__raaml_dst_tl {#6}
+      \tl_set:Nn \l__raaml_st_tl {#1}
+      \modeltex@resolve@shared \l__raaml_st_tl \l__raaml_sh_tl
+      \modeltex@resolve@shared \raaml@e@shared \l_tmpa_tl
+      \edef\raaml@lopts{style={#2}%
+        \ifx\l__raaml_sh_tl\@empty\else,\unexpanded\expandafter{\l__raaml_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\raaml@dmono=1 ,draw=black,text=black\fi
+        \unexpanded\expandafter{\raaml@e@rest}}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \raaml@lopts]
+            {\exp_not:V \l__raaml_src_tl}
+            {\exp_not:V \l__raaml_dst_tl}
+            {\unexpanded\expandafter{\raaml@e@lbl}}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \raaml@draw@edge \raaml_draw_edge:nnnnnn
+\ExplSyntaxOff
+
+\def\raaml@define@edge#1#2#3#4{% #1=cmd, #2=style-id, #3=tikz-base, #4=default-label
+  \NewDocumentCommand#1{O{} m m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{##2,##3}{\raaml@draw@edge{#2}{#3}{#4}{##1}{##2}{##3}}}
+      {\raaml@draw@edge{#2}{#3}{#4}{##1}{##2}{##3}}}}
+
+\raaml@define@edge\RAAMLCausalLink{raaml/causallink}{raaml causallink}{}
+\raaml@define@edge\RAAMLInhibitCondition{raaml/inhibitcond}{raaml inhibitcond}{}
+\raaml@define@edge\RAAMLCauses{raaml/causes}{raaml causes}{causes}
+\raaml@define@edge\RAAMLMitigates{raaml/mitigates}{raaml mitigates}{mitigates}
+%    \end{modeltexmanualcode}
+%
+% \subsection{FMEA Traceability Table (\texttt{raamlfmea})}
+%
+% \texttt{raamlfmea} builds a structured 8-column FMEA table using \textsf{tabularx} and
+% \textsf{booktabs}. \cs{RAAMLFMEARow} computes $\mathrm{RPN} = S \times O \times D$
+% automatically using e-TeX \cs{numexpr}. When $\mathrm{RPN} \ge \mathrm{threshold}$
+% (default \texttt{100}), \cs{raaml@format@rpn} highlights the score in crimson bold (or
+% boxed bold black in \texttt{monochrome} mode).
+%
+%    \begin{modeltexmanualcode}
+\def\raaml@fmea@width{\linewidth}
+\def\raaml@fmea@font{\footnotesize}
+\def\raaml@fmea@thresh{100}
+\def\raaml@fmea@mono{0}
+\pgfqkeys{/raaml/fmea}{
+  width/.store in=\raaml@fmea@width,
+  font/.store in=\raaml@fmea@font,
+  threshold/.store in=\raaml@fmea@thresh,
+  monochrome/.code={\def\raaml@fmea@mono{1}}}
+\newcommand\raaml@format@rpn[1]{%
+  \ifnum#1<\raaml@fmea@thresh\relax
+    #1%
+  \else
+    \ifnum\raaml@fmea@mono=1
+      \fboxsep=1.2pt\fbox{\textbf{#1}}%
+    \else
+      \textcolor{raamlcrimson}{\textbf{#1}}%
+    \fi
+  \fi}
+\NewDocumentCommand\RAAMLFMEARow{O{} m m m m m m m}{%
+  #2 & #3 & #4 & #5 & #6 & #7 &
+  \expandafter\raaml@format@rpn\expandafter{\the\numexpr(#5)*(#6)*(#7)\relax} &
+  #8 \\}
+\NewDocumentEnvironment{raamlfmea}{O{} +b}{%
+  \begingroup
+  \def\raaml@fmea@width{\linewidth}%
+  \def\raaml@fmea@font{\footnotesize}%
+  \def\raaml@fmea@thresh{100}%
+  \def\raaml@fmea@mono{0}%
+  \pgfqkeys{/raaml/fmea}{#1}%
+  \raaml@fmea@font
+  \setlength{\tabcolsep}{4pt}%
+  \renewcommand{\arraystretch}{1.2}%
+  \begin{tabularx}{\raaml@fmea@width}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xcccc>{\raggedright\arraybackslash}X@{}}%
+  \toprule
+  \textbf{Failure Mode} & \textbf{Cause} & \textbf{Effect} & \textbf{S} & \textbf{O} & \textbf{D} & \textbf{RPN} & \textbf{Mitigation / Control} \\
+  \midrule
+  #2
+  \bottomrule
+  \end{tabularx}%
+  \endgroup}{}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass[a4paper]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-raaml}
+\begin{document}
+% Test 1: Minimal FTA with AND and OR gates
+\begin{raamlfta}[name=raaml-minimal-fta]
+  \RAAMLTopEvent[at={(0,0)},text width=3.6cm]{top}{Loss of Power Supply}
+  \RAAMLOrGate[at={(0,-1.8)}]{g1}{OR}
+  \RAAMLBasicEvent[at={(-2.6,-3.6)},text width=2.0cm]{b1}{Main Bus\\Short}
+  \RAAMLIntermediateEvent[at={(2.4,-3.4)},text width=3.0cm]{i1}{Dual Source\\Failure}
+  \RAAMLAndGate[at={(2.4,-5.1)}]{g2}{AND}
+  \RAAMLBasicEvent[at={(0.7,-7.0)},text width=1.9cm]{b2}{Primary\\Rectifier}
+  \RAAMLBasicEvent[at={(4.1,-7.0)},text width=1.9cm]{b3}{Backup\\Battery}
+  \RAAMLCausalLink{g1.north}{top.south}
+  \RAAMLCausalLink{b1.north}{g1.south}
+  \RAAMLCausalLink{i1.north}{g1.south}
+  \RAAMLCausalLink{g2.north}{i1.south}
+  \RAAMLCausalLink{b2.north}{g2.south}
+  \RAAMLCausalLink{b3.north}{g2.south}
+\end{raamlfta}
+\typeout{RAAML TEST minimal-fta passed}
+
+% Test 2: Full FTA exercising all 6 event types and all 5 logic gates
+\begin{raamlfta}[name=raaml-full-fta]
+  \RAAMLTopEvent[at={(0,0)},text width=4.0cm]{top}{Loss of Braking}
+  \RAAMLOrGate[at={(0,-1.8)}]{gor}{OR}
+  \RAAMLIntermediateEvent[at={(-4.2,-3.4)},text width=3.0cm]{ihyd}{Hydraulic\\Loss}
+  \RAAMLIntermediateEvent[at={(0,-3.4)},text width=3.0cm]{iecu}{ECU\\Failure}
+  \RAAMLIntermediateEvent[at={(4.2,-3.4)},text width=3.0cm]{ifade}{Brake\\Fade}
+  \RAAMLAndGate[at={(-4.2,-5.1)}]{gand}{AND}
+  \RAAMLXorGate[at={(0,-5.1)}]{gxor}{XOR}
+  \RAAMLInhibitGate[at={(4.2,-5.1)}]{ginh}{INH}
+  \RAAMLConditionalEvent[at={(7.2,-5.1)},text width=2.2cm]{c1}{Steep\\Descent}
+  \RAAMLBasicEvent[at={(-5.8,-7.0)},text width=1.8cm]{b1}{Seal\\Leak}
+  \RAAMLDormantEvent[at={(-2.6,-7.0)},text width=1.8cm]{d1}{Reserve\\Stuck}
+  \RAAMLPriorityAndGate[at={(0,-7.0)}]{gpand}{PAND}
+  \RAAMLBasicEvent[at={(-1.4,-8.9)},text width=1.8cm]{b2}{MCU\\Fault}
+  \RAAMLUndevelopedEvent[at={(1.6,-8.9)},text width=1.9cm]{u1}{CAN\\EMI}
+  \RAAMLBasicEvent[at={(4.2,-7.0)},text width=1.8cm]{b3}{Pad\\Wear}
+  \RAAMLCausalLink{gor.north}{top.south}
+  \RAAMLCausalLink{ihyd.north}{gor.south}
+  \RAAMLCausalLink{iecu.north}{gor.south}
+  \RAAMLCausalLink{ifade.north}{gor.south}
+  \RAAMLCausalLink{gand.north}{ihyd.south}
+  \RAAMLCausalLink{b1.north}{gand.south}
+  \RAAMLCausalLink{d1.north}{gand.south}
+  \RAAMLCausalLink{gxor.north}{iecu.south}
+  \RAAMLCausalLink{gpand.north}{gxor.south}
+  \RAAMLCausalLink{b2.north}{gpand.south}
+  \RAAMLCausalLink{u1.north}{gpand.south}
+  \RAAMLCausalLink{ginh.north}{ifade.south}
+  \RAAMLCausalLink{b3.north}{ginh.south}
+  \RAAMLInhibitCondition{c1.west}{ginh.east}
+\end{raamlfta}
+\typeout{RAAML TEST full-fta passed}
+
+% Test 3: Situation / Hazard / Loss / Failure / Effect / Mitigation chain
+\begin{raamldiagram}[name=raaml-chain]
+  \RAAMLSituation[at={(0,0)},text width=2.6cm]{sit}{Highway\\Braking}
+  \RAAMLFailure[at={(0,-2.3)},text width=2.6cm]{fm}{Seal\\Rupture}
+  \RAAMLEffect[at={(4.2,-2.3)},text width=2.6cm]{eff}{Long Stop\\Distance}
+  \RAAMLHazard[at={(4.2,0)},text width=2.6cm]{haz}{Low\\Deceleration}
+  \RAAMLLoss[at={(8.4,0)},text width=2.6cm]{loss}{Rear-End\\Collision}
+  \RAAMLMitigation[at={(8.4,-2.3)},text width=2.6cm]{mit}{Dual-Circuit\\Split}
+  \RAAMLCauses{sit}{haz}
+  \RAAMLCauses{fm}{eff}
+  \RAAMLCauses{eff}{haz}
+  \RAAMLCauses{haz}{loss}
+  \RAAMLMitigates{mit}{eff}
+\end{raamldiagram}
+\typeout{RAAML TEST chain passed}
+
+% Test 4: FMEA traceability table
+\begin{raamlfmea}
+  \RAAMLFMEARow{Primary seal rupture}{Elastomer fatigue}{Hydraulic pressure loss}{9}{3}{4}{Dual-circuit split}
+  \RAAMLFMEARow{ECU watchdog timeout}{Memory bit-flip}{Loss of ABS modulation}{8}{2}{3}{Lockstep dual-core MCU}
+  \RAAMLFMEARow{Pad thermal fade}{Prolonged descent}{Reduced friction}{7}{4}{5}{Wear indicator sensor}
+\end{raamlfmea}
+\typeout{RAAML TEST fmea passed}
+
+% Test 5: Strict monochrome across FTA, chain, and FMEA
+\begin{raamlfta}[monochrome,name=raaml-mono-fta]
+  \RAAMLTopEvent[at={(0,0)}]{mt}{Top Event}
+  \RAAMLAndGate[at={(0,-1.8)}]{mg}{AND}
+  \RAAMLBasicEvent[at={(-1.8,-3.6)}]{mb1}{E1}
+  \RAAMLUndevelopedEvent[at={(1.8,-3.6)}]{mb2}{E2}
+  \RAAMLCausalLink{mg.north}{mt.south}
+  \RAAMLCausalLink{mb1.north}{mg.south}
+  \RAAMLCausalLink{mb2.north}{mg.south}
+\end{raamlfta}
+\begin{raamldiagram}[monochrome,name=raaml-mono-chain]
+  \RAAMLFailure[at={(0,0)}]{mf}{Sensor Drift}
+  \RAAMLHazard[at={(4.2,0)}]{mh}{Late Braking}
+  \RAAMLLoss[at={(8.4,0)}]{ml}{Collision}
+  \RAAMLMitigation[at={(4.2,-2.2)}]{mm}{Plausibility Check}
+  \RAAMLCauses{mf}{mh}
+  \RAAMLCauses{mh}{ml}
+  \RAAMLMitigates{mm}{mh}
+\end{raamldiagram}
+\begin{raamlfmea}[monochrome]
+  \RAAMLFMEARow{Sensor drift}{Thermal offset}{Late braking command}{8}{4}{4}{Dual-channel check}
+\end{raamlfmea}
+\typeout{RAAML TEST monochrome passed}
+
+% Test 6: OMG DD 1.1 validation, domain binding, ports, scoped restyle, isolation
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{raamldiagram}[name=raaml-invalid]
+  \RAAMLHazard[at={(0,0)}]{dup}{Hazard 1}
+  \RAAMLLoss[at={(4,0)}]{dup}{Duplicate ID}
+  \RAAMLCauses{dup}{missing_loss}
+\end{raamldiagram}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{raaml/hazard}{fill=yellow!20,draw=orange!80!black}
+\begin{raamldiagram}[name=raaml-restyle]
+  \RAAMLHazard[at={(0,0)}]{hs}{Styled Hazard}
+\end{raamldiagram}
+\endgroup
+\begin{raamldiagram}[name=raaml-omgdd]
+  \ModelTeXModelElement{dom-h}{Hazard}{Braking Hazard}
+  \ModelTeXModelElement{dom-l}{Loss}{Collision Loss}
+  \RAAMLHazard[model=dom-h,bounds={0,0,3.2cm,1.1cm}]{gh}{Braking Hazard}
+  \RAAMLLoss[model=dom-l,at={(5.2,0)}]{gl}{Collision Loss}
+  \ModelTeXViewPort{gh}{out}{east}
+  \ModelTeXViewPort{gl}{in}{west}
+  \RAAMLCauses[label={leads to}]{gh.out}{gl.in}
+\end{raamldiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{RAAML TEST omgdd passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
