@@ -1,20 +1,62 @@
 % \iffalse meta-comment
 %
-% Copyright (C) 2026 Geraldo Xex\'eo
-% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% modeltex-circuits.dtx -- OMG DD 1.1 Electrical and Electronic Circuits for ModelTeX
+% Copyright (C) 2026 Geraldo Xexéo
+% Programa de Engenharia de Sistemas e Computação, COPPE,
 % Universidade Federal do Rio de Janeiro.
 % Licensed under the MIT License.
 %
+% Run  tex modeltex-circuits.ins  to extract modeltex-circuits.sty.
+% Run  pdflatex modeltex-circuits.dtx  (or lualatex) twice to typeset this manual.
+%
 %<*driver>
-\documentclass{ltxdoc}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage{hyperref}
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
 \usepackage{modeltex-circuits}
 \EnableCrossrefs
 \CodelineIndex
 \RecordChanges
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  gobble=2,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=1,
+  xleftmargin=2.4em,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25}
+}
 \begin{document}
 \DocInput{modeltex-circuits.dtx}
 \end{document}
@@ -22,95 +64,547 @@
 % \fi
 %
 % \title{The \textsf{modeltex-circuits} Package\\
-%   \large OMG DD 1.1 Electrical and Electronic Schematics, MCU Boards, and Signal Probes for \LaTeX}
-% \author{Geraldo Xex\'eo\\
-%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   \large Version 0.1.0 --- OMG Diagram Definition 1.1 Electrical and Electronic Schematics, Microcontroller Boards, and Signal Probes for \LaTeX}
+% \author{Geraldo Xexéo\\
+%   Programa de Engenharia de Sistemas e Computação, COPPE\\
 %   Universidade Federal do Rio de Janeiro}
-% \date{2026/12/27 v0.1.0}
+% \date{27 December 2026}
 % \maketitle
 %
-% \begin{abstract}
-% The \textsf{modeltex-circuits} package renders comprehensive electrical and
-% electronic schematics (IEEE 315 / ANSI and IEC 60617), microcontroller and
-% DIP IC boards (Arduino Uno, ESP32, Raspberry Pi Pico, 555 Timer, generic
-% modules), and inline oscilloscope signal probes natively over
-% \textsf{modeltex-base} v0.8.1 (OMG DD 1.1) with zero dependency on
-% \textsf{CircuiTikZ}. Every component is an OMG DD \texttt{Shape} exposing
-% named terminal \texttt{Port}s and supporting full \texttt{DG::Transform}
-% operations (\texttt{rotate}, \texttt{scale}, \texttt{xscale}, \texttt{yscale},
-% \texttt{mirror x}, \texttt{mirror y}, \texttt{flip h}, \texttt{flip v}),
-% while every wire is an OMG DD \texttt{Edge} connecting ports. Supports
-% \texttt{[ieee]} (default), \texttt{[iec]}, and \texttt{[monochrome]} modes.
+% \begin{abstract}\noindent
+% The \textsf{modeltex-circuits} package renders electrical and electronic
+% schematics conforming to IEEE~Std~315 / ANSI~Y32.2 and IEC~60617,
+% microcontroller and DIP IC boards (Arduino~Uno, ESP32, Raspberry~Pi~Pico,
+% and generic modules), and inline oscilloscope signal probes natively over
+% \textsf{modeltex-base}~v0.8.1 (OMG Diagram Definition~1.1) with zero
+% dependency on \textsf{CircuiTikZ}. Every schematic element is an OMG~DD
+% \texttt{Shape} exposing named terminal \texttt{Port}s and supporting full
+% \texttt{DG::Transform} operations (\texttt{rotate}, \texttt{scale},
+% \texttt{xscale}, \texttt{yscale}, \texttt{mirror x}, \texttt{mirror y},
+% \texttt{flip h}, \texttt{flip v}) while keeping reference designators and
+% component values upright. Every conductor and bus is an OMG~DD \texttt{Edge}
+% connecting named ports. The package provides 36~primitives covering more than
+% 90~standard symbols and supports \texttt{[ieee]} (default), \texttt{[iec]},
+% and print-ready \texttt{[monochrome]} modes under both \textsf{pdfLaTeX} and
+% \textsf{LuaLaTeX}.
 % \end{abstract}
 %
 % \tableofcontents
+% \clearpage
 %
-% \section{Package Options}
-% \begin{verbatim}
-% \usepackage{modeltex-circuits}            % IEEE 315 / ANSI symbols (default)
-% \usepackage[iec]{modeltex-circuits}       % IEC 60617 rectangular resistors & fuses
-% \usepackage[monochrome]{modeltex-circuits}% Pure black-and-white print mode
-% \end{verbatim}
+% \part{User Guide and Reference}
 %
-% \section{Complete Component Reference}
-% Every component supports \texttt{at=}, \texttt{rotate=}, \texttt{scale=},
-% \texttt{xscale=}, \texttt{yscale=}, \texttt{mirror x}, \texttt{mirror y},
-% \texttt{value=}, \texttt{label pos=}, and \texttt{label dist=}.
+% \section{Architecture and OMG Diagram Definition 1.1 Mapping}
 %
+% Conventional \LaTeX{} circuit packages draw two-terminal components as path
+% decorators along a wire segment (for example, \verb|to[R]|). That approach
+% conflates components with connections and breaks the separation between
+% diagram elements and connectors mandated by Object Management Group
+% Diagram Definition~1.1 (OMG~DD~1.1).
+%
+% \textsf{modeltex-circuits} implements a strict OMG~DD~1.1 architecture on top
+% of \textsf{modeltex-base}~v0.8.1:
 % \begin{itemize}
-%   \item \textbf{Passives:}
-%     \texttt{\textbackslash CircuitResistor[type=fixed|variable|ldr|thermistor|varistor]} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitPotentiometer} (\texttt{a,b,w}),
-%     \texttt{\textbackslash CircuitCapacitor[type=fixed|polarized|variable|trimmer, polarized]} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitInductor[type=air|iron|ferrite|variable]} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitTransformer[type=iron|ferrite|air, dots]} (\texttt{p1,p2,s1,s2,ct}),
-%     \texttt{\textbackslash CircuitCrystal} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitFuse} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitMemristor} (\texttt{a,b}).
-%   \item \textbf{Diodes \& Optoelectronics:}
-%     \texttt{\textbackslash CircuitDiode[type=rectifier|zener|schottky|varactor|tunnel|tvs|photodiode, zener]} (\texttt{a/anode, b/cathode}),
-%     \texttt{\textbackslash CircuitLED} (\texttt{a/anode, b/cathode}),
-%     \texttt{\textbackslash CircuitOptocoupler} (\texttt{in1,in2,C,E}),
-%     \texttt{\textbackslash CircuitBridgeRectifier} (\texttt{ac1,ac2,pos,neg}).
-%   \item \textbf{Transistors \& Power Semiconductors:}
-%     \texttt{\textbackslash CircuitBJT[type=npn|pnp|phototransistor]} (\texttt{B,C,E}),
-%     \texttt{\textbackslash CircuitMOSFET[type=nmos|pmos|dnmos|dpmos]} (\texttt{G,D,S}),
-%     \texttt{\textbackslash CircuitJFET[type=njfet|pjfet]} (\texttt{G,D,S}),
-%     \texttt{\textbackslash CircuitIGBT} (\texttt{G,C,E}),
-%     \texttt{\textbackslash CircuitThyristor[type=scr|triac|diac|gto]} (\texttt{A,K,G}).
-%   \item \textbf{Analog \& Mixed-Signal ICs:}
-%     \texttt{\textbackslash CircuitOpAmp[rails]} (\texttt{plus,minus,out,vpos,vneg}),
-%     \texttt{\textbackslash CircuitComparator[type=std|schmitt]} (\texttt{plus,minus,out}),
-%     \texttt{\textbackslash CircuitBuffer[type=buffer|inverter|schmitt]} (\texttt{in,out}),
-%     \texttt{\textbackslash CircuitConverter[type=adc|dac|amp]} (\texttt{in,out,clk}),
-%     \texttt{\textbackslash CircuitRegulator} (\texttt{in,out,gnd}).
-%   \item \textbf{Independent \& Dependent Sources:}
-%     \texttt{\textbackslash CircuitSource[type=dc|ac|current|battery|pulse|solar|vcvs|vccs|ccvs|cccs]} (\texttt{pos,neg}).
-%   \item \textbf{Power, Ground, Nets \& Junctions:}
-%     \texttt{\textbackslash CircuitVCC},
-%     \texttt{\textbackslash CircuitGND[type=earth|chassis|signal|digital]},
-%     \texttt{\textbackslash CircuitJunction},
-%     \texttt{\textbackslash CircuitNet}.
-%   \item \textbf{Switches, Relays \& Electromechanical:}
-%     \texttt{\textbackslash CircuitSwitch[type=spst|spdt|push|pushnc|breaker, closed]} (\texttt{a,b,c}),
-%     \texttt{\textbackslash CircuitRelay} (\texttt{coil1,coil2,com,no,nc}),
-%     \texttt{\textbackslash CircuitMotor[type=motor|generator|stepper]} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitSpeaker[type=speaker|buzzer|mic|lamp]} (\texttt{a,b}).
-%   \item \textbf{Instruments, RF, Connectors \& Inline Logic:}
-%     \texttt{\textbackslash CircuitMeter[type=voltmeter|ammeter|ohmmeter|wattmeter|galvanometer]} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitAntenna[type=dipole|monopole|loop]} (\texttt{a}),
-%     \texttt{\textbackslash CircuitConnector[type=terminal|testpoint|coax]} (\texttt{a,b}),
-%     \texttt{\textbackslash CircuitGate[type=and|nand|or|nor|xor|xnor|not]} (\texttt{a,b,out}).
-%   \item \textbf{MCU Boards, Probes \& Wires:}
-%     \texttt{\textbackslash MCUBoard} (\texttt{id-PIN}),
-%     \texttt{\textbackslash SignalProbe[wave=sine|pwm|square|step|saw|triangle|exp|noise|digital]} (\texttt{id-in,id-south}),
-%     \texttt{\textbackslash CircuitWire[route=straight|hv|vh|hvh|vhv, kind=signal|power|gnd|bus|probe|analog, buswidth=N]}.
+%   \item \textbf{Components as \texttt{DI::Shape}:} Every resistor, transistor,
+%     operational amplifier, relay, meter, microcontroller board, and
+%     oscilloscope probe is a self-contained shape placed at an explicit
+%     coordinate (\texttt{at=\{(x,y)\}}).
+%   \item \textbf{Terminals as Named \texttt{Port}s:} Each component registers
+%     deterministic TikZ coordinates for all electrical terminals (such as
+%     \texttt{R1-a}, \texttt{R1-b}, \texttt{Q1-B}, \texttt{Q1-C}, \texttt{Q1-E},
+%     \texttt{U1-plus}, \texttt{U1-minus}, \texttt{U1-out}, \texttt{uno-D9}).
+%   \item \textbf{Geometric Transformations as \texttt{DG::Transform}:} Every
+%     component inherits the transform keys installed by
+%     \cs{ModelTeXTransformInstall}\verb|{/cir/comp}| and renders inside
+%     \cs{ModelTeXBeginTransformScope}. All terminal ports rotate, scale, and
+%     mirror automatically with the symbol body, whereas text labels render
+%     outside the transformed scope and remain upright.
+%   \item \textbf{Wires and Buses as \texttt{DI::Edge}:} Conductors connect
+%     named ports through \cs{CircuitWire}, supporting orthogonal routing
+%     (\texttt{straight}, \texttt{hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv}),
+%     semantic wire classes (\texttt{signal}, \texttt{power}, \texttt{gnd},
+%     \texttt{bus}, \texttt{analog}, \texttt{probe}), and bus-width slash
+%     annotations (\texttt{buswidth=}).
 % \end{itemize}
 %
-% \section{Implementation}
+% \section{Package Options}
 %
-%    \begin{macrocode}
+% Load the package in the document preamble with one or more options:
+% \begin{modeltexexamplecode}
+% \usepackage{modeltex-circuits}             % IEEE 315 / ANSI symbols (default)
+% \usepackage[iec]{modeltex-circuits}        % IEC 60617 rectangular resistors & fuses
+% \usepackage[monochrome]{modeltex-circuits} % Pure black-and-white print palette
+% \usepackage[iec,monochrome]{modeltex-circuits} % Combined IEC + monochrome
+% \end{modeltexexamplecode}
+%
+% \begin{description}
+%   \item[\texttt{ieee} (default)] Renders resistors as IEEE~Std~315 / ANSI~Y32.2
+%     zigzags and fuses as S-curves.
+%   \item[\texttt{iec}] Switches resistors, potentiometers, and fuses to
+%     IEC~60617 rectangular bodies.
+%   \item[\texttt{monochrome}] Replaces all semantic colors (power red, LED red,
+%     signal blue, analog amber, bus purple, dark MCU/scope backgrounds) with
+%     pure black strokes on white/light-gray fills for monochrome printing.
+% \end{description}
+%
+% \section{Common Options and \texttt{DG::Transform} Keys}
+%
+% Every component macro accepts the signature
+% \verb|\Circuit<Name>[<options>]{<id>}{<refdes>}| (except \cs{CircuitGND} and
+% \cs{CircuitJunction}, which take \verb|[<options>]{<id>}|). Table~\ref{tab:common-keys}
+% lists the shared keys available on all components.
+%
+% \begin{table}[htbp]
+% \centering
+% \caption{Shared placement, labeling, and OMG~DD~1.1 \texttt{DG::Transform} keys.}
+% \label{tab:common-keys}
+% \small
+% \begin{tabularx}{\textwidth}{@{}llX@{}}
+% \toprule
+% \textbf{Key} & \textbf{Default} & \textbf{Description} \\
+% \midrule
+% \texttt{at=\{(x,y)\}} & \texttt{(0,0)} & Center coordinate of the component in TikZ user units. \\
+% \texttt{value=\{...\}} & empty & Secondary line below reference designator (e.g., \texttt{10\,k$\Omega$}, \texttt{2N2222}). \\
+% \texttt{type=<name>} & varies & Variant selector (documented per component in Section~\ref{sec:cmdref}). \\
+% \texttt{label pos=<dir>} & \texttt{above} & Label anchor relative to component center (\texttt{above}, \texttt{below}, \texttt{left}, \texttt{right}, etc.). \\
+% \texttt{label dist=<len>} & \texttt{0.38cm} & Distance from component center to label node. \\
+% \texttt{rotate=<deg>} & \texttt{0} & Counter-clockwise rotation angle in degrees (\texttt{DG::Rotate}). \\
+% \texttt{scale=<f>} & \texttt{1} & Uniform scaling factor (\texttt{DG::Scale}). \\
+% \texttt{xscale=<f>}, \texttt{yscale=<f>} & \texttt{1} & Independent horizontal or vertical scaling. \\
+% \texttt{mirror x}, \texttt{flip h} & off & Horizontal reflection ($x \mapsto -x$); ports track reflection. \\
+% \texttt{mirror y}, \texttt{flip v} & off & Vertical reflection ($y \mapsto -y$); ports track reflection. \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
+%
+% \section{Complete Command, Variant, and Port Reference}
+% \label{sec:cmdref}
+%
+% All diagrams are enclosed in the \texttt{circuitdiagram} environment:
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}[<optional tikzpicture options>]
+%   ...
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% Tables~\ref{tab:passives}--\ref{tab:mcu-wire} document every user command,
+% its supported \texttt{type=} variants or boolean flags, and every named port
+% created for an instance with identifier \texttt{id}.
+%
+% \subsection{Family 1: Passive Components}
+%
+% \begin{longtable}{@{}p{3.8cm}p{4.6cm}p{2.7cm}p{4.3cm}@{}}
+% \caption{Passive circuit elements (IEEE~315 and IEC~60617).}\label{tab:passives}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endhead
+% \cs{CircuitResistor} & \texttt{type=fixed} (def.), \texttt{variable}, \texttt{ldr}, \texttt{thermistor}, \texttt{varistor} & \texttt{id-a}, \texttt{id-b} & Zigzag in \texttt{[ieee]}; rectangle in \texttt{[iec]}. \\
+% \cs{CircuitPotentiometer} & IEEE/IEC body & \texttt{id-a}, \texttt{id-b}, \texttt{id-w} & 3-terminal resistor with top wiper arrow \texttt{id-w}. \\
+% \cs{CircuitCapacitor} & \texttt{type=fixed} (def.), \texttt{polarized} (or flag \texttt{polarized}), \texttt{variable}, \texttt{trimmer} & \texttt{id-a}, \texttt{id-b} & Electrolytic curved cathode + \texttt{+} sign on \texttt{a} side. \\
+% \cs{CircuitInductor} & \texttt{type=air} (def.), \texttt{iron}, \texttt{ferrite}, \texttt{variable} & \texttt{id-a}, \texttt{id-b} & 4-loop coil; solid iron or dashed ferrite core bars. \\
+% \cs{CircuitTransformer} & \texttt{type=iron} (def.), \texttt{ferrite}, \texttt{air}; flag \texttt{dots} & \texttt{id-p1}, \texttt{id-p2}, \texttt{id-s1}, \texttt{id-s2}, \texttt{id-ct} & Coupled coils with optional polarity dots and center-tap \texttt{ct}. \\
+% \cs{CircuitCrystal} & Quartz resonator & \texttt{id-a}, \texttt{id-b} & Parallel plates flanking piezoelectric crystal block. \\
+% \cs{CircuitFuse} & IEEE S-curve / IEC rect & \texttt{id-a}, \texttt{id-b} & Adapts automatically to \texttt{[ieee]} or \texttt{[iec]}. \\
+% \cs{CircuitMemristor} & Chua standard symbol & \texttt{id-a}, \texttt{id-b} & Stepped square wave with thick polarity bar on \texttt{a}. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 2: Diodes and Optoelectronics}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Diodes, LEDs, optocouplers, and bridge rectifiers.}\label{tab:diodes}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitDiode} & \texttt{type=rectifier} (def.), \texttt{zener} (or flag \texttt{zener}), \texttt{schottky}, \texttt{varactor}, \texttt{tunnel}, \texttt{tvs}, \texttt{photodiode} & \texttt{id-a} (\texttt{id-anode}), \texttt{id-b} (\texttt{id-cathode}) & Both short (\texttt{a,b}) and semantic (\texttt{anode,cathode}) ports. \\
+% \cs{CircuitLED} & \texttt{color=<tikz color>} & \texttt{id-a} (\texttt{id-anode}), \texttt{id-b} (\texttt{id-cathode}) & Outgoing photon arrows; default red border/fill. \\
+% \cs{CircuitOptocoupler} & LED + phototransistor & \texttt{id-in1}, \texttt{id-in2}, \texttt{id-C}, \texttt{id-E} & Galvanically isolated package with internal light arrows. \\
+% \cs{CircuitBridgeRectifier} & 4-terminal diamond & \texttt{id-ac1}, \texttt{id-ac2}, \texttt{id-pos}, \texttt{id-neg} & Full-wave bridge block with $\sim$, $+$, $-$ markings. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 3: Transistors and Power Semiconductors}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Bipolar, field-effect, and thyristor semiconductor devices.}\label{tab:transistors}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitBJT} & \texttt{type=npn} (def.), \texttt{pnp}, \texttt{phototransistor} & \texttt{id-B}, \texttt{id-C}, \texttt{id-E} & Emitter arrow direction distinguishes NPN/PNP. \\
+% \cs{CircuitMOSFET} & \texttt{type=nmos} (def.), \texttt{pmos}, \texttt{dnmos}, \texttt{dpmos} & \texttt{id-G}, \texttt{id-D}, \texttt{id-S} & Broken channel for enhancement; solid channel for depletion. \\
+% \cs{CircuitJFET} & \texttt{type=njfet} (def.), \texttt{pjfet} & \texttt{id-G}, \texttt{id-D}, \texttt{id-S} & Gate arrow points inward (N-channel) or outward (P-channel). \\
+% \cs{CircuitIGBT} & Insulated-gate bipolar & \texttt{id-G}, \texttt{id-C}, \texttt{id-E} & Combines insulated MOSFET gate with BJT collector/emitter. \\
+% \cs{CircuitThyristor} & \texttt{type=scr} (def.), \texttt{triac}, \texttt{diac}, \texttt{gto} & \texttt{id-A}, \texttt{id-K}, \texttt{id-G} & Unidirectional SCR/GTO or bidirectional TRIAC/DIAC. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 4: Amplifiers, Converters, and Analog ICs}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.5cm}p{3.1cm}p{3.9cm}@{}}
+% \caption{Analog and mixed-signal integrated circuit blocks.}\label{tab:analog}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitOpAmp} & Flag \texttt{rails} & \texttt{id-plus}, \texttt{id-minus}, \texttt{id-out}, \texttt{id-vpos}, \texttt{id-vneg} & \texttt{rails} draws $+V$ / $-V$ supply leads. \\
+% \cs{CircuitComparator} & \texttt{type=std} (def.), \texttt{schmitt} & \texttt{id-plus}, \texttt{id-minus}, \texttt{id-out} & Step glyph (\texttt{std}) or hysteresis loop (\texttt{schmitt}). \\
+% \cs{CircuitBuffer} & \texttt{type=buffer} (def.), \texttt{inverter}, \texttt{schmitt} & \texttt{id-in}, \texttt{id-out} & Unity buffer, inverting bubble, or Schmitt trigger. \\
+% \cs{CircuitConverter} & \texttt{type=adc} (def.), \texttt{dac}, \texttt{amp} & \texttt{id-in}, \texttt{id-out}, \texttt{id-clk} & Diagonal split A/D, D/A, or single-ended amplifier. \\
+% \cs{CircuitRegulator} & 3-terminal LDO / 78xx & \texttt{id-in}, \texttt{id-out}, \texttt{id-gnd} & Labeled \texttt{IN}, \texttt{OUT}, \texttt{GND} package. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 5: Sources, Power Rails, Grounds, and Nets}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.9cm}p{2.6cm}p{4.0cm}@{}}
+% \caption{Independent/controlled sources, supply rails, grounds, and junctions.}\label{tab:sources}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitSource} & \texttt{type=dc} (def.), \texttt{ac}, \texttt{current}, \texttt{battery}, \texttt{pulse}, \texttt{solar}, \texttt{vcvs}, \texttt{vccs}, \texttt{ccvs}, \texttt{cccs} & \texttt{id-pos}, \texttt{id-neg} & Circular independent sources; diamond controlled sources. \\
+% \cs{CircuitVCC} & Supply bar label in \texttt{\#3} & \texttt{id} & Red power rail bar (black in \texttt{[monochrome]}). \\
+% \cs{CircuitGND} & \texttt{type=earth} (def.), \texttt{chassis}, \texttt{signal}, \texttt{digital} & \texttt{id} & Takes 2 mandatory args: \verb|\CircuitGND[opts]{id}|. \\
+% \cs{CircuitJunction} & Solid solder dot & \texttt{id} & Explicit T-junction / 4-way node dot. \\
+% \cs{CircuitNet} & Named net tag pill & \texttt{id} & Rounded badge for remote net connections. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 6: Switches, Relays, and Electromechanical Devices}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Switches, electromagnetic relays, motors, and transducers.}\label{tab:electromech}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitSwitch} & \texttt{type=spst} (def.), \texttt{spdt}, \texttt{push}, \texttt{pushnc}, \texttt{breaker}; flag \texttt{closed} & \texttt{id-a}, \texttt{id-b}, (\texttt{id-c} on SPDT) & Supports open/closed SPST, SPDT, NO/NC pushbuttons, breakers. \\
+% \cs{CircuitRelay} & Coil + SPDT contact & \texttt{id-coil1}, \texttt{id-coil2}, \texttt{id-com}, \texttt{id-no}, \texttt{id-nc} & Dashed housing with mechanical linkage line. \\
+% \cs{CircuitMotor} & \texttt{type=motor} (def.), \texttt{generator}, \texttt{stepper} & \texttt{id-a}, \texttt{id-b} & Brushed DC motor (\texttt{M}), generator (\texttt{G}), or stepper. \\
+% \cs{CircuitSpeaker} & \texttt{type=speaker} (def.), \texttt{buzzer}, \texttt{mic}, \texttt{lamp} & \texttt{id-a}, \texttt{id-b} & Loudspeaker cone, piezo buzzer, microphone, or lamp. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 7: Instruments, RF, Connectors, and Inline Logic Gates}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Meters, antennas, connectors, and inline digital logic gates.}\label{tab:inst-logic}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitMeter} & \texttt{type=voltmeter} (def.), \texttt{ammeter}, \texttt{ohmmeter}, \texttt{wattmeter}, \texttt{galvanometer} & \texttt{id-a}, \texttt{id-b} & Renders \texttt{V}, \texttt{A}, $\Omega$, \texttt{W}, or \texttt{G}. \\
+% \cs{CircuitAntenna} & \texttt{type=dipole} (def.), \texttt{monopole}, \texttt{loop} & \texttt{id-a} & RF feed point at base \texttt{id-a}. \\
+% \cs{CircuitConnector} & \texttt{type=terminal} (def.), \texttt{testpoint}, \texttt{coax} & \texttt{id-a}, \texttt{id-b} & Screw terminal, probe test point, or coaxial shield. \\
+% \cs{CircuitGate} & \texttt{type=and} (def.), \texttt{nand}, \texttt{or}, \texttt{nor}, \texttt{xor}, \texttt{xnor}, \texttt{not} & \texttt{id-a}, \texttt{id-b}, \texttt{id-out} & Inline ANSI/IEEE logic gates for mixed-signal circuits. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 8 \& 9: Microcontroller Boards, Signal Probes, and Wires}
+%
+% \begin{longtable}{@{}p{3.6cm}p{5.2cm}p{2.6cm}p{4.0cm}@{}}
+% \caption{Microcontroller boards, oscilloscope probes, and OMG~DD wires.}\label{tab:mcu-wire}\\
+% \toprule
+% \textbf{Command} & \textbf{Options} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{MCUBoard} & \texttt{at=}, \texttt{width=3.2cm}, \texttt{subtitle=}, \texttt{left=\{p1,p2,...\}}, \texttt{right=\{p3,p4,...\}}, \texttt{pinsep=0.46cm} & \texttt{id-<PIN>} for every listed pin & Auto-sizes board height; works for Arduino, ESP32, Pico, or DIP ICs. \\
+% \cs{SignalProbe} & \texttt{at=}, \texttt{wave=sine} (def.) $|$ \texttt{pwm} $|$ \texttt{square} $|$ \texttt{step} $|$ \texttt{saw} $|$ \texttt{triangle} $|$ \texttt{exp} $|$ \texttt{noise} $|$ \texttt{digital} & \texttt{id-in} (west), \texttt{id-south} (bottom) & Inline oscilloscope screen with subtle graticule. \\
+% \cs{CircuitWire} & \texttt{route=straight} (def.), \texttt{hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv}; \texttt{offset=0.5cm}; \texttt{kind=signal}, \texttt{power}, \texttt{gnd}, \texttt{bus}, \texttt{analog}, \texttt{probe}; \texttt{buswidth=N}; \texttt{pos=0.5}; \texttt{swap}; \texttt{extra=} & Connects any two ports \texttt{\{from\}\{to\}\{lbl\}} & Draws diagonal slash + width when \texttt{buswidth=} is set. \\
+% \bottomrule
+% \end{longtable}
+%
+% \clearpage
+% \section{Rendered Usage Examples}
+%
+% Every example below is typeset directly by \textsf{modeltex-circuits} inside
+% this manual alongside its exact \LaTeX{} source code. Long lines wrap
+% automatically with a red \textcolor{red}{\ensuremath{\hookrightarrow}} marker
+% while preserving source line numbers.
+%
+% \subsection{Example 1: Arduino Uno PWM LED Driver with NPN BJT and Scope Probe}
+%
+% This schematic wires an \cs{MCUBoard} (Arduino~Uno) to a discrete NPN
+% switching stage. Both \texttt{LED1} and \texttt{R2} use
+% \texttt{DG::Transform} (\texttt{rotate=-90}) so their ports align vertically
+% while their labels stay upright on the right.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \MCUBoard[at={(0,0)}, subtitle={ATmega328P}, left={5V,3V3,GND,A0}, right={D13,D11,D9,GND2}]{uno}{Arduino Uno}
+%   \CircuitResistor[at={(3.6,-0.45)}, value=1\,k$\Omega$, label pos=below]{R1}{R1}
+%   \CircuitBJT[at={(6.0,-0.45)}, type=npn, value=2N2222]{Q1}{Q1}
+%   \CircuitLED[at={(6.38,1.35)}, rotate=-90, label pos=right, label dist=0.48cm]{D1}{LED1}
+%   \CircuitResistor[at={(6.38,3.15)}, rotate=-90, value=220\,$\Omega$, label pos=right, label dist=0.48cm]{R2}{R2}
+%   \CircuitVCC[at={(6.38,4.2)}]{vcc}{+5V}
+%   \CircuitGND[at={(6.38,-1.8)}]{gnd}
+%   \CircuitGND[at={(2.2,-1.8)}]{gnd2}
+%   \SignalProbe[at={(2.85,2.1)}, wave=pwm]{p1}{D9 PWM (35\%)}
+%
+%   \CircuitWire[route=hvh, offset=0.4cm]{uno-D9}{R1-a}{}
+%   \CircuitWire{R1-b}{Q1-B}{}
+%   \CircuitWire{Q1-C}{D1-b}{}
+%   \CircuitWire{D1-a}{R2-b}{}
+%   \CircuitWire[kind=power]{R2-a}{vcc}{}
+%   \CircuitWire[kind=gnd]{Q1-E}{gnd}{}
+%   \CircuitWire[kind=gnd, route=hv]{uno-GND2}{gnd2}{}
+%   \CircuitWire[kind=probe]{R1-a}{p1-south}{}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}
+%   \MCUBoard[at={(0,0)}, subtitle={ATmega328P}, left={5V,3V3,GND,A0}, right={D13,D11,D9,GND2}]{uno}{Arduino Uno}
+%   \CircuitResistor[at={(3.6,-0.45)}, value=1\,k$\Omega$, label pos=below]{R1}{R1}
+%   \CircuitBJT[at={(6.0,-0.45)}, type=npn, value=2N2222]{Q1}{Q1}
+%   \CircuitLED[at={(6.38,1.35)}, rotate=-90, label pos=right, label dist=0.48cm]{D1}{LED1}
+%   \CircuitResistor[at={(6.38,3.15)}, rotate=-90, value=220\,$\Omega$, label pos=right, label dist=0.48cm]{R2}{R2}
+%   \CircuitVCC[at={(6.38,4.2)}]{vcc}{+5V}
+%   \CircuitGND[at={(6.38,-1.8)}]{gnd}
+%   \CircuitGND[at={(2.2,-1.8)}]{gnd2}
+%   \SignalProbe[at={(2.85,2.1)}, wave=pwm]{p1}{D9 PWM (35\%)}
+%
+%   \CircuitWire[route=hvh, offset=0.4cm]{uno-D9}{R1-a}{}
+%   \CircuitWire{R1-b}{Q1-B}{}
+%   \CircuitWire{Q1-C}{D1-b}{}
+%   \CircuitWire{D1-a}{R2-b}{}
+%   \CircuitWire[kind=power]{R2-a}{vcc}{}
+%   \CircuitWire[kind=gnd]{Q1-E}{gnd}{}
+%   \CircuitWire[kind=gnd, route=hv]{uno-GND2}{gnd2}{}
+%   \CircuitWire[kind=probe]{R1-a}{p1-south}{}
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Example 2: Non-Inverting Op-Amp Amplifier with Signal Probes}
+%
+% Demonstrates \cs{CircuitOpAmp}, \cs{CircuitSource}\verb|[type=ac]|, feedback
+% junctions, and dual \cs{SignalProbe} displays monitoring input and amplified
+% output waveforms.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value=$V_{in}$]{Vin}{AC}
+%   \CircuitGND[at={(0,-1.5)}]{gnd1}
+%   \CircuitOpAmp[at={(4.4,0.34)}]{U1}{LM358}
+%   \CircuitResistor[at={(2.2,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rg}{$R_g$}
+%   \CircuitResistor[at={(4.4,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rf}{$R_f$}
+%   \CircuitGND[at={(1.1,-2.4)}]{gnd2}
+%   \CircuitJunction[at={(3.3,-1.4)}]{jfb}
+%   \CircuitJunction[at={(5.8,0.34)}]{jout}
+%   \SignalProbe[at={(1.8,2.1)}, wave=sine]{pin}{$V_{in}$ (1\,kHz)}
+%   \SignalProbe[at={(7.6,0.34)}, wave=sine]{pout}{$V_{out}=2V_{in}$}
+%
+%   \CircuitWire[route=vh]{Vin-pos}{U1-plus}{}
+%   \CircuitWire[kind=gnd]{Vin-neg}{gnd1}{}
+%   \CircuitWire[route=hv]{U1-minus}{jfb}{}
+%   \CircuitWire{jfb}{Rg-b}{}
+%   \CircuitWire[kind=gnd, route=hv]{Rg-a}{gnd2}{}
+%   \CircuitWire{jfb}{Rf-a}{}
+%   \CircuitWire[route=hv]{Rf-b}{U1-out}{}
+%   \CircuitWire{U1-out}{jout}{}
+%   \CircuitWire[kind=probe, route=vh]{Vin-pos}{pin-in}{}
+%   \CircuitWire[kind=probe]{jout}{pout-in}{}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value=$V_{in}$]{Vin}{AC}
+%   \CircuitGND[at={(0,-1.5)}]{gnd1}
+%   \CircuitOpAmp[at={(4.4,0.34)}]{U1}{LM358}
+%   \CircuitResistor[at={(2.2,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rg}{$R_g$}
+%   \CircuitResistor[at={(4.4,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rf}{$R_f$}
+%   \CircuitGND[at={(1.1,-2.4)}]{gnd2}
+%   \CircuitJunction[at={(3.3,-1.4)}]{jfb}
+%   \CircuitJunction[at={(5.8,0.34)}]{jout}
+%   \SignalProbe[at={(1.8,2.1)}, wave=sine]{pin}{$V_{in}$ (1\,kHz)}
+%   \SignalProbe[at={(7.6,0.34)}, wave=sine]{pout}{$V_{out}=2V_{in}$}
+%
+%   \CircuitWire[route=vh]{Vin-pos}{U1-plus}{}
+%   \CircuitWire[kind=gnd]{Vin-neg}{gnd1}{}
+%   \CircuitWire[route=hv]{U1-minus}{jfb}{}
+%   \CircuitWire{jfb}{Rg-b}{}
+%   \CircuitWire[kind=gnd, route=hv]{Rg-a}{gnd2}{}
+%   \CircuitWire{jfb}{Rf-a}{}
+%   \CircuitWire[route=hv]{Rf-b}{U1-out}{}
+%   \CircuitWire{U1-out}{jout}{}
+%   \CircuitWire[kind=probe, route=vh]{Vin-pos}{pin-in}{}
+%   \CircuitWire[kind=probe]{jout}{pout-in}{}
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Example 3: Regulated 5\,V Linear Power Supply}
+%
+% Combines a mains AC source, fuse, step-down transformer with polarity dots,
+% full-wave bridge rectifier, bulk electrolytic filter capacitor, 7805 linear
+% regulator, output decoupling capacitor, and voltmeter.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value={127\,V}]{vac}{Mains}
+%   \CircuitFuse[at={(1.7,0.68)}, value={1\,A}]{f1}{F1}
+%   \CircuitTransformer[at={(3.5,0.2)}, dots, value={12:1}]{t1}{T1}
+%   \CircuitBridgeRectifier[at={(5.8,0.2)}]{br1}{BR1}
+%   \CircuitCapacitor[at={(7.5,-0.55)}, rotate=-90, polarized, value={470\,$\mu$F}, label pos=right, label dist=0.45cm]{c1}{C1}
+%   \CircuitRegulator[at={(9.6,0.2)}, value={+5\,V}]{reg}{7805}
+%   \CircuitCapacitor[at={(11.3,-0.55)}, rotate=-90, value={100\,nF}, label pos=right, label dist=0.45cm]{c2}{C2}
+%   \CircuitMeter[at={(13.2,-0.55)}, rotate=-90, type=voltmeter, label pos=right, label dist=0.52cm]{vm}{V1}
+%   \CircuitGND[at={(9.6,-1.6)}]{gnd}
+%   \CircuitJunction[at={(7.5,0.2)}]{j1}
+%   \CircuitJunction[at={(11.3,0.2)}]{j2}
+%   \CircuitJunction[at={(9.6,-1.3)}]{jg}
+%
+%   \CircuitWire{vac-pos}{f1-a}{}
+%   \CircuitWire[route=hv]{f1-b}{t1-p1}{}
+%   \CircuitWire[route=hv]{vac-neg}{t1-p2}{}
+%   \CircuitWire[route=hv]{t1-s1}{br1-ac1}{}
+%   \CircuitWire[route=hv]{t1-s2}{br1-ac2}{}
+%   \CircuitWire[kind=power]{br1-pos}{j1}{}
+%   \CircuitWire[kind=power]{j1}{reg-in}{}
+%   \CircuitWire{j1}{c1-a}{}
+%   \CircuitWire[kind=power]{reg-out}{j2}{}
+%   \CircuitWire{j2}{c2-a}{}
+%   \CircuitWire[kind=power, route=hv]{j2}{vm-a}{}
+%   \CircuitWire[kind=gnd]{reg-gnd}{jg}{}
+%   \CircuitWire[kind=gnd]{jg}{gnd}{}
+%   \CircuitWire[kind=gnd, route=vh]{c1-b}{jg}{}
+%   \CircuitWire[kind=gnd, route=vh]{c2-b}{jg}{}
+%   \CircuitWire[kind=gnd, route=vh]{vm-b}{jg}{}
+%   \CircuitWire[kind=gnd, route=vh]{br1-neg}{jg}{}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value={127\,V}]{vac}{Mains}
+%   \CircuitFuse[at={(1.7,0.68)}, value={1\,A}]{f1}{F1}
+%   \CircuitTransformer[at={(3.5,0.2)}, dots, value={12:1}]{t1}{T1}
+%   \CircuitBridgeRectifier[at={(5.8,0.2)}]{br1}{BR1}
+%   \CircuitCapacitor[at={(7.5,-0.55)}, rotate=-90, polarized, value={470\,$\mu$F}, label pos=right, label dist=0.45cm]{c1}{C1}
+%   \CircuitRegulator[at={(9.6,0.2)}, value={+5\,V}]{reg}{7805}
+%   \CircuitCapacitor[at={(11.3,-0.55)}, rotate=-90, value={100\,nF}, label pos=right, label dist=0.45cm]{c2}{C2}
+%   \CircuitMeter[at={(13.2,-0.55)}, rotate=-90, type=voltmeter, label pos=right, label dist=0.52cm]{vm}{V1}
+%   \CircuitGND[at={(9.6,-1.6)}]{gnd}
+%   \CircuitJunction[at={(7.5,0.2)}]{j1}
+%   \CircuitJunction[at={(11.3,0.2)}]{j2}
+%   \CircuitJunction[at={(9.6,-1.3)}]{jg}
+%   ...
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Example 4: Complete Component Symbol Catalog}
+%
+% Figure below exercises all five visual tiers of IEEE~315 / IEC~60617 symbols
+% provided by \textsf{modeltex-circuits}.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,1.15) {1. Passives};
+%   \CircuitResistor[at={(0.6,0)}, value={10k}]{r1}{R}
+%   \CircuitResistor[at={(2.6,0)}, type=variable, value={Var}]{r2}{RV}
+%   \CircuitResistor[at={(4.6,0)}, type=ldr, label pos=below, label dist=0.55cm]{r3}{LDR}
+%   \CircuitResistor[at={(6.6,0)}, type=thermistor]{r4}{NTC}
+%   \CircuitPotentiometer[at={(8.6,0)}, value={10k}]{pot1}{POT}
+%   \CircuitCapacitor[at={(10.6,0)}, value={100nF}]{c1}{C}
+%   \CircuitCapacitor[at={(12.4,0)}, polarized, value={47uF}]{c2}{CP}
+%   \CircuitInductor[at={(14.4,0)}, type=iron, value={10mH}]{l1}{L}
+%   \CircuitCrystal[at={(16.4,0)}, value={16MHz}]{x1}{XTAL}
+%   \CircuitFuse[at={(18.4,0)}, value={2A}]{f1}{F1}
+%   \CircuitMemristor[at={(20.4,0)}]{m1}{M1}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-1.65) {2. Diodes, Optoelectronics \& Transformers};
+%   \CircuitDiode[at={(0.6,-2.8)}, type=rectifier]{d1}{D}
+%   \CircuitDiode[at={(2.4,-2.8)}, type=zener]{d2}{DZ}
+%   \CircuitDiode[at={(4.2,-2.8)}, type=schottky]{d3}{DS}
+%   \CircuitDiode[at={(6.0,-2.8)}, type=varactor]{d4}{DV}
+%   \CircuitDiode[at={(7.8,-2.8)}, type=tvs]{d5}{TVS}
+%   \CircuitDiode[at={(9.6,-2.8)}, type=photodiode, label pos=below, label dist=0.38cm]{d6}{PD}
+%   \CircuitLED[at={(11.4,-2.8)}, label pos=below, label dist=0.38cm]{led1}{LED}
+%   \CircuitOptocoupler[at={(13.8,-2.8)}]{opt1}{OPTO}
+%   \CircuitBridgeRectifier[at={(16.6,-2.8)}]{br1}{BR1}
+%   \CircuitTransformer[at={(19.6,-2.8)}, dots]{tr1}{T1}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-4.75) {3. Transistors, Power Semis \& Analog ICs};
+%   \CircuitBJT[at={(0.6,-6.0)}, type=npn]{q1}{NPN}
+%   \CircuitBJT[at={(2.8,-6.0)}, type=pnp]{q2}{PNP}
+%   \CircuitMOSFET[at={(5.0,-6.0)}, type=nmos]{m2}{NMOS}
+%   \CircuitMOSFET[at={(7.2,-6.0)}, type=dnmos]{m3}{D-MOS}
+%   \CircuitJFET[at={(9.4,-6.0)}, type=njfet]{j1}{JFET}
+%   \CircuitIGBT[at={(11.6,-6.0)}]{ig1}{IGBT}
+%   \CircuitThyristor[at={(13.8,-6.0)}, type=scr]{th1}{SCR}
+%   \CircuitThyristor[at={(15.8,-6.0)}, type=triac]{th2}{TRIAC}
+%   \CircuitOpAmp[at={(18.2,-6.0)}, rails, label dist=0.80cm]{op1}{OpAmp}
+%   \CircuitComparator[at={(20.6,-6.0)}, type=schmitt]{cmp1}{Comp}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-7.95) {4. Sources, Converters, Switches \& Relays};
+%   \CircuitSource[at={(0.6,-9.3)}, type=dc, label pos=below, label dist=0.72cm]{s1}{DC}
+%   \CircuitSource[at={(2.3,-9.3)}, type=ac, label pos=below, label dist=0.72cm]{s2}{AC}
+%   \CircuitSource[at={(4.0,-9.3)}, type=battery, label pos=below, label dist=0.72cm]{s3}{BAT}
+%   \CircuitSource[at={(5.7,-9.3)}, type=vcvs, label pos=below, label dist=0.72cm]{s4}{VCVS}
+%   \CircuitSource[at={(7.4,-9.3)}, type=solar, label pos=below, label dist=0.72cm]{s5}{PV}
+%   \CircuitRegulator[at={(9.6,-9.3)}]{reg1}{7805}
+%   \CircuitConverter[at={(12.0,-9.3)}, type=adc]{adc1}{ADC}
+%   \CircuitBuffer[at={(14.2,-9.3)}, type=schmitt]{buf1}{Schmitt}
+%   \CircuitSwitch[at={(16.2,-9.3)}, type=spdt]{sw1}{SPDT}
+%   \CircuitSwitch[at={(18.2,-9.3)}, type=push]{sw2}{BTN}
+%   \CircuitRelay[at={(20.4,-9.3)}]{rel1}{K1}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-11.25) {5. Electromechanical, Instruments, RF, Logic \& Grounds};
+%   \CircuitMotor[at={(0.6,-12.4)}, type=motor]{mot1}{Motor}
+%   \CircuitSpeaker[at={(2.6,-12.4)}, type=speaker]{spk1}{SPK}
+%   \CircuitSpeaker[at={(4.5,-12.4)}, type=lamp]{lmp1}{Lamp}
+%   \CircuitMeter[at={(6.5,-12.4)}, type=voltmeter]{vm1}{Volt}
+%   \CircuitMeter[at={(8.5,-12.4)}, type=ammeter]{am1}{Amp}
+%   \CircuitAntenna[at={(10.4,-12.6)}, type=dipole, label pos=below, label dist=0.14cm]{ant1}{ANT}
+%   \CircuitGate[at={(12.4,-12.4)}, type=nand]{g1}{NAND}
+%   \CircuitGate[at={(14.4,-12.4)}, type=xor]{g2}{XOR}
+%   \CircuitGND[at={(16.2,-12.2)}, type=earth]{gnd1}
+%   \CircuitGND[at={(17.4,-12.2)}, type=chassis]{gnd2}
+%   \CircuitGND[at={(18.6,-12.2)}, type=signal]{gnd3}
+%   \SignalProbe[at={(20.4,-12.4)}, wave=exp]{pr1}{RC Exp}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item IEEE (1975). \emph{IEEE Standard for Graphic Symbols for Electrical and Electronics Diagrams (Including Reference Designation Letters)}, ANSI/IEEE Std 315-1975. \url{https://doi.org/10.1109/IEEESTD.1975.8996120}.
+%   \item IEEE (1986). \emph{Supplement to Graphic Symbols for Electrical and Electronics Diagrams (Supplement to ANSI Y32.2-1975, ANSI/IEEE Std 315-1975)}, ANSI/IEEE Std 315A-1986. \url{https://doi.org/10.1109/IEEESTD.1986.81599}.
+%   \item IEC. \emph{IEC 60617 DB --- Graphical Symbols for Diagrams}. International Electrotechnical Commission (no DOI; official database at \url{https://std.iec.ch/iec60617}).
+%   \item Chua, L. (1971). ``Memristor---The missing circuit element.'' \emph{IEEE Transactions on Circuit Theory} 18, no.~5: 507--519. \url{https://doi.org/10.1109/TCT.1971.1083337}.
+%   \item Object Management Group (2015). \emph{Diagram Definition (DD)}, Version~1.1 (\texttt{formal/2015-06-01}) (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+%   \item Horowitz, Paul, and Winfield Hill (2015). \emph{The Art of Electronics}, 3rd ed. Cambridge: Cambridge University Press (no DOI; ISBN 978-0-521-80926-9).
+% \end{itemize}
+%
+% \clearpage
+% \part{Literate Implementation}
+%
+% \section{Package Header, Options, and Color Palette}
+% \textbf{Purpose:} Declares the package metadata, loads \textsf{modeltex-base}
+% v0.8.1+ and required TikZ libraries, processes the \texttt{[ieee]},
+% \texttt{[iec]}, and \texttt{[monochrome]} package options, and defines the
+% semantic color palette.
+% \textbf{Invariants:} In \texttt{[monochrome]} mode every semantic stroke
+% collapses to pure black (\texttt{\#000000}) and every body fill collapses to
+% white or light gray so printed schematics retain full legibility.
+% \iffalse
 %<*package>
+% \fi
+%    \begin{modeltexmanualcode}[firstnumber=1]
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-circuits}[2026/12/27 v0.1.0 ModelTeX OMG DD 1.1 Electrical and Electronic Circuits]
 
@@ -165,8 +659,18 @@
   \definecolor{cirNetBg}{HTML}{FFFFFF}
   \definecolor{cirInk}{HTML}{000000}
 \fi
-
-% Component keys + OMG DD 1.1 DG::Transform installation
+%    \end{modeltexmanualcode}
+%
+% \section{Component Key Family, \texttt{DG::Transform}, and Upright Labeling}
+% \textbf{Purpose:} Registers the \texttt{/cir/comp} key family, installs all
+% \textsf{modeltex-base} \texttt{DG::Transform} keys onto it via
+% \cs{ModelTeXTransformInstall}, resets state before every component call
+% (\cs{cir@reset@comp}), and places upright two-line reference/value labels
+% outside the transformed scope (\cs{cir@place@label}).
+% \textbf{Callers:} Every component macro invokes \cs{cir@reset@comp} before
+% parsing user options and \cs{cir@place@label} after
+% \cs{ModelTeXEndTransformScope}.
+%    \begin{modeltexmanualcode}
 \newif\ifcir@pol
 \newif\ifcir@zener
 \newif\ifcir@closed
@@ -220,11 +724,17 @@
     \fi
   \fi
 }
-
-% ============================================================================
-% FAMILY 1: PASSIVE COMPONENTS
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 1: Passive Components}
+% \textbf{Purpose:} Implements resistors (fixed, variable, LDR, thermistor,
+% varistor), 3-terminal potentiometers, capacitors (fixed, polarized, variable,
+% trimmer), inductors (air, iron, ferrite, variable), transformers (with
+% center-tap and polarity dots), quartz crystals, fuses, and Chua memristors.
+% \textbf{Geometry:} Two-terminal passives span $[-0.75, 0.75]$ (or
+% $[-0.65, 0.65]$ for capacitors/crystals) in local coordinates, with ports
+% \texttt{id-a} at the left lead and \texttt{id-b} at the right lead.
+%    \begin{modeltexmanualcode}
 % 1. Resistor (fixed, variable, ldr, thermistor, varistor)
 \newcommand{\CircuitResistor}[3][]{%
   \cir@reset@comp
@@ -353,7 +863,6 @@
     \coordinate (#2-s1) at (0.75,0.48);
     \coordinate (#2-s2) at (0.75,-0.48);
     \coordinate (#2-ct) at (0.75,0);
-    % Primary winding (left)
     \draw[cirStroke, line width=0.95pt] (-0.75,0.48) -- (-0.32,0.48);
     \draw[cirStroke, line width=0.95pt] (-0.75,-0.48) -- (-0.32,-0.48);
     \draw[cirStroke, line width=1pt]
@@ -361,7 +870,6 @@
                    arc (90:-90:0.16 and 0.12)
                    arc (90:-90:0.16 and 0.12)
                    arc (90:-90:0.16 and 0.12);
-    % Secondary winding (right)
     \draw[cirStroke, line width=0.95pt] (0.75,0.48) -- (0.32,0.48);
     \draw[cirStroke, line width=0.95pt] (0.75,-0.48) -- (0.32,-0.48);
     \draw[cirStroke, line width=1pt]
@@ -369,7 +877,6 @@
                   arc (90:270:0.16 and 0.12)
                   arc (90:270:0.16 and 0.12)
                   arc (90:270:0.16 and 0.12);
-    % Core lines
     \ifx\cir@t@cur\cir@t@air\else
       \ifx\cir@t@cur\cir@t@fer
         \draw[cirStroke, line width=0.9pt, dashed] (-0.05,-0.50) -- (-0.05,0.50);
@@ -443,11 +950,17 @@
   \ModelTeXEndTransformScope
   \cir@place@label{#2}{#3}%
 }
-
-% ============================================================================
-% FAMILY 2: DIODES & OPTOELECTRONICS
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 2: Diodes and Optoelectronics}
+% \textbf{Purpose:} Implements all seven diode variants (\cs{CircuitDiode}),
+% light-emitting diodes (\cs{CircuitLED}), galvanically isolated optocouplers
+% (\cs{CircuitOptocoupler}), and full-wave diamond bridge rectifiers
+% (\cs{CircuitBridgeRectifier}).
+% \textbf{Ports:} Diodes and LEDs expose dual port aliases (\texttt{id-a} /
+% \texttt{id-anode} and \texttt{id-b} / \texttt{id-cathode}) so authors can
+% wire by polarity or generic terminal index.
+%    \begin{modeltexmanualcode}
 % 9. Diode (rectifier, zener, schottky, varactor, tunnel, tvs, photodiode)
 \newcommand{\CircuitDiode}[3][]{%
   \cir@reset@comp
@@ -524,15 +1037,12 @@
     \coordinate (#2-C) at (0.95,0.34);
     \coordinate (#2-E) at (0.95,-0.34);
     \draw[cirStroke, fill=cirCompFill, rounded corners=4pt, line width=0.95pt] (-0.72,-0.52) rectangle (0.72,0.52);
-    % Internal LED
     \draw[cirStroke, line width=0.9pt] (-0.95,0.34) -- (-0.44,0.34) -- (-0.44,0.16);
     \draw[cirStroke, line width=0.9pt] (-0.95,-0.34) -- (-0.44,-0.34) -- (-0.44,-0.16);
     \draw[cirStroke, fill=cirLedFill, line width=0.9pt] (-0.60,0.16) -- (-0.28,0.16) -- (-0.44,-0.14) -- cycle;
     \draw[cirStroke, line width=1pt] (-0.60,-0.14) -- (-0.28,-0.14);
-    % Optical arrows
     \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,0.10) -- (0.14,-0.02);
     \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,-0.06) -- (0.14,-0.18);
-    % Internal phototransistor
     \draw[cirStroke, line width=1.2pt] (0.24,-0.22) -- (0.24,0.22);
     \draw[cirStroke, line width=0.9pt] (0.24,0.12) -- (0.52,0.34) -- (0.95,0.34);
     \draw[cirStroke, line width=0.9pt, -{Stealth[length=3.5pt]}] (0.24,-0.12) -- (0.52,-0.34);
@@ -553,10 +1063,8 @@
     \coordinate (#2-neg) at (-0.75,0);
     \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.58) -- (0.58,0) -- (0,-0.58) -- (-0.58,0) -- cycle;
     \draw[cirStroke, line width=0.95pt] (0,0.58) -- (0,0.75) (0,-0.58) -- (0,-0.75) (0.58,0) -- (0.75,0) (-0.58,0) -- (-0.75,0);
-    % Inner diode symbol
     \draw[cirStroke, line width=0.9pt] (-0.16,-0.14) -- (-0.16,0.14) -- (0.14,0) -- cycle;
     \draw[cirStroke, line width=1.05pt] (0.14,-0.14) -- (0.14,0.14);
-    % Polarity labels
     \node[font=\sffamily\tiny\bfseries, text=cirPower] at (0.40,0) {$+$};
     \node[font=\sffamily\tiny\bfseries, text=cirStroke] at (-0.40,0) {$-$};
     \node[font=\sffamily\tiny\bfseries, text=cirSignal] at (0,0.38) {$\sim$};
@@ -564,11 +1072,15 @@
   \ModelTeXEndTransformScope
   \cir@place@label{#2}{#3}%
 }
-
-% ============================================================================
-% FAMILY 3: TRANSISTORS & POWER SEMICONDUCTORS
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 3: Transistors and Power Semiconductors}
+% \textbf{Purpose:} Implements BJTs (NPN, PNP, phototransistor), enhancement
+% and depletion MOSFETs, JFETs, IGBTs, and thyristors (SCR, TRIAC, DIAC, GTO).
+% \textbf{Transform Compatibility:} Mirroring a transistor with
+% \texttt{mirror x} flips its gate/base lead to the right side for symmetric
+% differential pairs and H-bridges without requiring separate mirrored macros.
+%    \begin{modeltexmanualcode}
 % 13. BJT Transistor (npn, pnp, phototransistor) — ports B, C, E
 \newcommand{\CircuitBJT}[3][]{%
   \cir@reset@comp
@@ -612,7 +1124,6 @@
     \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
     \draw[cirStroke, line width=1.2pt] (-0.22,-0.26) -- (-0.22,0.26);
     \draw[cirStroke, line width=0.95pt] (-0.65,-0.24) -- (-0.22,-0.24);
-    % Channel: solid for depletion, broken for enhancement
     \ifx\cir@t@cur\cir@t@dn
       \draw[cirStroke, line width=1.25pt] (-0.06,-0.32) -- (-0.06,0.32);
     \else\ifx\cir@t@cur\cir@t@dp
@@ -712,11 +1223,14 @@
   \ModelTeXEndTransformScope
   \cir@place@label{#2}{#3}%
 }
-
-% ============================================================================
-% FAMILY 4: AMPLIFIERS & ANALOG / MIXED-SIGNAL ICs
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 4: Amplifiers, Converters, and Analog ICs}
+% \textbf{Purpose:} Implements operational amplifiers (with optional
+% $+V$/$-V$ supply rails), comparators (standard and Schmitt hysteresis),
+% buffers/inverters, ADC/DAC converters, and 3-terminal linear voltage
+% regulators.
+%    \begin{modeltexmanualcode}
 % 18. Op-Amp (plus, minus, out, optional vpos, vneg)
 \newcommand{\CircuitOpAmp}[3][]{%
   \cir@reset@comp
@@ -837,11 +1351,14 @@
   \ModelTeXEndTransformScope
   \cir@place@label{#2}{#3}%
 }
-
-% ============================================================================
-% FAMILY 5: SOURCES, POWER & GROUND
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 5: Sources, Power Rails, Grounds, and Nets}
+% \textbf{Purpose:} Implements independent circular sources (DC, AC, current,
+% pulse, solar PV), multi-cell batteries, diamond controlled sources (VCVS,
+% VCCS, CCVS, CCCS), supply rails, four IEEE/IEC ground variants, solder
+% junctions, and named net tags.
+%    \begin{modeltexmanualcode}
 % 23. Sources (dc, ac, current, battery, pulse, solar, vcvs, vccs, ccvs, cccs)
 \newcommand{\CircuitSource}[3][]{%
   \cir@reset@comp
@@ -952,11 +1469,14 @@
   \node[rectangle, rounded corners=2.5pt, draw=cirSignal, fill=cirNetBg, line width=0.85pt,
     font=\ttfamily\tiny\bfseries, text=cirSignal, inner xsep=4pt, inner ysep=2pt] (#2) at (cir@net@#2) {#3};
 }
-
-% ============================================================================
-% FAMILY 6: SWITCHES, RELAYS & ELECTROMECHANICAL
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 6: Switches, Relays, and Electromechanical Devices}
+% \textbf{Purpose:} Implements SPST/SPDT/pushbutton/breaker switches,
+% electromagnetic relays with mechanically linked contacts, rotating electrical
+% machines (motor, generator, stepper), and acoustic/optical transducers
+% (speaker, buzzer, microphone, lamp).
+%    \begin{modeltexmanualcode}
 % 27. Switch (spst, spdt, push, pushnc, breaker) — ports a, b, c
 \newcommand{\CircuitSwitch}[3][]{%
   \cir@reset@comp
@@ -1017,13 +1537,10 @@
     \coordinate (#2-no) at (0.90,0.34);
     \coordinate (#2-nc) at (0.90,0.00);
     \draw[cirStroke, fill=cirCompFill, dashed, rounded corners=3pt, line width=0.8pt] (-0.68,-0.54) rectangle (0.68,0.54);
-    % Coil rectangle with IEC diagonal
     \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.54,-0.34) rectangle (-0.22,0.34);
     \draw[cirStroke, line width=0.8pt] (-0.54,-0.34) -- (-0.22,0.34);
     \draw[cirStroke, line width=0.95pt] (-0.90,0.34) -- (-0.54,0.34) (-0.90,-0.34) -- (-0.54,-0.34);
-    % Mechanical coupling dashed line
     \draw[cirStroke, dashed, line width=0.75pt] (-0.22,0) -- (0.26,0);
-    % SPDT contacts
     \draw[cirStroke, line width=0.95pt] (0.38,-0.34) -- (0.90,-0.34);
     \draw[cirStroke, line width=0.95pt] (0.50,0.34) -- (0.90,0.34);
     \draw[cirStroke, line width=0.95pt] (0.50,0.00) -- (0.90,0.00);
@@ -1092,11 +1609,12 @@
   \ModelTeXEndTransformScope
   \cir@place@label{#2}{#3}%
 }
-
-% ============================================================================
-% FAMILY 7: INSTRUMENTS, RF, CONNECTORS & INLINE LOGIC
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 7: Instruments, RF, Connectors, and Inline Logic Gates}
+% \textbf{Purpose:} Implements measurement meters, RF antennas, test/terminal
+% connectors, and inline ANSI/IEEE logic gates for mixed-signal schematics.
+%    \begin{modeltexmanualcode}
 % 31. Measurement Meter (voltmeter, ammeter, ohmmeter, wattmeter, galvanometer)
 \newcommand{\CircuitMeter}[3][]{%
   \cir@reset@comp
@@ -1226,11 +1744,17 @@
   \ModelTeXEndTransformScope
   \cir@place@label{#2}{#3}%
 }
-
-% ============================================================================
-% FAMILY 8: MICROCONTROLLER BOARDS, DIP ICs & SIGNAL PROBES
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 8: Microcontroller Boards and Inline Oscilloscope Probes}
+% \textbf{Purpose:} Provides \cs{MCUBoard} (auto-sized board/IC chassis that
+% iterates over comma-separated \texttt{left=} and \texttt{right=} pin lists
+% and exports addressable ports \texttt{id-<PIN>}) and \cs{SignalProbe}
+% (inline dark-screen oscilloscope rendering 9 standard waveform traces).
+% \textbf{Mechanism:} Uses \cs{ModelTeXPlaceCoordinate} from
+% \textsf{modeltex-base} so macro-stored coordinates expand safely before TikZ
+% parses them.
+%    \begin{modeltexmanualcode}
 % 35. Microcontroller Board / DIP IC Module (OMG DD Shape with Typed Pin Ports)
 \pgfkeys{
   /cir/mcu/.is family, /cir/mcu,
@@ -1345,11 +1869,13 @@
   \end{scope}
   \node[above=1.5pt of #2-scr, font=\sffamily\tiny\bfseries, text=cirInk] (#2-lbl) {#3};
 }
-
-% ============================================================================
-% FAMILY 9: WIRES & BUSES (OMG DD EDGES)
-% ============================================================================
-
+%    \end{modeltexmanualcode}
+%
+% \section{Family 9: Wires, Buses, and the \texttt{circuitdiagram} Environment}
+% \textbf{Purpose:} Implements OMG~DD \texttt{Edge} routing (\cs{CircuitWire})
+% with orthogonal paths, semantic wire styles, optional diagonal bus-width
+% slashes, and the top-level \texttt{circuitdiagram} TikZ environment.
+%    \begin{modeltexmanualcode}
 \newif\ifcir@swap
 \pgfkeys{
   /cir/wire/.is family, /cir/wire,
@@ -1442,8 +1968,10 @@
 }{%
   \end{tikzpicture}%
 }
+%    \end{modeltexmanualcode}
+% \iffalse
 %</package>
-%    \end{macrocode}
+% \fi
 %
 % \Finale
 \endinput
