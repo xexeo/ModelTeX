@@ -1078,6 +1078,24 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \draw (pB) -- (pC);
 \end{tikzpicture}\par
 \typeout{BASE TEST expanded coordinates passed}
+
+% 17. OMG DD 1.1 DG::Transform (\ModelTeXBeginTransformScope).
+\ModelTeXTransformInstall{/modeltex/xftest}
+\begin{tikzpicture}
+  \def\ModelTeXTestXfPt{(3,2)}
+  \ModelTeXTransformReset
+  \pgfkeys{/modeltex/xftest/.cd, rotate=90, mirror x}
+  \ModelTeXBeginTransformScope{\ModelTeXTestXfPt}
+    \coordinate (xfp) at (1,0);
+  \ModelTeXEndTransformScope
+  \path let \p1=(xfp) in \pgfextra{%
+    \pgfmathsetmacro\XfX{\x1/1pt}\pgfmathsetmacro\XfY{\y1/1pt}%
+    \xdef\XfX{\XfX}\xdef\XfY{\XfY}};
+\end{tikzpicture}\par
+\pgfmathparse{abs(\XfX-(3*28.4527))<0.5 && abs(\XfY-(1*28.4527))<0.5 ? 1 : 0}%
+\ifnum\pgfmathresult=1\else
+  \PackageError{modeltex-base}{DG::Transform wrong: got (\XfX,\XfY)}{}\fi
+\typeout{BASE TEST DG::Transform passed}
 \end{document}
 %</test>
 % \fi
@@ -1093,7 +1111,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/27 v0.8.0 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/27 v0.8.1 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -2023,6 +2041,9 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
       flip~v/.code={ \bool_set_true:N \l__modeltex_xf_my_bool },
     }
   }
+\cs_new_protected:Npn \__modeltex_open_xform_scope:n #1
+  { \begin{scope}[#1] }
+\cs_generate_variant:Nn \__modeltex_open_xform_scope:n { x }
 \NewDocumentCommand \ModelTeXBeginTransformScope {O{} m}
   {
     \__modeltex_place_coord:en {#2} {modeltex@xform}
@@ -2036,14 +2057,14 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
         (\l__modeltex_xf_scale_tl) * (\l__modeltex_xf_yscale_tl)
         * (\bool_if:NTF \l__modeltex_xf_my_bool { -1 } { 1 })
       }
-    \exp_args:Nnx \begin{scope}
-      [
+    \__modeltex_open_xform_scope:x
+      {
         shift={(modeltex@xform)},
         rotate=\l__modeltex_xf_rot_tl,
         xscale=\fp_use:N \l_tmpa_fp,
         yscale=\fp_use:N \l_tmpb_fp,
         \exp_not:n {#1}
-      ]
+      }
   }
 \NewDocumentCommand \ModelTeXEndTransformScope {}
   { \end{scope} }
