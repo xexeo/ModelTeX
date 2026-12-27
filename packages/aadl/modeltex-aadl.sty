@@ -1,0 +1,449 @@
+%%
+%% This is file `modeltex-aadl.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-aadl.dtx  (with options: `package')
+%% This is a generated file.
+%% Copyright (C) 2026 by Geraldo Xex^^c3^^a9o
+%% Programa de Engenharia de Sistemas e Computa^^c3^^a7^^c3^^a3o, COPPE
+%% Universidade Federal do Rio de Janeiro
+%% 
+%% This file may be distributed and/or modified under the conditions of
+%% the LaTeX Project Public License, either version 1.3c of this license
+%% or (at your option) any later version.
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-aadl}[2026/12/26 v0.1.0 SAE AS5506 AADL Graphical Notation for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.arrows,shapes.geometric}
+\pgfdeclarelayer{aadlouter}
+\pgfsetlayers{aadlouter,background,main}
+
+\newif\if@aadl@mono
+\@aadl@monofalse
+\DeclareOption{monochrome}{\@aadl@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\aadl@set@colors{%
+  \if@aadl@mono
+    \definecolor{aadlInk}{HTML}{000000}%
+    \definecolor{aadlMuted}{HTML}{333333}%
+    \definecolor{aadlSwDraw}{HTML}{000000}\definecolor{aadlSwFill}{HTML}{FFFFFF}%
+    \definecolor{aadlHwDraw}{HTML}{000000}\definecolor{aadlHwFill}{HTML}{F2F2F2}%
+    \definecolor{aadlSysDraw}{HTML}{000000}\definecolor{aadlSysFill}{HTML}{FAFAFA}%
+    \definecolor{aadlBusDraw}{HTML}{000000}\definecolor{aadlBusFill}{HTML}{EBEBEB}%
+    \definecolor{aadlFlowDraw}{HTML}{000000}%
+    \definecolor{aadlModeDraw}{HTML}{000000}\definecolor{aadlModeFill}{HTML}{F5F5F5}%
+    \definecolor{aadlEdge}{HTML}{000000}%
+    \definecolor{aadlTitleBg}{HTML}{FFFFFF}\definecolor{aadlTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{aadlInk}{HTML}{0F172A}%
+    \definecolor{aadlMuted}{HTML}{475569}%
+    \definecolor{aadlSwDraw}{HTML}{1D4ED8}\definecolor{aadlSwFill}{HTML}{EFF6FF}%
+    \definecolor{aadlHwDraw}{HTML}{B45309}\definecolor{aadlHwFill}{HTML}{FFFBEB}%
+    \definecolor{aadlSysDraw}{HTML}{3730A3}\definecolor{aadlSysFill}{HTML}{F8FAFC}%
+    \definecolor{aadlBusDraw}{HTML}{0F766E}\definecolor{aadlBusFill}{HTML}{CCFBF1}%
+    \definecolor{aadlFlowDraw}{HTML}{B91C1C}%
+    \definecolor{aadlModeDraw}{HTML}{6D28D9}\definecolor{aadlModeFill}{HTML}{F5F3FF}%
+    \definecolor{aadlEdge}{HTML}{1E293B}%
+    \definecolor{aadlTitleBg}{HTML}{F1F5F9}\definecolor{aadlTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\aadl@set@colors
+
+\tikzset{
+  aadl/conn/.style={draw=aadlEdge, line width=0.95pt, -{Stealth[length=6pt,width=4.3pt]}},
+  aadl/delayed/.style={draw=aadlEdge, line width=0.95pt, -{Stealth[length=6pt,width=4.3pt]}},
+  aadl/bus/.style={draw=aadlBusDraw, line width=1.4pt},
+  aadl/binding/.style={draw=aadlMuted, line width=0.85pt, dashed, -{Stealth[length=5.5pt,width=4pt]}},
+  aadl/flow/.style={draw=aadlFlowDraw, line width=1.45pt, -{Stealth[length=6.5pt,width=4.8pt]}},
+  aadl/edge label/.style={
+    font=\sffamily\scriptsize, text=aadlInk, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.6pt, align=center
+  }
+}
+
+\def\aadl@title{}
+\def\aadl@scale{1}
+\def\aadl@xunit{1cm}
+\def\aadl@yunit{1cm}
+\def\aadl@edge@list{}
+\newif\ifaadl@localmono
+
+\pgfkeys{
+  /aadl/diagram/.is family, /aadl/diagram,
+  title/.store in=\aadl@title,
+  scale/.store in=\aadl@scale,
+  x/.store in=\aadl@xunit,
+  y/.store in=\aadl@yunit,
+  monochrome/.is if=aadl@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{aadldiagram}{O{}}{%
+  \begingroup
+  \def\aadl@title{}%
+  \def\aadl@scale{1}%
+  \def\aadl@xunit{1cm}%
+  \def\aadl@yunit{1cm}%
+  \aadl@localmonofalse
+  \gdef\aadl@edge@list{}%
+  \pgfkeys{/aadl/diagram, #1}%
+  \ifaadl@localmono\@aadl@monotrue\fi
+  \aadl@set@colors
+  \begin{tikzpicture}[
+    scale=\aadl@scale, transform shape,
+    x=\aadl@xunit, y=\aadl@yunit,
+    >=Stealth
+  ]%
+}{%
+  \aadl@edge@list
+  \ifx\aadl@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=aadlTitleDraw, fill=aadlTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=aadlInk
+    ] {\aadl@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+\def\aadl@n@at{(0,0)}
+\def\aadl@n@w{3.0cm}
+\def\aadl@n@h{1.15cm}
+\def\aadl@n@props{}
+\def\aadl@n@fit{}
+\def\aadl@n@sep{13pt}
+\newif\ifaadl@n@outer
+\newif\ifaadl@n@init
+
+\pgfkeys{
+  /aadl/node/.is family, /aadl/node,
+  at/.store in=\aadl@n@at,
+  width/.store in=\aadl@n@w,
+  height/.store in=\aadl@n@h,
+  props/.store in=\aadl@n@props,
+  fit/.store in=\aadl@n@fit,
+  inner sep/.store in=\aadl@n@sep,
+  outer/.is if=aadl@n@outer, outer/.default=true,
+  initial/.is if=aadl@n@init, initial/.default=true,
+}
+
+\newcommand*\aadl@parallelogram[5]{%
+  % #1 = line style (solid/dashed), #2 = tag, #3 = opts, #4 = id, #5 = label
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{3.0cm}\def\aadl@n@props{}%
+  \pgfkeys{/aadl/node, #3}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[
+    rectangle, draw=none, fill=none,
+    minimum width=\aadl@n@w, inner xsep=10pt, inner ysep=6pt,
+    align=center, font=\sffamily\scriptsize, text=aadlInk
+  ] (#4) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlSwDraw}{$\ll$#2$\gg$}}\\[1pt]\textbf{#5}%
+    \ifx\aadl@n@props\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{aadlMuted}{\aadl@n@props}}\fi
+  };
+  \begin{pgfonlayer}{background}
+    \draw[draw=aadlSwDraw, fill=aadlSwFill, #1, line width=1pt]
+      ([xshift=5pt]#4.north west) -- ([xshift=5pt]#4.north east) --
+      ([xshift=-5pt]#4.south east) -- ([xshift=-5pt]#4.south west) -- cycle;
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\newcommand*\aadl@hwbox[5]{%
+  % #1 = line style, #2 = tag, #3 = opts, #4 = id, #5 = label
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{3.0cm}\def\aadl@n@props{}%
+  \pgfkeys{/aadl/node, #3}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[
+    rectangle, draw=aadlHwDraw, fill=aadlHwFill, #1, line width=1pt,
+    minimum width=\aadl@n@w, inner xsep=6pt, inner ysep=5.5pt,
+    align=center, font=\sffamily\scriptsize, text=aadlInk
+  ] (#4) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlHwDraw}{$\ll$#2$\gg$}}\\[1pt]\textbf{#5}%
+    \ifx\aadl@n@props\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{aadlMuted}{\aadl@n@props}}\fi
+  };
+  \begin{pgfonlayer}{background}
+    \draw[draw=aadlHwDraw, fill=aadlHwFill, #1, line width=0.8pt]
+      (#4.north west) -- ([xshift=5pt,yshift=5pt]#4.north west) --
+      ([xshift=5pt,yshift=5pt]#4.north east) -- (#4.north east) -- cycle;
+    \draw[draw=aadlHwDraw, fill=aadlHwFill, #1, line width=0.8pt]
+      (#4.north east) -- ([xshift=5pt,yshift=5pt]#4.north east) --
+      ([xshift=5pt,yshift=5pt]#4.south east) -- (#4.south east) -- cycle;
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLProcess}{O{} m m}{\aadl@parallelogram{solid}{process}{#1}{#2}{#3}}
+\NewDocumentCommand{\AADLThread}{O{} m m}{\aadl@parallelogram{dashed}{thread}{#1}{#2}{#3}}
+
+\NewDocumentCommand{\AADLThreadGroup}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{3.2cm}\def\aadl@n@props{}%
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[rectangle, rounded corners=5pt, draw=aadlSwDraw, fill=aadlSwFill, dashed, line width=1pt,
+    minimum width=\aadl@n@w, inner xsep=7pt, inner ysep=5pt, align=center,
+    font=\sffamily\scriptsize, text=aadlInk] (#2) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlSwDraw}{$\ll$thread group$\gg$}}\\[1pt]\textbf{#3}%
+    \ifx\aadl@n@props\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{aadlMuted}{\aadl@n@props}}\fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLData}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{2.5cm}\def\aadl@n@props{}%
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[rectangle, draw=aadlSwDraw, fill=white, line width=0.95pt,
+    minimum width=\aadl@n@w, inner xsep=6pt, inner ysep=4.5pt, align=center,
+    font=\sffamily\scriptsize, text=aadlInk] (#2) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlSwDraw}{$\ll$data$\gg$}}\\[1pt]\textbf{#3}%
+    \ifx\aadl@n@props\@empty\else\\[1.5pt]{\sffamily\tiny\textcolor{aadlMuted}{\aadl@n@props}}\fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLSubprogram}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{2.4cm}%
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[ellipse, draw=aadlSwDraw, fill=aadlSwFill, line width=0.95pt,
+    inner xsep=6pt, inner ysep=3.5pt, align=center,
+    font=\sffamily\scriptsize, text=aadlInk] (#2) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlSwDraw}{$\ll$subprogram$\gg$}}\\[1pt]\textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLProcessor}{O{} m m}{\aadl@hwbox{solid}{processor}{#1}{#2}{#3}}
+\NewDocumentCommand{\AADLVirtualProcessor}{O{} m m}{\aadl@hwbox{dashed}{virtual processor}{#1}{#2}{#3}}
+\NewDocumentCommand{\AADLDevice}{O{} m m}{\aadl@hwbox{solid}{device}{#1}{#2}{#3}}
+
+\NewDocumentCommand{\AADLMemory}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{2.7cm}\def\aadl@n@props{}%
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[cylinder, shape border rotate=90, aspect=0.22,
+    draw=aadlHwDraw, fill=aadlHwFill, line width=1pt,
+    minimum width=\aadl@n@w, minimum height=1.25cm, inner xsep=5pt, inner ysep=4pt,
+    align=center, font=\sffamily\scriptsize, text=aadlInk] (#2) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlHwDraw}{$\ll$memory$\gg$}}\\[1pt]\textbf{#3}%
+    \ifx\aadl@n@props\@empty\else\\[1pt]{\sffamily\tiny\textcolor{aadlMuted}{\aadl@n@props}}\fi
+  };
+  \endgroup
+}
+
+\newcommand*\aadl@drawbus[5]{%
+  % #1 = line style, #2 = fill color, #3 = tag, #4 = opts, #5 = id/label handled via caller
+}
+\NewDocumentCommand{\AADLBus}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{5.6cm}\def\aadl@n@props{}%
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[rectangle, draw=none, fill=none,
+    minimum width=\aadl@n@w, minimum height=0.72cm, inner xsep=14pt, inner ysep=3pt,
+    align=center, font=\sffamily\scriptsize, text=aadlInk] (#2) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlBusDraw}{$\ll$bus$\gg$}}\space\textbf{#3}%
+    \ifx\aadl@n@props\@empty\else\space{\sffamily\tiny\textcolor{aadlMuted}{(\aadl@n@props)}}\fi
+  };
+  \begin{pgfonlayer}{background}
+    \draw[draw=aadlBusDraw, fill=aadlBusFill, line width=1pt]
+      ([xshift=-10pt]#2.west) -- ([xshift=2pt,yshift=4pt]#2.north west) -- ([xshift=2pt]#2.north west) --
+      ([xshift=-2pt]#2.north east) -- ([xshift=-2pt,yshift=4pt]#2.north east) -- ([xshift=10pt]#2.east) --
+      ([xshift=-2pt,yshift=-4pt]#2.south east) -- ([xshift=-2pt]#2.south east) --
+      ([xshift=2pt]#2.south west) -- ([xshift=2pt,yshift=-4pt]#2.south west) -- cycle;
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLVirtualBus}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{5.0cm}%
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[rectangle, draw=none, fill=none,
+    minimum width=\aadl@n@w, minimum height=0.68cm, inner xsep=14pt, inner ysep=3pt,
+    align=center, font=\sffamily\scriptsize, text=aadlInk] (#2) at (aadl@pt) {%
+    {\sffamily\tiny\textcolor{aadlBusDraw}{$\ll$virtual bus$\gg$}}\space\textbf{#3}%
+  };
+  \begin{pgfonlayer}{background}
+    \draw[draw=aadlBusDraw, fill=white, dashed, line width=0.95pt]
+      ([xshift=-10pt]#2.west) -- ([xshift=2pt,yshift=4pt]#2.north west) -- ([xshift=2pt]#2.north west) --
+      ([xshift=-2pt]#2.north east) -- ([xshift=-2pt,yshift=4pt]#2.north east) -- ([xshift=10pt]#2.east) --
+      ([xshift=-2pt,yshift=-4pt]#2.south east) -- ([xshift=-2pt]#2.south east) --
+      ([xshift=2pt]#2.south west) -- ([xshift=2pt,yshift=-4pt]#2.south west) -- cycle;
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLSystem}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@fit{}\def\aadl@n@w{4.0cm}\def\aadl@n@h{2.4cm}\def\aadl@n@sep{14pt}\aadl@n@outerfalse
+  \pgfkeys{/aadl/node, #1}%
+  \ifaadl@n@outer\def\aadl@ly{aadlouter}\else\def\aadl@ly{background}\fi
+  \begin{pgfonlayer}{\aadl@ly}
+    \ifx\aadl@n@fit\@empty
+      \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+      \node[rectangle, rounded corners=6pt, draw=aadlSysDraw, fill=aadlSysFill, line width=1.1pt,
+        minimum width=\aadl@n@w, minimum height=\aadl@n@h] (#2) at (aadl@pt) {};
+    \else
+      \node[rectangle, draw=none, fill=none, fit=\aadl@n@fit,
+        inner xsep=\aadl@n@sep, inner ysep=\aadl@n@sep, yshift=5mm] (#2@r) {};
+      \node[rectangle, rounded corners=6pt, draw=aadlSysDraw, fill=aadlSysFill,
+        fill opacity=0.65, text opacity=1, line width=1.1pt,
+        fit=(#2@r) \aadl@n@fit, inner xsep=5pt, inner ysep=5pt] (#2) {};
+    \fi
+    \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=aadlSysDraw, inner sep=5pt]
+      at (#2.north west) {{\normalfont\sffamily\tiny$\ll$system$\gg$\space}#3};
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\def\aadl@p@on{}
+\def\aadl@p@side{east}
+\def\aadl@p@type{data}
+\def\aadl@p@dir{out}
+\def\aadl@p@lpos{above}
+\def\aadl@p@yshift{0pt}
+
+\pgfkeys{
+  /aadl/port/.is family, /aadl/port,
+  on/.store in=\aadl@p@on,
+  side/.store in=\aadl@p@side,
+  type/.store in=\aadl@p@type,
+  dir/.store in=\aadl@p@dir,
+  label pos/.store in=\aadl@p@lpos,
+  yshift/.store in=\aadl@p@yshift,
+}
+
+\NewDocumentCommand{\AADLPort}{O{} m m}{%
+  \begingroup
+  \def\aadl@p@on{}\def\aadl@p@side{east}\def\aadl@p@type{data}\def\aadl@p@dir{out}\def\aadl@p@lpos{above}\def\aadl@p@yshift{0pt}%
+  \pgfkeys{/aadl/port, #1}%
+  \coordinate (aadl@p@pos) at ([yshift=\aadl@p@yshift]\aadl@p@on.\aadl@p@side);
+  % Orientation angle
+  \def\aadl@rot{0}%
+  \def\aadl@sw{west}\def\aadl@sn{north}\def\aadl@ss{south}\def\aadl@din{in}%
+  \ifx\aadl@p@side\aadl@sw
+    \ifx\aadl@p@dir\aadl@din\def\aadl@rot{0}\else\def\aadl@rot{180}\fi
+  \else\ifx\aadl@p@side\aadl@sn
+    \ifx\aadl@p@dir\aadl@din\def\aadl@rot{-90}\else\def\aadl@rot{90}\fi
+  \else\ifx\aadl@p@side\aadl@ss
+    \ifx\aadl@p@dir\aadl@din\def\aadl@rot{90}\else\def\aadl@rot{-90}\fi
+  \else
+    \ifx\aadl@p@dir\aadl@din\def\aadl@rot{180}\else\def\aadl@rot{0}\fi
+  \fi\fi\fi
+  \def\aadl@te{event}\def\aadl@ted{eventdata}%
+  \ifx\aadl@p@type\aadl@te
+    \node[isosceles triangle, isosceles triangle apex angle=60, shape border rotate=\aadl@rot,
+      draw=aadlEdge, fill=white, line width=0.9pt, minimum size=3.4mm, inner sep=0pt] (#2) at (aadl@p@pos) {};
+  \else\ifx\aadl@p@type\aadl@ted
+    \node[isosceles triangle, isosceles triangle apex angle=60, shape border rotate=\aadl@rot,
+      draw=aadlEdge, fill=aadlHwFill, double, double distance=0.8pt, line width=0.75pt,
+      minimum size=3.8mm, inner sep=0pt] (#2) at (aadl@p@pos) {};
+  \else
+    \node[isosceles triangle, isosceles triangle apex angle=60, shape border rotate=\aadl@rot,
+      draw=aadlEdge, fill=aadlEdge, line width=0.8pt, minimum size=3.2mm, inner sep=0pt] (#2) at (aadl@p@pos) {};
+  \fi\fi
+  \if\relax\detokenize{#3}\relax\else
+    \tikzset{aadl@pl/.style/.expanded={\aadl@p@lpos=1.5pt of #2}}%
+    \node[aadl@pl, font=\sffamily\tiny, text=aadlInk, inner sep=1pt] {#3};
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\AADLMode}{O{} m m}{%
+  \begingroup
+  \def\aadl@n@at{(0,0)}\def\aadl@n@w{2.3cm}\aadl@n@initfalse
+  \pgfkeys{/aadl/node, #1}%
+  \ModelTeXPlaceCoordinate{\aadl@n@at}{aadl@pt}%
+  \node[rectangle, rounded corners=8pt, draw=aadlModeDraw, fill=aadlModeFill, line width=1pt,
+    minimum width=\aadl@n@w, inner xsep=7pt, inner ysep=5pt, align=center,
+    font=\sffamily\bfseries\scriptsize, text=aadlInk] (#2) at (aadl@pt) {#3};
+  \ifaadl@n@init
+    \draw[aadl/conn] ([xshift=-9mm]#2.west) -- (#2.west);
+    \fill[aadlModeDraw] ([xshift=-9mm]#2.west) circle (2pt);
+  \fi
+  \endgroup
+}
+
+\def\aadl@c@type{immediate}
+\def\aadl@c@label{}
+\def\aadl@c@bend{0}
+\def\aadl@c@route{straight}
+\def\aadl@c@pos{0.5}
+\newif\ifaadl@c@swap
+
+\pgfkeys{
+  /aadl/conn/.is family, /aadl/conn,
+  type/.store in=\aadl@c@type,
+  label/.store in=\aadl@c@label,
+  bend/.store in=\aadl@c@bend,
+  route/.store in=\aadl@c@route,
+  pos/.store in=\aadl@c@pos,
+  swap/.is if=aadl@c@swap, swap/.default=true,
+}
+
+\newcommand*\aadl@stage@edge[4]{%
+  \def\aadl@c@label{}\def\aadl@c@bend{0}\def\aadl@c@route{straight}\def\aadl@c@pos{0.5}%
+  \aadl@c@swapfalse
+  \pgfkeys{/aadl/conn, #2}%
+  \def\aadl@rhv{hv}\def\aadl@rvh{vh}%
+  \ifx\aadl@c@route\aadl@rhv\def\aadl@op{-|}%
+  \else\ifx\aadl@c@route\aadl@rvh\def\aadl@op{|-}%
+  \else
+    \ifnum\aadl@c@bend=0\relax\def\aadl@op{--}%
+    \else\ifnum\aadl@c@bend>0\relax\edef\aadl@op{to[bend left=\aadl@c@bend]}%
+    \else\edef\aadl@op{to[bend right=\the\numexpr-\aadl@c@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifaadl@c@swap\def\aadl@side{below}\else\def\aadl@side{above}\fi
+  \ifx\aadl@c@label\@empty
+    \edef\aadl@cmd{\noexpand\draw[#1] (#3) \aadl@op\space (#4);}%
+  \else
+    \edef\aadl@cmd{\noexpand\draw[#1] (#3) \aadl@op\space node[pos=\aadl@c@pos,\aadl@side=2pt,aadl/edge label]{\unexpanded\expandafter{\aadl@c@label}} (#4);}%
+  \fi
+  \expandafter\g@addto@macro\expandafter\aadl@edge@list\expandafter{\aadl@cmd}%
+}
+
+\NewDocumentCommand{\AADLConn}{O{} m m}{%
+  \def\aadl@c@type{immediate}\def\aadl@c@label{}%
+  \pgfkeys{/aadl/conn, #1}%
+  \def\aadl@tb{bus}\def\aadl@tbd{binding}\def\aadl@tdel{delayed}%
+  \ifx\aadl@c@type\aadl@tb
+    \aadl@stage@edge{aadl/bus}{#1}{#2}{#3}%
+  \else\ifx\aadl@c@type\aadl@tbd
+    \ifx\aadl@c@label\@empty
+      \aadl@stage@edge{aadl/binding}{label={$\ll$binding$\gg$},#1}{#2}{#3}%
+    \else
+      \aadl@stage@edge{aadl/binding}{#1}{#2}{#3}%
+    \fi
+  \else\ifx\aadl@c@type\aadl@tdel
+    \ifx\aadl@c@label\@empty
+      \aadl@stage@edge{aadl/delayed}{label={[delayed]},#1}{#2}{#3}%
+    \else
+      \aadl@stage@edge{aadl/delayed}{#1}{#2}{#3}%
+    \fi
+  \else
+    \aadl@stage@edge{aadl/conn}{#1}{#2}{#3}%
+  \fi\fi\fi
+}
+
+\NewDocumentCommand{\AADLFlow}{O{} m m}{\aadl@stage@edge{aadl/flow}{#1}{#2}{#3}}
+\NewDocumentCommand{\AADLModeTrans}{O{} m m}{\aadl@stage@edge{aadl/conn}{#1}{#2}{#3}}
+
+\endinput
+%%
+%% End of file `modeltex-aadl.sty'.
