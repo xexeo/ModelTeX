@@ -1,0 +1,76 @@
+\documentclass{article}
+\usepackage{modeltex-flowchart}
+\ExplSyntaxOn
+\msg_new:nnn {flowchart-test} {failed} {#1}
+\cs_new_protected:Npn \__flux_test_assert:nn #1#2
+  {\str_if_eq:eeF {#1}{#2}{\msg_fatal:nnn {flowchart-test}{failed}{Expected~'#2',~got~'#1'.}}}
+\NewDocumentCommand \FluxTestAssertModel {m m}
+  {\__flux_test_assert:nn {\ModelTeXGetModelElement{#1}}{#2}}
+\NewDocumentCommand \FluxTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {flowchart-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \FluxTestExpectedErrors {}
+  {
+    \msg_redirect_name:nnn {modeltex}{unknown-endpoint}{warning}
+    \msg_redirect_name:nnn {modeltex}{duplicate-id}{warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{flowchart}[kind=program]
+  \FlowLine{a.out}{b.in}{go}
+  \FlowPort{a}{out}{south}
+  \FlowPort{b}{in}{north}
+  \FlowTerminator[at={(0,2)}]{a}{Start}
+  \FlowProcess[at={(0,0)}]{b}{Run}
+\end{flowchart}
+\typeout{FLOWCHART TEST forward passed}
+
+\begingroup
+\FluxTestExpectedErrors
+\begin{flowchart}
+  \FlowProcess[at={(0,0)}]{p1}{First}
+  \FlowProcess[at={(3,0)}]{p1}{Duplicate}
+  \FlowLine{p1}{missing}{bad}
+\end{flowchart}
+\endgroup
+\typeout{FLOWCHART TEST invalid passed}
+
+\begin{flowchart}[kind=system,name=DD Check]
+  \ModelTeXModelElement{dom-db}{Database}{Main DB}
+  \FlowDatabase[model=dom-db,bounds={1,0,2.2cm,1.2cm}]{db1}{DB Primary}
+  \FlowDatabase[model=dom-db,shared style=flowchart/data,bounds={6,0,2.2cm,1.2cm}]{db2}{DB Replica}
+  \FlowLine[waypoints={(3.5,1.2)}]{db1.n}{db2.n}{sync}
+  \ModelTeXViewAnnotation{%
+    \FluxTestAssertModel{db1}{dom-db}%
+    \FluxTestAssertModel{db2}{dom-db}%
+    \FluxTestPosition{db1}{1cm}%
+    \FluxTestPosition{db2}{6cm}}
+\end{flowchart}
+\typeout{FLOWCHART TEST omgdd passed}
+
+\begin{tikzpicture}
+  \FlowTerminator[at={(0,2)}]{t1}{Begin}
+  \FlowDecision[at={(0,0)}]{d1}{OK?}
+  \FlowLine{t1.s}{d1.n}{}
+\end{tikzpicture}
+\typeout{FLOWCHART TEST immediate passed}
+
+\diagramfit{\input{modeltex-flowchart-minimal.tex}}\par
+\diagramfit{\input{modeltex-flowchart-program.tex}}\par
+\diagramfit{\input{modeltex-flowchart-system.tex}}\par
+\diagramfit{\input{modeltex-flowchart-catalog.tex}}\par
+\diagramfit{\input{modeltex-flowchart-monochrome.tex}}\par
+\typeout{FLOWCHART TEST examples passed}
+
+\begin{flowchart}
+  \FlowProcess[color=orange!15]{s}{First}
+\end{flowchart}
+\begin{flowchart}
+  \FlowProcess{s}{Second}
+\end{flowchart}
+\begin{tikzpicture}\node[draw] (s) {Plain TikZ};\end{tikzpicture}
+\typeout{FLOWCHART TEST isolation passed}
+\end{document}
