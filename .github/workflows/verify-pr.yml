@@ -1,0 +1,72 @@
+name: Verify affected ModelTeX modules
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/**'
+      - 'packages.yml'
+      - 'tools/**'
+      - 'AGENTS.md'
+      - 'OMGDD.md'
+      - 'docs/**'
+permissions:
+  contents: read
+concurrency:
+  group: modeltex-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    if: github.head_ref != 'migration/monorepo'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python tools/affected_packages.py "$BASE" "$HEAD_COMMIT" > /tmp/affected.json
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          a=json.load(open('/tmp/affected.json'))
+          if not a: raise SystemExit('No modules selected')
+          n=min(6,len(a))
+          matrix={'include':[{'engine':e,'modules':' '.join(a[i::n]),'shard':i} for e in ('pdflatex','lualatex') for i in range(n)]}
+          print('matrix='+json.dumps(matrix))
+          PY
+  test:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install TeX dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-pictures texlive-luatex texlive-fonts-recommended texlive-science texlive-lang-portuguese texlive-games poppler-utils
+      - name: Verify selected modules
+        env:
+          ENGINE: ${{ matrix.engine }}
+          MODULES: ${{ matrix.modules }}
+        run: |
+          read -r -a modules <<< "$MODULES"
+          python tools/verify_packages.py --engine "$ENGINE" --only "${modules[@]}"
+  site:
+    if: github.head_ref != 'migration/monorepo'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python tools/build_site.py --strict
