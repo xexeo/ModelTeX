@@ -1,0 +1,1048 @@
+% \iffalse meta-comment
+%
+% modeltex-sacm.dtx -- OMG SACM 2.3 assurance case diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-sacm.ins
+%      to generate modeltex-sacm.sty and modeltex-sacm-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-sacm.dtx  (twice)
+%  or  lualatex -interaction=nonstopmode -halt-on-error modeltex-sacm.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-sacm}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \emergencystretch=1.5em
+  \DocInput{modeltex-sacm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-sacm.sty}
+% \title{The \textsf{modeltex-sacm} package\\\large OMG SACM 2.3 Assurance Case Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-sacm} typesets OMG Structured Assurance Case Metamodel (SACM)~2.3
+% graphical assurance cases in \LaTeX\ and TikZ over the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. The package
+% provides the \texttt{sacmdiagram} environment, core argumentation elements---Claims
+% (\cs{SACMClaim}) with all six SACM assertion statuses (\texttt{asserted},
+% \texttt{needsSupport}, \texttt{assumed}, \texttt{axiomatic}, \texttt{defeated}, and
+% \texttt{asCited}), ArgumentReasoning blocks (\cs{SACMReasoning}), ArtifactReference
+% evidence documents (\cs{SACMArtifact}), and folder-tab AssuranceCasePackage containers
+% (\cs{SACMPackage})---together with asserted relationships: AssertedInference
+% (\cs{SACMInference}) supporting single or multiple sub-claims through a filled dot
+% junction, AssertedEvidence (\cs{SACMEvidence}), AssertedContext (\cs{SACMContext}),
+% AssertedCounter (\cs{SACMCounter}), and Reasoning attachments (\cs{SACMReasoningLink}).
+% All elements support \cs{ModelTeXSetStyle}, semantic ports, domain binding, strict pure
+% black-and-white \texttt{monochrome} output, and dual-engine execution in
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and SACM 2.3 Scope}
+%
+% Safety-critical engineering domains---including autonomous vehicles, medical devices,
+% avionics, and industrial control---rely on structured assurance cases to argue that a
+% system satisfies dependability, safety, or security requirements. The Object Management
+% Group's Structured Assurance Case Metamodel (SACM~2.3) standardizes both the metamodel
+% and the concrete graphical notation for claims, reasoning strategies, traceable evidence
+% artifacts, contextual declarations, counter-evidence, and modular assurance packages.
+% \textsf{modeltex-sacm} brings this notation directly into reproducible \LaTeX\ documents
+% without external diagramming tools.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-sacm} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, style registries, port resolution, and edge routing to
+% \textsf{modeltex-base}, while owning SACM~2.3 shape geometry, assertion-status adornments,
+% inference junction coordinates, folded-corner artifact documents, folder-tab package
+% containers, and relationship markers.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-sacm}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-sacm}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Claims, reasoning strategies, artifacts, packages\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Node sizing, junction placement, folder-tab padding\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{sacmdiagram} (\texttt{sacm/assurance}), group membership\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Claim status adornments, parallelograms, folded documents, relationship markers\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{SACM 2.3 Graphical Elements Covered}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Mapping between OMG SACM 2.3 concepts and \textsf{modeltex-sacm} commands.}
+% \begin{tabular}{@{}p{3.6cm}p{3.4cm}p{5.0cm}@{}}
+% \toprule
+% \textbf{SACM 2.3 Concept} & \textbf{Command} & \textbf{Graphical Representation}\\
+% \midrule
+% Claim & \cs{SACMClaim} & Rectangle with assertion-status adornment\\
+% ArgumentReasoning & \cs{SACMReasoning} & Slanted parallelogram\\
+% ArtifactReference & \cs{SACMArtifact} & Folded-corner (dog-eared) document\\
+% AssuranceCasePackage & \cs{SACMPackage} & Background folder container with top-left tab\\
+% AssertedInference & \cs{SACMInference} & Solid arrow with filled circular junction\\
+% AssertedEvidence & \cs{SACMEvidence} & Solid arrow with filled square marker\\
+% AssertedContext & \cs{SACMContext} & Solid arrow with open square marker\\
+% AssertedCounter & \cs{SACMCounter} & Dashed counter-evidence arrow with cross marker\\
+% Reasoning Attachment & \cs{SACMReasoningLink} & Dashed link from Reasoning to inference junction\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, Edge Cases, and Diagnostics}
+%
+% Every \texttt{sacmdiagram} environment runs inside a local \TeX\ group. Diagram options
+% (\texttt{monochrome}, \texttt{name=}, and TikZ picture keys) remain isolated from
+% subsequent diagrams and plain \texttt{tikzpicture} blocks. Styling follows strict
+% precedence: package TikZ base style, assertion-status variant (for \cs{SACMClaim}),
+% \cs{ModelTeXSetStyle} registry entry, per-element \texttt{shared style=},
+% \texttt{monochrome} pure black-and-white override when active, and finally explicit
+% per-element TikZ options.
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Single-source and multi-source \cs{SACMInference}:}
+%     Passing one source (\texttt{\{c2\}\{c1\}}) or a comma-separated list of sub-claims
+%     (\texttt{\{c2,c3\}\{c1\}}) automatically computes a filled circular junction coordinate
+%     \texttt{(<target>-sacm-junc)} (plus an optional custom alias via \texttt{junction=<name>}),
+%     joins every sub-claim cleanly to the junction, and draws the supporting arrow into the
+%     target claim.
+%   \item \textbf{Automatic reasoning attachment in \cs{SACMReasoningLink}:}
+%     \cs{SACMReasoningLink\{r1\}\{c1\}} validates both endpoints during Phase~1 and snaps
+%     the dashed attachment line onto \texttt{(c1-sacm-junc)} when present (or to a custom
+%     \texttt{junction=<name>}), falling back cleanly to the target node boundary if no
+%     inference junction exists.
+%   \item \textbf{Assertion status legibility in \texttt{monochrome}:}
+%     All six SACM~2.3 claim assertion statuses remain distinguishable in pure black and
+%     white without relying on hue: \texttt{asserted} (solid bold border),
+%     \texttt{needsSupport} (three solid dots beneath bottom center), \texttt{assumed}
+%     (dashed border), \texttt{axiomatic} (horizontal bar beneath bottom center),
+%     \texttt{defeated} (bold cross at bottom center with dash-dotted border), and
+%     \texttt{asCited} (left citation inset bar).
+%   \item \textbf{Phase~1 validation:}
+%     Duplicate identifiers, malformed identifiers, unknown assertion statuses, and
+%     undeclared endpoints (across all sub-claims of \cs{SACMInference} and all members of
+%     \cs{SACMPackage}) fail during Phase~1 validation in \textsf{modeltex-base} and suppress
+%     TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Assurance Case}
+%
+% A minimal assurance case links a top-level Claim to two supporting sub-claims via
+% AssertedInference and grounds each sub-claim in a traceable ArtifactReference via
+% AssertedEvidence.
+%
+% \begin{modeltexmanualexample}
+% \begin{sacmdiagram}
+%   \SACMClaim[at={(0,0)},code=C1,text width=4.6cm]{c1}{System satisfies safety integrity level}
+%   \SACMClaim[at={(-3.2,-2.6)},code=C2,text width=3.4cm]{c2}{Hardware fault rate stays below threshold}
+%   \SACMClaim[at={(3.2,-2.6)},code=C3,text width=3.4cm]{c3}{Software passes formal verification}
+%   \SACMArtifact[at={(-3.2,-5.0)},code=E1,text width=3.2cm]{e1}{FMEDA Reliability Report v2.4}
+%   \SACMArtifact[at={(3.2,-5.0)},code=E2,text width=3.2cm]{e2}{Static Analysis \& Proof Log}
+%   \SACMInference{c2,c3}{c1}
+%   \SACMEvidence{e1}{c2}
+%   \SACMEvidence{e2}{c3}
+% \end{sacmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{sacmdiagram}
+%   \SACMClaim[at={(0,0)},code=C1,text width=4.6cm]{c1}{System satisfies safety integrity level}
+%   \SACMClaim[at={(-3.2,-2.6)},code=C2,text width=3.4cm]{c2}{Hardware fault rate stays below threshold}
+%   \SACMClaim[at={(3.2,-2.6)},code=C3,text width=3.4cm]{c3}{Software passes formal verification}
+%   \SACMArtifact[at={(-3.2,-5.0)},code=E1,text width=3.2cm]{e1}{FMEDA Reliability Report v2.4}
+%   \SACMArtifact[at={(3.2,-5.0)},code=E2,text width=3.2cm]{e2}{Static Analysis \& Proof Log}
+%   \SACMInference{c2,c3}{c1}
+%   \SACMEvidence{e1}{c2}
+%   \SACMEvidence{e2}{c3}
+% \end{sacmdiagram}}
+% \end{center}
+%
+% \subsection{Complete Autonomous Emergency Braking Assurance Case}
+%
+% This complete example models an Autonomous Emergency Braking (AEB) safety argument inside
+% an AssuranceCasePackage. It combines a Claim hierarchy, an ArgumentReasoning strategy
+% attached to the top inference junction, an \texttt{assumed} environmental claim, a
+% \texttt{needsSupport} residual-risk claim, a contextual ArtifactReference linked via
+% AssertedContext, a counter-claim challenging sensor perception via AssertedCounter, and
+% verified evidence artifacts.
+%
+% \begin{modeltexmanualexample}
+% \begin{sacmdiagram}
+%   \SACMClaim[at={(0,0)},code=C1,text width=4.8cm]{c1}{AEB controller prevents forward collisions within ODD}
+%   \SACMArtifact[at={(6.1,0)},code=Ctx1,text width=3.3cm]{ctx1}{Operational Design Domain (ODD) Spec v3.1}
+%   \SACMReasoning[at={(-5.4,-1.4)},code=R1,text width=3.4cm]{r1}{Argue over perception, decision, and actuation hazards}
+%   \SACMClaim[at={(-4.3,-3.4)},code=C2,text width=3.2cm]{c2}{Radar--camera fusion detects obstacles in 80\,ms}
+%   \SACMClaim[at={(0,-3.4)},code=C3,status=assumed,text width=3.2cm]{c3}{Road friction stays within dry/wet nominal bounds}
+%   \SACMClaim[at={(4.3,-3.4)},code=C4,status=needsSupport,text width=3.2cm]{c4}{Hydraulic actuator achieves peak deceleration}
+%   \SACMArtifact[at={(-4.3,-6.0)},code=E1,text width=3.2cm]{e1}{Closed-Track Perception Benchmark}
+%   \SACMClaim[at={(-0.1,-6.0)},code=CC1,status=defeated,text width=3.3cm]{cc1}{Heavy fog degrades optical detection range}
+%   \SACMArtifact[at={(4.3,-6.0)},code=E2,text width=3.2cm]{e2}{HIL Brake Bench Test Log}
+%   \SACMPackage{pkg1}{c1,r1,c2,c3,c4,e1,cc1,e2}{AEB Safety Argument Package}
+%   \SACMContext{c1}{ctx1}
+%   \SACMInference{c2,c3,c4}{c1}
+%   \SACMReasoningLink{r1}{c1}
+%   \SACMEvidence{e1}{c2}
+%   \SACMCounter[label={counters}]{cc1}{c2}
+%   \SACMEvidence{e2}{c4}
+% \end{sacmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{sacmdiagram}
+%   \SACMClaim[at={(0,0)},code=C1,text width=4.8cm]{c1}{AEB controller prevents forward collisions within ODD}
+%   \SACMArtifact[at={(6.1,0)},code=Ctx1,text width=3.3cm]{ctx1}{Operational Design Domain (ODD) Spec v3.1}
+%   \SACMReasoning[at={(-5.4,-1.4)},code=R1,text width=3.4cm]{r1}{Argue over perception, decision, and actuation hazards}
+%   \SACMClaim[at={(-4.3,-3.4)},code=C2,text width=3.2cm]{c2}{Radar--camera fusion detects obstacles in 80\,ms}
+%   \SACMClaim[at={(0,-3.4)},code=C3,status=assumed,text width=3.2cm]{c3}{Road friction stays within dry/wet nominal bounds}
+%   \SACMClaim[at={(4.3,-3.4)},code=C4,status=needsSupport,text width=3.2cm]{c4}{Hydraulic actuator achieves peak deceleration}
+%   \SACMArtifact[at={(-4.3,-6.0)},code=E1,text width=3.2cm]{e1}{Closed-Track Perception Benchmark}
+%   \SACMClaim[at={(-0.1,-6.0)},code=CC1,status=defeated,text width=3.3cm]{cc1}{Heavy fog degrades optical detection range}
+%   \SACMArtifact[at={(4.3,-6.0)},code=E2,text width=3.2cm]{e2}{HIL Brake Bench Test Log}
+%   \SACMPackage{pkg1}{c1,r1,c2,c3,c4,e1,cc1,e2}{AEB Safety Argument Package}
+%   \SACMContext{c1}{ctx1}
+%   \SACMInference{c2,c3,c4}{c1}
+%   \SACMReasoningLink{r1}{c1}
+%   \SACMEvidence{e1}{c2}
+%   \SACMCounter[label={counters}]{cc1}{c2}
+%   \SACMEvidence{e2}{c4}
+% \end{sacmdiagram}}
+% \end{center}
+%
+% \subsection{Strict Pure Black-and-White Example (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} produces a print-ready black-and-white assurance case for an
+% infusion pump controller, exercising \texttt{asserted}, \texttt{axiomatic},
+% \texttt{asCited}, and \texttt{needsSupport} claim statuses alongside reasoning, evidence,
+% context, and counter-evidence.
+%
+% \begin{modeltexmanualexample}
+% \begin{sacmdiagram}[monochrome]
+%   \SACMClaim[at={(0,0)},code=M1,text width=4.6cm]{m1}{Infusion pump prevents over-delivery hazards}
+%   \SACMArtifact[at={(5.8,0)},code=CtxM,text width=3.1cm]{ctxm}{ISO 14971 Hazard Analysis}
+%   \SACMReasoning[at={(-5.1,-1.4)},code=RM1,text width=3.2cm]{rm1}{Argue over dose limits and watchdog cutoff}
+%   \SACMClaim[at={(-4.0,-3.3)},code=M2,status=asCited,text width=3.1cm]{m2}{Flow sensor calibration verified (Pkg B)}
+%   \SACMClaim[at={(0,-3.3)},code=M3,status=axiomatic,text width=3.1cm]{m3}{Hardware relay opens on zero power}
+%   \SACMClaim[at={(4.0,-3.3)},code=M4,status=needsSupport,text width=3.1cm]{m4}{Alarm audibility meets ward noise limits}
+%   \SACMArtifact[at={(-4.0,-5.7)},code=EM1,text width=3.1cm]{em1}{Dose Accuracy Test Report}
+%   \SACMArtifact[at={(4.0,-5.7)},code=EC1,text width=3.1cm]{ec1}{Ward Acoustics Field Incident}
+%   \SACMContext{m1}{ctxm}
+%   \SACMInference{m2,m3,m4}{m1}
+%   \SACMReasoningLink{rm1}{m1}
+%   \SACMEvidence{em1}{m2}
+%   \SACMCounter[label={challenges}]{ec1}{m4}
+% \end{sacmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{sacmdiagram}[monochrome]
+%   \SACMClaim[at={(0,0)},code=M1,text width=4.6cm]{m1}{Infusion pump prevents over-delivery hazards}
+%   \SACMArtifact[at={(5.8,0)},code=CtxM,text width=3.1cm]{ctxm}{ISO 14971 Hazard Analysis}
+%   \SACMReasoning[at={(-5.1,-1.4)},code=RM1,text width=3.2cm]{rm1}{Argue over dose limits and watchdog cutoff}
+%   \SACMClaim[at={(-4.0,-3.3)},code=M2,status=asCited,text width=3.1cm]{m2}{Flow sensor calibration verified (Pkg B)}
+%   \SACMClaim[at={(0,-3.3)},code=M3,status=axiomatic,text width=3.1cm]{m3}{Hardware relay opens on zero power}
+%   \SACMClaim[at={(4.0,-3.3)},code=M4,status=needsSupport,text width=3.1cm]{m4}{Alarm audibility meets ward noise limits}
+%   \SACMArtifact[at={(-4.0,-5.7)},code=EM1,text width=3.1cm]{em1}{Dose Accuracy Test Report}
+%   \SACMArtifact[at={(4.0,-5.7)},code=EC1,text width=3.1cm]{ec1}{Ward Acoustics Field Incident}
+%   \SACMContext{m1}{ctxm}
+%   \SACMInference{m2,m3,m4}{m1}
+%   \SACMReasoningLink{rm1}{m1}
+%   \SACMEvidence{em1}{m2}
+%   \SACMCounter[label={challenges}]{ec1}{m4}
+% \end{sacmdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{sacmdiagram}\texttt{\textbackslash begin\{sacmdiagram\}[opts]...\textbackslash end\{sacmdiagram\}}
+%     opens an OMG~DD~1.1 diagram of kind \texttt{sacm/assurance}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Core Argumentation Elements}
+%
+% All element commands accept \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, \texttt{code=}, and arbitrary TikZ node keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SACMClaim}\cs{SACMClaim}\oarg{opts}\marg{id}\marg{text}
+%     --- Rectangular Claim node. Option \texttt{status=} selects one of the six SACM~2.3
+%     assertion states:
+%     \begin{itemize}
+%       \item \texttt{asserted} (default): solid bold border;
+%       \item \texttt{needsSupport}: solid border with three filled dots centered beneath the
+%         bottom edge;
+%       \item \texttt{assumed}: dashed border;
+%       \item \texttt{axiomatic}: solid border with a short horizontal bar centered beneath
+%         the bottom edge;
+%       \item \texttt{defeated}: dash-dotted crimson (or black in \texttt{monochrome}) border
+%         with a bold cross (\texttt{X}) centered on the bottom edge;
+%       \item \texttt{asCited}: solid border with a left citation inset bar.
+%     \end{itemize}
+%   \item[] \DescribeMacro{\SACMReasoning}\cs{SACMReasoning}\oarg{opts}\marg{id}\marg{text}
+%     --- Slanted parallelogram representing an ArgumentReasoning / Strategy block.
+%   \item[] \DescribeMacro{\SACMArtifact}\cs{SACMArtifact}\oarg{opts}\marg{id}\marg{text}
+%     --- Folded-corner (dog-eared) document representing an ArtifactReference / Evidence
+%     item.
+%   \item[] \DescribeMacro{\SACMPackage}\cs{SACMPackage}\oarg{opts}\marg{id}\marg{members}\marg{title}
+%     --- Background folder/tab container fitting the comma-separated \meta{members} list,
+%     rendering \meta{title} inside a top-left folder tab.
+% \end{itemize}
+%
+% \subsection{Asserted Relationships}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SACMInference}\cs{SACMInference}\oarg{opts}\marg{sources}\marg{target}
+%     --- AssertedInference supporting \meta{target} from one or more comma-separated
+%     \meta{sources} through a filled circular junction. Options: \texttt{junction=<name>}
+%     (optional coordinate alias in addition to \texttt{<target>-sacm-junc}),
+%     \texttt{junction pos=<frac>} (default \texttt{0.52}), \texttt{label=<text>},
+%     \texttt{route=}, and \texttt{waypoints=} (single-source).
+%   \item[] \DescribeMacro{\SACMEvidence}\cs{SACMEvidence}\oarg{opts}\marg{artifactId}\marg{claimId}
+%     --- AssertedEvidence solid arrow with a filled square marker from \meta{artifactId} to
+%     \meta{claimId}. Options: \texttt{marker pos=<frac>} (default \texttt{0.48}),
+%     \texttt{label=<text>}, \texttt{route=}, and \texttt{waypoints=}.
+%   \item[] \DescribeMacro{\SACMContext}\cs{SACMContext}\oarg{opts}\marg{fromId}\marg{contextId}
+%     --- AssertedContext solid arrow with an open (white-filled) square marker from
+%     \meta{fromId} to contextual element \meta{contextId}. Options:
+%     \texttt{marker pos=<frac>} (default \texttt{0.48}), \texttt{label=<text>},
+%     \texttt{route=}, and \texttt{waypoints=}.
+%   \item[] \DescribeMacro{\SACMCounter}\cs{SACMCounter}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- AssertedCounter dashed arrow with a counter cross marker from \meta{fromId} to
+%     \meta{toId}. Options: \texttt{marker pos=<frac>} (default \texttt{0.48}),
+%     \texttt{label=<text>}, \texttt{route=}, and \texttt{waypoints=}.
+%   \item[] \DescribeMacro{\SACMReasoningLink}\cs{SACMReasoningLink}\oarg{opts}\marg{reasoningId}\marg{targetId}
+%     --- Dashed reasoning attachment from \meta{reasoningId} to the inference junction
+%     \texttt{(<targetId>-sacm-junc)} (or custom \texttt{junction=<name>}), falling back to
+%     \texttt{(<targetId>)} if no junction coordinate exists.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle} and DG Markers}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local
+% \TeX\ group to restyle any SACM element:
+% \texttt{sacm/claim}, \texttt{sacm/reasoning}, \texttt{sacm/artifact},
+% \texttt{sacm/package}, \texttt{sacm/inference}, \texttt{sacm/evidence},
+% \texttt{sacm/context}, \texttt{sacm/counter}, and \texttt{sacm/reasoninglink}.
+% Registered DG markers: \texttt{sacm/arrow}, \texttt{sacm/context}, and
+% \texttt{sacm/counter}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-sacm.ins} extracts
+% \texttt{modeltex-sacm-tests.tex}, an executable 5-test verification suite validated on both
+% \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{sacm-minimal}):} Exercises \cs{SACMClaim},
+%     \cs{SACMArtifact}, multi-source \cs{SACMInference}, and \cs{SACMEvidence}.
+%   \item \textbf{Test~2 (\texttt{sacm-statuses}):} Exercises all six SACM~2.3 assertion
+%     statuses (\texttt{asserted}, \texttt{needsSupport}, \texttt{assumed},
+%     \texttt{axiomatic}, \texttt{defeated}, \texttt{asCited}) alongside \cs{SACMReasoning},
+%     \cs{SACMPackage}, \cs{SACMContext}, \cs{SACMCounter}, and \cs{SACMReasoningLink}.
+%   \item \textbf{Test~3 (\texttt{sacm-monochrome}):} Exercises strict pure black-and-white
+%     \texttt{[monochrome]} rendering across all shapes, statuses, and relationships.
+%   \item \textbf{Test~4 (\texttt{sacm-single-and-custom}):} Exercises single-source
+%     \cs{SACMInference} with custom \texttt{junction=}, waypoints, and scoped
+%     \cs{ModelTeXSetStyle} isolation.
+%   \item \textbf{Test~5 (\texttt{sacm-omgdd-validation}):} Exercises OMG~DD~1.1 domain
+%     binding (\cs{ModelTeXModelElement}), \texttt{bounds=}, semantic \cs{ModelTeXViewPort},
+%     Phase~1 error suppression for duplicate IDs and missing endpoints, and clean isolation
+%     into a subsequent plain \texttt{tikzpicture}.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item Object Management Group, \emph{Structured Assurance Case Metamodel (SACM)},
+%     Version~2.3, \url{https://www.omg.org/spec/SACM/2.3} (official OMG specification; no DOI
+%     assigned).
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1,
+%     \url{https://www.omg.org/spec/DD/1.1/} (official OMG specification; no DOI assigned).
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% The package loads \textsf{modeltex-base} and the TikZ libraries \texttt{arrows.meta},
+% \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, \texttt{positioning}, and
+% \texttt{shapes.geometric}. All colors route through semantic \cs{colorlet} aliases so
+% \cs{sacm@apply@mono} converts every stroke, fill, adornment, and marker to pure black and
+% white inside the active \TeX\ group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sacm}[2026/12/26 v0.1.0 OMG SACM 2.3 assurance case diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric}
+\definecolor{sacmink}{HTML}{1B2540}
+\definecolor{sacmblue}{HTML}{1D4ED8}
+\definecolor{sacmbluesoft}{HTML}{EFF6FF}
+\definecolor{sacmteal}{HTML}{0F766E}
+\definecolor{sacmtealsoft}{HTML}{F0FDFA}
+\definecolor{sacmgreen}{HTML}{15803D}
+\definecolor{sacmgreensoft}{HTML}{DCFCE7}
+\definecolor{sacmamber}{HTML}{B45309}
+\definecolor{sacmambersoft}{HTML}{FEF3C7}
+\definecolor{sacmcrimson}{HTML}{B91C1C}
+\definecolor{sacmcrimsonsoft}{HTML}{FEE2E2}
+\definecolor{sacmslate}{HTML}{475569}
+\definecolor{sacmslatesoft}{HTML}{F8FAFC}
+\colorlet{sacm@ink}{sacmink}
+\colorlet{sacm@claimdraw}{sacmblue}
+\colorlet{sacm@claimfill}{sacmbluesoft}
+\colorlet{sacm@assumeddraw}{sacmamber}
+\colorlet{sacm@assumedfill}{sacmambersoft}
+\colorlet{sacm@defeateddraw}{sacmcrimson}
+\colorlet{sacm@defeatedfill}{sacmcrimsonsoft}
+\colorlet{sacm@reasondraw}{sacmteal}
+\colorlet{sacm@reasonfill}{sacmtealsoft}
+\colorlet{sacm@artdraw}{sacmgreen}
+\colorlet{sacm@artfill}{sacmgreensoft}
+\colorlet{sacm@pkgdraw}{sacmslate}
+\colorlet{sacm@pkgfill}{sacmslatesoft}
+\colorlet{sacm@edgedraw}{sacmink}
+\colorlet{sacm@eviddraw}{sacmgreen}
+\colorlet{sacm@ctxdraw}{sacmslate}
+\colorlet{sacm@cntdraw}{sacmcrimson}
+\colorlet{sacm@rlinkdraw}{sacmteal}
+%    \end{modeltexmanualcode}
+%
+% \cs{sacm@apply@mono} binds every semantic color alias to \texttt{black} or \texttt{white},
+% and \cs{sacm@sync@mono} synchronizes with \textsf{modeltex-base}'s monochrome flag.
+% The package registers the OMG~DD diagram kind \texttt{sacm/assurance}, three DG markers,
+% and nine \cs{ModelTeXDeclareStyle} keys.
+%
+%    \begin{modeltexmanualcode}
+\def\sacm@dmono{0}
+\def\sacm@apply@mono{%
+  \def\sacm@dmono{1}%
+  \colorlet{sacm@ink}{black}%
+  \colorlet{sacm@claimdraw}{black}%
+  \colorlet{sacm@claimfill}{white}%
+  \colorlet{sacm@assumeddraw}{black}%
+  \colorlet{sacm@assumedfill}{white}%
+  \colorlet{sacm@defeateddraw}{black}%
+  \colorlet{sacm@defeatedfill}{white}%
+  \colorlet{sacm@reasondraw}{black}%
+  \colorlet{sacm@reasonfill}{white}%
+  \colorlet{sacm@artdraw}{black}%
+  \colorlet{sacm@artfill}{white}%
+  \colorlet{sacm@pkgdraw}{black}%
+  \colorlet{sacm@pkgfill}{white}%
+  \colorlet{sacm@edgedraw}{black}%
+  \colorlet{sacm@eviddraw}{black}%
+  \colorlet{sacm@ctxdraw}{black}%
+  \colorlet{sacm@cntdraw}{black}%
+  \colorlet{sacm@rlinkdraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \sacm_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\sacm@apply@mono} }
+\cs_new_eq:NN \sacm@sync@mono \sacm_sync_mono:
+\ModelTeXDeclareDiagramKind{sacm/assurance}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\sacm@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareMarker{sacm/arrow}{Stealth[length=2.3mm,width=1.8mm]}
+\ModelTeXDeclareMarker{sacm/context}{Stealth[open,length=2.3mm,width=1.8mm]}
+\ModelTeXDeclareMarker{sacm/counter}{Stealth[length=2.3mm,width=1.8mm]}
+\ModelTeXDeclareStyle{sacm/claim}{}
+\ModelTeXDeclareStyle{sacm/reasoning}{}
+\ModelTeXDeclareStyle{sacm/artifact}{}
+\ModelTeXDeclareStyle{sacm/package}{}
+\ModelTeXDeclareStyle{sacm/inference}{}
+\ModelTeXDeclareStyle{sacm/evidence}{}
+\ModelTeXDeclareStyle{sacm/context}{}
+\ModelTeXDeclareStyle{sacm/counter}{}
+\ModelTeXDeclareStyle{sacm/reasoninglink}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles and SACM 2.3 Adornments}
+%
+% Claims use rectangular nodes with status-specific border styles and bottom or inset
+% adornments drawn via \texttt{append after command} or \texttt{path picture}.
+% ArgumentReasoning uses a slanted \texttt{trapezium} configured as a true parallelogram.
+% ArtifactReference draws a folded top-right dog-ear corner via \texttt{path picture}.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  sacm claim base/.style={modeltex node,rectangle,rounded corners=1.2pt,
+    line width=1.05pt,align=center,minimum width=28mm,minimum height=10.5mm,
+    inner xsep=3.4mm,inner ysep=2.2mm,font=\sffamily\footnotesize,
+    draw=sacm@claimdraw,fill=sacm@claimfill,text=sacm@ink},
+  sacm claim asserted/.style={sacm claim base,line width=1.2pt},
+  sacm claim needsSupport/.style={sacm claim base,
+    append after command={
+      \pgfextra{
+        \fill[sacm@claimdraw] ($(\tikzlastnode.south)+(-2.2mm,-1.5mm)$) circle (0.75pt);
+        \fill[sacm@claimdraw] ($(\tikzlastnode.south)+(0mm,-1.5mm)$) circle (0.75pt);
+        \fill[sacm@claimdraw] ($(\tikzlastnode.south)+(2.2mm,-1.5mm)$) circle (0.75pt);
+      }}},
+  sacm claim assumed/.style={sacm claim base,dashed,dash pattern=on 3.5pt off 2.2pt,
+    draw=sacm@assumeddraw,fill=sacm@assumedfill},
+  sacm claim axiomatic/.style={sacm claim base,
+    append after command={
+      \pgfextra{
+        \draw[sacm@claimdraw,line width=1.2pt]
+          ($(\tikzlastnode.south)+(-4.5mm,-1.4mm)$) -- ($(\tikzlastnode.south)+(4.5mm,-1.4mm)$);
+      }}},
+  sacm claim defeated/.style={sacm claim base,dash pattern=on 4pt off 2pt on 1pt off 2pt,
+    draw=sacm@defeateddraw,fill=sacm@defeatedfill,
+    append after command={
+      \pgfextra{
+        \draw[sacm@defeateddraw,line width=1.2pt]
+          ($(\tikzlastnode.south)+(-1.9mm,-1.9mm)$) -- ($(\tikzlastnode.south)+(1.9mm,1.9mm)$)
+          ($(\tikzlastnode.south)+(-1.9mm,1.9mm)$) -- ($(\tikzlastnode.south)+(1.9mm,-1.9mm)$);
+      }}},
+  sacm claim asCited/.style={sacm claim base,inner xsep=4.6mm,
+    path picture={
+      \draw[sacm@claimdraw,line width=0.9pt]
+        ([xshift=3.2pt]path picture bounding box.north west) --
+        ([xshift=3.2pt]path picture bounding box.south west);}},
+  sacm reasoning/.style={modeltex node,trapezium,trapezium left angle=74,
+    trapezium right angle=106,trapezium stretches=true,
+    line width=0.95pt,align=center,minimum width=28mm,minimum height=10mm,
+    inner xsep=3.6mm,inner ysep=2.0mm,font=\sffamily\footnotesize,
+    draw=sacm@reasondraw,fill=sacm@reasonfill,text=sacm@ink},
+  sacm artifact/.style={modeltex node,rectangle,line width=0.95pt,align=center,
+    minimum width=28mm,minimum height=10.5mm,inner xsep=3.6mm,inner ysep=2.4mm,
+    font=\sffamily\footnotesize,draw=sacm@artdraw,fill=sacm@artfill,text=sacm@ink,
+    path picture={
+      \fill[white]
+        ([xshift=-3.6mm,yshift=0.6pt]path picture bounding box.north east) --
+        ([xshift=0.6pt,yshift=0.6pt]path picture bounding box.north east) --
+        ([xshift=0.6pt,yshift=-3.6mm]path picture bounding box.north east) -- cycle;
+      \draw[sacm@artdraw,line width=0.85pt,line join=round]
+        ([xshift=-3.6mm]path picture bounding box.north east) --
+        ([xshift=-3.6mm,yshift=-3.6mm]path picture bounding box.north east) --
+        ([yshift=-3.6mm]path picture bounding box.north east) --
+        ([xshift=-3.6mm]path picture bounding box.north east);}},
+  sacm package/.style={draw=sacm@pkgdraw,fill=sacm@pkgfill,line width=0.9pt,
+    rounded corners=1.5pt,inner sep=7mm},
+  sacm edge/.style={draw=sacm@edgedraw,line width=0.95pt,
+    -{Stealth[length=2.3mm,width=1.8mm]}},
+  sacm inference line/.style={draw=sacm@edgedraw,line width=0.95pt},
+  sacm evidence edge/.style={sacm edge,draw=sacm@eviddraw},
+  sacm context edge/.style={sacm edge,draw=sacm@ctxdraw,
+    -{Stealth[open,length=2.3mm,width=1.8mm]}},
+  sacm counter edge/.style={sacm edge,draw=sacm@cntdraw,dashed,
+    dash pattern=on 4pt off 2.4pt},
+  sacm reasoning link/.style={draw=sacm@rlinkdraw,line width=0.85pt,dashed,
+    dash pattern=on 3pt off 2pt},
+  sacm label/.style={font=\sffamily\itshape\scriptsize,fill=white,
+    inner sep=1.4pt,rounded corners=1pt,text=sacm@ink},
+  sacm dot junction/.style={circle,fill=sacm@edgedraw,draw=sacm@edgedraw,
+    minimum size=2.3mm,inner sep=0pt},
+  sacm sq evidence/.style={rectangle,fill=sacm@eviddraw,draw=sacm@eviddraw,
+    minimum size=2.2mm,inner sep=0pt},
+  sacm sq context/.style={rectangle,fill=white,draw=sacm@ctxdraw,line width=0.85pt,
+    minimum size=2.3mm,inner sep=0pt},
+  sacm counter mark/.style={circle,fill=white,draw=sacm@cntdraw,line width=0.85pt,
+    minimum size=2.8mm,inner sep=0pt,font=\sffamily\bfseries\tiny,text=sacm@cntdraw}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment and Key Parsing Helpers}
+%
+% \texttt{sacmdiagram} opens a \texttt{modeltexdiagram} of kind \texttt{sacm/assurance}.
+% Helper macros parse \texttt{bounds=}, format optional \texttt{code=} headers, and resolve
+% \cs{ModelTeXSetStyle} entries via \textsf{modeltex-base}'s shared-style registry.
+%
+%    \begin{modeltexmanualcode}
+\NewDocumentEnvironment{sacmdiagram}{O{}}
+  {\begin{modeltexdiagram}[kind=sacm/assurance,#1]}
+  {\end{modeltexdiagram}}
+\def\sacm@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\sacm@at{(#1,#2)}%
+  \def\sacm@bdims{,minimum width=#3,minimum height=#4}}
+\def\sacm@fmt@body#1#2{%
+  \ifx#1\@empty
+    \unexpanded{#2}%
+  \else
+    {\noexpand\bfseries\noexpand\scriptsize \unexpanded\expandafter{#1}}\noexpand\\[1.5pt]\unexpanded{#2}%
+  \fi}
+\def\sacm@resolve@reg#1#2{%
+  \def\sacm@regkey{#1}%
+  \modeltex@resolve@shared\sacm@regkey#2}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Core Argumentation Element Commands}
+%
+% \cs{SACMClaim}, \cs{SACMReasoning}, and \cs{SACMArtifact} register themselves with
+% \textsf{modeltex-base}'s Phase~1 collector when inside \texttt{sacmdiagram}, while
+% supporting standalone use inside plain \texttt{tikzpicture} environments. All coordinate
+% placement passes through \cs{modeltexMake} so PGF coordinates are safely expanded.
+%
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/sacm/node}{%
+  at/.store in=\sacm@at,
+  bounds/.code={\sacm@parse@bounds#1\@nil},
+  status/.store in=\sacm@status,
+  code/.store in=\sacm@code,
+  shared style/.store in=\sacm@shared,
+  model/.code={},
+  color/.store in=\sacm@col,
+  .unknown/.code={\modeltex@appendopt\sacm@rest{#1}}}
+\def\sacm@st@asserted{sacm claim asserted}
+\def\sacm@st@needsSupport{sacm claim needsSupport}
+\def\sacm@st@assumed{sacm claim assumed}
+\def\sacm@st@axiomatic{sacm claim axiomatic}
+\def\sacm@st@defeated{sacm claim defeated}
+\def\sacm@st@asCited{sacm claim asCited}
+\def\sacm@render@claim#1#2#3{%
+  \begingroup
+  \sacm@sync@mono
+  \def\sacm@at{(0,0)}\def\sacm@status{asserted}\def\sacm@code{}%
+  \def\sacm@shared{}\def\sacm@col{}\def\sacm@bdims{}\def\sacm@rest{}%
+  \pgfqkeys{/sacm/node}{#1}%
+  \@ifundefined{sacm@st@\sacm@status}%
+    {\PackageError{modeltex-sacm}{Unknown SACM claim status `\sacm@status' (use asserted, needsSupport, assumed, axiomatic, defeated, asCited)}{}}%
+    {}%
+  \edef\sacm@ststyle{\csname sacm@st@\sacm@status\endcsname}%
+  \sacm@resolve@reg{sacm/claim}\sacm@regres
+  \modeltex@resolve@shared\sacm@shared\sacm@shres
+  \edef\sacm@baseopts{\sacm@ststyle
+    \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+    \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+    \ifnum\sacm@dmono=1 ,draw=black,fill=white,text=black\fi}%
+  \edef\sacm@useropts{at={\sacm@at}\sacm@bdims
+    \ifx\sacm@col\@empty\else\ifnum\sacm@dmono=0 ,fill=\sacm@col\fi\fi
+    \unexpanded\expandafter{\sacm@rest}}%
+  \edef\sacm@body{\sacm@fmt@body\sacm@code{#3}}%
+  \edef\sacm@do{\noexpand\modeltexMake{\unexpanded\expandafter{\sacm@baseopts}}%
+    {\unexpanded\expandafter{\sacm@useropts}}{#2}{\unexpanded\expandafter{\sacm@body}}}%
+  \sacm@do
+  \endgroup}
+\ExplSyntaxOn
+\ModelTeXDeclareShapeMapping{sacm/claim}{\sacm@render@claim}
+\NewDocumentCommand\SACMClaim{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{sacm/claim}{#2}{#3}}
+    {\sacm@render@claim{#1}{#2}{#3}}}
+\ExplSyntaxOff
+\def\sacm@render@simple#1#2#3#4#5{% #1=tikzstyle #2=regkey #3=opts #4=id #5=text
+  \begingroup
+  \sacm@sync@mono
+  \def\sacm@at{(0,0)}\def\sacm@status{}\def\sacm@code{}%
+  \def\sacm@shared{}\def\sacm@col{}\def\sacm@bdims{}\def\sacm@rest{}%
+  \pgfqkeys{/sacm/node}{#3}%
+  \sacm@resolve@reg{#2}\sacm@regres
+  \modeltex@resolve@shared\sacm@shared\sacm@shres
+  \edef\sacm@baseopts{#1%
+    \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+    \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+    \ifnum\sacm@dmono=1 ,draw=black,fill=white,text=black\fi}%
+  \edef\sacm@useropts{at={\sacm@at}\sacm@bdims
+    \ifx\sacm@col\@empty\else\ifnum\sacm@dmono=0 ,fill=\sacm@col\fi\fi
+    \unexpanded\expandafter{\sacm@rest}}%
+  \edef\sacm@body{\sacm@fmt@body\sacm@code{#5}}%
+  \edef\sacm@do{\noexpand\modeltexMake{\unexpanded\expandafter{\sacm@baseopts}}%
+    {\unexpanded\expandafter{\sacm@useropts}}{#4}{\unexpanded\expandafter{\sacm@body}}}%
+  \sacm@do
+  \endgroup}
+\def\sacm@render@reasoning#1#2#3{\sacm@render@simple{sacm reasoning}{sacm/reasoning}{#1}{#2}{#3}}
+\def\sacm@render@artifact#1#2#3{\sacm@render@simple{sacm artifact}{sacm/artifact}{#1}{#2}{#3}}
+\ExplSyntaxOn
+\ModelTeXDeclareShapeMapping{sacm/reasoning}{\sacm@render@reasoning}
+\ModelTeXDeclareShapeMapping{sacm/artifact}{\sacm@render@artifact}
+\NewDocumentCommand\SACMReasoning{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{sacm/reasoning}{#2}{#3}}
+    {\sacm@render@reasoning{#1}{#2}{#3}}}
+\NewDocumentCommand\SACMArtifact{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{sacm/artifact}{#2}{#3}}
+    {\sacm@render@artifact{#1}{#2}{#3}}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \cs{SACMPackage} registers a background group via \cs{ModelTeXStageGroup}, fits all
+% listed member nodes, and draws a classic folder tab at \texttt{north west}.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__sacm_fit_tl
+\cs_new_protected:Npn \sacm_render_package:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \sacm@sync@mono
+      \tl_clear:N \l__sacm_fit_tl
+      \clist_map_inline:nn {#3} { \tl_put_right:Nn \l__sacm_fit_tl {(##1)} }
+      \sacm@resolve@reg{sacm/package}\sacm@regres
+      \begin{scope}[on~background~layer]
+        \use:e
+          {
+            \exp_not:N \node[sacm~package,
+              \ifx\sacm@regres\@empty\else\exp_not:V \sacm@regres,\fi
+              \ifnum\sacm@dmono=1 draw=black,fill=white,\fi
+              fit={\exp_not:V \l__sacm_fit_tl},
+              \exp_not:n {#1}] (#2) {};
+          }
+        \tl_if_blank:nF {#4}
+          {
+            \use:e
+              {
+                \exp_not:N \node[anchor=south~west,draw=sacm@pkgdraw,fill=sacm@pkgfill,
+                  \ifnum\sacm@dmono=1 draw=black,fill=white,text=black,\fi
+                  line~width=0.9pt,rounded~corners=1.2pt,
+                  inner~xsep=2.8mm,inner~ysep=1.3mm,
+                  font=\exp_not:N \sffamily\exp_not:N \bfseries\exp_not:N \scriptsize,
+                  text=sacm@ink]
+                  (#2-tab) at (#2.north~west) {\exp_not:n {#4}};
+              }
+          }
+      \end{scope}
+    \group_end:
+  }
+\NewDocumentCommand\SACMPackage{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageGroup{#2}{#3}{\sacm_render_package:nnnn {#1}{#2}{#3}{#4}}}
+    {\sacm_render_package:nnnn {#1}{#2}{#3}{#4}}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Asserted Relationships and Reasoning Attachments}
+%
+% \cs{SACMInference} supports both single-source and multi-source inferences. For a
+% comma-separated list of sub-claims, it computes the centroid of the source anchor points,
+% places a filled circular junction at \texttt{junction pos} between the sources and the
+% target claim, stores coordinate \texttt{(<target>-sacm-junc)} (and any custom
+% \texttt{junction=<name>}), connects each sub-claim to the junction, and draws the arrow
+% from the junction into the target claim.
+%
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/sacm/edge}{%
+  label/.store in=\sacm@elbl,
+  junction/.store in=\sacm@ejunc,
+  junction pos/.store in=\sacm@ejpos,
+  marker pos/.store in=\sacm@empos,
+  route/.store in=\sacm@eroute,
+  waypoints/.store in=\sacm@ewp,
+  shared style/.store in=\sacm@eshared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\sacm@erest{#1}}}
+\ExplSyntaxOn
+\seq_new:N \l__sacm_src_seq
+\int_new:N \l__sacm_src_count_int
+\cs_new_protected:Npn \sacm_render_inference:nnn #1#2#3
+  {
+    \group_begin:
+      \sacm@sync@mono
+      \def\sacm@elbl{}\def\sacm@ejunc{}\def\sacm@ejpos{0.52}%
+      \def\sacm@empos{0.5}\def\sacm@eroute{straight}\def\sacm@ewp{}%
+      \def\sacm@eshared{}\def\sacm@erest{}%
+      \pgfqkeys{/sacm/edge}{#1}%
+      \sacm@resolve@reg{sacm/inference}\sacm@regres
+      \modeltex@resolve@shared\sacm@eshared\sacm@shres
+      \ModelTeXResolveEndpoint\sacm@tgt{#3}%
+      \modeltexAnchorName\sacm@tgtname\sacm@tgt
+      \seq_set_from_clist:Nn \l__sacm_src_seq {#2}%
+      \int_set:Nn \l__sacm_src_count_int {\seq_count:N \l__sacm_src_seq}%
+      \edef\sacm@jname{\sacm@tgtname-sacm-junc}%
+      \int_compare:nNnTF {\l__sacm_src_count_int} = {1}
+        {
+          \seq_get_left:NN \l__sacm_src_seq \l_tmpa_tl
+          \ModelTeXResolveEndpoint\sacm@src{\l_tmpa_tl}%
+          \coordinate (\sacm@jname) at ($(\sacm@src)!\sacm@ejpos!(\sacm@tgt)$);
+          \ifx\sacm@ejunc\@empty\else\coordinate (\sacm@ejunc) at (\sacm@jname);\fi
+          \edef\sacm@eopts{sacm~edge%
+            \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+            \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+            \ifnum\sacm@dmono=1 ,draw=black,text=black\fi
+            \unexpanded\expandafter{\sacm@erest}}%
+          \ifx\sacm@ewp\@empty
+            \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@eopts}]
+              (\sacm@src) -- (\sacm@tgt);}%
+          \else
+            \modeltex@build@waypoints\sacm@ewp\sacm@wppath
+            \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@eopts}]
+              (\sacm@src) \sacm@wppath -- (\sacm@tgt);}%
+          \fi
+          \sacm@do
+          \node[sacm~dot~junction] at (\sacm@jname) {};
+        }
+        {
+          % Multi-source: compute horizontal midpoint of first and last source,
+          % and highest source north y-coordinate to place junction cleanly.
+          \seq_get_left:NN \l__sacm_src_seq \l_tmpa_tl
+          \seq_get_right:NN \l__sacm_src_seq \l_tmpb_tl
+          \ModelTeXResolveEndpoint\sacm@sfirst{\l_tmpa_tl}%
+          \ModelTeXResolveEndpoint\sacm@slast{\l_tmpb_tl}%
+          \path let \p1=(\sacm@sfirst.north), \p2=(\sacm@slast.north), \p3=(\sacm@tgt.south) in
+            coordinate (\sacm@jname) at
+              ({\x3}, {max(\y1,\y2) + \sacm@ejpos*(\y3 - max(\y1,\y2))});
+          \ifx\sacm@ejunc\@empty\else\coordinate (\sacm@ejunc) at (\sacm@jname);\fi
+          \edef\sacm@lopts{sacm~inference~line%
+            \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+            \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+            \ifnum\sacm@dmono=1 ,draw=black\fi
+            \unexpanded\expandafter{\sacm@erest}}%
+          \edef\sacm@aopts{sacm~edge%
+            \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+            \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+            \ifnum\sacm@dmono=1 ,draw=black,text=black\fi
+            \unexpanded\expandafter{\sacm@erest}}%
+          \seq_map_inline:Nn \l__sacm_src_seq
+            {
+              \ModelTeXResolveEndpoint\sacm@sitem{##1}%
+              \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@lopts}]
+                (\sacm@sitem.north) -- (\sacm@jname);}%
+              \sacm@do
+            }
+          \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@aopts}]
+            (\sacm@jname) -- (\sacm@tgt.south);}%
+          \sacm@do
+          \node[sacm~dot~junction] at (\sacm@jname) {};
+        }
+      \ifx\sacm@elbl\@empty\else
+        \node[sacm~label,right=2.5mm] at (\sacm@jname) {\sacm@elbl};
+      \fi
+    \group_end:
+  }
+\NewDocumentCommand\SACMInference{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sacm_render_inference:nnn {#1}{#2}{#3}}}
+    {\sacm_render_inference:nnn {#1}{#2}{#3}}}
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \cs{SACMEvidence}, \cs{SACMContext}, and \cs{SACMCounter} share a single parameterized
+% connector renderer that resolves semantic ports, applies \cs{ModelTeXSetStyle} and
+% \texttt{monochrome}, draws optional waypoints or straight paths, and places the SACM~2.3
+% relationship marker at \texttt{marker pos}.
+%
+%    \begin{modeltexmanualcode}
+\def\sacm@render@rel#1#2#3#4#5#6#7{% #1=edgestyle #2=regkey #3=markerstyle #4=markertext #5=opts #6=src #7=dst
+  \begingroup
+  \sacm@sync@mono
+  \def\sacm@elbl{}\def\sacm@ejunc{}\def\sacm@ejpos{0.5}%
+  \def\sacm@empos{0.48}\def\sacm@eroute{straight}\def\sacm@ewp{}%
+  \def\sacm@eshared{}\def\sacm@erest{}%
+  \pgfqkeys{/sacm/edge}{#5}%
+  \sacm@resolve@reg{#2}\sacm@regres
+  \modeltex@resolve@shared\sacm@eshared\sacm@shres
+  \ModelTeXResolveEndpoint\sacm@src{#6}%
+  \ModelTeXResolveEndpoint\sacm@dst{#7}%
+  \edef\sacm@eopts{#1%
+    \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+    \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+    \ifnum\sacm@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\sacm@erest}}%
+  \ifx\sacm@ewp\@empty
+    \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@eopts}]
+      (\sacm@src) -- node[pos=\sacm@empos,#3]{\unexpanded{#4}}
+      \ifx\sacm@elbl\@empty\else
+        node[sacm label,pos=\sacm@empos,above=2.4mm]{\unexpanded\expandafter{\sacm@elbl}}%
+      \fi
+      (\sacm@dst);}%
+  \else
+    \modeltex@build@waypoints\sacm@ewp\sacm@wppath
+    \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@eopts}]
+      (\sacm@src) \sacm@wppath -- node[pos=\sacm@empos,#3]{\unexpanded{#4}}
+      \ifx\sacm@elbl\@empty\else
+        node[sacm label,pos=\sacm@empos,above=2.4mm]{\unexpanded\expandafter{\sacm@elbl}}%
+      \fi
+      (\sacm@dst);}%
+  \fi
+  \sacm@do
+  \endgroup}
+\NewDocumentCommand\SACMEvidence{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sacm@render@rel{sacm evidence edge}{sacm/evidence}{sacm sq evidence}{}{#1}{#2}{#3}}}
+    {\sacm@render@rel{sacm evidence edge}{sacm/evidence}{sacm sq evidence}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\SACMContext{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sacm@render@rel{sacm context edge}{sacm/context}{sacm sq context}{}{#1}{#2}{#3}}}
+    {\sacm@render@rel{sacm context edge}{sacm/context}{sacm sq context}{}{#1}{#2}{#3}}}
+\NewDocumentCommand\SACMCounter{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sacm@render@rel{sacm counter edge}{sacm/counter}{sacm counter mark}{$\times$}{#1}{#2}{#3}}}
+    {\sacm@render@rel{sacm counter edge}{sacm/counter}{sacm counter mark}{$\times$}{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{SACMReasoningLink} attaches an ArgumentReasoning parallelogram to an inference
+% junction. If a custom \texttt{junction=} coordinate is given, or if
+% \texttt{(<target>-sacm-junc)} exists from an earlier \cs{SACMInference}, the dashed link
+% terminates directly at the filled dot; otherwise it connects cleanly to \texttt{(<target>)}.
+%
+%    \begin{modeltexmanualcode}
+\def\sacm@render@rlink#1#2#3{% #1=opts #2=reasoningId #3=targetId
+  \begingroup
+  \sacm@sync@mono
+  \def\sacm@elbl{}\def\sacm@ejunc{}\def\sacm@ejpos{0.5}%
+  \def\sacm@empos{0.5}\def\sacm@eroute{straight}\def\sacm@ewp{}%
+  \def\sacm@eshared{}\def\sacm@erest{}%
+  \pgfqkeys{/sacm/edge}{#1}%
+  \sacm@resolve@reg{sacm/reasoninglink}\sacm@regres
+  \modeltex@resolve@shared\sacm@eshared\sacm@shres
+  \ModelTeXResolveEndpoint\sacm@src{#2}%
+  \ModelTeXResolveEndpoint\sacm@tgt{#3}%
+  \modeltexAnchorName\sacm@tgtname\sacm@tgt
+  \ifx\sacm@ejunc\@empty
+    \edef\sacm@cand{\sacm@tgtname-sacm-junc}%
+    \@ifundefined{pgf@sh@ns@\sacm@cand}%
+      {\edef\sacm@dest{\sacm@tgt}}%
+      {\edef\sacm@dest{\sacm@cand}}%
+  \else
+    \edef\sacm@dest{\sacm@ejunc}%
+  \fi
+  \edef\sacm@eopts{sacm reasoning link%
+    \ifx\sacm@regres\@empty\else,\unexpanded\expandafter{\sacm@regres}\fi
+    \ifx\sacm@shres\@empty\else,\unexpanded\expandafter{\sacm@shres}\fi
+    \ifnum\sacm@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\sacm@erest}}%
+  \ifx\sacm@elbl\@empty
+    \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@eopts}]
+      (\sacm@src) -- (\sacm@dest);}%
+  \else
+    \edef\sacm@do{\noexpand\draw[\unexpanded\expandafter{\sacm@eopts}]
+      (\sacm@src) -- node[sacm label,pos=\sacm@empos]{\unexpanded\expandafter{\sacm@elbl}} (\sacm@dest);}%
+  \fi
+  \sacm@do
+  \endgroup}
+\NewDocumentCommand\SACMReasoningLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\sacm@render@rlink{#1}{#2}{#3}}}
+    {\sacm@render@rlink{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-sacm}
+\begin{document}
+% Test 1: Minimal assurance case (top Claim, 2 sub-claims, 2 ArtifactReferences)
+\begin{sacmdiagram}[name=sacm-minimal]
+  \SACMClaim[at={(0,0)},code=C1,text width=4.4cm]{c1}{System satisfies safety integrity level}
+  \SACMClaim[at={(-3.0,-2.5)},code=C2,text width=3.2cm]{c2}{Hardware fault rate below target}
+  \SACMClaim[at={(3.0,-2.5)},code=C3,text width=3.2cm]{c3}{Software passes formal proofs}
+  \SACMArtifact[at={(-3.0,-4.9)},code=E1,text width=3.0cm]{e1}{FMEDA Reliability Report}
+  \SACMArtifact[at={(3.0,-4.9)},code=E2,text width=3.0cm]{e2}{Static Analysis Proof Log}
+  \SACMInference{c2,c3}{c1}
+  \SACMEvidence{e1}{c2}
+  \SACMEvidence{e2}{c3}
+\end{sacmdiagram}
+\typeout{SACM TEST minimal passed}
+
+% Test 2: All six Claim statuses, Reasoning, Package, Context, Counter, ReasoningLink
+\begin{sacmdiagram}[name=sacm-statuses]
+  \SACMClaim[at={(0,0)},code=C1,status=asserted,text width=4.6cm]{c1}{AEB prevents collisions in ODD}
+  \SACMArtifact[at={(5.9,0)},code=Ctx1,text width=3.1cm]{ctx1}{ODD Specification v3.1}
+  \SACMReasoning[at={(-5.2,-1.4)},code=R1,text width=3.2cm]{r1}{Argue over perception and braking}
+  \SACMClaim[at={(-4.2,-3.3)},code=C2,status=asCited,text width=3.0cm]{c2}{Sensor fusion meets latency}
+  \SACMClaim[at={(0,-3.3)},code=C3,status=assumed,text width=3.0cm]{c3}{Road friction within nominal range}
+  \SACMClaim[at={(4.2,-3.3)},code=C4,status=needsSupport,text width=3.0cm]{c4}{Actuator reaches peak braking}
+  \SACMClaim[at={(-4.2,-5.8)},code=C5,status=axiomatic,text width=3.0cm]{c5}{Fail-safe relay cuts power}
+  \SACMClaim[at={(0,-5.8)},code=CC1,status=defeated,text width=3.0cm]{cc1}{Heavy fog blocks camera}
+  \SACMArtifact[at={(4.2,-5.8)},code=E1,text width=3.0cm]{e1}{HIL Brake Bench Log}
+  \SACMPackage{pkg1}{c1,r1,c2,c3,c4,c5,cc1,e1}{AEB Safety Package}
+  \SACMContext{c1}{ctx1}
+  \SACMInference{c2,c3,c4}{c1}
+  \SACMReasoningLink{r1}{c1}
+  \SACMInference{c5}{c2}
+  \SACMCounter[label={counters}]{cc1}{c2}
+  \SACMEvidence{e1}{c4}
+\end{sacmdiagram}
+\typeout{SACM TEST statuses passed}
+
+% Test 3: Strict pure black-and-white monochrome
+\begin{sacmdiagram}[monochrome,name=sacm-monochrome]
+  \SACMClaim[at={(0,0)},code=M1,status=asserted,text width=4.4cm]{m1}{Infusion pump prevents over-delivery}
+  \SACMArtifact[at={(5.6,0)},code=CtxM,text width=3.0cm]{ctxm}{ISO 14971 Hazard Analysis}
+  \SACMReasoning[at={(-4.9,-1.4)},code=RM1,text width=3.0cm]{rm1}{Argue over dose limits and cutoff}
+  \SACMClaim[at={(-3.8,-3.2)},code=M2,status=asCited,text width=3.0cm]{m2}{Flow sensor verified}
+  \SACMClaim[at={(0,-3.2)},code=M3,status=axiomatic,text width=3.0cm]{m3}{Relay opens on zero power}
+  \SACMClaim[at={(3.8,-3.2)},code=M4,status=needsSupport,text width=3.0cm]{m4}{Alarm meets noise limits}
+  \SACMArtifact[at={(-3.8,-5.5)},code=EM1,text width=3.0cm]{em1}{Dose Accuracy Report}
+  \SACMArtifact[at={(3.8,-5.5)},code=EC1,text width=3.0cm]{ec1}{Ward Acoustics Incident}
+  \SACMContext{m1}{ctxm}
+  \SACMInference{m2,m3,m4}{m1}
+  \SACMReasoningLink{rm1}{m1}
+  \SACMEvidence{em1}{m2}
+  \SACMCounter[label={challenges}]{ec1}{m4}
+\end{sacmdiagram}
+\typeout{SACM TEST monochrome passed}
+
+% Test 4: Single-source inference with custom junction, waypoints, and scoped restyling
+\begingroup
+\ModelTeXSetStyle{sacm/claim}{fill=yellow!18,draw=orange!80!black}
+\begin{sacmdiagram}[name=sacm-custom]
+  \SACMClaim[at={(0,0)},code=S1]{s1}{Styled Top Claim}
+  \SACMClaim[at={(0,-2.6)},code=S2]{s2}{Supporting Sub-Claim}
+  \SACMReasoning[at={(-4.2,-1.3)},code=RS1]{rs1}{Direct refinement}
+  \SACMInference[junction=customJ,label={infers}]{s2}{s1}
+  \SACMReasoningLink[junction=customJ]{rs1}{s1}
+\end{sacmdiagram}
+\endgroup
+\typeout{SACM TEST custom passed}
+
+% Test 5: OMG DD 1.1 domain binding, bounds, ports, validation, and isolation
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{sacmdiagram}[name=sacm-invalid]
+  \SACMClaim[at={(0,0)}]{dup}{First Claim}
+  \SACMClaim[at={(4,0)}]{dup}{Duplicate ID}
+  \SACMInference{dup,missing_sub}{dup}
+\end{sacmdiagram}
+\endgroup
+\begin{sacmdiagram}[name=sacm-omgdd]
+  \ModelTeXModelElement{dom-c1}{Claim}{Top Assurance Claim}
+  \ModelTeXModelElement{dom-e1}{ArtifactReference}{Audit Report}
+  \SACMClaim[model=dom-c1,bounds={0,0,3.8cm,1.1cm}]{gc1}{Top Assurance Claim}
+  \SACMArtifact[model=dom-e1,at={(0,-2.6)}]{ge1}{Audit Report}
+  \ModelTeXViewPort{ge1}{topport}{north}
+  \ModelTeXViewPort{gc1}{botport}{south}
+  \SACMEvidence[waypoints={(0.8,-1.3)},label={supports}]{ge1.topport}{gc1.botport}
+\end{sacmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SACM TEST omgdd passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
