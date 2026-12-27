@@ -9,7 +9,8 @@ Run from the monorepository with Python 3 and Git.
 | `audit_packages.py` | Inventories style ownership and literal runtime dependency candidates. Static scan requires manual review. |
 | `check_source_drift.py` | Read-only check of old default-branch heads against source lock before migration cutover. |
 | `affected_packages.py BASE HEAD` | Conservative affected module calculation including dependent modules; shared changes trigger all modules. |
-| `verify_packages.py --engine pdflatex --only petri multiview` | Isolated verification: DocStrip, root standalone documents/tests, manuals; supports LuaLaTeX, shards and explicit exclusions for unavailable external DFD fixtures. |
+| `verify_packages.py --engine pdflatex --only petri multiview` | Isolated verification: DocStrip, root standalone documents/tests, manuals; supports LuaLaTeX and shards; both DFD book drivers now compile without an external book checkout. |
+| `check_portability.py` | Audit tracked TeX file inputs for host-specific absolute paths, escaping paths, Git submodules, external symlinks, LFS pointers, and missing ModelTeX products (reference directories excluded). Compile separately to catch dynamically built dependencies. |
 | `build_site.py --output .build/preview/ModelTeX --preview --strict` | Build integrated HTML from the hub, package docs and manifest; use `python -m http.server 8765 --directory .build/preview`. |
 | `check_site_browser.cjs` | Chromium smoke tests on the generated preview with playwright-core. |
 | `package_release.py petri --version 0.1.0` | Export an independently versioned module source ZIP and SHA-256 provenance manifest; does not publish a tag or a CTAN release. |
