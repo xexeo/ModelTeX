@@ -1,0 +1,155 @@
+%%
+%% This is file `modeltex-semnet.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-semnet.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-semnet}[2026/12/27 v0.1.0 Semantic Networks, Frames, and Sowa Conceptual Graphs for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric,shapes.multipart,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxsn@mono
+\mtxsn@monofalse
+\DeclareOption{monochrome}{\mtxsn@monotrue}
+\ProcessOptions\relax
+
+\ifmtxsn@mono
+  \definecolor{MTXSNClassFill}{HTML}{EFEFEF}
+  \definecolor{MTXSNClassStroke}{HTML}{111111}
+  \definecolor{MTXSNInstFill}{HTML}{DCDCDC}
+  \definecolor{MTXSNInstStroke}{HTML}{111111}
+  \definecolor{MTXSNAttrFill}{HTML}{FFFFFF}
+  \definecolor{MTXSNAttrStroke}{HTML}{333333}
+  \definecolor{MTXSNFrameHead}{HTML}{E5E5E5}
+  \definecolor{MTXSNCGConFill}{HTML}{F3F3F3}
+  \definecolor{MTXSNCGConStroke}{HTML}{111111}
+  \definecolor{MTXSNCGRelFill}{HTML}{FFFFFF}
+  \definecolor{MTXSNCGRelStroke}{HTML}{222222}
+  \definecolor{MTXSNEdge}{HTML}{111111}
+\else
+  \definecolor{MTXSNClassFill}{HTML}{DBEAFE}
+  \definecolor{MTXSNClassStroke}{HTML}{1D4ED8}
+  \definecolor{MTXSNInstFill}{HTML}{DCFCE7}
+  \definecolor{MTXSNInstStroke}{HTML}{15803D}
+  \definecolor{MTXSNAttrFill}{HTML}{FEF3C7}
+  \definecolor{MTXSNAttrStroke}{HTML}{B45309}
+  \definecolor{MTXSNFrameHead}{HTML}{E0E7FF}
+  \definecolor{MTXSNCGConFill}{HTML}{EFF6FF}
+  \definecolor{MTXSNCGConStroke}{HTML}{1D4ED8}
+  \definecolor{MTXSNCGRelFill}{HTML}{FEFCE8}
+  \definecolor{MTXSNCGRelStroke}{HTML}{B45309}
+  \definecolor{MTXSNEdge}{HTML}{1E293B}
+\fi
+
+\tikzset{
+  mtx sn class/.style={
+    ellipse, draw=MTXSNClassStroke, fill=MTXSNClassFill, line width=1.0pt,
+    font=\sffamily\footnotesize\bfseries, align=center, inner sep=4pt, minimum height=0.85cm
+  },
+  mtx sn instance/.style={
+    rectangle, rounded corners=8pt, draw=MTXSNInstStroke, fill=MTXSNInstFill, line width=1.1pt,
+    font=\sffamily\footnotesize\bfseries, align=center, inner sep=4.5pt, minimum height=0.8cm
+  },
+  mtx sn attr/.style={
+    rectangle, rounded corners=3pt, draw=MTXSNAttrStroke, fill=MTXSNAttrFill, line width=0.9pt,
+    font=\sffamily\footnotesize, align=center, inner sep=4pt, minimum height=0.72cm
+  },
+  mtx sn frame/.style={
+    rectangle split, rectangle split parts=2, rounded corners=3pt,
+    draw=MTXSNClassStroke, line width=1.0pt,
+    rectangle split part fill={MTXSNFrameHead, white},
+    rectangle split part align={center, left},
+    align=left, font=\sffamily\scriptsize, inner sep=4.5pt
+  },
+  mtx sn cgconcept/.style={
+    rectangle, draw=MTXSNCGConStroke, fill=MTXSNCGConFill, line width=1.0pt,
+    font=\sffamily\footnotesize, align=center, inner sep=4.5pt, minimum height=0.82cm
+  },
+  mtx sn cgrel/.style={
+    ellipse, draw=MTXSNCGRelStroke, fill=MTXSNCGRelFill, line width=0.95pt,
+    font=\sffamily\footnotesize\itshape, align=center, inner sep=3.5pt, minimum height=0.72cm
+  },
+  mtx sn edge isa/.style={-{Stealth[length=5.5pt,width=4.2pt]}, line width=1.05pt, draw=MTXSNClassStroke},
+  mtx sn edge ako/.style={-{Stealth[length=5.5pt,width=4.2pt]}, line width=1.05pt, draw=MTXSNClassStroke},
+  mtx sn edge part/.style={-{Stealth[length=5.5pt,width=4.2pt]}, line width=0.95pt, dashed, draw=MTXSNEdge},
+  mtx sn edge prop/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, draw=MTXSNAttrStroke},
+  mtx sn cglink/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=0.95pt, draw=MTXSNEdge}
+}
+
+\newenvironment{semnetdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxsn/node/.is family, /mtxsn/node,
+  at/.store in=\mtxsn@at,
+  kind/.store in=\mtxsn@kind,
+  width/.store in=\mtxsn@w,
+  /mtxsn/edge/.is family, /mtxsn/edge,
+  kind/.store in=\mtxsn@kind,
+  label/.store in=\mtxsn@lbl,
+  pos/.store in=\mtxsn@pos,
+  label pos/.store in=\mtxsn@lpos,
+  bend/.store in=\mtxsn@bend,
+}
+
+\newcommand{\SNNode}[3][]{%
+  \def\mtxsn@at{(0,0)}\def\mtxsn@kind{class}\def\mtxsn@w{1.9cm}%
+  \pgfkeys{/mtxsn/node, #1}%
+  \node[mtx sn \mtxsn@kind, minimum width=\mtxsn@w] (#2) at \mtxsn@at {#3};%
+}
+
+\newcommand{\SNRel}[3][]{%
+  \def\mtxsn@kind{isa}\def\mtxsn@lbl{}\def\mtxsn@pos{0.5}\def\mtxsn@lpos{above}\def\mtxsn@bend{0}%
+  \pgfkeys{/mtxsn/edge, #1}%
+  \ifx\mtxsn@lbl\@empty
+    \draw[mtx sn edge \mtxsn@kind] (#2) to[bend left=\mtxsn@bend] (#3);%
+  \else
+    \draw[mtx sn edge \mtxsn@kind] (#2) to[bend left=\mtxsn@bend]
+      node[pos=\mtxsn@pos, \mtxsn@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxsn@lbl}
+      (#3);%
+  \fi
+}
+
+\newcommand{\SNFrame}[4][]{%
+  \def\mtxsn@at{(0,0)}\def\mtxsn@w{4.0cm}%
+  \pgfkeys{/mtxsn/node, #1}%
+  \node[mtx sn frame, text width=\mtxsn@w] (#2) at \mtxsn@at {%
+    \textbf{FRAME: #3}\nodepart{two}#4};%
+}
+
+\newcommand{\CGConcept}[3][]{%
+  \def\mtxsn@at{(0,0)}\def\mtxsn@w{2.0cm}%
+  \pgfkeys{/mtxsn/node, #1}%
+  \node[mtx sn cgconcept, minimum width=\mtxsn@w] (#2) at \mtxsn@at {#3};%
+}
+
+\newcommand{\CGRelation}[3][]{%
+  \def\mtxsn@at{(0,0)}\def\mtxsn@w{1.3cm}%
+  \pgfkeys{/mtxsn/node, #1}%
+  \node[mtx sn cgrel, minimum width=\mtxsn@w] (#2) at \mtxsn@at {#3};%
+}
+
+\newcommand{\CGLink}[3][]{%
+  \def\mtxsn@lbl{}\def\mtxsn@pos{0.5}\def\mtxsn@lpos{above}\def\mtxsn@bend{0}%
+  \pgfkeys{/mtxsn/edge, #1}%
+  \ifx\mtxsn@lbl\@empty
+    \draw[mtx sn cglink] (#2) to[bend left=\mtxsn@bend] (#3);%
+  \else
+    \draw[mtx sn cglink] (#2) to[bend left=\mtxsn@bend]
+      node[pos=\mtxsn@pos, \mtxsn@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxsn@lbl}
+      (#3);%
+  \fi
+}
+\endinput
+%%
+%% End of file `modeltex-semnet.sty'.
