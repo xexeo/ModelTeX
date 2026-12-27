@@ -1,0 +1,90 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-quadrants}
+\begin{document}
+\ifcsname QuadrantViewPoint\endcsname\else
+  \PackageError{modeltex-quadrants-tests}{Missing named view point}{}\fi
+\newcommand\AssertAnalysisNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{modeltex-quadrants-tests}{Missing marker #1}{}\fi}
+\newcount\AnalysisViews
+\AddToHook{env/basicdiagram/begin}{\global\advance\AnalysisViews by 1}
+\extractcolorspec{mtQuadrantOne}\OriginalAnalysisColor
+\begin{analysisquadrants}[collect,monochrome,width=80pt,height=60pt,
+  x min=0,x max=10,y min=0,y max=10]
+  \BasicEdge{forward}{center}{target}{comparison}
+  \QuadrantViewPoint{center}{5}{5}{Center}
+  \QuadrantViewPoint[above left]{target}{9}{8}{Target}
+  \QuadrantPoint{2}{2}{Anonymous}
+  \ModelTeXViewAnnotation{%
+    \AssertAnalysisNode{analysis-point-1}%
+    \AssertAnalysisNode{analysis-frame}%
+    \path let \p1=(center.center) in \pgfextra{%
+      \ifdim\x1=40pt\else\PackageError{modeltex-quadrants-tests}{Bad x coordinate}{}\fi
+      \ifdim\y1=30pt\else\PackageError{modeltex-quadrants-tests}{Bad y coordinate}{}\fi};}
+\end{analysisquadrants}\par
+\extractcolorspec{mtQuadrantOne}\CurrentAnalysisColor
+\ifx\OriginalAnalysisColor\CurrentAnalysisColor\else
+  \PackageError{modeltex-quadrants-tests}{Monochrome leaked}{}\fi
+\begin{analysiscube}[collect,monochrome,size=24mm]
+  \CubeViewPoint{center}{.5}{.5}{.5}{Center}
+  \CubePoint{.2}{.2}{.2}{Another point}
+  \ModelTeXViewAnnotation{\AssertAnalysisNode{center}\AssertAnalysisNode{analysis-point-1}}
+\end{analysiscube}\par
+\begin{analysisquadrants}[width=65pt,height=45pt]
+  \QuadrantViewPoint{visible}{.5}{.5}{Immediate}
+  \AssertAnalysisNode{visible}
+  \draw (visible) -- (1,1);
+\end{analysisquadrants}\par
+\newcommand\AssertNoAnalysisNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname
+    \PackageError{modeltex-quadrants-tests}{Unexpected node #1}{}\fi}
+\begin{analysisquadrants}[width=80pt,height=60pt,x min=0,x max=10,y min=0,y max=6,
+  x step=5,y step=3,grid,title={Priorities},decimal separator={,},
+  upper left center=1,lower right center=4,
+  x bands={Low,High},y bands={Top,Bottom},x label position=above,
+  x label=Effort,y label=Benefit]
+  \QuadrantPointStyle{muted}{fill=gray}
+  \QuadrantViewPoint{muted}{2}{2}{M}
+  \QuadrantViewPoint{plain}{3}{3}{P}
+  \AssertAnalysisNode{analysis-title}
+  \AssertAnalysisNode{analysis-xtick-1}\AssertAnalysisNode{analysis-xtick-3}
+  \AssertNoAnalysisNode{analysis-xtick-4}
+  \AssertAnalysisNode{analysis-ytick-3}\AssertNoAnalysisNode{analysis-ytick-4}
+  \AssertAnalysisNode{analysis-center-ul}\AssertAnalysisNode{analysis-center-lr}
+  \AssertNoAnalysisNode{analysis-center-ur}
+  \AssertAnalysisNode{analysis-xband-1}\AssertAnalysisNode{analysis-xband-2}
+  \AssertAnalysisNode{analysis-yband-1}\AssertAnalysisNode{analysis-yband-2}
+  \path let \p1=(analysis-xtick-2.center) in \pgfextra{%
+    \ifdim\x1=40pt\else\PackageError{modeltex-quadrants-tests}{Bad tick position}{}\fi};
+  \ifcsname mtquadrantstyle@muted\endcsname\else
+    \PackageError{modeltex-quadrants-tests}{Point style not stored}{}\fi
+  \ifcsname mtquadrantstyle@plain\endcsname
+    \PackageError{modeltex-quadrants-tests}{Point style leaked}{}\fi
+\end{analysisquadrants}\par
+\makeatletter
+\begin{analysisquadrants}[collect,width=60pt,height=40pt,arrow width=2pt,arrow length=7mm]
+  \QuadrantViewPoint{p}{.2}{.2}{P}\QuadrantViewPoint{q}{.8}{.8}{Q}
+  \QuadrantArrow[weight=3]{p}{q}
+  \ifdim\mtquadrantlastarrow=6pt\else\PackageError{modeltex-quadrants-tests}{Arrow weight not applied}{}\fi
+  \QuadrantArrow[dashed]{q}{p}
+  \ifdim\mtquadrantlastarrow=2pt\else\PackageError{modeltex-quadrants-tests}{Default weight lost}{}\fi
+  \ifdim\mtquadrantarrowlength=7mm\else\PackageError{modeltex-quadrants-tests}{Arrow length key}{}\fi
+  \ifnum\mtanalysis@arrow=2\else\PackageError{modeltex-quadrants-tests}{Arrow count}{}\fi
+  \ModelTeXViewAnnotation{\AssertAnalysisNode{p}}
+\end{analysisquadrants}\par
+\makeatother
+\begin{analysisquadrants}[width=60pt,height=40pt,arrow axes,frame=false]
+  \QuadrantPoint{.5}{.5}{x}
+\end{analysisquadrants}\par
+\begin{analysisquadrants}[width=60pt,height=40pt]
+  \ifx\mtquadranttitle\empty\else\PackageError{modeltex-quadrants-tests}{Title leaked}{}\fi
+  \ifnum\numexpr\mtquadrantxstep*1000\relax=0\else\PackageError{modeltex-quadrants-tests}{Step leaked}{}\fi
+  \ifcsname mtquadrantstyle@muted\endcsname
+    \PackageError{modeltex-quadrants-tests}{Point style leaked across figures}{}\fi
+\end{analysisquadrants}\par
+\ifnum\AnalysisViews=7\else
+  \PackageError{modeltex-quadrants-tests}{Expected seven independent views}{}\fi
+\begin{tikzpicture}\node[draw=red]{Plain TikZ};\end{tikzpicture}
+\end{document}
