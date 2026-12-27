@@ -51,6 +51,7 @@
     { slug: 'modeltex-concept',    short: 'Concept',         full: 'modeltex-concept',    url: 'https://xexeo.github.io/ModelTeX-concept/',    hasPt: true },
     { slug: 'modeltex-contextmap', short: 'Context Map',     full: 'modeltex-contextmap', url: 'https://xexeo.github.io/ModelTeX-contextmap/', hasPt: true },
     { slug: 'modeltex-datastructures', short: 'Data Structures', full: 'modeltex-datastructures', url: 'https://xexeo.github.io/ModelTeX-datastructures/', hasPt: true },
+    { slug: 'modeltex-datavault', short: 'Data Vault 2.0', full: 'modeltex-datavault', url: 'https://xexeo.github.io/ModelTeX/datavault/', hasPt: true },
     { slug: 'modeltex-decision',   short: 'Decision',        full: 'modeltex-decision',   url: 'https://xexeo.github.io/ModelTeX-decision/',   hasPt: true },
     { slug: 'modeltex-demo',       short: 'DEMO',            full: 'modeltex-demo',       url: 'https://xexeo.github.io/ModelTeX-demo/',       hasPt: true },
     { slug: 'modeltex-devs',       short: 'DEVS',            full: 'modeltex-devs',       url: 'https://xexeo.github.io/ModelTeX-devs/',       hasPt: true },

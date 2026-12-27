@@ -1,0 +1,121 @@
+%%
+%% This is file `modeltex-datavault.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-datavault.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-datavault}[2026/12/27 v0.1.0 Data Vault 2.0 Modeling for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxdv@mono
+\mtxdv@monofalse
+\DeclareOption{monochrome}{\mtxdv@monotrue}
+\ProcessOptions\relax
+
+\ifmtxdv@mono
+  \definecolor{MTXDVHubHead}{HTML}{DCDCDC}
+  \definecolor{MTXDVHubStroke}{HTML}{111111}
+  \definecolor{MTXDVLinkHead}{HTML}{CCCCCC}
+  \definecolor{MTXDVLinkStroke}{HTML}{111111}
+  \definecolor{MTXDVSatHead}{HTML}{EFEFEF}
+  \definecolor{MTXDVSatStroke}{HTML}{222222}
+  \definecolor{MTXDVRefHead}{HTML}{E5E5E5}
+  \definecolor{MTXDVRefStroke}{HTML}{333333}
+  \definecolor{MTXDVEdge}{HTML}{111111}
+\else
+  \definecolor{MTXDVHubHead}{HTML}{DBEAFE}
+  \definecolor{MTXDVHubStroke}{HTML}{1D4ED8}
+  \definecolor{MTXDVLinkHead}{HTML}{FEE2E2}
+  \definecolor{MTXDVLinkStroke}{HTML}{B91C1C}
+  \definecolor{MTXDVSatHead}{HTML}{FEF3C7}
+  \definecolor{MTXDVSatStroke}{HTML}{B45309}
+  \definecolor{MTXDVRefHead}{HTML}{CCFBF1}
+  \definecolor{MTXDVRefStroke}{HTML}{0F766E}
+  \definecolor{MTXDVEdge}{HTML}{334155}
+\fi
+
+\tikzset{
+  mtx dv table/.style 2 args={
+    rectangle split, rectangle split parts=2,
+    rounded corners=3pt, draw=#1, line width=1.0pt,
+    rectangle split part fill={#2, white},
+    rectangle split part align={center, left},
+    align=left, font=\ttfamily\scriptsize, inner sep=4.5pt
+  },
+  mtx dv hub/.style={mtx dv table={MTXDVHubStroke}{MTXDVHubHead}},
+  mtx dv link/.style={mtx dv table={MTXDVLinkStroke}{MTXDVLinkHead}},
+  mtx dv sat/.style={mtx dv table={MTXDVSatStroke}{MTXDVSatHead}},
+  mtx dv ref/.style={mtx dv table={MTXDVRefStroke}{MTXDVRefHead}},
+  mtx dv edge hub-link/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.0pt, draw=MTXDVEdge},
+  mtx dv edge sat/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=0.95pt, draw=MTXDVSatStroke},
+  mtx dv edge ref/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, dashed, draw=MTXDVRefStroke}
+}
+
+\newenvironment{datavaultdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxdv/tbl/.is family, /mtxdv/tbl,
+  at/.store in=\mtxdv@at,
+  width/.store in=\mtxdv@w,
+  /mtxdv/edge/.is family, /mtxdv/edge,
+  kind/.store in=\mtxdv@kind,
+  label/.store in=\mtxdv@lbl,
+  pos/.store in=\mtxdv@pos,
+  label pos/.store in=\mtxdv@lpos,
+  bend/.store in=\mtxdv@bend,
+}
+
+\newcommand{\DVHub}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.6cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv hub, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [HUB] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVLink}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.6cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv link, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [LINK] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVSatellite}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.6cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv sat, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [SAT] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVRef}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.5cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv ref, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [REF/PIT] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVConnect}[3][]{%
+  \def\mtxdv@kind{hub-link}\def\mtxdv@lbl{}\def\mtxdv@pos{0.5}\def\mtxdv@lpos{above}\def\mtxdv@bend{0}%
+  \pgfkeys{/mtxdv/edge, #1}%
+  \ifx\mtxdv@lbl\@empty
+    \draw[mtx dv edge \mtxdv@kind] (#2) to[bend left=\mtxdv@bend] (#3);%
+  \else
+    \draw[mtx dv edge \mtxdv@kind] (#2) to[bend left=\mtxdv@bend]
+      node[pos=\mtxdv@pos, \mtxdv@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxdv@lbl}
+      (#3);%
+  \fi
+}
+\endinput
+%%
+%% End of file `modeltex-datavault.sty'.

@@ -1,0 +1,258 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xexeo
+% Licensed under the LaTeX Project Public License, version 1.3c or later.
+%
+%<*driver>
+\documentclass[11pt,a4paper]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{hyperref}
+\usepackage{modeltex-datavault}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={modeltex-datavault Manual},
+  pdfauthor={Geraldo Xexeo}
+}
+
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  firstnumber=last
+}
+
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  gobble=2
+}
+
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+
+\begin{document}
+  \DocInput{modeltex-datavault.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-datavault} Package\\[4pt]
+%   \large Data Vault 2.0 Ensemble Modeling (Hubs, Links, Satellites, Business Keys \& Audit Metadata) for \textsf{ModelTeX}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 \quad v0.1.0}
+%
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-datavault} provides declarative \LaTeX{} notation for
+% Data Vault 2.0 ensemble modeling (Linstedt \& Olschimke, 2015): Hubs
+% (blue), Links (red), Satellites (yellow/amber), Reference/PIT/Bridge tables,
+% hash keys, business keys, load timestamps, and record sources. Distinct from
+% star/snowflake OLAP schemas in \textsf{modeltex-dimensional}, the package
+% targets Raw and Business Vault architectures with full pdf\LaTeX{},
+% Lua\LaTeX{}, and \texttt{monochrome} support.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{p{0.35\textwidth} p{0.60\textwidth}}
+% \toprule
+% \textbf{Command / Environment} & \textbf{Purpose and Key Options} \\
+% \midrule
+% \endhead
+% \texttt{datavaultdiagram} & Top-level TikZ environment wrapping a Data Vault 2.0 model. \\
+% \texttt{\textbackslash DVHub[opts]\{id\}\{name\}\{cols\}} & Hub entity (blue header, business keys, hash key, audit metadata). Keys: \texttt{at}, \texttt{width}. \\
+% \texttt{\textbackslash DVLink[opts]\{id\}\{name\}\{cols\}} & Link entity (red header, associative hash keys, audit metadata). Keys: \texttt{at}, \texttt{width}. \\
+% \texttt{\textbackslash DVSatellite[opts]\{id\}\{name\}\{cols\}} & Satellite entity (amber header, descriptive history, \texttt{LoadDate}, \texttt{HashDiff}). Keys: \texttt{at}, \texttt{width}. \\
+% \texttt{\textbackslash DVRef[opts]\{id\}\{name\}\{cols\}} & Reference, Point-in-Time (PIT), or Bridge table (teal header). Keys: \texttt{at}, \texttt{width}. \\
+% \texttt{\textbackslash DVConnect[opts]\{from\}\{to\}} & Directed foreign-key relationship. Keys: \texttt{kind} (\texttt{hub-link}, \texttt{sat}, \texttt{ref}), \texttt{label}, \texttt{pos}, \texttt{label pos}, \texttt{bend}. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Worked Example: Order Raw Vault Ensemble}
+%
+% \begin{center}
+% \begin{datavaultdiagram}
+%   \DVHub[at={(0,0)}]{hc}{HUB\_CUSTOMER}{\textbf{PK} Customer\_HK\\ \textbf{BK} Customer\_ID\\ Load\_Date\\ Record\_Source}
+%   \DVLink[at={(4.8,0)}]{lo}{LINK\_ORDER}{\textbf{PK} Order\_LHK\\ \textbf{FK} Customer\_HK\\ \textbf{FK} Product\_HK\\ Load\_Date\\ Record\_Source}
+%   \DVHub[at={(9.6,0)}]{hp}{HUB\_PRODUCT}{\textbf{PK} Product\_HK\\ \textbf{BK} SKU\_Code\\ Load\_Date\\ Record\_Source}
+%   \DVSatellite[at={(0,-3.2)}]{sc}{SAT\_CUST\_CRM}{\textbf{PK,FK} Customer\_HK\\ \textbf{PK} Load\_Date\\ Hash\_Diff\\ Full\_Name, Tier}
+%   \DVSatellite[at={(4.8,-3.2)}]{so}{SAT\_ORDER\_DETAIL}{\textbf{PK,FK} Order\_LHK\\ \textbf{PK} Load\_Date\\ Qty, Unit\_Price}
+%
+%   \DVConnect[kind=hub-link]{lo}{hc}
+%   \DVConnect[kind=hub-link]{lo}{hp}
+%   \DVConnect[kind=sat]{sc}{hc}
+%   \DVConnect[kind=sat]{so}{lo}
+% \end{datavaultdiagram}
+% \end{center}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Linstedt, Daniel; Olschimke, Michael (2015).
+%     \emph{Building a Scalable Data Warehouse with Data Vault 2.0}.
+%     Waltham, MA: Morgan Kaufmann (no DOI; ISBN 978-0-12-802510-9).
+%   \item Data Vault Alliance. Official Data Vault 2.0 Standards and Methodology.
+%     \url{https://datavaultalliance.com/}.
+% \end{itemize}
+%
+% \section{Implementation}
+%
+% \begin{modeltexmanualcode}[firstnumber=1]
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-datavault}[2026/12/27 v0.1.0 Data Vault 2.0 Modeling for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxdv@mono
+\mtxdv@monofalse
+\DeclareOption{monochrome}{\mtxdv@monotrue}
+\ProcessOptions\relax
+
+% ------------------------------------------------------------------
+% Color Palette (Data Vault 2.0 standard Hub/Link/Sat hues)
+% ------------------------------------------------------------------
+\ifmtxdv@mono
+  \definecolor{MTXDVHubHead}{HTML}{DCDCDC}
+  \definecolor{MTXDVHubStroke}{HTML}{111111}
+  \definecolor{MTXDVLinkHead}{HTML}{CCCCCC}
+  \definecolor{MTXDVLinkStroke}{HTML}{111111}
+  \definecolor{MTXDVSatHead}{HTML}{EFEFEF}
+  \definecolor{MTXDVSatStroke}{HTML}{222222}
+  \definecolor{MTXDVRefHead}{HTML}{E5E5E5}
+  \definecolor{MTXDVRefStroke}{HTML}{333333}
+  \definecolor{MTXDVEdge}{HTML}{111111}
+\else
+  \definecolor{MTXDVHubHead}{HTML}{DBEAFE}
+  \definecolor{MTXDVHubStroke}{HTML}{1D4ED8}
+  \definecolor{MTXDVLinkHead}{HTML}{FEE2E2}
+  \definecolor{MTXDVLinkStroke}{HTML}{B91C1C}
+  \definecolor{MTXDVSatHead}{HTML}{FEF3C7}
+  \definecolor{MTXDVSatStroke}{HTML}{B45309}
+  \definecolor{MTXDVRefHead}{HTML}{CCFBF1}
+  \definecolor{MTXDVRefStroke}{HTML}{0F766E}
+  \definecolor{MTXDVEdge}{HTML}{334155}
+\fi
+
+% ------------------------------------------------------------------
+% Named TikZ Styles
+% ------------------------------------------------------------------
+\tikzset{
+  mtx dv table/.style 2 args={
+    rectangle split, rectangle split parts=2,
+    rounded corners=3pt, draw=#1, line width=1.0pt,
+    rectangle split part fill={#2, white},
+    rectangle split part align={center, left},
+    align=left, font=\ttfamily\scriptsize, inner sep=4.5pt
+  },
+  mtx dv hub/.style={mtx dv table={MTXDVHubStroke}{MTXDVHubHead}},
+  mtx dv link/.style={mtx dv table={MTXDVLinkStroke}{MTXDVLinkHead}},
+  mtx dv sat/.style={mtx dv table={MTXDVSatStroke}{MTXDVSatHead}},
+  mtx dv ref/.style={mtx dv table={MTXDVRefStroke}{MTXDVRefHead}},
+  mtx dv edge hub-link/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.0pt, draw=MTXDVEdge},
+  mtx dv edge sat/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=0.95pt, draw=MTXDVSatStroke},
+  mtx dv edge ref/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.9pt, dashed, draw=MTXDVRefStroke}
+}
+
+% ------------------------------------------------------------------
+% Environment & Keys
+% ------------------------------------------------------------------
+\newenvironment{datavaultdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxdv/tbl/.is family, /mtxdv/tbl,
+  at/.store in=\mtxdv@at,
+  width/.store in=\mtxdv@w,
+  /mtxdv/edge/.is family, /mtxdv/edge,
+  kind/.store in=\mtxdv@kind,
+  label/.store in=\mtxdv@lbl,
+  pos/.store in=\mtxdv@pos,
+  label pos/.store in=\mtxdv@lpos,
+  bend/.store in=\mtxdv@bend,
+}
+
+% ------------------------------------------------------------------
+% \DVHub / \DVLink / \DVSatellite / \DVRef
+% ------------------------------------------------------------------
+\newcommand{\DVHub}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.6cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv hub, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [HUB] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVLink}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.6cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv link, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [LINK] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVSatellite}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.6cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv sat, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [SAT] #3}\nodepart{two}#4};%
+}
+
+\newcommand{\DVRef}[4][]{%
+  \def\mtxdv@at{(0,0)}\def\mtxdv@w{3.5cm}%
+  \pgfkeys{/mtxdv/tbl, #1}%
+  \node[mtx dv ref, text width=\mtxdv@w] (#2) at \mtxdv@at {%
+    \textbf{\sffamily\scriptsize [REF/PIT] #3}\nodepart{two}#4};%
+}
+
+% ------------------------------------------------------------------
+% \DVConnect[opts]{from}{to}
+% ------------------------------------------------------------------
+\newcommand{\DVConnect}[3][]{%
+  \def\mtxdv@kind{hub-link}\def\mtxdv@lbl{}\def\mtxdv@pos{0.5}\def\mtxdv@lpos{above}\def\mtxdv@bend{0}%
+  \pgfkeys{/mtxdv/edge, #1}%
+  \ifx\mtxdv@lbl\@empty
+    \draw[mtx dv edge \mtxdv@kind] (#2) to[bend left=\mtxdv@bend] (#3);%
+  \else
+    \draw[mtx dv edge \mtxdv@kind] (#2) to[bend left=\mtxdv@bend]
+      node[pos=\mtxdv@pos, \mtxdv@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxdv@lbl}
+      (#3);%
+  \fi
+}
+%</package>
+% \end{modeltexmanualcode}
+%
+% \Finale
+\endinput
