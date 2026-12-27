@@ -64,10 +64,16 @@ def main():
         if not source.is_dir():
             problems.append(f"{slug}: absent docs/"); continue
         shutil.copytree(source, out/slug)
+        manual=p.get("manual_source","manual.pdf")
+        if Path(manual).name!=manual:raise RuntimeError("Invalid manual filename: "+manual)
+        if manual!="manual.pdf" and (source/manual).is_file():
+            shutil.copy2(source/manual,out/slug/"manual.pdf")
+            if (source/manual).read_bytes()!=(out/slug/"manual.pdf").read_bytes():
+                raise RuntimeError("Manual copy differs: "+slug)
         for filename in ("index.html","pt/index.html","manual.pdf"):
             if not (out/slug/filename).is_file(): problems.append(f"{slug}: missing {filename}")
     # Central manifest controls all catalog data, including category/status counts and navigation.
-    counts=Counter()
+    counts=Counter({k:0 for k in ("all","ready","wip","software","business","management")})
     for p in entries: counts.update(["all",p["catalog"]["en"]["state"],*p["category"]])
     for lang, path in (("en",out/"index.html"),("pt",out/"pt/index.html")):
         s=path.read_text(encoding="utf-8")
