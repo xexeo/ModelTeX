@@ -36,14 +36,31 @@
   {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-petri.dtx}
+% Test 6: Reachability Graph, Incidence Matrix, and Workflow Net (v0.2.0)
+\begin{petrinet}[name=wf-net]
+  \PetriPlace[at={(0,0)},tokens=1,wf=source]{i}{$i$}
+  \PetriTransition[at={(2.2,0)},wf=AND-split,interval={[1,3]}]{t1}{$t_1$}
+  \PetriPlace[at={(4.6,0)},tokens=0,wf=sink]{o}{$o$}
+  \PetriArc{i}{t1}{}
+  \PetriArc{t1}{o}{}
+\end{petrinet}
+\begin{reachabilitygraph}
+  \PetriState[at={(0,0)},role=initial]{m0}{$M_0=(1,0,0)$}
+  \PetriState[at={(3.8,0)},role=omega]{m1}{$M_1=(0,\omega,0)$}
+  \PetriState[at={(7.6,0)},role=deadlock]{m2}{$M_2=(0,0,1)$}
+  \PetriStep[label={$t_1$}]{m0}{m1}
+  \PetriStep[label={$t_2$}]{m1}{m2}
+  \PetriMarking[at={(3.8,-1.5)}]{mk}{$M_0 \stackrel{t_1}{\to} M_1 \stackrel{t_2}{\to} M_2$}
+\end{reachabilitygraph}
+\typeout{PETRI TEST v0.2.0 passed}
 \end{document}
 %</driver>
 % \fi
 %
 % \GetFileInfo{modeltex-petri.sty}
-% \title{The \textsf{modeltex-petri} package\\\large Place/Transition and Colored Petri Nets with TikZ, version 0.1.0}
+% \title{The \textsf{modeltex-petri} package\\\large Place/Transition, Colored, Workflow, and Reachability Petri Nets with TikZ, version 0.2.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{20 December 2026}
+% \date{27 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
@@ -192,10 +209,22 @@
 % OMG DD invalid-ID/endpoint checks, \texttt{monochrome} mode, \cs{ModelTeXSetStyle},
 % and diagram isolation.
 %
+% \subsection{Reachability Graph, Matrices, and Workflow Nets (v0.2.0)}
+% \begin{itemize}
+%   \item[] \DescribeEnv{reachabilitygraph}\texttt{\textbackslash begin\{reachabilitygraph\}[keys]...\textbackslash end\{reachabilitygraph\}} draws bounded reachability graphs and Karp--Miller coverability trees ($\omega$-markings).
+%   \item[] \DescribeMacro{\PetriState}\cs{PetriState}\oarg{at=,role=initial\textbar{}normal\textbar{}deadlock\textbar{}omega}\marg{id}\marg{marking} --- Marking state node.
+%   \item[] \DescribeMacro{\PetriStep}\cs{PetriStep}\oarg{label=,bend=,label pos=}\marg{from}\marg{to} --- Firing transition edge between markings.
+%   \item[] \DescribeMacro{\PetriMatrixBox}\cs{PetriMatrixBox}\oarg{at=,title=}\marg{id}\marg{tabular} --- Framed Pre ($\mathbf{W}^-$), Post ($\mathbf{W}^+$), or Incidence ($\mathbf{C}$) matrix box.
+%   \item[] \DescribeMacro{\PetriMarking}\cs{PetriMarking}\oarg{at=}\marg{id}\marg{text} --- Explicit marking vector / firing sequence annotation box.
+%   \item[] Workflow Net keys on \cs{PetriPlace} (\texttt{wf=source\textbar{}sink}) and \cs{PetriTransition} (\texttt{wf=and-split\textbar{}and-join\textbar{}xor-split\textbar{}xor-join}, \texttt{interval={[a,b]}}).
+% \end{itemize}
+%
 % \subsection{References}
 % \begin{itemize}
 %   \item T.~Murata, ``Petri nets: Properties, analysis and applications,'' \emph{Proceedings of the IEEE}, vol.~77, no.~4, pp.~541--580, Apr.~1989. DOI: \texttt{10.1109/5.24143}.
 %   \item K.~Jensen and L.~M.~Kristensen, \emph{Coloured Petri Nets: Modelling and Validation of Concurrent Systems}, Springer Berlin Heidelberg, 2009. DOI: \texttt{10.1007/b95112}.
+%   \item W.~M.~P.~van der Aalst, ``The application of Petri nets to workflow management,'' \emph{Journal of Circuits, Systems and Computers}, vol.~8, no.~1, pp.~21--66, 1998. DOI: \texttt{10.1142/S0218126698000043}.
+%   \item J.~Billington et~al., ``The Petri Net Markup Language: Concepts, Technology, and Tools,'' \emph{LNCS}, pp.~483--505, Springer, 2003. DOI: \texttt{10.1007/3-540-44919-1\_31}.
 %   \item ISO/IEC 15909-1 / 15909-2 / 15909-3, \emph{Systems and software engineering --- High-level Petri nets} (ISO standard; no DOI).
 % \end{itemize}
 %
@@ -206,7 +235,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-petri}[2026/12/20 v0.1.0 Place/Transition and Colored Petri Nets with TikZ]
+\ProvidesPackage{modeltex-petri}[2026/12/27 v0.2.0 Place/Transition, Colored, Workflow, and Reachability Petri Nets with TikZ]
 \RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{shapes.geometric,arrows.meta,calc,positioning}
 \definecolor{mtpetriaccent}{HTML}{880E4F}
@@ -310,17 +339,18 @@
 %    \end{modeltexmanualcode}
 % P/T Place and Transition commands staged via \cs{ModelTeXStageNode}.
 %    \begin{modeltexmanualcode}
-\def\petri@at{(0,0)}\def\petri@tok{0}\def\petri@cap{}\def\petri@lpos{below}\def\petri@col{}\def\petri@rest{}
+\def\petri@at{(0,0)}\def\petri@tok{0}\def\petri@cap{}\def\petri@lpos{below}\def\petri@col{}\def\petri@wf{}\def\petri@rest{}
 \pgfqkeys{/petri/place}{
   at/.store in=\petri@at,
   tokens/.store in=\petri@tok,
   capacity/.store in=\petri@cap,
   label pos/.store in=\petri@lpos,
   color/.store in=\petri@col,
+  wf/.store in=\petri@wf,
   .unknown/.code={\modeltex@appendopt\petri@rest{#1}}}
 \def\petri@drawplace#1#2#3{%
   \begingroup
-  \def\petri@at{(0,0)}\def\petri@tok{0}\def\petri@cap{}\def\petri@lpos{below}\def\petri@col{}\def\petri@rest{}%
+  \def\petri@at{(0,0)}\def\petri@tok{0}\def\petri@cap{}\def\petri@lpos{below}\def\petri@col{}\def\petri@wf{}\def\petri@rest{}%
   \pgfqkeys{/petri/place}{#1}%
   \def\petri@st{petri/place}\modeltex@resolve@shared\petri@st\petri@sh
   \edef\petri@opts{petri place\ifx\petri@sh\@empty\else,\unexpanded\expandafter{\petri@sh}\fi
@@ -333,11 +363,14 @@
   \ifx\petri@cap\@empty\else
     \node[draw=none,fill=none,font=\tiny\bfseries,anchor=south west,inner sep=1pt] at (#2.north east) {$K=\petri@cap$};
   \fi
+  \ifx\petri@wf\@empty\else
+    \node[draw=black,fill=white,rounded corners=2pt,font=\tiny\bfseries,anchor=south east,inner sep=1.2pt] at (#2.north west) {\petri@wf};
+  \fi
   \endgroup}
 \NewDocumentCommand\PetriPlace{O{} m m}{%
   \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\petri@drawplace{#1}{#2}{#3}}}{\petri@drawplace{#1}{#2}{#3}}}
 
-\def\petri@tshape{petri transition}\def\petri@ten{0}
+\def\petri@tshape{petri transition}\def\petri@ten{0}\def\petri@intv{}\def\petri@twf{}
 \pgfqkeys{/petri/trans}{
   at/.store in=\petri@at,
   vertical/.code={\def\petri@tshape{petri transition}},
@@ -346,13 +379,15 @@
   immediate/.code={\def\petri@tshape{petri immediate}},
   timed/.code={\def\petri@tshape{petri timed}},
   enabled/.code={\def\petri@ten{1}},
+  interval/.store in=\petri@intv,
+  wf/.store in=\petri@twf,
   label pos/.store in=\petri@lpos,
   color/.store in=\petri@col,
   .unknown/.code={\modeltex@appendopt\petri@rest{#1}}}
 \def\petri@lp@in{inside}
 \def\petri@drawtrans#1#2#3{%
   \begingroup
-  \def\petri@at{(0,0)}\def\petri@tshape{petri transition}\def\petri@ten{0}\def\petri@lpos{below}\def\petri@col{}\def\petri@rest{}%
+  \def\petri@at{(0,0)}\def\petri@tshape{petri transition}\def\petri@ten{0}\def\petri@lpos{below}\def\petri@col{}\def\petri@intv{}\def\petri@twf{}\def\petri@rest{}%
   \pgfqkeys{/petri/trans}{#1}%
   \def\petri@st{petri/transition}\modeltex@resolve@shared\petri@st\petri@sh
   \edef\petri@opts{\petri@tshape\ifnum\petri@ten=1 ,petri enabled\fi
@@ -365,6 +400,12 @@
     \if\relax\detokenize{#3}\relax\else
       \edef\petri@ldo{\noexpand\node[draw=none,fill=none,font=\noexpand\footnotesize,inner sep=2pt,\petri@lpos=1pt of #2] {\unexpanded{#3}};}\petri@ldo
     \fi
+  \fi
+  \ifx\petri@intv\@empty\else
+    \node[draw=none,fill=none,font=\scriptsize\ttfamily,above=1pt of #2] {\petri@intv};
+  \fi
+  \ifx\petri@twf\@empty\else
+    \node[draw=black,fill=white,rounded corners=1.5pt,font=\tiny\bfseries,above=1.5pt of #2,inner sep=1.2pt] {\petri@twf};
   \fi
   \endgroup}
 \NewDocumentCommand\PetriTransition{O{} m m}{%
@@ -454,6 +495,66 @@
 \ModelTeXDefineConnectorCommand{\CPNArc}{cpn/arc}{style={cpn arc}}
 \ModelTeXDefineConnectorCommand{\CPNBidirArc}{cpn/bidirArc}{style={cpn bidir arc}}
 %    \end{modeltexmanualcode}
+% Reachability/Coverability graphs, Pre/Post/Incidence matrices, and explicit marking boxes (v0.2.0).
+%    \begin{modeltexmanualcode}
+\tikzset{
+  petri rg state normal/.style={rectangle,rounded corners=4pt,draw=black,thick,fill=petri@pfill,font=\ttfamily\footnotesize,align=center,inner sep=4pt},
+  petri rg state initial/.style={petri rg state normal,double,double distance=1.3pt,draw=petri@accent},
+  petri rg state deadlock/.style={petri rg state normal,fill=petri@tfill,draw=petri@accent,dashed},
+  petri rg state omega/.style={petri rg state normal,fill=cpn@pfill},
+  petri rg step/.style={-{Stealth[length=2.2mm]},thick,draw=black},
+  petri mat box/.style={rectangle,rounded corners=3pt,draw=black!75,fill=white,inner sep=5pt,font=\footnotesize},
+  petri mark box/.style={rectangle,rounded corners=3pt,draw=black!60,fill=cpn@pfill,inner sep=4.5pt,font=\ttfamily\scriptsize,align=left}
+}
+\NewDocumentEnvironment{reachabilitygraph}{O{}}{%
+  \begingroup
+  \pgfqkeys{/petri/diagram}{#1}%
+  \begin{tikzpicture}[>=Stealth]%
+}{%
+  \end{tikzpicture}\endgroup%
+}
+\def\petri@rgrole{normal}\def\petri@rglbl{}\def\petri@rgbend{0}\def\petri@rglpos{above}\def\petri@mtitle{}
+\pgfqkeys{/petri/rg}{
+  at/.store in=\petri@at,
+  role/.store in=\petri@rgrole,
+  label/.store in=\petri@rglbl,
+  bend/.store in=\petri@rgbend,
+  label pos/.store in=\petri@rglpos,
+  title/.store in=\petri@mtitle
+}
+\NewDocumentCommand\PetriState{O{} m m}{%
+  \begingroup
+  \def\petri@at{(0,0)}\def\petri@rgrole{normal}%
+  \pgfqkeys{/petri/rg}{#1}%
+  \node[petri rg state \petri@rgrole] (#2) at \petri@at {#3};%
+  \endgroup}
+\NewDocumentCommand\PetriStep{O{} m m}{%
+  \begingroup
+  \def\petri@rglbl{}\def\petri@rgbend{0}\def\petri@rglpos{above}%
+  \pgfqkeys{/petri/rg}{#1}%
+  \ifx\petri@rglbl\@empty
+    \draw[petri rg step] (#2) to[bend left=\petri@rgbend] (#3);%
+  \else
+    \draw[petri rg step] (#2) to[bend left=\petri@rgbend]
+      node[\petri@rglpos,font=\footnotesize,inner sep=2pt] {\petri@rglbl} (#3);%
+  \fi
+  \endgroup}
+\NewDocumentCommand\PetriMatrixBox{O{} m m}{%
+  \begingroup
+  \def\petri@at{(0,0)}\def\petri@mtitle{}%
+  \pgfqkeys{/petri/rg}{#1}%
+  \node[petri mat box] (#2) at \petri@at {#3};%
+  \ifx\petri@mtitle\@empty\else
+    \node[above=2.5pt of #2,font=\sffamily\scriptsize\bfseries] {\petri@mtitle};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\PetriMarking{O{} m m}{%
+  \begingroup
+  \def\petri@at{(0,0)}%
+  \pgfqkeys{/petri/rg}{#1}%
+  \node[petri mark box] (#2) at \petri@at {#3};%
+  \endgroup}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 %<*test>
@@ -526,6 +627,23 @@
   \PetriPlace[at={(0,0)},tokens=1]{x}{Isolated}
 \end{petrinet}
 \typeout{PETRI TEST restyle-iso passed}
+% Test 6: Reachability Graph, Incidence Matrix, and Workflow Net (v0.2.0)
+\begin{petrinet}[name=wf-net]
+  \PetriPlace[at={(0,0)},tokens=1,wf=source]{i}{$i$}
+  \PetriTransition[at={(2.2,0)},wf=AND-split,interval={[1,3]}]{t1}{$t_1$}
+  \PetriPlace[at={(4.6,0)},tokens=0,wf=sink]{o}{$o$}
+  \PetriArc{i}{t1}{}
+  \PetriArc{t1}{o}{}
+\end{petrinet}
+\begin{reachabilitygraph}
+  \PetriState[at={(0,0)},role=initial]{m0}{$M_0=(1,0,0)$}
+  \PetriState[at={(3.8,0)},role=omega]{m1}{$M_1=(0,\omega,0)$}
+  \PetriState[at={(7.6,0)},role=deadlock]{m2}{$M_2=(0,0,1)$}
+  \PetriStep[label={$t_1$}]{m0}{m1}
+  \PetriStep[label={$t_2$}]{m1}{m2}
+  \PetriMarking[at={(3.8,-1.5)}]{mk}{$M_0 \stackrel{t_1}{\to} M_1 \stackrel{t_2}{\to} M_2$}
+\end{reachabilitygraph}
+\typeout{PETRI TEST v0.2.0 passed}
 \end{document}
 %</test>
 % \fi
