@@ -1,0 +1,29 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-jackson}
+\begin{document}
+\begin{ssddiagram}
+  \SSDProcess[at={(-5.8,1.8)},type=external]{ext}{Member}
+  \SSDProcess[at={(-5.8,-1.8)},type=io]{clerk}{Desk Input}
+  \SSDStream[at={(-2.7,1.8)}]{s1}{L}
+  \SSDStream[at={(-2.7,-1.8)}]{s2}{R}
+  \SSDStream[at={(0.0,0.0)},merge=rough]{rm}{M}
+  \SSDProcess[at={(3.4,0.0)},type=model]{mod}{BOOK-0}
+  \SIDDatabase[at={(3.4,2.4)}]{db}{Book State DB}
+  \SIDScheduler[at={(7.4,2.4)}]{sch}{Scheduler}
+  \SSDStateVector[at={(3.4,-2.5)}]{sv}{SV}
+  \SSDProcess[at={(7.4,-2.5)},type=function]{fn}{Overdue\\Report}
+  \SSDStream[at={(7.4,0.0)}]{rep}{O}
+  \SSDStreamLink{ext}{s1}{}
+  \SSDStreamLink{clerk}{s2}{}
+  \SSDRoughMerge{s1,s2}{rm}
+  \SSDStreamLink[multiplicity=dst,label pos=n]{rm}{mod}{events}
+  \SSDConnect[dashed,multiplicity=src,label pos=e]{mod}{db}{state}
+  \SSDConnect[label pos=n]{sch}{db}{dispatch}
+  \SSDSVLink[multiplicity=src]{mod}{sv}{}
+  \SSDSVLink[multiplicity=both,label pos=n]{sv}{fn}{inspects}
+  \SSDStreamLink{fn}{rep}{}
+\end{ssddiagram}
+\end{document}

@@ -1,0 +1,1146 @@
+% \iffalse meta-comment
+%
+% modeltex-jackson.dtx -- JSP (1975) and JSD (1983) diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-jackson.ins  to generate modeltex-jackson.sty and modeltex-jackson-tests.tex.
+% Run  lualatex modeltex-jackson.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-jackson}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-jackson.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-jackson.sty}
+% \title{The \textsf{modeltex-jackson} package\\\large JSP (1975) and JSD (1983) Diagrams with TikZ, version 0.2.0}
+% \author{Geraldo Xex\'eo\\ Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+% \sloppy
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-jackson} typesets the four canonical diagram families of Jackson
+% Structured Programming (JSP, 1975) and Jackson System Development (JSD, 1983) using
+% \LaTeX{} and TikZ: Data Structure Diagrams (DSD/JST), Program Structure Diagrams (PSD)
+% with backtracking and modular substructures, Entity-Structure Diagrams (ESD), and System
+% Specification / Network Diagrams (SSD/SND) with multiplicity bars and rough merges.
+% Built on the OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}, the package separates modeling semantics from visual styling,
+% validates identifiers and endpoints prior to rendering, supports scoped restyling via
+% \cs{ModelTeXSetStyle}, and produces strict black-and-white \texttt{monochrome} output
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Michael A. Jackson introduced two tightly coupled software engineering methods:
+% \emph{Jackson Structured Programming} (JSP, 1975), which derives program structures from
+% input and output data trees, and \emph{Jackson System Development} (JSD, 1983), which models
+% concurrent domain entities and connects them into an executable process network. Across both
+% methods, four graphical notations capture the complete lifecycle from data trees to system
+% implementation:
+%
+% \begin{enumerate}
+%   \item \textbf{Data Structure Diagrams (DSD / JST, \texttt{dsddiagram} or \texttt{jspdiagram}):}
+%     Hierarchical trees of sequential, iterative (\texttt{*}), selective (\texttt{o}), and null
+%     (\texttt{--}) data components, linked across input and output streams by dashed
+%     correspondences (\cs{JSPCorrespond}).
+%   \item \textbf{Program Structure Diagrams (PSD, \texttt{psddiagram} or \texttt{jspdiagram}):}
+%     Program control trees augmented with condition labels (\texttt{cond=}), numbered
+%     elementary operation allocations (\texttt{op=}, \texttt{op-pos=}), reusable subtrees
+%     (\cs{JSPSubtree}), and JSP backtracking constructs (\cs{JSPPosit} with \texttt{?},
+%     \cs{JSPAdmit} with \texttt{!}, and \cs{JSPQuit} with \texttt{Q}).
+%   \item \textbf{Entity-Structure Diagrams (ESD, \texttt{esddiagram}):}
+%     JSD temporal life-history trees rooted at domain entities (\cs{JSDEntity}) whose leaves
+%     represent time-ordered actions (\cs{JSDAction}), including \texttt{shared} cross-entity
+%     actions and \texttt{marsupial} sub-entity lifecycles.
+%   \item \textbf{System Specification / Network Diagrams (SSD / SND, \texttt{ssddiagram} or
+%     \texttt{jsdsnddiagram}):}
+%     Process-network graphs connecting model, function, I/O, and external processes
+%     (\cs{SSDProcess}) via circular data streams (\cs{SSDStream}), rough-merge joins
+%     (\cs{SSDRoughMerge}), state-vector inspection diamonds (\cs{SSDStateVector}), SID
+%     database/scheduler nodes (\cs{SIDDatabase}, \cs{SIDScheduler}), and directed connectors
+%     bearing double perpendicular multiplicity bars (\texttt{||}) at source or target ends.
+% \end{enumerate}
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-jackson} delegates view collection, identifier uniqueness checks, endpoint
+% resolution, domain-model binding, shared style lookup, and monochrome coercion to
+% \textsf{modeltex-base} (v0.6.5+), while supplying the four Jackson diagram grammars.
+% Table~\ref{tab:omgdd} summarizes this separation.
+%
+% \begin{table}[htbp]\centering\footnotesize
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-jackson}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}p{2.2cm}p{5.0cm}p{5.3cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-jackson}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \cs{diagramfit} & Box sizing, bus midpoints, \texttt{\textbar{}\textbar{}} offsets\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint validation & 4 diagram kinds, DSD/PSD/ESD/SSD elements\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Corner marks, pills, diamonds, cylinders\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Option Contracts and State Scope}
+%
+% Every diagram environment (\texttt{jspdiagram}, \texttt{dsddiagram}, \texttt{psddiagram},
+% \texttt{esddiagram}, and \texttt{ssddiagram}/\texttt{jsdsnddiagram}) opens a local \TeX{}
+% group around \texttt{modeltexdiagram}. Palette \cs{colorlet} bindings, \texttt{monochrome}
+% flags, and any \cs{ModelTeXSetStyle} overrides applied inside a group expire at environment
+% exit, preventing leakage into subsequent figures or plain \texttt{tikzpicture} blocks.
+% Unknown values for \texttt{op-pos=}, \texttt{type=}, \texttt{merge=}, or
+% \texttt{multiplicity=} raise explicit \cs{PackageError} diagnostics identifying the offending
+% value and valid alternatives.
+%
+% \section{Models and Examples}
+%
+% \subsection{Data Structure Correspondence (DSD)}
+%
+% Two input/output data trees declared inside \texttt{dsddiagram} (or \texttt{jspdiagram})
+% connect through \cs{JSPCorrespond}, which accepts an optional \texttt{label=} pill and
+% standard routing keys such as \texttt{route=curved}.
+%
+% \begin{modeltexmanualexample}
+% \begin{dsddiagram}
+%   \JSPNode[at={(-3.4,0)},root]{in}{Sales File}
+%   \JSPIter[at={(-3.4,-2.0)}]{inrec}{Sale Record}
+%   \JSPNode[at={(3.4,0)},root]{out}{Summary Report}
+%   \JSPNode[at={(0.6,-2.0)}]{hdr}{Header}
+%   \JSPIter[at={(3.4,-2.0)}]{line}{Detail Line}
+%   \JSPNode[at={(6.2,-2.0)}]{tot}{Grand Total}
+%   \JSPChildren{in}{inrec}
+%   \JSPChildren{out}{hdr,line,tot}
+%   \JSPCorrespond[label={1:1}]{in}{out}
+%   \JSPCorrespond[route=curved,bend right=24,label={1:1}]{inrec}{line}
+% \end{dsddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{dsddiagram}
+%   \JSPNode[at={(-3.4,0)},root]{in}{Sales File}
+%   \JSPIter[at={(-3.4,-2.0)}]{inrec}{Sale Record}
+%   \JSPNode[at={(3.4,0)},root]{out}{Summary Report}
+%   \JSPNode[at={(0.6,-2.0)}]{hdr}{Header}
+%   \JSPIter[at={(3.4,-2.0)}]{line}{Detail Line}
+%   \JSPNode[at={(6.2,-2.0)}]{tot}{Grand Total}
+%   \JSPChildren{in}{inrec}
+%   \JSPChildren{out}{hdr,line,tot}
+%   \JSPCorrespond[label={1:1}]{in}{out}
+%   \JSPCorrespond[route=curved,bend right=24,label={1:1}]{inrec}{line}
+% \end{dsddiagram}}
+% \end{center}
+%
+% \subsection{Program Structure Diagram with Backtracking (PSD)}
+%
+% JSP resolves recognition conflicts (multiple lookahead or read-ahead boundaries) through
+% \emph{backtracking}: \cs{JSPPosit} marks the optimistic hypothesis (\texttt{?}),
+% \cs{JSPQuit} aborts the hypothesis when a guard fails (\texttt{Q}), and \cs{JSPAdmit} marks
+% the fallback branch (\texttt{!}). Condition tags (\texttt{cond=}) sit above the top-left
+% corner or on individual \cs{JSPLink} branches, while \texttt{op=\{...\}} and
+% \texttt{op-pos=} place elementary operation pills clear of child bus stems.
+%
+% \begin{modeltexmanualexample}
+% \begin{psddiagram}
+%   \JSPNode[at={(0,0)},root]{batch}{Process Batch}
+%   \JSPPosit[at={(-2.8,-1.9)}]{pos}{Valid Block}
+%   \JSPAdmit[at={(2.8,-1.9)},op={4,5},op-pos=se]{adm}{Error Block}
+%   \JSPIter[at={(-4.6,-4.0)},cond={until EOF}]{rec}{Good Record}
+%   \JSPQuit[at={(-1.1,-4.0)},cond={C1: bad key}]{qbad}{quit}
+%   \JSPSubtree[at={(2.8,-4.0)},op=6]{log}{Log Reject}
+%   \JSPSelect[at={(-5.8,-6.0)},op={1,2}]{ok}{Accept}
+%   \JSPNull[at={(-3.3,-6.0)},plain]{skip}{--}
+%   \JSPChildren{batch}{pos,adm}
+%   \JSPChildren{pos}{rec,qbad}
+%   \JSPLink[cond={fallback}]{adm}{log}
+%   \JSPChildren{rec}{ok,skip}
+% \end{psddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{psddiagram}
+%   \JSPNode[at={(0,0)},root]{batch}{Process Batch}
+%   \JSPPosit[at={(-2.8,-1.9)}]{pos}{Valid Block}
+%   \JSPAdmit[at={(2.8,-1.9)},op={4,5},op-pos=se]{adm}{Error Block}
+%   \JSPIter[at={(-4.6,-4.0)},cond={until EOF}]{rec}{Good Record}
+%   \JSPQuit[at={(-1.1,-4.0)},cond={C1: bad key}]{qbad}{quit}
+%   \JSPSubtree[at={(2.8,-4.0)},op=6]{log}{Log Reject}
+%   \JSPSelect[at={(-5.8,-6.0)},op={1,2}]{ok}{Accept}
+%   \JSPNull[at={(-3.3,-6.0)},plain]{skip}{--}
+%   \JSPChildren{batch}{pos,adm}
+%   \JSPChildren{pos}{rec,qbad}
+%   \JSPLink[cond={fallback}]{adm}{log}
+%   \JSPChildren{rec}{ok,skip}
+% \end{psddiagram}}
+% \end{center}
+%
+% \subsection{JSD Entity-Structure Diagram (ESD)}
+%
+% Inside \texttt{esddiagram}, a warm amber palette distinguishes domain life histories from JSP
+% program trees. \cs{JSDEntity} declares the root entity, \cs{JSDAction} declares temporal
+% actions (supporting \texttt{shared} badges for actions synchronized across entities and
+% \texttt{marsupial} dashed double borders for nested entity instances), and standard
+% \cs{JSPIter}/\cs{JSPSelect}/\cs{JSPChildren} compose the temporal grammar.
+%
+% \begin{modeltexmanualexample}
+% \begin{esddiagram}
+%   \JSDEntity[at={(0,0)}]{book}{BOOK}
+%   \JSDAction[at={(-4.2,-1.9)}]{acq}{Acquire}
+%   \JSPIter[at={(0,-1.9)}]{circ}{Circulation}
+%   \JSDAction[at={(4.2,-1.9)}]{ret}{Retire}
+%   \JSPSelect[at={(-2.1,-3.9)}]{loan}{Loan Cycle}
+%   \JSDAction[at={(2.1,-3.9)},marsupial]{res}{Reservation}
+%   \JSDAction[at={(-4.2,-5.9)},shared]{lend}{Lend}
+%   \JSDAction[at={(-1.4,-5.9)},shared]{renew}{Renew}
+%   \JSDAction[at={(1.4,-5.9)}]{retn}{Return}
+%   \JSPChildren{book}{acq,circ,ret}
+%   \JSPChildren{circ}{loan,res}
+%   \JSPChildren{loan}{lend,renew,retn}
+% \end{esddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{esddiagram}
+%   \JSDEntity[at={(0,0)}]{book}{BOOK}
+%   \JSDAction[at={(-4.2,-1.9)}]{acq}{Acquire}
+%   \JSPIter[at={(0,-1.9)}]{circ}{Circulation}
+%   \JSDAction[at={(4.2,-1.9)}]{ret}{Retire}
+%   \JSPSelect[at={(-2.1,-3.9)}]{loan}{Loan Cycle}
+%   \JSDAction[at={(2.1,-3.9)},marsupial]{res}{Reservation}
+%   \JSDAction[at={(-4.2,-5.9)},shared]{lend}{Lend}
+%   \JSDAction[at={(-1.4,-5.9)},shared]{renew}{Renew}
+%   \JSDAction[at={(1.4,-5.9)}]{retn}{Return}
+%   \JSPChildren{book}{acq,circ,ret}
+%   \JSPChildren{circ}{loan,res}
+%   \JSPChildren{loan}{lend,renew,retn}
+% \end{esddiagram}}
+% \end{center}
+%
+% \subsection{JSD System Specification Diagram (SSD / SND)}
+%
+% The \texttt{ssddiagram} environment (aliased as \texttt{jsdsnddiagram}) renders JSD process
+% networks and System Implementation Diagrams (SID). Processes declare roles via \texttt{type=},
+% streams render as circles with optional \texttt{merge=} badges, state-vector inspections
+% render as diamonds, and connectors draw double perpendicular multiplicity bars (\texttt{\textbar{}\textbar{}})
+% via \texttt{multiplicity=src\textbar{}dst\textbar{}both}.
+%
+% \begin{modeltexmanualexample}
+% \begin{ssddiagram}
+%   \SSDProcess[at={(-5.4,1.5)},type=external]{ext}{Member}
+%   \SSDProcess[at={(-5.4,-1.5)},type=io]{clerk}{Desk Input}
+%   \SSDStream[at={(-2.6,1.5)}]{s1}{L}
+%   \SSDStream[at={(-2.6,-1.5)}]{s2}{R}
+%   \SSDStream[at={(0,0)},merge=rough]{rm}{M}
+%   \SSDProcess[at={(3.0,0)},type=model]{mod}{BOOK-0}
+%   \SSDStateVector[at={(3.0,-2.3)}]{sv}{SV}
+%   \SSDProcess[at={(6.8,-2.3)},type=function]{fn}{Overdue\\Report}
+%   \SIDDatabase[at={(6.8,0.4)}]{db}{Book DB}
+%   \SSDStreamLink{ext}{s1}{}
+%   \SSDStreamLink{clerk}{s2}{}
+%   \SSDRoughMerge{s1,s2}{rm}
+%   \SSDStreamLink[multiplicity=dst]{rm}{mod}{events}
+%   \SSDSVLink[multiplicity=src]{mod}{sv}{}
+%   \SSDSVLink[multiplicity=both]{sv}{fn}{inspects}
+%   \SSDConnect[dashed]{mod}{db}{state}
+% \end{ssddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ssddiagram}
+%   \SSDProcess[at={(-5.4,1.5)},type=external]{ext}{Member}
+%   \SSDProcess[at={(-5.4,-1.5)},type=io]{clerk}{Desk Input}
+%   \SSDStream[at={(-2.6,1.5)}]{s1}{L}
+%   \SSDStream[at={(-2.6,-1.5)}]{s2}{R}
+%   \SSDStream[at={(0,0)},merge=rough]{rm}{M}
+%   \SSDProcess[at={(3.0,0)},type=model]{mod}{BOOK-0}
+%   \SSDStateVector[at={(3.0,-2.3)}]{sv}{SV}
+%   \SSDProcess[at={(6.8,-2.3)},type=function]{fn}{Overdue\\Report}
+%   \SIDDatabase[at={(6.8,0.4)}]{db}{Book DB}
+%   \SSDStreamLink{ext}{s1}{}
+%   \SSDStreamLink{clerk}{s2}{}
+%   \SSDRoughMerge{s1,s2}{rm}
+%   \SSDStreamLink[multiplicity=dst]{rm}{mod}{events}
+%   \SSDSVLink[multiplicity=src]{mod}{sv}{}
+%   \SSDSVLink[multiplicity=both]{sv}{fn}{inspects}
+%   \SSDConnect[dashed]{mod}{db}{state}
+% \end{ssddiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Print Mode and Scoped Restyling}
+%
+% Passing \texttt{monochrome} to any of the four diagram environments forces every fill to
+% \texttt{white} and every border, badge, and text label to \texttt{black}, preserving all
+% structural distinctions (\texttt{*}, \texttt{o}, \texttt{?}, \texttt{!}, \texttt{Q}, double
+% borders, dashed borders, \texttt{\textbar{}\textbar{}} multiplicity bars, diamonds, and cylinders) for
+% academic printing.
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{psddiagram}[monochrome]
+%   \JSPNode[at={(0,0)},root]{batch}{Batch Update}
+%   \JSPPosit[at={(-2.8,-1.9)}]{pos}{Valid Key}
+%   \JSPAdmit[at={(2.8,-1.9)},op=4]{adm}{Bad Key}
+%   \JSPIter[at={(-4.4,-3.9)},cond={until EOF}]{rec}{Process Record}
+%   \JSPQuit[at={(-1.2,-3.9)},cond={C1}]{q1}{quit}
+%   \JSPSubtree[at={(2.8,-3.9)},op=5]{err}{Report Error}
+%   \JSPSelect[at={(-5.8,-5.9)},op=1]{upd}{Update}
+%   \JSPSelect[at={(-3.0,-5.9)},op=2]{del}{Delete}
+%   \JSPChildren{batch}{pos,adm}
+%   \JSPChildren{pos}{rec,q1}
+%   \JSPLink{adm}{err}
+%   \JSPChildren{rec}{upd,del}
+% \end{psddiagram}}
+% \end{center}
+%
+% Scoped customization uses \cs{ModelTeXSetStyle} inside a \TeX{} group without affecting
+% subsequent diagrams:
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{jackson/iter}{fill=teal!12,draw=teal!75!black}
+% \ModelTeXSetStyle{jackson/subtree}{fill=orange!12,draw=orange!75!black}
+% \begin{jspdiagram}
+%   \JSPNode[at={(0,0)},root]{r}{Styled Tree}
+%   \JSPIter[at={(-2.2,-1.9)}]{i1}{Item Loop}
+%   \JSPSubtree[at={(2.2,-1.9)}]{s1}{Shared Sub}
+%   \JSPChildren{r}{i1,s1}
+% \end{jspdiagram}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environments}
+% All environments wrap \texttt{modeltexdiagram}, accept \texttt{name=<id>},
+% \texttt{monochrome}, and standard TikZ keys, and isolate all state inside a \TeX{} group.
+% \begin{itemize}
+%   \item[] \DescribeEnv{jspdiagram}\texttt{\textbackslash begin\{jspdiagram\}[opts]...\textbackslash end\{jspdiagram\}} --- Core JSP diagram environment (kind \texttt{jackson/diagram}).
+%   \item[] \DescribeEnv{dsddiagram}\texttt{\textbackslash begin\{dsddiagram\}[opts]...\textbackslash end\{dsddiagram\}} --- Semantic alias for Data Structure Diagrams (kind \texttt{jackson/dsd}).
+%   \item[] \DescribeEnv{psddiagram}\texttt{\textbackslash begin\{psddiagram\}[opts]...\textbackslash end\{psddiagram\}} --- Semantic alias for Program Structure Diagrams (kind \texttt{jackson/psd}).
+%   \item[] \DescribeEnv{esddiagram}\texttt{\textbackslash begin\{esddiagram\}[opts]...\textbackslash end\{esddiagram\}} --- JSD Entity-Structure Diagram environment with warm amber palette (kind \texttt{jackson/esd}).
+%   \item[] \DescribeEnv{ssddiagram}\texttt{\textbackslash begin\{ssddiagram\}[opts]...\textbackslash end\{ssddiagram\}} --- JSD System Specification / Network Diagram environment (kind \texttt{jackson/ssd}; aliased as \DescribeEnv{jsdsnddiagram}\texttt{jsdsnddiagram}).
+% \end{itemize}
+%
+% \subsection{DSD, PSD, and Backtracking Commands}
+% All tree box commands accept \texttt{at=(x,y)}, \texttt{bounds=\{x,y,w,h\}},
+% \texttt{root}, \texttt{cond=<text>}, \texttt{op=<list>}, \texttt{op-pos=<sw\textbar{}se\textbar{}e\textbar{}w>}
+% (default \texttt{sw}), \texttt{color=<fill>}, \texttt{model=<id>}, \texttt{shared style=},
+% and TikZ keys.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\JSPNode}\cs{JSPNode}\oarg{opts}\marg{id}\marg{label} --- Sequence or elementary structure box (shared style \texttt{jackson/node} or \texttt{jackson/root}).
+%   \item[] \DescribeMacro{\JSPIter}\cs{JSPIter}\oarg{opts}\marg{id}\marg{label} --- Iteration box with \texttt{*} in upper-right corner (\texttt{jackson/iter}).
+%   \item[] \DescribeMacro{\JSPSelect}\cs{JSPSelect}\oarg{opts}\marg{id}\marg{label} --- Selection box with \texttt{o} circle in upper-right corner (\texttt{jackson/select}).
+%   \item[] \DescribeMacro{\JSPNull}\cs{JSPNull}\oarg{opts}\marg{id}\marg{label} --- Null alternative (defaults to \texttt{--} if empty); pass \texttt{plain} to omit the \texttt{o} circle (\texttt{jackson/null}).
+%   \item[] \DescribeMacro{\JSPPosit}\cs{JSPPosit}\oarg{opts}\marg{id}\marg{label} --- Backtracking \texttt{posit} hypothesis block with upper-right \texttt{?} (\texttt{jackson/posit}).
+%   \item[] \DescribeMacro{\JSPAdmit}\cs{JSPAdmit}\oarg{opts}\marg{id}\marg{label} --- Backtracking \texttt{admit} fallback block with upper-right \texttt{!} (\texttt{jackson/admit}).
+%   \item[] \DescribeMacro{\JSPQuit}\cs{JSPQuit}\oarg{opts}\marg{id}\marg{label} --- Compact \texttt{quit} badge node with upper-right \texttt{Q}; empty label defaults to \texttt{quit} (\texttt{jackson/quit}).
+%   \item[] \DescribeMacro{\JSPSubtree}\cs{JSPSubtree}\oarg{opts}\marg{id}\marg{label} --- Double-bordered reused substructure box (\texttt{jackson/subtree}).
+%   \item[] \DescribeMacro{\JSPChildren}\cs{JSPChildren}\oarg{opts}\marg{parent}\marg{c1,c2,...} --- Orthogonal horizontal bus from \meta{parent} to ordered children.
+%   \item[] \DescribeMacro{\JSPLink}\cs{JSPLink}\oarg{opts}\marg{parent}\marg{child} --- Single orthogonal parent-child edge; accepts \texttt{cond=<text>} to annotate the child drop stem.
+%   \item[] \DescribeMacro{\JSPCorrespond}\cs{JSPCorrespond}\oarg{opts}\marg{left}\marg{right} --- Dashed bidirectional correspondence arrow (\texttt{jackson/correspond}); accepts optional \texttt{label=<text>} and all \textsf{modeltex-base} routing keys.
+% \end{itemize}
+%
+% \subsection{JSD Entity-Structure Commands (ESD)}
+% \begin{itemize}
+%   \item[] \DescribeMacro{\JSDEntity}\cs{JSDEntity}\oarg{opts}\marg{id}\marg{label} --- Entity lifecycle root box (\texttt{jackson/esd-entity}); supports \texttt{marsupial} for nested marsupial entity dashed double borders.
+%   \item[] \DescribeMacro{\JSDAction}\cs{JSDAction}\oarg{opts}\marg{id}\marg{label} --- Temporal action leaf box (\texttt{jackson/esd-action}); supports \texttt{shared} (synchronized action pill), \texttt{marsupial}, \texttt{iter}, \texttt{select}, \texttt{cond=}, and \texttt{op=}.
+% \end{itemize}
+%
+% \subsection{JSD System Specification and Implementation Commands (SSD / SID)}
+% All SSD/SID shape commands accept \texttt{at=}, \texttt{bounds=}, \texttt{color=},
+% \texttt{model=}, \texttt{shared style=}, and TikZ keys.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SSDProcess}\cs{SSDProcess}\oarg{opts}\marg{id}\marg{label} --- Rectangular process (\texttt{jackson/ssd-process}); \texttt{type=model\textbar{}function\textbar{}io\textbar{}external} sets distinct border/fill styling and stereotype tag.
+%   \item[] \DescribeMacro{\SSDStream}\cs{SSDStream}\oarg{opts}\marg{id}\marg{label} --- Circular data stream node (\texttt{jackson/ssd-stream}); \texttt{merge=rough\textbar{}fixed} attaches a merge-type pill.
+%   \item[] \DescribeMacro{\SSDStateVector}\cs{SSDStateVector}\oarg{opts}\marg{id}\marg{label} --- Diamond state-vector inspection node (\texttt{jackson/ssd-sv}).
+%   \item[] \DescribeMacro{\SIDDatabase}\cs{SIDDatabase}\oarg{opts}\marg{id}\marg{label} --- Cylindrical state-vector database store (\texttt{jackson/sid-db}).
+%   \item[] \DescribeMacro{\SIDScheduler}\cs{SIDScheduler}\oarg{opts}\marg{id}\marg{label} --- Double-bordered SID scheduler process box (\texttt{jackson/sid-sched}).
+%   \item[] \DescribeMacro{\SSDConnect}\cs{SSDConnect}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Directed SSD link (\texttt{jackson/ssd-connect}); \texttt{multiplicity=src\textbar{}dst\textbar{}both} draws double perpendicular bars (\texttt{\textbar{}\textbar{}}) using \texttt{decorations.markings}. Also supports all \textsf{modeltex-base} routing and label options.
+%   \item[] \DescribeMacro{\SSDStreamLink}\cs{SSDStreamLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Solid data-stream connector shorthand (\texttt{jackson/ssd-stream-link}).
+%   \item[] \DescribeMacro{\SSDSVLink}\cs{SSDSVLink}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Dashed state-vector inspection connector shorthand (\texttt{jackson/ssd-sv-link}).
+%   \item[] \DescribeMacro{\SSDRoughMerge}\cs{SSDRoughMerge}\oarg{opts}\marg{s1,s2,...}\marg{dst} --- Draws converging stream connectors from every listed source into a rough-merge stream or process \meta{dst}.
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+% Running \texttt{latex modeltex-jackson.ins} extracts \texttt{modeltex-jackson-tests.tex},
+% executed with \texttt{-halt-on-error} on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{v0.1.0 Backward Compatibility (\texttt{jp-v010-compat}):} Typesets
+%     \texttt{jspdiagram} with \cs{JSPNode}, \cs{JSPIter}, \cs{JSPSelect}, \cs{JSPNull},
+%     \cs{JSPChildren}, \cs{JSPLink}, and unlabeled \cs{JSPCorrespond}. A failure indicates
+%     a regression in legacy v0.1.0 signatures.
+%   \item \textbf{DSD/PSD Backtracking and Options (\texttt{jp-psd-backtrack}):} Exercises
+%     \texttt{dsddiagram}, \texttt{psddiagram}, \texttt{cond=}, multi-number \texttt{op=\{1,3\}}
+%     with \texttt{op-pos=sw\textbar{}se\textbar{}e\textbar{}w}, \texttt{plain} on \cs{JSPNull}, \cs{JSPPosit},
+%     \cs{JSPAdmit}, \cs{JSPQuit}, \cs{JSPSubtree}, \cs{JSPLink}[cond=...], and labeled
+%     \cs{JSPCorrespond}. A failure exposes expansion or key-parsing errors on braces/commas.
+%   \item \textbf{JSD Entity-Structure Diagrams (\texttt{jp-esd}):} Exercises \texttt{esddiagram},
+%     \cs{JSDEntity} (standard and \texttt{marsupial}), and \cs{JSDAction} (\texttt{shared},
+%     \texttt{marsupial}, \texttt{iter}, \texttt{select}). A failure indicates broken ESD
+%     styling or badge placement.
+%   \item \textbf{JSD System Specification / SID (\texttt{jp-ssd}):} Exercises \texttt{ssddiagram}
+%     and \texttt{jsdsnddiagram}, all four \cs{SSDProcess} \texttt{type=} variants,
+%     \cs{SSDStream} (\texttt{merge=rough\textbar{}fixed}), \cs{SSDStateVector}, \cs{SIDDatabase},
+%     \cs{SIDScheduler}, \cs{SSDConnect}/\cs{SSDStreamLink}/\cs{SSDSVLink} with
+%     \texttt{multiplicity=src\textbar{}dst\textbar{}both}, and \cs{SSDRoughMerge}. A failure exposes TikZ
+%     marking or shape-library regressions.
+%   \item \textbf{OMG DD 1.1 Validation (\texttt{jp-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings and injects duplicate IDs and unknown endpoints in \texttt{jspdiagram}
+%     and \texttt{ssddiagram} (including \cs{SSDRoughMerge}). Missing warnings indicate broken
+%     deferred validation.
+%   \item \textbf{Monochrome Mode (\texttt{jp-monochrome}):} Typesets \texttt{jspdiagram},
+%     \texttt{esddiagram}, and \texttt{ssddiagram} under \texttt{[monochrome]}, verifying that
+%     every color coerces cleanly to pure black and white.
+%   \item \textbf{Scoped Restyling and Isolation (\texttt{jp-restyle-iso}):} Overrides
+%     \texttt{jackson/iter} and \texttt{jackson/ssd-process} inside a \TeX{} group, then
+%     renders unstyled diagrams and a plain \texttt{tikzpicture} to verify zero state leakage.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item M.~A.~Jackson, \emph{Principles of Program Design}, Academic Press, London, 1975
+%     (ISBN 0-12-379050-6; monograph, no DOI).
+%   \item M.~A.~Jackson, \emph{System Development}, Prentice-Hall, Englewood Cliffs, NJ, 1983
+%     (monograph, no DOI).
+%   \item J.~R.~Cameron, ``An overview of JSD,'' \emph{IEEE Transactions on Software
+%     Engineering}, vol.~SE-12, no.~2, pp.~222--240, Feb.~1986. DOI:
+%     \href{https://doi.org/10.1109/TSE.1986.6312938}{\texttt{10.1109/TSE.1986.6312938}}.
+%   \item G.~Weddell, \emph{CS446 / SE464: Design Methods Two (JSP \& JSD)}, University of
+%     Waterloo lecture notes (no DOI). URL:
+%     \href{https://cs.uwaterloo.ca/~gweddell/cs446/DesignMethodsTwo.pdf}{\texttt{https://cs.uwaterloo.ca/\~{}gweddell/cs446/DesignMethodsTwo.pdf}}.
+%   \item \emph{Jackson Structured Programming (JSP) Reference Site} (no DOI). URL:
+%     \href{https://www.jacksonstructuredprogramming.com/}{\texttt{https://www.jacksonstructuredprogramming.com/}}.
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD), Version 1.1}
+%     (\texttt{formal/2015-06-01}), 2015 (formal specification, no DOI). URL:
+%     \href{https://www.omg.org/spec/DD/1.1/}{\texttt{https://www.omg.org/spec/DD/1.1/}}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Libraries, Palettes, and OMG DD 1.1 Registrations}
+% \textbf{Purpose:} Loads \textsf{modeltex-base} and the TikZ libraries for arrowheads,
+% coordinate math, positioning, geometric shapes (diamonds and cylinders), and path markings
+% (\texttt{||} multiplicity bars); binds family colors through \cs{colorlet} aliases; and
+% declares all diagram kinds and DG shared style hooks.
+% \textbf{State lifetime:} Colors and styles declared here act as package defaults; diagram
+% environments rebind internal \cs{colorlet} aliases locally inside their \TeX{} groups.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-jackson}[2026/12/20 v0.2.0 JSP (1975) and JSD (1983) diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,decorations.markings}
+\definecolor{jspink}{HTML}{1B2540}
+\definecolor{jspaccent}{HTML}{6D28D9}
+\definecolor{jspdark}{HTML}{5B21B6}
+\definecolor{jspsoft}{HTML}{EDE9FE}
+\definecolor{jspnull}{HTML}{F8FAFC}
+\definecolor{esdaccent}{HTML}{B45309}
+\definecolor{esddark}{HTML}{92400E}
+\definecolor{esdsoft}{HTML}{FEF3C7}
+\definecolor{esdbadge}{HTML}{FFFBEB}
+\definecolor{esdshared}{HTML}{0F766E}
+\definecolor{ssdprocfill}{HTML}{DBEAFE}
+\definecolor{ssdprocdraw}{HTML}{1D4ED8}
+\definecolor{ssdfuncfill}{HTML}{D1FAE5}
+\definecolor{ssdfuncdraw}{HTML}{047857}
+\definecolor{ssdiofill}{HTML}{F3E8FF}
+\definecolor{ssdiodraw}{HTML}{6D28D9}
+\definecolor{ssdextfill}{HTML}{F1F5F9}
+\definecolor{ssdextdraw}{HTML}{475569}
+\definecolor{ssdstreamfill}{HTML}{FEF9C3}
+\definecolor{ssdstreamdraw}{HTML}{A16207}
+\definecolor{ssdsvfill}{HTML}{FFE4E6}
+\definecolor{ssdsvdraw}{HTML}{BE123C}
+\definecolor{ssddbfill}{HTML}{E0E7FF}
+\definecolor{ssddbdraw}{HTML}{3730A3}
+\definecolor{ssdschedfill}{HTML}{FFEDD5}
+\definecolor{ssdscheddraw}{HTML}{C2410C}
+\colorlet{jp@draw}{jspink}
+\colorlet{jp@accent}{jspaccent}
+\colorlet{jp@rootfill}{jspaccent} \colorlet{jp@rootdraw}{jspdark} \colorlet{jp@roottext}{white}
+\colorlet{jp@fill}{jspsoft}       \colorlet{jp@nullfill}{jspnull}
+\colorlet{jp@corr}{jspaccent}     \colorlet{jp@badgefill}{white}
+\colorlet{esd@shared}{esdshared}
+\colorlet{ssd@draw}{jspink}       \colorlet{ssd@text}{jspink}
+\colorlet{ssd@procdraw}{ssdprocdraw}   \colorlet{ssd@procfill}{ssdprocfill}
+\colorlet{ssd@funcdraw}{ssdfuncdraw}   \colorlet{ssd@funcfill}{ssdfuncfill}
+\colorlet{ssd@iodraw}{ssdiodraw}       \colorlet{ssd@iofill}{ssdiofill}
+\colorlet{ssd@extdraw}{ssdextdraw}     \colorlet{ssd@extfill}{ssdextfill}
+\colorlet{ssd@streamdraw}{ssdstreamdraw}\colorlet{ssd@streamfill}{ssdstreamfill}
+\colorlet{ssd@svdraw}{ssdsvdraw}       \colorlet{ssd@svfill}{ssdsvfill}
+\colorlet{ssd@dbdraw}{ssddbdraw}       \colorlet{ssd@dbfill}{ssddbfill}
+\colorlet{ssd@scheddraw}{ssdscheddraw} \colorlet{ssd@schedfill}{ssdschedfill}
+\colorlet{ssd@badgefill}{white}
+\ModelTeXDeclareDiagramKind{jackson/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareDiagramKind{jackson/dsd}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareDiagramKind{jackson/psd}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareDiagramKind{jackson/esd}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareDiagramKind{jackson/ssd}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{jackson/node}{}
+\ModelTeXDeclareStyle{jackson/root}{}
+\ModelTeXDeclareStyle{jackson/iter}{}
+\ModelTeXDeclareStyle{jackson/select}{}
+\ModelTeXDeclareStyle{jackson/null}{}
+\ModelTeXDeclareStyle{jackson/posit}{}
+\ModelTeXDeclareStyle{jackson/admit}{}
+\ModelTeXDeclareStyle{jackson/quit}{}
+\ModelTeXDeclareStyle{jackson/subtree}{}
+\ModelTeXDeclareStyle{jackson/correspond}{}
+\ModelTeXDeclareStyle{jackson/esd-entity}{}
+\ModelTeXDeclareStyle{jackson/esd-action}{}
+\ModelTeXDeclareStyle{jackson/ssd-process}{}
+\ModelTeXDeclareStyle{jackson/ssd-stream}{}
+\ModelTeXDeclareStyle{jackson/ssd-sv}{}
+\ModelTeXDeclareStyle{jackson/sid-db}{}
+\ModelTeXDeclareStyle{jackson/sid-sched}{}
+\ModelTeXDeclareStyle{jackson/ssd-connect}{}
+\ModelTeXDeclareStyle{jackson/ssd-stream-link}{}
+\ModelTeXDeclareStyle{jackson/ssd-sv-link}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% \textbf{Purpose:} Defines visual styles for JSP/ESD tree nodes, backtracking badges,
+% correspondence arrows, ESD variants, SSD/SID nodes, and \texttt{||} multiplicity markings.
+% Note that inside \texttt{decorations.markings}, \texttt{arrows=\{-\}} and \texttt{solid}
+% are specified explicitly so outer dashed styles or arrowheads never leak onto the
+% perpendicular bars.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  jp box/.style={modeltex node,rounded corners=1.5pt,line width=0.85pt,align=center,
+    minimum width=23mm,minimum height=9.5mm,inner xsep=3.2mm,inner ysep=2mm,
+    font=\sffamily\footnotesize,draw=jp@accent,fill=jp@fill,text=jp@draw},
+  jp root/.style={jp box,draw=jp@rootdraw,fill=jp@rootfill,text=jp@roottext,font=\sffamily\bfseries\footnotesize},
+  jp null/.style={jp box,minimum width=14mm,fill=jp@nullfill,draw=jp@draw},
+  jp quit/.style={jp box,minimum width=16mm,minimum height=8mm,densely dashed,fill=jp@badgefill,draw=jp@accent},
+  jp subtree/.style={jp box,double=white,double distance=1.4pt,line width=0.75pt},
+  jp marsupial/.style={dashed,double=white,double distance=1.3pt,line width=0.75pt},
+  jp cond/.style={fill=white,draw=jp@accent,line width=0.45pt,rounded corners=1.2pt,
+    inner xsep=1.8pt,inner ysep=0.9pt,font=\sffamily\itshape\tiny,text=jp@draw,anchor=south},
+  jp op/.style={fill=jp@badgefill,draw=jp@accent,line width=0.5pt,rounded corners=1.4pt,
+    inner xsep=2.0pt,inner ysep=1.0pt,font=\sffamily\bfseries\tiny,text=jp@draw},
+  jp shared/.style={fill=jp@badgefill,draw=esd@shared,line width=0.5pt,rounded corners=1.4pt,
+    inner xsep=2.0pt,inner ysep=0.9pt,font=\sffamily\bfseries\tiny,text=esd@shared},
+  jp edge/.style={draw=jp@draw,line width=0.85pt},
+  jp linkcond/.style={fill=white,inner xsep=1.6pt,inner ysep=0.8pt,
+    font=\sffamily\itshape\tiny,text=jp@draw},
+  jp corr/.style={modeltex link,draw=jp@corr,text=jp@corr,dashed,line width=0.85pt,
+    {Stealth[length=2.1mm]}-{Stealth[length=2.1mm]},
+    above/.style={anchor=center},
+    modeltex label/.append style={solid,draw=jp@corr,line width=0.45pt,
+      fill=white,rounded corners=2pt,inner xsep=2.2pt,inner ysep=1.2pt,
+      font=\sffamily\tiny}},
+  ssd node/.style={modeltex node,line width=0.85pt,align=center,font=\sffamily\footnotesize,
+    text=ssd@text,draw=ssd@draw},
+  ssd proc model/.style={ssd node,rounded corners=1.5pt,minimum width=23mm,minimum height=10mm,
+    inner xsep=3mm,inner ysep=2mm,draw=ssd@procdraw,fill=ssd@procfill},
+  ssd proc function/.style={ssd proc model,line width=1.05pt,draw=ssd@funcdraw,fill=ssd@funcfill},
+  ssd proc io/.style={ssd proc model,rounded corners=4.5pt,draw=ssd@iodraw,fill=ssd@iofill},
+  ssd proc external/.style={ssd proc model,dashed,draw=ssd@extdraw,fill=ssd@extfill},
+  ssd stream/.style={ssd node,circle,minimum size=10.5mm,inner sep=1.5pt,
+    draw=ssd@streamdraw,fill=ssd@streamfill,font=\sffamily\footnotesize\bfseries},
+  ssd merge/.style={fill=ssd@badgefill,draw=ssd@streamdraw,line width=0.45pt,rounded corners=1.4pt,
+    inner xsep=1.8pt,inner ysep=0.8pt,font=\sffamily\tiny\itshape,text=ssd@text,anchor=north},
+  ssd sv/.style={ssd node,diamond,aspect=1.45,minimum width=14mm,minimum height=10mm,
+    inner sep=1.4pt,draw=ssd@svdraw,fill=ssd@svfill,font=\sffamily\scriptsize\bfseries},
+  sid db/.style={ssd node,cylinder,shape border rotate=90,aspect=0.24,
+    minimum width=18mm,minimum height=11.5mm,inner xsep=2.5mm,inner ysep=2.0mm,
+    draw=ssd@dbdraw,fill=ssd@dbfill},
+  sid sched/.style={ssd node,rounded corners=1.5pt,minimum width=23mm,minimum height=10mm,
+    inner xsep=3mm,inner ysep=2mm,double=white,double distance=1.4pt,line width=0.75pt,
+    draw=ssd@scheddraw,fill=ssd@schedfill},
+  ssd connect/.style={modeltex link,draw=ssd@draw,text=ssd@text,line width=0.85pt,
+    -{Stealth[length=2.2mm]},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  ssd stream link/.style={ssd connect,solid},
+  ssd sv link/.style={ssd connect,dashed},
+  ssd mult src/.style={postaction={decorate,decoration={markings,
+    mark=at position {max(1.8mm,min(3.4mm,0.22*\pgfdecoratedpathlength))} with {
+      \draw[solid,arrows={-},draw=ssd@draw,line width=0.8pt] (-0.8pt,-2.7pt) -- (-0.8pt,2.7pt);
+      \draw[solid,arrows={-},draw=ssd@draw,line width=0.8pt] (0.8pt,-2.7pt) -- (0.8pt,2.7pt);
+    }}}},
+  ssd mult dst/.style={postaction={decorate,decoration={markings,
+    mark=at position {\pgfdecoratedpathlength-max(2.6mm,min(4.4mm,0.22*\pgfdecoratedpathlength))} with {
+      \draw[solid,arrows={-},draw=ssd@draw,line width=0.8pt] (-0.8pt,-2.7pt) -- (-0.8pt,2.7pt);
+      \draw[solid,arrows={-},draw=ssd@draw,line width=0.8pt] (0.8pt,-2.7pt) -- (0.8pt,2.7pt);
+    }}}},
+  ssd mult both/.style={ssd mult src,ssd mult dst},
+  plain/.style={},shared/.style={},marsupial/.style={},iter/.style={},select/.style={}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environments (\texttt{jspdiagram}, \texttt{dsddiagram}, \texttt{psddiagram}, \texttt{esddiagram}, \texttt{ssddiagram})}
+% \textbf{Purpose:} Wraps \texttt{modeltexdiagram} in a local \TeX{} group for each of the four
+% Jackson diagram families, forwarding \texttt{name=}, \texttt{monochrome}, and TikZ options
+% while binding family palettes locally.
+% \textbf{Callers:} User documents and manual examples.
+%    \begin{modeltexmanualcode}
+\def\jp@dname{}\def\jp@dmono{0}\def\jp@drest{}
+\def\jp@setmono@tree{%
+  \colorlet{jp@draw}{black}\colorlet{jp@accent}{black}%
+  \colorlet{jp@rootfill}{white}\colorlet{jp@rootdraw}{black}\colorlet{jp@roottext}{black}%
+  \colorlet{jp@fill}{white}\colorlet{jp@nullfill}{white}\colorlet{jp@corr}{black}%
+  \colorlet{jp@badgefill}{white}\colorlet{esd@shared}{black}}
+\def\jp@setmono@ssd{%
+  \colorlet{ssd@draw}{black}\colorlet{ssd@text}{black}%
+  \colorlet{ssd@procdraw}{black}\colorlet{ssd@procfill}{white}%
+  \colorlet{ssd@funcdraw}{black}\colorlet{ssd@funcfill}{white}%
+  \colorlet{ssd@iodraw}{black}\colorlet{ssd@iofill}{white}%
+  \colorlet{ssd@extdraw}{black}\colorlet{ssd@extfill}{white}%
+  \colorlet{ssd@streamdraw}{black}\colorlet{ssd@streamfill}{white}%
+  \colorlet{ssd@svdraw}{black}\colorlet{ssd@svfill}{white}%
+  \colorlet{ssd@dbdraw}{black}\colorlet{ssd@dbfill}{white}%
+  \colorlet{ssd@scheddraw}{black}\colorlet{ssd@schedfill}{white}%
+  \colorlet{ssd@badgefill}{white}}
+\pgfqkeys{/jackson/diagram}{
+  name/.store in=\jp@dname,
+  monochrome/.code={\def\jp@dmono{1}\jp@setmono@tree\jp@setmono@ssd},
+  .unknown/.code={\modeltex@appendopt\jp@drest{#1}}}
+\def\jp@open@diagram#1#2{% #1=kind, #2=opts
+  \def\jp@dname{}\def\jp@dmono{0}\def\jp@drest{}%
+  \pgfqkeys{/jackson/diagram}{#2}%
+  \edef\jp@mtargs{kind=#1%
+    \ifx\jp@dname\@empty\else,name=\jp@dname\fi
+    \ifnum\jp@dmono=1 ,monochrome\fi
+    \ifx\jp@drest\@empty\else\unexpanded\expandafter{\jp@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\jp@mtargs]}
+\NewDocumentEnvironment{jspdiagram}{O{}}{\begingroup\jp@open@diagram{jackson/diagram}{#1}}{\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{dsddiagram}{O{}}{\begingroup\jp@open@diagram{jackson/dsd}{#1}}{\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{psddiagram}{O{}}{\begingroup\jp@open@diagram{jackson/psd}{#1}}{\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{esddiagram}{O{}}{%
+  \begingroup
+  \colorlet{jp@accent}{esdaccent}%
+  \colorlet{jp@rootfill}{esdaccent}\colorlet{jp@rootdraw}{esddark}\colorlet{jp@roottext}{white}%
+  \colorlet{jp@fill}{esdsoft}\colorlet{jp@nullfill}{esdbadge}\colorlet{jp@corr}{esdaccent}%
+  \jp@open@diagram{jackson/esd}{#1}%
+}{\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{ssddiagram}{O{}}{\begingroup\jp@open@diagram{jackson/ssd}{#1}}{\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{jsdsnddiagram}{O{}}{\begingroup\jp@open@diagram{jackson/ssd}{#1}}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Tree Structure and Backtracking Boxes (DSD, PSD, ESD)}
+% \textbf{Purpose:} Implements the shared tree-box renderer \cs{jp@drawnode} and all DSD,
+% PSD, backtracking, and ESD box macros (\cs{JSPNode}, \cs{JSPIter}, \cs{JSPSelect},
+% \cs{JSPNull}, \cs{JSPPosit}, \cs{JSPAdmit}, \cs{JSPQuit}, \cs{JSPSubtree}, \cs{JSDEntity},
+% \cs{JSDAction}).
+% \textbf{Mechanism:} Options are parsed locally under \texttt{/jackson/node}. Operation badges
+% (\texttt{op=}) position via lookup macros \cs{jp@draw@op@*} at \texttt{sw}, \texttt{se},
+% \texttt{e}, or \texttt{w} to avoid colliding with the centered \texttt{south} child stem;
+% conditions (\texttt{cond=}) sit above the top-left corner clear of upper-right corner
+% markers (\texttt{*}, \texttt{o}, \texttt{?}, \texttt{!}, \texttt{Q}). Shared styles from
+% \cs{ModelTeXSetStyle} apply before local overrides, and \texttt{monochrome} enforces
+% \texttt{fill=white,draw=black,text=black} last. All public commands also register OMG~DD~1.1
+% shape mappings via \cs{ModelTeXDeclareShapeMapping}.
+%    \begin{modeltexmanualcode}
+\def\jp@at{(0,0)}\def\jp@isroot{0}\def\jp@op{}\def\jp@oppos{sw}\def\jp@col{}\def\jp@rest{}
+\def\jp@cond{}\def\jp@isplain{0}\def\jp@isshared{0}\def\jp@ismars{0}\def\jp@isiter{0}\def\jp@issel{0}
+\def\jp@bdims{}
+\def\jp@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\jp@at{(#1,#2)}%
+  \def\jp@bdims{,minimum width=#3,minimum height=#4}}
+\def\jp@oppos@sw#1#2{\node[jp op,anchor=north west] at ([yshift=-0.8pt]#1.south west) {#2};}
+\def\jp@oppos@se#1#2{\node[jp op,anchor=north east] at ([yshift=-0.8pt]#1.south east) {#2};}
+\def\jp@oppos@e#1#2{\node[jp op,anchor=west] at ([xshift=1.2pt]#1.east) {#2};}
+\def\jp@oppos@w#1#2{\node[jp op,anchor=east] at ([xshift=-1.2pt]#1.west) {#2};}
+\def\jp@setoppos#1{%
+  \@ifundefined{jp@oppos@#1}%
+    {\PackageError{modeltex-jackson}{Unknown op-pos `#1' (use sw, se, e, w)}{}}%
+    {\def\jp@oppos{#1}}}
+\pgfqkeys{/jackson/node}{
+  at/.store in=\jp@at,
+  bounds/.code={\jp@parse@bounds#1\@nil},
+  root/.code={\def\jp@isroot{1}},
+  op/.store in=\jp@op,
+  op-pos/.code={\jp@setoppos{#1}},
+  cond/.store in=\jp@cond,
+  plain/.code={\def\jp@isplain{1}},
+  shared/.code={\def\jp@isshared{1}},
+  marsupial/.code={\def\jp@ismars{1}},
+  iter/.code={\def\jp@isiter{1}},
+  select/.code={\def\jp@issel{1}},
+  model/.code={},
+  color/.store in=\jp@col,
+  .unknown/.code={\modeltex@appendopt\jp@rest{#1}}}
+\def\jp@drawnode#1#2#3#4#5#6{% #1=styleId, #2=baseStyle, #3=opts, #4=id, #5=label, #6=cornerMark
+  \begingroup
+  \def\jp@at{(0,0)}\def\jp@isroot{0}\def\jp@op{}\def\jp@oppos{sw}\def\jp@col{}\def\jp@rest{}%
+  \def\jp@cond{}\def\jp@isplain{0}\def\jp@isshared{0}\def\jp@ismars{0}\def\jp@isiter{0}\def\jp@issel{0}%
+  \def\jp@bdims{}%
+  \pgfqkeys{/jackson/node}{#3}%
+  \ifnum\jp@isroot=1 \def\jp@st{jackson/root}\def\jp@bs{jp root}\else\def\jp@st{#1}\def\jp@bs{#2}\fi
+  \modeltex@resolve@shared\jp@st\jp@sh
+  \edef\jp@opts{\jp@bs
+    \ifnum\jp@ismars=1 ,jp marsupial\fi
+    \ifx\jp@sh\@empty\else,\unexpanded\expandafter{\jp@sh}\fi
+    \jp@bdims
+    \ifx\jp@col\@empty\else,fill=\jp@col\fi
+    \unexpanded\expandafter{\jp@rest}%
+    \ifnum\jp@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \edef\jp@do{\noexpand\node[\unexpanded\expandafter{\jp@opts}] (#4) at \jp@at {\unexpanded{#5}};}\jp@do
+  #6%
+  \ifnum\jp@isiter=1
+    \node[font=\sffamily\bfseries\scriptsize,text=jp@accent,anchor=north east,inner sep=1.2pt] at (#4.north east) {*};
+  \fi
+  \ifnum\jp@issel=1
+    \draw[draw=jp@accent,fill=white,line width=0.7pt] ([xshift=-2.3mm,yshift=-2.1mm]#4.north east) circle (1.05mm);
+  \fi
+  \ifx\jp@cond\@empty\else
+    \node[jp cond] at ([xshift=1mm,yshift=1.4pt]#4.north west) {\jp@cond};
+  \fi
+  \ifx\jp@op\@empty\else
+    \csname jp@oppos@\jp@oppos\endcsname{#4}{\jp@op}%
+  \fi
+  \ifnum\jp@isshared=1
+    \def\jp@sop{se}%
+    \ifx\jp@op\@empty
+      \node[jp shared,anchor=north east] at ([yshift=-0.8pt]#4.south east) {shared};
+    \else\ifx\jp@oppos\jp@sop
+      \node[jp shared,anchor=north west] at ([yshift=-0.8pt]#4.south west) {shared};
+    \else
+      \node[jp shared,anchor=north east] at ([yshift=-0.8pt]#4.south east) {shared};
+    \fi\fi
+  \fi
+  \endgroup}
+\def\jp@ren@node#1#2#3{\jp@drawnode{jackson/node}{jp box}{#1}{#2}{#3}{}}
+\def\jp@ren@iter#1#2#3{\jp@drawnode{jackson/iter}{jp box}{#1}{#2}{#3}{\node[font=\sffamily\bfseries\scriptsize,text=jp@accent,anchor=north east,inner sep=1.2pt] at (#2.north east) {*};}}
+\def\jp@ren@select#1#2#3{\jp@drawnode{jackson/select}{jp box}{#1}{#2}{#3}{\draw[draw=jp@accent,fill=white,line width=0.7pt] ([xshift=-2.3mm,yshift=-2.1mm]#2.north east) circle (1.05mm);}}
+\def\jp@ren@null#1#2#3{\jp@drawnode{jackson/null}{jp null}{#1}{#2}{\if\relax\detokenize{#3}\relax--\else #3\fi}{\ifnum\jp@isplain=0 \draw[draw=jp@draw,fill=white,line width=0.7pt] ([xshift=-2.1mm,yshift=-2.1mm]#2.north east) circle (1.0mm);\fi}}
+\def\jp@ren@posit#1#2#3{\jp@drawnode{jackson/posit}{jp box}{#1}{#2}{#3}{\node[font=\sffamily\bfseries\scriptsize,text=jp@accent,anchor=north east,inner sep=1.3pt] at (#2.north east) {?};}}
+\def\jp@ren@admit#1#2#3{\jp@drawnode{jackson/admit}{jp box}{#1}{#2}{#3}{\node[font=\sffamily\bfseries\scriptsize,text=jp@accent,anchor=north east,inner sep=1.3pt] at (#2.north east) {!};}}
+\def\jp@ren@quit#1#2#3{\jp@drawnode{jackson/quit}{jp quit}{#1}{#2}{\if\relax\detokenize{#3}\relax quit\else #3\fi}{\node[font=\sffamily\bfseries\tiny,text=jp@accent,anchor=north east,inner sep=1.2pt] at (#2.north east) {Q};}}
+\def\jp@ren@subtree#1#2#3{\jp@drawnode{jackson/subtree}{jp subtree}{#1}{#2}{#3}{}}
+\def\jp@ren@esdentity#1#2#3{\jp@drawnode{jackson/esd-entity}{jp root}{#1}{#2}{#3}{}}
+\def\jp@ren@esdaction#1#2#3{\jp@drawnode{jackson/esd-action}{jp box}{#1}{#2}{#3}{}}
+\ModelTeXDeclareShapeMapping{jackson/node}{\jp@ren@node}
+\ModelTeXDeclareShapeMapping{jackson/iter}{\jp@ren@iter}
+\ModelTeXDeclareShapeMapping{jackson/select}{\jp@ren@select}
+\ModelTeXDeclareShapeMapping{jackson/null}{\jp@ren@null}
+\ModelTeXDeclareShapeMapping{jackson/posit}{\jp@ren@posit}
+\ModelTeXDeclareShapeMapping{jackson/admit}{\jp@ren@admit}
+\ModelTeXDeclareShapeMapping{jackson/quit}{\jp@ren@quit}
+\ModelTeXDeclareShapeMapping{jackson/subtree}{\jp@ren@subtree}
+\ModelTeXDeclareShapeMapping{jackson/esd-entity}{\jp@ren@esdentity}
+\ModelTeXDeclareShapeMapping{jackson/esd-action}{\jp@ren@esdaction}
+\NewDocumentCommand\JSPNode{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@node{#1}{#2}{#3}}}{\jp@ren@node{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPIter{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@iter{#1}{#2}{#3}}}{\jp@ren@iter{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPSelect{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@select{#1}{#2}{#3}}}{\jp@ren@select{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPNull{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@null{#1}{#2}{#3}}}{\jp@ren@null{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPPosit{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@posit{#1}{#2}{#3}}}{\jp@ren@posit{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPAdmit{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@admit{#1}{#2}{#3}}}{\jp@ren@admit{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPQuit{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@quit{#1}{#2}{#3}}}{\jp@ren@quit{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPSubtree{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@subtree{#1}{#2}{#3}}}{\jp@ren@subtree{#1}{#2}{#3}}}
+\NewDocumentCommand\JSDEntity{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@esdentity{#1}{#2}{#3}}}{\jp@ren@esdentity{#1}{#2}{#3}}}
+\NewDocumentCommand\JSDAction{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\jp@ren@esdaction{#1}{#2}{#3}}}{\jp@ren@esdaction{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Orthogonal Tree Buses and Correspondence Arrows}
+% \textbf{Purpose:} Implements \cs{JSPChildren}, \cs{JSPLink} (with optional branch
+% \texttt{cond=<text>}), and \cs{JSPCorrespond} (with optional \texttt{label=<text>} while
+% remaining 100\% backward-compatible when omitted).
+%    \begin{modeltexmanualcode}
+\def\jp@lcond{}\def\jp@lrest{}
+\pgfqkeys{/jackson/link}{
+  cond/.store in=\jp@lcond,
+  .unknown/.code={\modeltex@appendopt\jp@lrest{#1}}}
+\def\jp@draw@bus#1#2#3{% #1=opts, #2=parent, #3=child
+  \begingroup
+  \def\jp@lcond{}\def\jp@lrest{}%
+  \pgfqkeys{/jackson/link}{#1}%
+  \path let \p1=(#2.south), \p2=(#3.north) in
+    coordinate (jp@mid) at (\x1,{0.5*(\y1+\y2)})
+    coordinate (jp@drop) at (\x2,{0.5*(\y1+\y2)});
+  \edef\jp@bdo{\noexpand\draw[jp edge\unexpanded\expandafter{\jp@lrest}] (#2.south) -- (jp@mid) -| (#3.north);}\jp@bdo
+  \ifx\jp@lcond\@empty\else
+    \node[jp linkcond] at ($(jp@drop)!0.52!(#3.north)$) {\jp@lcond};
+  \fi
+  \endgroup}
+\ExplSyntaxOn
+\cs_new_protected:Npn \jp_draw_children:nnn #1#2#3
+  {
+    \clist_set:Nn \l_tmpa_clist {#3}
+    \clist_map_inline:Nn \l_tmpa_clist
+      {
+        \jp@draw@bus {#1} {#2} {##1}
+      }
+  }
+\cs_new_eq:NN \jp@draw@children \jp_draw_children:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\JSPChildren{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\jp@draw@children{#1}{#2}{#3}}}{\jp@draw@children{#1}{#2}{#3}}}
+\NewDocumentCommand\JSPLink{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\jp@draw@bus{#1}{#2}{#3}}}{\jp@draw@bus{#1}{#2}{#3}}}
+\ModelTeXDefineConnectorCommand{\mtjp@corr}{jackson/correspond}{style={jp corr}}
+\def\jp@clabel{}\def\jp@crest{}
+\pgfqkeys{/jackson/corr}{
+  label/.store in=\jp@clabel,
+  .unknown/.code={\modeltex@appendopt\jp@crest{#1}}}
+\NewDocumentCommand\JSPCorrespond{O{} m m}{%
+  \begingroup
+  \def\jp@clabel{}\def\jp@crest{}%
+  \pgfqkeys{/jackson/corr}{#1}%
+  \edef\jp@cdo{\noexpand\mtjp@corr[\unexpanded\expandafter{\jp@crest}]{\unexpanded{#2}}{\unexpanded{#3}}{\unexpanded\expandafter{\jp@clabel}}}%
+  \jp@cdo
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{JSD System Specification (SSD) and Implementation (SID) Nodes}
+% \textbf{Purpose:} Renders rectangular processes (\cs{SSDProcess} with \texttt{type=model\textbar{}function\textbar{}io\textbar{}external}),
+% circular data streams (\cs{SSDStream} with \texttt{merge=rough\textbar{}fixed}), state-vector
+% diamonds (\cs{SSDStateVector}), cylindrical state-vector stores (\cs{SIDDatabase}), and
+% double-bordered schedulers (\cs{SIDScheduler}) over \cs{modeltexMake} and OMG~DD~1.1 shape
+% mappings.
+%    \begin{modeltexmanualcode}
+\def\ssd@ptype{}\def\ssd@smerge{}\def\ssd@nrest{}
+\def\ssd@setptype#1{%
+  \@ifundefined{ssd@pt@#1}%
+    {\PackageError{modeltex-jackson}{Unknown SSDProcess type `#1' (use model, function, io, external)}{}}%
+    {\def\ssd@ptype{#1}}}
+\def\ssd@pt@model{ssd proc model}
+\def\ssd@pt@function{ssd proc function}
+\def\ssd@pt@io{ssd proc io}
+\def\ssd@pt@external{ssd proc external}
+\def\ssd@tag@model{model}
+\def\ssd@tag@function{function}
+\def\ssd@tag@io{I/O}
+\def\ssd@tag@external{external}
+\def\ssd@setmerge#1{%
+  \@ifundefined{ssd@mg@#1}%
+    {\PackageError{modeltex-jackson}{Unknown SSDStream merge `#1' (use rough, fixed)}{}}%
+    {\def\ssd@smerge{#1}}}
+\def\ssd@mg@rough{rough}
+\def\ssd@mg@fixed{fixed}
+\pgfqkeys{/jackson/ssd/node}{
+  type/.code={\ssd@setptype{#1}},
+  merge/.code={\ssd@setmerge{#1}},
+  .unknown/.code={\modeltex@appendopt\ssd@nrest{#1}}}
+\newcommand\ssd@render@process[3]{%
+  \begingroup
+  \def\ssd@ptype{}\def\ssd@smerge{}\def\ssd@nrest{}%
+  \pgfqkeys{/jackson/ssd/node}{#1}%
+  \ifx\ssd@ptype\@empty
+    \def\ssd@pstyle{ssd proc model}%
+    \def\ssd@pbody{#3}%
+  \else
+    \edef\ssd@pstyle{\csname ssd@pt@\ssd@ptype\endcsname}%
+    \def\ssd@pbody{{\tiny\sffamily$\langle\mkern-2mu\langle$\csname ssd@tag@\ssd@ptype\endcsname$\rangle\mkern-2mu\rangle$}\\[-1pt]#3}%
+  \fi
+  \def\ssd@skey{jackson/ssd-process}\modeltex@resolve@shared\ssd@skey\ssd@sh
+  \edef\ssd@opts{\ssd@pstyle
+    \ifx\ssd@sh\@empty\else,\unexpanded\expandafter{\ssd@sh}\fi}%
+  \edef\ssd@uopts{\unexpanded\expandafter{\ssd@nrest}%
+    \ifnum\jp@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \edef\ssd@pdo{\noexpand\modeltexMake{\unexpanded\expandafter{\ssd@opts}}{\unexpanded\expandafter{\ssd@uopts}}{\unexpanded{#2}}{\unexpanded\expandafter{\ssd@pbody}}}%
+  \ssd@pdo
+  \endgroup}
+\newcommand\ssd@render@stream[3]{%
+  \begingroup
+  \def\ssd@ptype{}\def\ssd@smerge{}\def\ssd@nrest{}%
+  \pgfqkeys{/jackson/ssd/node}{#1}%
+  \def\ssd@skey{jackson/ssd-stream}\modeltex@resolve@shared\ssd@skey\ssd@sh
+  \edef\ssd@opts{ssd stream
+    \ifx\ssd@sh\@empty\else,\unexpanded\expandafter{\ssd@sh}\fi}%
+  \edef\ssd@uopts{\unexpanded\expandafter{\ssd@nrest}%
+    \ifnum\jp@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \edef\ssd@sdo{\noexpand\modeltexMake{\unexpanded\expandafter{\ssd@opts}}{\unexpanded\expandafter{\ssd@uopts}}{\unexpanded{#2}}{\unexpanded{#3}}}%
+  \ssd@sdo
+  \ifx\ssd@smerge\@empty\else
+    \node[ssd merge] at ([yshift=-0.8pt]#2.south) {\csname ssd@mg@\ssd@smerge\endcsname};
+  \fi
+  \endgroup}
+\newcommand\ssd@render@simple[5]{% #1=sharedKey, #2=baseStyle, #3=opts, #4=id, #5=label
+  \begingroup
+  \def\ssd@skey{#1}\modeltex@resolve@shared\ssd@skey\ssd@sh
+  \edef\ssd@opts{#2
+    \ifx\ssd@sh\@empty\else,\unexpanded\expandafter{\ssd@sh}\fi}%
+  \edef\ssd@uopts{\unexpanded{#3}%
+    \ifnum\jp@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \edef\ssd@do{\noexpand\modeltexMake{\unexpanded\expandafter{\ssd@opts}}{\unexpanded\expandafter{\ssd@uopts}}{\unexpanded{#4}}{\unexpanded{#5}}}%
+  \ssd@do
+  \endgroup}
+\newcommand\ssd@render@sv[3]{\ssd@render@simple{jackson/ssd-sv}{ssd sv}{#1}{#2}{#3}}
+\newcommand\ssd@render@db[3]{\ssd@render@simple{jackson/sid-db}{sid db}{#1}{#2}{#3}}
+\newcommand\ssd@render@sched[3]{\ssd@render@simple{jackson/sid-sched}{sid sched}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{jackson/ssd-process}{\ssd@render@process}
+\ModelTeXDeclareShapeMapping{jackson/ssd-stream}{\ssd@render@stream}
+\ModelTeXDeclareShapeMapping{jackson/ssd-sv}{\ssd@render@sv}
+\ModelTeXDeclareShapeMapping{jackson/sid-db}{\ssd@render@db}
+\ModelTeXDeclareShapeMapping{jackson/sid-sched}{\ssd@render@sched}
+\NewDocumentCommand\SSDProcess{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ssd@render@process{#1}{#2}{#3}}}{\ssd@render@process{#1}{#2}{#3}}}
+\NewDocumentCommand\SSDStream{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ssd@render@stream{#1}{#2}{#3}}}{\ssd@render@stream{#1}{#2}{#3}}}
+\NewDocumentCommand\SSDStateVector{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ssd@render@sv{#1}{#2}{#3}}}{\ssd@render@sv{#1}{#2}{#3}}}
+\NewDocumentCommand\SIDDatabase{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ssd@render@db{#1}{#2}{#3}}}{\ssd@render@db{#1}{#2}{#3}}}
+\NewDocumentCommand\SIDScheduler{O{} m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ssd@render@sched{#1}{#2}{#3}}}{\ssd@render@sched{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{JSD System Specification Connectors and Rough Merges}
+% \textbf{Purpose:} Renders directed SSD connectors (\cs{SSDConnect}, \cs{SSDStreamLink},
+% \cs{SSDSVLink}) with optional \texttt{multiplicity=src\textbar{}dst\textbar{}both} double perpendicular bars
+% (\texttt{\textbar{}\textbar{}}) and rough-merge fan-ins (\cs{SSDRoughMerge}) via \cs{ModelTeXResolveEndpoint}
+% and \cs{modeltexLink}.
+%    \begin{modeltexmanualcode}
+\def\ssd@cmult{}\def\ssd@crest{}\def\ssd@rmlabel{}
+\def\ssd@mult@src{ssd mult src}
+\def\ssd@mult@dst{ssd mult dst}
+\def\ssd@mult@both{ssd mult both}
+\def\ssd@setmult#1{%
+  \@ifundefined{ssd@mult@#1}%
+    {\PackageError{modeltex-jackson}{Unknown multiplicity `#1' (use src, dst, both)}{}}%
+    {\def\ssd@cmult{#1}}}
+\pgfqkeys{/jackson/ssd/edge}{
+  multiplicity/.code={\ssd@setmult{#1}},
+  .unknown/.code={\modeltex@appendopt\ssd@crest{#1}}}
+\pgfqkeys{/jackson/ssd/merge}{
+  label/.store in=\ssd@rmlabel,
+  .unknown/.code={\modeltex@appendopt\ssd@crest{#1}}}
+\newcommand\ssd@draw@edge[6]{% #1=sharedKey, #2=tikzStyle, #3=opts, #4=src, #5=dst, #6=label
+  \begingroup
+  \modeltexLabelReset
+  \def\ssd@cmult{}\def\ssd@crest{}%
+  \pgfqkeys{/jackson/ssd/edge}{#3}%
+  \ModelTeXResolveEndpoint\ssd@esrc{#4}%
+  \ModelTeXResolveEndpoint\ssd@edst{#5}%
+  \def\ssd@ekey{#1}\modeltex@resolve@shared\ssd@ekey\ssd@eshared
+  \edef\ssd@eopts{route=straight,style={#2}%
+    \ifx\ssd@cmult\@empty\else,\csname ssd@mult@\ssd@cmult\endcsname\fi
+    \ifx\ssd@eshared\@empty\else,\unexpanded\expandafter{\ssd@eshared}\fi
+    \ifnum\jp@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\ssd@crest}}%
+  \edef\ssd@edo{\noexpand\modeltexLink[\unexpanded\expandafter{\ssd@eopts}]%
+    {\unexpanded\expandafter{\ssd@esrc}}{\unexpanded\expandafter{\ssd@edst}}%
+    {\unexpanded{#6}}}%
+  \ssd@edo
+  \endgroup}
+\newcommand\ssd@edge@connect[4]{\ssd@draw@edge{jackson/ssd-connect}{ssd connect}{#1}{#2}{#3}{#4}}
+\newcommand\ssd@edge@stream[4]{\ssd@draw@edge{jackson/ssd-stream-link}{ssd stream link}{#1}{#2}{#3}{#4}}
+\newcommand\ssd@edge@sv[4]{\ssd@draw@edge{jackson/ssd-sv-link}{ssd sv link}{#1}{#2}{#3}{#4}}
+\ModelTeXDeclareEdgeMapping{jackson/ssd-connect}{\ssd@edge@connect}
+\ModelTeXDeclareEdgeMapping{jackson/ssd-stream-link}{\ssd@edge@stream}
+\ModelTeXDeclareEdgeMapping{jackson/ssd-sv-link}{\ssd@edge@sv}
+\NewDocumentCommand\SSDConnect{O{} m m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ssd@edge@connect{#1}{#2}{#3}{#4}}}{\ssd@edge@connect{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\SSDStreamLink{O{} m m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ssd@edge@stream{#1}{#2}{#3}{#4}}}{\ssd@edge@stream{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\SSDSVLink{O{} m m +m}{\ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ssd@edge@sv{#1}{#2}{#3}{#4}}}{\ssd@edge@sv{#1}{#2}{#3}{#4}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ssd_draw_rough_merge:nnn #1#2#3
+  {
+    \group_begin:
+    \tl_set:Nn \ssd@rmlabel {}
+    \tl_set:Nn \ssd@crest {}
+    \pgfqkeys{/jackson/ssd/merge}{#1}
+    \bool_set_true:N \l_tmpa_bool
+    \clist_set:Nn \l_tmpa_clist {#2}
+    \clist_map_inline:Nn \l_tmpa_clist
+      {
+        \bool_if:NTF \l_tmpa_bool
+          {
+            \bool_set_false:N \l_tmpa_bool
+            \use:e {\exp_not:N \ssd@edge@stream {\exp_not:V \ssd@crest} {##1} {\exp_not:n {#3}} {\exp_not:V \ssd@rmlabel}}
+          }
+          {
+            \use:e {\exp_not:N \ssd@edge@stream {\exp_not:V \ssd@crest} {##1} {\exp_not:n {#3}} {}}
+          }
+      }
+    \group_end:
+  }
+\cs_new_eq:NN \ssd@draw@roughmerge \ssd_draw_rough_merge:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\SSDRoughMerge{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ssd@draw@roughmerge{#1}{#2}{#3}}}{\ssd@draw@roughmerge{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-jackson}
+\begin{document}
+% Test 1: v0.1.0 backward compatibility (all legacy commands and default options)
+\begin{jspdiagram}[name=jp-v010-compat]
+  \JSPNode[at={(0,0)},root]{p}{Program}
+  \JSPNode[at={(-3,-2)},op=1]{a}{Init}
+  \JSPIter[at={(0,-2)}]{b}{Loop}
+  \JSPNode[at={(3,-2)},op=3]{c}{End}
+  \JSPSelect[at={(-1.5,-4)},op=2]{s1}{Case A}
+  \JSPNull[at={(1.5,-4)}]{s2}{}
+  \JSPChildren{p}{a,b,c}
+  \JSPChildren{b}{s1,s2}
+  \JSPCorrespond{a}{c}
+\end{jspdiagram}
+\typeout{JACKSON TEST v010-compat passed}
+
+% Test 2: DSD/PSD aliases, backtracking (posit/admit/quit), subtree, cond=, op-pos=, plain, labeled correspond
+\begin{dsddiagram}[name=jp-dsd-labeled]
+  \JSPNode[at={(-2.5,0)},root]{in}{Input}
+  \JSPNode[at={(2.5,0)},root]{out}{Output}
+  \JSPCorrespond[label={1:1}]{in}{out}
+\end{dsddiagram}
+\begin{psddiagram}[name=jp-psd-backtrack]
+  \JSPNode[at={(0,0)},root]{r}{Root}
+  \JSPPosit[at={(-2.8,-2)},op={1,2},op-pos=w]{pos}{Posit}
+  \JSPAdmit[at={(2.8,-2)},op={4,5},op-pos=e]{adm}{Admit}
+  \JSPIter[at={(-4.4,-4)},cond={until EOF}]{it}{Iter}
+  \JSPQuit[at={(-1.2,-4)},cond={C1}]{q1}{}
+  \JSPSubtree[at={(2.8,-4)},op=6,op-pos=se]{sub}{Subtree}
+  \JSPNull[at={(-4.4,-6)},plain]{np}{--}
+  \JSPChildren{r}{pos,adm}
+  \JSPChildren{pos}{it,q1}
+  \JSPLink[cond={C2}]{adm}{sub}
+  \JSPLink{it}{np}
+\end{psddiagram}
+\typeout{JACKSON TEST psd-backtrack passed}
+
+% Test 3: JSD Entity-Structure Diagrams (esddiagram, JSDEntity, JSDAction, shared, marsupial)
+\begin{esddiagram}[name=jp-esd]
+  \JSDEntity[at={(0,0)}]{ent}{BOOK}
+  \JSDAction[at={(-3.2,-2)}]{a1}{Acquire}
+  \JSPIter[at={(0,-2)}]{it}{Loans}
+  \JSDEntity[at={(3.2,-2)},marsupial]{m1}{RESERVATION}
+  \JSDAction[at={(-1.6,-4)},shared,op=1]{a2}{Lend}
+  \JSDAction[at={(1.6,-4)},marsupial]{a3}{Expire}
+  \JSPChildren{ent}{a1,it,m1}
+  \JSPChildren{it}{a2,a3}
+\end{esddiagram}
+\typeout{JACKSON TEST esd passed}
+
+% Test 4: JSD System Specification & Network Diagrams (SSD/SID, multiplicity=src|dst|both, RoughMerge)
+\begin{ssddiagram}[name=jp-ssd]
+  \SSDProcess[at={(-4.5,1.2)},type=external]{pext}{Customer}
+  \SSDProcess[at={(-4.5,-1.2)},type=io]{pio}{Terminal}
+  \SSDStream[at={(-2.0,1.2)}]{s1}{A}
+  \SSDStream[at={(-2.0,-1.2)}]{s2}{B}
+  \SSDStream[at={(0.2,0)},merge=rough]{rm}{M}
+  \SSDProcess[at={(2.8,0)},type=model]{pmod}{ACC-0}
+  \SSDStateVector[at={(2.8,-2.2)}]{sv}{SV}
+  \SSDProcess[at={(6.0,-2.2)},type=function]{pfn}{Balance}
+  \SIDDatabase[at={(6.0,0.4)}]{db}{State DB}
+  \SIDScheduler[at={(6.0,2.2)}]{sch}{Scheduler}
+  \SSDStreamLink{pext}{s1}{}
+  \SSDStreamLink{pio}{s2}{}
+  \SSDRoughMerge[label=merge]{s1,s2}{rm}
+  \SSDStreamLink[multiplicity=dst]{rm}{pmod}{tx}
+  \SSDSVLink[multiplicity=src]{pmod}{sv}{}
+  \SSDSVLink[multiplicity=both]{sv}{pfn}{reads}
+  \SSDConnect[dashed,multiplicity=src]{pmod}{db}{store}
+  \SSDConnect{sch}{db}{dispatch}
+\end{ssddiagram}
+\begin{jsdsnddiagram}[name=jp-snd-alias]
+  \SSDProcess[at={(0,0)},type=model]{m1}{P1}
+  \SSDStream[at={(2.6,0)},merge=fixed]{st}{S}
+  \SSDProcess[at={(5.2,0)},type=function]{m2}{P2}
+  \SSDConnect{m1}{st}{}
+  \SSDConnect{st}{m2}{}
+\end{jsdsnddiagram}
+\typeout{JACKSON TEST ssd passed}
+
+% Test 5: OMG DD 1.1 invalid duplicate ID and unknown endpoints (JSP and SSD/RoughMerge)
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{jspdiagram}[name=jp-invalid-jsp]
+  \JSPNode[at={(0,0)},root]{x}{One}
+  \JSPNode[at={(3,0)}]{x}{Dup}
+  \JSPLink{x}{missing}
+\end{jspdiagram}
+\begin{ssddiagram}[name=jp-invalid-ssd]
+  \SSDProcess[at={(0,0)}]{p1}{P1}
+  \SSDProcess[at={(3,0)}]{p1}{DupP}
+  \SSDRoughMerge{p1,ghost}{missingdst}
+\end{ssddiagram}
+\endgroup
+\typeout{JACKSON TEST invalid passed}
+
+% Test 6: Pure black-and-white monochrome mode across all 4 families
+\begin{psddiagram}[monochrome,name=jp-mono-psd]
+  \JSPNode[at={(0,0)},root]{r}{Batch}
+  \JSPPosit[at={(-2.5,-2)}]{pos}{Posit}
+  \JSPAdmit[at={(2.5,-2)}]{adm}{Admit}
+  \JSPQuit[at={(-2.5,-4)},cond={C1}]{q1}{quit}
+  \JSPSubtree[at={(2.5,-4)}]{sub}{Sub}
+  \JSPChildren{r}{pos,adm}
+  \JSPLink{pos}{q1}
+  \JSPLink{adm}{sub}
+\end{psddiagram}
+\begin{esddiagram}[monochrome,name=jp-mono-esd]
+  \JSDEntity[at={(0,0)}]{e}{ITEM}
+  \JSDAction[at={(-2,-2)},shared]{act1}{Create}
+  \JSDAction[at={(2,-2)},marsupial]{act2}{Hold}
+  \JSPChildren{e}{act1,act2}
+\end{esddiagram}
+\begin{ssddiagram}[monochrome,name=jp-mono-ssd]
+  \SSDProcess[at={(0,0)},type=model]{mp}{MODEL-0}
+  \SSDStream[at={(2.8,0)},merge=rough]{ms}{S}
+  \SSDStateVector[at={(5.4,0)}]{msv}{SV}
+  \SSDProcess[at={(8.2,0)},type=function]{mf}{Fn}
+  \SSDStreamLink[multiplicity=dst]{mp}{ms}{}
+  \SSDSVLink[multiplicity=both]{msv}{mf}{read}
+  \SSDConnect{ms}{msv}{}
+\end{ssddiagram}
+\typeout{JACKSON TEST monochrome passed}
+
+% Test 7: Scoped restyling via \ModelTeXSetStyle + isolation + plain TikZ coexistence
+\begingroup
+\ModelTeXSetStyle{jackson/iter}{fill=teal!20,draw=teal!80!black}
+\ModelTeXSetStyle{jackson/ssd-process}{fill=orange!15,draw=orange!75!black}
+\begin{jspdiagram}[name=jp-restyle-jsp]
+  \JSPIter[at={(0,0)}]{x}{Styled}
+\end{jspdiagram}
+\begin{ssddiagram}[name=jp-restyle-ssd]
+  \SSDProcess[at={(0,0)}]{p}{Styled Proc}
+\end{ssddiagram}
+\endgroup
+\begin{jspdiagram}[name=jp-iso-jsp]
+  \JSPIter[at={(0,0)}]{x}{Isolated}
+\end{jspdiagram}
+\begin{ssddiagram}[name=jp-iso-ssd]
+  \SSDProcess[at={(0,0)}]{p}{Isolated Proc}
+\end{ssddiagram}
+\begin{tikzpicture}\node[draw] (plain) {Plain TikZ};\end{tikzpicture}
+\typeout{JACKSON TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
