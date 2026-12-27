@@ -29,12 +29,12 @@ def main():
                 if src.name in owners and src.read_bytes()!=(styles/src.name).read_bytes():
                     raise RuntimeError(f"Conflicting owners: {src.name}: {owners[src.name]}, {p['slug']}")
                 shutil.copy2(src, styles/src.name);owners[src.name]=p["slug"]
-        env=dict(os.environ,TEXINPUTS="."+os.pathsep+str(styles)+os.pathsep+os.environ.get("TEXINPUTS",""),LUAINPUTS="."+os.pathsep+str(styles)+os.pathsep+os.environ.get("LUAINPUTS",""))
+        env=dict(os.environ,TEXINPUTS="."+os.pathsep+str(styles)+os.pathsep,LUAINPUTS="."+os.pathsep+str(styles)+os.pathsep)
         failures=0
         for p in selected:
             slug=p["slug"]; source=root/p["path"]; work=td/slug
             shutil.copytree(source,work)
-            cmds=[]; result={"extraction":[],"documents":[],"failures":[],"excluded":[]}
+            cmds=[]; result={"extraction":[],"documents":[],"failures":[]}
             def run(file,expected_fail=False,exe=args.engine):
                 command=[exe,"-interaction=nonstopmode","-halt-on-error","-no-shell-escape",file.name]
                 try:
@@ -59,11 +59,6 @@ def main():
                 if "\\documentclass" in txt:docs.append(f)
             if not docs:result["failures"].append("No standalone TeX sources found")
             for f in docs:
-                if slug=="dfd" and f.name in ("ex-gane.tex","ex-yourdon.tex"):
-                    reason="Legacy book wrapper needs author-owned input D:/GitHub/Livros/Diagramas; not a self-contained test"
-                    result["excluded"].append([f.name,reason])
-                    print(f"EXCLUDED {slug}/{f.name}: {reason}",flush=True)
-                    continue
                 negative=bool("negative-" in f.name)
                 ok=run(f,expected_fail=negative)
                 result["documents"].append([f.name,ok])
