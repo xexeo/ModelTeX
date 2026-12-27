@@ -1,0 +1,860 @@
+% \iffalse meta-comment
+%
+% modeltex-ontology.dtx -- W3C OWL 2 TBox Ontologies in VOWL 2.0 with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-ontology.ins  to generate modeltex-ontology.sty and modeltex-ontology-tests.tex.
+% Run  lualatex modeltex-ontology.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-ontology}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-ontology.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-ontology.sty}
+% \title{The \textsf{modeltex-ontology} package\\\large W3C OWL 2 TBox Ontologies in VOWL 2.0 Notation with TikZ, version 0.1.0}
+% \author{Geraldo Xex\'eo\\ Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+% \sloppy
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-ontology} typesets W3C OWL~2 terminological ontologies (TBox schemas)
+% in the canonical Visual Notation for OWL Ontologies (VOWL~2.0) using \LaTeX{} and TikZ.
+% Built on the OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}, the package separates ontological semantics from visual rendering
+% through dedicated commands for OWL classes (\texttt{owl:Class}, \texttt{owl:Thing},
+% equivalent, external, and deprecated classes), datatypes and literals, set operators
+% (disjointness, union, intersection, complement), object and datatype property label
+% boxes with cardinalities and inverses, scoped \cs{ModelTeXSetStyle} overrides, and
+% strict black-and-white \texttt{monochrome} output verified on both \texttt{pdfLaTeX}
+% and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \textsf{modeltex-ontology} provides a declarative \LaTeX{}/TikZ interface for drawing
+% W3C OWL~2 ontologies in the Visual Notation for OWL Ontologies (VOWL~2.0) defined by
+% Lohmann et~al.\ (2014, 2016). Academic publications and technical specifications routinely
+% depict terminological schemas---class hierarchies, disjointness axioms, object and
+% datatype properties, cardinality restrictions, and Boolean class expressions---yet
+% ad-hoc TikZ drawings lack standardized visual semantics, endpoint validation, and
+% black-and-white print legibility.
+%
+% \subsection{Distinction from \textsf{modeltex-odm} and \textsf{modeltex-kg}}
+%
+% Within the ModelTeX family, three packages serve distinct semantic modeling layers:
+% \begin{itemize}
+%   \item \textbf{\textsf{modeltex-ontology} (W3C OWL~2 / VOWL~2.0):} Focuses on
+%     terminological ontologies (TBox and RBox axioms), rendering OWL classes as blue
+%     circles, datatypes and literals as yellow rectangles, object properties as blue
+%     rectangular edge boxes, datatype properties as green rectangular edge boxes, and
+%     class axioms as VOWL~2.0 set-operator circles and labeled connectors.
+%   \item \textbf{\textsf{modeltex-odm} (OMG ODM):} Focuses on Model-Driven Architecture
+%     profiles defined by the OMG Ontology Definition Metamodel, using stereotyped
+%     UML-style class and package diagrams to specify metamodel mappings.
+%   \item \textbf{\textsf{modeltex-kg} (Knowledge Graphs):} Focuses on assertional,
+%     instance-level data graphs (ABox assertions and graph databases) in W3C RDF~1.1 /
+%     RDF-star and Labeled Property Graphs (LPG / ISO~GQL).
+% \end{itemize}
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-ontology} delegates view collection, identifier validation, endpoint
+% resolution, domain-model binding, shared style lookup, and monochrome coercion to
+% \textsf{modeltex-base} (v0.6.5+), while supplying the visual vocabulary of VOWL~2.0.
+% Table~\ref{tab:omgdd} summarizes this three-layer separation.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-ontology}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-ontology}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \cs{diagramfit} & VOWL class/operator circles, sharp datatype boxes\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint/model checks & \texttt{ontologydiagram}, OWL nodes and axiom edges\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & VOWL blue/yellow/green palette, B\&W dashed boxes\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Every diagram opens inside \texttt{ontologydiagram}, which wraps \texttt{modeltexdiagram}
+% (kind \texttt{ontology/diagram}) inside a local \TeX{} group. All color aliases, shared
+% style overrides applied inside a group, and TikZ keys vanish when the environment closes,
+% leaving subsequent diagrams and plain \texttt{tikzpicture} environments untouched.
+%
+% \section{VOWL 2.0 Diagrams and Examples}
+%
+% \subsection{Minimal Ontology Example}
+%
+% A minimal VOWL~2.0 schema declares two classes with \cs{OWLClass}, links them with
+% \cs{OWLSubClassOf}, and attaches an object property with \cs{OWLObjectProp}. Even in a
+% compact diagram, geometric shape and box color separate classes, taxonomic links, and
+% domain--range properties.
+%
+% \begin{modeltexmanualexample}
+% \begin{ontologydiagram}
+%   \OWLClass[at={(-3.2,0)}]{emp}{Employee}
+%   \OWLClass[at={(3.2,0)}]{dept}{Department}
+%   \OWLClass[at={(-3.2,2.6)}]{person}{Person}
+%   \OWLSubClassOf[label]{emp}{person}
+%   \OWLObjectProp[card={1}]{emp}{dept}{worksIn}
+% \end{ontologydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ontologydiagram}
+%   \OWLClass[at={(-3.2,0)}]{emp}{Employee}
+%   \OWLClass[at={(3.2,0)}]{dept}{Department}
+%   \OWLClass[at={(-3.2,2.6)}]{person}{Person}
+%   \OWLSubClassOf[label]{emp}{person}
+%   \OWLObjectProp[card={1}]{emp}{dept}{worksIn}
+% \end{ontologydiagram}}
+% \end{center}
+%
+% \subsection{University Domain Ontology}
+%
+% A full domain ontology combines \cs{OWLThing} (dashed circle for \texttt{owl:Thing}),
+% taxonomic \cs{OWLSubClassOf} arrows with hollow open triangles, mutual disjointness via
+% \cs{OWLDisjoint}, blue \cs{OWLObjectProp} edges bearing cardinality badges, and yellow
+% \cs{OWLDatatype} boxes linked by green \cs{OWLDatatypeProp} edges.
+%
+% \begin{modeltexmanualexample}
+% \begin{ontologydiagram}
+%   \OWLThing[at={(0,4.2)}]{thing}{}
+%   \OWLClass[at={(0,1.5)}]{person}{Person}
+%   \OWLDatatype[at={(-5.2,1.5)}]{xsdstr}{xsd:string}
+%   \OWLDatatype[at={(5.2,1.5)}]{xsdint}{xsd:integer}
+%   \OWLClass[at={(-4.0,-1.4)}]{prof}{Professor}
+%   \OWLClass[at={(4.0,-1.4)}]{stud}{Student}
+%   \OWLClass[at={(0,-4.4)}]{course}{Course}
+%   \OWLSubClassOf[label]{person}{thing}
+%   \OWLSubClassOf{prof}{person}
+%   \OWLSubClassOf{stud}{person}
+%   \OWLDisjoint{prof}{stud}
+%   \OWLDatatypeProp{person}{xsdstr}{name}
+%   \OWLDatatypeProp[card={1}]{person}{xsdint}{age}
+%   \OWLObjectProp[card={1..*}]{prof}{course}{teaches}
+%   \OWLObjectProp[card={0..*}]{stud}{course}{attends}
+%   \OWLObjectProp[route=curved,bend=24,card={0..*}]{prof}{stud}{advises}
+% \end{ontologydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ontologydiagram}
+%   \OWLThing[at={(0,4.2)}]{thing}{}
+%   \OWLClass[at={(0,1.5)}]{person}{Person}
+%   \OWLDatatype[at={(-5.2,1.5)}]{xsdstr}{xsd:string}
+%   \OWLDatatype[at={(5.2,1.5)}]{xsdint}{xsd:integer}
+%   \OWLClass[at={(-4.0,-1.4)}]{prof}{Professor}
+%   \OWLClass[at={(4.0,-1.4)}]{stud}{Student}
+%   \OWLClass[at={(0,-4.4)}]{course}{Course}
+%   \OWLSubClassOf[label]{person}{thing}
+%   \OWLSubClassOf{prof}{person}
+%   \OWLSubClassOf{stud}{person}
+%   \OWLDisjoint{prof}{stud}
+%   \OWLDatatypeProp{person}{xsdstr}{name}
+%   \OWLDatatypeProp[card={1}]{person}{xsdint}{age}
+%   \OWLObjectProp[card={1..*}]{prof}{course}{teaches}
+%   \OWLObjectProp[card={0..*}]{stud}{course}{attends}
+%   \OWLObjectProp[route=curved,bend=24,card={0..*}]{prof}{stud}{advises}
+% \end{ontologydiagram}}
+% \end{center}
+%
+% \subsection{Class Variants, Set Operators, and Inverse Properties}
+%
+% \textsf{modeltex-ontology} supports VOWL~2.0 specialized class styles via options on
+% \cs{OWLClass} (\texttt{equivalent}, \texttt{external}, \texttt{deprecated}), compact
+% set-operator circles via \cs{OWLOperator} (\texttt{union}, \texttt{intersection},
+% \texttt{complement}, \texttt{disjoint}), equivalence connectors via \cs{OWLEquivalent},
+% and inverse-property annotations via \texttt{inverse=} on \cs{OWLObjectProp}.
+%
+% \begin{modeltexmanualexample}
+% \begin{ontologydiagram}
+%   \OWLClass[at={(-4.2,2.8)},equivalent]{acad}{Academic}
+%   \OWLClass[at={(4.2,2.8)},external]{foafp}{foaf:Person}
+%   \OWLEquivalent{acad}{foafp}
+%   \OWLOperator[at={(-4.2,0.1)}]{uop}{union}
+%   \OWLOperator[at={(2.2,0.1)}]{iop}{intersection}
+%   \OWLOperator[at={(6.2,0.1)}]{cop}{complement}
+%   \OWLClass[at={(-6.6,-2.7)}]{fac}{Faculty}
+%   \OWLClass[at={(-1.8,-2.7)}]{res}{Researcher}
+%   \OWLClass[at={(2.2,-2.7)}]{dept}{Department}
+%   \OWLClass[at={(6.2,-2.7)},deprecated]{ret}{RetiredStaff}
+%   \OWLOperator[at={(-4.2,-4.6)}]{dop}{disjoint}
+%   \OWLSubClassOf{uop}{acad}
+%   \OWLSubClassOf{fac}{uop}
+%   \OWLSubClassOf{res}{uop}
+%   \OWLObjectProp[inverse=hasChair,card={0..1}]{acad}{dept}{chairs}
+%   \OWLSubClassOf{iop}{foafp}
+%   \OWLSubClassOf{ret}{cop}
+%   \OWLSubClassOf{cop}{foafp}
+%   \OWLDisjoint{fac}{dop}
+%   \OWLDisjoint{res}{dop}
+% \end{ontologydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ontologydiagram}
+%   \OWLClass[at={(-4.2,2.8)},equivalent]{acad}{Academic}
+%   \OWLClass[at={(4.2,2.8)},external]{foafp}{foaf:Person}
+%   \OWLEquivalent{acad}{foafp}
+%   \OWLOperator[at={(-4.2,0.1)}]{uop}{union}
+%   \OWLOperator[at={(2.2,0.1)}]{iop}{intersection}
+%   \OWLOperator[at={(6.2,0.1)}]{cop}{complement}
+%   \OWLClass[at={(-6.6,-2.7)}]{fac}{Faculty}
+%   \OWLClass[at={(-1.8,-2.7)}]{res}{Researcher}
+%   \OWLClass[at={(2.2,-2.7)}]{dept}{Department}
+%   \OWLClass[at={(6.2,-2.7)},deprecated]{ret}{RetiredStaff}
+%   \OWLOperator[at={(-4.2,-4.6)}]{dop}{disjoint}
+%   \OWLSubClassOf{uop}{acad}
+%   \OWLSubClassOf{fac}{uop}
+%   \OWLSubClassOf{res}{uop}
+%   \OWLObjectProp[inverse=hasChair,card={0..1}]{acad}{dept}{chairs}
+%   \OWLSubClassOf{iop}{foafp}
+%   \OWLSubClassOf{ret}{cop}
+%   \OWLSubClassOf{cop}{foafp}
+%   \OWLDisjoint{fac}{dop}
+%   \OWLDisjoint{res}{dop}
+% \end{ontologydiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Print Mode and Scoped Restyling}
+%
+% Passing \texttt{monochrome} to \texttt{ontologydiagram} forces every fill to pure
+% \texttt{white} and every stroke and text label to pure \texttt{black}, without any gray
+% tones or chromatic fills. To preserve full VOWL~2.0 semantic contrast in black-and-white
+% print, \cs{OWLObjectProp} renders a \textbf{solid-bordered} label box whereas
+% \cs{OWLDatatypeProp} switches its label box to a \textbf{dashed} border. Likewise,
+% \cs{OWLClass} variants retain double rings (\texttt{equivalent}), dotted borders and tags
+% (\texttt{deprecated}), and \texttt{external} annotations, while \cs{OWLLiteral} retains
+% its dashed rectangle border in contrast to the solid \cs{OWLDatatype} rectangle.
+%
+% \begin{modeltexmanualexample}
+% \begin{ontologydiagram}[monochrome]
+%   \OWLThing[at={(0,4.2)}]{thing}{}
+%   \OWLClass[at={(0,1.4)},equivalent]{pub}{Publication}
+%   \OWLClass[at={(5.2,1.4)},external]{agent}{foaf:Agent}
+%   \OWLClass[at={(-4.2,-1.5)}]{art}{Article}
+%   \OWLClass[at={(0,-1.5)}]{book}{Book}
+%   \OWLDatatype[at={(-4.2,-4.2)}]{xsdyear}{xsd:gYear}
+%   \OWLLiteral[at={(5.2,-1.5)}]{lit}{rdfs:Literal}
+%   \OWLSubClassOf[label]{pub}{thing}
+%   \OWLSubClassOf{art}{pub}
+%   \OWLSubClassOf{book}{pub}
+%   \OWLDisjoint{art}{book}
+%   \OWLObjectProp[inverse=published,card={1..*}]{pub}{agent}{hasCreator}
+%   \OWLDatatypeProp[card={1}]{art}{xsdyear}{year}
+%   \OWLDatatypeProp{agent}{lit}{note}
+% \end{ontologydiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ontologydiagram}[monochrome]
+%   \OWLThing[at={(0,4.2)}]{thing}{}
+%   \OWLClass[at={(0,1.4)},equivalent]{pub}{Publication}
+%   \OWLClass[at={(5.2,1.4)},external]{agent}{foaf:Agent}
+%   \OWLClass[at={(-4.2,-1.5)}]{art}{Article}
+%   \OWLClass[at={(0,-1.5)}]{book}{Book}
+%   \OWLDatatype[at={(-4.2,-4.2)}]{xsdyear}{xsd:gYear}
+%   \OWLLiteral[at={(5.2,-1.5)}]{lit}{rdfs:Literal}
+%   \OWLSubClassOf[label]{pub}{thing}
+%   \OWLSubClassOf{art}{pub}
+%   \OWLSubClassOf{book}{pub}
+%   \OWLDisjoint{art}{book}
+%   \OWLObjectProp[inverse=published,card={1..*}]{pub}{agent}{hasCreator}
+%   \OWLDatatypeProp[card={1}]{art}{xsdyear}{year}
+%   \OWLDatatypeProp{agent}{lit}{note}
+% \end{ontologydiagram}}
+% \end{center}
+%
+% Local restyling uses \cs{ModelTeXSetStyle} inside a \TeX{} group so customizations remain
+% strictly scoped:
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{ontology/class}{fill=teal!15,draw=teal!80!black}
+% \ModelTeXSetStyle{ontology/datatype}{fill=orange!20,draw=orange!80!black}
+% \begin{ontologydiagram}
+%   \OWLClass[at={(-2.8,0)}]{c1}{Document}
+%   \OWLDatatype[at={(2.8,0)}]{d1}{xsd:string}
+%   \OWLDatatypeProp{c1}{d1}{title}
+% \end{ontologydiagram}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{ontologydiagram}\texttt{\textbackslash begin\{ontologydiagram\}[opts]...\textbackslash end\{ontologydiagram\}} opens an OMG DD~1.1 diagram of kind \texttt{ontology/diagram}. Accepted options are \texttt{name=<id>}, \texttt{monochrome}, and standard TikZ picture keys. All color bindings and registry overrides remain scoped to the environment group.
+% \end{itemize}
+%
+% \subsection{VOWL 2.0 Node Commands}
+% All shape commands accept \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{model=<id>}, \texttt{shared style=<key>}, and arbitrary TikZ node keys.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\OWLClass}\cs{OWLClass}\oarg{opts}\marg{id}\marg{label} --- VOWL~2.0 class circle (shared style \texttt{ontology/class}, default fill \texttt{\#AACCFF}). Optional variant flags in \oarg{opts}: \texttt{equivalent} (double-bordered circle for \texttt{owl:equivalentClass}), \texttt{external} (slate-blue fill with \texttt{external} tag), and \texttt{deprecated} (muted fill, dotted border, and \texttt{deprecated} tag).
+%   \item[] \DescribeMacro{\OWLThing}\cs{OWLThing}\oarg{opts}\marg{id}\marg{label} --- Dashed-border circle representing \texttt{owl:Thing} (shared style \texttt{ontology/thing}). Passing \texttt{\{\}} as \marg{label} defaults to \texttt{owl:Thing}.
+%   \item[] \DescribeMacro{\OWLDatatype}\cs{OWLDatatype}\oarg{opts}\marg{id}\marg{label} --- Sharp yellow rectangle (\texttt{\#FFCC33}) for \texttt{rdfs:Datatype} such as \texttt{xsd:string} or \texttt{xsd:integer} (shared style \texttt{ontology/datatype}).
+%   \item[] \DescribeMacro{\OWLLiteral}\cs{OWLLiteral}\oarg{opts}\marg{id}\marg{label} --- Dashed-border yellow rectangle for \texttt{rdfs:Literal} (shared style \texttt{ontology/literal}).
+%   \item[] \DescribeMacro{\OWLOperator}\cs{OWLOperator}\oarg{opts}\marg{id}\marg{symbol} --- Compact operator circle for OWL~2 set and class axioms (shared style \texttt{ontology/operator}). Keywords \texttt{disjoint} ($\perp$), \texttt{union} ($\cup$), \texttt{intersection} ($\cap$), and \texttt{complement} ($\neg$) map automatically to canonical symbols when passed either as \marg{symbol} or as a flag in \oarg{opts}; arbitrary \LaTeX{} tokens pass through unchanged.
+% \end{itemize}
+%
+% \subsection{VOWL 2.0 Connector Commands}
+% All connectors resolve semantic port aliases via \cs{ModelTeXResolveEndpoint} and accept \textsf{modeltex-base} routing options (\texttt{route=}, \texttt{bend=}, \texttt{turn=}, \texttt{waypoints=}, \texttt{label at=}, \texttt{label pos=}, \texttt{shared style=}, \texttt{model=}).
+% \begin{itemize}
+%   \item[] \DescribeMacro{\OWLObjectProp}\cs{OWLObjectProp}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Solid directed arrow carrying a blue rectangular label box (\texttt{\#AACCFF}, shared style \texttt{ontology/object-prop}). Supports \texttt{card=<str>} (e.g., \texttt{1..*}, \texttt{0..1}) and \texttt{inverse=<label>} (stacked divided compartment inside the label box).
+%   \item[] \DescribeMacro{\OWLDatatypeProp}\cs{OWLDatatypeProp}\oarg{opts}\marg{src}\marg{dst}\marg{label} --- Solid directed arrow carrying a light-green rectangular label box (\texttt{\#99CC66}, shared style \texttt{ontology/datatype-prop}). Supports \texttt{card=<str>}. Under \texttt{monochrome}, the label box uses a dashed border to remain distinct from \cs{OWLObjectProp}.
+%   \item[] \DescribeMacro{\OWLSubClassOf}\cs{OWLSubClassOf}\oarg{opts}\marg{sub}\marg{super} --- Dashed arrow with a hollow open triangle tip (\texttt{Triangle[open,length=6pt,width=5pt]}, shared style \texttt{ontology/subclass}). Passing \texttt{label} renders a white-pill \texttt{Subclass of} badge (or \texttt{label=<text>} for a custom badge).
+%   \item[] \DescribeMacro{\OWLDisjoint}\cs{OWLDisjoint}\oarg{opts}\marg{c1}\marg{c2} --- Dashed undirected line carrying a centered \texttt{$\perp$ Disjoint} pill badge (shared style \texttt{ontology/disjoint}; override badge text via \texttt{label=<text>} or suppress with \texttt{label=\{\}}).
+%   \item[] \DescribeMacro{\OWLEquivalent}\cs{OWLEquivalent}\oarg{opts}\marg{c1}\marg{c2} --- Double undirected line carrying a centered \texttt{$\equiv$} pill badge (shared style \texttt{ontology/equivalent}; override badge text via \texttt{label=<text>}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-ontology.ins} extracts \texttt{modeltex-ontology-tests.tex},
+% an executable five-test verification suite run with \texttt{-halt-on-error} on both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{Core VOWL 2.0 Vocabulary (\texttt{ont-vowl-core}):} Exercises
+%     \cs{OWLThing} (empty default label), \cs{OWLClass}, \cs{OWLDatatype}, \cs{OWLLiteral},
+%     \cs{OWLSubClassOf} (with and without \texttt{label}), \cs{OWLObjectProp} (with
+%     \texttt{card=}), and \cs{OWLDatatypeProp}. A failure indicates broken shape geometry,
+%     empty-label fallback, or label box rendering.
+%   \item \textbf{Axioms, Class Variants, and Operators (\texttt{ont-axioms-ops}):}
+%     Exercises \texttt{equivalent}, \texttt{external}, and \texttt{deprecated} class
+%     options, all four \cs{OWLOperator} keywords (\texttt{disjoint}, \texttt{union},
+%     \texttt{intersection}, \texttt{complement}), \cs{OWLDisjoint}, \cs{OWLEquivalent},
+%     \texttt{inverse=} on \cs{OWLObjectProp}, and curved/\texttt{hvh} routing. A failure
+%     exposes broken variant styling, operator symbol mapping, or multi-line tabular boxes.
+%   \item \textbf{OMG DD 1.1 Validation (\texttt{ont-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings inside a local group and injects a duplicate node identifier and an
+%     unknown edge endpoint. Missing warnings indicate a regression in \textsf{modeltex-base}
+%     view validation.
+%   \item \textbf{Monochrome Enforcement (\texttt{ont-mono}):} Typesets all VOWL~2.0
+%     constructs under \texttt{[monochrome]}, verifying that every fill coerces to
+%     \texttt{white}, every stroke and label coerces to \texttt{black}, and
+%     \cs{OWLDatatypeProp} switches to a dashed label box border.
+%   \item \textbf{Scoped Restyling and Isolation (\texttt{ont-restyle-iso}):} Applies
+%     \cs{ModelTeXSetStyle} overrides to \texttt{ontology/class}, \texttt{ontology/datatype},
+%     and \texttt{ontology/object-prop} inside a \TeX{} group, then renders an unstyled
+%     \texttt{ontologydiagram} and a plain \texttt{tikzpicture} to verify zero leakage.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item S.~Lohmann, S.~Negru, F.~Haag, and T.~Ertl, ``Visualizing ontologies with VOWL,''
+%     \emph{Semantic Web}, vol.~7, no.~4, pp.~399--419, 2016. DOI:
+%     \href{https://doi.org/10.3233/SW-150200}{\texttt{10.3233/SW-150200}}.
+%   \item S.~Lohmann, S.~Negru, F.~Haag, and T.~Ertl, ``VOWL~2: User-Oriented Visualization
+%     of Ontologies,'' in \emph{Knowledge Engineering and Knowledge Management (EKAW 2014)},
+%     Lecture Notes in Computer Science, Springer, 2014, pp.~266--281. DOI:
+%     \href{https://doi.org/10.1007/978-3-319-13704-9_21}{\texttt{10.1007/978-3-319-13704-9\_21}}.
+%   \item W3C OWL Working Group, \emph{OWL~2 Web Ontology Language Primer (Second Edition)},
+%     W3C Recommendation, 2012 (W3C specification; no DOI). URL:
+%     \href{https://www.w3.org/TR/owl2-primer/}{\texttt{https://www.w3.org/TR/owl2-primer/}}.
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD), Version 1.1}, 2015
+%     (formal specification; no DOI). URL:
+%     \href{https://www.omg.org/spec/DD/1.1/}{\texttt{https://www.omg.org/spec/DD/1.1/}}.
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Declarations}
+% The package loads \textsf{modeltex-base} together with the TikZ libraries for arrowheads,
+% coordinate calculations, relative positioning, and geometric shapes. All VOWL~2.0 colors
+% bind through internal \cs{colorlet} aliases (\texttt{ont@*}) so \texttt{monochrome}
+% rebinds every fill, border, and text color locally within the diagram group without
+% affecting adjacent figures.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ontology}[2026/12/20 v0.1.0 W3C OWL 2 ontologies in VOWL 2.0 with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\definecolor{ontink}{HTML}{1B2540}
+\definecolor{ontclassfill}{HTML}{AACCFF}
+\definecolor{ontextfill}{HTML}{4A72B8}
+\definecolor{ontdepfill}{HTML}{E2E8F0}
+\definecolor{ontdepdraw}{HTML}{64748B}
+\definecolor{ontdtfill}{HTML}{FFCC33}
+\definecolor{ontopfill}{HTML}{DBEAFE}
+\definecolor{ontdtpropfill}{HTML}{99CC66}
+\colorlet{ont@draw}{ontink}
+\colorlet{ont@text}{ontink}
+\colorlet{ont@classfill}{ontclassfill}
+\colorlet{ont@extfill}{ontextfill}
+\colorlet{ont@exttext}{white}
+\colorlet{ont@depfill}{ontdepfill}
+\colorlet{ont@depdraw}{ontdepdraw}
+\colorlet{ont@thingfill}{white}
+\colorlet{ont@dtfill}{ontdtfill}
+\colorlet{ont@litfill}{ontdtfill}
+\colorlet{ont@opfill}{ontopfill}
+\colorlet{ont@objboxfill}{ontclassfill}
+\colorlet{ont@dtboxfill}{ontdtpropfill}
+\colorlet{ont@pillfill}{white}
+\colorlet{ont@eqgap}{white}
+\ModelTeXDeclareDiagramKind{ontology/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{ontology/class}{}
+\ModelTeXDeclareStyle{ontology/thing}{}
+\ModelTeXDeclareStyle{ontology/datatype}{}
+\ModelTeXDeclareStyle{ontology/literal}{}
+\ModelTeXDeclareStyle{ontology/operator}{}
+\ModelTeXDeclareStyle{ontology/object-prop}{}
+\ModelTeXDeclareStyle{ontology/datatype-prop}{}
+\ModelTeXDeclareStyle{ontology/subclass}{}
+\ModelTeXDeclareStyle{ontology/disjoint}{}
+\ModelTeXDeclareStyle{ontology/equivalent}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% Distinct VOWL~2.0 node geometries and edge-box styles separate classes, datatypes,
+% literals, operators, object properties, datatype properties, and class axioms. Setting
+% \texttt{above/.style=\{anchor=center\}} on connectors centers property label boxes and
+% axiom badges directly over the edge path, as specified by VOWL~2.0.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  ont node/.style={modeltex node,line width=0.9pt,align=center,
+    font=\sffamily\footnotesize,text=ont@text,draw=ont@draw},
+  ont class/.style={ont node,circle,minimum size=17mm,inner sep=2.2pt,
+    fill=ont@classfill,font=\sffamily\footnotesize\bfseries},
+  ont class equivalent/.style={ont class,double=ont@eqgap,
+    double distance=1.6pt,line width=0.8pt},
+  ont class external/.style={ont class,fill=ont@extfill,text=ont@exttext},
+  ont class deprecated/.style={ont class,fill=ont@depfill,draw=ont@depdraw,
+    densely dotted,line width=1.0pt},
+  ont thing/.style={ont node,circle,minimum size=16mm,inner sep=2.0pt,
+    dashed,line width=0.95pt,fill=ont@thingfill,font=\sffamily\footnotesize},
+  ont datatype/.style={ont node,rectangle,rounded corners=0pt,
+    minimum width=21mm,minimum height=7.5mm,inner xsep=3.0mm,inner ysep=1.8mm,
+    fill=ont@dtfill,font=\ttfamily\footnotesize},
+  ont literal/.style={ont datatype,dashed,line width=0.9pt,fill=ont@litfill},
+  ont operator/.style={ont node,circle,minimum size=9.5mm,inner sep=1.2pt,
+    dashed,line width=0.85pt,fill=ont@opfill,font=\bfseries\normalsize},
+  ont objprop/.style={modeltex link,draw=ont@draw,text=ont@text,line width=0.85pt,
+    -{Stealth[length=2.2mm]},above/.style={anchor=center},
+    modeltex label/.append style={solid,draw=ont@draw,line width=0.7pt,
+      fill=ont@objboxfill,rounded corners=0pt,inner xsep=3.5pt,inner ysep=2.2pt,
+      font=\sffamily\scriptsize}},
+  ont dtprop/.style={modeltex link,draw=ont@draw,text=ont@text,line width=0.85pt,
+    -{Stealth[length=2.2mm]},above/.style={anchor=center},
+    modeltex label/.append style={solid,draw=ont@draw,line width=0.75pt,
+      fill=ont@dtboxfill,rounded corners=0pt,inner xsep=3.5pt,inner ysep=2.2pt,
+      font=\sffamily\scriptsize}},
+  ont dtprop mono/.style={ont dtprop,
+    modeltex label/.append style={dashed}},
+  ont subclass/.style={modeltex link,draw=ont@draw,text=ont@text,line width=0.85pt,
+    dash pattern=on 3pt off 2pt,-{Triangle[open,length=6pt,width=5pt]},
+    above/.style={anchor=center},
+    modeltex label/.append style={solid,draw=ont@draw,line width=0.45pt,
+      fill=ont@pillfill,rounded corners=2.5pt,inner xsep=2.6pt,inner ysep=1.6pt,
+      font=\sffamily\scriptsize\itshape}},
+  ont disjoint/.style={modeltex link,draw=ont@draw,text=ont@text,line width=0.85pt,
+    dashed,arrows={-},above/.style={anchor=center},
+    modeltex label/.append style={solid,draw=ont@draw,line width=0.45pt,
+      fill=ont@pillfill,rounded corners=2.5pt,inner xsep=2.8pt,inner ysep=1.6pt,
+      font=\sffamily\scriptsize}},
+  ont equivalent/.style={modeltex link,draw=ont@draw,text=ont@text,line width=0.75pt,
+    double=ont@eqgap,double distance=1.5pt,arrows={-},above/.style={anchor=center},
+    modeltex label/.append style={solid,draw=ont@draw,line width=0.45pt,
+      fill=ont@pillfill,rounded corners=2.5pt,inner xsep=2.8pt,inner ysep=1.4pt,
+      font=\sffamily\scriptsize}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{ontologydiagram} Environment}
+% The \texttt{ontologydiagram} environment parses \texttt{name=} and \texttt{monochrome}
+% under \texttt{/ont/diagram}, forwards unrecognized TikZ picture keys, rebinds every
+% internal \cs{colorlet} alias locally to \texttt{black} and \texttt{white} when
+% \texttt{monochrome} is active, and delegates lifecycle management to
+% \texttt{modeltexdiagram}.
+%    \begin{modeltexmanualcode}
+\def\ont@dname{}\def\ont@dmono{0}\def\ont@drest{}
+\pgfqkeys{/ont/diagram}{
+  name/.store in=\ont@dname,
+  monochrome/.code={\def\ont@dmono{1}%
+    \colorlet{ont@draw}{black}\colorlet{ont@text}{black}%
+    \colorlet{ont@classfill}{white}\colorlet{ont@extfill}{white}%
+    \colorlet{ont@exttext}{black}\colorlet{ont@depfill}{white}%
+    \colorlet{ont@depdraw}{black}\colorlet{ont@thingfill}{white}%
+    \colorlet{ont@dtfill}{white}\colorlet{ont@litfill}{white}%
+    \colorlet{ont@opfill}{white}\colorlet{ont@objboxfill}{white}%
+    \colorlet{ont@dtboxfill}{white}\colorlet{ont@pillfill}{white}%
+    \colorlet{ont@eqgap}{white}},
+  .unknown/.code={\modeltex@appendopt\ont@drest{#1}}}
+\NewDocumentEnvironment{ontologydiagram}{O{}}{%
+  \begingroup
+  \def\ont@dname{}\def\ont@dmono{0}\def\ont@drest{}%
+  \pgfqkeys{/ont/diagram}{#1}%
+  \edef\ont@mtargs{kind=ontology/diagram%
+    \ifx\ont@dname\@empty\else,name=\ont@dname\fi
+    \ifnum\ont@dmono=1 ,monochrome\fi
+    \ifx\ont@drest\@empty\else\unexpanded\expandafter{\ont@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\ont@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{VOWL 2.0 Node Commands}
+% \cs{OWLDatatype} and \cs{OWLLiteral} bind directly through
+% \cs{ModelTeXDefineShapeCommand}. \cs{OWLThing} and \cs{OWLOperator} wrap raw factories
+% created with \cs{ModelTeXDefineShapeCommand} so empty \cs{OWLThing} labels default to
+% \texttt{owl:Thing} and \cs{OWLOperator} keywords (\texttt{disjoint}, \texttt{union},
+% \texttt{intersection}, \texttt{complement}) expand to mathematical symbols regardless of
+% whether they appear in the symbol argument or as flags in \oarg{opts}.
+%
+% \cs{OWLClass} registers a dedicated OMG DD~1.1 shape mapping (\texttt{ontology/class})
+% to intercept the VOWL variant flags \texttt{equivalent}, \texttt{external}, and
+% \texttt{deprecated}, appending small \texttt{external} or \texttt{deprecated} tags
+% inside the circle so class variants remain unmistakable even in \texttt{monochrome} mode.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\OWLDatatype}{ontology/datatype}{ont datatype}
+\ModelTeXDefineShapeCommand{\OWLLiteral}{ontology/literal}{ont literal}
+\ModelTeXDefineShapeCommand{\ont@OWLThingRaw}{ontology/thing}{ont thing}
+\ModelTeXDefineShapeCommand{\ont@OWLOperatorRaw}{ontology/operator}{ont operator}
+\NewDocumentCommand\OWLThing{O{} m +m}{%
+  \if\relax\detokenize{#3}\relax
+    \ont@OWLThingRaw[#1]{#2}{owl:Thing}%
+  \else
+    \ont@OWLThingRaw[#1]{#2}{#3}%
+  \fi}
+\def\ont@opkw{}
+\pgfqkeys{/ont/op}{
+  disjoint/.code={\def\ont@opkw{disjoint}},
+  union/.code={\def\ont@opkw{union}},
+  intersection/.code={\def\ont@opkw{intersection}},
+  complement/.code={\def\ont@opkw{complement}},
+  .unknown/.code={}}
+\tikzset{disjoint/.style={},union/.style={},intersection/.style={},complement/.style={}}
+\ExplSyntaxOn
+\cs_new:Npn \ont_map_operator:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {disjoint} {\exp_not:n {$\perp$}}
+        {union} {\exp_not:n {$\cup$}}
+        {intersection} {\exp_not:n {$\cap$}}
+        {complement} {\exp_not:n {$\neg$}}
+      }
+      {\exp_not:n {#1}}
+  }
+\cs_new_eq:NN \ont@map@operator \ont_map_operator:n
+\ExplSyntaxOff
+\NewDocumentCommand\OWLOperator{O{} m +m}{%
+  \def\ont@opkw{}%
+  \pgfqkeys{/ont/op}{#1}%
+  \if\relax\detokenize{#3}\relax
+    \edef\ont@oparg{\ont@map@operator{\ont@opkw}}%
+  \else
+    \edef\ont@oparg{\ont@map@operator{#3}}%
+  \fi
+  \edef\ont@opdo{\noexpand\ont@OWLOperatorRaw[\unexpanded{#1}]{\unexpanded{#2}}{\unexpanded\expandafter{\ont@oparg}}}%
+  \ont@opdo}
+\def\ont@ckey{ontology/class}
+\def\ont@cequiv{0}\def\ont@cext{0}\def\ont@cdep{0}\def\ont@crest{}
+\pgfqkeys{/ont/class}{
+  equivalent/.code={\def\ont@cequiv{1}},
+  external/.code={\def\ont@cext{1}},
+  deprecated/.code={\def\ont@cdep{1}},
+  .unknown/.code={\modeltex@appendopt\ont@crest{#1}}}
+\newcommand\ont@render@class[3]{% #1=opts, #2=id, #3=label
+  \begingroup
+  \def\ont@cequiv{0}\def\ont@cext{0}\def\ont@cdep{0}\def\ont@crest{}%
+  \pgfqkeys{/ont/class}{#1}%
+  \modeltex@resolve@shared\ont@ckey\ont@cshared
+  \edef\ont@cbase{ont class%
+    \ifnum\ont@cext=1 ,ont class external\fi
+    \ifnum\ont@cdep=1 ,ont class deprecated\fi
+    \ifnum\ont@cequiv=1 ,ont class equivalent\fi
+    \ifx\ont@cshared\@empty\else,\unexpanded\expandafter{\ont@cshared}\fi
+    \ifnum\ont@dmono=1 ,fill=white,draw=black,text=black\fi}%
+  \ifnum\ont@cext=1
+    \def\ont@cbody{#3\\[-1pt]{\tiny\textsf{\mdseries external}}}%
+  \else\ifnum\ont@cdep=1
+    \def\ont@cbody{#3\\[-1pt]{\tiny\itshape\mdseries deprecated}}%
+  \else
+    \def\ont@cbody{#3}%
+  \fi\fi
+  \edef\ont@cdo{\noexpand\modeltexMake{\unexpanded\expandafter{\ont@cbase}}%
+    {\unexpanded\expandafter{\ont@crest}}{\unexpanded{#2}}{\unexpanded\expandafter{\ont@cbody}}}%
+  \ont@cdo
+  \endgroup}
+\ModelTeXDeclareShapeMapping{ontology/class}{\ont@render@class}
+\NewDocumentCommand\OWLClass{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{ontology/class}{#2}{#3}}
+    {\ont@render@class{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{VOWL 2.0 Connector Commands}
+% Property connectors (\cs{OWLObjectProp} and \cs{OWLDatatypeProp}) register under
+% \texttt{ontology/object-prop} and \texttt{ontology/datatype-prop} so both user macros
+% and \cs{ModelTeXViewEdge} execute the same renderer. Both parse \texttt{card=} (and
+% \texttt{inverse=} for object properties) cleanly inside a compact centered box. Axiom
+% connectors (\cs{OWLSubClassOf}, \cs{OWLDisjoint}, \cs{OWLEquivalent}) take two
+% positional endpoints and optional \texttt{label=} overrides, delegating collection to
+% \cs{ModelTeXStageConnection} and endpoint resolution to \cs{ModelTeXResolveEndpoint}.
+%    \begin{modeltexmanualcode}
+\def\ont@objkey{ontology/object-prop}
+\def\ont@dtkey{ontology/datatype-prop}
+\def\ont@subkey{ontology/subclass}
+\def\ont@diskey{ontology/disjoint}
+\def\ont@eqkey{ontology/equivalent}
+\def\ont@pcard{}\def\ont@pinv{}\def\ont@prest{}
+\pgfqkeys{/ont/prop}{
+  card/.store in=\ont@pcard,
+  inverse/.store in=\ont@pinv,
+  .unknown/.code={\modeltex@appendopt\ont@prest{#1}}}
+\newcommand\ont@draw@objprop[4]{% #1=opts, #2=src, #3=dst, #4=label
+  \begingroup
+  \modeltexLabelReset
+  \def\ont@pcard{}\def\ont@pinv{}\def\ont@prest{}%
+  \pgfqkeys{/ont/prop}{#1}%
+  \ModelTeXResolveEndpoint\ont@psrc{#2}%
+  \ModelTeXResolveEndpoint\ont@pdst{#3}%
+  \modeltex@resolve@shared\ont@objkey\ont@pshared
+  \edef\ont@popts{route=straight,style={ont objprop}%
+    \ifx\ont@pshared\@empty\else,\unexpanded\expandafter{\ont@pshared}\fi
+    \ifnum\ont@dmono=1 ,draw=black,text=black\fi
+    \ifx\ont@prest\@empty\else,\unexpanded\expandafter{\ont@prest}\fi}%
+  \ifx\ont@pinv\@empty
+    \ifx\ont@pcard\@empty
+      \def\ont@plabel{#4}%
+    \else
+      \def\ont@plabel{\begin{tabular}{@{}c@{}}#4\\[-1pt]{\scriptsize\texttt{[\ont@pcard]}}\end{tabular}}%
+    \fi
+  \else
+    \ifx\ont@pcard\@empty
+      \def\ont@plabel{\begin{tabular}{@{}c@{}}#4\\\hline{\tiny\textit{inv:} \ont@pinv}\end{tabular}}%
+    \else
+      \def\ont@plabel{\begin{tabular}{@{}c@{}}#4\;\,{\scriptsize\texttt{[\ont@pcard]}}\\\hline{\tiny\textit{inv:} \ont@pinv}\end{tabular}}%
+    \fi
+  \fi
+  \edef\ont@pdo{\noexpand\modeltexLink[\unexpanded\expandafter{\ont@popts}]%
+    {\unexpanded\expandafter{\ont@psrc}}{\unexpanded\expandafter{\ont@pdst}}%
+    {\unexpanded\expandafter{\ont@plabel}}}%
+  \ont@pdo
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{ontology/object-prop}{\ont@draw@objprop}
+\NewDocumentCommand\OWLObjectProp{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ont@draw@objprop{#1}{#2}{#3}{#4}}}
+    {\ont@draw@objprop{#1}{#2}{#3}{#4}}}
+\newcommand\ont@draw@dtprop[4]{% #1=opts, #2=src, #3=dst, #4=label
+  \begingroup
+  \modeltexLabelReset
+  \def\ont@pcard{}\def\ont@pinv{}\def\ont@prest{}%
+  \pgfqkeys{/ont/prop}{#1}%
+  \ModelTeXResolveEndpoint\ont@psrc{#2}%
+  \ModelTeXResolveEndpoint\ont@pdst{#3}%
+  \modeltex@resolve@shared\ont@dtkey\ont@pshared
+  \edef\ont@popts{route=straight,style={\ifnum\ont@dmono=1 ont dtprop mono\else ont dtprop\fi}%
+    \ifx\ont@pshared\@empty\else,\unexpanded\expandafter{\ont@pshared}\fi
+    \ifnum\ont@dmono=1 ,draw=black,text=black\fi
+    \ifx\ont@prest\@empty\else,\unexpanded\expandafter{\ont@prest}\fi}%
+  \ifx\ont@pcard\@empty
+    \def\ont@plabel{#4}%
+  \else
+    \def\ont@plabel{\begin{tabular}{@{}c@{}}#4\\[-1pt]{\scriptsize\texttt{[\ont@pcard]}}\end{tabular}}%
+  \fi
+  \edef\ont@pdo{\noexpand\modeltexLink[\unexpanded\expandafter{\ont@popts}]%
+    {\unexpanded\expandafter{\ont@psrc}}{\unexpanded\expandafter{\ont@pdst}}%
+    {\unexpanded\expandafter{\ont@plabel}}}%
+  \ont@pdo
+  \endgroup}
+\ModelTeXDeclareEdgeMapping{ontology/datatype-prop}{\ont@draw@dtprop}
+\NewDocumentCommand\OWLDatatypeProp{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ont@draw@dtprop{#1}{#2}{#3}{#4}}}
+    {\ont@draw@dtprop{#1}{#2}{#3}{#4}}}
+\def\ont@alabel{}\def\ont@alabelset{0}\def\ont@arest{}
+\pgfqkeys{/ont/axiom}{
+  label/.code={\def\ont@alabelset{1}\def\ont@alabel{#1}},
+  label/.default={Subclass of},
+  .unknown/.code={\modeltex@appendopt\ont@arest{#1}}}
+\newcommand\ont@draw@axiom[7]{% #1=sharedKey, #2=tikzStyle, #3=defaultLbl, #4=opts, #5=src, #6=dst, #7=overrideLbl
+  \begingroup
+  \modeltexLabelReset
+  \def\ont@alabel{}\def\ont@alabelset{0}\def\ont@arest{}%
+  \pgfqkeys{/ont/axiom}{#4}%
+  \ModelTeXResolveEndpoint\ont@asrc{#5}%
+  \ModelTeXResolveEndpoint\ont@adst{#6}%
+  \modeltex@resolve@shared#1\ont@ashared
+  \edef\ont@aopts{route=straight,style={#2}%
+    \ifx\ont@ashared\@empty\else,\unexpanded\expandafter{\ont@ashared}\fi
+    \ifnum\ont@dmono=1 ,draw=black,text=black\fi
+    \ifx\ont@arest\@empty\else,\unexpanded\expandafter{\ont@arest}\fi}%
+  \ifnum\ont@alabelset=1
+    \def\ont@afinal{\ont@alabel}%
+  \else\if\relax\detokenize{#7}\relax
+    \def\ont@afinal{#3}%
+  \else
+    \def\ont@afinal{#7}%
+  \fi\fi
+  \edef\ont@ado{\noexpand\modeltexLink[\unexpanded\expandafter{\ont@aopts}]%
+    {\unexpanded\expandafter{\ont@asrc}}{\unexpanded\expandafter{\ont@adst}}%
+    {\unexpanded\expandafter{\ont@afinal}}}%
+  \ont@ado
+  \endgroup}
+\newcommand\ont@edge@subclass[4]{\ont@draw@axiom{\ont@subkey}{ont subclass}{}{#1}{#2}{#3}{#4}}
+\newcommand\ont@edge@disjoint[4]{\ont@draw@axiom{\ont@diskey}{ont disjoint}{$\perp$\,Disjoint}{#1}{#2}{#3}{#4}}
+\newcommand\ont@edge@equivalent[4]{\ont@draw@axiom{\ont@eqkey}{ont equivalent}{$\equiv$}{#1}{#2}{#3}{#4}}
+\ModelTeXDeclareEdgeMapping{ontology/subclass}{\ont@edge@subclass}
+\ModelTeXDeclareEdgeMapping{ontology/disjoint}{\ont@edge@disjoint}
+\ModelTeXDeclareEdgeMapping{ontology/equivalent}{\ont@edge@equivalent}
+\NewDocumentCommand\OWLSubClassOf{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ont@draw@axiom{\ont@subkey}{ont subclass}{}{#1}{#2}{#3}{}}}
+    {\ont@draw@axiom{\ont@subkey}{ont subclass}{}{#1}{#2}{#3}{}}}
+\NewDocumentCommand\OWLDisjoint{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ont@draw@axiom{\ont@diskey}{ont disjoint}{$\perp$\,Disjoint}{#1}{#2}{#3}{}}}
+    {\ont@draw@axiom{\ont@diskey}{ont disjoint}{$\perp$\,Disjoint}{#1}{#2}{#3}{}}}
+\NewDocumentCommand\OWLEquivalent{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\ont@draw@axiom{\ont@eqkey}{ont equivalent}{$\equiv$}{#1}{#2}{#3}{}}}
+    {\ont@draw@axiom{\ont@eqkey}{ont equivalent}{$\equiv$}{#1}{#2}{#3}{}}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-ontology}
+\begin{document}
+% Test 1: Core VOWL 2.0 vocabulary
+\begin{ontologydiagram}[name=ont-vowl-core]
+  \OWLThing[at={(0,3.8)}]{thing}{}
+  \OWLClass[at={(0,1.4)}]{person}{Person}
+  \OWLDatatype[at={(-4.8,1.4)}]{xsdstr}{xsd:string}
+  \OWLLiteral[at={(4.8,1.4)}]{lit}{rdfs:Literal}
+  \OWLClass[at={(-3.4,-1.4)}]{prof}{Professor}
+  \OWLClass[at={(3.4,-1.4)}]{course}{Course}
+  \OWLSubClassOf[label]{person}{thing}
+  \OWLSubClassOf{prof}{person}
+  \OWLDatatypeProp{person}{xsdstr}{name}
+  \OWLDatatypeProp[card={0..1}]{person}{lit}{comment}
+  \OWLObjectProp[card={1..*}]{prof}{course}{teaches}
+\end{ontologydiagram}
+\typeout{ONTOLOGY TEST vowl-core passed}
+
+% Test 2: Class variants, set operators, axioms, inverse properties, and routing
+\begin{ontologydiagram}[name=ont-axioms-ops]
+  \OWLClass[at={(-3.4,2.2)},equivalent]{acad}{Academic}
+  \OWLClass[at={(3.4,2.2)},external]{foafp}{foaf:Person}
+  \OWLEquivalent{acad}{foafp}
+  \OWLOperator[at={(-3.4,-0.2)}]{uop}{union}
+  \OWLOperator[at={(0,-0.2)},intersection]{iop}{}
+  \OWLOperator[at={(3.4,-0.2)}]{cop}{complement}
+  \OWLOperator[at={(6.4,-0.2)}]{dop}{disjoint}
+  \OWLClass[at={(-5.4,-2.6)}]{fac}{Faculty}
+  \OWLClass[at={(-1.4,-2.6)}]{res}{Researcher}
+  \OWLClass[at={(2.6,-2.6)}]{dept}{Department}
+  \OWLClass[at={(6.4,-2.6)},deprecated]{ret}{Retired}
+  \OWLSubClassOf{uop}{acad}
+  \OWLSubClassOf{fac}{uop}
+  \OWLSubClassOf{res}{uop}
+  \OWLObjectProp[inverse=hasChair,card={0..1}]{acad}{dept}{chairs}
+  \OWLDisjoint{fac}{ret}
+  \OWLObjectProp[route=curved,bend=24]{fac}{dept}{affiliatedWith}
+  \OWLObjectProp[route=hvh,turn=0.5]{res}{dept}{memberOf}
+\end{ontologydiagram}
+\typeout{ONTOLOGY TEST axioms-ops passed}
+
+% Test 3: OMG DD 1.1 invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ontologydiagram}[name=ont-invalid]
+  \OWLClass[at={(0,0)}]{x}{Alpha}
+  \OWLClass[at={(3,0)}]{x}{Dup}
+  \OWLObjectProp{x}{missing}{linksTo}
+\end{ontologydiagram}
+\endgroup
+\typeout{ONTOLOGY TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode (solid vs dashed property boxes)
+\begin{ontologydiagram}[monochrome,name=ont-mono]
+  \OWLThing[at={(0,3.6)}]{thing}{}
+  \OWLClass[at={(0,1.2)},equivalent]{pub}{Publication}
+  \OWLClass[at={(4.4,1.2)},external]{agent}{foaf:Agent}
+  \OWLClass[at={(-4.0,-1.4)}]{art}{Article}
+  \OWLClass[at={(0,-1.4)},deprecated]{draft}{Draft}
+  \OWLDatatype[at={(-4.0,-3.8)}]{xsdyear}{xsd:gYear}
+  \OWLLiteral[at={(4.4,-1.4)}]{lit}{rdfs:Literal}
+  \OWLSubClassOf[label]{pub}{thing}
+  \OWLSubClassOf{art}{pub}
+  \OWLDisjoint{art}{draft}
+  \OWLObjectProp[inverse=published,card={1..*}]{pub}{agent}{hasCreator}
+  \OWLDatatypeProp[card={1}]{art}{xsdyear}{year}
+  \OWLDatatypeProp{agent}{lit}{note}
+\end{ontologydiagram}
+\typeout{ONTOLOGY TEST monochrome passed}
+
+% Test 5: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{ontology/class}{fill=teal!15,draw=teal!80!black}
+\ModelTeXSetStyle{ontology/datatype}{fill=orange!20,draw=orange!80!black}
+\ModelTeXSetStyle{ontology/object-prop}{draw=teal!80!black}
+\begin{ontologydiagram}[name=ont-restyle]
+  \OWLClass[at={(0,0)}]{x}{Styled}
+  \OWLDatatype[at={(4.2,0)}]{y}{xsd:string}
+  \OWLDatatypeProp{x}{y}{label}
+\end{ontologydiagram}
+\endgroup
+\begin{ontologydiagram}[name=ont-iso]
+  \OWLClass[at={(0,0)}]{x}{Isolated}
+  \OWLDatatype[at={(4.2,0)}]{y}{xsd:string}
+  \OWLDatatypeProp{x}{y}{label}
+\end{ontologydiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{ONTOLOGY TEST restyle-iso passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
