@@ -1,0 +1,229 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-taskmodels}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+\DocInput{modeltex-taskmodels.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-taskmodels} Package\\
+%   \large ConcurTaskTrees (CTT) and W3C MBUI Task Models for \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-taskmodels} package implements Fabio Patern\`o's
+% ConcurTaskTrees (CTT) and the W3C Model-Based User Interfaces (MBUI) task
+% modeling notation in \LaTeX{} using TikZ and \textsf{modeltex-base}.
+% It provides vector icons for Abstract, User, Application, and Interaction
+% tasks, iterative (\texttt{*}) and optional (\texttt{[...]}) task
+% modifiers, hierarchical decomposition edges, LOTOS-derived sibling
+% temporal operators (\texttt{>>}, \texttt{[]>>}, \texttt{\textbar\textbar\textbar},
+% \texttt{[]}, \texttt{[>}, \texttt{\textbar>}), and a pure black-and-white
+% \texttt{monochrome} option.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% ConcurTaskTrees (Patern\`o, Mancini, and Meniconi, 1997; Patern\`o, 2000;
+% W3C MBUI Working Group Note, 2014) is the standard hierarchical task
+% modeling notation in Human--Computer Interaction (HCI). Each node bears a
+% category icon indicating allocation (Abstract, User, Application, or
+% Interaction), while horizontal temporal operators between sibling nodes
+% specify execution order and concurrency.
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-taskmodels}
+% \usepackage[monochrome]{modeltex-taskmodels}
+% \end{verbatim}
+%
+% \section{User Commands}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{taskmodel\}[tikz opts] ... \textbackslash end\{taskmodel\}}
+%   \item \texttt{\textbackslash CTTask[at=(x,y), type=abstract, user, application, interaction, iter, opt]\{id\}\{Name\}}
+%   \item \texttt{\textbackslash CTTDecomp\{parent\}\{child\}}: Hierarchical task decomposition edge.
+%   \item \texttt{\textbackslash CTTOp\{left\}\{right\}\{operator\}}: Sibling temporal operator badge (e.g., \texttt{>>}, \texttt{[]>>}, \texttt{\textbar\textbar\textbar}, \texttt{[]}, \texttt{[>}, \texttt{\textbar>}).
+% \end{itemize}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item Paternò, F., C. Mancini, and S. Meniconi. “ConcurTaskTrees: A Diagrammatic Notation for Specifying Task Models.” Human-Computer Interaction INTERACT ’97, pp. 362–369, 1997. DOI: 10.1007/978-0-387-35175-9\_58
+%   \item Paternò, Fabio. Model-Based Design and Evaluation of Interactive Applications. Applied Computing, Springer, 2000. DOI: 10.1007/978-1-4471-0445-2
+%   \item W3C MBUI Working Group. Model-Based UI: Task Models. W3C Working Group Note, 2014. (no DOI) — W3C Specification
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-taskmodels}[2026/12/27 v0.1.0 ModelTeX ConcurTaskTrees and W3C MBUI]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,shapes.symbols}
+
+\newif\ifctt@monochrome
+\ctt@monochromefalse
+\DeclareOption{monochrome}{\ctt@monochrometrue}
+\ProcessOptions\relax
+
+% Color palette
+\definecolor{cttAbsFill}{HTML}{F5F3FF}
+\definecolor{cttAbsBorder}{HTML}{6D28D9}
+\definecolor{cttUserFill}{HTML}{FEF3C7}
+\definecolor{cttUserBorder}{HTML}{B45309}
+\definecolor{cttAppFill}{HTML}{DBEAFE}
+\definecolor{cttAppBorder}{HTML}{1D4ED8}
+\definecolor{cttIntFill}{HTML}{CCFBF1}
+\definecolor{cttIntBorder}{HTML}{0F766E}
+\definecolor{cttOpFill}{HTML}{FEF9C3}
+\definecolor{cttOpBorder}{HTML}{A16207}
+\definecolor{cttLine}{HTML}{334155}
+\definecolor{cttInk}{HTML}{0F172A}
+
+\ifctt@monochrome
+  \definecolor{cttAbsFill}{HTML}{FFFFFF}
+  \definecolor{cttAbsBorder}{HTML}{000000}
+  \definecolor{cttUserFill}{HTML}{FFFFFF}
+  \definecolor{cttUserBorder}{HTML}{000000}
+  \definecolor{cttAppFill}{HTML}{FFFFFF}
+  \definecolor{cttAppBorder}{HTML}{000000}
+  \definecolor{cttIntFill}{HTML}{FFFFFF}
+  \definecolor{cttIntBorder}{HTML}{000000}
+  \definecolor{cttOpFill}{HTML}{FFFFFF}
+  \definecolor{cttOpBorder}{HTML}{000000}
+  \definecolor{cttLine}{HTML}{000000}
+  \definecolor{cttInk}{HTML}{000000}
+\fi
+
+\newif\ifctt@iter
+\newif\ifctt@opt
+\pgfkeys{
+  /ctt/task/.is family, /ctt/task,
+  at/.store in=\ctt@at,
+  at={(0,0)},
+  type/.store in=\ctt@type,
+  type=abstract,
+  iter/.is if=ctt@iter,
+  iter=false,
+  opt/.is if=ctt@opt,
+  opt=false,
+  width/.store in=\ctt@width,
+  width=2.3cm
+}
+
+% Vector CTT category icons
+\newcommand{\ctt@icon@abstract}{%
+  \begin{tikzpicture}[scale=0.38]
+    \node[cloud, cloud puffs=9, cloud puff arc=120, aspect=2.0, draw=cttAbsBorder, fill=cttAbsFill, line width=0.9pt, minimum width=1.6cm, minimum height=0.95cm] {};
+  \end{tikzpicture}%
+}
+
+\newcommand{\ctt@icon@user}{%
+  \begin{tikzpicture}[scale=0.38]
+    \draw[cttUserBorder, fill=cttUserFill, line width=0.9pt] (0,0.42) circle (0.34);
+    \draw[cttUserBorder, fill=cttUserFill, line width=0.9pt] (-0.58,-0.45) .. controls (-0.58,0.05) and (0.58,0.05) .. (0.58,-0.45) -- cycle;
+  \end{tikzpicture}%
+}
+
+\newcommand{\ctt@icon@app}{%
+  \begin{tikzpicture}[scale=0.38]
+    \draw[cttAppBorder, fill=cttAppFill, line width=0.9pt, rounded corners=1.2pt] (-0.62,-0.15) rectangle (0.62,0.62);
+    \draw[cttAppBorder, line width=0.8pt] (-0.18,-0.15) -- (-0.25,-0.42) -- (0.25,-0.42) -- (0.18,-0.15);
+    \draw[cttAppBorder, line width=0.9pt] (-0.42,-0.42) -- (0.42,-0.42);
+  \end{tikzpicture}%
+}
+
+\newcommand{\ctt@icon@interaction}{%
+  \begin{tikzpicture}[scale=0.38]
+    % Small user on left
+    \draw[cttIntBorder, fill=cttIntFill, line width=0.85pt] (-0.48,0.42) circle (0.26);
+    \draw[cttIntBorder, fill=cttIntFill, line width=0.85pt] (-0.88,-0.38) .. controls (-0.88,0.05) and (-0.08,0.05) .. (-0.08,-0.38) -- cycle;
+    % Small monitor on right
+    \draw[cttIntBorder, fill=cttIntFill, line width=0.85pt, rounded corners=1pt] (0.06,-0.12) rectangle (0.98,0.56);
+    \draw[cttIntBorder, line width=0.85pt] (0.32,-0.38) -- (0.72,-0.38);
+    \draw[cttIntBorder, line width=0.8pt] (0.52,-0.12) -- (0.52,-0.38);
+  \end{tikzpicture}%
+}
+
+\newcommand{\CTTask}[3][]{% #1=opts, #2=id, #3=Name
+  \pgfkeys{/ctt/task, at={(0,0)}, type=abstract, iter=false, opt=false, width=2.3cm}%
+  \pgfkeys{/ctt/task, #1}%
+  \ModelTeXPlaceCoordinate{\ctt@at}{ctt@pos@#2}%
+  \def\ctt@t@user{user}\def\ctt@t@app{application}\def\ctt@t@int{interaction}%
+  \edef\ctt@t@cur{\ctt@type}%
+  \ifx\ctt@t@cur\ctt@t@user
+    \def\ctt@ic{\ctt@icon@user}%
+  \else\ifx\ctt@t@cur\ctt@t@app
+    \def\ctt@ic{\ctt@icon@app}%
+  \else\ifx\ctt@t@cur\ctt@t@int
+    \def\ctt@ic{\ctt@icon@interaction}%
+  \else
+    \def\ctt@ic{\ctt@icon@abstract}%
+  \fi\fi\fi
+  \node[rectangle, inner sep=3pt, align=center, font=\sffamily\scriptsize\bfseries, text=cttInk] (#2) at (ctt@pos@#2) {%
+    \ctt@ic\\[2pt]%
+    \ifctt@opt [#3]\else #3\fi
+    \ifctt@iter\textsuperscript{*}\fi
+  };
+}
+
+\newcommand{\CTTDecomp}[2]{% #1=parent, #2=child
+  \begin{pgfonlayer}{background}
+    \draw[cttLine, line width=0.85pt] (#1.south) -- (#2.north);
+  \end{pgfonlayer}
+}
+
+\newcommand{\CTTOp}[3]{% #1=left sibling, #2=right sibling, #3=operator text
+  \draw[cttOpBorder, dashed, line width=0.75pt] (#1.east) --
+    node[pos=0.5, fill=cttOpFill, draw=cttOpBorder, solid, rounded corners=2.5pt, inner xsep=3.5pt, inner ysep=1.5pt, font=\ttfamily\scriptsize\bfseries, text=cttInk] {#3}
+    (#2.west);
+}
+
+\newenvironment{taskmodel}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{modeltexmanualcode}
+%
+% \Finale
+\endinput
