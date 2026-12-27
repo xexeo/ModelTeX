@@ -65,7 +65,7 @@
 % \author{Geraldo Xex\'eo\\
 %   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
 %   Universidade Federal do Rio de Janeiro}
-% \date{2026/12/27 \quad v0.1.0}
+% \date{2026/12/27 \quad v0.2.0}
 %
 % \maketitle
 %
@@ -91,6 +91,12 @@
 % \texttt{\textbackslash RadarSeries[series=,label=]\{v1,v2,...\}} & Plots a filled polygon overlay (\texttt{series}=\texttt{A}, \texttt{B}, \texttt{C}) across the radar axes. \\
 % \texttt{traitprofile} & Horizontal bipolar psychometric trait profile (e.g., OCEAN / MBTI / Likert). Keys: \texttt{monochrome}, \texttt{width}, \texttt{max}, \texttt{title}. \\
 % \texttt{\textbackslash TraitBar[score=,low=,high=]\{trait\}} & Draws a bipolar trait bar with midpoint reference line and score marker. \\
+% \texttt{ocean} & Declarative Big Five (OCEAN) environment with \texttt{view=radar}, \texttt{bars}, or \texttt{both}, \texttt{lang=en} or \texttt{pt}, \texttt{label}, \texttt{title}, \texttt{monochrome}. Accepts \cs{Openness}, \cs{Conscientiousness}, \cs{Extraversion}, \cs{Agreeableness}, \cs{Neuroticism} (and PT aliases) plus optional \cs{OceanCompare}. \\
+% \texttt{hexaco} & Declarative 6-factor HEXACO environment (\texttt{view=radar} or \texttt{bars}) accepting \cs{HonestyHumility}, \cs{Emotionality}, \cs{Extraversion}, \cs{Agreeableness}, \cs{Conscientiousness}, \cs{Openness}. \\
+% \texttt{disc} & Declarative 4-factor DISC environment (\texttt{view=radar} or \texttt{bars}) accepting \cs{Dominance}, \cs{Influence}, \cs{Steadiness}, \cs{Conscientiousness}. \\
+% \texttt{darktriad} & Declarative 3-factor Dark Triad environment (\texttt{view=radar} or \texttt{bars}) accepting \cs{Machiavellianism}, \cs{Narcissism}, \cs{Psychopathy}. \\
+% \texttt{mbti} & Declarative 4-dichotomy MBTI / Jungian profile (\texttt{view=bars} or \texttt{radar}) accepting \cs{MBTIie}, \cs{MBTIsn}, \cs{MBTItf}, \cs{MBTIjp}. \\
+% \texttt{\textbackslash ChernoffFace[opts]} & Multivariate Chernoff face (Chernoff, 1973). Keys: \texttt{at}, \texttt{scale}, \texttt{label}, \texttt{facewidth}, \texttt{eyes}, \texttt{brows}, \texttt{nose}, \texttt{smile}, \texttt{ears} (all $0$--$100$). Also selectable via \texttt{\textbackslash begin\{ocean\}[view=chernoff]}. \\
 % \bottomrule
 % \end{longtable}
 %
@@ -103,6 +109,9 @@
 %     \emph{Personality and Social Psychology Review}, 11(2), 150--166.
 %     DOI: \href{https://doi.org/10.1177/1088868306294907}{10.1177/1088868306294907}.
 %   \item Costa, Paul T.; McCrae, Robert R. (1992). \emph{Revised NEO Personality Inventory (NEO-PI-R) and NEO Five-Factor Inventory (NEO-FFI) Professional Manual}. Odessa, FL: Psychological Assessment Resources (no DOI).
+%   \item Chernoff, Herman (1973). The Use of Faces to Represent Points in $k$-Dimensional Space Graphically.
+%     \emph{Journal of the American Statistical Association}, 68(342), 361--368.
+%     DOI: \href{https://doi.org/10.1080/01621459.1973.10482434}{10.1080/01621459.1973.10482434}.
 % \end{itemize}
 %
 % \section{Implementation}
@@ -110,7 +119,7 @@
 % \begin{modeltexmanualcode}[firstnumber=1]
 %<*package>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-psychometrics}[2026/12/27 v0.1.0 Radar Charts and Psychometric Profiles for ModelTeX]
+\ProvidesPackage{modeltex-psychometrics}[2026/12/27 v0.2.0 Radar Charts and Declarative Psychometric Profiles (OCEAN, HEXACO) for ModelTeX]
 
 \RequirePackage{modeltex-base}
 \RequirePackage{tikz}
@@ -213,7 +222,8 @@
   \else
     \def\mtxpsy@col{MTPsySerC}\def\mtxpsy@lsty{dotted}%
   \fi\fi
-  \foreach \v [count=\i from 1] in {#2}{%
+  \edef\mtxpsy@vlist{#2}%
+  \foreach \v [count=\i from 1] in \mtxpsy@vlist {%
     \pgfmathsetmacro{\ang}{90 - (\i-1)*360/\the\mtxpsy@naxes}%
     \pgfmathsetlengthmacro{\rr}{(\v/\mtxpsy@max)*\mtxpsy@rad}%
     \coordinate (psy-pt-\i) at (\ang:\rr);%
@@ -268,6 +278,294 @@
   \node[above=4pt, font=\sffamily\tiny\bfseries, text=MTPsySerA] at (\mtxpsy@px,\mtxpsy@y) {\mtxpsy@score};
   \node[anchor=west, font=\sffamily\tiny, text=MTPsyMuted] at (3.2cm,\mtxpsy@y-0.34cm) {\mtxpsy@low};
   \node[anchor=east, font=\sffamily\tiny, text=MTPsyMuted] at (3.2cm+\mtxpsy@w,\mtxpsy@y-0.34cm) {\mtxpsy@high};
+}
+
+% ------------------------------------------------------------------
+% 3. Declarative Big Five (OCEAN) & HEXACO Environments (v0.2.0)
+%    Usage:
+%      \begin{ocean}[view=radar|bars|both, lang=en|pt, title=...]
+%        \Openness{84}
+%        \Conscientiousness{76}
+%        \Extraversion{62}
+%        \Agreeableness{54}
+%        \Neuroticism{34}
+%        \OceanCompare[label={Team Norm}]{68, 72, 70, 74, 48}
+%      \end{ocean}
+% ------------------------------------------------------------------
+\pgfkeys{
+  /mtxpsy/ocean/.is family, /mtxpsy/ocean,
+  view/.store in=\mtxpsy@oview,
+  lang/.store in=\mtxpsy@olang,
+  title/.store in=\mtxpsy@otitle,
+  label/.store in=\mtxpsy@olbl,
+  monochrome/.is if=mtxpsy@mono, monochrome/.default=true,
+}
+\newcommand{\Openness}[1]{\def\mtxpsy@valO{#1}}
+\newcommand{\Conscientiousness}[1]{\def\mtxpsy@valC{#1}}
+\newcommand{\Extraversion}[1]{\def\mtxpsy@valE{#1}}
+\newcommand{\Agreeableness}[1]{\def\mtxpsy@valA{#1}}
+\newcommand{\Neuroticism}[1]{\def\mtxpsy@valN{#1}}
+\newcommand{\HonestyHumility}[1]{\def\mtxpsy@valH{#1}}
+\newcommand{\Emotionality}[1]{\def\mtxpsy@valEm{#1}}
+\newcommand{\Dominance}[1]{\def\mtxpsy@valD{#1}}
+\newcommand{\Influence}[1]{\def\mtxpsy@valI{#1}}
+\newcommand{\Steadiness}[1]{\def\mtxpsy@valS{#1}}
+\newcommand{\Machiavellianism}[1]{\def\mtxpsy@valMac{#1}}
+\newcommand{\Narcissism}[1]{\def\mtxpsy@valNar{#1}}
+\newcommand{\Psychopathy}[1]{\def\mtxpsy@valPsy{#1}}
+\newcommand{\MBTIie}[1]{\def\mtxpsy@valIE{#1}}
+\newcommand{\MBTIsn}[1]{\def\mtxpsy@valSN{#1}}
+\newcommand{\MBTItf}[1]{\def\mtxpsy@valTF{#1}}
+\newcommand{\MBTIjp}[1]{\def\mtxpsy@valJP{#1}}
+% Portuguese aliases
+\newcommand{\Abertura}[1]{\Openness{#1}}
+\newcommand{\Conscienciosidade}[1]{\Conscientiousness{#1}}
+\newcommand{\Extroversao}[1]{\Extraversion{#1}}
+\newcommand{\Amabilidade}[1]{\Agreeableness{#1}}
+\newcommand{\Neuroticismo}[1]{\Neuroticism{#1}}
+\newcommand{\OceanCompare}[2][]{%
+  \def\mtxpsy@ocmp@lbl{Norm}%
+  \pgfkeys{/mtxpsy/ocean, label/.store in=\mtxpsy@ocmp@lbl, #1}%
+  \def\mtxpsy@ocmp@vals{#2}%
+}
+
+\newenvironment{ocean}[1][]{%
+  \begingroup
+  \def\mtxpsy@oview{radar}\def\mtxpsy@olang{en}%
+  \def\mtxpsy@otitle{Big Five (OCEAN) Profile}\def\mtxpsy@olbl{Profile}%
+  \def\mtxpsy@valO{50}\def\mtxpsy@valC{50}\def\mtxpsy@valE{50}\def\mtxpsy@valA{50}\def\mtxpsy@valN{50}%
+  \def\mtxpsy@ocmp@vals{}\def\mtxpsy@ocmp@lbl{Norm}%
+  \pgfkeys{/mtxpsy/ocean, #1}%
+}{%
+  \def\mtxpsy@vrad{radar}\def\mtxpsy@vbar{bars}\def\mtxpsy@vboth{both}\def\mtxpsy@vch{chernoff}\def\mtxpsy@lpt{pt}%
+  \ifx\mtxpsy@olang\mtxpsy@lpt
+    \def\mtxpsy@oaxes{Abertura, Conscienciosidade, Extrovers\~ao, Amabilidade, Neuroticismo}%
+    \def\mtxpsy@tO{Abertura (O)}\def\mtxpsy@loO{Convencional}\def\mtxpsy@hiO{Inventivo}%
+    \def\mtxpsy@tC{Conscienciosidade (C)}\def\mtxpsy@loC{Espont\^aneo}\def\mtxpsy@hiC{Organizado}%
+    \def\mtxpsy@tE{Extrovers\~ao (E)}\def\mtxpsy@loE{Reservado}\def\mtxpsy@hiE{Extrovertido}%
+    \def\mtxpsy@tA{Amabilidade (A)}\def\mtxpsy@loA{Anal\'itico}\def\mtxpsy@hiA{Emp\'atico}%
+    \def\mtxpsy@tN{Neuroticismo (N)}\def\mtxpsy@loN{Resiliente}\def\mtxpsy@hiN{Sens\'ivel}%
+  \else
+    \def\mtxpsy@oaxes{Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism}%
+    \def\mtxpsy@tO{Openness (O)}\def\mtxpsy@loO{Conventional}\def\mtxpsy@hiO{Inventive}%
+    \def\mtxpsy@tC{Conscientiousness (C)}\def\mtxpsy@loC{Spontaneous}\def\mtxpsy@hiC{Organized}%
+    \def\mtxpsy@tE{Extraversion (E)}\def\mtxpsy@loE{Reserved}\def\mtxpsy@hiE{Outgoing}%
+    \def\mtxpsy@tA{Agreeableness (A)}\def\mtxpsy@loA{Analytical}\def\mtxpsy@hiA{Empathetic}%
+    \def\mtxpsy@tN{Neuroticism (N)}\def\mtxpsy@loN{Resilient}\def\mtxpsy@hiN{Sensitive}%
+  \fi
+  \edef\mtxpsy@ovals{\mtxpsy@valO,\mtxpsy@valC,\mtxpsy@valE,\mtxpsy@valA,\mtxpsy@valN}%
+  \ifx\mtxpsy@oview\mtxpsy@vrad
+    \begin{radarchart}[title={\mtxpsy@otitle}, axes/.expand once=\mtxpsy@oaxes]
+      \RadarSeries[series=A, label={\mtxpsy@olbl}]{\mtxpsy@ovals}
+      \ifx\mtxpsy@ocmp@vals\@empty\else
+        \RadarSeries[series=B, label={\mtxpsy@ocmp@lbl}]{\mtxpsy@ocmp@vals}
+      \fi
+    \end{radarchart}%
+  \else\ifx\mtxpsy@oview\mtxpsy@vbar
+    \begin{traitprofile}[title={\mtxpsy@otitle}]
+      \TraitBar[score=\mtxpsy@valO, low={\mtxpsy@loO}, high={\mtxpsy@hiO}]{\mtxpsy@tO}
+      \TraitBar[score=\mtxpsy@valC, low={\mtxpsy@loC}, high={\mtxpsy@hiC}]{\mtxpsy@tC}
+      \TraitBar[score=\mtxpsy@valE, low={\mtxpsy@loE}, high={\mtxpsy@hiE}]{\mtxpsy@tE}
+      \TraitBar[score=\mtxpsy@valA, low={\mtxpsy@loA}, high={\mtxpsy@hiA}]{\mtxpsy@tA}
+      \TraitBar[score=\mtxpsy@valN, low={\mtxpsy@loN}, high={\mtxpsy@hiN}]{\mtxpsy@tN}
+    \end{traitprofile}%
+  \else\ifx\mtxpsy@oview\mtxpsy@vch
+    \begin{tikzpicture}
+      \pgfmathsetmacro{\mtxpsy@calm}{100 - \mtxpsy@valN}%
+      \ChernoffFace[at={(0,0)}, facewidth=\mtxpsy@valC, eyes=\mtxpsy@valO, brows=\mtxpsy@calm, nose=\mtxpsy@valC, smile=\mtxpsy@valA, ears=\mtxpsy@valE, label={\mtxpsy@olbl}]
+    \end{tikzpicture}%
+  \else
+    \begin{tabular}{@{}c@{\hspace{1.2cm}}c@{}}
+      \begin{radarchart}[radius=3.0cm, title={\mtxpsy@otitle}, axes/.expand once=\mtxpsy@oaxes]
+        \RadarSeries[series=A, label={\mtxpsy@olbl}]{\mtxpsy@ovals}
+        \ifx\mtxpsy@ocmp@vals\@empty\else
+          \RadarSeries[series=B, label={\mtxpsy@ocmp@lbl}]{\mtxpsy@ocmp@vals}
+        \fi
+      \end{radarchart}
+      &
+      \begin{traitprofile}[width=5.8cm, title={}]
+        \TraitBar[score=\mtxpsy@valO, low={\mtxpsy@loO}, high={\mtxpsy@hiO}]{\mtxpsy@tO}
+        \TraitBar[score=\mtxpsy@valC, low={\mtxpsy@loC}, high={\mtxpsy@hiC}]{\mtxpsy@tC}
+        \TraitBar[score=\mtxpsy@valE, low={\mtxpsy@loE}, high={\mtxpsy@hiE}]{\mtxpsy@tE}
+        \TraitBar[score=\mtxpsy@valA, low={\mtxpsy@loA}, high={\mtxpsy@hiA}]{\mtxpsy@tA}
+        \TraitBar[score=\mtxpsy@valN, low={\mtxpsy@loN}, high={\mtxpsy@hiN}]{\mtxpsy@tN}
+      \end{traitprofile}
+    \end{tabular}%
+  \fi\fi\fi
+  \endgroup
+}
+
+\newenvironment{hexaco}[1][]{%
+  \begingroup
+  \def\mtxpsy@oview{radar}%
+  \def\mtxpsy@otitle{HEXACO Personality Profile}\def\mtxpsy@olbl{Profile}%
+  \def\mtxpsy@valH{50}\def\mtxpsy@valEm{50}\def\mtxpsy@valE{50}\def\mtxpsy@valA{50}\def\mtxpsy@valC{50}\def\mtxpsy@valO{50}%
+  \def\mtxpsy@ocmp@vals{}\def\mtxpsy@ocmp@lbl{Norm}%
+  \pgfkeys{/mtxpsy/ocean, #1}%
+}{%
+  \def\mtxpsy@vbar{bars}%
+  \def\mtxpsy@haxes{Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness}%
+  \edef\mtxpsy@hvals{\mtxpsy@valH,\mtxpsy@valEm,\mtxpsy@valE,\mtxpsy@valA,\mtxpsy@valC,\mtxpsy@valO}%
+  \ifx\mtxpsy@oview\mtxpsy@vbar
+    \begin{traitprofile}[title={\mtxpsy@otitle}]
+      \TraitBar[score=\mtxpsy@valH, low={Low}, high={High}]{Honesty-Humility (H)}
+      \TraitBar[score=\mtxpsy@valEm, low={Low}, high={High}]{Emotionality (E)}
+      \TraitBar[score=\mtxpsy@valE, low={Low}, high={High}]{Extraversion (X)}
+      \TraitBar[score=\mtxpsy@valA, low={Low}, high={High}]{Agreeableness (A)}
+      \TraitBar[score=\mtxpsy@valC, low={Low}, high={High}]{Conscientiousness (C)}
+      \TraitBar[score=\mtxpsy@valO, low={Low}, high={High}]{Openness (O)}
+    \end{traitprofile}%
+  \else
+    \begin{radarchart}[title={\mtxpsy@otitle}, axes/.expand once=\mtxpsy@haxes]
+      \RadarSeries[series=A, label={\mtxpsy@olbl}]{\mtxpsy@hvals}
+      \ifx\mtxpsy@ocmp@vals\@empty\else
+        \RadarSeries[series=B, label={\mtxpsy@ocmp@lbl}]{\mtxpsy@ocmp@vals}
+      \fi
+    \end{radarchart}%
+  \fi
+  \endgroup
+}
+
+\newenvironment{disc}[1][]{%
+  \begingroup
+  \def\mtxpsy@oview{radar}%
+  \def\mtxpsy@otitle{DISC Behavioral Profile}\def\mtxpsy@olbl{Profile}%
+  \def\mtxpsy@valD{50}\def\mtxpsy@valI{50}\def\mtxpsy@valS{50}\def\mtxpsy@valC{50}%
+  \def\mtxpsy@ocmp@vals{}\def\mtxpsy@ocmp@lbl{Norm}%
+  \pgfkeys{/mtxpsy/ocean, #1}%
+}{%
+  \def\mtxpsy@vbar{bars}%
+  \def\mtxpsy@daxes{Dominance (D), Influence (I), Steadiness (S), Conscientiousness (C)}%
+  \edef\mtxpsy@dvals{\mtxpsy@valD,\mtxpsy@valI,\mtxpsy@valS,\mtxpsy@valC}%
+  \ifx\mtxpsy@oview\mtxpsy@vbar
+    \begin{traitprofile}[title={\mtxpsy@otitle}]
+      \TraitBar[score=\mtxpsy@valD, low={Low}, high={High}]{Dominance (D)}
+      \TraitBar[score=\mtxpsy@valI, low={Low}, high={High}]{Influence (I)}
+      \TraitBar[score=\mtxpsy@valS, low={Low}, high={High}]{Steadiness (S)}
+      \TraitBar[score=\mtxpsy@valC, low={Low}, high={High}]{Conscientiousness (C)}
+    \end{traitprofile}%
+  \else
+    \begin{radarchart}[title={\mtxpsy@otitle}, axes/.expand once=\mtxpsy@daxes]
+      \RadarSeries[series=A, label={\mtxpsy@olbl}]{\mtxpsy@dvals}
+      \ifx\mtxpsy@ocmp@vals\@empty\else
+        \RadarSeries[series=B, label={\mtxpsy@ocmp@lbl}]{\mtxpsy@ocmp@vals}
+      \fi
+    \end{radarchart}%
+  \fi
+  \endgroup
+}
+
+\newenvironment{darktriad}[1][]{%
+  \begingroup
+  \def\mtxpsy@oview{radar}%
+  \def\mtxpsy@otitle{Dark Triad Profile}\def\mtxpsy@olbl{Profile}%
+  \def\mtxpsy@valMac{50}\def\mtxpsy@valNar{50}\def\mtxpsy@valPsy{50}%
+  \def\mtxpsy@ocmp@vals{}\def\mtxpsy@ocmp@lbl{Norm}%
+  \pgfkeys{/mtxpsy/ocean, #1}%
+}{%
+  \def\mtxpsy@vbar{bars}%
+  \def\mtxpsy@dtaxes{Machiavellianism, Narcissism, Psychopathy}%
+  \edef\mtxpsy@dtvals{\mtxpsy@valMac,\mtxpsy@valNar,\mtxpsy@valPsy}%
+  \ifx\mtxpsy@oview\mtxpsy@vbar
+    \begin{traitprofile}[title={\mtxpsy@otitle}]
+      \TraitBar[score=\mtxpsy@valMac, low={Low}, high={High}]{Machiavellianism}
+      \TraitBar[score=\mtxpsy@valNar, low={Low}, high={High}]{Narcissism}
+      \TraitBar[score=\mtxpsy@valPsy, low={Low}, high={High}]{Psychopathy}
+    \end{traitprofile}%
+  \else
+    \begin{radarchart}[title={\mtxpsy@otitle}, axes/.expand once=\mtxpsy@dtaxes]
+      \RadarSeries[series=A, label={\mtxpsy@olbl}]{\mtxpsy@dtvals}
+      \ifx\mtxpsy@ocmp@vals\@empty\else
+        \RadarSeries[series=B, label={\mtxpsy@ocmp@lbl}]{\mtxpsy@ocmp@vals}
+      \fi
+    \end{radarchart}%
+  \fi
+  \endgroup
+}
+
+\newenvironment{mbti}[1][]{%
+  \begingroup
+  \def\mtxpsy@oview{bars}%
+  \def\mtxpsy@otitle{MBTI / Jungian Type Preferences}\def\mtxpsy@olbl{Profile}%
+  \def\mtxpsy@valIE{50}\def\mtxpsy@valSN{50}\def\mtxpsy@valTF{50}\def\mtxpsy@valJP{50}%
+  \pgfkeys{/mtxpsy/ocean, #1}%
+}{%
+  \def\mtxpsy@vrad{radar}%
+  \def\mtxpsy@maxes{Extraversion (E), Intuition (N), Feeling (F), Perceiving (P)}%
+  \edef\mtxpsy@mvals{\mtxpsy@valIE,\mtxpsy@valSN,\mtxpsy@valTF,\mtxpsy@valJP}%
+  \ifx\mtxpsy@oview\mtxpsy@vrad
+    \begin{radarchart}[title={\mtxpsy@otitle}, axes/.expand once=\mtxpsy@maxes]
+      \RadarSeries[series=A, label={\mtxpsy@olbl}]{\mtxpsy@mvals}
+    \end{radarchart}%
+  \else
+    \begin{traitprofile}[title={\mtxpsy@otitle}]
+      \TraitBar[score=\mtxpsy@valIE, low={Introversion (I)}, high={Extraversion (E)}]{Energy (I--E)}
+      \TraitBar[score=\mtxpsy@valSN, low={Sensing (S)}, high={Intuition (N)}]{Perception (S--N)}
+      \TraitBar[score=\mtxpsy@valTF, low={Thinking (T)}, high={Feeling (F)}]{Judgment (T--F)}
+      \TraitBar[score=\mtxpsy@valJP, low={Judging (J)}, high={Perceiving (P)}]{Lifestyle (J--P)}
+    \end{traitprofile}%
+  \fi
+  \endgroup
+}
+% ------------------------------------------------------------------
+% 4. Chernoff Faces (Chernoff, 1973) — Multivariate Glyph
+% ------------------------------------------------------------------
+\pgfkeys{
+  /mtxpsy/chernoff/.is family, /mtxpsy/chernoff,
+  at/.store in=\mtxpsy@cfat,
+  scale/.store in=\mtxpsy@cfsc,
+  label/.store in=\mtxpsy@cflbl,
+  facewidth/.store in=\mtxpsy@cffw,
+  eyes/.store in=\mtxpsy@cfey,
+  brows/.store in=\mtxpsy@cfbr,
+  nose/.store in=\mtxpsy@cfno,
+  smile/.store in=\mtxpsy@cfsm,
+  ears/.store in=\mtxpsy@cfea,
+  monochrome/.is if=mtxpsy@mono, monochrome/.default=true,
+}
+\newcommand{\ChernoffFace}[1][]{%
+  \begingroup
+  \def\mtxpsy@cfat{(0,0)}\def\mtxpsy@cfsc{1}\def\mtxpsy@cflbl{}%
+  \def\mtxpsy@cffw{50}\def\mtxpsy@cfey{50}\def\mtxpsy@cfbr{50}%
+  \def\mtxpsy@cfno{50}\def\mtxpsy@cfsm{50}\def\mtxpsy@cfea{50}%
+  \pgfkeys{/mtxpsy/chernoff, #1}%
+  \mtxpsy@setcolors
+  \pgfmathsetmacro{\cf@rx}{0.78 + 0.0038*\mtxpsy@cffw}%
+  \pgfmathsetmacro{\cf@ry}{1.08}%
+  \pgfmathsetmacro{\cf@er}{0.09 + 0.0012*\mtxpsy@cfea}%
+  \pgfmathsetmacro{\cf@eyr}{0.085 + 0.0011*\mtxpsy@cfey}%
+  \pgfmathsetmacro{\cf@brtilt}{-0.12 + 0.0024*\mtxpsy@cfbr}%
+  \pgfmathsetmacro{\cf@nlen}{0.18 + 0.0024*\mtxpsy@cfno}%
+  \pgfmathsetmacro{\cf@smcy}{-0.44 - 0.0065*(\mtxpsy@cfsm - 50)}%
+  \pgfmathsetmacro{\cf@smw}{0.26 + 0.0022*\mtxpsy@cfsm}%
+  \edef\cf@beginscope{\noexpand\begin{scope}[shift={\mtxpsy@cfat}, scale=\mtxpsy@cfsc]}%
+  \cf@beginscope
+    % Ears
+    \fill[MTPsyBarBg, draw=MTPsyInk, line width=0.9pt] (-\cf@rx, 0.04) ellipse [x radius=\cf@er, y radius=1.35*\cf@er];
+    \fill[MTPsyBarBg, draw=MTPsyInk, line width=0.9pt] (\cf@rx, 0.04) ellipse [x radius=\cf@er, y radius=1.35*\cf@er];
+    % Face oval
+    \fill[white, draw=MTPsyInk, line width=1.15pt] (0,0) ellipse [x radius=\cf@rx, y radius=\cf@ry];
+    % Eyes + pupils
+    \fill[white, draw=MTPsyInk, line width=0.9pt] (-0.34, 0.24) circle (\cf@eyr);
+    \fill[white, draw=MTPsyInk, line width=0.9pt] (0.34, 0.24) circle (\cf@eyr);
+    \fill[MTPsySerA] (-0.34, 0.24) circle (0.45*\cf@eyr);
+    \fill[MTPsySerA] (0.34, 0.24) circle (0.45*\cf@eyr);
+    % Eyebrows
+    \draw[MTPsyInk, line width=1.2pt, line cap=round]
+      (-0.52, {0.48 - \cf@brtilt}) -- (-0.16, {0.48 + \cf@brtilt});
+    \draw[MTPsyInk, line width=1.2pt, line cap=round]
+      (0.16, {0.48 + \cf@brtilt}) -- (0.52, {0.48 - \cf@brtilt});
+    % Nose
+    \draw[MTPsyInk, line width=0.95pt, line cap=round, line join=round]
+      (0, 0.14) -- (-0.09, {0.14 - \cf@nlen}) -- (0.09, {0.14 - \cf@nlen});
+    % Mouth (quadratic Bezier from frown to smile)
+    \draw[MTPsySerA, line width=1.3pt, line cap=round]
+      (-\cf@smw, -0.44) .. controls (0, \cf@smcy) .. (\cf@smw, -0.44);
+    \ifx\mtxpsy@cflbl\@empty\else
+      \node[below=6pt, font=\sffamily\scriptsize\bfseries, text=MTPsyInk, align=center] at (0,-\cf@ry) {\mtxpsy@cflbl};
+    \fi
+  \end{scope}
+  \endgroup
 }
 %</package>
 % \end{modeltexmanualcode}
