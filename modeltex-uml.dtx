@@ -3014,8 +3014,12 @@ GENERATED FILE: do not edit; change modeltex-uml.dtx instead.
   extension points/.code={\def\modeltexuml@usecaseext{\\[-0.2ex]\rule{12mm}{0.4pt}\\[-0.2ex]%
     {\modeltexuml@labelfont\textit{\umlkw{extension points}}}\\ #1}},
 }
+% The label is set in a zero-width box centred under the figure: the node keeps the height of
+% figure plus label (so anchors such as .south are unchanged) but its width is that of the stick
+% figure, so an association anchored on .east or .west starts at the figure, not at the end of
+% a long label. Use \\ inside the label for several lines.
 \NewDocumentCommand\umlactor{O{} m m}{%
-  \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ #3};}
+  \node[uml actor,name={#2},#1]{\rule{0pt}{14.5mm}\\ \makebox[0pt]{\begin{tabular}[t]{@{}c@{}}#3\end{tabular}}};}
 \tikzset{uml name below/.code={}}
 \NewDocumentCommand\umlusecase{O{} m m}{%
   \begingroup\let\modeltexuml@ucbelow\relax
@@ -8192,6 +8196,16 @@ human author responsible: Geraldo Xex\'eo; review by the author pending.}
 \end{tikzpicture}\par
 \ifnum\UMLRenderCount=1\relax\else
   \PackageError{modeltex-uml-tests}{Expected only one custom shape callback}{}\fi
+% Test: an actor's association anchors sit on the stick figure, not on a long label.
+\begin{tikzpicture}
+  \umlactor[at={(0,0)}]{longactor}{Secretaria Acad\^emica Muito Longa}
+  \umlactor[at={(5,0)}]{shortactor}{Ana}
+  \path let \p1=(longactor.west), \p2=(longactor.east), \p3=(shortactor.west), \p4=(shortactor.east) in
+    \pgfextra{\pgfmathparse{abs(\x2-\x1)}\xdef\UMLlongw{\pgfmathresult}%
+              \pgfmathparse{abs(\x4-\x3)}\xdef\UMLshortw{\pgfmathresult}};
+\end{tikzpicture}\par
+\pgfmathparse{\UMLlongw>\UMLshortw+1pt?1:0}\ifnum\pgfmathresult=0\else
+  \PackageError{modeltex-uml-tests}{Actor border follows the label width (long \UMLlongw pt, short \UMLshortw pt)}{}\fi
 \end{document}
 %</test>
 % \fi
