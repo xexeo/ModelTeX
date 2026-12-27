@@ -1,0 +1,1977 @@
+% \iffalse meta-comment
+%
+% modeltex-circuits.dtx -- OMG DD 1.1 Electrical and Electronic Circuits for ModelTeX
+% Copyright (C) 2026 Geraldo Xexéo
+% Programa de Engenharia de Sistemas e Computação, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+% Run  tex modeltex-circuits.ins  to extract modeltex-circuits.sty.
+% Run  pdflatex modeltex-circuits.dtx  (or lualatex) twice to typeset this manual.
+%
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\usepackage{modeltex-circuits}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  gobble=2,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=1,
+  xleftmargin=2.4em,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25}
+}
+\begin{document}
+\DocInput{modeltex-circuits.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-circuits} Package\\
+%   \large Version 0.1.0 --- OMG Diagram Definition 1.1 Electrical and Electronic Schematics, Microcontroller Boards, and Signal Probes for \LaTeX}
+% \author{Geraldo Xexéo\\
+%   Programa de Engenharia de Sistemas e Computação, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{27 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% The \textsf{modeltex-circuits} package renders electrical and electronic
+% schematics conforming to IEEE~Std~315 / ANSI~Y32.2 and IEC~60617,
+% microcontroller and DIP IC boards (Arduino~Uno, ESP32, Raspberry~Pi~Pico,
+% and generic modules), and inline oscilloscope signal probes natively over
+% \textsf{modeltex-base}~v0.8.1 (OMG Diagram Definition~1.1) with zero
+% dependency on \textsf{CircuiTikZ}. Every schematic element is an OMG~DD
+% \texttt{Shape} exposing named terminal \texttt{Port}s and supporting full
+% \texttt{DG::Transform} operations (\texttt{rotate}, \texttt{scale},
+% \texttt{xscale}, \texttt{yscale}, \texttt{mirror x}, \texttt{mirror y},
+% \texttt{flip h}, \texttt{flip v}) while keeping reference designators and
+% component values upright. Every conductor and bus is an OMG~DD \texttt{Edge}
+% connecting named ports. The package provides 36~primitives covering more than
+% 90~standard symbols and supports \texttt{[ieee]} (default), \texttt{[iec]},
+% and print-ready \texttt{[monochrome]} modes under both \textsf{pdfLaTeX} and
+% \textsf{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{User Guide and Reference}
+%
+% \section{Architecture and OMG Diagram Definition 1.1 Mapping}
+%
+% Conventional \LaTeX{} circuit packages draw two-terminal components as path
+% decorators along a wire segment (for example, \verb|to[R]|). That approach
+% conflates components with connections and breaks the separation between
+% diagram elements and connectors mandated by Object Management Group
+% Diagram Definition~1.1 (OMG~DD~1.1).
+%
+% \textsf{modeltex-circuits} implements a strict OMG~DD~1.1 architecture on top
+% of \textsf{modeltex-base}~v0.8.1:
+% \begin{itemize}
+%   \item \textbf{Components as \texttt{DI::Shape}:} Every resistor, transistor,
+%     operational amplifier, relay, meter, microcontroller board, and
+%     oscilloscope probe is a self-contained shape placed at an explicit
+%     coordinate (\texttt{at=\{(x,y)\}}).
+%   \item \textbf{Terminals as Named \texttt{Port}s:} Each component registers
+%     deterministic TikZ coordinates for all electrical terminals (such as
+%     \texttt{R1-a}, \texttt{R1-b}, \texttt{Q1-B}, \texttt{Q1-C}, \texttt{Q1-E},
+%     \texttt{U1-plus}, \texttt{U1-minus}, \texttt{U1-out}, \texttt{uno-D9}).
+%   \item \textbf{Geometric Transformations as \texttt{DG::Transform}:} Every
+%     component inherits the transform keys installed by
+%     \cs{ModelTeXTransformInstall}\verb|{/cir/comp}| and renders inside
+%     \cs{ModelTeXBeginTransformScope}. All terminal ports rotate, scale, and
+%     mirror automatically with the symbol body, whereas text labels render
+%     outside the transformed scope and remain upright.
+%   \item \textbf{Wires and Buses as \texttt{DI::Edge}:} Conductors connect
+%     named ports through \cs{CircuitWire}, supporting orthogonal routing
+%     (\texttt{straight}, \texttt{hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv}),
+%     semantic wire classes (\texttt{signal}, \texttt{power}, \texttt{gnd},
+%     \texttt{bus}, \texttt{analog}, \texttt{probe}), and bus-width slash
+%     annotations (\texttt{buswidth=}).
+% \end{itemize}
+%
+% \section{Package Options}
+%
+% Load the package in the document preamble with one or more options:
+% \begin{modeltexexamplecode}
+% \usepackage{modeltex-circuits}             % IEEE 315 / ANSI symbols (default)
+% \usepackage[iec]{modeltex-circuits}        % IEC 60617 rectangular resistors & fuses
+% \usepackage[monochrome]{modeltex-circuits} % Pure black-and-white print palette
+% \usepackage[iec,monochrome]{modeltex-circuits} % Combined IEC + monochrome
+% \end{modeltexexamplecode}
+%
+% \begin{description}
+%   \item[\texttt{ieee} (default)] Renders resistors as IEEE~Std~315 / ANSI~Y32.2
+%     zigzags and fuses as S-curves.
+%   \item[\texttt{iec}] Switches resistors, potentiometers, and fuses to
+%     IEC~60617 rectangular bodies.
+%   \item[\texttt{monochrome}] Replaces all semantic colors (power red, LED red,
+%     signal blue, analog amber, bus purple, dark MCU/scope backgrounds) with
+%     pure black strokes on white/light-gray fills for monochrome printing.
+% \end{description}
+%
+% \section{Common Options and \texttt{DG::Transform} Keys}
+%
+% Every component macro accepts the signature
+% \verb|\Circuit<Name>[<options>]{<id>}{<refdes>}| (except \cs{CircuitGND} and
+% \cs{CircuitJunction}, which take \verb|[<options>]{<id>}|). Table~\ref{tab:common-keys}
+% lists the shared keys available on all components.
+%
+% \begin{table}[htbp]
+% \centering
+% \caption{Shared placement, labeling, and OMG~DD~1.1 \texttt{DG::Transform} keys.}
+% \label{tab:common-keys}
+% \small
+% \begin{tabularx}{\textwidth}{@{}llX@{}}
+% \toprule
+% \textbf{Key} & \textbf{Default} & \textbf{Description} \\
+% \midrule
+% \texttt{at=\{(x,y)\}} & \texttt{(0,0)} & Center coordinate of the component in TikZ user units. \\
+% \texttt{value=\{...\}} & empty & Secondary line below reference designator (e.g., \texttt{10\,k$\Omega$}, \texttt{2N2222}). \\
+% \texttt{type=<name>} & varies & Variant selector (documented per component in Section~\ref{sec:cmdref}). \\
+% \texttt{label pos=<dir>} & \texttt{above} & Label anchor relative to component center (\texttt{above}, \texttt{below}, \texttt{left}, \texttt{right}, etc.). \\
+% \texttt{label dist=<len>} & \texttt{0.38cm} & Distance from component center to label node. \\
+% \texttt{rotate=<deg>} & \texttt{0} & Counter-clockwise rotation angle in degrees (\texttt{DG::Rotate}). \\
+% \texttt{scale=<f>} & \texttt{1} & Uniform scaling factor (\texttt{DG::Scale}). \\
+% \texttt{xscale=<f>}, \texttt{yscale=<f>} & \texttt{1} & Independent horizontal or vertical scaling. \\
+% \texttt{mirror x}, \texttt{flip h} & off & Horizontal reflection ($x \mapsto -x$); ports track reflection. \\
+% \texttt{mirror y}, \texttt{flip v} & off & Vertical reflection ($y \mapsto -y$); ports track reflection. \\
+% \bottomrule
+% \end{tabularx}
+% \end{table}
+%
+% \section{Complete Command, Variant, and Port Reference}
+% \label{sec:cmdref}
+%
+% All diagrams are enclosed in the \texttt{circuitdiagram} environment:
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}[<optional tikzpicture options>]
+%   ...
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% Tables~\ref{tab:passives}--\ref{tab:mcu-wire} document every user command,
+% its supported \texttt{type=} variants or boolean flags, and every named port
+% created for an instance with identifier \texttt{id}.
+%
+% \subsection{Family 1: Passive Components}
+%
+% \begin{longtable}{@{}p{3.8cm}p{4.6cm}p{2.7cm}p{4.3cm}@{}}
+% \caption{Passive circuit elements (IEEE~315 and IEC~60617).}\label{tab:passives}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endhead
+% \cs{CircuitResistor} & \texttt{type=fixed} (def.), \texttt{variable}, \texttt{ldr}, \texttt{thermistor}, \texttt{varistor} & \texttt{id-a}, \texttt{id-b} & Zigzag in \texttt{[ieee]}; rectangle in \texttt{[iec]}. \\
+% \cs{CircuitPotentiometer} & IEEE/IEC body & \texttt{id-a}, \texttt{id-b}, \texttt{id-w} & 3-terminal resistor with top wiper arrow \texttt{id-w}. \\
+% \cs{CircuitCapacitor} & \texttt{type=fixed} (def.), \texttt{polarized} (or flag \texttt{polarized}), \texttt{variable}, \texttt{trimmer} & \texttt{id-a}, \texttt{id-b} & Electrolytic curved cathode + \texttt{+} sign on \texttt{a} side. \\
+% \cs{CircuitInductor} & \texttt{type=air} (def.), \texttt{iron}, \texttt{ferrite}, \texttt{variable} & \texttt{id-a}, \texttt{id-b} & 4-loop coil; solid iron or dashed ferrite core bars. \\
+% \cs{CircuitTransformer} & \texttt{type=iron} (def.), \texttt{ferrite}, \texttt{air}; flag \texttt{dots} & \texttt{id-p1}, \texttt{id-p2}, \texttt{id-s1}, \texttt{id-s2}, \texttt{id-ct} & Coupled coils with optional polarity dots and center-tap \texttt{ct}. \\
+% \cs{CircuitCrystal} & Quartz resonator & \texttt{id-a}, \texttt{id-b} & Parallel plates flanking piezoelectric crystal block. \\
+% \cs{CircuitFuse} & IEEE S-curve / IEC rect & \texttt{id-a}, \texttt{id-b} & Adapts automatically to \texttt{[ieee]} or \texttt{[iec]}. \\
+% \cs{CircuitMemristor} & Chua standard symbol & \texttt{id-a}, \texttt{id-b} & Stepped square wave with thick polarity bar on \texttt{a}. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 2: Diodes and Optoelectronics}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Diodes, LEDs, optocouplers, and bridge rectifiers.}\label{tab:diodes}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitDiode} & \texttt{type=rectifier} (def.), \texttt{zener} (or flag \texttt{zener}), \texttt{schottky}, \texttt{varactor}, \texttt{tunnel}, \texttt{tvs}, \texttt{photodiode} & \texttt{id-a} (\texttt{id-anode}), \texttt{id-b} (\texttt{id-cathode}) & Both short (\texttt{a,b}) and semantic (\texttt{anode,cathode}) ports. \\
+% \cs{CircuitLED} & \texttt{color=<tikz color>} & \texttt{id-a} (\texttt{id-anode}), \texttt{id-b} (\texttt{id-cathode}) & Outgoing photon arrows; default red border/fill. \\
+% \cs{CircuitOptocoupler} & LED + phototransistor & \texttt{id-in1}, \texttt{id-in2}, \texttt{id-C}, \texttt{id-E} & Galvanically isolated package with internal light arrows. \\
+% \cs{CircuitBridgeRectifier} & 4-terminal diamond & \texttt{id-ac1}, \texttt{id-ac2}, \texttt{id-pos}, \texttt{id-neg} & Full-wave bridge block with $\sim$, $+$, $-$ markings. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 3: Transistors and Power Semiconductors}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Bipolar, field-effect, and thyristor semiconductor devices.}\label{tab:transistors}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitBJT} & \texttt{type=npn} (def.), \texttt{pnp}, \texttt{phototransistor} & \texttt{id-B}, \texttt{id-C}, \texttt{id-E} & Emitter arrow direction distinguishes NPN/PNP. \\
+% \cs{CircuitMOSFET} & \texttt{type=nmos} (def.), \texttt{pmos}, \texttt{dnmos}, \texttt{dpmos} & \texttt{id-G}, \texttt{id-D}, \texttt{id-S} & Broken channel for enhancement; solid channel for depletion. \\
+% \cs{CircuitJFET} & \texttt{type=njfet} (def.), \texttt{pjfet} & \texttt{id-G}, \texttt{id-D}, \texttt{id-S} & Gate arrow points inward (N-channel) or outward (P-channel). \\
+% \cs{CircuitIGBT} & Insulated-gate bipolar & \texttt{id-G}, \texttt{id-C}, \texttt{id-E} & Combines insulated MOSFET gate with BJT collector/emitter. \\
+% \cs{CircuitThyristor} & \texttt{type=scr} (def.), \texttt{triac}, \texttt{diac}, \texttt{gto} & \texttt{id-A}, \texttt{id-K}, \texttt{id-G} & Unidirectional SCR/GTO or bidirectional TRIAC/DIAC. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 4: Amplifiers, Converters, and Analog ICs}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.5cm}p{3.1cm}p{3.9cm}@{}}
+% \caption{Analog and mixed-signal integrated circuit blocks.}\label{tab:analog}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitOpAmp} & Flag \texttt{rails} & \texttt{id-plus}, \texttt{id-minus}, \texttt{id-out}, \texttt{id-vpos}, \texttt{id-vneg} & \texttt{rails} draws $+V$ / $-V$ supply leads. \\
+% \cs{CircuitComparator} & \texttt{type=std} (def.), \texttt{schmitt} & \texttt{id-plus}, \texttt{id-minus}, \texttt{id-out} & Step glyph (\texttt{std}) or hysteresis loop (\texttt{schmitt}). \\
+% \cs{CircuitBuffer} & \texttt{type=buffer} (def.), \texttt{inverter}, \texttt{schmitt} & \texttt{id-in}, \texttt{id-out} & Unity buffer, inverting bubble, or Schmitt trigger. \\
+% \cs{CircuitConverter} & \texttt{type=adc} (def.), \texttt{dac}, \texttt{amp} & \texttt{id-in}, \texttt{id-out}, \texttt{id-clk} & Diagonal split A/D, D/A, or single-ended amplifier. \\
+% \cs{CircuitRegulator} & 3-terminal LDO / 78xx & \texttt{id-in}, \texttt{id-out}, \texttt{id-gnd} & Labeled \texttt{IN}, \texttt{OUT}, \texttt{GND} package. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 5: Sources, Power Rails, Grounds, and Nets}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.9cm}p{2.6cm}p{4.0cm}@{}}
+% \caption{Independent/controlled sources, supply rails, grounds, and junctions.}\label{tab:sources}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitSource} & \texttt{type=dc} (def.), \texttt{ac}, \texttt{current}, \texttt{battery}, \texttt{pulse}, \texttt{solar}, \texttt{vcvs}, \texttt{vccs}, \texttt{ccvs}, \texttt{cccs} & \texttt{id-pos}, \texttt{id-neg} & Circular independent sources; diamond controlled sources. \\
+% \cs{CircuitVCC} & Supply bar label in \texttt{\#3} & \texttt{id} & Red power rail bar (black in \texttt{[monochrome]}). \\
+% \cs{CircuitGND} & \texttt{type=earth} (def.), \texttt{chassis}, \texttt{signal}, \texttt{digital} & \texttt{id} & Takes 2 mandatory args: \verb|\CircuitGND[opts]{id}|. \\
+% \cs{CircuitJunction} & Solid solder dot & \texttt{id} & Explicit T-junction / 4-way node dot. \\
+% \cs{CircuitNet} & Named net tag pill & \texttt{id} & Rounded badge for remote net connections. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 6: Switches, Relays, and Electromechanical Devices}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Switches, electromagnetic relays, motors, and transducers.}\label{tab:electromech}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitSwitch} & \texttt{type=spst} (def.), \texttt{spdt}, \texttt{push}, \texttt{pushnc}, \texttt{breaker}; flag \texttt{closed} & \texttt{id-a}, \texttt{id-b}, (\texttt{id-c} on SPDT) & Supports open/closed SPST, SPDT, NO/NC pushbuttons, breakers. \\
+% \cs{CircuitRelay} & Coil + SPDT contact & \texttt{id-coil1}, \texttt{id-coil2}, \texttt{id-com}, \texttt{id-no}, \texttt{id-nc} & Dashed housing with mechanical linkage line. \\
+% \cs{CircuitMotor} & \texttt{type=motor} (def.), \texttt{generator}, \texttt{stepper} & \texttt{id-a}, \texttt{id-b} & Brushed DC motor (\texttt{M}), generator (\texttt{G}), or stepper. \\
+% \cs{CircuitSpeaker} & \texttt{type=speaker} (def.), \texttt{buzzer}, \texttt{mic}, \texttt{lamp} & \texttt{id-a}, \texttt{id-b} & Loudspeaker cone, piezo buzzer, microphone, or lamp. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 7: Instruments, RF, Connectors, and Inline Logic Gates}
+%
+% \begin{longtable}{@{}p{3.9cm}p{4.6cm}p{2.9cm}p{4.0cm}@{}}
+% \caption{Meters, antennas, connectors, and inline digital logic gates.}\label{tab:inst-logic}\\
+% \toprule
+% \textbf{Command} & \textbf{Types / Flags} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{CircuitMeter} & \texttt{type=voltmeter} (def.), \texttt{ammeter}, \texttt{ohmmeter}, \texttt{wattmeter}, \texttt{galvanometer} & \texttt{id-a}, \texttt{id-b} & Renders \texttt{V}, \texttt{A}, $\Omega$, \texttt{W}, or \texttt{G}. \\
+% \cs{CircuitAntenna} & \texttt{type=dipole} (def.), \texttt{monopole}, \texttt{loop} & \texttt{id-a} & RF feed point at base \texttt{id-a}. \\
+% \cs{CircuitConnector} & \texttt{type=terminal} (def.), \texttt{testpoint}, \texttt{coax} & \texttt{id-a}, \texttt{id-b} & Screw terminal, probe test point, or coaxial shield. \\
+% \cs{CircuitGate} & \texttt{type=and} (def.), \texttt{nand}, \texttt{or}, \texttt{nor}, \texttt{xor}, \texttt{xnor}, \texttt{not} & \texttt{id-a}, \texttt{id-b}, \texttt{id-out} & Inline ANSI/IEEE logic gates for mixed-signal circuits. \\
+% \bottomrule
+% \end{longtable}
+%
+% \subsection{Family 8 \& 9: Microcontroller Boards, Signal Probes, and Wires}
+%
+% \begin{longtable}{@{}p{3.6cm}p{5.2cm}p{2.6cm}p{4.0cm}@{}}
+% \caption{Microcontroller boards, oscilloscope probes, and OMG~DD wires.}\label{tab:mcu-wire}\\
+% \toprule
+% \textbf{Command} & \textbf{Options} & \textbf{Named Ports} & \textbf{Notes} \\
+% \midrule
+% \endfirsthead
+% \cs{MCUBoard} & \texttt{at=}, \texttt{width=3.2cm}, \texttt{subtitle=}, \texttt{left=\{p1,p2,...\}}, \texttt{right=\{p3,p4,...\}}, \texttt{pinsep=0.46cm} & \texttt{id-<PIN>} for every listed pin & Auto-sizes board height; works for Arduino, ESP32, Pico, or DIP ICs. \\
+% \cs{SignalProbe} & \texttt{at=}, \texttt{wave=sine} (def.) $|$ \texttt{pwm} $|$ \texttt{square} $|$ \texttt{step} $|$ \texttt{saw} $|$ \texttt{triangle} $|$ \texttt{exp} $|$ \texttt{noise} $|$ \texttt{digital} & \texttt{id-in} (west), \texttt{id-south} (bottom) & Inline oscilloscope screen with subtle graticule. \\
+% \cs{CircuitWire} & \texttt{route=straight} (def.), \texttt{hv}, \texttt{vh}, \texttt{hvh}, \texttt{vhv}; \texttt{offset=0.5cm}; \texttt{kind=signal}, \texttt{power}, \texttt{gnd}, \texttt{bus}, \texttt{analog}, \texttt{probe}; \texttt{buswidth=N}; \texttt{pos=0.5}; \texttt{swap}; \texttt{extra=} & Connects any two ports \texttt{\{from\}\{to\}\{lbl\}} & Draws diagonal slash + width when \texttt{buswidth=} is set. \\
+% \bottomrule
+% \end{longtable}
+%
+% \clearpage
+% \section{Rendered Usage Examples}
+%
+% Every example below is typeset directly by \textsf{modeltex-circuits} inside
+% this manual alongside its exact \LaTeX{} source code. Long lines wrap
+% automatically with a red \textcolor{red}{\ensuremath{\hookrightarrow}} marker
+% while preserving source line numbers.
+%
+% \subsection{Example 1: Arduino Uno PWM LED Driver with NPN BJT and Scope Probe}
+%
+% This schematic wires an \cs{MCUBoard} (Arduino~Uno) to a discrete NPN
+% switching stage. Both \texttt{LED1} and \texttt{R2} use
+% \texttt{DG::Transform} (\texttt{rotate=-90}) so their ports align vertically
+% while their labels stay upright on the right.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \MCUBoard[at={(0,0)}, subtitle={ATmega328P}, left={5V,3V3,GND,A0}, right={D13,D11,D9,GND2}]{uno}{Arduino Uno}
+%   \CircuitResistor[at={(3.6,-0.45)}, value=1\,k$\Omega$, label pos=below]{R1}{R1}
+%   \CircuitBJT[at={(6.0,-0.45)}, type=npn, value=2N2222]{Q1}{Q1}
+%   \CircuitLED[at={(6.38,1.35)}, rotate=-90, label pos=right, label dist=0.48cm]{D1}{LED1}
+%   \CircuitResistor[at={(6.38,3.15)}, rotate=-90, value=220\,$\Omega$, label pos=right, label dist=0.48cm]{R2}{R2}
+%   \CircuitVCC[at={(6.38,4.2)}]{vcc}{+5V}
+%   \CircuitGND[at={(6.38,-1.8)}]{gnd}
+%   \CircuitGND[at={(2.2,-1.8)}]{gnd2}
+%   \SignalProbe[at={(2.85,2.1)}, wave=pwm]{p1}{D9 PWM (35\%)}
+%
+%   \CircuitWire[route=hvh, offset=0.4cm]{uno-D9}{R1-a}{}
+%   \CircuitWire{R1-b}{Q1-B}{}
+%   \CircuitWire{Q1-C}{D1-b}{}
+%   \CircuitWire{D1-a}{R2-b}{}
+%   \CircuitWire[kind=power]{R2-a}{vcc}{}
+%   \CircuitWire[kind=gnd]{Q1-E}{gnd}{}
+%   \CircuitWire[kind=gnd, route=hv]{uno-GND2}{gnd2}{}
+%   \CircuitWire[kind=probe]{R1-a}{p1-south}{}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}
+%   \MCUBoard[at={(0,0)}, subtitle={ATmega328P}, left={5V,3V3,GND,A0}, right={D13,D11,D9,GND2}]{uno}{Arduino Uno}
+%   \CircuitResistor[at={(3.6,-0.45)}, value=1\,k$\Omega$, label pos=below]{R1}{R1}
+%   \CircuitBJT[at={(6.0,-0.45)}, type=npn, value=2N2222]{Q1}{Q1}
+%   \CircuitLED[at={(6.38,1.35)}, rotate=-90, label pos=right, label dist=0.48cm]{D1}{LED1}
+%   \CircuitResistor[at={(6.38,3.15)}, rotate=-90, value=220\,$\Omega$, label pos=right, label dist=0.48cm]{R2}{R2}
+%   \CircuitVCC[at={(6.38,4.2)}]{vcc}{+5V}
+%   \CircuitGND[at={(6.38,-1.8)}]{gnd}
+%   \CircuitGND[at={(2.2,-1.8)}]{gnd2}
+%   \SignalProbe[at={(2.85,2.1)}, wave=pwm]{p1}{D9 PWM (35\%)}
+%
+%   \CircuitWire[route=hvh, offset=0.4cm]{uno-D9}{R1-a}{}
+%   \CircuitWire{R1-b}{Q1-B}{}
+%   \CircuitWire{Q1-C}{D1-b}{}
+%   \CircuitWire{D1-a}{R2-b}{}
+%   \CircuitWire[kind=power]{R2-a}{vcc}{}
+%   \CircuitWire[kind=gnd]{Q1-E}{gnd}{}
+%   \CircuitWire[kind=gnd, route=hv]{uno-GND2}{gnd2}{}
+%   \CircuitWire[kind=probe]{R1-a}{p1-south}{}
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Example 2: Non-Inverting Op-Amp Amplifier with Signal Probes}
+%
+% Demonstrates \cs{CircuitOpAmp}, \cs{CircuitSource}\verb|[type=ac]|, feedback
+% junctions, and dual \cs{SignalProbe} displays monitoring input and amplified
+% output waveforms.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value=$V_{in}$]{Vin}{AC}
+%   \CircuitGND[at={(0,-1.5)}]{gnd1}
+%   \CircuitOpAmp[at={(4.4,0.34)}]{U1}{LM358}
+%   \CircuitResistor[at={(2.2,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rg}{$R_g$}
+%   \CircuitResistor[at={(4.4,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rf}{$R_f$}
+%   \CircuitGND[at={(1.1,-2.4)}]{gnd2}
+%   \CircuitJunction[at={(3.3,-1.4)}]{jfb}
+%   \CircuitJunction[at={(5.8,0.34)}]{jout}
+%   \SignalProbe[at={(1.8,2.1)}, wave=sine]{pin}{$V_{in}$ (1\,kHz)}
+%   \SignalProbe[at={(7.6,0.34)}, wave=sine]{pout}{$V_{out}=2V_{in}$}
+%
+%   \CircuitWire[route=vh]{Vin-pos}{U1-plus}{}
+%   \CircuitWire[kind=gnd]{Vin-neg}{gnd1}{}
+%   \CircuitWire[route=hv]{U1-minus}{jfb}{}
+%   \CircuitWire{jfb}{Rg-b}{}
+%   \CircuitWire[kind=gnd, route=hv]{Rg-a}{gnd2}{}
+%   \CircuitWire{jfb}{Rf-a}{}
+%   \CircuitWire[route=hv]{Rf-b}{U1-out}{}
+%   \CircuitWire{U1-out}{jout}{}
+%   \CircuitWire[kind=probe, route=vh]{Vin-pos}{pin-in}{}
+%   \CircuitWire[kind=probe]{jout}{pout-in}{}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value=$V_{in}$]{Vin}{AC}
+%   \CircuitGND[at={(0,-1.5)}]{gnd1}
+%   \CircuitOpAmp[at={(4.4,0.34)}]{U1}{LM358}
+%   \CircuitResistor[at={(2.2,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rg}{$R_g$}
+%   \CircuitResistor[at={(4.4,-1.4)}, value=10\,k$\Omega$, label pos=below]{Rf}{$R_f$}
+%   \CircuitGND[at={(1.1,-2.4)}]{gnd2}
+%   \CircuitJunction[at={(3.3,-1.4)}]{jfb}
+%   \CircuitJunction[at={(5.8,0.34)}]{jout}
+%   \SignalProbe[at={(1.8,2.1)}, wave=sine]{pin}{$V_{in}$ (1\,kHz)}
+%   \SignalProbe[at={(7.6,0.34)}, wave=sine]{pout}{$V_{out}=2V_{in}$}
+%
+%   \CircuitWire[route=vh]{Vin-pos}{U1-plus}{}
+%   \CircuitWire[kind=gnd]{Vin-neg}{gnd1}{}
+%   \CircuitWire[route=hv]{U1-minus}{jfb}{}
+%   \CircuitWire{jfb}{Rg-b}{}
+%   \CircuitWire[kind=gnd, route=hv]{Rg-a}{gnd2}{}
+%   \CircuitWire{jfb}{Rf-a}{}
+%   \CircuitWire[route=hv]{Rf-b}{U1-out}{}
+%   \CircuitWire{U1-out}{jout}{}
+%   \CircuitWire[kind=probe, route=vh]{Vin-pos}{pin-in}{}
+%   \CircuitWire[kind=probe]{jout}{pout-in}{}
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Example 3: Regulated 5\,V Linear Power Supply}
+%
+% Combines a mains AC source, fuse, step-down transformer with polarity dots,
+% full-wave bridge rectifier, bulk electrolytic filter capacitor, 7805 linear
+% regulator, output decoupling capacitor, and voltmeter.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value={127\,V}]{vac}{Mains}
+%   \CircuitFuse[at={(1.7,0.68)}, value={1\,A}]{f1}{F1}
+%   \CircuitTransformer[at={(3.5,0.2)}, dots, value={12:1}]{t1}{T1}
+%   \CircuitBridgeRectifier[at={(5.8,0.2)}]{br1}{BR1}
+%   \CircuitCapacitor[at={(7.5,-0.55)}, rotate=-90, polarized, value={470\,$\mu$F}, label pos=right, label dist=0.45cm]{c1}{C1}
+%   \CircuitRegulator[at={(9.6,0.2)}, value={+5\,V}]{reg}{7805}
+%   \CircuitCapacitor[at={(11.3,-0.55)}, rotate=-90, value={100\,nF}, label pos=right, label dist=0.45cm]{c2}{C2}
+%   \CircuitMeter[at={(13.2,-0.55)}, rotate=-90, type=voltmeter, label pos=right, label dist=0.52cm]{vm}{V1}
+%   \CircuitGND[at={(9.6,-1.6)}]{gnd}
+%   \CircuitJunction[at={(7.5,0.2)}]{j1}
+%   \CircuitJunction[at={(11.3,0.2)}]{j2}
+%   \CircuitJunction[at={(9.6,-1.3)}]{jg}
+%
+%   \CircuitWire{vac-pos}{f1-a}{}
+%   \CircuitWire[route=hv]{f1-b}{t1-p1}{}
+%   \CircuitWire[route=hv]{vac-neg}{t1-p2}{}
+%   \CircuitWire[route=hv]{t1-s1}{br1-ac1}{}
+%   \CircuitWire[route=hv]{t1-s2}{br1-ac2}{}
+%   \CircuitWire[kind=power]{br1-pos}{j1}{}
+%   \CircuitWire[kind=power]{j1}{reg-in}{}
+%   \CircuitWire{j1}{c1-a}{}
+%   \CircuitWire[kind=power]{reg-out}{j2}{}
+%   \CircuitWire{j2}{c2-a}{}
+%   \CircuitWire[kind=power, route=hv]{j2}{vm-a}{}
+%   \CircuitWire[kind=gnd]{reg-gnd}{jg}{}
+%   \CircuitWire[kind=gnd]{jg}{gnd}{}
+%   \CircuitWire[kind=gnd, route=vh]{c1-b}{jg}{}
+%   \CircuitWire[kind=gnd, route=vh]{c2-b}{jg}{}
+%   \CircuitWire[kind=gnd, route=vh]{vm-b}{jg}{}
+%   \CircuitWire[kind=gnd, route=vh]{br1-neg}{jg}{}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \begin{modeltexexamplecode}
+% \begin{circuitdiagram}
+%   \CircuitSource[at={(0,0)}, type=ac, value={127\,V}]{vac}{Mains}
+%   \CircuitFuse[at={(1.7,0.68)}, value={1\,A}]{f1}{F1}
+%   \CircuitTransformer[at={(3.5,0.2)}, dots, value={12:1}]{t1}{T1}
+%   \CircuitBridgeRectifier[at={(5.8,0.2)}]{br1}{BR1}
+%   \CircuitCapacitor[at={(7.5,-0.55)}, rotate=-90, polarized, value={470\,$\mu$F}, label pos=right, label dist=0.45cm]{c1}{C1}
+%   \CircuitRegulator[at={(9.6,0.2)}, value={+5\,V}]{reg}{7805}
+%   \CircuitCapacitor[at={(11.3,-0.55)}, rotate=-90, value={100\,nF}, label pos=right, label dist=0.45cm]{c2}{C2}
+%   \CircuitMeter[at={(13.2,-0.55)}, rotate=-90, type=voltmeter, label pos=right, label dist=0.52cm]{vm}{V1}
+%   \CircuitGND[at={(9.6,-1.6)}]{gnd}
+%   \CircuitJunction[at={(7.5,0.2)}]{j1}
+%   \CircuitJunction[at={(11.3,0.2)}]{j2}
+%   \CircuitJunction[at={(9.6,-1.3)}]{jg}
+%   ...
+% \end{circuitdiagram}
+% \end{modeltexexamplecode}
+%
+% \subsection{Example 4: Complete Component Symbol Catalog}
+%
+% Figure below exercises all five visual tiers of IEEE~315 / IEC~60617 symbols
+% provided by \textsf{modeltex-circuits}.
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{circuitdiagram}
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,1.15) {1. Passives};
+%   \CircuitResistor[at={(0.6,0)}, value={10k}]{r1}{R}
+%   \CircuitResistor[at={(2.6,0)}, type=variable, value={Var}]{r2}{RV}
+%   \CircuitResistor[at={(4.6,0)}, type=ldr, label pos=below, label dist=0.55cm]{r3}{LDR}
+%   \CircuitResistor[at={(6.6,0)}, type=thermistor]{r4}{NTC}
+%   \CircuitPotentiometer[at={(8.6,0)}, value={10k}]{pot1}{POT}
+%   \CircuitCapacitor[at={(10.6,0)}, value={100nF}]{c1}{C}
+%   \CircuitCapacitor[at={(12.4,0)}, polarized, value={47uF}]{c2}{CP}
+%   \CircuitInductor[at={(14.4,0)}, type=iron, value={10mH}]{l1}{L}
+%   \CircuitCrystal[at={(16.4,0)}, value={16MHz}]{x1}{XTAL}
+%   \CircuitFuse[at={(18.4,0)}, value={2A}]{f1}{F1}
+%   \CircuitMemristor[at={(20.4,0)}]{m1}{M1}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-1.65) {2. Diodes, Optoelectronics \& Transformers};
+%   \CircuitDiode[at={(0.6,-2.8)}, type=rectifier]{d1}{D}
+%   \CircuitDiode[at={(2.4,-2.8)}, type=zener]{d2}{DZ}
+%   \CircuitDiode[at={(4.2,-2.8)}, type=schottky]{d3}{DS}
+%   \CircuitDiode[at={(6.0,-2.8)}, type=varactor]{d4}{DV}
+%   \CircuitDiode[at={(7.8,-2.8)}, type=tvs]{d5}{TVS}
+%   \CircuitDiode[at={(9.6,-2.8)}, type=photodiode, label pos=below, label dist=0.38cm]{d6}{PD}
+%   \CircuitLED[at={(11.4,-2.8)}, label pos=below, label dist=0.38cm]{led1}{LED}
+%   \CircuitOptocoupler[at={(13.8,-2.8)}]{opt1}{OPTO}
+%   \CircuitBridgeRectifier[at={(16.6,-2.8)}]{br1}{BR1}
+%   \CircuitTransformer[at={(19.6,-2.8)}, dots]{tr1}{T1}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-4.75) {3. Transistors, Power Semis \& Analog ICs};
+%   \CircuitBJT[at={(0.6,-6.0)}, type=npn]{q1}{NPN}
+%   \CircuitBJT[at={(2.8,-6.0)}, type=pnp]{q2}{PNP}
+%   \CircuitMOSFET[at={(5.0,-6.0)}, type=nmos]{m2}{NMOS}
+%   \CircuitMOSFET[at={(7.2,-6.0)}, type=dnmos]{m3}{D-MOS}
+%   \CircuitJFET[at={(9.4,-6.0)}, type=njfet]{j1}{JFET}
+%   \CircuitIGBT[at={(11.6,-6.0)}]{ig1}{IGBT}
+%   \CircuitThyristor[at={(13.8,-6.0)}, type=scr]{th1}{SCR}
+%   \CircuitThyristor[at={(15.8,-6.0)}, type=triac]{th2}{TRIAC}
+%   \CircuitOpAmp[at={(18.2,-6.0)}, rails, label dist=0.80cm]{op1}{OpAmp}
+%   \CircuitComparator[at={(20.6,-6.0)}, type=schmitt]{cmp1}{Comp}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-7.95) {4. Sources, Converters, Switches \& Relays};
+%   \CircuitSource[at={(0.6,-9.3)}, type=dc, label pos=below, label dist=0.72cm]{s1}{DC}
+%   \CircuitSource[at={(2.3,-9.3)}, type=ac, label pos=below, label dist=0.72cm]{s2}{AC}
+%   \CircuitSource[at={(4.0,-9.3)}, type=battery, label pos=below, label dist=0.72cm]{s3}{BAT}
+%   \CircuitSource[at={(5.7,-9.3)}, type=vcvs, label pos=below, label dist=0.72cm]{s4}{VCVS}
+%   \CircuitSource[at={(7.4,-9.3)}, type=solar, label pos=below, label dist=0.72cm]{s5}{PV}
+%   \CircuitRegulator[at={(9.6,-9.3)}]{reg1}{7805}
+%   \CircuitConverter[at={(12.0,-9.3)}, type=adc]{adc1}{ADC}
+%   \CircuitBuffer[at={(14.2,-9.3)}, type=schmitt]{buf1}{Schmitt}
+%   \CircuitSwitch[at={(16.2,-9.3)}, type=spdt]{sw1}{SPDT}
+%   \CircuitSwitch[at={(18.2,-9.3)}, type=push]{sw2}{BTN}
+%   \CircuitRelay[at={(20.4,-9.3)}]{rel1}{K1}
+%
+%   \node[anchor=west, font=\sffamily\footnotesize\bfseries, text=cirSignal] at (-0.6,-11.25) {5. Electromechanical, Instruments, RF, Logic \& Grounds};
+%   \CircuitMotor[at={(0.6,-12.4)}, type=motor]{mot1}{Motor}
+%   \CircuitSpeaker[at={(2.6,-12.4)}, type=speaker]{spk1}{SPK}
+%   \CircuitSpeaker[at={(4.5,-12.4)}, type=lamp]{lmp1}{Lamp}
+%   \CircuitMeter[at={(6.5,-12.4)}, type=voltmeter]{vm1}{Volt}
+%   \CircuitMeter[at={(8.5,-12.4)}, type=ammeter]{am1}{Amp}
+%   \CircuitAntenna[at={(10.4,-12.6)}, type=dipole, label pos=below, label dist=0.14cm]{ant1}{ANT}
+%   \CircuitGate[at={(12.4,-12.4)}, type=nand]{g1}{NAND}
+%   \CircuitGate[at={(14.4,-12.4)}, type=xor]{g2}{XOR}
+%   \CircuitGND[at={(16.2,-12.2)}, type=earth]{gnd1}
+%   \CircuitGND[at={(17.4,-12.2)}, type=chassis]{gnd2}
+%   \CircuitGND[at={(18.6,-12.2)}, type=signal]{gnd3}
+%   \SignalProbe[at={(20.4,-12.4)}, wave=exp]{pr1}{RC Exp}
+% \end{circuitdiagram}%
+% }
+% \end{center}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item IEEE (1975). \emph{IEEE Standard for Graphic Symbols for Electrical and Electronics Diagrams (Including Reference Designation Letters)}, ANSI/IEEE Std 315-1975. \url{https://doi.org/10.1109/IEEESTD.1975.8996120}.
+%   \item IEEE (1986). \emph{Supplement to Graphic Symbols for Electrical and Electronics Diagrams (Supplement to ANSI Y32.2-1975, ANSI/IEEE Std 315-1975)}, ANSI/IEEE Std 315A-1986. \url{https://doi.org/10.1109/IEEESTD.1986.81599}.
+%   \item IEC. \emph{IEC 60617 DB --- Graphical Symbols for Diagrams}. International Electrotechnical Commission (no DOI; official database at \url{https://std.iec.ch/iec60617}).
+%   \item Chua, L. (1971). ``Memristor---The missing circuit element.'' \emph{IEEE Transactions on Circuit Theory} 18, no.~5: 507--519. \url{https://doi.org/10.1109/TCT.1971.1083337}.
+%   \item Object Management Group (2015). \emph{Diagram Definition (DD)}, Version~1.1 (\texttt{formal/2015-06-01}) (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+%   \item Horowitz, Paul, and Winfield Hill (2015). \emph{The Art of Electronics}, 3rd ed. Cambridge: Cambridge University Press (no DOI; ISBN 978-0-521-80926-9).
+% \end{itemize}
+%
+% \clearpage
+% \part{Literate Implementation}
+%
+% \section{Package Header, Options, and Color Palette}
+% \textbf{Purpose:} Declares the package metadata, loads \textsf{modeltex-base}
+% v0.8.1+ and required TikZ libraries, processes the \texttt{[ieee]},
+% \texttt{[iec]}, and \texttt{[monochrome]} package options, and defines the
+% semantic color palette.
+% \textbf{Invariants:} In \texttt{[monochrome]} mode every semantic stroke
+% collapses to pure black (\texttt{\#000000}) and every body fill collapses to
+% white or light gray so printed schematics retain full legibility.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}[firstnumber=1]
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-circuits}[2026/12/27 v0.1.0 ModelTeX OMG DD 1.1 Electrical and Electronic Circuits]
+
+\RequirePackage{modeltex-base}[2026/12/27]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+\newif\ifcir@iec
+\cir@iecfalse
+\newif\ifcir@monochrome
+\cir@monochromefalse
+\DeclareOption{iec}{\cir@iectrue}
+\DeclareOption{ieee}{\cir@iecfalse}
+\DeclareOption{monochrome}{\cir@monochrometrue}
+\ProcessOptions\relax
+
+% Color palette
+\definecolor{cirStroke}{HTML}{0F172A}
+\definecolor{cirCompFill}{HTML}{FFFFFF}
+\definecolor{cirLedFill}{HTML}{FCA5A5}
+\definecolor{cirLedBorder}{HTML}{DC2626}
+\definecolor{cirPower}{HTML}{DC2626}
+\definecolor{cirGnd}{HTML}{334155}
+\definecolor{cirSignal}{HTML}{0369A1}
+\definecolor{cirAnalog}{HTML}{D97706}
+\definecolor{cirBus}{HTML}{6D28D9}
+\definecolor{cirMcuBg}{HTML}{0F172A}
+\definecolor{cirMcuHead}{HTML}{0F766E}
+\definecolor{cirMcuFg}{HTML}{F8FAFC}
+\definecolor{cirProbeBg}{HTML}{0F172A}
+\definecolor{cirProbeGrid}{HTML}{1E293B}
+\definecolor{cirProbeWave}{HTML}{34D399}
+\definecolor{cirNetBg}{HTML}{EFF6FF}
+\definecolor{cirInk}{HTML}{0F172A}
+
+\ifcir@monochrome
+  \definecolor{cirStroke}{HTML}{000000}
+  \definecolor{cirCompFill}{HTML}{FFFFFF}
+  \definecolor{cirLedFill}{HTML}{FFFFFF}
+  \definecolor{cirLedBorder}{HTML}{000000}
+  \definecolor{cirPower}{HTML}{000000}
+  \definecolor{cirGnd}{HTML}{000000}
+  \definecolor{cirSignal}{HTML}{000000}
+  \definecolor{cirAnalog}{HTML}{000000}
+  \definecolor{cirBus}{HTML}{000000}
+  \definecolor{cirMcuBg}{HTML}{FFFFFF}
+  \definecolor{cirMcuHead}{HTML}{E5E7EB}
+  \definecolor{cirMcuFg}{HTML}{000000}
+  \definecolor{cirProbeBg}{HTML}{FFFFFF}
+  \definecolor{cirProbeGrid}{HTML}{E5E7EB}
+  \definecolor{cirProbeWave}{HTML}{000000}
+  \definecolor{cirNetBg}{HTML}{FFFFFF}
+  \definecolor{cirInk}{HTML}{000000}
+\fi
+%    \end{modeltexmanualcode}
+%
+% \section{Component Key Family, \texttt{DG::Transform}, and Upright Labeling}
+% \textbf{Purpose:} Registers the \texttt{/cir/comp} key family, installs all
+% \textsf{modeltex-base} \texttt{DG::Transform} keys onto it via
+% \cs{ModelTeXTransformInstall}, resets state before every component call
+% (\cs{cir@reset@comp}), and places upright two-line reference/value labels
+% outside the transformed scope (\cs{cir@place@label}).
+% \textbf{Callers:} Every component macro invokes \cs{cir@reset@comp} before
+% parsing user options and \cs{cir@place@label} after
+% \cs{ModelTeXEndTransformScope}.
+%    \begin{modeltexmanualcode}
+\newif\ifcir@pol
+\newif\ifcir@zener
+\newif\ifcir@closed
+\newif\ifcir@dots
+\newif\ifcir@rails
+\pgfkeys{
+  /cir/comp/.is family, /cir/comp,
+  at/.store in=\cir@at,
+  at={(0,0)},
+  value/.store in=\cir@val,
+  value={},
+  type/.store in=\cir@type,
+  type=fixed,
+  label pos/.store in=\cir@lpos,
+  label pos=above,
+  label dist/.store in=\cir@ldist,
+  label dist=0.38cm,
+  polarized/.is if=cir@pol,
+  polarized=false,
+  zener/.is if=cir@zener,
+  zener=false,
+  closed/.is if=cir@closed,
+  closed=false,
+  dots/.is if=cir@dots,
+  dots=false,
+  rails/.is if=cir@rails,
+  rails=false,
+  color/.store in=\cir@ccol,
+  color=cirLedBorder,
+  wave/.store in=\cir@wave,
+  wave=sine
+}
+\ModelTeXTransformInstall{/cir/comp}
+
+\newcommand{\cir@reset@comp}{%
+  \ModelTeXTransformReset
+  \pgfkeys{/cir/comp, at={(0,0)}, value={}, type=fixed, label pos=above, label dist=0.38cm, polarized=false, zener=false, closed=false, dots=false, rails=false, color=cirLedBorder, wave=sine}%
+}
+
+\newcommand{\cir@place@label}[2]{% #1=id, #2=refdes
+  \def\cir@ref{#2}%
+  \ifx\cir@ref\@empty
+    \ifx\cir@val\@empty\else
+      \node[\cir@lpos=\cir@ldist of #1, align=center, font=\sffamily\scriptsize, text=cirInk, inner sep=1.5pt] (#1-lbl) {\cir@val};
+    \fi
+  \else
+    \ifx\cir@val\@empty
+      \node[\cir@lpos=\cir@ldist of #1, align=center, font=\sffamily\scriptsize\bfseries, text=cirInk, inner sep=1.5pt] (#1-lbl) {#2};
+    \else
+      \node[\cir@lpos=\cir@ldist of #1, align=center, font=\sffamily\scriptsize, text=cirInk, inner sep=1.5pt] (#1-lbl) {{\bfseries #2}\\[-1pt]\cir@val};
+    \fi
+  \fi
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 1: Passive Components}
+% \textbf{Purpose:} Implements resistors (fixed, variable, LDR, thermistor,
+% varistor), 3-terminal potentiometers, capacitors (fixed, polarized, variable,
+% trimmer), inductors (air, iron, ferrite, variable), transformers (with
+% center-tap and polarity dots), quartz crystals, fuses, and Chua memristors.
+% \textbf{Geometry:} Two-terminal passives span $[-0.75, 0.75]$ (or
+% $[-0.65, 0.65]$ for capacitors/crystals) in local coordinates, with ports
+% \texttt{id-a} at the left lead and \texttt{id-b} at the right lead.
+%    \begin{modeltexmanualcode}
+% 1. Resistor (fixed, variable, ldr, thermistor, varistor)
+\newcommand{\CircuitResistor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=fixed, #1}%
+  \def\cir@t@var{variable}\def\cir@t@ldr{ldr}\def\cir@t@th{thermistor}\def\cir@t@vdr{varistor}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.42,0);
+    \draw[cirStroke, line width=0.95pt] (0.42,0) -- (0.75,0);
+    \ifcir@iec
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.16) rectangle (0.42,0.16);
+    \else
+      \draw[cirStroke, line width=1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16) -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+    \fi
+    \ifx\cir@t@cur\cir@t@var
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=4pt]}] (-0.32,-0.32) -- (0.34,0.34);
+    \else\ifx\cir@t@cur\cir@t@ldr
+      \draw[cirStroke, line width=0.75pt] (0,0) circle (0.48);
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.38,0.58) -- (-0.14,0.34);
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,0.62) -- (0.06,0.38);
+    \else\ifx\cir@t@cur\cir@t@th
+      \draw[cirStroke, line width=0.9pt] (-0.36,-0.30) -- (-0.18,-0.30) -- (0.30,0.30);
+    \else\ifx\cir@t@cur\cir@t@vdr
+      \draw[cirStroke, line width=0.9pt] (-0.36,-0.30) -- (-0.18,-0.30) -- (0.18,0.30) -- (0.36,0.30);
+    \fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 2. Potentiometer (3-terminal: a, b, w)
+\newcommand{\CircuitPotentiometer}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=below, label dist=0.38cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \coordinate (#2-w) at (0,0.60);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.42,0);
+    \draw[cirStroke, line width=0.95pt] (0.42,0) -- (0.75,0);
+    \ifcir@iec
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.16) rectangle (0.42,0.16);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (0,0.60) -- (0,0.16);
+    \else
+      \draw[cirStroke, line width=1pt, line join=round]
+        (-0.42,0) -- (-0.35,0.16) -- (-0.21,-0.16) -- (-0.07,0.16) -- (0.07,-0.16) -- (0.21,0.16) -- (0.35,-0.16) -- (0.42,0);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (0,0.60) -- (0,0.14);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 3. Capacitor (fixed, polarized, variable, trimmer)
+\newcommand{\CircuitCapacitor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=fixed, #1}%
+  \def\cir@t@pol{polarized}\def\cir@t@var{variable}\def\cir@t@trim{trimmer}%
+  \edef\cir@t@cur{\cir@type}%
+  \ifx\cir@t@cur\cir@t@pol\cir@poltrue\fi
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.11,0);
+    \draw[cirStroke, line width=0.95pt] (0.11,0) -- (0.65,0);
+    \draw[cirStroke, line width=1.25pt] (-0.11,-0.32) -- (-0.11,0.32);
+    \ifcir@pol
+      \draw[cirStroke, line width=1.25pt] (0.14,-0.32) .. controls (0.04,-0.14) and (0.04,0.14) .. (0.14,0.32);
+      \draw[cirStroke, line width=0.75pt] (-0.32,0.22) -- (-0.20,0.22) (-0.26,0.16) -- (-0.26,0.28);
+    \else
+      \draw[cirStroke, line width=1.25pt] (0.11,-0.32) -- (0.11,0.32);
+    \fi
+    \ifx\cir@t@cur\cir@t@var
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=4pt]}] (-0.34,-0.34) -- (0.36,0.36);
+    \else\ifx\cir@t@cur\cir@t@trim
+      \draw[cirStroke, line width=0.85pt] (-0.32,-0.32) -- (0.32,0.32);
+      \draw[cirStroke, line width=0.95pt] (0.24,0.40) -- (0.40,0.24);
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 4. Inductor (air, iron, ferrite, variable)
+\newcommand{\CircuitInductor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=air, #1}%
+  \def\cir@t@iron{iron}\def\cir@t@fer{ferrite}\def\cir@t@var{variable}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.48,0);
+    \draw[cirStroke, line width=0.95pt] (0.48,0) -- (0.75,0);
+    \draw[cirStroke, line width=1pt]
+      (-0.48,0) arc (180:0:0.12 and 0.20)
+                arc (180:0:0.12 and 0.20)
+                arc (180:0:0.12 and 0.20)
+                arc (180:0:0.12 and 0.20);
+    \ifx\cir@t@cur\cir@t@iron
+      \draw[cirStroke, line width=0.85pt] (-0.48,0.27) -- (0.48,0.27);
+      \draw[cirStroke, line width=0.85pt] (-0.48,0.34) -- (0.48,0.34);
+    \else\ifx\cir@t@cur\cir@t@fer
+      \draw[cirStroke, line width=0.85pt, dashed] (-0.48,0.27) -- (0.48,0.27);
+      \draw[cirStroke, line width=0.85pt, dashed] (-0.48,0.34) -- (0.48,0.34);
+    \else\ifx\cir@t@cur\cir@t@var
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=4pt]}] (-0.34,-0.22) -- (0.36,0.36);
+    \fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 5. Transformer (p1, p2, s1, s2, ct)
+\newcommand{\CircuitTransformer}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=iron, label pos=above, label dist=0.72cm, #1}%
+  \def\cir@t@air{air}\def\cir@t@fer{ferrite}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-p1) at (-0.75,0.48);
+    \coordinate (#2-p2) at (-0.75,-0.48);
+    \coordinate (#2-s1) at (0.75,0.48);
+    \coordinate (#2-s2) at (0.75,-0.48);
+    \coordinate (#2-ct) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0.48) -- (-0.32,0.48);
+    \draw[cirStroke, line width=0.95pt] (-0.75,-0.48) -- (-0.32,-0.48);
+    \draw[cirStroke, line width=1pt]
+      (-0.32,0.48) arc (90:-90:0.16 and 0.12)
+                   arc (90:-90:0.16 and 0.12)
+                   arc (90:-90:0.16 and 0.12)
+                   arc (90:-90:0.16 and 0.12);
+    \draw[cirStroke, line width=0.95pt] (0.75,0.48) -- (0.32,0.48);
+    \draw[cirStroke, line width=0.95pt] (0.75,-0.48) -- (0.32,-0.48);
+    \draw[cirStroke, line width=1pt]
+      (0.32,0.48) arc (90:270:0.16 and 0.12)
+                  arc (90:270:0.16 and 0.12)
+                  arc (90:270:0.16 and 0.12)
+                  arc (90:270:0.16 and 0.12);
+    \ifx\cir@t@cur\cir@t@air\else
+      \ifx\cir@t@cur\cir@t@fer
+        \draw[cirStroke, line width=0.9pt, dashed] (-0.05,-0.50) -- (-0.05,0.50);
+        \draw[cirStroke, line width=0.9pt, dashed] (0.05,-0.50) -- (0.05,0.50);
+      \else
+        \draw[cirStroke, line width=0.9pt] (-0.05,-0.50) -- (-0.05,0.50);
+        \draw[cirStroke, line width=0.9pt] (0.05,-0.50) -- (0.05,0.50);
+      \fi
+    \fi
+    \ifcir@dots
+      \fill[cirStroke] (-0.42,0.34) circle (1.6pt);
+      \fill[cirStroke] (0.42,0.34) circle (1.6pt);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 6. Crystal Oscillator / Quartz Resonator
+\newcommand{\CircuitCrystal}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.24,0);
+    \draw[cirStroke, line width=0.95pt] (0.24,0) -- (0.65,0);
+    \draw[cirStroke, line width=1.15pt] (-0.24,-0.26) -- (-0.24,0.26);
+    \draw[cirStroke, line width=1.15pt] (0.24,-0.26) -- (0.24,0.26);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.14,-0.28) rectangle (0.14,0.28);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 7. Fuse (IEEE S-curve or IEC rectangle-with-through-line)
+\newcommand{\CircuitFuse}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.70,0);
+    \coordinate (#2-b) at (0.70,0);
+    \ifcir@iec
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.38,-0.15) rectangle (0.38,0.15);
+      \draw[cirStroke, line width=0.95pt] (-0.70,0) -- (0.70,0);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.70,0) -- (-0.36,0);
+      \draw[cirStroke, line width=0.95pt] (0.36,0) -- (0.70,0);
+      \draw[cirStroke, line width=1pt] (-0.36,0) .. controls (-0.20,0.28) and (-0.06,0.28) .. (0,0)
+        .. controls (0.06,-0.28) and (0.20,-0.28) .. (0.36,0);
+      \fill[cirStroke] (-0.36,0) circle (1.5pt) (0.36,0) circle (1.5pt);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 8. Memristor (Chua standard symbol)
+\newcommand{\CircuitMemristor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.42,0);
+    \draw[cirStroke, line width=0.95pt] (0.42,0) -- (0.75,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.18) rectangle (0.42,0.18);
+    \fill[cirStroke] (-0.42,-0.18) rectangle (-0.30,0.18);
+    \draw[cirStroke, line width=0.95pt] (-0.30,0) -- (-0.20,0) -- (-0.20,0.10) -- (-0.04,0.10)
+      -- (-0.04,-0.10) -- (0.12,-0.10) -- (0.12,0.10) -- (0.28,0.10) -- (0.28,0) -- (0.42,0);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 2: Diodes and Optoelectronics}
+% \textbf{Purpose:} Implements all seven diode variants (\cs{CircuitDiode}),
+% light-emitting diodes (\cs{CircuitLED}), galvanically isolated optocouplers
+% (\cs{CircuitOptocoupler}), and full-wave diamond bridge rectifiers
+% (\cs{CircuitBridgeRectifier}).
+% \textbf{Ports:} Diodes and LEDs expose dual port aliases (\texttt{id-a} /
+% \texttt{id-anode} and \texttt{id-b} / \texttt{id-cathode}) so authors can
+% wire by polarity or generic terminal index.
+%    \begin{modeltexmanualcode}
+% 9. Diode (rectifier, zener, schottky, varactor, tunnel, tvs, photodiode)
+\newcommand{\CircuitDiode}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=rectifier, #1}%
+  \def\cir@t@zen{zener}\def\cir@t@sch{schottky}\def\cir@t@var{varactor}%
+  \def\cir@t@tun{tunnel}\def\cir@t@tvs{tvs}\def\cir@t@pd{photodiode}%
+  \edef\cir@t@cur{\cir@type}%
+  \ifx\cir@t@cur\cir@t@zen\cir@zenertrue\fi
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \coordinate (#2-anode) at (-0.65,0);
+    \coordinate (#2-cathode) at (0.65,0);
+    \ifx\cir@t@cur\cir@t@tvs
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.34,0);
+      \draw[cirStroke, line width=0.95pt] (0.34,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt, line join=round] (-0.34,-0.20) -- (-0.34,0.20) -- (0,0) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt, line join=round] (0.34,-0.20) -- (0.34,0.20) -- (0,0) -- cycle;
+      \draw[cirStroke, line width=1.1pt] (-0.08,-0.26) -- (0,-0.22) -- (0,0.22) -- (0.08,0.26);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0);
+      \draw[cirStroke, line width=0.95pt] (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt, line join=round] (-0.22,-0.24) -- (-0.22,0.24) -- (0.22,0) -- cycle;
+      \ifcir@zener
+        \draw[cirStroke, line width=1.15pt] (0.14,-0.28) -- (0.22,-0.24) -- (0.22,0.24) -- (0.30,0.28);
+      \else\ifx\cir@t@cur\cir@t@sch
+        \draw[cirStroke, line width=1.1pt] (0.14,-0.20) -- (0.14,-0.26) -- (0.22,-0.26) -- (0.22,0.26) -- (0.30,0.26) -- (0.30,0.20);
+      \else\ifx\cir@t@cur\cir@t@var
+        \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+        \draw[cirStroke, line width=1.15pt] (0.31,-0.24) -- (0.31,0.24);
+      \else\ifx\cir@t@cur\cir@t@tun
+        \draw[cirStroke, line width=1.15pt] (0.14,-0.24) -- (0.22,-0.24) -- (0.22,0.24) -- (0.14,0.24);
+      \else\ifx\cir@t@cur\cir@t@pd
+        \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.22,0.52) -- (0.00,0.28);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.04,0.56) -- (0.18,0.32);
+      \else
+        \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+      \fi\fi\fi\fi\fi
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 10. LED
+\newcommand{\CircuitLED}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \coordinate (#2-anode) at (-0.65,0);
+    \coordinate (#2-cathode) at (0.65,0);
+    \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0);
+    \draw[cirStroke, line width=0.95pt] (0.22,0) -- (0.65,0);
+    \draw[\cir@ccol, fill=cirLedFill, line width=1pt, line join=round] (-0.22,-0.24) -- (-0.22,0.24) -- (0.22,0) -- cycle;
+    \draw[\cir@ccol, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+    \draw[\cir@ccol, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.02,0.26) -- (0.20,0.48);
+    \draw[\cir@ccol, line width=0.75pt, -{Stealth[length=3.2pt]}] (0.14,0.22) -- (0.36,0.44);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 11. Optocoupler (in1, in2, C, E)
+\newcommand{\CircuitOptocoupler}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.68cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in1) at (-0.95,0.34);
+    \coordinate (#2-in2) at (-0.95,-0.34);
+    \coordinate (#2-C) at (0.95,0.34);
+    \coordinate (#2-E) at (0.95,-0.34);
+    \draw[cirStroke, fill=cirCompFill, rounded corners=4pt, line width=0.95pt] (-0.72,-0.52) rectangle (0.72,0.52);
+    \draw[cirStroke, line width=0.9pt] (-0.95,0.34) -- (-0.44,0.34) -- (-0.44,0.16);
+    \draw[cirStroke, line width=0.9pt] (-0.95,-0.34) -- (-0.44,-0.34) -- (-0.44,-0.16);
+    \draw[cirStroke, fill=cirLedFill, line width=0.9pt] (-0.60,0.16) -- (-0.28,0.16) -- (-0.44,-0.14) -- cycle;
+    \draw[cirStroke, line width=1pt] (-0.60,-0.14) -- (-0.28,-0.14);
+    \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,0.10) -- (0.14,-0.02);
+    \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.18,-0.06) -- (0.14,-0.18);
+    \draw[cirStroke, line width=1.2pt] (0.24,-0.22) -- (0.24,0.22);
+    \draw[cirStroke, line width=0.9pt] (0.24,0.12) -- (0.52,0.34) -- (0.95,0.34);
+    \draw[cirStroke, line width=0.9pt, -{Stealth[length=3.5pt]}] (0.24,-0.12) -- (0.52,-0.34);
+    \draw[cirStroke, line width=0.9pt] (0.52,-0.34) -- (0.95,-0.34);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 12. Bridge Rectifier (ac1, ac2, pos, neg)
+\newcommand{\CircuitBridgeRectifier}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.76cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-ac1) at (0,0.75);
+    \coordinate (#2-ac2) at (0,-0.75);
+    \coordinate (#2-pos) at (0.75,0);
+    \coordinate (#2-neg) at (-0.75,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.58) -- (0.58,0) -- (0,-0.58) -- (-0.58,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (0,0.58) -- (0,0.75) (0,-0.58) -- (0,-0.75) (0.58,0) -- (0.75,0) (-0.58,0) -- (-0.75,0);
+    \draw[cirStroke, line width=0.9pt] (-0.16,-0.14) -- (-0.16,0.14) -- (0.14,0) -- cycle;
+    \draw[cirStroke, line width=1.05pt] (0.14,-0.14) -- (0.14,0.14);
+    \node[font=\sffamily\tiny\bfseries, text=cirPower] at (0.40,0) {$+$};
+    \node[font=\sffamily\tiny\bfseries, text=cirStroke] at (-0.40,0) {$-$};
+    \node[font=\sffamily\tiny\bfseries, text=cirSignal] at (0,0.38) {$\sim$};
+    \node[font=\sffamily\tiny\bfseries, text=cirSignal] at (0,-0.38) {$\sim$};
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 3: Transistors and Power Semiconductors}
+% \textbf{Purpose:} Implements BJTs (NPN, PNP, phototransistor), enhancement
+% and depletion MOSFETs, JFETs, IGBTs, and thyristors (SCR, TRIAC, DIAC, GTO).
+% \textbf{Transform Compatibility:} Mirroring a transistor with
+% \texttt{mirror x} flips its gate/base lead to the right side for symmetric
+% differential pairs and H-bridges without requiring separate mirrored macros.
+%    \begin{modeltexmanualcode}
+% 13. BJT Transistor (npn, pnp, phototransistor) — ports B, C, E
+\newcommand{\CircuitBJT}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=npn, label pos=right, label dist=0.55cm, #1}%
+  \def\cir@t@pnp{pnp}\def\cir@t@pt{phototransistor}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-B) at (-0.65,0);
+    \coordinate (#2-C) at (0.38,0.68);
+    \coordinate (#2-E) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.4pt] (-0.14,-0.28) -- (-0.14,0.28);
+    \ifx\cir@t@cur\cir@t@pt
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.72,0.28) -- (-0.44,0.12);
+      \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3.2pt]}] (-0.72,0.06) -- (-0.44,-0.10);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.14,0);
+    \fi
+    \draw[cirStroke, line width=0.95pt] (-0.14,0.14) -- (0.38,0.42) -- (0.38,0.68);
+    \ifx\cir@t@cur\cir@t@pnp
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (0.38,-0.42) -- (-0.14,-0.14);
+      \draw[cirStroke, line width=0.95pt] (0.38,-0.42) -- (0.38,-0.68);
+    \else
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (-0.14,-0.14) -- (0.38,-0.42);
+      \draw[cirStroke, line width=0.95pt] (0.38,-0.42) -- (0.38,-0.68);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 14. MOSFET (nmos, pmos, dnmos, dpmos) — ports G, D, S
+\newcommand{\CircuitMOSFET}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=nmos, label pos=right, label dist=0.55cm, #1}%
+  \def\cir@t@pmos{pmos}\def\cir@t@dn{dnmos}\def\cir@t@dp{dpmos}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-G) at (-0.65,-0.24);
+    \coordinate (#2-D) at (0.38,0.68);
+    \coordinate (#2-S) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.2pt] (-0.22,-0.26) -- (-0.22,0.26);
+    \draw[cirStroke, line width=0.95pt] (-0.65,-0.24) -- (-0.22,-0.24);
+    \ifx\cir@t@cur\cir@t@dn
+      \draw[cirStroke, line width=1.25pt] (-0.06,-0.32) -- (-0.06,0.32);
+    \else\ifx\cir@t@cur\cir@t@dp
+      \draw[cirStroke, line width=1.25pt] (-0.06,-0.32) -- (-0.06,0.32);
+    \else
+      \draw[cirStroke, line width=1.2pt] (-0.06,0.16) -- (-0.06,0.32);
+      \draw[cirStroke, line width=1.2pt] (-0.06,-0.08) -- (-0.06,0.08);
+      \draw[cirStroke, line width=1.2pt] (-0.06,-0.32) -- (-0.06,-0.16);
+    \fi\fi
+    \draw[cirStroke, line width=0.95pt] (-0.06,0.24) -- (0.38,0.24) -- (0.38,0.68);
+    \draw[cirStroke, line width=0.95pt] (-0.06,-0.24) -- (0.38,-0.24) -- (0.38,-0.68);
+    \ifx\cir@t@cur\cir@t@pmos
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=3.6pt]}] (-0.06,0) -- (0.38,0);
+    \else\ifx\cir@t@cur\cir@t@dp
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=3.6pt]}] (-0.06,0) -- (0.38,0);
+    \else
+      \draw[cirStroke, line width=0.85pt, -{Stealth[length=3.6pt]}] (0.38,0) -- (-0.06,0);
+    \fi\fi
+    \draw[cirStroke, line width=0.9pt] (0.38,0) -- (0.38,-0.24);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 15. JFET (njfet, pjfet) — ports G, D, S
+\newcommand{\CircuitJFET}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=njfet, label pos=right, label dist=0.55cm, #1}%
+  \def\cir@t@pj{pjfet}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-G) at (-0.65,-0.20);
+    \coordinate (#2-D) at (0.38,0.68);
+    \coordinate (#2-S) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.4pt] (-0.12,-0.30) -- (-0.12,0.30);
+    \draw[cirStroke, line width=0.95pt] (-0.12,0.22) -- (0.38,0.22) -- (0.38,0.68);
+    \draw[cirStroke, line width=0.95pt] (-0.12,-0.22) -- (0.38,-0.22) -- (0.38,-0.68);
+    \ifx\cir@t@cur\cir@t@pj
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=3.8pt]}] (-0.12,-0.20) -- (-0.65,-0.20);
+    \else
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=3.8pt]}] (-0.65,-0.20) -- (-0.12,-0.20);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 16. IGBT — ports G, C, E
+\newcommand{\CircuitIGBT}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=right, label dist=0.55cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-G) at (-0.65,-0.24);
+    \coordinate (#2-C) at (0.38,0.68);
+    \coordinate (#2-E) at (0.38,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=0.9pt] (0.06,0) circle (0.48);
+    \draw[cirStroke, line width=1.2pt] (-0.22,-0.26) -- (-0.22,0.26);
+    \draw[cirStroke, line width=0.95pt] (-0.65,-0.24) -- (-0.22,-0.24);
+    \draw[cirStroke, line width=1.4pt] (-0.06,-0.28) -- (-0.06,0.28);
+    \draw[cirStroke, line width=0.95pt] (-0.06,0.14) -- (0.38,0.42) -- (0.38,0.68);
+    \draw[cirStroke, line width=0.95pt, -{Stealth[length=4pt]}] (-0.06,-0.14) -- (0.38,-0.42);
+    \draw[cirStroke, line width=0.95pt] (0.38,-0.42) -- (0.38,-0.68);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 17. Thyristor (scr, triac, diac, gto) — ports A, K, G
+\newcommand{\CircuitThyristor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=scr, #1}%
+  \def\cir@t@tri{triac}\def\cir@t@dia{diac}\def\cir@t@gto{gto}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-A) at (-0.65,0);
+    \coordinate (#2-K) at (0.65,0);
+    \coordinate (#2-G) at (0.50,-0.46);
+    \ifx\cir@t@cur\cir@t@tri
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0) (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (-0.22,0.02) -- (-0.22,0.28) -- (0.22,0.15) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.22,-0.02) -- (0.22,-0.28) -- (-0.22,-0.15) -- cycle;
+      \draw[cirStroke, line width=1.1pt] (-0.22,-0.28) -- (-0.22,0.28) (0.22,-0.28) -- (0.22,0.28);
+      \draw[cirStroke, line width=0.95pt] (0.22,-0.22) -- (0.38,-0.46) -- (0.50,-0.46);
+    \else\ifx\cir@t@cur\cir@t@dia
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0) (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (-0.22,0.02) -- (-0.22,0.28) -- (0.22,0.15) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.22,-0.02) -- (0.22,-0.28) -- (-0.22,-0.15) -- cycle;
+      \draw[cirStroke, line width=1.1pt] (-0.22,-0.28) -- (-0.22,0.28) (0.22,-0.28) -- (0.22,0.28);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.22,0) (0.22,0) -- (0.65,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.22,-0.24) -- (-0.22,0.24) -- (0.22,0) -- cycle;
+      \draw[cirStroke, line width=1.15pt] (0.22,-0.24) -- (0.22,0.24);
+      \draw[cirStroke, line width=0.95pt] (0.22,-0.18) -- (0.38,-0.46) -- (0.50,-0.46);
+      \ifx\cir@t@cur\cir@t@gto
+        \draw[cirStroke, line width=0.8pt] (0.28,-0.38) -- (0.42,-0.30);
+      \fi
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 4: Amplifiers, Converters, and Analog ICs}
+% \textbf{Purpose:} Implements operational amplifiers (with optional
+% $+V$/$-V$ supply rails), comparators (standard and Schmitt hysteresis),
+% buffers/inverters, ADC/DAC converters, and 3-terminal linear voltage
+% regulators.
+%    \begin{modeltexmanualcode}
+% 18. Op-Amp (plus, minus, out, optional vpos, vneg)
+\newcommand{\CircuitOpAmp}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.72cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-plus) at (-0.85,0.34);
+    \coordinate (#2-minus) at (-0.85,-0.34);
+    \coordinate (#2-out) at (0.85,0);
+    \coordinate (#2-vpos) at (0,0.68);
+    \coordinate (#2-vneg) at (0,-0.68);
+    \draw[cirStroke, fill=cirCompFill, line width=1.05pt, line join=round] (-0.60,-0.64) -- (-0.60,0.64) -- (0.62,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (-0.85,0.34) -- (-0.60,0.34);
+    \draw[cirStroke, line width=0.95pt] (-0.85,-0.34) -- (-0.60,-0.34);
+    \draw[cirStroke, line width=0.95pt] (0.62,0) -- (0.85,0);
+    \ifcir@rails
+      \draw[cirPower, line width=0.9pt] (0,0.32) -- (0,0.68);
+      \draw[cirGnd, line width=0.9pt] (0,-0.32) -- (0,-0.68);
+    \fi
+    \draw[cirStroke, line width=0.8pt] (-0.48,0.34) -- (-0.34,0.34) (-0.41,0.27) -- (-0.41,0.41);
+    \draw[cirStroke, line width=0.8pt] (-0.48,-0.34) -- (-0.34,-0.34);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 19. Comparator (std, schmitt) — ports plus, minus, out
+\newcommand{\CircuitComparator}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=std, label pos=above, label dist=0.72cm, #1}%
+  \def\cir@t@sch{schmitt}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-plus) at (-0.85,0.34);
+    \coordinate (#2-minus) at (-0.85,-0.34);
+    \coordinate (#2-out) at (0.85,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1.05pt, line join=round] (-0.60,-0.64) -- (-0.60,0.64) -- (0.62,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (-0.85,0.34) -- (-0.60,0.34) (-0.85,-0.34) -- (-0.60,-0.34) (0.62,0) -- (0.85,0);
+    \draw[cirStroke, line width=0.8pt] (-0.48,0.34) -- (-0.34,0.34) (-0.41,0.27) -- (-0.41,0.41);
+    \draw[cirStroke, line width=0.8pt] (-0.48,-0.34) -- (-0.34,-0.34);
+    \ifx\cir@t@cur\cir@t@sch
+      \draw[cirStroke, line width=0.75pt] (-0.18,-0.12) -- (0.04,-0.12) -- (0.04,0.12) -- (0.18,0.12);
+      \draw[cirStroke, line width=0.75pt] (-0.18,-0.12) -- (-0.04,-0.12) -- (-0.04,0.12) -- (0.18,0.12);
+    \else
+      \draw[cirStroke, line width=0.75pt] (-0.12,-0.10) -- (0.00,-0.10) -- (0.00,0.10) -- (0.14,0.10);
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 20. Buffer / Inverter / Schmitt Trigger — ports in, out
+\newcommand{\CircuitBuffer}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=buffer, label pos=above, label dist=0.52cm, #1}%
+  \def\cir@t@inv{inverter}\def\cir@t@sch{schmitt}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in) at (-0.68,0);
+    \coordinate (#2-out) at (0.68,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt, line join=round] (-0.42,-0.36) -- (-0.42,0.36) -- (0.34,0) -- cycle;
+    \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.42,0);
+    \ifx\cir@t@cur\cir@t@inv
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.42,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (0.50,0) -- (0.68,0);
+    \else
+      \draw[cirStroke, line width=0.95pt] (0.34,0) -- (0.68,0);
+      \ifx\cir@t@cur\cir@t@sch
+        \draw[cirStroke, line width=0.75pt] (-0.30,-0.10) -- (-0.10,-0.10) -- (-0.10,0.10) -- (0.02,0.10);
+        \draw[cirStroke, line width=0.75pt] (-0.30,-0.10) -- (-0.20,-0.10) -- (-0.20,0.10) -- (0.02,0.10);
+      \fi
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 21. Converter (adc, dac, amp) — ports in, out, clk
+\newcommand{\CircuitConverter}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=adc, label pos=above, label dist=0.55cm, #1}%
+  \def\cir@t@dac{dac}\def\cir@t@amp{amp}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in) at (-0.80,0);
+    \coordinate (#2-out) at (0.80,0);
+    \coordinate (#2-clk) at (0,-0.58);
+    \ifx\cir@t@cur\cir@t@amp
+      \draw[cirStroke, fill=cirCompFill, line width=1pt, line join=round] (-0.50,-0.44) -- (-0.50,0.44) -- (0.52,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.80,0) -- (-0.50,0) (0.52,0) -- (0.80,0);
+    \else
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.54,-0.38) rectangle (0.54,0.38);
+      \draw[cirStroke, line width=0.75pt] (-0.54,-0.38) -- (0.54,0.38);
+      \draw[cirStroke, line width=0.95pt] (-0.80,0) -- (-0.54,0) (0.54,0) -- (0.80,0);
+      \ifx\cir@t@cur\cir@t@dac
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (-0.26,0.16) {D};
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (0.26,-0.16) {A};
+      \else
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (-0.26,0.16) {A};
+        \node[font=\sffamily\tiny\bfseries, text=cirInk] at (0.26,-0.16) {D};
+      \fi
+    \fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 22. Voltage Regulator (in, out, gnd)
+\newcommand{\CircuitRegulator}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.52cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-in) at (-0.85,0);
+    \coordinate (#2-out) at (0.85,0);
+    \coordinate (#2-gnd) at (0,-0.62);
+    \draw[cirStroke, fill=cirCompFill, rounded corners=2pt, line width=1pt] (-0.58,-0.34) rectangle (0.58,0.34);
+    \draw[cirStroke, line width=0.95pt] (-0.85,0) -- (-0.58,0) (0.58,0) -- (0.85,0) (0,-0.34) -- (0,-0.62);
+    \node[font=\ttfamily\tiny\bfseries, text=cirInk] at (-0.36,0) {IN};
+    \node[font=\ttfamily\tiny\bfseries, text=cirInk] at (0.34,0) {OUT};
+    \node[font=\ttfamily\tiny, text=cirInk] at (0,-0.20) {GND};
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 5: Sources, Power Rails, Grounds, and Nets}
+% \textbf{Purpose:} Implements independent circular sources (DC, AC, current,
+% pulse, solar PV), multi-cell batteries, diamond controlled sources (VCVS,
+% VCCS, CCVS, CCCS), supply rails, four IEEE/IEC ground variants, solder
+% junctions, and named net tags.
+%    \begin{modeltexmanualcode}
+% 23. Sources (dc, ac, current, battery, pulse, solar, vcvs, vccs, ccvs, cccs)
+\newcommand{\CircuitSource}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=dc, label pos=left, label dist=0.52cm, #1}%
+  \def\cir@t@ac{ac}\def\cir@t@cursrc{current}\def\cir@t@bat{battery}%
+  \def\cir@t@pul{pulse}\def\cir@t@sol{solar}%
+  \def\cir@t@vcvs{vcvs}\def\cir@t@vccs{vccs}\def\cir@t@ccvs{ccvs}\def\cir@t@cccs{cccs}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-pos) at (0,0.68);
+    \coordinate (#2-neg) at (0,-0.68);
+    \ifx\cir@t@cur\cir@t@bat
+      \draw[cirStroke, line width=0.95pt] (0,0.68) -- (0,0.22);
+      \draw[cirStroke, line width=0.95pt] (0,-0.68) -- (0,-0.22);
+      \draw[cirStroke, line width=1.1pt] (-0.34,0.22) -- (0.34,0.22);
+      \draw[cirStroke, line width=1.8pt] (-0.18,0.08) -- (0.18,0.08);
+      \draw[cirStroke, line width=1.1pt] (-0.34,-0.08) -- (0.34,-0.08);
+      \draw[cirStroke, line width=1.8pt] (-0.18,-0.22) -- (0.18,-0.22);
+      \draw[cirStroke, line width=0.75pt] (0.26,0.34) -- (0.38,0.34) (0.32,0.28) -- (0.32,0.40);
+    \else\ifx\cir@t@cur\cir@t@vcvs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.85pt] (-0.09,0.16) -- (0.09,0.16) (0,0.07) -- (0,0.25) (-0.09,-0.16) -- (0.09,-0.16);
+    \else\ifx\cir@t@cur\cir@t@ccvs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.85pt] (-0.09,0.16) -- (0.09,0.16) (0,0.07) -- (0,0.25) (-0.09,-0.16) -- (0.09,-0.16);
+    \else\ifx\cir@t@cur\cir@t@vccs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4.2pt]}] (0,-0.24) -- (0,0.26);
+    \else\ifx\cir@t@cur\cir@t@cccs
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0.46) -- (0.46,0) -- (0,-0.46) -- (-0.46,0) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (0,0.46) -- (0,0.68) (0,-0.46) -- (0,-0.68);
+      \draw[cirStroke, line width=0.95pt, -{Stealth[length=4.2pt]}] (0,-0.24) -- (0,0.26);
+    \else
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.42);
+      \draw[cirStroke, line width=0.95pt] (0,0.42) -- (0,0.68) (0,-0.42) -- (0,-0.68);
+      \ifx\cir@t@cur\cir@t@ac
+        \draw[cirStroke, line width=0.95pt] (-0.22,0) sin (-0.11,0.14) cos (0,0) sin (0.11,-0.14) cos (0.22,0);
+      \else\ifx\cir@t@cur\cir@t@cursrc
+        \draw[cirStroke, line width=0.95pt, -{Stealth[length=4.5pt]}] (0,-0.24) -- (0,0.26);
+      \else\ifx\cir@t@cur\cir@t@pul
+        \draw[cirStroke, line width=0.9pt] (-0.24,-0.12) -- (-0.12,-0.12) -- (-0.12,0.14) -- (0.12,0.14) -- (0.12,-0.12) -- (0.24,-0.12);
+      \else\ifx\cir@t@cur\cir@t@sol
+        \draw[cirStroke, line width=1.1pt] (-0.24,0.08) -- (0.24,0.08);
+        \draw[cirStroke, line width=1.7pt] (-0.14,-0.08) -- (0.14,-0.08);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3pt]}] (-0.54,0.44) -- (-0.32,0.26);
+        \draw[cirAnalog, line width=0.75pt, -{Stealth[length=3pt]}] (-0.42,0.56) -- (-0.20,0.38);
+      \else
+        \draw[cirStroke, line width=0.85pt] (-0.09,0.18) -- (0.09,0.18) (0,0.09) -- (0,0.27);
+        \draw[cirStroke, line width=0.85pt] (-0.09,-0.18) -- (0.09,-0.18);
+      \fi\fi\fi\fi
+    \fi\fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 24. Power Rail (VCC / VDD)
+\newcommand{\CircuitVCC}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \draw[cirPower, line width=1pt] (0,0) -- (0,0.28);
+    \draw[cirPower, line width=1.4pt] (-0.22,0.28) -- (0.22,0.28);
+  \ModelTeXEndTransformScope
+  \node[above=0.30cm of #2, font=\sffamily\scriptsize\bfseries, text=cirPower, inner sep=1pt] {#3};
+}
+
+% 25. Ground (earth, chassis, signal, digital)
+\newcommand{\CircuitGND}[2][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=earth, #1}%
+  \def\cir@t@ch{chassis}\def\cir@t@sig{signal}\def\cir@t@dig{digital}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \draw[cirGnd, line width=1pt] (0,0) -- (0,-0.24);
+    \ifx\cir@t@cur\cir@t@ch
+      \draw[cirGnd, line width=1.1pt] (-0.24,-0.24) -- (0.24,-0.24);
+      \draw[cirGnd, line width=0.95pt] (-0.24,-0.24) -- (-0.34,-0.40) (0,-0.24) -- (-0.10,-0.40) (0.24,-0.24) -- (0.14,-0.40);
+    \else\ifx\cir@t@cur\cir@t@sig
+      \draw[cirGnd, fill=cirCompFill, line width=1pt] (-0.22,-0.24) -- (0.22,-0.24) -- (0,-0.46) -- cycle;
+    \else\ifx\cir@t@cur\cir@t@dig
+      \draw[cirGnd, line width=1.25pt] (-0.24,-0.24) -- (0.24,-0.24);
+      \draw[cirGnd, line width=1pt] (-0.14,-0.24) -- (0,-0.42) -- (0.14,-0.24);
+    \else
+      \draw[cirGnd, line width=1.2pt] (-0.26,-0.24) -- (0.26,-0.24);
+      \draw[cirGnd, line width=1.05pt] (-0.17,-0.34) -- (0.17,-0.34);
+      \draw[cirGnd, line width=0.95pt] (-0.08,-0.44) -- (0.08,-0.44);
+    \fi\fi\fi
+  \ModelTeXEndTransformScope
+}
+
+% 26. Junction & Net Tag
+\newcommand{\CircuitJunction}[2][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXPlaceCoordinate{\cir@at}{cir@j@#2}%
+  \node[circle, fill=cirStroke, minimum size=4pt, inner sep=0pt] (#2) at (cir@j@#2) {};
+}
+
+\newcommand{\CircuitNet}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, #1}%
+  \ModelTeXPlaceCoordinate{\cir@at}{cir@net@#2}%
+  \node[rectangle, rounded corners=2.5pt, draw=cirSignal, fill=cirNetBg, line width=0.85pt,
+    font=\ttfamily\tiny\bfseries, text=cirSignal, inner xsep=4pt, inner ysep=2pt] (#2) at (cir@net@#2) {#3};
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 6: Switches, Relays, and Electromechanical Devices}
+% \textbf{Purpose:} Implements SPST/SPDT/pushbutton/breaker switches,
+% electromagnetic relays with mechanically linked contacts, rotating electrical
+% machines (motor, generator, stepper), and acoustic/optical transducers
+% (speaker, buzzer, microphone, lamp).
+%    \begin{modeltexmanualcode}
+% 27. Switch (spst, spdt, push, pushnc, breaker) — ports a, b, c
+\newcommand{\CircuitSwitch}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=spst, #1}%
+  \def\cir@t@spdt{spdt}\def\cir@t@push{push}\def\cir@t@pnc{pushnc}\def\cir@t@brk{breaker}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.65,0);
+    \coordinate (#2-b) at (0.65,0);
+    \coordinate (#2-c) at (0.65,-0.36);
+    \ifx\cir@t@cur\cir@t@spdt
+      \coordinate (#2-b) at (0.65,0.24);
+      \coordinate (#2-c) at (0.65,-0.24);
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.30,0);
+      \draw[cirStroke, line width=0.95pt] (0.30,0.24) -- (0.65,0.24);
+      \draw[cirStroke, line width=0.95pt] (0.30,-0.24) -- (0.65,-0.24);
+      \draw[cirStroke, line width=1.1pt] (-0.30,0) -- (0.28,0.22);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.30,0) circle (2pt);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (0.30,0.24) circle (2pt);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (0.30,-0.24) circle (2pt);
+    \else\ifx\cir@t@cur\cir@t@push
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.28,0) (0.28,0) -- (0.65,0);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.28,0) circle (2pt) (0.28,0) circle (2pt);
+      \draw[cirStroke, line width=1.15pt] (-0.32,0.18) -- (0.32,0.18);
+      \draw[cirStroke, line width=0.95pt] (0,0.18) -- (0,0.36);
+    \else\ifx\cir@t@cur\cir@t@pnc
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.28,0) (0.28,0) -- (0.65,0);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.28,0) circle (2pt) (0.28,0) circle (2pt);
+      \draw[cirStroke, line width=1.15pt] (-0.32,-0.12) -- (0.32,-0.12);
+      \draw[cirStroke, line width=0.95pt] (0,-0.12) -- (0,0.28);
+    \else\ifx\cir@t@cur\cir@t@brk
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.30,0) (0.30,0) -- (0.65,0);
+      \draw[cirStroke, line width=1.1pt] (-0.30,0) .. controls (-0.12,0.34) and (0.12,0.34) .. (0.30,0);
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.30,0) circle (2pt) (0.30,0) circle (2pt);
+    \else
+      \draw[cirStroke, line width=0.95pt] (-0.65,0) -- (-0.30,0) (0.30,0) -- (0.65,0);
+      \ifcir@closed
+        \draw[cirStroke, line width=1.1pt] (-0.30,0) -- (0.30,0);
+      \else
+        \draw[cirStroke, line width=1.1pt] (-0.30,0) -- (0.26,0.26);
+      \fi
+      \filldraw[fill=white, draw=cirStroke, line width=0.9pt] (-0.30,0) circle (2pt) (0.30,0) circle (2pt);
+    \fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 28. Relay (coil1, coil2, com, no, nc)
+\newcommand{\CircuitRelay}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, label pos=above, label dist=0.72cm, #1}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-coil1) at (-0.90,0.34);
+    \coordinate (#2-coil2) at (-0.90,-0.34);
+    \coordinate (#2-com) at (0.90,-0.34);
+    \coordinate (#2-no) at (0.90,0.34);
+    \coordinate (#2-nc) at (0.90,0.00);
+    \draw[cirStroke, fill=cirCompFill, dashed, rounded corners=3pt, line width=0.8pt] (-0.68,-0.54) rectangle (0.68,0.54);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.54,-0.34) rectangle (-0.22,0.34);
+    \draw[cirStroke, line width=0.8pt] (-0.54,-0.34) -- (-0.22,0.34);
+    \draw[cirStroke, line width=0.95pt] (-0.90,0.34) -- (-0.54,0.34) (-0.90,-0.34) -- (-0.54,-0.34);
+    \draw[cirStroke, dashed, line width=0.75pt] (-0.22,0) -- (0.26,0);
+    \draw[cirStroke, line width=0.95pt] (0.38,-0.34) -- (0.90,-0.34);
+    \draw[cirStroke, line width=0.95pt] (0.50,0.34) -- (0.90,0.34);
+    \draw[cirStroke, line width=0.95pt] (0.50,0.00) -- (0.90,0.00);
+    \draw[cirStroke, line width=1.1pt] (0.38,-0.34) -- (0.48,0.02);
+    \filldraw[fill=white, draw=cirStroke, line width=0.8pt] (0.38,-0.34) circle (1.8pt) (0.50,0.34) circle (1.8pt) (0.50,0.00) circle (1.8pt);
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 29. Motor / Generator / Stepper — ports a, b
+\newcommand{\CircuitMotor}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=motor, label pos=above, label dist=0.58cm, #1}%
+  \def\cir@t@gen{generator}\def\cir@t@stp{stepper}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.75,0);
+    \coordinate (#2-b) at (0.75,0);
+    \draw[cirStroke, line width=0.95pt] (-0.75,0) -- (-0.48,0) (0.48,0) -- (0.75,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.38);
+    \fill[cirStroke] (-0.48,-0.10) rectangle (-0.36,0.10);
+    \fill[cirStroke] (0.36,-0.10) rectangle (0.48,0.10);
+    \ifx\cir@t@cur\cir@t@gen
+      \node[font=\sffamily\small\bfseries, text=cirInk] at (0,0) {G};
+    \else\ifx\cir@t@cur\cir@t@stp
+      \node[font=\sffamily\scriptsize\bfseries, text=cirInk] at (0,0) {M};
+      \draw[cirStroke, line width=0.8pt] (-0.14,-0.22) -- (-0.06,-0.22) -- (-0.06,-0.14) -- (0.06,-0.14) -- (0.06,-0.22) -- (0.14,-0.22);
+    \else
+      \node[font=\sffamily\small\bfseries, text=cirInk] at (0,0) {M};
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 30. Speaker / Buzzer / Microphone / Lamp — ports a, b
+\newcommand{\CircuitSpeaker}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=speaker, label pos=above, label dist=0.54cm, #1}%
+  \def\cir@t@buz{buzzer}\def\cir@t@mic{mic}\def\cir@t@lamp{lamp}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \ifx\cir@t@cur\cir@t@lamp
+      \coordinate (#2-a) at (-0.68,0);
+      \coordinate (#2-b) at (0.68,0);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.34,0) (0.34,0) -- (0.68,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.34);
+      \draw[cirStroke, line width=0.95pt] (-0.24,-0.24) -- (0.24,0.24) (-0.24,0.24) -- (0.24,-0.24);
+    \else\ifx\cir@t@cur\cir@t@mic
+      \coordinate (#2-a) at (-0.55,0.18);
+      \coordinate (#2-b) at (-0.55,-0.18);
+      \draw[cirStroke, line width=0.95pt] (-0.55,0.18) -- (-0.22,0.18) (-0.55,-0.18) -- (-0.22,-0.18);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0.04,0) circle (0.30);
+      \draw[cirStroke, line width=1.4pt] (0.38,-0.32) -- (0.38,0.32);
+    \else\ifx\cir@t@cur\cir@t@buz
+      \coordinate (#2-a) at (-0.55,0.18);
+      \coordinate (#2-b) at (-0.55,-0.18);
+      \draw[cirStroke, line width=0.95pt] (-0.55,0.18) -- (-0.18,0.18) (-0.55,-0.18) -- (-0.18,-0.18);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.18,-0.32) -- (-0.18,0.32) arc (90:-90:0.36 and 0.32) -- cycle;
+    \else
+      \coordinate (#2-a) at (-0.55,0.18);
+      \coordinate (#2-b) at (-0.55,-0.18);
+      \draw[cirStroke, line width=0.95pt] (-0.55,0.18) -- (-0.22,0.18) (-0.55,-0.18) -- (-0.22,-0.18);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.22,-0.20) rectangle (0.04,0.20);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (0.04,-0.20) -- (0.34,-0.42) -- (0.34,0.42) -- (0.04,0.20) -- cycle;
+    \fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 7: Instruments, RF, Connectors, and Inline Logic Gates}
+% \textbf{Purpose:} Implements measurement meters, RF antennas, test/terminal
+% connectors, and inline ANSI/IEEE logic gates for mixed-signal schematics.
+%    \begin{modeltexmanualcode}
+% 31. Measurement Meter (voltmeter, ammeter, ohmmeter, wattmeter, galvanometer)
+\newcommand{\CircuitMeter}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=voltmeter, label pos=above, label dist=0.52cm, #1}%
+  \def\cir@t@amp{ammeter}\def\cir@t@ohm{ohmmeter}\def\cir@t@wat{wattmeter}\def\cir@t@gal{galvanometer}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.68,0);
+    \coordinate (#2-b) at (0.68,0);
+    \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.36,0) (0.36,0) -- (0.68,0);
+    \draw[cirStroke, fill=cirCompFill, line width=1pt] (0,0) circle (0.36);
+    \ifx\cir@t@cur\cir@t@amp
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {A};
+    \else\ifx\cir@t@cur\cir@t@ohm
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {$\Omega$};
+    \else\ifx\cir@t@cur\cir@t@wat
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {W};
+    \else\ifx\cir@t@cur\cir@t@gal
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {G};
+    \else
+      \node[font=\sffamily\small\bfseries, text=cirSignal] at (0,0) {V};
+    \fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 32. Antenna (dipole, monopole, loop) — port a
+\newcommand{\CircuitAntenna}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=dipole, label pos=right, label dist=0.36cm, #1}%
+  \def\cir@t@mono{monopole}\def\cir@t@loop{loop}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (0,0);
+    \ifx\cir@t@cur\cir@t@loop
+      \draw[cirStroke, line width=1pt] (0,0) -- (0,0.22);
+      \draw[cirStroke, line width=1pt] (0,0.48) circle (0.26);
+    \else\ifx\cir@t@cur\cir@t@mono
+      \draw[cirStroke, line width=1pt] (0,0) -- (0,0.68);
+      \draw[cirStroke, line width=1pt] (-0.28,0.68) -- (0.28,0.68);
+    \else
+      \draw[cirStroke, line width=1pt] (0,0) -- (0,0.68);
+      \draw[cirStroke, line width=1pt] (-0.30,0.68) -- (0,0.34) -- (0.30,0.68);
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 33. Connector (terminal, testpoint, coax) — ports a, b
+\newcommand{\CircuitConnector}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=terminal, label pos=above, label dist=0.28cm, #1}%
+  \def\cir@t@tp{testpoint}\def\cir@t@coax{coax}\edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (0,0);
+    \coordinate (#2-b) at (0.45,0);
+    \ifx\cir@t@cur\cir@t@tp
+      \draw[cirSignal, line width=1pt] (0,0) -- (0,0.30);
+      \filldraw[fill=cirNetBg, draw=cirSignal, line width=1pt] (0,0.36) circle (3pt);
+    \else\ifx\cir@t@cur\cir@t@coax
+      \coordinate (#2-a) at (-0.50,0);
+      \coordinate (#2-b) at (0.50,0);
+      \draw[cirStroke, line width=0.95pt] (-0.50,0) -- (0.50,0);
+      \draw[cirStroke, line width=0.95pt] (0,0) ellipse (0.14 and 0.28);
+    \else
+      \filldraw[fill=white, draw=cirStroke, line width=1.1pt] (0,0) circle (3pt);
+    \fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+
+% 34. Inline Logic Gate (and, nand, or, nor, xor, xnor, not) — ports a, b, out
+\newcommand{\CircuitGate}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, type=and, label pos=above, label dist=0.46cm, #1}%
+  \def\cir@t@nand{nand}\def\cir@t@or{or}\def\cir@t@nor{nor}%
+  \def\cir@t@xor{xor}\def\cir@t@xnor{xnor}\def\cir@t@not{not}%
+  \edef\cir@t@cur{\cir@type}%
+  \ModelTeXBeginTransformScope{\cir@at}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-a) at (-0.68,0.18);
+    \coordinate (#2-b) at (-0.68,-0.18);
+    \coordinate (#2-out) at (0.68,0);
+    \ifx\cir@t@cur\cir@t@not
+      \coordinate (#2-a) at (-0.68,0);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.38,-0.28) -- (-0.38,0.28) -- (0.28,0) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.36,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0) -- (-0.38,0) (0.44,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@or
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.42,-0.32) .. controls (-0.26,-0.12) and (-0.26,0.12) .. (-0.42,0.32)
+        -- (-0.06,0.32) .. controls (0.22,0.30) and (0.36,0.14) .. (0.44,0)
+        .. controls (0.36,-0.14) and (0.22,-0.30) .. (-0.06,-0.32) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.34,0.18) (-0.68,-0.18) -- (-0.34,-0.18) (0.44,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@nor
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.42,-0.32) .. controls (-0.26,-0.12) and (-0.26,0.12) .. (-0.42,0.32)
+        -- (-0.08,0.32) .. controls (0.18,0.30) and (0.30,0.14) .. (0.38,0)
+        .. controls (0.30,-0.14) and (0.18,-0.30) .. (-0.08,-0.32) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.46,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.34,0.18) (-0.68,-0.18) -- (-0.34,-0.18) (0.54,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@xor
+      \draw[cirStroke, line width=1pt] (-0.50,-0.32) .. controls (-0.34,-0.12) and (-0.34,0.12) .. (-0.50,0.32);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.38,-0.32) .. controls (-0.22,-0.12) and (-0.22,0.12) .. (-0.38,0.32)
+        -- (-0.04,0.32) .. controls (0.22,0.30) and (0.36,0.14) .. (0.44,0)
+        .. controls (0.36,-0.14) and (0.22,-0.30) .. (-0.04,-0.32) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.44,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@xnor
+      \draw[cirStroke, line width=1pt] (-0.50,-0.32) .. controls (-0.34,-0.12) and (-0.34,0.12) .. (-0.50,0.32);
+      \draw[cirStroke, fill=cirCompFill, line width=1pt]
+        (-0.38,-0.32) .. controls (-0.22,-0.12) and (-0.22,0.12) .. (-0.38,0.32)
+        -- (-0.08,0.32) .. controls (0.18,0.30) and (0.30,0.14) .. (0.38,0)
+        .. controls (0.30,-0.14) and (0.18,-0.30) .. (-0.08,-0.32) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.46,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.54,0) -- (0.68,0);
+    \else\ifx\cir@t@cur\cir@t@nand
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.32) -- (0.02,-0.32) arc (-90:90:0.32) -- (-0.42,0.32) -- cycle;
+      \draw[cirStroke, fill=cirCompFill, line width=0.95pt] (0.42,0) circle (0.08);
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.50,0) -- (0.68,0);
+    \else
+      \draw[cirStroke, fill=cirCompFill, line width=1pt] (-0.42,-0.32) -- (0.06,-0.32) arc (-90:90:0.32) -- (-0.42,0.32) -- cycle;
+      \draw[cirStroke, line width=0.95pt] (-0.68,0.18) -- (-0.42,0.18) (-0.68,-0.18) -- (-0.42,-0.18) (0.38,0) -- (0.68,0);
+    \fi\fi\fi\fi\fi\fi
+  \ModelTeXEndTransformScope
+  \cir@place@label{#2}{#3}%
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 8: Microcontroller Boards and Inline Oscilloscope Probes}
+% \textbf{Purpose:} Provides \cs{MCUBoard} (auto-sized board/IC chassis that
+% iterates over comma-separated \texttt{left=} and \texttt{right=} pin lists
+% and exports addressable ports \texttt{id-<PIN>}) and \cs{SignalProbe}
+% (inline dark-screen oscilloscope rendering 9 standard waveform traces).
+% \textbf{Mechanism:} Uses \cs{ModelTeXPlaceCoordinate} from
+% \textsf{modeltex-base} so macro-stored coordinates expand safely before TikZ
+% parses them.
+%    \begin{modeltexmanualcode}
+% 35. Microcontroller Board / DIP IC Module (OMG DD Shape with Typed Pin Ports)
+\pgfkeys{
+  /cir/mcu/.is family, /cir/mcu,
+  at/.store in=\cir@mcu@at,
+  at={(0,0)},
+  width/.store in=\cir@mcu@w,
+  width=3.2cm,
+  subtitle/.store in=\cir@mcu@sub,
+  subtitle={},
+  left/.store in=\cir@mcu@left,
+  left={},
+  right/.store in=\cir@mcu@right,
+  right={},
+  pinsep/.store in=\cir@mcu@psep,
+  pinsep=0.46cm
+}
+\newcount\cir@cnt@l
+\newcount\cir@cnt@r
+\newcount\cir@cnt@m
+\newcount\cir@pidx
+
+\newcommand{\MCUBoard}[3][]{%
+  \pgfkeys{/cir/mcu, at={(0,0)}, width=3.2cm, subtitle={}, left={}, right={}, pinsep=0.46cm}%
+  \pgfkeys{/cir/mcu, #1}%
+  \ModelTeXPlaceCoordinate{\cir@mcu@at}{cir@mcu@#2}%
+  \cir@cnt@l=0\relax
+  \ifx\cir@mcu@left\@empty\else\@for\cir@tmp:=\cir@mcu@left\do{\advance\cir@cnt@l by 1\relax}\fi
+  \cir@cnt@r=0\relax
+  \ifx\cir@mcu@right\@empty\else\@for\cir@tmp:=\cir@mcu@right\do{\advance\cir@cnt@r by 1\relax}\fi
+  \cir@cnt@m=\cir@cnt@l
+  \ifnum\cir@cnt@r>\cir@cnt@m \cir@cnt@m=\cir@cnt@r\fi
+  \ifnum\cir@cnt@m<2 \cir@cnt@m=2\fi
+  \pgfmathsetlengthmacro{\cir@mh}{\the\cir@cnt@m * \cir@mcu@psep + 0.95cm}%
+  \pgfmathsetlengthmacro{\cir@mhw}{0.5*(\cir@mcu@w)}%
+  \coordinate (#2) at (cir@mcu@#2);
+  \node[rectangle, rounded corners=4pt, draw=cirStroke, fill=cirMcuBg, line width=1.1pt,
+    minimum width=\cir@mcu@w, minimum height=\cir@mh, inner sep=0pt] (#2-body) at (#2) {};
+  \fill[cirMcuHead, rounded corners=3pt] ([xshift=0.5pt,yshift=-0.5pt]#2-body.north west) rectangle ([xshift=-0.5pt,yshift=-0.62cm]#2-body.north east);
+  \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=cirMcuFg, inner sep=3.5pt] at (#2-body.north) {#3};
+  \ifx\cir@mcu@sub\@empty\else
+    \node[anchor=north, font=\ttfamily\tiny, text=cirMcuFg!80, inner sep=1pt] at ([yshift=-0.40cm]#2-body.north) {\cir@mcu@sub};
+  \fi
+  \ifx\cir@mcu@left\@empty\else
+    \cir@pidx=0\relax
+    \@for\cir@pin:=\cir@mcu@left\do{%
+      \advance\cir@pidx by 1\relax
+      \pgfmathsetlengthmacro{\cir@py}{0.5*\cir@mh - 0.82cm - (\the\cir@pidx-1)*\cir@mcu@psep}%
+      \coordinate (#2-\cir@pin) at ([xshift=-\cir@mhw-0.25cm, yshift=\cir@py]#2);
+      \draw[cirStroke, line width=1.05pt] (#2-\cir@pin) -- ++(0.25cm,0);
+      \filldraw[fill=cirAnalog, draw=cirStroke, line width=0.5pt] ([xshift=-\cir@mhw, yshift=\cir@py]#2) circle (1.8pt);
+      \node[anchor=west, font=\ttfamily\tiny\bfseries, text=cirMcuFg, inner sep=3pt] at ([xshift=-\cir@mhw+0.04cm, yshift=\cir@py]#2) {\cir@pin};
+    }%
+  \fi
+  \ifx\cir@mcu@right\@empty\else
+    \cir@pidx=0\relax
+    \@for\cir@pin:=\cir@mcu@right\do{%
+      \advance\cir@pidx by 1\relax
+      \pgfmathsetlengthmacro{\cir@py}{0.5*\cir@mh - 0.82cm - (\the\cir@pidx-1)*\cir@mcu@psep}%
+      \coordinate (#2-\cir@pin) at ([xshift=\cir@mhw+0.25cm, yshift=\cir@py]#2);
+      \draw[cirStroke, line width=1.05pt] ([xshift=\cir@mhw, yshift=\cir@py]#2) -- (#2-\cir@pin);
+      \filldraw[fill=cirProbeWave, draw=cirStroke, line width=0.5pt] ([xshift=\cir@mhw, yshift=\cir@py]#2) circle (1.8pt);
+      \node[anchor=east, font=\ttfamily\tiny\bfseries, text=cirMcuFg, inner sep=3pt] at ([xshift=\cir@mhw-0.04cm, yshift=\cir@py]#2) {\cir@pin};
+    }%
+  \fi
+}
+
+% 36. Inline Signal / Oscilloscope Probe (sine, pwm, square, step, saw, triangle, exp, noise, digital)
+\newcommand{\SignalProbe}[3][]{%
+  \cir@reset@comp
+  \pgfkeys{/cir/comp, wave=sine, #1}%
+  \ModelTeXPlaceCoordinate{\cir@at}{cir@pr@#2}%
+  \coordinate (#2) at (cir@pr@#2);
+  \node[rectangle, rounded corners=3pt, draw=cirStroke, fill=cirProbeBg, line width=0.95pt,
+    minimum width=1.75cm, minimum height=0.88cm, inner sep=0pt] (#2-scr) at (#2) {};
+  \coordinate (#2-in) at (#2-scr.west);
+  \coordinate (#2-south) at (#2-scr.south);
+  \draw[cirProbeGrid, line width=0.35pt] ([xshift=-0.75cm]#2) -- ([xshift=0.75cm]#2);
+  \draw[cirProbeGrid, line width=0.35pt] ([yshift=-0.34cm]#2) -- ([yshift=0.34cm]#2);
+  \def\cir@w@pwm{pwm}\def\cir@w@sq{square}\def\cir@w@step{step}\def\cir@w@saw{saw}%
+  \def\cir@w@tri{triangle}\def\cir@w@exp{exp}\def\cir@w@noi{noise}\def\cir@w@dig{digital}%
+  \edef\cir@w@cur{\cir@wave}%
+  \begin{scope}[shift={(#2)}]
+    \ifx\cir@w@cur\cir@w@pwm
+      \draw[cirProbeWave, line width=1pt]
+        (-0.72,-0.22) -- (-0.58,-0.22) -- (-0.58,0.22) -- (-0.36,0.22) -- (-0.36,-0.22)
+        -- (-0.02,-0.22) -- (-0.02,0.22) -- (0.20,0.22) -- (0.20,-0.22)
+        -- (0.54,-0.22) -- (0.54,0.22) -- (0.72,0.22);
+    \else\ifx\cir@w@cur\cir@w@sq
+      \draw[cirProbeWave, line width=1pt]
+        (-0.72,-0.22) -- (-0.48,-0.22) -- (-0.48,0.22) -- (-0.16,0.22) -- (-0.16,-0.22)
+        -- (0.16,-0.22) -- (0.16,0.22) -- (0.48,0.22) -- (0.48,-0.22) -- (0.72,-0.22);
+    \else\ifx\cir@w@cur\cir@w@step
+      \draw[cirProbeWave, line width=1pt] (-0.72,-0.22) -- (-0.15,-0.22) -- (-0.15,0.22) -- (0.72,0.22);
+    \else\ifx\cir@w@cur\cir@w@saw
+      \draw[cirProbeWave, line width=1pt] (-0.72,-0.22) -- (-0.24,0.22) -- (-0.24,-0.22) -- (0.24,0.22) -- (0.24,-0.22) -- (0.72,0.22);
+    \else\ifx\cir@w@cur\cir@w@tri
+      \draw[cirProbeWave, line width=1pt] (-0.72,0) -- (-0.54,0.22) -- (-0.18,-0.22) -- (0.18,0.22) -- (0.54,-0.22) -- (0.72,0);
+    \else\ifx\cir@w@cur\cir@w@exp
+      \draw[cirProbeWave, line width=1pt] (-0.72,-0.24) -- (-0.45,-0.24) .. controls (-0.30,0.16) and (0.05,0.22) .. (0.72,0.23);
+    \else\ifx\cir@w@cur\cir@w@noi
+      \draw[cirProbeWave, line width=0.85pt] (-0.72,0) -- (-0.60,0.16) -- (-0.48,-0.14) -- (-0.36,0.22) -- (-0.24,-0.08) -- (-0.12,0.12) -- (0,-0.22) -- (0.12,0.18) -- (0.24,-0.16) -- (0.36,0.10) -- (0.48,-0.20) -- (0.60,0.14) -- (0.72,-0.04);
+    \else\ifx\cir@w@cur\cir@w@dig
+      \draw[cirProbeWave, line width=0.9pt]
+        (-0.72,-0.18) -- (-0.42,-0.18) -- (-0.30,0.18) -- (0.18,0.18) -- (0.30,-0.18) -- (0.72,-0.18);
+      \draw[cirProbeWave, line width=0.9pt]
+        (-0.72,0.18) -- (-0.42,0.18) -- (-0.30,-0.18) -- (0.18,-0.18) -- (0.30,0.18) -- (0.72,0.18);
+    \else
+      \draw[cirProbeWave, line width=1pt]
+        (-0.72,0) sin (-0.54,0.24) cos (-0.36,0) sin (-0.18,-0.24) cos (0,0)
+                  sin (0.18,0.24) cos (0.36,0) sin (0.54,-0.24) cos (0.72,0);
+    \fi\fi\fi\fi\fi\fi\fi\fi
+  \end{scope}
+  \node[above=1.5pt of #2-scr, font=\sffamily\tiny\bfseries, text=cirInk] (#2-lbl) {#3};
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Family 9: Wires, Buses, and the \texttt{circuitdiagram} Environment}
+% \textbf{Purpose:} Implements OMG~DD \texttt{Edge} routing (\cs{CircuitWire})
+% with orthogonal paths, semantic wire styles, optional diagonal bus-width
+% slashes, and the top-level \texttt{circuitdiagram} TikZ environment.
+%    \begin{modeltexmanualcode}
+\newif\ifcir@swap
+\pgfkeys{
+  /cir/wire/.is family, /cir/wire,
+  route/.store in=\cir@wroute,
+  route=straight,
+  offset/.store in=\cir@woff,
+  offset=0.5cm,
+  pos/.store in=\cir@wpos,
+  pos=0.5,
+  swap/.is if=cir@swap,
+  swap=false,
+  kind/.store in=\cir@wkind,
+  kind=signal,
+  buswidth/.store in=\cir@wbus,
+  buswidth={},
+  extra/.store in=\cir@wextra,
+  extra={}
+}
+
+\tikzset{
+  cir wire signal/.style={draw=cirStroke, line width=0.95pt},
+  cir wire power/.style={draw=cirPower, line width=1.15pt},
+  cir wire gnd/.style={draw=cirGnd, line width=1.05pt},
+  cir wire bus/.style={draw=cirBus, line width=1.6pt},
+  cir wire analog/.style={draw=cirAnalog, line width=1.0pt},
+  cir wire probe/.style={draw=cirSignal, dashed, line width=0.8pt, -{Stealth[length=4pt]}}
+}
+
+\newcommand{\CircuitWire}[4][]{%
+  \pgfkeys{/cir/wire, route=straight, offset=0.5cm, pos=0.5, swap=false, kind=signal, buswidth={}, extra={}}%
+  \pgfkeys{/cir/wire, #1}%
+  \ifcir@swap\def\cir@side{below}\else\def\cir@side{above}\fi
+  \def\cir@k@pow{power}\def\cir@k@gnd{gnd}\def\cir@k@bus{bus}\def\cir@k@pr{probe}\def\cir@k@an{analog}%
+  \edef\cir@k@cur{\cir@wkind}%
+  \ifx\cir@k@cur\cir@k@pow
+    \def\cir@wst{cir wire power}%
+  \else\ifx\cir@k@cur\cir@k@gnd
+    \def\cir@wst{cir wire gnd}%
+  \else\ifx\cir@k@cur\cir@k@bus
+    \def\cir@wst{cir wire bus}%
+  \else\ifx\cir@k@cur\cir@k@an
+    \def\cir@wst{cir wire analog}%
+  \else\ifx\cir@k@cur\cir@k@pr
+    \def\cir@wst{cir wire probe}%
+  \else
+    \def\cir@wst{cir wire signal}%
+  \fi\fi\fi\fi\fi
+  \def\cir@r@hv{hv}\def\cir@r@vh{vh}\def\cir@r@hvh{hvh}\def\cir@r@vhv{vhv}%
+  \def\cir@lbl{#4}%
+  \ifx\cir@wroute\cir@r@hvh
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(\cir@woff,0) |- (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(\cir@woff,0) |- node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else\ifx\cir@wroute\cir@r@vhv
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(0,\cir@woff) -| (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -- ++(0,\cir@woff) -| node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else\ifx\cir@wroute\cir@r@hv
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -| (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -| node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else\ifx\cir@wroute\cir@r@vh
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) |- (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) |- node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \else
+    \ifx\cir@lbl\@empty
+      \draw[\cir@wst, \cir@wextra] (#2) -- (#3);
+    \else
+      \draw[\cir@wst, \cir@wextra] (#2) -- node[pos=\cir@wpos, \cir@side, font=\sffamily\tiny, fill=white, inner sep=1pt] {\cir@lbl} (#3);
+    \fi
+  \fi\fi\fi\fi
+  \ifx\cir@wbus\@empty\else
+    \path (#2) -- (#3) coordinate[pos=\cir@wpos] (cir@bus@mid);
+    \draw[cirBus, line width=0.95pt] ([xshift=-3pt,yshift=-4pt]cir@bus@mid) -- ([xshift=3pt,yshift=4pt]cir@bus@mid);
+    \node[above right=1pt and 1pt of cir@bus@mid, font=\ttfamily\tiny\bfseries, text=cirBus, inner sep=0.5pt] {\cir@wbus};
+  \fi
+}
+
+\newenvironment{circuitdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \Finale
+\endinput
