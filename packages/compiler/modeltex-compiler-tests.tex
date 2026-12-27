@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{modeltex-compiler}
+
+\begin{document}
+\section*{Test 1: SSA Control Flow Graph}
+\begin{compilerdiagram}
+  \CompBlock[at={(0,0)}, title={B0: Entry}, role=entry, width=3.2cm]{b0}{$i_0 \leftarrow 0$\\$s_0 \leftarrow 0$}
+  \CompBlock[at={(0,-2.3)}, title={B1: Loop Header}, role=loop, width=3.8cm]{b1}{$i_1 \leftarrow \phi(i_0, i_2)$\\$s_1 \leftarrow \phi(s_0, s_2)$\\if $i_1 < n$}
+  \CompBlock[at={(-2.6,-4.8)}, title={B2: Body}, role=normal, width=3.2cm]{b2}{$s_2 \leftarrow s_1 + a[i_1]$\\$i_2 \leftarrow i_1 + 1$}
+  \CompBlock[at={(2.6,-4.8)}, title={B3: Exit}, role=exit, width=2.6cm]{b3}{return $s_1$}
+  \CompEdge[kind=cfg]{b0}{b1}
+  \CompEdge[kind=true, label={T}, label pos=left]{b1}{b2}
+  \CompEdge[kind=false, label={F}, label pos=right]{b1}{b3}
+  \CompEdge[kind=back, bend=-48, label={back}, label pos=left]{b2.west}{b1.west}
+\end{compilerdiagram}
+
+\section*{Test 2: Expression DAG (Common Subexpression Sharing)}
+\begin{compilerdiagram}
+  \CompNode[at={(0,0)}, kind=op]{plus}{+}
+  \CompNode[at={(-1.5,-1.5)}, kind=op]{m1}{*}
+  \CompNode[at={(1.5,-1.5)}, kind=op]{m2}{*}
+  \CompNode[at={(-2.4,-3.0)}, kind=leaf]{a}{a}
+  \CompNode[at={(0,-3.0)}, kind=op]{sub}{-}
+  \CompNode[at={(2.4,-3.0)}, kind=leaf]{d}{d}
+  \CompNode[at={(-0.9,-4.4)}, kind=leaf]{b}{b}
+  \CompNode[at={(0.9,-4.4)}, kind=leaf]{c}{c}
+  \CompEdge[kind=ast]{plus}{m1}
+  \CompEdge[kind=ast]{plus}{m2}
+  \CompEdge[kind=ast]{m1}{a}
+  \CompEdge[kind=ast]{m1}{sub}
+  \CompEdge[kind=ast]{m2}{sub}
+  \CompEdge[kind=ast]{m2}{d}
+  \CompEdge[kind=ast]{sub}{b}
+  \CompEdge[kind=ast]{sub}{c}
+\end{compilerdiagram}
+\end{document}

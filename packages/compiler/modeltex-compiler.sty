@@ -1,0 +1,175 @@
+%%
+%% This is file `modeltex-compiler.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-compiler.dtx  (with options: `package')
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Licensed under the LaTeX Project Public License, version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-compiler}[2026/12/27 v0.1.0 Compiler Intermediate Representations for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.multipart,shapes.geometric,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxcomp@mono
+\mtxcomp@monofalse
+\DeclareOption{monochrome}{\mtxcomp@monotrue}
+\ProcessOptions\relax
+
+\ifmtxcomp@mono
+  \definecolor{MTXCompNormHead}{HTML}{E5E5E5}
+  \definecolor{MTXCompEntryHead}{HTML}{DCDCDC}
+  \definecolor{MTXCompExitHead}{HTML}{D4D4D4}
+  \definecolor{MTXCompLoopHead}{HTML}{EDEDED}
+  \definecolor{MTXCompStroke}{HTML}{111111}
+  \definecolor{MTXCompBodyFill}{HTML}{FFFFFF}
+  \definecolor{MTXCompOpFill}{HTML}{F0F0F0}
+  \definecolor{MTXCompLeafFill}{HTML}{FFFFFF}
+  \definecolor{MTXCompCallFill}{HTML}{F3F3F3}
+  \definecolor{MTXCompDomFill}{HTML}{EBEBEB}
+  \definecolor{MTXCompEdgeMain}{HTML}{111111}
+  \definecolor{MTXCompEdgeTrue}{HTML}{111111}
+  \definecolor{MTXCompEdgeFalse}{HTML}{333333}
+  \definecolor{MTXCompEdgeBack}{HTML}{444444}
+  \definecolor{MTXCompEdgeData}{HTML}{555555}
+  \definecolor{MTXCompEdgeCtrl}{HTML}{222222}
+  \definecolor{MTXCompEdgeDom}{HTML}{222222}
+\else
+  \definecolor{MTXCompNormHead}{HTML}{E2E8F0}
+  \definecolor{MTXCompEntryHead}{HTML}{DCFCE7}
+  \definecolor{MTXCompExitHead}{HTML}{FEE2E2}
+  \definecolor{MTXCompLoopHead}{HTML}{DBEAFE}
+  \definecolor{MTXCompStroke}{HTML}{1E293B}
+  \definecolor{MTXCompBodyFill}{HTML}{FFFFFF}
+  \definecolor{MTXCompOpFill}{HTML}{DBEAFE}
+  \definecolor{MTXCompLeafFill}{HTML}{FEFCE8}
+  \definecolor{MTXCompCallFill}{HTML}{F1F5F9}
+  \definecolor{MTXCompDomFill}{HTML}{CCFBF1}
+  \definecolor{MTXCompEdgeMain}{HTML}{1E293B}
+  \definecolor{MTXCompEdgeTrue}{HTML}{15803D}
+  \definecolor{MTXCompEdgeFalse}{HTML}{B91C1C}
+  \definecolor{MTXCompEdgeBack}{HTML}{DC2626}
+  \definecolor{MTXCompEdgeData}{HTML}{1D4ED8}
+  \definecolor{MTXCompEdgeCtrl}{HTML}{7E22CE}
+  \definecolor{MTXCompEdgeDom}{HTML}{0F766E}
+\fi
+
+\tikzset{
+  mtx comp block base/.style={
+    rectangle split,
+    rectangle split parts=2,
+    rounded corners=3pt,
+    draw=MTXCompStroke,
+    line width=0.95pt,
+    align=left,
+    font=\ttfamily\scriptsize,
+    inner sep=4pt,
+    rectangle split part fill={#1, MTXCompBodyFill},
+    rectangle split part align={center, left}
+  },
+  mtx comp block normal/.style={mtx comp block base=MTXCompNormHead},
+  mtx comp block entry/.style={mtx comp block base=MTXCompEntryHead},
+  mtx comp block exit/.style={mtx comp block base=MTXCompExitHead},
+  mtx comp block loop/.style={mtx comp block base=MTXCompLoopHead},
+  mtx comp node op/.style={
+    circle, draw=MTXCompStroke, fill=MTXCompOpFill, line width=0.95pt,
+    font=\ttfamily\footnotesize\bfseries, inner sep=2.5pt, minimum size=0.8cm
+  },
+  mtx comp node leaf/.style={
+    rectangle, rounded corners=2pt, draw=MTXCompStroke, fill=MTXCompLeafFill, line width=0.9pt,
+    font=\ttfamily\footnotesize, inner sep=3.5pt, minimum width=0.9cm, minimum height=0.65cm
+  },
+  mtx comp node call/.style={
+    rectangle, rounded corners=4pt, draw=MTXCompStroke, fill=MTXCompCallFill, line width=0.95pt,
+    font=\ttfamily\footnotesize, align=center, inner sep=4.5pt, minimum height=0.75cm
+  },
+  mtx comp node dom/.style={
+    circle, draw=MTXCompEdgeDom, fill=MTXCompDomFill, line width=1.0pt,
+    font=\sffamily\footnotesize\bfseries, inner sep=2.5pt, minimum size=0.85cm
+  },
+  mtx comp node entry/.style={
+    rectangle, rounded corners=8pt, draw=MTXCompStroke, fill=MTXCompEntryHead, line width=1.0pt,
+    font=\sffamily\scriptsize\bfseries, inner sep=4pt
+  },
+  mtx comp node exit/.style={
+    rectangle, rounded corners=8pt, draw=MTXCompStroke, fill=MTXCompExitHead, line width=1.0pt,
+    font=\sffamily\scriptsize\bfseries, inner sep=4pt
+  },
+  mtx comp edge cfg/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.0pt, draw=MTXCompEdgeMain},
+  mtx comp edge true/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.05pt, draw=MTXCompEdgeTrue},
+  mtx comp edge false/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.05pt, draw=MTXCompEdgeFalse},
+  mtx comp edge back/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.0pt, dashed, draw=MTXCompEdgeBack},
+  mtx comp edge data/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.95pt, dashed, draw=MTXCompEdgeData},
+  mtx comp edge control/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.95pt, draw=MTXCompEdgeCtrl},
+  mtx comp edge dom/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=1.05pt, draw=MTXCompEdgeDom},
+  mtx comp edge call/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.95pt, draw=MTXCompEdgeMain},
+  mtx comp edge ast/.style={-{Stealth[length=4.5pt,width=3.4pt]}, line width=0.9pt, draw=MTXCompEdgeMain}
+}
+
+\newenvironment{compilerdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxcomp/block/.is family, /mtxcomp/block,
+  at/.store in=\mtxcm@at,
+  title/.store in=\mtxcm@title,
+  role/.store in=\mtxcm@role,
+  width/.store in=\mtxcm@w,
+  /mtxcomp/node/.is family, /mtxcomp/node,
+  at/.store in=\mtxcm@at,
+  kind/.store in=\mtxcm@kind,
+  width/.store in=\mtxcm@w,
+  /mtxcomp/edge/.is family, /mtxcomp/edge,
+  kind/.store in=\mtxcm@kind,
+  label/.store in=\mtxcm@lbl,
+  pos/.store in=\mtxcm@pos,
+  label pos/.store in=\mtxcm@lpos,
+  bend/.store in=\mtxcm@bend,
+}
+
+\newcommand{\CompBlock}[3][]{%
+  \def\mtxcm@at{(0,0)}%
+  \def\mtxcm@title{B0}%
+  \def\mtxcm@role{normal}%
+  \def\mtxcm@w{3.2cm}%
+  \pgfkeys{/mtxcomp/block, #1}%
+  \node[mtx comp block \mtxcm@role, text width=\mtxcm@w] (#2) at \mtxcm@at {%
+    \textbf{\sffamily\scriptsize \mtxcm@title}%
+    \nodepart{two}%
+    #3%
+  };%
+}
+
+\newcommand{\CompNode}[3][]{%
+  \def\mtxcm@at{(0,0)}%
+  \def\mtxcm@kind{op}%
+  \def\mtxcm@w{0.8cm}%
+  \pgfkeys{/mtxcomp/node, #1}%
+  \node[mtx comp node \mtxcm@kind, minimum width=\mtxcm@w] (#2) at \mtxcm@at {#3};%
+}
+
+\newcommand{\CompEdge}[3][]{%
+  \def\mtxcm@kind{cfg}%
+  \def\mtxcm@lbl{}%
+  \def\mtxcm@pos{0.5}%
+  \def\mtxcm@lpos{above}%
+  \def\mtxcm@bend{0}%
+  \pgfkeys{/mtxcomp/edge, #1}%
+  \ifx\mtxcm@lbl\@empty
+    \draw[mtx comp edge \mtxcm@kind] (#2) to[bend left=\mtxcm@bend] (#3);%
+  \else
+    \draw[mtx comp edge \mtxcm@kind] (#2) to[bend left=\mtxcm@bend]
+      node[pos=\mtxcm@pos, \mtxcm@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxcm@lbl}
+      (#3);%
+  \fi
+}
+\endinput
+%%
+%% End of file `modeltex-compiler.sty'.
