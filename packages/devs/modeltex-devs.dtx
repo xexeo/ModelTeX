@@ -1,0 +1,1318 @@
+% \iffalse meta-comment
+%
+% modeltex-devs.dtx -- Classic and Parallel DEVS Diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-devs.ins
+%      to generate modeltex-devs.sty and modeltex-devs-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-devs.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-devs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-devs.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-devs.sty}
+% \title{The \textsf{modeltex-devs} package\\\large Classic and Parallel DEVS Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-devs} typesets Discrete Event System Specification (DEVS) diagrams
+% following Classic DEVS (Zeigler et al., 2019; Van~Tendeloo and Vangheluwe, 2017) and
+% Parallel DEVS (Chow and Zeigler, 1994) on top of the OMG Diagram Definition~1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. It provides two
+% complementary profiles: (1)~Atomic DEVS State-Transition Diagrams (\texttt{devsatomic})
+% with two-compartment \cs{DEVSState} nodes displaying state names and time advances
+% $ta(s)$, incoming initial-state arrows, solid internal transitions (\cs{DEVSInt}), dashed
+% external transitions (\cs{DEVSExt}), dash-dotted Parallel DEVS confluent transitions
+% (\cs{DEVSCon}), and styled self-loops (\cs{DEVSLoop}); and (2)~Coupled DEVS
+% Block-and-Port Diagrams (\texttt{devscoupled}) with outer \cs{DEVSCoupledFrame} containers,
+% \cs{DEVSAtomicBlock} and double-bordered \cs{DEVSCoupledBlock} components, directional
+% \cs{DEVSPort} markers, and External Input (\cs{DEVSEIC}), Internal (\cs{DEVSIC}), and
+% External Output (\cs{DEVSEOC}) couplings. Both profiles support \cs{ModelTeXSetStyle},
+% domain binding, pure black-and-white \texttt{monochrome} output, and dual-engine
+% execution in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and DEVS Profiles}
+%
+% Discrete Event System Specification (DEVS) provides a modular, hierarchical formalism
+% for discrete-event modeling and simulation. An atomic DEVS model defines sequential
+% states, a time-advance function $ta(s)$, internal transitions $\delta_{\mathrm{int}}$,
+% external transitions $\delta_{\mathrm{ext}}$, output functions $\lambda$, and---in
+% Parallel DEVS---confluent transitions $\delta_{\mathrm{con}}$ resolving simultaneous
+% internal and external events. A coupled DEVS model composes atomic and nested coupled
+% components through typed input/output ports and External Input (EIC), Internal (IC),
+% and External Output (EOC) couplings. \textsf{modeltex-devs} embeds both visual profiles
+% directly inside the OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+% pipeline of \textsf{modeltex-base}.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-devs} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, containment-group verification, style registries, and
+% edge routing to \textsf{modeltex-base}, while owning DEVS state compartments, initial
+% markers, transition line styles, self-loop geometry, directional port badges, and coupled
+% model framing.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-devs}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-devs}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Atomic states, blocks, ports, couplings\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Compartment split, port offsets, frame padding\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and group checks & \texttt{devsatomic}, \texttt{devscoupled}, port flushing\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Initial arrows, loop arcs, directional port squares\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Comparison of the Two Profiles}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Notation summary for the \texttt{devsatomic} and \texttt{devscoupled} profiles.}
+% \begin{tabular}{@{}p{2.6cm}p{4.3cm}p{4.4cm}@{}}
+% \toprule
+% \textbf{Aspect} & \textbf{Profile 1: \texttt{devsatomic}} & \textbf{Profile 2: \texttt{devscoupled}}\\
+% \midrule
+% Environment & \texttt{\textbackslash begin\{devsatomic\}} & \texttt{\textbackslash begin\{devscoupled\}}\\
+% Diagram kind & \texttt{devs/atomic} & \texttt{devs/coupled}\\
+% Nodes & \cs{DEVSState} (with \texttt{ta=}, \texttt{passive}, \texttt{initial}) & \cs{DEVSAtomicBlock}, \cs{DEVSCoupledBlock}\\
+% Frame \& Ports & --- & \cs{DEVSCoupledFrame}, \cs{DEVSPort} (\texttt{in}/\texttt{out})\\
+% Edges & \cs{DEVSInt} (solid), \cs{DEVSExt} (dashed), \cs{DEVSCon} (dash-dotted), \cs{DEVSLoop} & \cs{DEVSEIC}, \cs{DEVSIC}, \cs{DEVSEOC}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Port Scheduling, Precedence, and Diagnostics}
+%
+% Every \texttt{devsatomic} and \texttt{devscoupled} environment executes inside a local
+% \TeX{} group. Diagram options (\texttt{monochrome}, \texttt{name=}, \texttt{title=}, and
+% TikZ keys) and locally registered port coordinates never leak into subsequent diagrams or
+% plain \texttt{tikzpicture} environments.
+%
+% \begin{itemize}
+%   \item \textbf{Multi-phase port scheduling:} In \texttt{devscoupled}, ports declared via
+%     \cs{DEVSPort} may target either inner blocks (rendered in phase~3) or outer
+%     \cs{DEVSCoupledFrame} containers (rendered in phase~4). Therefore, \textsf{modeltex-devs}
+%     validates port owners through \cs{ModelTeXViewPort} in phase~1 and flushes port
+%     graphics after phase~4 immediately before the first coupling edge (or in phase~6 when a
+%     diagram has no couplings), allowing arbitrary declaration order and forward references.
+%   \item \textbf{Curved transitions:} Passing \texttt{bend left=<deg>} or
+%     \texttt{bend right=<deg>} to any DEVS transition or coupling automatically switches the
+%     connector route to \texttt{curved} so TikZ bends the arrow cleanly.
+%   \item \textbf{Style precedence:} Package TikZ base style, then \cs{ModelTeXSetStyle}
+%     registry entry, then per-element \texttt{shared style=}, then \texttt{monochrome}
+%     pure black-and-white override (when active), and finally explicit per-element TikZ
+%     options.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, unknown
+%     transition or coupling endpoints, unknown \cs{DEVSLoop} states, empty or invalid
+%     \cs{DEVSCoupledFrame} members, and undeclared \cs{DEVSPort} owners fail during phase~1
+%     validation and suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Atomic DEVS: Two-State Server}
+%
+% A minimal Atomic DEVS diagram defines a \texttt{passive} initial state and an active
+% \texttt{busy} state linked by external (\cs{DEVSExt}) and internal (\cs{DEVSInt})
+% transitions.
+%
+% \begin{modeltexmanualexample}
+% \begin{devsatomic}
+%   \DEVSState[at={(0,0)},initial,passive]{idle}{idle}
+%   \DEVSState[at={(4.8,0)},ta={5}]{busy}{busy}
+%   \DEVSExt[bend left=22,label pos=n]{idle}{busy}{?in(job)}
+%   \DEVSInt[bend left=22,label pos=s]{busy}{idle}{!out(job)}
+% \end{devsatomic}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{devsatomic}
+%   \DEVSState[at={(0,0)},initial,passive]{idle}{idle}
+%   \DEVSState[at={(4.8,0)},ta={5}]{busy}{busy}
+%   \DEVSExt[bend left=22,label pos=n]{idle}{busy}{?in(job)}
+%   \DEVSInt[bend left=22,label pos=s]{busy}{idle}{!out(job)}
+% \end{devsatomic}
+% \end{center}
+%
+% \subsection{Parallel DEVS: Processor with Queue}
+%
+% This Parallel DEVS atomic model shows \texttt{passive} and \texttt{busy} states,
+% external arrival transitions (\cs{DEVSExt}), internal completion (\cs{DEVSInt}),
+% dash-dotted confluent transition (\cs{DEVSCon}) when a new job arrives at the instant
+% of completion, and a dashed self-loop (\cs{DEVSLoop}) enqueueing arrivals while busy.
+%
+% \begin{modeltexmanualexample}
+% \begin{devsatomic}[title={Atomic P-DEVS: Processor with Queue}]
+%   \DEVSState[at={(0,0)},initial,passive]{passive}{passive}
+%   \DEVSState[at={(6.0,0)},ta={\sigma = t_p}]{busy}{busy}
+%   \DEVSExt[bend left=25,label pos=n]{passive}{busy}{$?\mathsf{in}(j),\,e \mid q \leftarrow \emptyset$}
+%   \DEVSInt[bend left=25,label pos=s]{busy}{passive}{$!\mathsf{out}(j) \mid q = \emptyset$}
+%   \DEVSCon[bend right=55,label pos=s]{busy}{passive}{$?\mathsf{in}(j')\,\&\,!\mathsf{out}(j)$}
+%   \DEVSLoop[kind=ext,side=above,looseness=5.5]{busy}{$?\mathsf{in}(j'),\,e \mid \mathsf{enq}(j')$}
+%   \DEVSLoop[kind=int,side=right,looseness=5.5]{busy}{$!\mathsf{out}(j) \mid q \neq \emptyset$}
+% \end{devsatomic}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{devsatomic}[title={Atomic P-DEVS: Processor with Queue}]
+%   \DEVSState[at={(0,0)},initial,passive]{passive}{passive}
+%   \DEVSState[at={(6.0,0)},ta={\sigma = t_p}]{busy}{busy}
+%   \DEVSExt[bend left=25,label pos=n]{passive}{busy}{$?\mathsf{in}(j),\,e \mid q \leftarrow \emptyset$}
+%   \DEVSInt[bend left=25,label pos=s]{busy}{passive}{$!\mathsf{out}(j) \mid q = \emptyset$}
+%   \DEVSCon[bend right=55,label pos=s]{busy}{passive}{$?\mathsf{in}(j')\,\&\,!\mathsf{out}(j)$}
+%   \DEVSLoop[kind=ext,side=above,looseness=5.5]{busy}{$?\mathsf{in}(j'),\,e \mid \mathsf{enq}(j')$}
+%   \DEVSLoop[kind=int,side=right,looseness=5.5]{busy}{$!\mathsf{out}(j) \mid q \neq \emptyset$}
+% \end{devsatomic}}
+% \end{center}
+%
+% \subsection{Coupled DEVS: Experimental Frame and Processor (\texttt{EF-P})}
+%
+% \texttt{devscoupled} builds the classical Zeigler Experimental Frame--Processor coupled
+% system: an outer \cs{DEVSCoupledFrame} enclosing \texttt{Generator}, \texttt{Processor},
+% and \texttt{Transducer} atomic blocks with directional input/output \cs{DEVSPort} badges
+% and \cs{DEVSEIC}, \cs{DEVSIC}, and \cs{DEVSEOC} couplings.
+%
+% \begin{modeltexmanualexample}
+% \begin{devscoupled}
+%   \DEVSAtomicBlock[at={(0,1.8)}]{gen}{Generator}
+%   \DEVSAtomicBlock[at={(5.8,1.8)}]{proc}{Processor}
+%   \DEVSAtomicBlock[at={(2.9,-1.8)}]{trans}{Transducer}
+%   \DEVSCoupledFrame[padding=22pt]{efp}{gen,proc,trans}{EF-P}
+%   \DEVSPort[dir=in,side=west,offset=6mm]{efp}{start}{start}
+%   \DEVSPort[dir=out,side=east,offset=6mm]{efp}{out}{out}
+%   \DEVSPort[dir=in,side=west,offset=0mm]{gen}{stop}{stop}
+%   \DEVSPort[dir=out,side=east,offset=0mm]{gen}{out}{out}
+%   \DEVSPort[dir=in,side=west,offset=0mm]{proc}{in}{in}
+%   \DEVSPort[dir=out,side=east,offset=0mm]{proc}{out}{out}
+%   \DEVSPort[dir=in,side=west,offset=2mm]{trans}{ariv}{ariv}
+%   \DEVSPort[dir=in,side=east,offset=2mm]{trans}{solved}{solved}
+%   \DEVSPort[dir=out,side=south,offset=0mm]{trans}{out}{out}
+%   \DEVSEIC[route=hv,label at=0.22,label pos=n]{efp.start}{gen.stop}{init}
+%   \DEVSIC[label pos=n]{gen.out}{proc.in}{job}
+%   \DEVSIC[route=vh,label at=0.28,label pos=e]{gen.out}{trans.ariv}{arrived}
+%   \DEVSIC[route=vh,label at=0.28,label pos=w]{proc.out}{trans.solved}{done}
+%   \DEVSIC[route=hv,label at=0.28,label pos=s]{trans.out}{gen.stop}{stop}
+%   \DEVSEOC[route=hv,label at=0.72,label pos=w]{proc.out}{efp.out}{result}
+% \end{devscoupled}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{devscoupled}
+%   \DEVSAtomicBlock[at={(0,1.8)}]{gen}{Generator}
+%   \DEVSAtomicBlock[at={(5.8,1.8)}]{proc}{Processor}
+%   \DEVSAtomicBlock[at={(2.9,-1.8)}]{trans}{Transducer}
+%   \DEVSCoupledFrame[padding=22pt]{efp}{gen,proc,trans}{EF-P}
+%   \DEVSPort[dir=in,side=west,offset=6mm]{efp}{start}{start}
+%   \DEVSPort[dir=out,side=east,offset=6mm]{efp}{out}{out}
+%   \DEVSPort[dir=in,side=west,offset=0mm]{gen}{stop}{stop}
+%   \DEVSPort[dir=out,side=east,offset=0mm]{gen}{out}{out}
+%   \DEVSPort[dir=in,side=west,offset=0mm]{proc}{in}{in}
+%   \DEVSPort[dir=out,side=east,offset=0mm]{proc}{out}{out}
+%   \DEVSPort[dir=in,side=west,offset=2mm]{trans}{ariv}{ariv}
+%   \DEVSPort[dir=in,side=east,offset=2mm]{trans}{solved}{solved}
+%   \DEVSPort[dir=out,side=south,offset=0mm]{trans}{out}{out}
+%   \DEVSEIC[route=hv,label at=0.22,label pos=n]{efp.start}{gen.stop}{init}
+%   \DEVSIC[label pos=n]{gen.out}{proc.in}{job}
+%   \DEVSIC[route=vh,label at=0.28,label pos=e]{gen.out}{trans.ariv}{arrived}
+%   \DEVSIC[route=vh,label at=0.28,label pos=w]{proc.out}{trans.solved}{done}
+%   \DEVSIC[route=hv,label at=0.28,label pos=s]{trans.out}{gen.stop}{stop}
+%   \DEVSEOC[route=hv,label at=0.72,label pos=w]{proc.out}{efp.out}{result}
+% \end{devscoupled}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Nested Coupled DEVS (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} strips all colors and renders pure black strokes on white
+% fills while preserving the visual distinction between single-bordered atomic blocks and
+% double-bordered nested coupled blocks.
+%
+% \begin{modeltexmanualexample}
+% \begin{devscoupled}[monochrome]
+%   \DEVSAtomicBlock[at={(0,0)}]{sensor}{Sensor}
+%   \DEVSCoupledBlock[at={(4.8,0)}]{ctrl}{Controller}
+%   \DEVSAtomicBlock[at={(9.6,0)}]{act}{Actuator}
+%   \DEVSCoupledFrame[padding=22pt]{plant}{sensor,ctrl,act}{Closed-Loop Plant}
+%   \DEVSPort[dir=in,side=west]{plant}{ref}{ref}
+%   \DEVSPort[dir=out,side=east]{plant}{y}{y}
+%   \DEVSPort[dir=in,side=west]{sensor}{u}{u}
+%   \DEVSPort[dir=out,side=east]{sensor}{meas}{m}
+%   \DEVSPort[dir=in,side=west]{ctrl}{in}{e}
+%   \DEVSPort[dir=out,side=east]{ctrl}{cmd}{c}
+%   \DEVSPort[dir=in,side=west]{act}{in}{c}
+%   \DEVSPort[dir=out,side=east]{act}{out}{y}
+%   \DEVSEIC[label pos=n]{plant.ref}{sensor.u}{}
+%   \DEVSIC[label pos=n]{sensor.meas}{ctrl.in}{state}
+%   \DEVSIC[label pos=n]{ctrl.cmd}{act.in}{cmd}
+%   \DEVSEOC[label pos=n]{act.out}{plant.y}{}
+% \end{devscoupled}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{devscoupled}[monochrome]
+%   \DEVSAtomicBlock[at={(0,0)}]{sensor}{Sensor}
+%   \DEVSCoupledBlock[at={(4.8,0)}]{ctrl}{Controller}
+%   \DEVSAtomicBlock[at={(9.6,0)}]{act}{Actuator}
+%   \DEVSCoupledFrame[padding=22pt]{plant}{sensor,ctrl,act}{Closed-Loop Plant}
+%   \DEVSPort[dir=in,side=west]{plant}{ref}{ref}
+%   \DEVSPort[dir=out,side=east]{plant}{y}{y}
+%   \DEVSPort[dir=in,side=west]{sensor}{u}{u}
+%   \DEVSPort[dir=out,side=east]{sensor}{meas}{m}
+%   \DEVSPort[dir=in,side=west]{ctrl}{in}{e}
+%   \DEVSPort[dir=out,side=east]{ctrl}{cmd}{c}
+%   \DEVSPort[dir=in,side=west]{act}{in}{c}
+%   \DEVSPort[dir=out,side=east]{act}{out}{y}
+%   \DEVSEIC[label pos=n]{plant.ref}{sensor.u}{}
+%   \DEVSIC[label pos=n]{sensor.meas}{ctrl.in}{state}
+%   \DEVSIC[label pos=n]{ctrl.cmd}{act.in}{cmd}
+%   \DEVSEOC[label pos=n]{act.out}{plant.y}{}
+% \end{devscoupled}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environments}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{devsatomic}\texttt{\textbackslash begin\{devsatomic\}[opts]\ldots\textbackslash end\{devsatomic\}}\\
+%     opens an OMG~DD diagram of kind \texttt{devs/atomic}. Accepts \texttt{monochrome},
+%     \texttt{name=<id>}, \texttt{title=<text>}, and arbitrary TikZ \texttt{tikzpicture}
+%     keys.
+%   \item[] \DescribeEnv{devscoupled}\texttt{\textbackslash begin\{devscoupled\}[opts]\ldots\textbackslash end\{devscoupled\}}\\
+%     opens an OMG~DD diagram of kind \texttt{devs/coupled}. Accepts \texttt{monochrome},
+%     \texttt{name=<id>}, \texttt{title=<text>}, and arbitrary TikZ \texttt{tikzpicture}
+%     keys.
+% \end{itemize}
+%
+% \subsection{Profile 1: Atomic DEVS Commands}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DEVSState}\cs{DEVSState}\oarg{opts}\marg{id}\marg{name}
+%     --- Renders a rounded state node. When \texttt{ta=<expr>} is provided, draws a
+%     two-compartment box with \meta{name} above a horizontal divider and
+%     \textit{ta}\,=\,\meta{expr} below (if \meta{expr} already contains \texttt{=}, it is
+%     typeset directly). When \texttt{passive} is set and \texttt{ta=} is omitted, the
+%     lower compartment shows $\textit{ta} = \infty$. Passing \texttt{initial} adds an
+%     incoming dot-tailed arrow from \texttt{initial side=left\textbar top\textbar bottom} (default
+%     \texttt{left}). Supports \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+%     \texttt{shared style=}, \texttt{color=}, and arbitrary TikZ keys.
+%   \item[] \DescribeMacro{\DEVSInt}\cs{DEVSInt}\oarg{opts}\marg{src}\marg{dst}\marg{label}
+%     --- Solid directed arrow for internal transitions $\delta_{\mathrm{int}}$
+%     (typically labeled with output \texttt{!y}). Supports \texttt{bend left=},
+%     \texttt{bend right=}, \texttt{route=}, \texttt{waypoints=}, \texttt{label pos=},
+%     \texttt{label at=}, \texttt{shared style=}, and \texttt{model=}.
+%   \item[] \DescribeMacro{\DEVSExt}\cs{DEVSExt}\oarg{opts}\marg{src}\marg{dst}\marg{label}
+%     --- Dashed directed arrow for external transitions $\delta_{\mathrm{ext}}$
+%     (typically labeled with input \texttt{?x, e}).
+%   \item[] \DescribeMacro{\DEVSCon}\cs{DEVSCon}\oarg{opts}\marg{src}\marg{dst}\marg{label}
+%     --- Dash-dotted directed arrow for Parallel DEVS confluent transitions
+%     $\delta_{\mathrm{con}}$.
+%   \item[] \DescribeMacro{\DEVSLoop}\cs{DEVSLoop}\oarg{opts}\marg{stateId}\marg{label}
+%     --- Draws a self-loop on \meta{stateId} matching \texttt{kind=int\textbar ext\textbar con} (default
+%     \texttt{ext}), placed on \texttt{side=above\textbar below\textbar left\textbar right} (default \texttt{above})
+%     with \texttt{looseness=<num>} (default \texttt{5.5}).
+% \end{itemize}
+%
+% \subsection{Profile 2: Coupled DEVS Commands}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\DEVSCoupledFrame}\cs{DEVSCoupledFrame}\oarg{opts}\marg{id}\marg{memberIds}\marg{label}
+%     --- Wraps \meta{memberIds} inside a background coupled-model frame via
+%     \cs{ModelTeXViewGroup} with a header badge (\guillemotleft\textsf{coupled}\guillemotright\
+%     \meta{label}). Supports \texttt{title=}, \texttt{padding=<dim>} (default
+%     \texttt{20pt}), \texttt{shared style=}, and \texttt{color=}.
+%   \item[] \DescribeMacro{\DEVSAtomicBlock}\cs{DEVSAtomicBlock}\oarg{opts}\marg{id}\marg{name}
+%     --- Solid component block with a \guillemotleft\textsf{atomic}\guillemotright\ tag.
+%   \item[] \DescribeMacro{\DEVSCoupledBlock}\cs{DEVSCoupledBlock}\oarg{opts}\marg{id}\marg{name}
+%     --- Double-bordered nested coupled component block with a
+%     \guillemotleft\textsf{coupled}\guillemotright\ tag.
+%   \item[] \DescribeMacro{\DEVSPort}\cs{DEVSPort}\oarg{opts}\marg{ownerId}\marg{portId}\marg{label}
+%     --- Draws a directional port square with an inscribed inflow/outflow triangle on
+%     \meta{ownerId}'s border at \texttt{side=west\textbar east\textbar north\textbar south} (default \texttt{west})
+%     shifted by \texttt{offset=<dim>} (default \texttt{0pt}), registers
+%     \cs{ModelTeXViewPort}\marg{ownerId}\marg{portId}\marg{side} plus an exact shifted
+%     endpoint \texttt{ownerId.portId}, and places \meta{label} cleanly clear of borders
+%     and wires (customizable via \texttt{label pos=}). Options: \texttt{dir=in\textbar out}
+%     (default \texttt{in}), \texttt{side=}, \texttt{offset=}, \texttt{label pos=},
+%     \texttt{shared style=}.
+%   \item[] \DescribeMacro{\DEVSEIC}\cs{DEVSEIC}\oarg{opts}\marg{outer.port}\marg{comp.port}\marg{label}
+%     --- External Input Coupling (accent color and distinct line weight).
+%   \item[] \DescribeMacro{\DEVSIC}\cs{DEVSIC}\oarg{opts}\marg{src.port}\marg{dst.port}\marg{label}
+%     --- Internal Coupling (solid dark ink).
+%   \item[] \DescribeMacro{\DEVSEOC}\cs{DEVSEOC}\oarg{opts}\marg{comp.port}\marg{outer.port}\marg{label}
+%     --- External Output Coupling.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local
+% \TeX{} group to restyle any element: \texttt{devs/state}, \texttt{devs/int},
+% \texttt{devs/ext}, \texttt{devs/con}, \texttt{devs/loop}, \texttt{devs/frame},
+% \texttt{devs/atomicblock}, \texttt{devs/coupledblock}, \texttt{devs/port},
+% \texttt{devs/eic}, \texttt{devs/ic}, and \texttt{devs/eoc}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-devs.ins}
+% extracts \texttt{modeltex-devs-tests.tex}, an executable 5-test verification suite
+% validated on both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{devs-atomic}):} Exercises \cs{DEVSState} (\texttt{initial},
+%     \texttt{initial side=}, \texttt{passive}, \texttt{ta=}), \cs{DEVSInt}, \cs{DEVSExt},
+%     \cs{DEVSCon}, and \cs{DEVSLoop} across \texttt{int}/\texttt{ext}/\texttt{con} and
+%     multiple sides.
+%   \item \textbf{Test~2 (\texttt{devs-coupled}):} Exercises \cs{DEVSCoupledFrame},
+%     \cs{DEVSAtomicBlock}, \cs{DEVSCoupledBlock}, forward-referenced \cs{DEVSPort}
+%     placements with \texttt{offset=}, \cs{DEVSEIC}, \cs{DEVSIC}, and \cs{DEVSEOC}, and
+%     asserts port coordinate existence.
+%   \item \textbf{Test~3 (\texttt{devs-invalid}):} Redirects \texttt{modeltex} errors to
+%     warnings and triggers duplicate ID, unknown transition endpoint, unknown
+%     \cs{DEVSLoop} state, invalid \cs{DEVSCoupledFrame} member, and undeclared port owner.
+%   \item \textbf{Test~4 (\texttt{devs-mono}):} Exercises pure black-and-white
+%     \texttt{monochrome} mode (and \cs{ModelTeXMonochrome}) on both \texttt{devsatomic} and
+%     \texttt{devscoupled}.
+%   \item \textbf{Test~5 (\texttt{devs-omgdd-iso}):} Exercises scoped \cs{ModelTeXSetStyle},
+%     isolation into a subsequent default diagram and plain \texttt{tikzpicture},
+%     \cs{ModelTeXModelElement} binding (\texttt{model=}), explicit \texttt{bounds=},
+%     \texttt{waypoints=}, and immediate-mode rendering.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item B.~P.~Zeigler, A.~Muzy, and E.~Kofman, \emph{Theory of Modeling and Simulation:
+%     Discrete Event \& Iterative System Computational Foundations}, 3rd~ed. Elsevier /
+%     Academic Press, 2019.
+%     DOI: \href{https://doi.org/10.1016/C2016-0-03987-6}{\texttt{10.1016/C2016-0-03987-6}}
+%     (verified via \texttt{doi.org}).
+%   \item A.~C.~H.~Chow and B.~P.~Zeigler, ``Parallel DEVS: a parallel, hierarchical,
+%     modular modeling formalism,'' in \emph{Proceedings of Winter Simulation Conference},
+%     IEEE, 1994, pp.~716--722.
+%     DOI: \href{https://doi.org/10.1109/WSC.1994.717419}{\texttt{10.1109/WSC.1994.717419}}
+%     (verified via \texttt{doi.org}).
+%   \item Y.~Van~Tendeloo and H.~Vangheluwe, ``Classic DEVS modelling and simulation,'' in
+%     \emph{2017 Winter Simulation Conference (WSC)}, IEEE, 2017, pp.~644--658.
+%     DOI: \href{https://doi.org/10.1109/WSC.2017.8247822}{\texttt{10.1109/WSC.2017.8247822}}
+%     (verified via \texttt{doi.org}).
+%   \item F.~Bergero and E.~Kofman, ``PowerDEVS: a tool for hybrid system modeling and
+%     real-time simulation,'' \emph{SIMULATION}, vol.~87, no.~1--2, pp.~113--132, 2011.
+%     DOI: \href{https://doi.org/10.1177/0037549710368029}{\texttt{10.1177/0037549710368029}}
+%     (verified via \texttt{doi.org}).
+%   \item G.~Wainer, ``CD++: a toolkit to develop DEVS models,'' \emph{Software: Practice and
+%     Experience}, vol.~32, no.~13, pp.~1261--1306, 2002.
+%     DOI: \href{https://doi.org/10.1002/spe.482}{\texttt{10.1002/spe.482}}
+%     (verified via \texttt{doi.org}).
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-devs} requires \textsf{modeltex-base} and loads TikZ library
+% \texttt{shapes.multipart} alongside the core libraries loaded by \textsf{modeltex-base}.
+% All strokes, fills, tags, and port glyphs reference semantic \cs{colorlet} aliases so
+% \cs{devs@apply@mono} switches every visual attribute to pure \texttt{black} and
+% \texttt{white} inside the active \TeX{} group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-devs}[2026/12/21 v0.1.0 Classic and Parallel DEVS Diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.multipart}
+\definecolor{devsink}{HTML}{1B2540}
+\definecolor{devscobalt}{HTML}{3B5B92}
+\definecolor{devscobaltdark}{HTML}{27406B}
+\definecolor{devscobaltsoft}{HTML}{EEF3FA}
+\definecolor{devsgold}{HTML}{C26D18}
+\definecolor{devsgoldbright}{HTML}{E08A2E}
+\definecolor{devsgoldsoft}{HTML}{FFF7EB}
+\definecolor{devsteal}{HTML}{0F766E}
+\definecolor{devstealsoft}{HTML}{F0FDFA}
+\definecolor{devsslate}{HTML}{475569}
+\definecolor{devsslatebg}{HTML}{F8FAFC}
+\colorlet{devs@ink}{devsink}
+\colorlet{devs@statedraw}{devscobalt}
+\colorlet{devs@statefill}{devscobaltsoft}
+\colorlet{devs@intdraw}{devsink}
+\colorlet{devs@extdraw}{devscobalt}
+\colorlet{devs@condraw}{devsgold}
+\colorlet{devs@framedraw}{devscobalt}
+\colorlet{devs@framefill}{devsslatebg}
+\colorlet{devs@framebadgefill}{white}
+\colorlet{devs@framebadgetext}{devscobaltdark}
+\colorlet{devs@atomicdraw}{devscobalt}
+\colorlet{devs@atomicfill}{white}
+\colorlet{devs@coupleddraw}{devscobaltdark}
+\colorlet{devs@coupledfill}{devscobaltsoft}
+\colorlet{devs@tagink}{devsslate}
+\colorlet{devs@portdraw}{devsink}
+\colorlet{devs@portfill}{white}
+\colorlet{devs@portglyph}{devscobalt}
+\colorlet{devs@eicdraw}{devscobalt}
+\colorlet{devs@icdraw}{devsink}
+\colorlet{devs@eocdraw}{devsgold}
+\colorlet{devs@titlefill}{devscobaltsoft}
+\colorlet{devs@titledraw}{devscobalt}
+%    \end{modeltexmanualcode}
+%
+% \cs{devs@apply@mono} overrides every semantic color alias to \texttt{black} or
+% \texttt{white}, and \cs{devs@sync@mono} synchronizes \cs{ModelTeXMonochrome} inside a
+% diagram body before nodes, ports, frames, or edges render. Two OMG~DD diagram kinds
+% (\texttt{devs/atomic} and \texttt{devs/coupled}) and twelve \cs{ModelTeXDeclareStyle}
+% entries are registered.
+%
+%    \begin{modeltexmanualcode}
+\def\devs@dmono{0}
+\def\devs@apply@mono{%
+  \def\devs@dmono{1}%
+  \colorlet{devs@ink}{black}%
+  \colorlet{devs@statedraw}{black}%
+  \colorlet{devs@statefill}{white}%
+  \colorlet{devs@intdraw}{black}%
+  \colorlet{devs@extdraw}{black}%
+  \colorlet{devs@condraw}{black}%
+  \colorlet{devs@framedraw}{black}%
+  \colorlet{devs@framefill}{white}%
+  \colorlet{devs@framebadgefill}{white}%
+  \colorlet{devs@framebadgetext}{black}%
+  \colorlet{devs@atomicdraw}{black}%
+  \colorlet{devs@atomicfill}{white}%
+  \colorlet{devs@coupleddraw}{black}%
+  \colorlet{devs@coupledfill}{white}%
+  \colorlet{devs@tagink}{black}%
+  \colorlet{devs@portdraw}{black}%
+  \colorlet{devs@portfill}{white}%
+  \colorlet{devs@portglyph}{black}%
+  \colorlet{devs@eicdraw}{black}%
+  \colorlet{devs@icdraw}{black}%
+  \colorlet{devs@eocdraw}{black}%
+  \colorlet{devs@titlefill}{white}%
+  \colorlet{devs@titledraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \devs_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\devs@apply@mono} }
+\cs_new_eq:NN \devs@sync@mono \devs_sync_mono:
+\ModelTeXDeclareDiagramKind{devs/atomic}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\devs@apply@mono}}
+\ModelTeXDeclareDiagramKind{devs/coupled}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\devs@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{devs/state}{}
+\ModelTeXDeclareStyle{devs/int}{}
+\ModelTeXDeclareStyle{devs/ext}{}
+\ModelTeXDeclareStyle{devs/con}{}
+\ModelTeXDeclareStyle{devs/loop}{}
+\ModelTeXDeclareStyle{devs/frame}{}
+\ModelTeXDeclareStyle{devs/atomicblock}{}
+\ModelTeXDeclareStyle{devs/coupledblock}{}
+\ModelTeXDeclareStyle{devs/port}{}
+\ModelTeXDeclareStyle{devs/eic}{}
+\ModelTeXDeclareStyle{devs/ic}{}
+\ModelTeXDeclareStyle{devs/eoc}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Atomic and Coupled DEVS}
+%
+% Atomic DEVS states use rounded corners (`9.5pt`) with either a single compartment or a
+% two-part \texttt{rectangle split}. Transitions distinguish $\delta_{\mathrm{int}}$
+% (solid), $\delta_{\mathrm{ext}}$ (dashed), and $\delta_{\mathrm{con}}$ (dash-dotted).
+% Coupled blocks distinguish atomic components (single border) from nested coupled
+% components (double border), while ports render a crisp square with an inscribed
+% directional triangle.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  devs state/.style={modeltex node,rounded corners=9.5pt,line width=0.95pt,align=center,
+    minimum width=24mm,minimum height=10mm,inner xsep=3.5mm,inner ysep=2.2mm,
+    font=\sffamily\footnotesize,draw=devs@statedraw,fill=devs@statefill,text=devs@ink},
+  devs state split/.style={devs state,rectangle split,rectangle split parts=2,
+    rectangle split horizontal=false,rectangle split draw splits=true,
+    minimum height=12mm,inner ysep=1.8mm},
+  devs initial/.style={draw=devs@ink,line width=0.9pt,
+    {Circle[length=3.2pt]}-{Stealth[length=2.1mm,width=1.6mm]}},
+  devs trans label/.style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+    font=\sffamily\scriptsize},
+  devs int/.style={modeltex link,draw=devs@intdraw,text=devs@ink,line width=0.95pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={devs trans label}},
+  devs ext/.style={modeltex link,draw=devs@extdraw,text=devs@ink,line width=0.95pt,
+    dash pattern=on 4.5pt off 2.5pt,-{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={devs trans label}},
+  devs con/.style={modeltex link,draw=devs@condraw,text=devs@ink,line width=0.95pt,
+    dash pattern=on 5pt off 2pt on 1.3pt off 2pt,-{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={devs trans label}},
+  devs frame/.style={solid,draw=devs@framedraw,fill=devs@framefill,line width=1.05pt,
+    rounded corners=5pt},
+  devs frame badge/.style={draw=devs@framedraw,fill=devs@framebadgefill,
+    text=devs@framebadgetext,rounded corners=2.5pt,line width=0.7pt,
+    inner xsep=4pt,inner ysep=1.8pt,font=\sffamily\bfseries\scriptsize},
+  devs atomicblock/.style={modeltex node,rounded corners=2.5pt,line width=0.95pt,
+    align=center,minimum width=28mm,minimum height=13mm,inner xsep=3.5mm,inner ysep=2.4mm,
+    font=\sffamily\footnotesize,draw=devs@atomicdraw,fill=devs@atomicfill,text=devs@ink},
+  devs coupledblock/.style={modeltex node,rounded corners=2.5pt,double,double distance=1.5pt,
+    line width=0.85pt,align=center,minimum width=30mm,minimum height=14mm,inner xsep=3.8mm,
+    inner ysep=2.6mm,font=\sffamily\footnotesize,draw=devs@coupleddraw,fill=devs@coupledfill,
+    text=devs@ink},
+  devs port/.style={rectangle,draw=devs@portdraw,fill=devs@portfill,line width=0.8pt,
+    minimum size=3.8mm,inner sep=0pt,outer sep=0pt},
+  devs port label/.style={font=\sffamily\scriptsize,text=devs@ink,
+    fill=white,fill opacity=0.9,text opacity=1,inner sep=1.1pt,rounded corners=1pt},
+  devs eic/.style={modeltex link,draw=devs@eicdraw,text=devs@ink,line width=1.05pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={devs trans label}},
+  devs ic/.style={modeltex link,draw=devs@icdraw,text=devs@ink,line width=0.85pt,
+    -{Stealth[length=2.1mm,width=1.6mm]},
+    modeltex label/.append style={devs trans label}},
+  devs eoc/.style={modeltex link,draw=devs@eocdraw,text=devs@ink,line width=1.05pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={devs trans label}},
+  devs title/.style={draw=devs@titledraw,fill=devs@titlefill,text=devs@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5pt,inner ysep=2.2pt,
+    font=\sffamily\bfseries\footnotesize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environments (\texttt{devsatomic} and \texttt{devscoupled}) and Port Queue}
+%
+% Both environments open a local \TeX{} group, parse \texttt{name=}, \texttt{title=},
+% \texttt{monochrome}, and TikZ picture options, and delegate to \texttt{modeltexdiagram}.
+% They also install a phase-6 fallback annotation (\cs{devs@flush@ports}) and reset the
+% local port queue and port-node map so forward-referenced ports render cleanly before any
+% coupling edge even when attached to phase-4 \cs{DEVSCoupledFrame} containers.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\seq_new:N \l__devs_ports_seq
+\prop_new:N \l__devs_port_nodes_prop
+\prop_new:N \l__devs_frames_prop
+\bool_new:N \l__devs_ports_flushed_bool
+\cs_new_protected:Npn \devs_reset_ports:
+  {
+    \seq_clear:N \l__devs_ports_seq
+    \prop_clear:N \l__devs_port_nodes_prop
+    \prop_clear:N \l__devs_frames_prop
+    \bool_set_false:N \l__devs_ports_flushed_bool
+  }
+\cs_new_protected:Npn \devs_flush_ports:
+  {
+    \bool_if:NF \l__devs_ports_flushed_bool
+      {
+        \bool_set_true:N \l__devs_ports_flushed_bool
+        \seq_map_inline:Nn \l__devs_ports_seq {##1}
+      }
+  }
+\cs_new_protected:Npn \devs_resolve_endpoint:Nn #1#2
+  {
+    \prop_get:NnNTF \l__devs_port_nodes_prop {#2} #1
+      {}
+      {\ModelTeXResolveEndpoint #1 {#2}}
+  }
+\cs_new_eq:NN \devs@reset@ports \devs_reset_ports:
+\cs_new_eq:NN \devs@flush@ports \devs_flush_ports:
+\ExplSyntaxOff
+\def\devs@dname{}\def\devs@dtitle{}\def\devs@drest{}
+\pgfqkeys{/devs/diagram}{
+  name/.store in=\devs@dname,
+  title/.store in=\devs@dtitle,
+  monochrome/.code={\devs@apply@mono},
+  .unknown/.code={\modeltex@appendopt\devs@drest{#1}}}
+\def\devs@begin@diagram#1#2{% #1=kind, #2=opts
+  \begingroup
+  \devs@reset@ports
+  \def\devs@dname{}\def\devs@dtitle{}\def\devs@dmono{0}\def\devs@drest{}%
+  \pgfqkeys{/devs/diagram}{#2}%
+  \edef\devs@mtargs{kind=#1%
+    \ifx\devs@dname\@empty\else,name=\devs@dname\fi
+    \ifnum\devs@dmono=1 ,monochrome\fi
+    \ifx\devs@drest\@empty\else\unexpanded\expandafter{\devs@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\devs@mtargs]%
+  \ModelTeXViewAnnotation{\devs@flush@ports}%
+  \ifx\devs@dtitle\@empty\else
+    \edef\devs@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\devs@draw@title{\unexpanded\expandafter{\devs@dtitle}}}}%
+    \devs@mktitle
+  \fi}
+\def\devs@draw@title#1{%
+  \devs@sync@mono
+  \ifnum\devs@dmono=1\relax
+    \node[devs title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[devs title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{devsatomic}{O{}}
+  {\devs@begin@diagram{devs/atomic}{#1}}
+  {\endmodeltexdiagram\endgroup}
+\NewDocumentEnvironment{devscoupled}{O{}}
+  {\devs@begin@diagram{devs/coupled}{#1}}
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 1: \cs{DEVSState}, Transitions, and \cs{DEVSLoop}}
+%
+% \cs{DEVSState} parses \texttt{ta=}, \texttt{passive}, \texttt{initial},
+% \texttt{initial side=}, \texttt{at=}, \texttt{bounds=}, \texttt{shared style=},
+% \texttt{model=}, \texttt{color=}, and arbitrary TikZ keys. When \texttt{ta=} or
+% \texttt{passive} is active, it renders a two-compartment \texttt{rectangle split} node
+% with the state name above the divider and $\textit{ta}$ below; otherwise it renders a
+% single rounded stadium node. Incoming initial arrows are drawn outside
+% \cs{ExplSyntaxOn} using coordinate shifts.
+%
+%    \begin{modeltexmanualcode}
+\def\devs@at{(0,0)}\def\devs@col{}\def\devs@shared{}\def\devs@bdims{}\def\devs@rest{}
+\def\devs@ta{}\def\devs@passive{0}\def\devs@initial{0}\def\devs@iside{left}
+\def\devs@iside@left{1}\def\devs@iside@top{2}\def\devs@iside@bottom{3}
+\def\devs@parse@bounds#1,#2,#3,#4\@nil{%
+  \def\devs@at{(#1,#2)}%
+  \def\devs@bdims{,minimum width=#3,minimum height=#4}}
+\pgfqkeys{/devs/state}{
+  at/.store in=\devs@at,
+  bounds/.code={\devs@parse@bounds#1\@nil},
+  shared style/.store in=\devs@shared,
+  model/.code={},
+  color/.store in=\devs@col,
+  ta/.store in=\devs@ta,
+  passive/.code={\def\devs@passive{1}},
+  initial/.code={\def\devs@initial{1}},
+  initial side/.store in=\devs@iside,
+  .unknown/.code={\modeltex@appendopt\devs@rest{#1}}}
+\def\devs@draw@initarrow#1#2{% #1=id, #2=side code (1=left,2=top,3=bottom)
+  \ifnum#2=1\relax
+    \draw[devs initial] ([xshift=-6.5mm]#1.west) -- (#1.west);
+  \else\ifnum#2=2\relax
+    \draw[devs initial] ([yshift=6.0mm]#1.north) -- (#1.north);
+  \else
+    \draw[devs initial] ([yshift=-6.0mm]#1.south) -- (#1.south);
+  \fi\fi}
+\def\devs@ta@tl{}
+\ExplSyntaxOn
+\cs_new_protected:Npn \devs_format_ta:NN #1#2
+  % #1=ta macro, #2=passive macro (0|1)
+  {
+    \tl_set_eq:NN \l_tmpa_tl #1
+    \tl_if_blank:VTF \l_tmpa_tl
+      {
+        \str_if_eq:eeTF {#2} {1}
+          {\def\devs@ta@tl{\textit{ta}\,=\,\ensuremath{\infty}}}
+          {\def\devs@ta@tl{}}
+      }
+      {
+        \tl_if_in:NnTF \l_tmpa_tl {=}
+          {\edef\devs@ta@tl{\noexpand\ensuremath{\unexpanded\expandafter{\l_tmpa_tl}}}}
+          {\edef\devs@ta@tl{\noexpand\textit{ta}\,=\,\noexpand\ensuremath{\unexpanded\expandafter{\l_tmpa_tl}}}}
+      }
+  }
+\cs_new_eq:NN \devs@format@ta \devs_format_ta:NN
+\ExplSyntaxOff
+\def\devs@render@state#1#2#3{% #1=opts, #2=id, #3=name
+  \begingroup
+  \devs@sync@mono
+  \def\devs@at{(0,0)}\def\devs@col{}\def\devs@shared{}\def\devs@bdims{}\def\devs@rest{}%
+  \def\devs@ta{}\def\devs@passive{0}\def\devs@initial{0}\def\devs@iside{left}%
+  \pgfqkeys{/devs/state}{#1}%
+  \@ifundefined{devs@iside@\devs@iside}%
+    {\PackageError{modeltex-devs}{Unknown initial side `\devs@iside' (use left, top, bottom)}{}}%
+    {}%
+  \def\devs@st{devs/state}\modeltex@resolve@shared\devs@st\devs@sh
+  \modeltex@resolve@shared\devs@shared\devs@ush
+  \devs@format@ta\devs@ta\devs@passive%
+  \ifx\devs@ta@tl\@empty
+    \def\devs@sbase{devs state}%
+  \else
+    \def\devs@sbase{devs state split}%
+  \fi
+  \edef\devs@opts{\devs@sbase
+    \ifx\devs@sh\@empty\else,\unexpanded\expandafter{\devs@sh}\fi
+    \ifx\devs@ush\@empty\else,\unexpanded\expandafter{\devs@ush}\fi
+    \devs@bdims
+    \ifnum\devs@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\devs@col\@empty\else,fill=\devs@col\fi
+    \fi
+    \unexpanded\expandafter{\devs@rest}}%
+  \ifx\devs@ta@tl\@empty
+    \edef\devs@do{\noexpand\node[\unexpanded\expandafter{\devs@opts}] (#2) at \devs@at {\noexpand\textbf{\unexpanded{#3}}};}%
+  \else
+    \edef\devs@do{\noexpand\node[\unexpanded\expandafter{\devs@opts}] (#2) at \devs@at {\noexpand\textbf{\unexpanded{#3}}\noexpand\nodepart{two}{\noexpand\scriptsize\unexpanded\expandafter{\devs@ta@tl}}};}%
+  \fi
+  \devs@do
+  \ifnum\devs@initial=1\relax
+    \devs@draw@initarrow{#2}{\csname devs@iside@\devs@iside\endcsname}%
+  \fi
+  \endgroup}
+\ModelTeXDeclareShapeMapping{devs/state}{\devs@render@state}
+\NewDocumentCommand\DEVSState{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{devs/state}{#2}{#3}}
+    {\devs@render@state{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% Transitions (\cs{DEVSInt}, \cs{DEVSExt}, \cs{DEVSCon}) and Profile~2 couplings
+% (\cs{DEVSEIC}, \cs{DEVSIC}, \cs{DEVSEOC}) share a unified connector helper
+% \cs{devs\_draw\_connector:nnnnnn}. It flushes any pending ports before drawing, resolves
+% endpoints against \cs{l\_\_devs\_port\_nodes\_prop} and \cs{ModelTeXResolveEndpoint},
+% converts \texttt{bend left=} and \texttt{bend right=} to \texttt{route=curved, bend=...},
+% applies \cs{ModelTeXSetStyle} and \texttt{monochrome} precedence, and forwards to
+% \cs{modeltexLink}.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__devs_src_tl
+\tl_new:N \l__devs_dst_tl
+\tl_new:N \l__devs_conn_style_tl
+\tl_new:N \l__devs_conn_extra_tl
+\tl_new:N \l__devs_conn_rest_tl
+\pgfqkeys{/devs/conn}{
+  bend~left/.code={
+    \tl_if_eq:nnTF {#1} {\pgfkeysnovalue}
+      {\tl_put_right:Nn \l__devs_conn_extra_tl {,route=curved,bend=30}}
+      {\tl_put_right:Nn \l__devs_conn_extra_tl {,route=curved,bend={#1}}}
+  },
+  bend~left/.default=\pgfkeysnovalue,
+  bend~right/.code={
+    \tl_if_eq:nnTF {#1} {\pgfkeysnovalue}
+      {\tl_put_right:Nn \l__devs_conn_extra_tl {,route=curved,bend=-30}}
+      {\tl_put_right:Nx \l__devs_conn_extra_tl {,route=curved,bend={\fp_eval:n {-(#1)}}}}
+  },
+  bend~right/.default=\pgfkeysnovalue,
+  .unknown/.code={\modeltex@appendopt\l__devs_conn_rest_tl{#1}}
+}
+\cs_new_protected:Npn \devs_draw_connector:nnnnnn #1#2#3#4#5#6
+  % #1=style-id, #2=tikz-base, #3=opts, #4=src, #5=dst, #6=label
+  {
+    \group_begin:
+      \devs@sync@mono
+      \devs_flush_ports:
+      \modeltexLabelReset
+      \tl_clear:N \l__devs_conn_extra_tl
+      \tl_clear:N \l__devs_conn_rest_tl
+      \pgfqkeys{/devs/conn}{#3}
+      \devs_resolve_endpoint:Nn \l__devs_src_tl {#4}
+      \devs_resolve_endpoint:Nn \l__devs_dst_tl {#5}
+      \tl_set:Nn \l_tmpa_tl {#1}
+      \modeltex@resolve@shared \l_tmpa_tl \l__devs_conn_style_tl
+      \tl_set:Nx \l_tmpb_tl {route=straight,style={#2}}
+      \tl_if_empty:NF \l__devs_conn_style_tl
+        {\tl_put_right:Nx \l_tmpb_tl {,style={\exp_not:V \l__devs_conn_style_tl}}}
+      \int_compare:nNnT {\devs@dmono} = {1}
+        {\tl_put_right:Nn \l_tmpb_tl {,draw=black,text=black}}
+      \tl_if_empty:NF \l__devs_conn_extra_tl
+        {\tl_put_right:NV \l_tmpb_tl \l__devs_conn_extra_tl}
+      \tl_if_empty:NF \l__devs_conn_rest_tl
+        {\tl_put_right:NV \l_tmpb_tl \l__devs_conn_rest_tl}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \l_tmpb_tl]
+            {\exp_not:V \l__devs_src_tl}
+            {\exp_not:V \l__devs_dst_tl}
+            {\exp_not:n {#6}}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \devs@draw@connector \devs_draw_connector:nnnnnn
+\ExplSyntaxOff
+\ModelTeXDeclareEdgeMapping{devs/int}{\devs@draw@connector{devs/int}{devs int}}
+\ModelTeXDeclareEdgeMapping{devs/ext}{\devs@draw@connector{devs/ext}{devs ext}}
+\ModelTeXDeclareEdgeMapping{devs/con}{\devs@draw@connector{devs/con}{devs con}}
+\NewDocumentCommand\DEVSInt{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\devs@draw@connector{devs/int}{devs int}{#1}{#2}{#3}{#4}}}
+    {\devs@draw@connector{devs/int}{devs int}{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\DEVSExt{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\devs@draw@connector{devs/ext}{devs ext}{#1}{#2}{#3}{#4}}}
+    {\devs@draw@connector{devs/ext}{devs ext}{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\DEVSCon{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\devs@draw@connector{devs/con}{devs con}{#1}{#2}{#3}{#4}}}
+    {\devs@draw@connector{devs/con}{devs con}{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{DEVSLoop} draws a self-loop on \meta{stateId} matching \texttt{kind=int\textbar ext\textbar con},
+% placed on \texttt{side=above\textbar below\textbar left\textbar right} with configurable \texttt{looseness=}.
+%
+%    \begin{modeltexmanualcode}
+\def\devs@loop@kind{ext}\def\devs@loop@side{above}\def\devs@loop@loose{5.5}
+\def\devs@loop@shared{}\def\devs@loop@rest{}
+\def\devs@lkind@int{devs int}\def\devs@lkind@ext{devs ext}\def\devs@lkind@con{devs con}
+\def\devs@lside@above{1}\def\devs@lside@below{2}\def\devs@lside@left{3}\def\devs@lside@right{4}
+\pgfqkeys{/devs/loop}{
+  kind/.store in=\devs@loop@kind,
+  side/.store in=\devs@loop@side,
+  looseness/.store in=\devs@loop@loose,
+  shared style/.store in=\devs@loop@shared,
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\devs@loop@rest{#1}}}
+\def\devs@render@loop#1#2#3{% #1=opts, #2=stateId, #3=label
+  \begingroup
+  \devs@sync@mono
+  \devs@flush@ports
+  \def\devs@loop@kind{ext}\def\devs@loop@side{above}\def\devs@loop@loose{5.5}%
+  \def\devs@loop@shared{}\def\devs@loop@rest{}%
+  \pgfqkeys{/devs/loop}{#1}%
+  \@ifundefined{devs@lkind@\devs@loop@kind}%
+    {\PackageError{modeltex-devs}{Unknown DEVSLoop kind `\devs@loop@kind' (use int, ext, con)}{}}%
+    {}%
+  \@ifundefined{devs@lside@\devs@loop@side}%
+    {\PackageError{modeltex-devs}{Unknown DEVSLoop side `\devs@loop@side' (use above, below, left, right)}{}}%
+    {}%
+  \def\devs@st{devs/loop}\modeltex@resolve@shared\devs@st\devs@sh
+  \modeltex@resolve@shared\devs@loop@shared\devs@ush
+  \edef\devs@lopts{\csname devs@lkind@\devs@loop@kind\endcsname
+    \ifx\devs@sh\@empty\else,\unexpanded\expandafter{\devs@sh}\fi
+    \ifx\devs@ush\@empty\else,\unexpanded\expandafter{\devs@ush}\fi
+    \ifnum\devs@dmono=1 ,draw=black,text=black\fi
+    \unexpanded\expandafter{\devs@loop@rest}}%
+  \edef\devs@ltext{\unexpanded{#3}}%
+  \expandafter\ifnum\csname devs@lside@\devs@loop@side\endcsname=1\relax
+    \def\devs@lanchor{north}\def\devs@lout{115}\def\devs@lin{65}\def\devs@lpos{above=2pt}%
+  \else\expandafter\ifnum\csname devs@lside@\devs@loop@side\endcsname=2\relax
+    \def\devs@lanchor{south}\def\devs@lout{-65}\def\devs@lin{-115}\def\devs@lpos{below=2pt}%
+  \else\expandafter\ifnum\csname devs@lside@\devs@loop@side\endcsname=3\relax
+    \def\devs@lanchor{west}\def\devs@lout{205}\def\devs@lin{155}\def\devs@lpos{left=2pt}%
+  \else
+    \def\devs@lanchor{east}\def\devs@lout{25}\def\devs@lin{-25}\def\devs@lpos{right=2pt}%
+  \fi\fi\fi
+  \ifx\devs@ltext\@empty
+    \edef\devs@do{\noexpand\draw[\unexpanded\expandafter{\devs@lopts}]
+      (#2.\devs@lanchor) to[out=\devs@lout,in=\devs@lin,looseness=\devs@loop@loose,min distance=8.5mm] (#2.\devs@lanchor);}%
+  \else
+    \edef\devs@do{\noexpand\draw[\unexpanded\expandafter{\devs@lopts}]
+      (#2.\devs@lanchor) to[out=\devs@lout,in=\devs@lin,looseness=\devs@loop@loose,min distance=8.5mm]
+      node[devs trans label,\devs@lpos,pos=0.5]{\unexpanded{#3}} (#2.\devs@lanchor);}%
+  \fi
+  \devs@do
+  \endgroup}
+\NewDocumentCommand\DEVSLoop{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2}{\devs@render@loop{#1}{#2}{#3}}}
+    {\devs@render@loop{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Profile 2: Frames, Atomic/Coupled Blocks, Ports, and Couplings}
+%
+% \cs{DEVSCoupledFrame} encloses \meta{memberIds} via \cs{ModelTeXViewGroup} on the
+% \texttt{background} layer and records its ID in \cs{l\_\_devs\_frames\_prop} so
+% \cs{DEVSPort} automatically defaults frame port labels to the exterior of the border.
+% \cs{DEVSAtomicBlock} and \cs{DEVSCoupledBlock} render single- and double-bordered
+% components with typographic \guillemotleft\textsf{atomic}\guillemotright\ and
+% \guillemotleft\textsf{coupled}\guillemotright\ header tags.
+%
+%    \begin{modeltexmanualcode}
+\def\devs@frame@title{}\def\devs@frame@pad{20pt}\def\devs@frame@shared{}
+\def\devs@frame@col{}\def\devs@frame@rest{}
+\pgfqkeys{/devs/frame}{
+  title/.store in=\devs@frame@title,
+  padding/.store in=\devs@frame@pad,
+  shared style/.store in=\devs@frame@shared,
+  color/.store in=\devs@frame@col,
+  .unknown/.code={\modeltex@appendopt\devs@frame@rest{#1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \devs_record_frame:n #1
+  {\prop_put:Nnn \l__devs_frames_prop {#1} {1}}
+\cs_new_eq:NN \devs@record@frame \devs_record_frame:n
+\NewDocumentCommand\DEVSCoupledFrame{O{} m m +m}{%
+  \devs@record@frame{#2}%
+  \begingroup
+  \devs@sync@mono
+  \def\devs@frame@title{}\def\devs@frame@pad{20pt}\def\devs@frame@shared{}%
+  \def\devs@frame@col{}\def\devs@frame@rest{}%
+  \pgfqkeys{/devs/frame}{#1}%
+  \def\devs@st{devs/frame}\modeltex@resolve@shared\devs@st\devs@sh
+  \modeltex@resolve@shared\devs@frame@shared\devs@ush
+  \def\devs@lblarg{#4}%
+  \ifx\devs@frame@title\@empty
+    \edef\devs@hdrtext{\unexpanded{#4}}%
+  \else
+    \ifx\devs@lblarg\@empty
+      \edef\devs@hdrtext{\unexpanded\expandafter{\devs@frame@title}}%
+    \else
+      \str_if_eq:eeTF {\devs@frame@title} {#4}
+        {\edef\devs@hdrtext{\unexpanded{#4}}}
+        {\edef\devs@hdrtext{\unexpanded{#4}\space\textemdash\space\unexpanded\expandafter{\devs@frame@title}}}
+    \fi
+  \fi
+  \edef\devs@badgeopts{devs~frame~badge,anchor=west,xshift=10pt%
+    \int_compare:nNnTF {\devs@dmono} = {1} {,draw=black,fill=white,text=black}
+      {\ifx\devs@frame@col\@empty\else,draw=\devs@frame@col,text=\devs@frame@col\fi}}%
+  \edef\devs@gopts{devs~frame,inner~sep=\devs@frame@pad%
+    \ifx\devs@sh\@empty\else,\unexpanded\expandafter{\devs@sh}\fi
+    \ifx\devs@ush\@empty\else,\unexpanded\expandafter{\devs@ush}\fi
+    \int_compare:nNnTF {\devs@dmono} = {1} {,draw=black,fill=white}
+      {\ifx\devs@frame@col\@empty\else,draw=\devs@frame@col\fi}%
+    \unexpanded\expandafter{\devs@frame@rest}%
+    ,append~after~command={node[\unexpanded\expandafter{\devs@badgeopts}]~at~(\noexpand\tikzlastnode.north~west)~{\noexpand\guillemotleft coupled\noexpand\guillemotright\space\unexpanded\expandafter{\devs@hdrtext}}}}%
+  \edef\devs@do{\noexpand\endgroup\noexpand\ModelTeXViewGroup[\unexpanded\expandafter{\devs@gopts}]{\unexpanded{#2}}{\unexpanded{#3}}{}}%
+  \devs@do}
+\ExplSyntaxOff
+\def\devs@render@block#1#2#3#4#5#6{% #1=style-id, #2=tikz-base, #3=tag, #4=opts, #5=id, #6=name
+  \begingroup
+  \devs@sync@mono
+  \def\devs@at{(0,0)}\def\devs@col{}\def\devs@shared{}\def\devs@bdims{}\def\devs@rest{}%
+  \pgfqkeys{/devs/block}{#4}%
+  \def\devs@st{#1}\modeltex@resolve@shared\devs@st\devs@sh
+  \modeltex@resolve@shared\devs@shared\devs@ush
+  \edef\devs@opts{#2%
+    \ifx\devs@sh\@empty\else,\unexpanded\expandafter{\devs@sh}\fi
+    \ifx\devs@ush\@empty\else,\unexpanded\expandafter{\devs@ush}\fi
+    \devs@bdims
+    \ifnum\devs@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\devs@col\@empty\else,fill=\devs@col\fi
+    \fi
+    \unexpanded\expandafter{\devs@rest}}%
+  \edef\devs@do{\noexpand\node[\unexpanded\expandafter{\devs@opts}] (#5) at \devs@at
+    {{\noexpand\scriptsize\noexpand\textcolor{devs@tagink}{\noexpand\guillemotleft #3\noexpand\guillemotright}}\noexpand\\[2pt]\noexpand\textbf{\unexpanded{#6}}};}%
+  \devs@do
+  \endgroup}
+\pgfqkeys{/devs/block}{
+  at/.store in=\devs@at,
+  bounds/.code={\devs@parse@bounds#1\@nil},
+  shared style/.store in=\devs@shared,
+  model/.code={},
+  color/.store in=\devs@col,
+  .unknown/.code={\modeltex@appendopt\devs@rest{#1}}}
+\def\devs@render@atomicblock#1#2#3{\devs@render@block{devs/atomicblock}{devs atomicblock}{atomic}{#1}{#2}{#3}}
+\def\devs@render@coupledblock#1#2#3{\devs@render@block{devs/coupledblock}{devs coupledblock}{coupled}{#1}{#2}{#3}}
+\ModelTeXDeclareShapeMapping{devs/atomicblock}{\devs@render@atomicblock}
+\ModelTeXDeclareShapeMapping{devs/coupledblock}{\devs@render@coupledblock}
+\NewDocumentCommand\DEVSAtomicBlock{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{devs/atomicblock}{#2}{#3}}
+    {\devs@render@atomicblock{#1}{#2}{#3}}}
+\NewDocumentCommand\DEVSCoupledBlock{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{devs/coupledblock}{#2}{#3}}
+    {\devs@render@coupledblock{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{DEVSPort} validates \meta{ownerId} via \cs{ModelTeXViewPort}, registers the shifted
+% TikZ node \texttt{devs-p-\meta{ownerId}-\meta{portId}} in
+% \cs{l\_\_devs\_port\_nodes\_prop}, and queues port rendering onto \cs{l\_\_devs\_ports\_seq}.
+% A crisp directional triangle is drawn inside the port square pointing inward for
+% \texttt{dir=in} and outward for \texttt{dir=out}, and the label defaults clear of both
+% the border and the coupling wire.
+%
+%    \begin{modeltexmanualcode}
+\def\devs@pdir{in}\def\devs@pside{west}\def\devs@poff{0pt}\def\devs@plpos{}
+\def\devs@pshared{}\def\devs@prest{}
+\def\devs@pdir@in{1}\def\devs@pdir@out{2}
+\def\devs@pside@west{1}\def\devs@pside@east{2}\def\devs@pside@north{3}\def\devs@pside@south{4}
+\def\devs@plpos@n{above=2pt}\def\devs@plpos@above{above=2pt}
+\def\devs@plpos@s{below=2pt}\def\devs@plpos@below{below=2pt}
+\def\devs@plpos@w{left=2.5pt}\def\devs@plpos@left{left=2.5pt}
+\def\devs@plpos@e{right=2.5pt}\def\devs@plpos@right{right=2.5pt}
+\def\devs@plpos@nw{anchor=south east,xshift=-1pt,yshift=2pt}
+\def\devs@plpos@ne{anchor=south west,xshift=1pt,yshift=2pt}
+\def\devs@plpos@sw{anchor=north east,xshift=-1pt,yshift=-2pt}
+\def\devs@plpos@se{anchor=north west,xshift=1pt,yshift=-2pt}
+\pgfqkeys{/devs/port}{
+  dir/.store in=\devs@pdir,
+  side/.store in=\devs@pside,
+  offset/.store in=\devs@poff,
+  label pos/.store in=\devs@plpos,
+  shared style/.store in=\devs@pshared,
+  .unknown/.code={\modeltex@appendopt\devs@prest{#1}}}
+\def\devs@draw@porttri#1#2#3{% #1=node, #2=side(1..4), #3=dir(1=in,2=out)
+  % Determine triangle orientation: 1=right, 2=left, 3=down, 4=up
+  \ifnum#2=1\relax
+    \ifnum#3=1\def\devs@trirot{1}\else\def\devs@trirot{2}\fi
+  \else\ifnum#2=2\relax
+    \ifnum#3=1\def\devs@trirot{2}\else\def\devs@trirot{1}\fi
+  \else\ifnum#2=3\relax
+    \ifnum#3=1\def\devs@trirot{3}\else\def\devs@trirot{4}\fi
+  \else
+    \ifnum#3=1\def\devs@trirot{4}\else\def\devs@trirot{3}\fi
+  \fi\fi\fi
+  \ifnum\devs@trirot=1\relax
+    \fill[devs@portglyph] ([xshift=-0.95mm,yshift=0.95mm]#1.center) -- ([xshift=1.05mm]#1.center) -- ([xshift=-0.95mm,yshift=-0.95mm]#1.center) -- cycle;
+  \else\ifnum\devs@trirot=2\relax
+    \fill[devs@portglyph] ([xshift=0.95mm,yshift=0.95mm]#1.center) -- ([xshift=-1.05mm]#1.center) -- ([xshift=0.95mm,yshift=-0.95mm]#1.center) -- cycle;
+  \else\ifnum\devs@trirot=3\relax
+    \fill[devs@portglyph] ([xshift=-0.95mm,yshift=0.95mm]#1.center) -- ([yshift=-1.05mm]#1.center) -- ([xshift=0.95mm,yshift=0.95mm]#1.center) -- cycle;
+  \else
+    \fill[devs@portglyph] ([xshift=-0.95mm,yshift=-0.95mm]#1.center) -- ([yshift=1.05mm]#1.center) -- ([xshift=0.95mm,yshift=-0.95mm]#1.center) -- cycle;
+  \fi\fi\fi}
+\ExplSyntaxOn
+\cs_new_protected:Npn \devs_render_port:nnnn #1#2#3#4
+  % #1=opts, #2=ownerId, #3=portId, #4=label
+  {
+    \group_begin:
+      \devs@sync@mono
+      \def\devs@pdir{in}\def\devs@pside{west}\def\devs@poff{0pt}\def\devs@plpos{}
+      \def\devs@pshared{}\def\devs@prest{}
+      \pgfqkeys{/devs/port}{#1}
+      \@ifundefined{devs@pdir@\devs@pdir}
+        {\PackageError{modeltex-devs}{Unknown~port~dir~`\devs@pdir'~(use~in,~out)}{}}{}
+      \@ifundefined{devs@pside@\devs@pside}
+        {\PackageError{modeltex-devs}{Unknown~port~side~`\devs@pside'~(use~west,~east,~north,~south)}{}}{}
+      \def\devs@st{devs/port}\modeltex@resolve@shared\devs@st\devs@sh
+      \modeltex@resolve@shared\devs@pshared\devs@ush
+      \edef\devs@popts{devs~port
+        \ifx\devs@sh\@empty\else,\unexpanded\expandafter{\devs@sh}\fi
+        \ifx\devs@ush\@empty\else,\unexpanded\expandafter{\devs@ush}\fi
+        \int_compare:nNnT {\devs@dmono} = {1} {,draw=black,fill=white}
+        \unexpanded\expandafter{\devs@prest}}
+      \edef\devs@pname{devs-p-#2-#3}
+      \int_compare:nNnTF {\csname devs@pside@\devs@pside\endcsname} < {3}
+        {\edef\devs@pat{[yshift=\devs@poff]#2.\devs@pside}}
+        {\edef\devs@pat{[xshift=\devs@poff]#2.\devs@pside}}
+      \edef\devs@do{\noexpand\node[\unexpanded\expandafter{\devs@popts}] (\devs@pname) at (\devs@pat) {};}
+      \devs@do
+      \devs@draw@porttri{\devs@pname}{\csname devs@pside@\devs@pside\endcsname}{\csname devs@pdir@\devs@pdir\endcsname}
+      \tl_if_blank:nF {#4}
+        {
+          \ifx\devs@plpos\@empty
+            \prop_if_in:NnTF \l__devs_frames_prop {#2}
+              {
+                \int_case:nn {\csname devs@pside@\devs@pside\endcsname}
+                  {
+                    {1} {\def\devs@plpos{w}}
+                    {2} {\def\devs@plpos{e}}
+                    {3} {\def\devs@plpos{n}}
+                    {4} {\def\devs@plpos{s}}
+                  }
+              }
+              {
+                \int_case:nn {\csname devs@pside@\devs@pside\endcsname}
+                  {
+                    {1} {\def\devs@plpos{nw}}
+                    {2} {\def\devs@plpos{ne}}
+                    {3} {\def\devs@plpos{ne}}
+                    {4} {\def\devs@plpos{se}}
+                  }
+              }
+          \fi
+          \@ifundefined{devs@plpos@\devs@plpos}
+            {\PackageError{modeltex-devs}{Unknown~port~label~pos~`\devs@plpos'}{}}{}
+          \edef\devs@lblkeys{\csname devs@plpos@\devs@plpos\endcsname}
+          \edef\devs@dol{\noexpand\node[devs~port~label,\devs@lblkeys\int_compare:nNnT {\devs@dmono} = {1} {,text=black}] at (\devs@pname) {\unexpanded{#4}};}
+          \devs@dol
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \devs_stage_port:nnnn #1#2#3#4
+  {
+    \def\devs@pside{west}
+    \pgfqkeys{/devs/port}{#1}
+    \exp_args:NnnV \ModelTeXViewPort {#2} {#3} \devs@pside
+    \prop_put:Nnn \l__devs_port_nodes_prop {#2.#3} {devs-p-#2-#3}
+    \seq_put_right:Nn \l__devs_ports_seq {\devs_render_port:nnnn {#1}{#2}{#3}{#4}}
+  }
+\cs_new_eq:NN \devs@render@port \devs_render_port:nnnn
+\cs_new_eq:NN \devs@stage@port \devs_stage_port:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\DEVSPort{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\devs@stage@port{#1}{#2}{#3}{#4}}
+    {\devs@render@port{#1}{#2}{#3}{#4}}}
+\ModelTeXDeclareEdgeMapping{devs/eic}{\devs@draw@connector{devs/eic}{devs eic}}
+\ModelTeXDeclareEdgeMapping{devs/ic}{\devs@draw@connector{devs/ic}{devs ic}}
+\ModelTeXDeclareEdgeMapping{devs/eoc}{\devs@draw@connector{devs/eoc}{devs eoc}}
+\NewDocumentCommand\DEVSEIC{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\devs@draw@connector{devs/eic}{devs eic}{#1}{#2}{#3}{#4}}}
+    {\devs@draw@connector{devs/eic}{devs eic}{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\DEVSIC{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\devs@draw@connector{devs/ic}{devs ic}{#1}{#2}{#3}{#4}}}
+    {\devs@draw@connector{devs/ic}{devs ic}{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\DEVSEOC{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\devs@draw@connector{devs/eoc}{devs eoc}{#1}{#2}{#3}{#4}}}
+    {\devs@draw@connector{devs/eoc}{devs eoc}{#1}{#2}{#3}{#4}}}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-devs}
+\ExplSyntaxOn
+\msg_new:nnn {devs-test} {failed} {#1}
+\NewDocumentCommand \DEVSTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {devs-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \DEVSTestAssertX {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {devs-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \DEVSTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {devs-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+% Test 1: Atomic DEVS states (ta, passive, initial sides), int/ext/con transitions, and self-loops
+\begin{devsatomic}[name=devs-atomic,title={Atomic P-DEVS Processor}]
+  \DEVSState[at={(0,0)},initial,initial side=left,passive]{idle}{idle}
+  \DEVSState[at={(5.2,0)},ta={5}]{busy}{busy}
+  \DEVSState[at={(2.6,-2.4)},initial,initial side=bottom,ta={1}]{drain}{drain}
+  \DEVSExt[bend left=22,label pos=n]{idle}{busy}{?in(x),\,e}
+  \DEVSInt[bend left=22,label pos=s]{busy}{idle}{!out(y)}
+  \DEVSCon[bend left=18,label pos=e]{busy}{drain}{?in(x)\,\&\,!out(y)}
+  \DEVSInt[bend left=18,label pos=w]{drain}{idle}{!done}
+  \DEVSLoop[kind=ext,side=above,looseness=5.5]{busy}{?in(x),\,e}
+  \DEVSLoop[kind=con,side=right,looseness=5.0]{busy}{?rst\,\&\,!y}
+\end{devsatomic}
+\typeout{DEVS TEST atomic passed}
+
+% Test 2: Coupled DEVS frame, atomic & coupled blocks, forward-referenced ports, EIC/IC/EOC
+\begin{devscoupled}[name=devs-coupled]
+  \DEVSEIC[route=hv,label pos=n]{sys.in}{g.in}{req}
+  \DEVSIC[label pos=n]{g.out}{sub.in}{job}
+  \DEVSEOC[label pos=n]{sub.out}{sys.out}{resp}
+  \DEVSPort[dir=in,side=west,offset=3mm]{sys}{in}{in}
+  \DEVSPort[dir=out,side=east,offset=3mm]{sys}{out}{out}
+  \DEVSPort[dir=in,side=west,offset=-2mm]{g}{in}{in}
+  \DEVSPort[dir=out,side=east,offset=0mm]{g}{out}{out}
+  \DEVSPort[dir=in,side=west,offset=0mm]{sub}{in}{in}
+  \DEVSPort[dir=out,side=east,offset=0mm]{sub}{out}{out}
+  \DEVSAtomicBlock[at={(0,0)}]{g}{Generator}
+  \DEVSCoupledBlock[at={(5.2,0)}]{sub}{SubCoupled}
+  \DEVSCoupledFrame[title={System},padding=20pt]{sys}{g,sub}{SYS}
+  \ModelTeXViewAnnotation{%
+    \DEVSTestAssertExists{devs-p-sys-in}%
+    \DEVSTestAssertExists{devs-p-g-out}%
+    \DEVSTestAssertExists{devs-p-sub-in}%
+  }
+\end{devscoupled}
+\typeout{DEVS TEST coupled passed}
+
+% Test 3: Phase-1 validation catches duplicates, unknown endpoints, loop state, frame member, port owner
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{devsatomic}[name=devs-invalid-atomic]
+  \DEVSState[at={(0,0)}]{s1}{One}
+  \DEVSState[at={(2,0)}]{s1}{Dup}
+  \DEVSInt{s1}{missing_state}{!y}
+  \DEVSLoop{missing_loop}{?x}
+\end{devsatomic}
+\begin{devscoupled}[name=devs-invalid-coupled]
+  \DEVSAtomicBlock[at={(0,0)}]{b1}{Block}
+  \DEVSPort{missing_owner}{p}{p}
+  \DEVSCoupledFrame{f1}{b1,missing_member}{Frame}
+\end{devscoupled}
+\endgroup
+\typeout{DEVS TEST invalid passed}
+
+% Test 4: Pure black-and-white monochrome mode across both profiles
+\begin{devsatomic}[monochrome,name=devs-mono-atomic]
+  \DEVSState[at={(0,0)},initial,passive]{p0}{passive}
+  \DEVSState[at={(4.5,0)},ta={3}]{b0}{busy}
+  \DEVSExt[bend left=22,label pos=n]{p0}{b0}{?x, e}
+  \DEVSInt[bend left=22,label pos=s]{b0}{p0}{!y}
+  \DEVSLoop[kind=con,side=above]{b0}{?x\,\&\,!y}
+\end{devsatomic}
+\begin{devscoupled}[name=devs-mono-coupled]
+  \ModelTeXMonochrome
+  \DEVSAtomicBlock[at={(0,0)}]{ma}{Atomic A}
+  \DEVSCoupledBlock[at={(4.8,0)}]{mc}{Coupled B}
+  \DEVSCoupledFrame[padding=20pt]{mf}{ma,mc}{Mono Frame}
+  \DEVSPort[dir=in,side=west]{mf}{x}{x}
+  \DEVSPort[dir=out,side=east]{mf}{y}{y}
+  \DEVSPort[dir=in,side=west]{ma}{in}{in}
+  \DEVSPort[dir=out,side=east]{ma}{out}{out}
+  \DEVSPort[dir=in,side=west]{mc}{in}{in}
+  \DEVSPort[dir=out,side=east]{mc}{out}{out}
+  \DEVSEIC{mf.x}{ma.in}{}
+  \DEVSIC[label pos=n]{ma.out}{mc.in}{msg}
+  \DEVSEOC{mc.out}{mf.y}{}
+\end{devscoupled}
+\typeout{DEVS TEST monochrome passed}
+
+% Test 5: Scoped ModelTeXSetStyle + isolation + OMG DD 1.1 model=/bounds=/waypoints= + immediate mode
+\begingroup
+\ModelTeXSetStyle{devs/state}{fill=yellow!20,draw=orange!80!black}
+\ModelTeXSetStyle{devs/int}{draw=red,thick}
+\begin{devsatomic}[name=devs-restyle]
+  \DEVSState[at={(0,0)},ta={2}]{r1}{Restyled}
+  \DEVSState[at={(4,0)}]{r2}{Next}
+  \DEVSInt{r1}{r2}{!y}
+\end{devsatomic}
+\endgroup
+\begin{devsatomic}[name=devs-omgdd]
+  \ModelTeXModelElement{dom-s1}{DEVSState}{Idle}
+  \ModelTeXModelElement{dom-s2}{DEVSState}{Active}
+  \DEVSState[model=dom-s1,bounds={1,0,2.4cm,1.1cm},passive]{o1}{Idle}
+  \DEVSState[model=dom-s2,bounds={6,0,2.4cm,1.1cm},ta={4}]{o2}{Active}
+  \DEVSExt[waypoints={(3.5,1.2)},label pos=n]{o1}{o2}{?go}
+  \ModelTeXViewAnnotation{%
+    \DEVSTestAssertModel{o1}{dom-s1}%
+    \DEVSTestAssertModel{o2}{dom-s2}%
+    \DEVSTestAssertX{o1}{1cm}%
+    \DEVSTestAssertX{o2}{6cm}}
+\end{devsatomic}
+\begin{tikzpicture}
+  \DEVSState[at={(0,0)},initial,passive]{imm1}{Immediate 1}
+  \DEVSState[at={(4.4,0)},ta={2}]{imm2}{Immediate 2}
+  \DEVSExt[bend left=20,label pos=n]{imm1}{imm2}{?ev}
+\end{tikzpicture}
+\typeout{DEVS TEST omgdd-iso passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput
