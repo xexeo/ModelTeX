@@ -1,0 +1,57 @@
+name: Verify legacy wiki visibility without modifying sources
+on:
+  push:
+    branches: [ops/legacy-archive-20261227]
+    paths: ['.github/workflows/check-legacy-wikis.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check public wiki routes for the old public repositories
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures,json,urllib.request,urllib.parse
+          from urllib.error import HTTPError,URLError
+          entries=json.load(open('migration/source-lock.json'))['packages']
+          def check(e):
+              repo=e['repository']; path='/'+repo
+              url='https://github.com'+path+'/wiki'
+              report={'slug':e['slug'],'url':url}
+              try:
+                  req=urllib.request.Request(url,headers={'User-Agent':'ModelTeX-legacy-backup/1.0','Accept':'text/html'})
+                  with urllib.request.urlopen(req,timeout=30) as r:
+                      final=r.geturl(); code=r.status
+                      report.update(status=code,final_url=final)
+                      final_path=urllib.parse.urlparse(final).path.rstrip('/')
+                      if final_path.lower()==path.lower() and code==200:
+                          report['result']='no public wiki: GitHub redirected to repository'
+                      else:
+                          content=r.read(5*1024*1024).decode('utf-8','replace')
+                          if code==200 and final_path.lower()==(path+'/wiki').lower() and any(s in content.lower() for s in ("this wiki doesn&#39;t have any pages yet","this wiki doesn't have any pages yet","create the first page")):
+                              report['result']='no public wiki: empty wiki message'
+                          else:
+                              report['result']='inconclusive: inspect wiki and retry authenticated clone'
+              except Exception as ex:
+                  report.update(result='inconclusive: request failed',error=str(ex))
+              return report
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              results=list(pool.map(check,entries))
+          json.dump(results,open('legacy-wiki-report.json','w'),indent=2)
+          counts={}
+          for x in results: counts[x['result']]=counts.get(x['result'],0)+1
+          print(json.dumps(counts,indent=2))
+          for x in results:
+              if not x['result'].startswith('no public wiki'):
+                  print('REVIEW',x['slug'],x['result'],x.get('status'),x.get('final_url'),x.get('error'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legacy-wiki-report
+          path: legacy-wiki-report.json
+          retention-days: 90
