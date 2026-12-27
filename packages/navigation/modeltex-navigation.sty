@@ -1,0 +1,463 @@
+%%
+%% This is file `modeltex-navigation.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-navigation.dtx  (with options: `package')
+%% This is a generated file.
+%% Copyright (C) 2026 by Geraldo Xex^^c3^^a9o
+%% Programa de Engenharia de Sistemas e Computa^^c3^^a7^^c3^^a3o, COPPE
+%% Universidade Federal do Rio de Janeiro
+%% 
+%% This file may be distributed and/or modified under the conditions of
+%% the LaTeX Project Public License, either version 1.3c of this license
+%% or (at your option) any later version.
+\NeedsTeXFormat{LaTeX2e}[2020/10/01]
+\ProvidesPackage{modeltex-navigation}[2026/12/26 v0.1.0 Site Maps and Screen Navigation Diagrams for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning,shapes.geometric,shapes.misc}
+\pgfdeclarelayer{navouter}
+\pgfsetlayers{navouter,background,main}
+
+\newif\if@nav@mono
+\@nav@monofalse
+\DeclareOption{monochrome}{\@nav@monotrue}
+\ProcessOptions\relax
+
+\newcommand*\nav@set@colors{%
+  \if@nav@mono
+    \definecolor{navInk}{HTML}{000000}%
+    \definecolor{navMuted}{HTML}{333333}%
+    \definecolor{navPrimary}{HTML}{000000}%
+    \definecolor{navPrimaryFill}{HTML}{FFFFFF}%
+    \definecolor{navPrimaryHead}{HTML}{EBEBEB}%
+    \definecolor{navSecondary}{HTML}{000000}%
+    \definecolor{navSecondaryFill}{HTML}{F4F4F4}%
+    \definecolor{navAccent}{HTML}{000000}%
+    \definecolor{navAccentFill}{HTML}{F7F7F7}%
+    \definecolor{navWarn}{HTML}{000000}%
+    \definecolor{navWarnFill}{HTML}{FFFFFF}%
+    \definecolor{navAreaFill}{HTML}{FAFAFA}%
+    \definecolor{navEdge}{HTML}{000000}%
+    \definecolor{navTitleBg}{HTML}{FFFFFF}%
+    \definecolor{navTitleDraw}{HTML}{000000}%
+  \else
+    \definecolor{navInk}{HTML}{0F172A}%
+    \definecolor{navMuted}{HTML}{475569}%
+    \definecolor{navPrimary}{HTML}{0F766E}%
+    \definecolor{navPrimaryFill}{HTML}{F0FDFA}%
+    \definecolor{navPrimaryHead}{HTML}{CCFBF1}%
+    \definecolor{navSecondary}{HTML}{0369A1}%
+    \definecolor{navSecondaryFill}{HTML}{F0F9FF}%
+    \definecolor{navAccent}{HTML}{B45309}%
+    \definecolor{navAccentFill}{HTML}{FEF3C7}%
+    \definecolor{navWarn}{HTML}{6D28D9}%
+    \definecolor{navWarnFill}{HTML}{F5F3FF}%
+    \definecolor{navAreaFill}{HTML}{F8FAFC}%
+    \definecolor{navEdge}{HTML}{1E293B}%
+    \definecolor{navTitleBg}{HTML}{F1F5F9}%
+    \definecolor{navTitleDraw}{HTML}{CBD5E1}%
+  \fi
+}
+\nav@set@colors
+
+\tikzset{
+  nav/arrow/.style={draw=navEdge, line width=0.9pt, -{Stealth[length=6pt,width=4.3pt]}},
+  nav/bidir/.style={draw=navEdge, line width=0.9pt, {Stealth[length=5.5pt,width=4pt]}-{Stealth[length=5.5pt,width=4pt]}},
+  nav/dashed arrow/.style={draw=navEdge, line width=0.85pt, dashed, -{Stealth[length=6pt,width=4.3pt]}},
+  nav/line/.style={draw=navEdge, line width=0.9pt},
+  nav/edge label/.style={
+    font=\sffamily\scriptsize, text=navInk, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.8pt, align=center
+  },
+  nav/pill/.style={
+    rectangle, rounded corners=2pt, draw=navMuted, fill=white,
+    line width=0.5pt, inner xsep=3pt, inner ysep=1.5pt,
+    font=\sffamily\tiny, text=navInk, align=center
+  }
+}
+
+\def\nav@title{}
+\def\nav@scale{1}
+\def\nav@xunit{1cm}
+\def\nav@yunit{1cm}
+\def\nav@edge@list{}
+\newif\ifnav@localmono
+
+\pgfkeys{
+  /nav/diagram/.is family, /nav/diagram,
+  title/.store in=\nav@title,
+  scale/.store in=\nav@scale,
+  x/.store in=\nav@xunit,
+  y/.store in=\nav@yunit,
+  monochrome/.is if=nav@localmono, monochrome/.default=true,
+}
+
+\NewDocumentEnvironment{navdiagram}{O{}}{%
+  \begingroup
+  \def\nav@title{}%
+  \def\nav@scale{1}%
+  \def\nav@xunit{1cm}%
+  \def\nav@yunit{1cm}%
+  \nav@localmonofalse
+  \gdef\nav@edge@list{}%
+  \pgfkeys{/nav/diagram, #1}%
+  \ifnav@localmono\@nav@monotrue\fi
+  \nav@set@colors
+  \begin{tikzpicture}[
+    scale=\nav@scale, transform shape,
+    x=\nav@xunit, y=\nav@yunit,
+    >=Stealth
+  ]%
+}{%
+  \nav@edge@list
+  \ifx\nav@title\@empty\else
+    \node[
+      above=7mm of current bounding box.north,
+      rectangle, rounded corners=4pt,
+      draw=navTitleDraw, fill=navTitleBg, line width=0.75pt,
+      inner xsep=10pt, inner ysep=4pt,
+      font=\sffamily\bfseries\small, text=navInk
+    ] {\nav@title};
+  \fi
+  \end{tikzpicture}%
+  \endgroup
+}
+
+\def\nav@e@label{}
+\def\nav@e@sub{}
+\def\nav@e@bend{0}
+\def\nav@e@route{straight}
+\def\nav@e@pos{0.5}
+\def\nav@e@type{basic}
+\newif\ifnav@e@swap
+\newif\ifnav@e@bidir
+
+\pgfkeys{
+  /nav/edge/.is family, /nav/edge,
+  label/.store in=\nav@e@label,
+  sub/.store in=\nav@e@sub,
+  exit/.store in=\nav@e@label,
+  cmd/.store in=\nav@e@sub,
+  input/.store in=\nav@e@label,
+  action/.store in=\nav@e@sub,
+  event/.store in=\nav@e@label,
+  mult/.store in=\nav@e@sub,
+  bend/.store in=\nav@e@bend,
+  route/.store in=\nav@e@route,
+  pos/.store in=\nav@e@pos,
+  type/.store in=\nav@e@type,
+  swap/.is if=nav@e@swap, swap/.default=true,
+  bidir/.is if=nav@e@bidir, bidir/.default=true,
+}
+
+\newcommand*\nav@stage@edge[4]{%
+  % #1 = tikz style, #2 = opts, #3 = from, #4 = to
+  \def\nav@e@label{}%
+  \def\nav@e@sub{}%
+  \def\nav@e@bend{0}%
+  \def\nav@e@route{straight}%
+  \def\nav@e@pos{0.5}%
+  \nav@e@swapfalse\nav@e@bidirfalse
+  \pgfkeys{/nav/edge, #2}%
+  \def\nav@r@hv{hv}\def\nav@r@vh{vh}%
+  \ifx\nav@e@route\nav@r@hv
+    \def\nav@e@op{-|}%
+  \else\ifx\nav@e@route\nav@r@vh
+    \def\nav@e@op{|-}%
+  \else
+    \ifnum\nav@e@bend=0\relax
+      \def\nav@e@op{--}%
+    \else\ifnum\nav@e@bend>0\relax
+      \edef\nav@e@op{to[bend left=\nav@e@bend]}%
+    \else
+      \edef\nav@e@op{to[bend right=\the\numexpr-\nav@e@bend\relax]}%
+    \fi\fi
+  \fi\fi
+  \ifnav@e@swap\def\nav@e@side{below}\else\def\nav@e@side{above}\fi
+  \ifx\nav@e@label\@empty
+    \ifx\nav@e@sub\@empty
+      \edef\nav@cmd{\noexpand\draw[#1] (#3) \nav@e@op\space (#4);}%
+    \else
+      \edef\nav@cmd{\noexpand\draw[#1] (#3) \nav@e@op\space node[pos=\nav@e@pos,\nav@e@side=2pt,nav/edge label]{\unexpanded\expandafter{\nav@e@sub}} (#4);}%
+    \fi
+  \else
+    \ifx\nav@e@sub\@empty
+      \edef\nav@cmd{\noexpand\draw[#1] (#3) \nav@e@op\space node[pos=\nav@e@pos,\nav@e@side=2pt,nav/edge label]{\unexpanded\expandafter{\nav@e@label}} (#4);}%
+    \else
+      \edef\nav@cmd{\noexpand\draw[#1] (#3) \nav@e@op\space node[pos=\nav@e@pos,\nav@e@side=2pt,nav/edge label]{\unexpanded\expandafter{\nav@e@label}\noexpand\\\noexpand{\noexpand\tiny\unexpanded\expandafter{\nav@e@sub}\noexpand}} (#4);}%
+    \fi
+  \fi
+  \expandafter\g@addto@macro\expandafter\nav@edge@list\expandafter{\nav@cmd}%
+}
+
+\def\nav@n@at{(0,0)}
+\def\nav@n@w{2.7cm}
+\def\nav@n@h{1.05cm}
+\def\nav@n@fit{}
+\def\nav@n@sep{11pt}
+\def\nav@n@code{}
+\def\nav@n@type{}
+\def\nav@n@attrs{}
+\newif\ifnav@n@stack
+\newif\ifnav@n@start
+\newif\ifnav@n@final
+\newif\ifnav@n@sub
+\newif\ifnav@n@outer
+
+\pgfkeys{
+  /nav/node/.is family, /nav/node,
+  at/.store in=\nav@n@at,
+  width/.store in=\nav@n@w,
+  height/.store in=\nav@n@h,
+  fit/.store in=\nav@n@fit,
+  inner sep/.store in=\nav@n@sep,
+  code/.store in=\nav@n@code,
+  type/.store in=\nav@n@type,
+  stereotype/.store in=\nav@n@type,
+  attrs/.store in=\nav@n@attrs,
+  contents/.store in=\nav@n@attrs,
+  stack/.is if=nav@n@stack, stack/.default=true,
+  start/.is if=nav@n@start, start/.default=true,
+  final/.is if=nav@n@final, final/.default=true,
+  subdiagram/.is if=nav@n@sub, subdiagram/.default=true,
+  outer/.is if=nav@n@outer, outer/.default=true,
+}
+
+\NewDocumentCommand{\NavPage}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{2.7cm}\def\nav@n@h{1.0cm}\nav@n@stackfalse
+  \pgfkeys{/nav/node, #1}%
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \ifnav@n@stack
+    \node[rectangle, rounded corners=1.5pt, draw=navPrimary, fill=navPrimaryHead, line width=0.8pt,
+      minimum width=\nav@n@w, minimum height=\nav@n@h] at ([xshift=4pt,yshift=-4pt]nav@pt) {};
+    \node[rectangle, rounded corners=1.5pt, draw=navPrimary, fill=navPrimaryFill, line width=0.8pt,
+      minimum width=\nav@n@w, minimum height=\nav@n@h] at ([xshift=2pt,yshift=-2pt]nav@pt) {};
+  \fi
+  \node[rectangle, rounded corners=1.5pt, draw=navPrimary, fill=white, line width=0.95pt,
+    minimum width=\nav@n@w, minimum height=\nav@n@h, align=center,
+    font=\sffamily\bfseries\scriptsize, text=navInk, inner xsep=5pt, inner ysep=4pt]
+    (#2) at (nav@pt) {#3};
+  \endgroup
+}
+
+\NewDocumentCommand{\NavFile}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{2.5cm}\def\nav@n@h{1.0cm}%
+  \pgfkeys{/nav/node, #1}%
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[rectangle, draw=navSecondary, fill=navSecondaryFill, line width=0.95pt,
+    minimum width=\nav@n@w, minimum height=\nav@n@h, align=center,
+    font=\sffamily\scriptsize, text=navInk, inner xsep=5pt, inner ysep=4pt]
+    (#2) at (nav@pt) {{\tiny\textcolor{navSecondary}{[File]}}\\[1pt]\textbf{#3}};
+  \draw[navSecondary, line width=0.7pt, fill=white]
+    ([xshift=-5pt]#2.north east) -- (#2.north east) -- ([yshift=-5pt]#2.north east) -- ([xshift=-5pt,yshift=-5pt]#2.north east) -- cycle;
+  \endgroup
+}
+
+\NewDocumentCommand{\NavDecision}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{1.8cm}%
+  \pgfkeys{/nav/node, #1}%
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[diamond, aspect=1.9, draw=navAccent, fill=navAccentFill, line width=0.95pt,
+    inner sep=2.5pt, align=center, font=\sffamily\bfseries\scriptsize, text=navInk]
+    (#2) at (nav@pt) {#3};
+  \endgroup
+}
+
+\NewDocumentCommand{\NavArea}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@fit{}\def\nav@n@sep{12pt}\nav@n@outerfalse
+  \pgfkeys{/nav/node, #1}%
+  \ifnav@n@outer\def\nav@ly{navouter}\else\def\nav@ly{background}\fi
+  \begin{pgfonlayer}{\nav@ly}
+    \node[rectangle, rounded corners=5pt, draw=none, fill=none,
+      fit=\nav@n@fit, inner xsep=\nav@n@sep, inner ysep=\nav@n@sep, yshift=3.5mm] (#2@r) {};
+    \node[rectangle, rounded corners=5pt, draw=navMuted, dashed, fill=navAreaFill, line width=0.85pt,
+      fit=(#2@r) \nav@n@fit, inner xsep=4pt, inner ysep=4pt] (#2) {};
+    \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=navMuted, inner xsep=6pt, inner ysep=3pt]
+      at (#2.north west) {#3};
+  \end{pgfonlayer}
+  \endgroup
+}
+
+\NewDocumentCommand{\NavConnector}{O{} m m}{%
+  \def\nav@e@type{basic}%
+  \pgfkeys{/nav/edge, #1}%
+  \def\nav@tc{conditional}\def\nav@tx{cross}%
+  \ifx\nav@e@type\nav@tc
+    \nav@stage@edge{nav/dashed arrow}{#1}{#2}{#3}%
+  \else\ifx\nav@e@type\nav@tx
+    \nav@stage@edge{nav/bidir}{#1}{#2}{#3}%
+  \else
+    \nav@stage@edge{nav/arrow}{#1}{#2}{#3}%
+  \fi\fi
+}
+
+\NewDocumentCommand{\NavScreen}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{3.1cm}\def\nav@n@code{}\def\nav@n@type{screen}%
+  \pgfkeys{/nav/node, #1}%
+  \def\nav@st{Screen}%
+  \def\nav@kw{window}\def\nav@ks{server}%
+  \ifx\nav@n@type\nav@kw\def\nav@st{Window}\fi
+  \ifx\nav@n@type\nav@ks\def\nav@st{Server Step}\fi
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[rectangle, rounded corners=2pt, draw=navSecondary, fill=navSecondaryFill, line width=0.95pt,
+    minimum width=\nav@n@w, inner xsep=5pt, inner ysep=4.5pt, align=center,
+    font=\sffamily\scriptsize, text=navInk] (#2) at (nav@pt) {%
+    {\sffamily\tiny\bfseries\textcolor{navSecondary}{[\nav@st\ifx\nav@n@code\@empty\else\space\nav@n@code\fi]}}\\[1.5pt]%
+    \textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\NavDialogFlow}{O{} m m}{%
+  \def\nav@e@type{link}%
+  \pgfkeys{/nav/edge, #1}%
+  \def\nav@kt{transfer}%
+  \ifx\nav@e@type\nav@kt
+    \nav@stage@edge{nav/dashed arrow}{#1}{#2}{#3}%
+  \else
+    \nav@stage@edge{nav/bidir}{#1}{#2}{#3}%
+  \fi
+}
+
+\NewDocumentCommand{\NavState}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{2.1cm}%
+  \nav@n@startfalse\nav@n@finalfalse\nav@n@subfalse
+  \pgfkeys{/nav/node, #1}%
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \ifnav@n@sub
+    \node[rectangle, draw=navPrimary, fill=navPrimaryFill, double, double distance=1.4pt,
+      line width=0.8pt, minimum width=\nav@n@w, inner xsep=6pt, inner ysep=5pt,
+      align=center, font=\sffamily\bfseries\scriptsize, text=navInk] (#2) at (nav@pt) {#3};
+  \else\ifnav@n@final
+    \node[circle, draw=navPrimary, fill=white, double, double distance=1.5pt,
+      line width=0.85pt, minimum size=1.45cm, align=center,
+      font=\sffamily\bfseries\scriptsize, text=navInk] (#2) at (nav@pt) {#3};
+  \else
+    \node[circle, draw=navPrimary, fill=navPrimaryFill, line width=0.95pt,
+      minimum size=1.45cm, align=center,
+      font=\sffamily\bfseries\scriptsize, text=navInk] (#2) at (nav@pt) {#3};
+    \ifnav@n@start
+      \draw[nav/arrow] ([xshift=-1.1cm]#2.west) -- (#2.west);
+    \fi
+  \fi\fi
+  \endgroup
+}
+
+\NewDocumentCommand{\NavTransition}{O{} m m}{%
+  \nav@stage@edge{nav/arrow}{#1}{#2}{#3}%
+}
+
+\NewDocumentCommand{\NavMask}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{2.7cm}%
+  \pgfkeys{/nav/node, #1}%
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[rectangle, rounded corners=3.5pt, draw=navSecondary, fill=navSecondaryFill, line width=0.95pt,
+    minimum width=\nav@n@w, inner xsep=6pt, inner ysep=5pt, align=center,
+    font=\sffamily\scriptsize, text=navInk] (#2) at (nav@pt) {%
+    {\sffamily\tiny\textcolor{navSecondary}{$\ll$Mask$\gg$}}\\[1pt]\textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\NavAction}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{2.5cm}%
+  \pgfkeys{/nav/node, #1}%
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[rounded rectangle, draw=navAccent, fill=navAccentFill, line width=0.95pt,
+    minimum width=\nav@n@w, inner xsep=7pt, inner ysep=5pt, align=center,
+    font=\sffamily\scriptsize, text=navInk] (#2) at (nav@pt) {%
+    {\sffamily\tiny\textcolor{navAccent}{$\ll$Action$\gg$}}\\[1pt]\textbf{#3}%
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\NavModule}{O{} m m}{%
+  \NavArea[outer,#1]{#2}{[Dialog Module] #3}%
+}
+
+\NewDocumentCommand{\NavEventEdge}{O{} m m}{%
+  \nav@stage@edge{nav/arrow}{#1}{#2}{#3}%
+}
+
+\NewDocumentCommand{\NavNode}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{3.1cm}\def\nav@n@type{navclass}\def\nav@n@attrs{}%
+  \pgfkeys{/nav/node, #1}%
+  \def\nav@st{navigation class}%
+  \def\nav@ki{index}\def\nav@kt{guidedtour}\def\nav@kq{query}\def\nav@km{menu}\def\nav@kp{process}%
+  \ifx\nav@n@type\nav@ki\def\nav@st{index}\fi
+  \ifx\nav@n@type\nav@kt\def\nav@st{guided tour}\fi
+  \ifx\nav@n@type\nav@kq\def\nav@st{query}\fi
+  \ifx\nav@n@type\nav@km\def\nav@st{menu}\fi
+  \ifx\nav@n@type\nav@kp\def\nav@st{process class}\fi
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[rectangle, rounded corners=2pt, draw=navWarn, fill=navWarnFill, line width=0.95pt,
+    minimum width=\nav@n@w, inner xsep=5pt, inner ysep=4.5pt, align=center,
+    font=\sffamily\scriptsize, text=navInk] (#2) at (nav@pt) {%
+    {\sffamily\tiny\textcolor{navWarn}{$\ll$\nav@st$\gg$}}\\[1pt]\textbf{#3}%
+    \ifx\nav@n@attrs\@empty\else
+      \\[3pt]\fcolorbox{navWarn}{white}{\parbox{\dimexpr\nav@n@w-10pt\relax}{\centering\sffamily\tiny\textcolor{navInk}{\nav@n@attrs}}}%
+    \fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\NavLink}{O{} m m}{%
+  \def\nav@e@type{nav}%
+  \pgfkeys{/nav/edge, #1}%
+  \def\nav@kt{tour}\def\nav@kc{context}%
+  \ifx\nav@e@type\nav@kt
+    \nav@stage@edge{nav/bidir}{#1}{#2}{#3}%
+  \else\ifx\nav@e@type\nav@kc
+    \nav@stage@edge{nav/dashed arrow}{#1}{#2}{#3}%
+  \else
+    \nav@stage@edge{nav/arrow}{#1}{#2}{#3}%
+  \fi\fi
+}
+
+\NewDocumentCommand{\NavContext}{O{} m m}{%
+  \begingroup
+  \def\nav@n@at{(0,0)}\def\nav@n@w{3.1cm}\def\nav@n@type{workspace}\def\nav@n@attrs{}%
+  \pgfkeys{/nav/node, #1}%
+  \def\nav@st{Workspace}%
+  \def\nav@kd{dialog}\def\nav@kt{tool}\def\nav@ke{external}%
+  \ifx\nav@n@type\nav@kd\def\nav@st{Dialog}\fi
+  \ifx\nav@n@type\nav@kt\def\nav@st{Tool}\fi
+  \ifx\nav@n@type\nav@ke\def\nav@st{External}\fi
+  \ModelTeXPlaceCoordinate{\nav@n@at}{nav@pt}%
+  \node[rectangle, rounded corners=5pt, draw=navPrimary, fill=white, line width=1.1pt,
+    minimum width=\nav@n@w, inner xsep=6pt, inner ysep=5pt, align=center,
+    font=\sffamily\scriptsize, text=navInk] (#2) at (nav@pt) {%
+    {\sffamily\tiny\bfseries\textcolor{navPrimary}{[\nav@st]}}\\[1pt]\textbf{#3}%
+    \ifx\nav@n@attrs\@empty\else
+      \\[2.5pt]{\sffamily\tiny\textcolor{navMuted}{\nav@n@attrs}}%
+    \fi
+  };
+  \endgroup
+}
+
+\NewDocumentCommand{\NavMapLink}{O{} m m}{%
+  \nav@e@bidirfalse
+  \pgfkeys{/nav/edge, #1}%
+  \ifnav@e@bidir
+    \nav@stage@edge{nav/bidir}{#1}{#2}{#3}%
+  \else
+    \nav@stage@edge{nav/arrow}{#1}{#2}{#3}%
+  \fi
+}
+
+\endinput
+%%
+%% End of file `modeltex-navigation.sty'.
