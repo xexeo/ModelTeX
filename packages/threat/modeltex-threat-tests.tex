@@ -1,0 +1,118 @@
+%%
+%% This is file `modeltex-threat-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-threat.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-threat-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-threat.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-threat}
+\begin{document}
+\begin{attacktree}[name=threat-adtree]
+  \AttackGoal[at={(0,0)},prob={0.25}]{g0}{Breach Vault}
+  \AttackGoal[at={(-3.4,-2.3)}]{g1}{Hijack Session}
+  \AttackGoal[at={(3.4,-2.3)}]{g2}{Bypass MFA}
+  \AttackLeaf[at={(-5.1,-4.6)},cost={\$50},diff={Low}]{a1}{XSS Payload}
+  \AttackLeaf[at={(-1.7,-4.6)},cost={\$100},diff={Med}]{a2}{Read Cookie}
+  \AttackLeaf[at={(1.7,-4.6)},diff={Med}]{a3}{SIM Swap}
+  \AttackLeaf[at={(5.1,-4.6)},diff={High}]{a4}{Forge Token}
+  \DefenseNode[at={(-5.1,-6.7)}]{d1}{CSP Nonce}
+  \DefenseNode[at={(1.7,-6.7)}]{d2}{FIDO2 Key}
+  \AttackOR{g0}{g1,g2}
+  \AttackSAND{g1}{a1,a2}
+  \AttackAND{g2}{a3,a4}
+  \AttackCounter{a1}{d1}{blocks}
+  \AttackCounter{a3}{d2}{prevents}
+\end{attacktree}
+\typeout{THREAT TEST adtree passed}
+
+\begin{stridediagram}[name=threat-stride]
+  \STRIDEExternal[at={(-5.0,0.8)}]{ext}{Client App}
+  \STRIDEProcess[at={(-0.4,0.8)}]{gw}{Gateway}
+  \STRIDEProcess[at={(4.2,0.8)},circle]{auth}{Auth}
+  \STRIDEStore[at={(4.2,-1.8)}]{db}{Secrets DB}
+  \TrustBoundary{tb1}{Edge DMZ}{gw}
+  \TrustBoundary[title pos=se]{tb2}{Trusted Core}{auth,db}
+  \STRIDEFlow[stride={S,I},label pos=n]{ext}{gw}{TLS Request}
+  \STRIDEFlow[stride={T,E},label pos=n]{gw}{auth}{Token Check}
+  \STRIDEFlow[stride={I,D},label pos=e]{auth}{db}{Query Key}
+\end{stridediagram}
+\typeout{THREAT TEST stride passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{attacktree}[name=threat-invalid-ad]
+  \AttackGoal[at={(0,0)}]{dup}{Goal}
+  \AttackLeaf[at={(2,0)}]{dup}{DupLeaf}
+  \AttackOR{dup}{missing_child}
+\end{attacktree}
+\begin{stridediagram}[name=threat-invalid-tb]
+  \STRIDEProcess[at={(0,0)}]{p1}{Worker}
+  \TrustBoundary{tb_bad}{Zone}{p1,missing_member}
+\end{stridediagram}
+\endgroup
+\typeout{THREAT TEST invalid passed}
+
+\begin{attacktree}[monochrome,name=threat-mono-ad]
+  \AttackGoal[at={(0,0)},prob={0.12}]{gm}{Steal Key}
+  \AttackLeaf[at={(-2.4,-2.2)},cost={\$80},diff={Low}]{lm1}{Phish Admin}
+  \AttackLeaf[at={(2.4,-2.2)},diff={Med}]{lm2}{Dump Memory}
+  \DefenseNode[at={(2.4,-4.3)}]{dm1}{Hardware Enclave}
+  \AttackSAND{gm}{lm1,lm2}
+  \AttackCounter{lm2}{dm1}{mitigates}
+\end{attacktree}
+\begin{stridediagram}[monochrome,name=threat-mono-stride]
+  \STRIDEExternal[at={(-3.5,0)}]{em1}{Browser}
+  \STRIDEProcess[at={(0.5,0)}]{pm1}{API}
+  \STRIDEStore[at={(4.5,0)}]{sm1}{Audit DB}
+  \TrustBoundary{tbm}{Internal Zone}{pm1,sm1}
+  \STRIDEFlow[stride={S,T},label pos=n]{em1}{pm1}{POST}
+  \STRIDEFlow[stride={R},label pos=n]{pm1}{sm1}{Append}
+\end{stridediagram}
+\typeout{THREAT TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{threat/goal}{fill=yellow!20,draw=orange!80!black}
+\begin{attacktree}[name=threat-restyle]
+  \AttackGoal[at={(0,0)}]{gs}{Styled Goal}
+\end{attacktree}
+\endgroup
+\begin{attacktree}[name=threat-omgdd]
+  \ModelTeXModelElement{dom-g}{AttackGoal}{Root}
+  \ModelTeXModelElement{dom-l}{AttackLeaf}{Probe}
+  \AttackGoal[model=dom-g,bounds={0,0,2.6cm,1.0cm}]{g1}{Root Goal}
+  \AttackLeaf[model=dom-l,at={(0,-2.3)}]{l1}{Probe}
+  \DefenseNode[at={(3.4,-2.3)}]{d1}{Rate Limit}
+  \ModelTeXViewPort{l1}{rightport}{east}
+  \ModelTeXViewPort{d1}{leftport}{west}
+  \AttackOR{g1}{l1}
+  \AttackCounter[waypoints={(1.7,-1.7)},label pos=n]{l1.rightport}{d1.leftport}{throttles}
+\end{attacktree}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{THREAT TEST omgdd-iso passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-threat-tests.tex'.

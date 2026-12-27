@@ -1,0 +1,28 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-threat}
+\begin{document}
+\begin{stridediagram}
+  \STRIDEExternal[at={(-5.8,1.3)}]{ext_user}{Web Browser}
+  \STRIDEExternal[at={(-5.8,-2.0)}]{ext_idp}{External IdP}
+
+  \STRIDEProcess[at={(-0.6,1.3)}]{p_gw}{API Gateway}
+  \STRIDEStore[at={(-0.6,-2.0)}]{s_log}{Audit Log}
+
+  \STRIDEProcess[at={(4.8,1.3)}]{p_auth}{Auth Service}
+  \STRIDEProcess[at={(4.8,-2.0)}]{p_pay}{Payment Worker}
+  \STRIDEStore[at={(9.5,1.3)}]{s_db}{Credentials DB}
+
+  \TrustBoundary[padding=14pt]{tb_dmz}{DMZ Edge Zone}{p_gw,s_log}
+  \TrustBoundary[padding=14pt]{tb_core}{Core Security Zone}{p_auth,p_pay,s_db}
+
+  \STRIDEFlow[stride={S,T,I},label pos=n]{ext_user}{p_gw}{HTTPS Login}
+  \STRIDEFlow[stride={S,I},label pos=se,stride layout=below]{ext_idp}{p_gw}{OIDC Token}
+  \STRIDEFlow[stride={T,E},label pos=n]{p_gw}{p_auth}{Verify JWT}
+  \STRIDEFlow[stride={R,D},label pos=e]{p_gw}{s_log}{Append Event}
+  \STRIDEFlow[stride={I,T},label pos=n,stride layout=below]{p_auth}{s_db}{Hash Lookup}
+  \STRIDEFlow[stride={T,R,E},label pos=e]{p_auth}{p_pay}{Authorize Tx}
+\end{stridediagram}
+\end{document}
