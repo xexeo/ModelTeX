@@ -39,12 +39,14 @@ def main():
         if {e["slug"] for e in lock["packages"]} != {e["slug"] for e in packages}:
             raise RuntimeError("Inventory mismatch")
         for entry in lock["packages"]:
-            actual = git("rev-parse", "HEAD:packages/" + entry["slug"])
+            actual = git("rev-parse", entry["import_commit"] + ":packages/" + entry["slug"])
             if actual != entry["source_tree"]:
                 raise RuntimeError(f"Tree differs: {entry['slug']}")
             git("merge-base", "--is-ancestor", entry["source_commit"], "HEAD")
-            print(f"OK {entry['slug']} {actual}", flush=True)
-        print(f"Verified {len(packages)} exact source trees and default-branch histories.")
+            current = git("rev-parse", "HEAD:packages/" + entry["slug"])
+            note = " (changed after import)" if current != actual else ""
+            print(f"OK {entry['slug']} {actual}{note}", flush=True)
+        print(f"Verified {len(packages)} exact import trees and default-branch histories; current changes reported separately.")
         return
     if git("branch", "--show-current") != BRANCH:
         raise RuntimeError(f"Only {BRANCH} is allowed")
