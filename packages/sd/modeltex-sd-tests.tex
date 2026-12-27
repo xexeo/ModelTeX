@@ -1,0 +1,69 @@
+
+\documentclass{article}
+\usepackage{modeltex-sd}
+\makeatletter
+\newcommand\SDTestAssertNode[1]{%
+  \ifcsname pgf@sh@ns@#1\endcsname\else
+    \PackageError{sd-test}{Missing rendered node #1}{}\fi}
+\newdimen\SDTestVensim
+\newdimen\SDTestStella
+\newcount\SDTestPaint
+\tikzset{sd test paint/.code={\global\advance\SDTestPaint by 1}}
+\newcommand\SDTestRender[2]{%
+  \begin{sdsfd}[#1]
+    \input{sd-sfd-body.tex}
+    \SDAnnotation{%
+      \SDTestAssertNode{arrival}\SDTestAssertNode{shipment}%
+      \pgfextracty{\dimen@}{\pgfpointdiff
+        {\pgfpointanchor{target}{center}}{\pgfpointanchor{target}{north}}}%
+      \global#2=\dimen@}
+  \end{sdsfd}}
+\makeatother
+\begin{document}
+\input{sd-cld-min.tex}\par
+\input{sd-cld-loop.tex}\par
+\input{sd-sfd-min.tex}\par
+\SDTestRender{notation=vensim,monochrome}{\SDTestVensim}\par
+\SDTestRender{notation=stella}{\SDTestStella}\par
+\ifdim\SDTestStella>\SDTestVensim\else
+  \PackageError{sd-test}{Stella auxiliary must have a larger north radius}{}\fi
+\ExplSyntaxOn
+\msg_redirect_name:nnn {modeltex-sd} {bad-flow} {warning}
+\ExplSyntaxOff
+\begin{sdsfd}
+  \SDSource[sd test paint,at={(0,0)}]{invalid-source}
+  \SDSink[at={(4,0)}]{invalid-sink}
+  \SDFlow[at={(2,0)}]{bad}{invalid-source}{invalid-sink}{Invalid}
+\end{sdsfd}
+\ifnum\SDTestPaint=0\else
+  \PackageError{sd-test}{An invalid diagram was drawn}{}\fi
+\begin{tikzpicture}
+  \node[rectangle,draw=red,fill=yellow] (target) {Plain TikZ};
+  \SDTestAssertNode{target}
+\end{tikzpicture}
+\newcount\SDTestSpecialized
+\tikzset{sd test specialized/.code={\global\advance\SDTestSpecialized by 1}}
+\begin{sdsfd}[notation=stella,monochrome]
+  \tikzset{sd stella queue/.append style={sd test specialized},
+    sd stella oven/.append style={sd test specialized},
+    sd stella conveyor/.append style={sd test specialized}}
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\begin{sdsfd}[notation=vensim]
+  \input{sd-sfd-specialized.tex}
+  \SDAnnotation{\SDTestAssertNode{waiting}\SDTestAssertNode{batch}\SDTestAssertNode{belt}}
+\end{sdsfd}\par
+\ifnum\SDTestSpecialized=3\else
+  \PackageError{sd-test}{Wrong specialized stock profile or leaked style}{}\fi
+\input{sd-sfd-monochrome.tex}\par
+\begin{sdcld}[monochrome]
+  \SDVariable[at={(0,0)}]{x}{Capacity}
+  \SDVariable[at={(4,0)}]{y}{Output}
+  \SDCausal[polarity=+,bend=22]{x}{y}
+  \SDCausal[polarity=+,bend=22]{y}{x}
+  \SDLoop[at={(2,0)}]{r}{R}
+  \SDAnnotation{\SDTestAssertNode{x}\SDTestAssertNode{y}\SDTestAssertNode{r}}
+\end{sdcld}\par
+\typeout{MODELTeX-SD TESTS PASSED}
+\end{document}
