@@ -1,0 +1,25 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-iec61499}
+
+\begin{document}
+\begin{iec61499}
+  \FBBlock[at={(0,0)}, width=3.0cm, instance=acq, ei={REQ}, eo={CNF}, di={RAW}, do={TEMP}]{b1}{TEMP\_CONV}
+  \FBBlock[at={(5.2,0)}, width=3.0cm, instance=pub, ei={INIT,REQ}, eo={INITO,CNF}, di={SD1}, do={}]{b2}{PUBLISH\_1}
+  \FBBlock[at={(10.8,0)}, width=3.0cm, instance=sub, ei={INIT,RSP}, eo={INITO,IND}, di={}, do={RD1}]{b3}{SUBSCRIBE\_1}
+  \FBBlock[at={(15.8,0)}, width=3.0cm, instance=alm, ei={REQ}, eo={CNF}, di={VAL}, do={TRIP}]{b4}{ALARM\_CHK}
+
+  \FBEventFlow[route=hvh,offset=0.45cm]{b1-CNF}{b2-REQ}{}
+  \FBDataFlow[route=hvh,offset=0.55cm]{b1-TEMP}{b2-SD1}{}
+  \FBEventFlow[extra={dashed},pos=0.5]{b2-CNF}{b3-RSP}{UDP / OPC-UA}
+  \FBEventFlow[route=hvh,offset=0.45cm]{b3-IND}{b4-REQ}{}
+  \FBDataFlow[route=hvh,offset=0.55cm]{b3-RD1}{b4-VAL}{}
+
+  \FBResource[fit=(b1-box)(b2-box)]{r1}{EMB\_RES\_1}
+  \FBDevice[fit=(r1)]{d1}{PLC\_FIELD\_01}
+  \FBResource[fit=(b3-box)(b4-box)]{r2}{EMB\_RES\_2}
+  \FBDevice[fit=(r2)]{d2}{PLC\_SUPERV\_02}
+\end{iec61499}
+\end{document}
