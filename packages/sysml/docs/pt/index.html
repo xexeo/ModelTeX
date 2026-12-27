@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modeltex-sysml — Diagramas SysML para LaTeX</title>
+  <meta name="description" content="SysML 1.7 em LaTeX/TikZ: os nove diagramas, com a moldura e o cabeçalho da norma.">
+  <meta name="author" content="Geraldo Xexéo">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-sysml/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-sysml/pt/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-languages">
+          <span class="lang-switch" aria-label="Idioma">
+          <a href="../"><span class="flag flag-us"></span>EN</a>
+          <a href="./" aria-current="page"><span class="flag flag-br"></span>PT-BR</a>
+        </span>
+        </div>
+        <div class="hero-logo-wrap"><img class="hero-logo" src="../logo.png" alt="modeltex-sysml logo"></div>
+        <h1>Diagramas SysML em LaTeX nativo</h1>
+        <p class="lead">Os nove diagramas da SysML, com a moldura e o cabeçalho da norma: blocos, portas e interfaces, requisitos, paramétricos, pacotes e views, atividades, estados, sequências e casos de uso. Sobre o <code>modeltex-uml</code>.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-sysml">GitHub</a>
+          <a class="btn btn-secondary" href="../manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Referência rápida</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
+        </div>
+        <div class="badges"><span class="badge stable">v0.3.0</span><span class="badge neutral">LaTeX / TikZ</span><span class="badge neutral">LPPL 1.3c</span></div>
+      </div>
+    </section>
+
+    <section class="alt" id="method">
+      <div class="wrap">
+        <h2 class="sec-title">SysML em um minuto</h2>
+        <p class="sec-sub">SysML é a linguagem da OMG para a <em>engenharia de sistemas baseada em modelos</em>: um único modelo do sistema, desenhado em diagramas que são vistas dele. É um perfil da UML que acrescenta o <strong>bloco</strong>, fluxos, requisitos e equações. Quatro pilares, nove diagramas:</p>
+        <table>
+          <thead><tr><th>Pilar</th><th>Pergunta</th><th>Diagramas</th></tr></thead>
+          <tbody>
+            <tr><td>Estrutura</td><td>Do que é feito?</td><td>definição de blocos (bdd), blocos internos (ibd), pacotes (pkg)</td></tr>
+            <tr><td>Comportamento</td><td>O que faz?</td><td>atividades (act), máquina de estados (stm), sequência (sd), casos de uso (uc)</td></tr>
+            <tr><td>Requisitos</td><td>O que deve fazer?</td><td>requisitos (req)</td></tr>
+            <tr><td>Paramétrico</td><td>Que equações valem?</td><td>paramétrico (par)</td></tr>
+          </tbody>
+        </table>
+        <p class="sec-sub">Um modo de trabalhar: casos de uso &rarr; requisitos &rarr; estrutura (bdd, ibd) &rarr; comportamento &rarr; equações &rarr; alocação, satisfy e verify. Os exemplos abaixo seguem essa ordem para um sistema pequeno, a irrigação de um jardim; o <a href="../manual.pdf">manual</a> explica o método em dez minutos (em inglês).</p>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Exemplos</h2>
+        <p class="sec-sub">Os vinte e oito exemplos foram compilados dos fontes em <code>examples/</code>. Cada trecho vai direto para o seu documento.</p>
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de definição de blocos</h3><span class="example-macro">\SysBlock \SysComposition \SysGeneralization</span></div>
+          <p class="example-desc">Blocos com compartimentos de valores e operações, composição, generalização e referência a um tipo de valor.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=bdd,name=Irrigation]
+  \SysBlock[at={(6,0)},values={capacity : Liters},operations={start()\\ stop()}]{sys}{IrrigationSystem}
+  \SysBlock[at={(0,-4.4)},values={schedule : Schedule},operations={decide()}]{ctl}{Controller}
+  \SysBlock[at={(4.3,-4.4)},values={flow : Liters}]{pump}{Pump}
+  \SysBlock[at={(8.4,-4.4)},values={open : Boolean}]{valve}{Valve}
+  \SysBlock[at={(12.8,-4.4)}]{sen}{Sensor}
+  \SysBlock[at={(12.8,-8)},values={humidity : Percent}]{ms}{MoistureSensor}
+  \SysValueType[at={(0,-8)},compartment={}{unit = L}]{lit}{Liters}
+  \SysComposition[uml vertical]{[xshift=-14mm]sys.south}{ctl.north}{controller}{1}
+  \SysComposition[uml vertical]{[xshift=-5mm]sys.south}{pump.north}{pump}{1}
+  \SysComposition[uml vertical]{[xshift=5mm]sys.south}{valve.north}{valves}{1..*}
+  \SysComposition[uml vertical]{[xshift=14mm]sys.south}{sen.north}{sensors}{*}
+  \SysGeneralization{ms.north}{sen.south}
+  \SysReference[uml vertical]{ctl.south}{lit.north}{}{}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-bdd.png" alt="Diagrama de definição de blocos"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-bdd.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de blocos internos</h3><span class="example-macro">\SysPart \SysPort \SysItemFlow</span></div>
+          <p class="example-desc">Partes, portas de fluxo com setas de direção, parte de referência e fluxos de item com o triângulo preto.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=ibd,name=IrrigationSystem]
+  \SysPart[at={(0,0)},minimum width=30mm]{ctl}{c : Controller}
+  \SysPart[at={(8.5,2.4)},minimum width=30mm,mult=1..*]{val}{v : Valve}
+  \SysPart[at={(8.5,-2.4)},minimum width=30mm]{pmp}{p : Pump}
+  \SysPart[at={(0,4.8)},minimum width=36mm,mult=*,ref]{sen}{s : MoistureSensor}
+  \SysPort[at={([yshift=3mm]ctl.east)},side=east,edge=east,flow=out]{cv}{}
+  \SysPort[at={([yshift=-3mm]ctl.east)},side=east,edge=east,flow=out]{cp}{}
+  \SysPort[at={(val.west)},side=west,edge=west,flow=in]{vc}{}
+  \SysPort[at={(pmp.west)},side=west,edge=west,flow=in]{pc}{}
+  \SysPort[at={(sen.south)},side=east,edge=south,flow=out]{so}{}
+  \SysPort[at={(ctl.north)},side=east,edge=north,flow=in]{ci}{}
+  \SysItemFlow[route=straight,label at=.62,label pos=n]{cv}{vc}{command : Signal}
+  \SysItemFlow[route=straight,label at=.62,label pos=s]{cp}{pc}{start : Signal}
+  \SysItemFlow[route=straight,label at=.3,label pos=e]{so}{ci}{reading : Moisture}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-ibd.png" alt="Diagrama de blocos internos"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-ibd.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Portas e interfaces</h3><span class="example-macro">\SysPartFrame \SysProvided \SysRequired</span></div>
+          <p class="example-desc">A parte dona do diagrama, portas de fluxo ligadas por um conector e interfaces fornecida e requerida (bola e soquete).</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=ibd,element=block,name=IrrigationSystem]
+  \SysPart[at={(0,0)}]{ctl}{c : Controller}
+  \SysPart[at={(8,0)}]{pump}{p : Pump}
+  \SysPort[at={(ctl.east)},side=north,edge=east,flow=out]{cp}{start}
+  \SysPort[at={(pump.west)},side=north,edge=west,flow=in]{pp}{start}
+  \SysConnector{cp}{pp}{}
+  \SysPart[at={(0,-3.6)}]{sen}{s : Sensor}
+  \SysPart[at={(8,-3.6)}]{rd}{r : Reader}
+  \SysRequired[side=east]{rq}{sen}{IRead}
+  \SysProvided[side=west]{pv}{rd}{IRead}
+  \draw[uml line] (rq) -- (pv);
+  \SysPartFrame{sys}{IrrigationSystem}{ctl,pump,sen,rd}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-iface.png" alt="Portas e interfaces"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-iface.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de requisitos</h3><span class="example-macro">\SysRequirement \SysSatisfy \SysVerify \SysContain</span></div>
+          <p class="example-desc">Uma hierarquia de requisitos com contenção, satisfeitos por blocos e verificados por um caso de teste.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=req,name=Irrigation Requirements]
+  \SysRequirement[at={(0,0)},id=R1,text={The system shall keep soil moisture above 30\%.}]{r1}{Moisture}
+  \SysRequirement[at={(-4.2,-4)},id=R1.1,text={The sensor shall read at least every 10 minutes.},kind=performance]{r11}{ReadRate}
+  \SysRequirement[at={(4.6,-4)},id=R1.2,text={The valve shall open within 2 seconds.},kind=functional]{r12}{OpenTime}
+  \SysBlock[at={(-4.2,-8)}]{sen}{MoistureSensor}
+  \SysBlock[at={(4.6,-8)}]{val}{Valve}
+  \SysBlock[at={(-4.2,-11)},stereotype=testCase]{t1}{CheckReadRate}
+  \coordinate (k1) at ([xshift=-12mm]r1.south);
+  \coordinate (k2) at ([xshift=12mm]r1.south);
+  \SysContain{k1}{r11.north}
+  \SysContain{k2}{r12.north}
+  \SysSatisfy{sen.north}{r11.south}
+  \SysSatisfy{val.north}{r12.south}
+  \SysVerify{t1.north}{sen.south}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-req.png" alt="Diagrama de requisitos"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-req.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama paramétrico</h3><span class="example-macro">\SysConstraintProp \SysValueProp \SysBinding</span></div>
+          <p class="example-desc">Uma propriedade de restrição ligada a propriedades de valor por seus parâmetros.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=par,name=WaterBalance]
+  \SysConstraintProp[at={(0,0)},minimum width=58mm,minimum height=22mm]{eq}{wb : WaterBalance}{demand = area $\times$ rate}
+  \SysValueProp[at={(-7.2,2)}]{area}{area : Area}
+  \SysValueProp[at={(-7.2,-2)}]{rate}{rate : Rate}
+  \SysValueProp[at={(7.2,0)}]{dem}{demand : Liters}
+  \SysParam[at={([yshift=5mm]eq.west)},side=east,edge=west]{pa}{area}
+  \SysParam[at={([yshift=-5mm]eq.west)},side=east,edge=west]{pr}{rate}
+  \SysParam[at={(eq.east)},side=west,edge=east]{pd}{demand}
+  \SysBinding[route=straight]{area.east}{pa.west}
+  \SysBinding[route=straight]{rate.east}{pr.west}
+  \SysBinding{pd.east}{dem.west}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-par.png" alt="Diagrama paramétrico"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-par.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de atividades</h3><span class="example-macro">\ActionNode \Swimlanes \ObjectFlow</span></div>
+          <p class="example-desc">Ações, uma decisão e um nó de objeto em partições de alocação, na moldura de uma atividade.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=act,name=Irrigate]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(0,-1.8)}]{rd}{Read Moisture}
+  \DecisionNode[at={(0,-3.7)}]{d}{}
+  \ActionNode[at={(4.2,-3.7)}]{op}{Open Valve}
+  \ObjectNode[at={(4.2,-5.7)}]{w}{Water}
+  \ActionNode[at={(8.4,-3.7)}]{cl}{Close Valve}
+  \ActivityFinalNode[at={(8.4,-5.7)}]{fin}{}
+  \ControlFlow{i -&gt; rd}
+  \ControlFlow{rd -&gt; d}
+  \ControlFlow{d -&gt; |[dry]| op}
+  \ControlFlow{op -&gt; cl}
+  \ControlFlow{cl -&gt; fin}
+  \ObjectFlow{op -&gt; w}
+  \Swimlanes{lanes}{Sensor, Controller}{i,rd|d,op,cl,fin,w}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-act.png" alt="Diagrama de atividades"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-act.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de máquina de estados</h3><span class="example-macro">\State \Transition \Initial</span></div>
+          <p class="example-desc">Estados com comportamentos de entrada e saída, transições com guarda e efeito e pseudoestado inicial.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=stm,element=state machine,name=Valve]
+  \Initial[at={(0,0)}]{i}{}
+  \State[at={(3,0)}]{cl}{Closed}
+  \State[at={(9.4,0)}]{op}{Open}{entry/startFlow()\\ exit/stopFlow()}
+  \State[at={(9.4,-3.4)}]{er}{Fault}
+  \Transition{i -&gt; cl}
+  \Transition{cl -&gt; |[dry]/open| op}
+  \Transition{er -&gt; |reset| cl}
+  \Transition{op -&gt; |blocked| er}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-stm.png" alt="Diagrama de máquina de estados"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-stm.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de sequência</h3><span class="example-macro">\Lifeline \Message \CombinedFragment</span></div>
+          <p class="example-desc">Linhas de vida, mensagens com barras de ativação e um fragmento alt com o operando else.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=sd,name=Irrigation Cycle]
+  \Lifeline{c}{:Controller}
+  \Lifeline{s}{:Sensor}
+  \Lifeline{v}{:Valve}
+  \Message[activate]{c -&gt; s}{read()}
+  \Message[deactivate]{s --&gt; c}{moisture}
+  \CombinedFragment{alt}{c,v}{moisture low}
+    \Message[activate]{c -&gt; v}{open()}
+    \Message[deactivate]{v --&gt; c}{opened}
+  \InteractionOperand{else}
+    \Message{c -&gt; c}{wait()}
+  \EndCombinedFragment
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-sd.png" alt="Diagrama de sequência"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-sd.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de casos de uso</h3><span class="example-macro">\Actor \UseCase \Subject \Include</span></div>
+          <p class="example-desc">Atores, casos de uso dentro da fronteira do sistema, associações e relação include.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=uc,name=Garden Care,straight]
+  \Actor[at={(-1.8,0)}]{ow}{Owner}
+  \Actor[at={(14.2,0)}]{wx}{Weather Service}
+  \UseCase[at={(3.8,1.8)}]{ir}{Irrigate Garden}
+  \UseCase[at={(3.8,-1.6)}]{pl}{Plan Schedule}
+  \UseCase[at={(9.4,1.8)}]{fc}{Check Forecast}
+  \Subject{gs}{Garden System}{ir,pl,fc}
+  \Association{ow -- ir}
+  \Association{ow -- pl}
+  \Association{wx -- fc}
+  \Include{ir -&gt; fc}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-uc.png" alt="Diagrama de casos de uso"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-uc.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Extensões de atividade</h3><span class="example-macro">\SysControlOperator \SysNoBuffer \SysContinuousFlow \SysAllocateCallout</span></div>
+          <p class="example-desc">Operador de controle, objeto noBuffer, fluxos contínuo e probabilístico, partições e callout de alocação.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=act,name=Dose]
+  \InitialNode[at={(0,0)}]{i}{}
+  \SysControlOperator[at={(0,-2)}]{co}{Enable}
+  \ActionNode[at={(5,-2)}]{ad}{Add Water}
+  \SysNoBuffer[at={(5,-4.4)}]{w}{Water}
+  \ActionNode[at={(10,-2)}]{st}{Stop Dose}
+  \SysAllocateCallout[at={(10,-4.2)}]{al}{Pump}{Dosing}
+  \ControlFlow{i -&gt; co}
+  \ControlFlow{co -&gt; ad}
+  \SysProbabilityFlow{ad}{st}{0.9}
+  \SysContinuousFlow[label pos=w]{ad}{w}{}
+  \SysAnnotate{al}{st.south}
+  \Swimlanes{lanes}{Controller, Pump}{i,co|ad,st,w}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-actx.png" alt="Extensões de atividade"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-actx.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Alocação e anotações</h3><span class="example-macro">\SysAllocate \SysRationale \SysProblem</span></div>
+          <p class="example-desc">Compartimentos e relação de alocação, com comentários rationale e problem ligados por linhas tracejadas.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=bdd,name=Allocation]
+  \SysBlock[at={(0,0)},allocated from={Irrigate\\ Read Moisture}]{ctl}{Controller}
+  \SysBlock[at={(6,0)},allocated to={Controller}]{act}{Irrigate}
+  \SysAllocate{act.west}{ctl.east}
+  \SysRationale[at={(3,-3)}]{rt}{Software decides, hardware acts}
+  \SysAnnotate{rt}{act.south west}
+  \SysProblem[at={(9,-3)}]{pb}{Latency of the soil probe}
+  \SysAnnotate{pb}{act.south east}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-alloc.png" alt="Alocação e anotações"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-alloc.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Catálogo de elementos de modelo</h3><span class="example-macro">\SysEnumeration \SysSignal \SysUnit \SysGeneralizationSet \SysAssociationBlock</span></div>
+          <p class="example-desc">Enumeração, sinal, ator, tipo de dado, unidade, grandeza, especificação de fluxo, bloco de interface, conjunto de generalização, bloco de associação, agregação e dependência.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=bdd,name=Catalog]
+  \SysEnumeration[at={(0,0)},compartment={}{dry\\ moist\\ wet}]{lv}{Level}
+  \SysSignal[at={(4.2,0)},values={level : Level}]{sg}{MoistureAlarm}
+  \SysActorBlock[at={(8.4,0)}]{ow}{Owner}
+  \SysDataType[at={(12.2,0)},values={x : Real}]{dt}{Point}
+  \SysQuantityKind[at={(4.2,-3.2)},symbol={V}]{qk}{Volume}
+  \SysFlowSpecification[at={(8.4,-3.2)},flow properties={in water : Liters}]{fs}{WaterFlow}
+  \SysInterfaceBlock[at={(12.2,-3.2)},operations={read()}]{ib}{IRead}
+  \SysBlock[at={(4.2,-6.4)}]{a}{Vehicle}
+  \SysBlock[at={(1.8,-9.8)}]{b}{Car}
+  \SysBlock[at={(6.6,-9.8)}]{c}{Truck}
+  \SysBlock[at={(12.2,-6.4)}]{e}{Engine}
+  \SysBlock[at={(12.2,-9.8)}]{f}{Wheel}
+  \SysUnit[at={(9,-9.8)},symbol={L}]{un}{Liter}
+  \SysGeneralizationSet{a}{b,c}{disjoint}
+  \SysAggregation[uml vertical]{e.south}{f.north}{wheels}{4}
+  \SysDependency{e.north}{ib.south}{use}
+  \SysAssociationBlock{e.west}{a.east}{}{}{}{}{un}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-cat.png" alt="Catálogo de elementos de modelo"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-cat.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Perfil, estereótipo e extensão</h3><span class="example-macro">\SysProfile \SysMetaclass \SysStereotype \SysExtension</span></div>
+          <p class="example-desc">Um perfil com estereótipo que estende uma metaclasse, biblioteca de modelo, subsistema e relação de acesso.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=pkg,name=Profile]
+  \SysProfile[at={(0,0)}]{Water}{}
+  \SysMetaclass[at={(5,0)}]{mc}{Class}
+  \SysStereotype[at={(5,-3)},values={volume : Real}]{stp}{Tank}
+  \SysExtension{stp.north}{mc.south}
+  \SysModelLibrary[at={(9.5,0)}]{Units}{}
+  \SysSubsystem[at={(9.5,-3)}]{Pumping}{}
+  \SysAccess{Pumping.north}{Units.south}
+  \SysViewpoint[at={(0,-5.5)},purpose={operation}]{vp}{Ops}{}
+  \SysView[at={(5,-5.5)}]{vw}{OpsView}{}
+  \SysConform{vw.west}{vp.east}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-cat2.png" alt="Perfil, estereótipo e extensão"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-cat2.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Nós de objeto estereotipados e fluxos discretos</h3><span class="example-macro">\SysOverwrite \SysOptional \SysDiscreteFlow</span></div>
+          <p class="example-desc">Nós de objeto overwrite e optional alimentados por fluxos discretos.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=act,name=Misc]
+  \InitialNode[at={(0,1.8)}]{i}{}
+  \ActionNode[at={(0,0)}]{a}{Act}
+  \SysOverwrite[at={(6,1.6)}]{o}{Level}
+  \SysOptional[at={(6,-1.6)}]{p}{Hint}
+  \ControlFlow{i -&gt; a}
+  \SysDiscreteFlow[label pos=n]{a.east}{o.west}{}
+  \SysDiscreteFlow[label pos=s]{a.east}{p.west}{}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-cat3.png" alt="Nós de objeto estereotipados e fluxos discretos"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-cat3.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Quadro, uso e descrição do diagrama</h3><span class="example-macro">diagram name= usage= version= description= status= reference=</span></div>
+          <p class="example-desc">O cabeçalho com tipo do elemento e nome do diagrama, o estereótipo de uso e a nota de descrição ligada ao quadro.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=uc,name=Garden Care,diagram name=Context,usage=ContextDiagram,version={1.0},description={Who uses the garden system},status={complete},reference={SRS 3.1},straight]
+  \Actor[at={(-1.8,0)}]{ow}{Owner}
+  \UseCase[at={(3.8,0)}]{ir}{Irrigate Garden}
+  \Subject{gs}{Garden System}{ir}
+  \Association{ow -- ir}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-frame.png" alt="Quadro, uso e descrição do diagrama"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-frame.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Portas proxy e full, parte-ator, instância</h3><span class="example-macro">\SysPort[kind=proxy] \SysActorPart \SysUniConnector \SysInstance</span></div>
+          <p class="example-desc">Uma porta proxy e uma full, uma parte-ator, um conector unidirecional, uma especificação de instância e uma nota de restrição.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=ibd,name=Station]
+  \SysActorPart[at={(0,0)}]{op}{o : Operator}
+  \SysPart[at={(8,0)}]{st}{s : Station}
+  \SysPort[at={(st.west)},side=north,edge=west,kind=proxy]{pp}{ctl : IControl}
+  \SysPort[at={(st.east)},side=north,edge=east,kind=full]{fp}{bus : Bus}
+  \SysUniConnector{op.east}{pp}{}
+  \SysInstance[at={(0,-3.4)}]{i1}{w1 : Wheel}{tire = &quot;Michelin&quot;}
+  \SysConstraintNote[at={(8,-3.4)}]{cn}{self.size &gt; 0}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-spec1.png" alt="Portas proxy e full, parte-ator, instância"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-spec1.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Composição multirramo, stakeholder, grupo de elementos</h3><span class="example-macro">\SysMultiComposition \SysStakeholder \SysElementGroup \SysRealization</span></div>
+          <p class="example-desc">Composição com segmento de origem compartilhado, um stakeholder, um grupo de elementos e uma realização.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=bdd,name=Multibranch]
+  \SysBlock[at={(4,0)}]{car}{Car}
+  \SysBlock[at={(0,-3.2)}]{e}{Engine}
+  \SysBlock[at={(4,-3.2)}]{w}{Wheel}
+  \SysBlock[at={(8,-3.2)}]{d}{Door}
+  \SysMultiComposition{car}{e,w,d}{}
+  \SysStakeholder[at={(11,0)}]{sk}{Driver}{comfort}
+  \SysElementGroup[at={(11,-1.8)}]{eg}{Parts}{owned by Car}
+  \SysRealization[uml vertical]{e.south}{w.south}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-spec2.png" alt="Composição multirramo, stakeholder, grupo de elementos"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-spec2.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Diagrama de sequência: notação de tempo</h3><span class="example-macro">\SysCoregion \SysTimeObservation \SysDurationConstraint \SysGate</span></div>
+          <p class="example-desc">Gate, observação de tempo, coregião, restrições de duração e de tempo e ordenação geral em um diagrama de sequência.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=sd,name=Timing]
+  \Lifeline{c}{:Controller}
+  \Lifeline{v}{:Valve}
+  \SysGate{g}{in}
+  \SysSeqPoint{p1}{c}
+  \Message{c -&gt; v}{open()}
+  \SysSeqPoint{p2}{v}
+  \SysTimeObservation{t1}{v}{t = now}
+  \Gap{0.5}
+  \SysCoregion{v}{0.8}
+  \Gap{0.3}
+  \Message{v --&gt; c}{opened}
+  \SysSeqPoint{p3}{c}
+  \SysDurationConstraint{p1}{p3}{d..3d}
+  \SysGeneralOrdering{t1}{p3}
+  \SysTimeConstraint{p3}{t &lt; 5}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-seqt.png" alt="Diagrama de sequência: notação de tempo"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-seqt.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Compartimentos e tipo específico de propriedade</h3><span class="example-macro">\SysPropertySpecificType bound\ references receptions</span></div>
+          <p class="example-desc">Os compartimentos bound references e receptions e um bloco com a palavra-chave pst e seu tipo geral mais específico.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=bdd,name=Property Types]
+  \SysBlock[at={(0,0)},bound references={speed : Real},receptions={start(t : Time)}]{eng}{Engine}
+  \SysPropertySpecificType[at={(6,0)},values={limit : Real}]{ps}{Rated}{Engine}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-pst.png" alt="Compartimentos e tipo específico de propriedade"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-pst.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Pinos e conjuntos de parâmetros</h3><span class="example-macro">\InputPin \OutputPin \ParameterSet \LocalPrecondition</span></div>
+          <p class="example-desc">Pinos de entrada, saída, valor e controle, pinos de fluxo contínuo e de exceção, conjuntos de parâmetros e pré e pós-condições locais.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=act,name=Pins,straight]
+  \ActionNode[at={(0,0)},minimum width=24mm]{a1}{Fill Order}
+  \InputPin[at={(a1.west)},uml pin arrow=right,uml pos=left]{i1}{order: Order}
+  \OutputPin[at={(a1.east)},uml pin arrow=right,uml pos=right]{o1}{filled}
+  \ActionNode[at={(7.8,0)},minimum width=24mm]{a2}{Ship Order}
+  \InputPin[at={(a2.west)},uml stream,uml pin arrow=right,uml annotation=stream,uml pos=left]{i2}{lines}
+  \OutputPin[at={(a2.east)},uml stream,uml in state=shipped,uml pos=right]{o2}{parcel}
+  \ActionNode[at={(15.4,0)},minimum width=24mm]{a3}{Charge Card}
+  \OutputPin[at={(a3.east)},uml exception=right,uml pos=below]{o3}{error}
+  \ActionNode[at={(19.8,0)},minimum width=20mm]{h}{Notify}
+  \InputPin[at={(h.west)}]{ih}{}
+  \ObjectFlow{o3 -&gt; ih}
+  \ActionNode[at={(0,-3.2)}]{b1}{Pack}
+  \Pin[at={(3.2,-3.2)},uml pos=above]{sp}{Parcel}
+  \ActionNode[at={(6.4,-3.2)}]{b2}{Label}
+  \ObjectFlow{b1 -&gt; sp -&gt; b2}
+  \ActionNode[at={(11,-3.2)},minimum width=24mm]{ad}{Add}
+  \ValuePin[at={(ad.west)},uml pos=left]{vp}{5}
+  \ControlPin[at={(ad.east)},uml pos=right]{cp}{}
+  \ActionNode[at={(3,-7)},minimum height=26mm,minimum width=24mm]{c}{Process}
+  \InputPin[at={([yshift=6mm]c.west)}]{p1}{}
+  \InputPin[at={([yshift=3.4mm]c.west)}]{p2}{}
+  \InputPin[at={([yshift=-5mm]c.west)}]{p3}{}
+  \ParameterSet{ps1}{p1,p2}
+  \ParameterSet{ps2}{p3}
+  \ActionNode[at={(10,-6.8)}]{d}{Dispense Drink}
+  \LocalPrecondition[for=d,at={(10,-4.8)}]{lp}{coin inserted}
+  \LocalPostcondition[for=d,at={(10,-8.9)}]{lq}{drink dispensed}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-uact1.png" alt="Pinos e conjuntos de parâmetros"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-uact1.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Regiões interrompíveis e de expansão</h3><span class="example-macro">\InterruptibleRegion \ExpansionRegion \ExceptionHandler</span></div>
+          <p class="example-desc">Uma região interrompível com aresta de interrupção, uma região de expansão iterativa e um tratador de exceção.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=act,name=Regions,straight]
+  \InitialNode[at={(0,0)}]{i}{}
+  \ActionNode[at={(2.8,0)}]{a1}{Fill Order}
+  \ActionNode[at={(6.8,0)}]{a2}{Ship Order}
+  \AcceptEventAction[at={(4.8,-2.6)}]{ev}{Cancel Request}
+  \ActionNode[at={(11.6,-2.6)}]{can}{Cancel Order}
+  \InterruptibleRegion{ir}{a1,a2,ev}
+  \ControlFlow{i -&gt; a1}
+  \ControlFlow{a1 -&gt; a2}
+  \InterruptingEdge{ev -&gt; can}
+  \ObjectNode[at={(0,-6.6)}]{ol}{Line Items}
+  \ActionNode[at={(4,-6.6)}]{chk}{Check Item}
+  \ExpansionRegion{er}{iterative}{chk}
+  \ActionNode[at={(10,-6.6)}]{chg}{Charge Card}
+  \ActionNode[at={(10,-9.6)}]{nt}{Notify Customer}
+  \InputPin[at={(nt.north)}]{hp}{}
+  \ControlFlow{ol -&gt; er}
+  \ControlFlow{er -&gt; chg}
+  \ExceptionHandler{chg -&gt; |PaymentError| hp}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-uact2.png" alt="Regiões interrompíveis e de expansão"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-uact2.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Pseudoestados da máquina de estados</h3><span class="example-macro">\Initial \Choice \Junction \ShallowHistory \Terminate</span></div>
+          <p class="example-desc">Inicial, final, junção, escolha, histórico, término, fork e join, pontos de entrada e de saída.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=stm,name=Pseudostates]
+  \Initial[at={(0,0)}]{p1}{initial}
+  \FinalState[at={(2.8,0)}]{p2}{final}
+  \Junction[at={(5.4,0)}]{p3}{junction}
+  \Choice[at={(8,0)}]{p4}{}
+  \node[uml label,anchor=north] at (p4.south) {choice};
+  \ShallowHistory[at={(10.8,0)}]{p5}{shallowHistory}
+  \DeepHistory[at={(14,0)}]{p6}{deepHistory}
+  \Terminate[at={(0,-2.4)}]{p7}{terminate}
+  \Fork[at={(3,-2.4)}]{p8}{fork, join}
+  \Fork[at={(6.4,-2.4)},uml horizontal]{p9}{}
+  \EntryPoint[at={(9.2,-2.4)}]{p10}{entryPoint}
+  \ExitPoint[at={(12.6,-2.4)}]{p11}{exitPoint}
+  \Initial[at={(0,-5.8)}]{i}{}
+  \State[at={(2.6,-5.8)}]{a}{A}
+  \Choice[at={(5.6,-5.8)}]{c}{}
+  \State[at={(5.6,-3.6)}]{b}{B}
+  \State[at={(5.6,-8)}]{d}{D}
+  \Junction[at={(9.2,-5.8)}]{j}{}
+  \FinalState[at={(11.2,-5.8)}]{f}{}
+  \Transition{i -&gt; a}
+  \Transition{a -&gt; |go| c}
+  \Transition{c -&gt; |[x &gt; 0]| b}
+  \Transition{c -&gt; |[else]| d}
+  \Transition{b -&gt; j}
+  \Transition{d -&gt; j}
+  \Transition{j -&gt; f}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-ustm.png" alt="Pseudoestados da máquina de estados"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-ustm.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Fragmentos combinados e uso de interação</h3><span class="example-macro">\CombinedFragment \InteractionUse \StateInvariant</span></div>
+          <p class="example-desc">alt com operando else, loop, uso de interação e invariante de estado no quadro sd.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=sd,name=Fragments]
+  \Lifeline{c}{:Customer}
+  \Lifeline{o}{:Order}
+  \Lifeline{s}{:Stock}
+  \Message{c -&gt; o}{place()}
+  \CombinedFragment{alt}{c,o,s}{in stock}
+    \Message[activate]{o -&gt; s}{reserve()}
+    \Message[deactivate]{s --&gt; o}{ok}
+  \InteractionOperand{else}
+    \Message{o --&gt; c}{rejected}
+  \EndCombinedFragment
+  \CombinedFragment{loop}{c,o}{each item}
+    \Message{c -&gt;&gt; o}{add(item)}
+  \EndCombinedFragment
+  \InteractionUse{c,o}{Payment}
+  \StateInvariant{o}{paid}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-usd.png" alt="Fragmentos combinados e uso de interação"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-usd.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Extend com condição e pontos de extensão</h3><span class="example-macro">\Extend \UseCase[extension points=]</span></div>
+          <p class="example-desc">Uma relação extend com condição e ponto de extensão, no quadro uc.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=uc,name=Extend,LR,gap=4.5cm]
+  \UseCase[extension points={selection}]{perf}{Perform ATM Transaction}
+  \UseCase{help}{On-line Help}
+  \Extend[note={condition: \{customer selected HELP\}\\extension point: selection}]{help -&gt; perf}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-uuc.png" alt="Extend com condição e pontos de extensão"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-uuc.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Representações tabulares</h3><span class="example-macro">\SysAllocationTable \SysMatrix \SysRequirementsTable</span></div>
+          <p class="example-desc">A tabela de alocação, a matriz esparsa de alocação e a tabela de requisitos das cláusulas 15.4.3 e 16.3.1.5.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=pkg,name=Allocations,noframe]
+  \node[anchor=north west] (t1) at (0,0) {\SysAllocationTable{
+    allocate &amp; ProportionPower &amp; PowerControlUnit\\
+    allocate &amp; ProvideGasPower &amp; InternalCombustionEngine\\
+    allocate &amp; ControlElectricPower &amp; ElectricalPowerController}};
+  \node[anchor=north west] (t2) at ([yshift=-6mm]t1.south west) {\SysMatrix{3}
+    {&amp;PowerControlUnit&amp;Engine&amp;Controller}
+    {A1 : ProportionPower&amp;\SysMark&amp;&amp;\\ A2 : ProvideGasPower&amp;&amp;\SysMark&amp;\\ A3 : ControlElectricPower&amp;&amp;&amp;\SysMark}};
+  \node[anchor=north west] at ([yshift=-6mm]t2.south west) {\SysRequirementsTable{
+    R1 &amp; Moisture &amp; Keep soil moisture above 30\,\%. &amp; Controller &amp; CheckReadRate &amp; Crop yield}};
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-tab.png" alt="Representações tabulares"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-tab.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Compartimentos de partes e portas</h3><span class="example-macro">\SysPartBox initial\ values proxy\ ports parameters</span></div>
+          <p class="example-desc">Uma parte com compartimentos, valores iniciais, comportamento do classificador, compartimentos de portas proxy, full e de fluxo e parâmetros de restrição.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=ibd,name=Compartments]
+  \SysPartBox[at={(0,0)},values={speed : Real},initial values={speed = 0},classifier behavior={Drive}]{p1}{e : Engine}
+  \SysBlock[at={(6.4,0)},proxy ports={cmd : ICmd},full ports={bus : Bus},flow ports={in fuel : Liters}]{b}{Pump}
+  \SysConstraintBlock[at={(12,0)},parameters={a : Real\\ b : Real},constraints={\{b = 2a\}}]{cb}{Double}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-comp.png" alt="Compartimentos de partes e portas"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-comp.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Molduras de partes aninhadas</h3><span class="example-macro">\SysPartFrame \SysAnnotate \SysAllocateCallout</span></div>
+          <p class="example-desc">Um veículo cuja linha de transmissão é uma parte dentro da parte, com uma chamada de alocação ligada a uma parte.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=ibd,name=Vehicle]
+  \SysPart[at={(0,0)}]{e}{e : Engine}
+  \SysPart[at={(5,0)}]{t}{t : Transmission}
+  \SysPart[at={(10,0)}]{w}{w : Wheel [4]}
+  \SysPartFrame{drv}{drive : Driveline}{t,w}
+  \SysPartFrame{veh}{v : Vehicle}{e,drv}
+  \SysConnector{e.east}{t.west}{}
+  \SysConnector{t.east}{w.west}{}
+  \SysAllocateCallout[at={(5,-3.6)}]{al}{Engine}{Drive}
+  \SysAnnotate{al}{e.south}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-nest.png" alt="Molduras de partes aninhadas"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-nest.tex}
+\end{document}</code></pre></details>
+</article>
+
+        <article class="example-card">
+          <div class="example-head"><h3>Pacote, view e viewpoint</h3><span class="example-macro">\SysModel \SysPackage \SysViewpoint \SysView</span></div>
+          <p class="example-desc">Um modelo com pacotes, importação e uma view que obedece a um viewpoint e expõe um pacote.</p>
+          <div class="code-wrap">
+            <button class="copy-btn" type="button" aria-label="Copiar código LaTeX">Copy</button>
+            <pre><code>\begin{sysmldiagram}[kind=pkg,name=Garden Model]
+  \SysModel[at={(0,0)}]{Garden}{}
+  \SysPackage[at={(0,-3.2)}]{Structure}{}
+  \SysPackage[at={(4.6,-3.2)}]{Requirements}{}
+  \SysPackage[at={(9.2,-3.2)}]{Behavior}{}
+  \SysViewpoint[at={(0,-6.8)},stakeholder={Owner},concern={watering effort},language={SysML}]{vp}{OwnerViewpoint}{}
+  \SysView[at={(8,-6.8)}]{vw}{OwnerView}{}
+  \SysContain{Garden.south}{Structure.north}
+  \SysImport{Requirements.west}{Structure.east}
+  \SysImport{Behavior.west}{Requirements.east}
+  \SysConform{vw.west}{vp.east}
+  \SysExpose{vw.north}{Requirements.south}
+\end{sysmldiagram}</code></pre>
+          </div>
+          <div class="fig"><img src="../ex-pkg.png" alt="Pacote, view e viewpoint"></div>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\input{examples/body-pkg.tex}
+\end{document}</code></pre></details>
+</article>
+        <article class="example-card">
+          <div class="example-head"><h3>Vista estrutural em preto e branco</h3></div>
+          <p class="example-desc">Com a opção collect, a composição pode aparecer antes dos blocos que ela liga. A opção monochrome seleciona a paleta de impressão.</p>
+          <pre><code>\begin{sysmldiagram}[kind=bdd,name=Water system,collect,monochrome]
+  \SysComposition{system.east}{pump.west}{delivery pump}{1}
+  \SysBlock[at={(0,0)},values={volume : Liters}]{system}{Water System}
+  \SysBlock[at={(5.6,0)}]{pump}{Pump}
+\end{sysmldiagram}</code></pre>
+          <div class="fig"><img src="../ex-monochrome.png" alt="Diagrama de definição de blocos SysML em preto e branco"></div>
+          <p><a href="../ex-monochrome.tex">Código LaTeX</a></p>
+        
+          <details class="mtx-code-box"><summary>Código LaTeX</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colors]{modeltex-sysml}
+\begin{document}
+\begin{sysmldiagram}[kind=bdd,name=Water system,collect,monochrome]
+  \SysComposition{system.east}{pump.west}{delivery pump}{1}
+  \SysBlock[at={(0,0)},values={volume : Liters}]{system}{Water System}
+  \SysBlock[at={(5.6,0)}]{pump}{Pump}
+\end{sysmldiagram}
+\end{document}</code></pre></details>
+</article>
+      </div>
+    </section>
+
+    <section class="alt" id="install">
+      <div class="wrap">
+        <h2 class="sec-title">Instalação e código-fonte</h2>
+        <p class="sec-sub">Tudo é gerado de uma única fonte literate, <code>modeltex-sysml.dtx</code>. Requer <code>modeltex-uml</code> 1.1.0 (que carrega o <code>modeltex-base</code>) e a codificação T1.</p>
+        <div class="code-wrap">
+          <button class="copy-btn" type="button" aria-label="Copiar comandos de instalação">Copiar</button>
+          <pre><code>latex modeltex-sysml.ins
+lualatex modeltex-sysml.dtx
+lualatex modeltex-sysml.dtx</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Referência rápida</h2>
+        <p>Carregue o pacote no preâmbulo. O exemplo abaixo demonstra <code>\SysBlock</code>, <code>\SysComposition</code>, <code>kind=bdd</code>, <code>collect</code>.</p>
+        <pre><code>\usepackage{modeltex-sysml}
+
+\begin{sysmldiagram}[kind=bdd,name=Water system,collect,monochrome]
+  \SysComposition{system.east}{pump.west}{delivery pump}{1}
+  \SysBlock[at={(0,0)},values={volume : Liters}]{system}{Water System}
+  \SysBlock[at={(5.6,0)}]{pump}{Pump}
+\end{sysmldiagram}</code></pre>
+        <p><a href="../manual.pdf">Lista completa de comandos no manual</a> · <a href="../modeltex-sysml.sty">Download .sty</a></p>
+      </div>
+    </section>
+  
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">Referências, Padrões e Ferramentas</h2>
+        <ul>
+          <li><strong>Object Management Group (2024)</strong>. <em>OMG Systems Modeling Language (SysML)</em>, Version 1.7 (<code>formal/2024-06-01</code>) (no DOI) &mdash; <a href="https://www.omg.org/spec/SysML/1.7/" target="_blank" rel="noopener">OMG SysML 1.7 &#x2197;</a></li>
+          <li><strong>Object Management Group (2015)</strong>. <em>Diagram Definition (DD)</em>, Versão 1.1 (<code>formal/2015-06-01</code>) (sem DOI) &mdash; <a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">Especificação OMG DD 1.1 &#x2197;</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var codeEl = btn.parentElement.querySelector('pre code');
+        if (!codeEl) return;
+        var text = codeEl.textContent;
+        function markCopied() {
+          btn.textContent = 'Copiado!';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = 'Copiar';
+            btn.classList.remove('copied');
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); markCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      });
+    });
+  </script>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body>
+</html>
