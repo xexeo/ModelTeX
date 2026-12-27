@@ -91,6 +91,7 @@
     { slug: 'modeltex-kinematic',    short: 'Kinematic',       full: 'modeltex-kinematic',    url: 'https://xexeo.github.io/ModelTeX-kinematic/',    hasPt: true },
     { slug: 'modeltex-machinations', short: 'Machinations',    full: 'modeltex-machinations', url: 'https://xexeo.github.io/ModelTeX-machinations/', hasPt: true },
     { slug: 'modeltex-markov',       short: 'Markov',          full: 'modeltex-markov',       url: 'https://xexeo.github.io/ModelTeX-markov/',       hasPt: true },
+    { slug: 'modeltex-memory', short: 'Memory Arch', full: 'modeltex-memory', url: 'https://xexeo.github.io/ModelTeX/memory/', hasPt: true },
     { slug: 'modeltex-mission',      short: 'Mission',         full: 'modeltex-mission',      url: 'https://xexeo.github.io/ModelTeX-mission/',      hasPt: true },
     { slug: 'modeltex-msc',          short: 'MSC',             full: 'modeltex-msc',          url: 'https://xexeo.github.io/ModelTeX-msc/',          hasPt: true },
     { slug: 'modeltex-multiview', short: 'Multiview', full: 'modeltex-multiview', url: 'https://xexeo.github.io/ModelTeX-multiview/', hasPt: true },

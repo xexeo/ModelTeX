@@ -1,0 +1,325 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xexeo
+% Licensed under the LaTeX Project Public License, version 1.3c or later.
+%
+%<*driver>
+\documentclass[11pt,a4paper]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{fvextra}
+\usepackage{hyperref}
+\usepackage{modeltex-memory}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={modeltex-memory Manual},
+  pdfauthor={Geraldo Xexeo}
+}
+
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  firstnumber=last
+}
+
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{black!25},
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft=\textcolor{red}{\ensuremath{\hookrightarrow}\space},
+  gobble=2
+}
+
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+
+\begin{document}
+  \DocInput{modeltex-memory.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-memory} Package\\[4pt]
+%   \large Memory Architecture Diagrams (Address Maps, CPU Cache, Paging, TLB, Heap \& Stack Frames) for \textsf{ModelTeX}}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 \quad v0.1.0}
+%
+% \maketitle
+%
+% \begin{abstract}
+% \textsf{modeltex-memory} provides declarative \LaTeX{} notation for computer
+% memory layout and translation diagrams: virtual/physical process address
+% spaces, call stacks and activation records, heap allocation blocks,
+% set-associative CPU caches, page tables, and TLB address translation. Built
+% on \textsf{modeltex-base} and TikZ, every diagram compiles cleanly under
+% pdf\LaTeX{} and Lua\LaTeX{} with a \texttt{monochrome} option.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{p{0.35\textwidth} p{0.60\textwidth}}
+% \toprule
+% \textbf{Command / Environment} & \textbf{Purpose and Key Options} \\
+% \midrule
+% \endhead
+% \texttt{memorydiagram} & Top-level TikZ environment wrapping a memory architecture diagram. \\
+% \texttt{\textbackslash MemRegion[opts]\{id\}\{label\}} & Memory segment or stack frame box. Keys: \texttt{at}, \texttt{width}, \texttt{height}, \texttt{kind} (\texttt{code}, \texttt{data}, \texttt{heap}, \texttt{free}, \texttt{stack}, \texttt{kernel}, \texttt{frame}), \texttt{addr}. \\
+% \texttt{\textbackslash MemPointer[opts]\{target\}} & Register or pointer arrow (\texttt{SP}, \texttt{FP}, \texttt{brk}). Keys: \texttt{side} (\texttt{left}, \texttt{right}), \texttt{label}. \\
+% \texttt{\textbackslash MemBitField[opts]\{id\}\{label\}} & Address bitfield cell (Tag, Index, Offset, VPN, PPN). Keys: \texttt{at}, \texttt{width}, \texttt{height}, \texttt{kind} (\texttt{tag}, \texttt{index}, \texttt{offset}, \texttt{vpn}, \texttt{ppn}), \texttt{bits}. \\
+% \texttt{\textbackslash MemTableBox[opts]\{id\}\{tabular\}} & Framed cache-line, TLB, or page-table block. Keys: \texttt{at}, \texttt{title}. \\
+% \texttt{\textbackslash MemArrow[opts]\{from\}\{to\}} & Lookup/translation arrow. Keys: \texttt{kind} (\texttt{map}, \texttt{hit}, \texttt{miss}, \texttt{alloc}), \texttt{label}, \texttt{pos}, \texttt{label pos}, \texttt{bend}. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Worked Example: Process Virtual Address Space}
+%
+% \begin{center}
+% \begin{memorydiagram}
+%   \MemRegion[at={(0,3.6)}, kind=kernel, addr={0xFFFF FFFF}]{k}{Kernel Space}
+%   \MemRegion[at={(0,2.7)}, kind=stack, addr={0x7FFF F000}]{st}{User Stack $\downarrow$}
+%   \MemRegion[at={(0,1.8)}, kind=free]{fr}{Unmapped / Free}
+%   \MemRegion[at={(0,0.9)}, kind=heap, addr={0x0060 2000}]{hp}{Heap $\uparrow$}
+%   \MemRegion[at={(0,0.0)}, kind=code, addr={0x0040 0000}]{tx}{.text \& .data}
+%   \MemPointer[side=right, label={RSP}]{st}
+%   \MemPointer[side=right, label={brk}]{hp}
+% \end{memorydiagram}
+% \end{center}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Denning, Peter J. (1970). Virtual Memory.
+%     \emph{ACM Computing Surveys}, 2(3), 153--189.
+%     DOI: \href{https://doi.org/10.1145/356571.356573}{10.1145/356571.356573}.
+%   \item Smith, Alan Jay (1982). Cache Memories.
+%     \emph{ACM Computing Surveys}, 14(3), 473--530.
+%     DOI: \href{https://doi.org/10.1145/356887.356892}{10.1145/356887.356892}.
+%   \item Bryant, Randal E.; O'Hallaron, David R. (2015).
+%     \emph{Computer Systems: A Programmer's Perspective}, 3rd ed. Pearson (no DOI; ISBN 978-0-13-409266-9).
+%   \item Hennessy, John L.; Patterson, David A. (2019).
+%     \emph{Computer Architecture: A Quantitative Approach}, 6th ed. Morgan Kaufmann (no DOI; ISBN 978-0-12-811905-1).
+% \end{itemize}
+%
+% \section{Implementation}
+%
+% \begin{modeltexmanualcode}[firstnumber=1]
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-memory}[2026/12/27 v0.1.0 Memory Architecture Diagrams for ModelTeX]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\RequirePackage{pgfkeys}
+
+\newif\ifmtxmem@mono
+\mtxmem@monofalse
+\DeclareOption{monochrome}{\mtxmem@monotrue}
+\ProcessOptions\relax
+
+% ------------------------------------------------------------------
+% Color Palette
+% ------------------------------------------------------------------
+\ifmtxmem@mono
+  \definecolor{MTXMemCodeFill}{HTML}{EAEAEA}
+  \definecolor{MTXMemDataFill}{HTML}{F2F2F2}
+  \definecolor{MTXMemHeapFill}{HTML}{E2E2E2}
+  \definecolor{MTXMemFreeFill}{HTML}{FFFFFF}
+  \definecolor{MTXMemStackFill}{HTML}{DCDCDC}
+  \definecolor{MTXMemKernelFill}{HTML}{CCCCCC}
+  \definecolor{MTXMemFrameFill}{HTML}{F5F5F5}
+  \definecolor{MTXMemStroke}{HTML}{111111}
+  \definecolor{MTXMemHit}{HTML}{111111}
+  \definecolor{MTXMemMiss}{HTML}{444444}
+  \definecolor{MTXMemTagFill}{HTML}{E5E5E5}
+  \definecolor{MTXMemIdxFill}{HTML}{F0F0F0}
+  \definecolor{MTXMemOffFill}{HTML}{FAFAFA}
+\else
+  \definecolor{MTXMemCodeFill}{HTML}{DBEAFE}
+  \definecolor{MTXMemDataFill}{HTML}{E0F2FE}
+  \definecolor{MTXMemHeapFill}{HTML}{DCFCE7}
+  \definecolor{MTXMemFreeFill}{HTML}{F8FAFC}
+  \definecolor{MTXMemStackFill}{HTML}{FEE2E2}
+  \definecolor{MTXMemKernelFill}{HTML}{E2E8F0}
+  \definecolor{MTXMemFrameFill}{HTML}{FEF3C7}
+  \definecolor{MTXMemStroke}{HTML}{1E293B}
+  \definecolor{MTXMemHit}{HTML}{15803D}
+  \definecolor{MTXMemMiss}{HTML}{DC2626}
+  \definecolor{MTXMemTagFill}{HTML}{DBEAFE}
+  \definecolor{MTXMemIdxFill}{HTML}{CCFBF1}
+  \definecolor{MTXMemOffFill}{HTML}{FEF3C7}
+\fi
+
+% ------------------------------------------------------------------
+% Named TikZ Styles
+% ------------------------------------------------------------------
+\tikzset{
+  mtx mem base/.style={
+    rectangle, draw=MTXMemStroke, line width=0.95pt,
+    font=\sffamily\footnotesize, align=center, inner sep=3.5pt
+  },
+  mtx mem kind code/.style={mtx mem base, fill=MTXMemCodeFill},
+  mtx mem kind data/.style={mtx mem base, fill=MTXMemDataFill},
+  mtx mem kind heap/.style={mtx mem base, fill=MTXMemHeapFill},
+  mtx mem kind free/.style={mtx mem base, fill=MTXMemFreeFill, dashed},
+  mtx mem kind stack/.style={mtx mem base, fill=MTXMemStackFill},
+  mtx mem kind kernel/.style={mtx mem base, fill=MTXMemKernelFill},
+  mtx mem kind frame/.style={mtx mem base, fill=MTXMemFrameFill},
+  mtx mem bf tag/.style={mtx mem base, fill=MTXMemTagFill, font=\ttfamily\footnotesize\bfseries},
+  mtx mem bf index/.style={mtx mem base, fill=MTXMemIdxFill, font=\ttfamily\footnotesize\bfseries},
+  mtx mem bf offset/.style={mtx mem base, fill=MTXMemOffFill, font=\ttfamily\footnotesize\bfseries},
+  mtx mem bf vpn/.style={mtx mem base, fill=MTXMemTagFill, font=\ttfamily\footnotesize\bfseries},
+  mtx mem bf ppn/.style={mtx mem base, fill=MTXMemHeapFill, font=\ttfamily\footnotesize\bfseries},
+  mtx mem table/.style={
+    rectangle, rounded corners=3.5pt, draw=MTXMemStroke, fill=white,
+    line width=0.9pt, inner sep=5pt, font=\sffamily\scriptsize
+  },
+  mtx mem arr map/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.0pt, draw=MTXMemStroke},
+  mtx mem arr hit/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.1pt, draw=MTXMemHit},
+  mtx mem arr miss/.style={-{Stealth[length=5.5pt,width=4pt]}, line width=1.0pt, dashed, draw=MTXMemMiss},
+  mtx mem arr alloc/.style={-{Stealth[length=5pt,width=3.8pt]}, line width=0.95pt, draw=MTXMemStroke}
+}
+
+% ------------------------------------------------------------------
+% Environment & Keys
+% ------------------------------------------------------------------
+\newenvironment{memorydiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+
+\pgfkeys{
+  /mtxmem/reg/.is family, /mtxmem/reg,
+  at/.store in=\mtxm@at,
+  width/.store in=\mtxm@w,
+  height/.store in=\mtxm@h,
+  kind/.store in=\mtxm@kind,
+  addr/.store in=\mtxm@addr,
+  /mtxmem/ptr/.is family, /mtxmem/ptr,
+  side/.store in=\mtxm@side,
+  label/.store in=\mtxm@lbl,
+  /mtxmem/bf/.is family, /mtxmem/bf,
+  at/.store in=\mtxm@at,
+  width/.store in=\mtxm@w,
+  height/.store in=\mtxm@h,
+  kind/.store in=\mtxm@kind,
+  bits/.store in=\mtxm@bits,
+  /mtxmem/tbl/.is family, /mtxmem/tbl,
+  at/.store in=\mtxm@at,
+  title/.store in=\mtxm@title,
+  /mtxmem/arr/.is family, /mtxmem/arr,
+  kind/.store in=\mtxm@kind,
+  label/.store in=\mtxm@lbl,
+  pos/.store in=\mtxm@pos,
+  label pos/.store in=\mtxm@lpos,
+  bend/.store in=\mtxm@bend,
+}
+
+% ------------------------------------------------------------------
+% \MemRegion[opts]{id}{label}
+% ------------------------------------------------------------------
+\newcommand{\MemRegion}[3][]{%
+  \def\mtxm@at{(0,0)}%
+  \def\mtxm@w{3.6cm}%
+  \def\mtxm@h{0.85cm}%
+  \def\mtxm@kind{data}%
+  \def\mtxm@addr{}%
+  \pgfkeys{/mtxmem/reg, #1}%
+  \node[mtx mem kind \mtxm@kind, minimum width=\mtxm@w, minimum height=\mtxm@h] (#2) at \mtxm@at {#3};%
+  \ifx\mtxm@addr\@empty\else
+    \node[anchor=east, font=\ttfamily\scriptsize, text=MTXMemStroke!80] at ($(#2.west)+(-4pt,0)$) {\mtxm@addr};%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \MemPointer[opts]{target}
+% ------------------------------------------------------------------
+\newcommand{\MemPointer}[2][]{%
+  \def\mtxm@side{right}%
+  \def\mtxm@lbl{SP}%
+  \pgfkeys{/mtxmem/ptr, #1}%
+  \def\mtxm@sl{left}%
+  \ifx\mtxm@side\mtxm@sl
+    \draw[mtx mem arr map] ($(#2.west)+(-0.85cm,0)$) node[left, font=\ttfamily\scriptsize\bfseries] {\mtxm@lbl} -- (#2.west);%
+  \else
+    \draw[mtx mem arr map] ($(#2.east)+(0.85cm,0)$) node[right, font=\ttfamily\scriptsize\bfseries] {\mtxm@lbl} -- (#2.east);%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \MemBitField[opts]{id}{label}
+% ------------------------------------------------------------------
+\newcommand{\MemBitField}[3][]{%
+  \def\mtxm@at{(0,0)}%
+  \def\mtxm@w{2.2cm}%
+  \def\mtxm@h{0.72cm}%
+  \def\mtxm@kind{tag}%
+  \def\mtxm@bits{}%
+  \pgfkeys{/mtxmem/bf, #1}%
+  \node[mtx mem bf \mtxm@kind, minimum width=\mtxm@w, minimum height=\mtxm@h] (#2) at \mtxm@at {#3};%
+  \ifx\mtxm@bits\@empty\else
+    \node[above=2pt, font=\ttfamily\scriptsize, text=MTXMemStroke!80] at (#2.north) {\mtxm@bits};%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \MemTableBox[opts]{id}{tabular}
+% ------------------------------------------------------------------
+\newcommand{\MemTableBox}[3][]{%
+  \def\mtxm@at{(0,0)}%
+  \def\mtxm@title{}%
+  \pgfkeys{/mtxmem/tbl, #1}%
+  \node[mtx mem table] (#2) at \mtxm@at {#3};%
+  \ifx\mtxm@title\@empty\else
+    \node[above=3pt, font=\sffamily\scriptsize\bfseries, text=MTXMemStroke] at (#2.north) {\mtxm@title};%
+  \fi
+}
+
+% ------------------------------------------------------------------
+% \MemArrow[opts]{from}{to}
+% ------------------------------------------------------------------
+\newcommand{\MemArrow}[3][]{%
+  \def\mtxm@kind{map}%
+  \def\mtxm@lbl{}%
+  \def\mtxm@pos{0.5}%
+  \def\mtxm@lpos{above}%
+  \def\mtxm@bend{0}%
+  \pgfkeys{/mtxmem/arr, #1}%
+  \ifx\mtxm@lbl\@empty
+    \draw[mtx mem arr \mtxm@kind] (#2) to[bend left=\mtxm@bend] (#3);%
+  \else
+    \draw[mtx mem arr \mtxm@kind] (#2) to[bend left=\mtxm@bend]
+      node[pos=\mtxm@pos, \mtxm@lpos, font=\sffamily\scriptsize, inner sep=2pt] {\mtxm@lbl}
+      (#3);%
+  \fi
+}
+%</package>
+% \end{modeltexmanualcode}
+%
+% \Finale
+\endinput

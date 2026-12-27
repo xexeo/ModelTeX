@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{modeltex-memory}
+
+\begin{document}
+\section*{Test 1: Process Virtual Address Space}
+\begin{memorydiagram}
+  \MemRegion[at={(0,3.6)}, kind=kernel, addr={0xFFFF FFFF}]{k}{Kernel Space}
+  \MemRegion[at={(0,2.7)}, kind=stack, addr={0x7FFF F000}]{st}{User Stack $\downarrow$}
+  \MemRegion[at={(0,1.8)}, kind=free]{fr}{Unmapped / Free}
+  \MemRegion[at={(0,0.9)}, kind=heap, addr={0x0060 2000}]{hp}{Heap $\uparrow$}
+  \MemRegion[at={(0,0.0)}, kind=code, addr={0x0040 0000}]{tx}{.text \& .data}
+  \MemPointer[side=right, label={RSP}]{st}
+  \MemPointer[side=right, label={brk}]{hp}
+\end{memorydiagram}
+
+\section*{Test 2: Virtual Address Translation via TLB}
+\begin{memorydiagram}
+  \MemBitField[at={(0,2.4)}, kind=vpn, bits={31..12}, width=2.8cm]{vpn}{VPN = 0x0042}
+  \MemBitField[at={(2.6,2.4)}, kind=offset, bits={11..0}, width=2.4cm]{off}{Offset = 0x1A4}
+  \MemTableBox[at={(0,0)}, title={TLB (4-Entry)}]{tlb}{%
+    \begin{tabular}{ccc}
+      \toprule
+      V & VPN & PPN \\
+      \midrule
+      1 & \texttt{0x0042} & \texttt{0x019} \\
+      1 & \texttt{0x008A} & \texttt{0x03F} \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \MemBitField[at={(5.6,0)}, kind=ppn, bits={23..12}, width=2.4cm]{ppn}{PPN = 0x019}
+  \MemBitField[at={(8.0,0)}, kind=offset, bits={11..0}, width=2.4cm]{poff}{Offset = 0x1A4}
+  \MemArrow[kind=map]{vpn.south}{tlb.north}
+  \MemArrow[kind=hit, label={TLB Hit}]{tlb.east}{ppn.west}
+  \MemArrow[kind=map, bend=-18]{off.south}{poff.north}
+\end{memorydiagram}
+\end{document}

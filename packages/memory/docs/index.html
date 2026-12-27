@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModelTeX-memory — Memory Architecture Diagrams (Address Maps, Stack Frames, Heap, CPU Cache, Paging &amp; TLB)</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="https://xexeo.github.io/assets/site.css"><style>    :root { --accent: #1E293B; --accent-2: #1D4ED8; --ink: #0F172A; --muted: #475569; --border: #CBD5E1; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); margin: 0; line-height: 1.6; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.25rem; }
+    .hero { background: linear-gradient(135deg, #1E293B 0%, #1D4ED8 100%); color: #fff; padding: 3rem 0 2.5rem; }
+    .hero-grid { display: grid; grid-template-columns: 112px 1fr; gap: 1.5rem; align-items: center; }
+    .hero-logo { width: 112px; height: 112px; border-radius: 20px; box-shadow: 0 10px 24px rgba(0,0,0,.22); }
+    .hero h1 { margin: 0 0 .4rem; font-size: 2.15rem; }
+    .hero p { margin: 0 0 1rem; color: #E2E8F0; max-width: 72ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .btn { display: inline-block; padding: .52rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: .92rem; }
+    .btn-primary { background: #fff; color: #1E293B; }
+    .btn-ghost { border: 1.5px solid rgba(255,255,255,.7); color: #fff; }
+    section { padding: 2.4rem 0; }
+    section.alt { background: #F8FAFC; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; }
+    h2 { margin-top: 0; color: #1E293B; font-size: 1.45rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .card h3 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--accent); }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 1.25rem; }
+    .ex-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .ex-card img { width: 100%; height: auto; display: block; background: #fff; padding: .75rem; box-sizing: border-box; border-bottom: 1px solid #E2E8F0; }
+    .ex-card .ex-body { padding: .95rem 1.1rem; }
+    .ex-card h3 { margin: 0 0 .35rem; font-size: 1.02rem; color: #1E293B; }
+    .ex-card p { margin: 0 0 .6rem; font-size: .9rem; color: var(--muted); }
+    details.mtx-code-box { margin-top: .5rem; border: 1px solid #CBD5E1; border-radius: 8px; background: #F8FAFC; }
+    details.mtx-code-box summary { cursor: pointer; padding: .42rem .75rem; font-weight: 600; font-size: .86rem; color: #1E293B; }
+    details.mtx-code-box pre, pre.code-block { margin: 0; padding: .85rem 1rem; overflow-x: auto; background: #0F172A; color: #E2E8F0; border-radius: 0 0 8px 8px; font-size: .8rem; line-height: 1.45; }
+    pre.code-block { border-radius: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ref-list li { margin-bottom: .55rem; }
+    .ref-list a { color: var(--accent-2); }
+    @media (max-width: 640px) { .hero-grid { grid-template-columns: 1fr; } .gallery { grid-template-columns: 1fr; } }</style>
+</head>
+<body>
+  <header class="hero"><div class="wrap hero-grid">
+    <img class="hero-logo" src="logo.svg" alt="ModelTeX-memory logo">
+    <div>
+      <h1>ModelTeX-memory</h1>
+      <p>Declarative LaTeX notation for computer memory layout and address translation — process virtual address spaces, call stacks and activation records, heap blocks, bitfield splits, set-associative CPU caches, page tables, and TLB hits/misses.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="manual.pdf" target="_blank" rel="noopener">Manual (PDF)</a>
+        <a class="btn btn-ghost" href="https://github.com/xexeo/ModelTeX/tree/main/packages/memory" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-ghost" href="#quick-reference">Quick Reference</a>
+        <a class="btn btn-ghost" href="pt/">Português (PT-BR)</a>
+      </div>
+    </div>
+  </div></header>
+  <main>
+    <section id="overview"><div class="wrap"><h2>Memory Layout &amp; Address Translation on ModelTeX</h2><div class="grid-3">        <div class="card"><h3>Address Maps &amp; Stack Frames</h3><p><code>\MemRegion</code> renders typed memory segments (<code>kernel</code>, <code>stack</code>, <code>heap</code>, <code>code</code>, <code>free</code>, <code>frame</code>) with hex addresses and <code>\MemPointer</code> registers.</p></div>
+        <div class="card"><h3>Bitfields, TLB &amp; CPU Cache</h3><p><code>\MemBitField</code> splits virtual/cache addresses into VPN, PPN, Tag, Index, and Offset fields linked to <code>\MemTableBox</code> structures.</p></div>
+        <div class="card"><h3>Typed Lookup Arrows</h3><p><code>\MemArrow</code> distinguishes translation mappings, cache/TLB hits, and dashed misses.</p></div></div></div></section>
+    <section class="alt" id="examples"><div class="wrap"><h2>Examples Gallery</h2><div class="gallery">          <article class="ex-card" style="grid-column: 1 / -1;">
+            <img src="ex-address-stack.png" alt="ex-address-stack" loading="lazy">
+            <div class="ex-body">
+              <h3>Process Virtual Address Space &amp; Activation Record</h3>
+              <p>Kernel, Stack, Free, Heap, and .text/.data segments with RSP/brk pointers and a call-stack frame zoom.</p>
+              <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-memory}
+
+\begin{document}
+\begin{memorydiagram}
+  \MemRegion[at={(0,3.6)}, kind=kernel, addr={0xFFFF FFFF}]{k}{Kernel Space}
+  \MemRegion[at={(0,2.7)}, kind=stack, addr={0x7FFF F000}]{st}{User Stack $\downarrow$}
+  \MemRegion[at={(0,1.8)}, kind=free]{fr}{Unmapped / Free}
+  \MemRegion[at={(0,0.9)}, kind=heap, addr={0x0060 2000}]{hp}{Heap $\uparrow$}
+  \MemRegion[at={(0,0.0)}, kind=code, addr={0x0040 0000}]{tx}{.text \&amp; .data}
+  \MemPointer[side=right, label={RSP}]{st}
+  \MemPointer[side=right, label={brk}]{hp}
+
+  % Call Stack Activation Record detail on the right
+  \MemRegion[at={(6.8,3.6)}, kind=frame, width=3.2cm, height=0.72cm]{f1}{Caller Frame (\texttt{main})}
+  \MemRegion[at={(6.8,2.88)}, kind=stack, width=3.2cm, height=0.72cm]{f2}{Return Address}
+  \MemRegion[at={(6.8,2.16)}, kind=stack, width=3.2cm, height=0.72cm]{f3}{Saved Frame Ptr}
+  \MemRegion[at={(6.8,1.44)}, kind=frame, width=3.2cm, height=0.72cm]{f4}{Locals (\texttt{i, sum})}
+  \MemPointer[side=right, label={FP}]{f3}
+  \MemPointer[side=right, label={SP}]{f4}
+  \MemArrow[kind=map, bend=12]{st.east}{f2.west}
+\end{memorydiagram}
+\end{document}</code></pre></details>
+            </div>
+          </article>
+          <article class="ex-card">
+            <img src="ex-tlb-paging.png" alt="ex-tlb-paging" loading="lazy">
+            <div class="ex-body">
+              <h3>Virtual-to-Physical Address Translation via TLB</h3>
+              <p>VPN + Offset bitfield split resolving through a TLB table to a physical PPN + Offset address.</p>
+              <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-memory}
+
+\begin{document}
+\begin{memorydiagram}
+  \MemBitField[at={(0,2.5)}, kind=vpn, bits={31..12}, width=2.8cm]{vpn}{VPN = 0x0042}
+  \MemBitField[at={(2.6,2.5)}, kind=offset, bits={11..0}, width=2.4cm]{off}{Offset = 0x1A4}
+
+  \MemTableBox[at={(0,0)}, title={TLB (Fully Associative)}]{tlb}{%
+    \begin{tabular}{ccc}
+      \toprule
+      V &amp; VPN &amp; PPN \\
+      \midrule
+      1 &amp; \texttt{0x0042} &amp; \texttt{0x019} \\
+      1 &amp; \texttt{0x008A} &amp; \texttt{0x03F} \\
+      \bottomrule
+    \end{tabular}%
+  }
+
+  \MemBitField[at={(5.8,0)}, kind=ppn, bits={23..12}, width=2.4cm]{ppn}{PPN = 0x019}
+  \MemBitField[at={(8.2,0)}, kind=offset, bits={11..0}, width=2.4cm]{poff}{Offset = 0x1A4}
+
+  \MemArrow[kind=map]{vpn.south}{tlb.north}
+  \MemArrow[kind=hit, label={TLB Hit}]{tlb.east}{ppn.west}
+  \MemArrow[kind=map, bend=-24]{off.east}{poff.north}
+\end{memorydiagram}
+\end{document}</code></pre></details>
+            </div>
+          </article>
+          <article class="ex-card">
+            <img src="ex-monochrome.png" alt="ex-monochrome" loading="lazy">
+            <div class="ex-body">
+              <h3>Direct-Mapped L1 Cache ([monochrome])</h3>
+              <p>Tag/Index/Offset address split querying a direct-mapped L1 cache table in monochrome mode.</p>
+              <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage[monochrome]{modeltex-memory}
+
+\begin{document}
+\begin{memorydiagram}
+  \MemBitField[at={(0,2.3)}, kind=tag, bits={31..10}, width=2.4cm]{tag}{Tag}
+  \MemBitField[at={(2.2,2.3)}, kind=index, bits={9..4}, width=2.0cm]{idx}{Index}
+  \MemBitField[at={(4.2,2.3)}, kind=offset, bits={3..0}, width=2.0cm]{off}{Offset}
+
+  \MemTableBox[at={(2.2,0)}, title={Direct-Mapped L1 Cache}]{c1}{%
+    \begin{tabular}{cccc}
+      \toprule
+      Set &amp; V &amp; Tag &amp; Cache Line Data \\
+      \midrule
+      0 &amp; 1 &amp; \texttt{0x1A3} &amp; \texttt{0x00 4F 8A 1C ...} \\
+      1 &amp; 0 &amp; \texttt{---} &amp; \texttt{---} \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \MemArrow[kind=map]{idx.south}{c1.north}
+\end{memorydiagram}
+\end{document}</code></pre></details>
+            </div>
+          </article></div></div></section>
+    <section id="install"><div class="wrap"><h2>Installation, Build &amp; Verification</h2><pre class="code-block"><code>tex modeltex-memory.ins
+pdflatex -halt-on-error modeltex-memory-tests.tex
+lualatex -halt-on-error modeltex-memory-tests.tex
+pdflatex modeltex-memory.dtx</code></pre></div></section>
+    <section class="alt" id="quick-reference"><div class="wrap"><h2>Quick Reference</h2><p>Use <code>\MemRegion</code>, <code>\MemPointer</code>, <code>\MemBitField</code>, <code>\MemTableBox</code>, and <code>\MemArrow</code>. <a href="manual.pdf" target="_blank" rel="noopener">See the full manual.</a></p></div></section>
+    <section id="references"><div class="wrap"><h2>References, Standards &amp; Tools</h2><ul class="ref-list">          <li><strong>Denning, Peter J. (1970)</strong>. Virtual Memory. <em>ACM Computing Surveys</em>, 2(3), 153–189 — <a href="https://doi.org/10.1145/356571.356573" target="_blank" rel="noopener">DOI: 10.1145/356571.356573 ↗</a></li>
+          <li><strong>Smith, Alan Jay (1982)</strong>. Cache Memories. <em>ACM Computing Surveys</em>, 14(3), 473–530 — <a href="https://doi.org/10.1145/356887.356892" target="_blank" rel="noopener">DOI: 10.1145/356887.356892 ↗</a></li>
+          <li><strong>Bryant, Randal E.; O'Hallaron, David R. (2015)</strong>. <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed. Pearson (no DOI; ISBN 978-0-13-409266-9).</li>
+          <li><strong>Hennessy, John L.; Patterson, David A. (2019)</strong>. <em>Computer Architecture: A Quantitative Approach</em>, 6th ed. Morgan Kaufmann (no DOI; ISBN 978-0-12-811905-1).</li></ul></div></section>
+  </main>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
+  <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
+</body></html>
