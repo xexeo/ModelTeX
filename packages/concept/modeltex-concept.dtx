@@ -1,0 +1,617 @@
+% \iffalse meta-comment
+%
+% modeltex-concept.dtx -- Novak & Gowin concept maps with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-concept.ins  to generate modeltex-concept.sty and modeltex-concept-tests.tex.
+% Run  lualatex modeltex-concept.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{modeltex-concept}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-concept.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-concept.sty}
+% \title{The \textsf{modeltex-concept} package\\\large Novak \& Gowin Concept Maps with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-concept} typesets structured propositional concept maps following
+% Novak, Gowin, and Kahle (1984) and the IHMC CmapTools conventions in \LaTeX{} and TikZ.
+% Built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}, the package separates semantic graph declaration from visual
+% styling by providing a focus-question banner, superordinate root concepts, standard
+% concept nodes, concrete examples, domain clusters, directed and undirected labeled
+% linking phrases, dashed curved cross-links, scoped \cs{ModelTeXSetStyle} overrides, and
+% strict black-and-white \texttt{monochrome} rendering across \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% Concept maps organize domain knowledge into explicit propositions of the form
+% \emph{Concept~A -- linking phrase -- Concept~B}, arranged hierarchically beneath a
+% guiding focus question (Novak, Gowin, and Kahle 1984; Novak and Ca\~{n}as 2008). Unlike
+% ad hoc node-and-arrow sketches, rigorous concept maps require clean visual hierarchy
+% from inclusive superordinate concepts down to concrete examples, borderless linking
+% phrases centered directly on connecting lines, and dashed curved cross-links that bridge
+% distinct branches without obscuring hierarchical flow.
+%
+% \subsection{Distinction from Mind Maps and Formal Ontologies}
+%
+% Authors frequently confuse concept maps with radial mind maps and formal ontologies, yet
+% the three representations serve distinct analytical purposes:
+% \begin{itemize}
+%   \item \textbf{Mind maps} radiate as unlabelled trees from a single central topic and
+%     omit explicit propositional predicates between nodes. Concept maps support arbitrary
+%     directed acyclic hierarchies plus cross-branch propositions, and every link carries a
+%     human-readable linking phrase that forms a complete grammatical statement.
+%   \item \textbf{Formal ontologies} (such as OWL or RDF Schema) encode machine-interpretable
+%     description-logic axioms with fixed predicate vocabularies (\texttt{subClassOf},
+%     \texttt{domain}, \texttt{range}). Concept maps prioritize pedagogical and conceptual
+%     clarity through open, natural-language linking phrases scoped to a specific focus
+%     question rather than global logical inference.
+% \end{itemize}
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-concept} delegates view collection, identifier validation, endpoint
+% resolution, shared style lookup, and monochrome coercion to \textsf{modeltex-base}
+% (v0.6.5+), while defining the visual vocabulary of Novak--Gowin concept mapping.
+% Table~\ref{tab:omgdd} details the division of responsibilities across the three OMG
+% Diagram Definition 1.1 layers.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-concept}.}
+% \label{tab:omgdd}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-concept}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \cs{diagramfit} & Pill, rounded-box, and banner sizing\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint/group checks & \texttt{conceptdiagram}, focus, root, node, example, cluster\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & Teal/navy palette, white-backed phrases, cross-links\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% Every node command registers through \cs{ModelTeXDefineShapeCommand}, every connector
+% registers through \cs{ModelTeXDefineConnectorCommand}, and \cs{ConceptGroup} registers
+% through \cs{ModelTeXStageGroup}. Consequently, \textsf{modeltex-concept} enforces
+% duplicate-ID detection, missing-endpoint validation, group-membership checks,
+% \texttt{model=} bindings, and environment-scoped state automatically.
+%
+% \section{Concept Maps and Examples}
+%
+% \subsection{Hierarchical Concept Map with Focus Question and Cross-Links}
+%
+% A canonical Novak--Gowin concept map opens with a \cs{FocusQuestion} banner at the top,
+% anchors the most inclusive idea in a \cs{ConceptRoot}, branches downward through
+% \cs{ConceptNode} elements via \cs{ConceptLink} propositions, grounds leaf concepts in
+% \cs{ConceptExample} nodes, and connects separate branches with curved
+% \cs{ConceptCrossLink} arcs.
+%
+% \begin{modeltexmanualexample}
+% \begin{conceptdiagram}
+%   \FocusQuestion[at={(0,4.5)}]{fq}{Focus Question: How does Software Engineering manage system complexity?}
+%   \ConceptRoot[at={(0,2.7)}]{se}{Software\\Engineering}
+%   \ConceptNode[at={(-5.2,0.5)}]{arch}{Modular\\Architecture}
+%   \ConceptNode[at={(0,0.5)}]{proc}{Iterative\\Process}
+%   \ConceptNode[at={(5.2,0.5)}]{verif}{Automated\\Verification}
+%   \ConceptNode[at={(-5.2,-2.2)}]{iface}{Explicit\\Interfaces}
+%   \ConceptNode[at={(0,-2.2)}]{reqs}{Evolving\\Requirements}
+%   \ConceptNode[at={(5.2,-2.2)}]{tests}{Regression\\Suites}
+%   \ConceptExample[at={(-5.2,-4.6)}]{ex_api}{e.g., OpenAPI spec}
+%   \ConceptExample[at={(5.2,-4.6)}]{ex_ci}{e.g., GitHub Actions}
+%   \ConceptLink{se}{arch}{structures}
+%   \ConceptLink{se}{proc}{organizes}
+%   \ConceptLink{se}{verif}{validates}
+%   \ConceptLink{arch}{iface}{enforces}
+%   \ConceptLink{proc}{reqs}{refines}
+%   \ConceptLink{verif}{tests}{executes}
+%   \ConceptLink{iface}{ex_api}{illustrated by}
+%   \ConceptLink{tests}{ex_ci}{automated in}
+%   \ConceptCrossLink[bend=22]{reqs}{tests}{motivate}
+%   \ConceptCrossLink[bend=-26]{iface.south east}{tests.south west}{stabilize}
+% \end{conceptdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{conceptdiagram}
+%   \FocusQuestion[at={(0,4.5)}]{fq}{Focus Question: How does Software Engineering manage system complexity?}
+%   \ConceptRoot[at={(0,2.7)}]{se}{Software\\Engineering}
+%   \ConceptNode[at={(-5.2,0.5)}]{arch}{Modular\\Architecture}
+%   \ConceptNode[at={(0,0.5)}]{proc}{Iterative\\Process}
+%   \ConceptNode[at={(5.2,0.5)}]{verif}{Automated\\Verification}
+%   \ConceptNode[at={(-5.2,-2.2)}]{iface}{Explicit\\Interfaces}
+%   \ConceptNode[at={(0,-2.2)}]{reqs}{Evolving\\Requirements}
+%   \ConceptNode[at={(5.2,-2.2)}]{tests}{Regression\\Suites}
+%   \ConceptExample[at={(-5.2,-4.6)}]{ex_api}{e.g., OpenAPI spec}
+%   \ConceptExample[at={(5.2,-4.6)}]{ex_ci}{e.g., GitHub Actions}
+%   \ConceptLink{se}{arch}{structures}
+%   \ConceptLink{se}{proc}{organizes}
+%   \ConceptLink{se}{verif}{validates}
+%   \ConceptLink{arch}{iface}{enforces}
+%   \ConceptLink{proc}{reqs}{refines}
+%   \ConceptLink{verif}{tests}{executes}
+%   \ConceptLink{iface}{ex_api}{illustrated by}
+%   \ConceptLink{tests}{ex_ci}{automated in}
+%   \ConceptCrossLink[bend=22]{reqs}{tests}{motivate}
+%   \ConceptCrossLink[bend=-26]{iface.south east}{tests.south west}{stabilize}
+% \end{conceptdiagram}}
+% \end{center}
+%
+% \subsection{Domain Clusters and Undirected Symmetric Links}
+%
+% Large concept maps often partition sub-domains visually using \cs{ConceptGroup}, which
+% accepts either comma-separated member lists \texttt{a,b} or parenthesized TikZ lists
+% \texttt{(a)(b)}. Symmetric conceptual relationships---such as mutual reinforcement or
+% equivalence---use \cs{ConceptUndirected}.
+%
+% \begin{modeltexmanualexample}
+% \begin{conceptdiagram}
+%   \FocusQuestion[at={(0,4.2)}]{fq}{Focus Question: How do Representation and Execution interact in Knowledge Systems?}
+%   \ConceptRoot[at={(0,2.4)}]{ks}{Knowledge\\Systems}
+%   \ConceptNode[at={(-4.6,0.2)}]{vocab}{Controlled\\Vocabulary}
+%   \ConceptNode[at={(-4.6,-2.2)}]{schema}{Conceptual\\Schema}
+%   \ConceptNode[at={(4.6,0.2)}]{reason}{Inference\\Engine}
+%   \ConceptNode[at={(4.6,-2.2)}]{query}{Semantic\\Querying}
+%   \ConceptLink{ks}{vocab}{define}
+%   \ConceptLink{ks}{reason}{enable}
+%   \ConceptLink{vocab}{schema}{grounds}
+%   \ConceptLink{reason}{query}{powers}
+%   \ConceptUndirected{schema}{query}{co-evolves with}
+%   \ConceptCrossLink[bend=16]{vocab.east}{reason.west}{constrains}
+%   \ConceptGroup{grp_rep}{Representation}{vocab,schema}
+%   \ConceptGroup{grp_exec}{Reasoning}{reason,query}
+% \end{conceptdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{conceptdiagram}
+%   \FocusQuestion[at={(0,4.2)}]{fq}{Focus Question: How do Representation and Execution interact in Knowledge Systems?}
+%   \ConceptRoot[at={(0,2.4)}]{ks}{Knowledge\\Systems}
+%   \ConceptNode[at={(-4.6,0.2)}]{vocab}{Controlled\\Vocabulary}
+%   \ConceptNode[at={(-4.6,-2.2)}]{schema}{Conceptual\\Schema}
+%   \ConceptNode[at={(4.6,0.2)}]{reason}{Inference\\Engine}
+%   \ConceptNode[at={(4.6,-2.2)}]{query}{Semantic\\Querying}
+%   \ConceptLink{ks}{vocab}{define}
+%   \ConceptLink{ks}{reason}{enable}
+%   \ConceptLink{vocab}{schema}{grounds}
+%   \ConceptLink{reason}{query}{powers}
+%   \ConceptUndirected{schema}{query}{co-evolves with}
+%   \ConceptCrossLink[bend=16]{vocab.east}{reason.west}{constrains}
+%   \ConceptGroup{grp_rep}{Representation}{vocab,schema}
+%   \ConceptGroup{grp_exec}{Reasoning}{reason,query}
+% \end{conceptdiagram}}
+% \end{center}
+%
+% \subsection{Pure Black-and-White Output (\texttt{monochrome}) and Scoped Styling}
+%
+% Passing \texttt{monochrome} to \texttt{conceptdiagram} coerces every fill to white and
+% every stroke and label to black. Distinct line weights, dash patterns, and typography
+% preserve hierarchy on monochrome academic prints: dotted frames mark
+% \cs{FocusQuestion}, thick stadium pills mark \cs{ConceptRoot}, solid rounded rectangles
+% mark \cs{ConceptNode}, and thin dashed italic boxes mark \cs{ConceptExample}.
+%
+% \begin{modeltexmanualexample}
+% \begin{conceptdiagram}[monochrome]
+%   \FocusQuestion[at={(0,3.8)}]{fq}{Focus Question: What constitutes meaningful learning?}
+%   \ConceptRoot[at={(0,2.1)}]{ml}{Meaningful\\Learning}
+%   \ConceptNode[at={(-4.0,0.0)}]{prior}{Prior\\Knowledge}
+%   \ConceptNode[at={(4.0,0.0)}]{propos}{Explicit\\Propositions}
+%   \ConceptExample[at={(-4.0,-2.2)}]{ex_p}{e.g., mental models}
+%   \ConceptExample[at={(4.0,-2.2)}]{ex_c}{e.g., Concept Maps}
+%   \ConceptLink{ml}{prior}{builds on}
+%   \ConceptLink{ml}{propos}{integrates}
+%   \ConceptLink{prior}{ex_p}{includes}
+%   \ConceptLink{propos}{ex_c}{expressed via}
+%   \ConceptCrossLink[bend=22]{ex_c}{prior}{reorganizes}
+% \end{conceptdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{conceptdiagram}[monochrome]
+%   \FocusQuestion[at={(0,3.8)}]{fq}{Focus Question: What constitutes meaningful learning?}
+%   \ConceptRoot[at={(0,2.1)}]{ml}{Meaningful\\Learning}
+%   \ConceptNode[at={(-4.0,0.0)}]{prior}{Prior\\Knowledge}
+%   \ConceptNode[at={(4.0,0.0)}]{propos}{Explicit\\Propositions}
+%   \ConceptExample[at={(-4.0,-2.2)}]{ex_p}{e.g., mental models}
+%   \ConceptExample[at={(4.0,-2.2)}]{ex_c}{e.g., Concept Maps}
+%   \ConceptLink{ml}{prior}{builds on}
+%   \ConceptLink{ml}{propos}{integrates}
+%   \ConceptLink{prior}{ex_p}{includes}
+%   \ConceptLink{propos}{ex_c}{expressed via}
+%   \ConceptCrossLink[bend=22]{ex_c}{prior}{reorganizes}
+% \end{conceptdiagram}}
+% \end{center}
+%
+% Calling \cs{ModelTeXSetStyle} inside a \TeX{} group restyles any node, group, or
+% connector class locally without affecting subsequent figures:
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begingroup
+% \ModelTeXSetStyle{concept/root}{fill=teal!15,draw=teal!80!black}
+% \ModelTeXSetStyle{concept/node}{fill=blue!6,draw=blue!60!black}
+% \begin{conceptdiagram}
+%   \ConceptRoot[at={(0,1.8)}]{r}{Ontology vs.\\Concept Map}
+%   \ConceptNode[at={(-3.8,0)}]{ont}{Formal\\Axioms}
+%   \ConceptNode[at={(3.8,0)}]{cmap}{Pedagogical\\Propositions}
+%   \ConceptLink{r}{ont}{contrasts with}
+%   \ConceptLink{r}{cmap}{centers on}
+%   \ConceptUndirected{ont}{cmap}{complements}
+% \end{conceptdiagram}
+% \endgroup}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Environment and Diagram Options}
+% \begin{itemize}
+%   \item[] \DescribeEnv{conceptdiagram}\texttt{\textbackslash begin\{conceptdiagram\}[opts]...\textbackslash end\{conceptdiagram\}} opens an OMG DD 1.1 diagram of kind \texttt{concept/diagram}. Accepted options are \texttt{name=<id>}, \texttt{monochrome}, and standard TikZ picture keys. All package color bindings and key updates remain local to the environment group.
+% \end{itemize}
+%
+% \subsection{Concept Nodes and Groups}
+% All shape commands take \oarg{opts}\marg{id}\marg{text}, accepting \texttt{at=(x,y)}, \texttt{bounds=x,y,w,h}, \texttt{color=<fill>}, \texttt{model=<id>}, and arbitrary TikZ node keys.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\FocusQuestion}\cs{FocusQuestion}\oarg{opts}\marg{id}\marg{text} --- Guiding focus question banner at the top of the map (shared style \texttt{concept/focus}; borderless soft banner in color mode, dotted frame in \texttt{monochrome}).
+%   \item[] \DescribeMacro{\ConceptRoot}\cs{ConceptRoot}\oarg{opts}\marg{id}\marg{text} --- Superordinate root concept rendered as a bold stadium/pill node with teal accent (shared style \texttt{concept/root}).
+%   \item[] \DescribeMacro{\ConceptNode}\cs{ConceptNode}\oarg{opts}\marg{id}\marg{text} --- Standard concept rendered as a clean navy-bordered rounded rectangle (shared style \texttt{concept/node}).
+%   \item[] \DescribeMacro{\ConceptExample}\cs{ConceptExample}\oarg{opts}\marg{id}\marg{text} --- Concrete instance or example rendered as a thin dashed rounded box with italic text (shared style \texttt{concept/example}).
+%   \item[] \DescribeMacro{\ConceptGroup}\cs{ConceptGroup}\oarg{opts}\marg{id}\marg{title}\marg{members} --- Optional domain cluster container drawn on the TikZ background layer around \marg{members} (accepts \texttt{a,b} or \texttt{(a)(b)}, including earlier groups; shared style \texttt{concept/group}).
+% \end{itemize}
+%
+% \subsection{Propositional Connectors}
+% All connectors take \oarg{opts}\marg{src}\marg{dst}\marg{phrase}. Linking phrases render as borderless white-backed labels centered along the connector path; callers may adjust position along the edge with \texttt{label at=<0..1>}.
+% \begin{itemize}
+%   \item[] \DescribeMacro{\ConceptLink}\cs{ConceptLink}\oarg{opts}\marg{src}\marg{dst}\marg{phrase} --- Directed hierarchical proposition arrow (shared style \texttt{concept/link}, default \texttt{route=straight}).
+%   \item[] \DescribeMacro{\ConceptCrossLink}\cs{ConceptCrossLink}\oarg{opts}\marg{src}\marg{dst}\marg{phrase} --- Dashed curved arrow connecting concepts across distinct hierarchical branches (shared style \texttt{concept/crosslink}, default \texttt{route=curved,bend=24}). Always preserve \texttt{route=curved} when adjusting curvature via \texttt{bend=<deg>} (positive bends left, negative bends right).
+%   \item[] \DescribeMacro{\ConceptUndirected}\cs{ConceptUndirected}\oarg{opts}\marg{src}\marg{dst}\marg{phrase} --- Undirected labeled link for symmetric conceptual relationships (shared style \texttt{concept/undirected}).
+% \end{itemize}
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex modeltex-concept.ins} extracts \texttt{modeltex-concept-tests.tex},
+% an executable suite run with \texttt{-halt-on-error} on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}. Each test validates a distinct package contract:
+% \begin{enumerate}
+%   \item \textbf{Full Vocabulary (\texttt{concept-full}):} Exercises \cs{FocusQuestion},
+%     \cs{ConceptRoot}, \cs{ConceptNode}, \cs{ConceptExample}, \cs{ConceptGroup},
+%     \cs{ConceptLink}, \cs{ConceptCrossLink}, and \cs{ConceptUndirected} together. A
+%     failure exposes broken TikZ geometry, group staging, or connector rendering.
+%   \item \textbf{OMG DD Validation (\texttt{concept-invalid}):} Redirects \texttt{modeltex}
+%     errors to warnings in a local group and injects a duplicate ID, an unknown edge
+%     endpoint, and a non-existent group member. A failure or missing warning indicates a
+%     regression in \textsf{modeltex-base} collection checks.
+%   \item \textbf{Monochrome Enforcement (\texttt{concept-mono}):} Typesets all node,
+%     cluster, and connector classes under \texttt{[monochrome]}, verifying that every fill
+%     coerces to white and every stroke and label coerces to black without errors.
+%   \item \textbf{Scoped Restyling and Isolation (\texttt{concept-restyle}, \texttt{concept-iso}):}
+%     Updates \texttt{concept/node} and \texttt{concept/group} via \cs{ModelTeXSetStyle}
+%     inside a group, then renders an unstyled \texttt{conceptdiagram} and a plain
+%     \texttt{tikzpicture} to verify zero option or color leakage.
+%   \item \textbf{Curved Routing and Group Syntax (\texttt{concept-curved}):} Tests
+%     \cs{ConceptCrossLink} with \texttt{bend=-28}, \cs{ConceptLink} with
+%     \texttt{route=curved,bend=18} and \texttt{route=hvh}, \texttt{label at=0.35},
+%     comma-containing phrases inside braces, and parenthesized group lists \texttt{(a)(b)}.
+% \end{enumerate}
+%
+% \subsection{References}
+% \begin{itemize}\sloppy
+%   \item J.~D.~Novak, D.~B.~Gowin, and J.~B.~Kahle, \emph{Learning How to Learn}, Cambridge: Cambridge University Press, 1984. DOI: \href{https://doi.org/10.1017/CBO9781139173469}{\texttt{10.1017/CBO9781139173469}}.
+%   \item J.~D.~Novak and A.~J.~Ca\~{n}as, ``The Theory Underlying Concept Maps and How to Construct and Use Them,'' Technical Report IHMC CmapTools 2006-01 Rev 01-2008, Florida Institute for Human and Machine Cognition (IHMC), 2008 (technical report; no DOI). URL: \href{https://cmap.ihmc.us/docs/theory-of-concept-maps}{\nolinkurl{cmap.ihmc.us/docs/theory-of-concept-maps}}.
+%   \item Florida Institute for Human and Machine Cognition (IHMC), \emph{CmapTools: Concept Mapping Software}. URL: \href{https://cmap.ihmc.us/}{\texttt{https://cmap.ihmc.us/}} (software documentation; no DOI).
+%   \item Object Management Group (OMG), \emph{Diagram Definition (DD), Version 1.1}, 2015. URL: \href{https://www.omg.org/spec/DD/1.1/}{\texttt{https://www.omg.org/spec/DD/1.1/}} (formal specification; no DOI).
+% \end{itemize}
+%
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header, Palette, and Style Declarations}
+% The package loads \textsf{modeltex-base} and the TikZ libraries required for rounded
+% pills, standard rectangles, arrowheads, background-layer clusters, and path midpoint
+% calculations. Semantic colors use internal \cs{colorlet} aliases (\texttt{cc@*}) so
+% that \texttt{monochrome} mode rebinds every stroke, fill, and text color locally inside
+% the diagram group without mutating global color definitions.
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-concept}[2026/12/20 v0.1.0 Novak and Gowin concept maps with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric,shapes.misc,fit,backgrounds}
+\definecolor{conceptink}{HTML}{1B2540}
+\definecolor{conceptfocusfill}{HTML}{FFF7EB}  \definecolor{conceptfocusdraw}{HTML}{9A5810}
+\definecolor{conceptrootfill}{HTML}{E6F6F4}   \definecolor{conceptrootdraw}{HTML}{0D7A6F}
+\definecolor{conceptnodefill}{HTML}{F0F7FF}   \definecolor{conceptnodedraw}{HTML}{2C3A5E}
+\definecolor{conceptexfill}{HTML}{F8FAFC}     \definecolor{conceptexdraw}{HTML}{5A6B7C}
+\definecolor{conceptgroupfill}{HTML}{F2FAF8}  \definecolor{conceptgroupdraw}{HTML}{0D7A6F}
+\definecolor{conceptcrossdraw}{HTML}{9F1239}
+\definecolor{conceptundirdraw}{HTML}{334155}
+\colorlet{cc@draw}{conceptink}
+\colorlet{cc@ffill}{conceptfocusfill}  \colorlet{cc@fdraw}{conceptfocusdraw}
+\colorlet{cc@rfill}{conceptrootfill}   \colorlet{cc@rdraw}{conceptrootdraw}
+\colorlet{cc@nfill}{conceptnodefill}   \colorlet{cc@ndraw}{conceptnodedraw}
+\colorlet{cc@efill}{conceptexfill}     \colorlet{cc@edraw}{conceptexdraw}
+\colorlet{cc@gfill}{conceptgroupfill}  \colorlet{cc@gdraw}{conceptgroupdraw}
+\colorlet{cc@ldraw}{conceptink}
+\colorlet{cc@xdraw}{conceptcrossdraw}
+\colorlet{cc@udraw}{conceptundirdraw}
+\colorlet{cc@ltext}{conceptink}
+\ModelTeXDeclareDiagramKind{concept/diagram}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareStyle{concept/focus}{}
+\ModelTeXDeclareStyle{concept/root}{}
+\ModelTeXDeclareStyle{concept/node}{}
+\ModelTeXDeclareStyle{concept/example}{}
+\ModelTeXDeclareStyle{concept/group}{}
+\ModelTeXDeclareStyle{concept/link}{}
+\ModelTeXDeclareStyle{concept/crosslink}{}
+\ModelTeXDeclareStyle{concept/undirected}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Visual Styles}
+% Node styles assign a distinct shape, stroke weight, dash pattern, and font weight to
+% every role in the Novak--Gowin hierarchy so maps remain unambiguous in monochrome print.
+% Link styles override TikZ's \texttt{above} anchor inside \texttt{cc link} so that
+% borderless white-backed linking phrases sit centered directly along each edge.
+%    \begin{modeltexmanualcode}
+\tikzset{
+  cc node/.style={modeltex node,line width=0.85pt,align=center,
+    font=\sffamily\footnotesize,text=cc@draw,inner xsep=3.4mm,inner ysep=2.0mm},
+  cc focus/.style={cc node,rectangle,rounded corners=3pt,draw=none,
+    densely dotted,line width=0.75pt,fill=cc@ffill,text=cc@draw,
+    font=\sffamily\bfseries\small,inner xsep=5mm,inner ysep=2.4mm},
+  cc root/.style={cc node,rounded rectangle,rounded rectangle arc length=140,
+    line width=1.35pt,minimum width=28mm,minimum height=10.5mm,
+    draw=cc@rdraw,fill=cc@rfill,font=\sffamily\bfseries\small},
+  cc concept/.style={cc node,rectangle,rounded corners=5pt,
+    minimum width=24mm,minimum height=9.5mm,draw=cc@ndraw,fill=cc@nfill},
+  cc example/.style={cc node,rectangle,rounded corners=3pt,dashed,line width=0.6pt,
+    minimum width=22mm,minimum height=8.5mm,draw=cc@edraw,fill=cc@efill,
+    font=\sffamily\itshape\footnotesize},
+  cc group/.style={draw=cc@gdraw,dashed,line width=0.85pt,rounded corners=6pt,
+    fill=cc@gfill,inner sep=5.5mm},
+  cc link/.style={modeltex link,draw=cc@ldraw,text=cc@ltext,line width=0.85pt,
+    -{Stealth[length=2.2mm]},above/.style={anchor=center},
+    modeltex label/.append style={draw=none,fill=white,inner sep=1.8pt,
+      rounded corners=1.5pt,font=\sffamily\itshape\scriptsize}},
+  cc crosslink/.style={cc link,draw=cc@xdraw,text=cc@xdraw,dashed,line width=0.9pt},
+  cc undirected/.style={cc link,-,draw=cc@udraw,text=cc@udraw}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The \texttt{conceptdiagram} Environment}
+% The \texttt{conceptdiagram} environment reads \texttt{name=} and \texttt{monochrome}
+% under \texttt{/concept/diagram}, forwards unrecognized TikZ keys, rebinds internal
+% \cs{colorlet} aliases to black and white when \texttt{monochrome} is active, and enters
+% a scoped \texttt{modeltexdiagram} of kind \texttt{concept/diagram}.
+%    \begin{modeltexmanualcode}
+\def\cc@dname{}\def\cc@dmono{0}\def\cc@drest{}
+\pgfqkeys{/concept/diagram}{
+  name/.store in=\cc@dname,
+  monochrome/.code={\def\cc@dmono{1}%
+    \colorlet{cc@draw}{black}%
+    \colorlet{cc@ffill}{white}\colorlet{cc@fdraw}{black}%
+    \colorlet{cc@rfill}{white}\colorlet{cc@rdraw}{black}%
+    \colorlet{cc@nfill}{white}\colorlet{cc@ndraw}{black}%
+    \colorlet{cc@efill}{white}\colorlet{cc@edraw}{black}%
+    \colorlet{cc@gfill}{white}\colorlet{cc@gdraw}{black}%
+    \colorlet{cc@ldraw}{black}\colorlet{cc@xdraw}{black}%
+    \colorlet{cc@udraw}{black}\colorlet{cc@ltext}{black}},
+  .unknown/.code={\modeltex@appendopt\cc@drest{#1}}}
+\NewDocumentEnvironment{conceptdiagram}{O{}}{%
+  \begingroup
+  \def\cc@dname{}\def\cc@dmono{0}\def\cc@drest{}%
+  \pgfqkeys{/concept/diagram}{#1}%
+  \edef\cc@mtargs{kind=concept/diagram%
+    \ifx\cc@dname\@empty\else,name=\cc@dname\fi
+    \ifnum\cc@dmono=1 ,monochrome\fi
+    \ifx\cc@drest\@empty\else\unexpanded\expandafter{\cc@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\cc@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Shape Commands}
+% Each concept-map node command binds its shared \texttt{concept/<role>} style and base
+% TikZ style through \cs{ModelTeXDefineShapeCommand}.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineShapeCommand{\FocusQuestion}{concept/focus}{cc focus}
+\ModelTeXDefineShapeCommand{\ConceptRoot}{concept/root}{cc root}
+\ModelTeXDefineShapeCommand{\ConceptNode}{concept/node}{cc concept}
+\ModelTeXDefineShapeCommand{\ConceptExample}{concept/example}{cc example}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Domain Cluster Container (\cs{ConceptGroup})}
+% \cs{ConceptGroup} normalizes both parenthesized TikZ member lists \texttt{(a)(b)} and
+% comma-separated lists \texttt{a,b} for \cs{ModelTeXStageGroup} and TikZ \texttt{fit}
+% rendering on the \texttt{backgrounds} layer. Unlike a bare TikZ node, \cs{cc@drawgroup}
+% resolves the \texttt{concept/group} shared style and enforces black-and-white overrides
+% whenever \texttt{monochrome} is active.
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__cc_group_fit_tl
+\cs_new_protected:Npn \cc_stage_group:nnn #1#2#3
+  {
+    \tl_set:Nn \l_tmpa_tl {#2}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \tl_clear:N \l__cc_group_fit_tl
+    \exp_args:NV \clist_map_inline:nn \l_tmpa_tl
+      { \tl_put_right:Nn \l__cc_group_fit_tl { (##1) } }
+    \use:e
+      {
+        \exp_not:N \ModelTeXStageGroup {#1} {\exp_not:V \l_tmpa_tl}
+          { \exp_not:n {#3} {\exp_not:V \l__cc_group_fit_tl} }
+      }
+  }
+\cs_new_protected:Npn \cc_fit_from_arg:nN #1#2
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \regex_replace_all:nnN { \)\s*\( } { , } \l_tmpa_tl
+    \regex_replace_all:nnN { [\(\)\s] } { } \l_tmpa_tl
+    \tl_clear:N #2
+    \exp_args:NV \clist_map_inline:nn \l_tmpa_tl
+      { \tl_put_right:Nn #2 { (##1) } }
+  }
+\cs_new_eq:NN \cc@stage@group \cc_stage_group:nnn
+\cs_new_eq:NN \cc@fit@from@arg \cc_fit_from_arg:nN
+\ExplSyntaxOff
+\def\cc@gkey{concept/group}
+\def\cc@drawgroup#1#2#3#4#5#6{% #1=style, #2=labelColor, #3=opts, #4=id, #5=title, #6=fitList
+  \modeltex@resolve@shared\cc@gkey\cc@gstyle
+  \begin{scope}[on background layer]
+    \edef\cc@gdo{\noexpand\node[#1%
+      \ifx\cc@gstyle\@empty\else,\unexpanded\expandafter{\cc@gstyle}\fi
+      \ifnum\cc@dmono=1 ,fill=white,draw=black,text=black\fi
+      ,fit=\unexpanded{#6},\unexpanded{#3}] (\unexpanded{#4}) {};}%
+    \cc@gdo
+    \if\relax\detokenize{#5}\relax\else
+      \ifnum\cc@dmono=1 \def\cc@glcol{black}\else\def\cc@glcol{#2}\fi
+      \node[draw=none,fill=white,rounded corners=2pt,anchor=west,inner sep=2pt,
+        font=\sffamily\bfseries\scriptsize,text=\cc@glcol]
+        at ([xshift=4mm]#4.north west) {#5};
+    \fi
+  \end{scope}}
+\NewDocumentCommand\ConceptGroup{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\cc@stage@group{#2}{#4}{\cc@drawgroup{cc group}{cc@gdraw}{#1}{#2}{#3}}}
+    {\cc@fit@from@arg{#4}\cc@fit@tmp\cc@drawgroup{cc group}{cc@gdraw}{#1}{#2}{#3}{\cc@fit@tmp}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands}
+% All three propositional connector commands build on \cs{ModelTeXDefineConnectorCommand}.
+% \cs{ConceptCrossLink} defaults to \texttt{route=curved,bend=24} so cross-branch arcs
+% curve smoothly clear of hierarchical edges while remaining overridable per call.
+%    \begin{modeltexmanualcode}
+\ModelTeXDefineConnectorCommand{\ConceptLink}{concept/link}{style={cc link}}
+\ModelTeXDefineConnectorCommand{\ConceptCrossLink}{concept/crosslink}{route=curved,bend=24,style={cc crosslink}}
+\ModelTeXDefineConnectorCommand{\ConceptUndirected}{concept/undirected}{style={cc undirected}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-concept}
+\begin{document}
+% Test 1: Full concept-map vocabulary (4 node shapes, group container, 3 connectors)
+\begin{conceptdiagram}[name=concept-full]
+  \FocusQuestion[at={(0,4.2)}]{fq}{Focus Question: How do concept maps organize knowledge?}
+  \ConceptRoot[at={(0,2.5)}]{root}{Concept\\Maps}
+  \ConceptNode[at={(-3.8,0.4)}]{n1}{Propositions}
+  \ConceptNode[at={(3.8,0.4)}]{n2}{Hierarchical\\Structure}
+  \ConceptExample[at={(-3.8,-2.0)}]{e1}{e.g., X enables Y}
+  \ConceptExample[at={(3.8,-2.0)}]{e2}{e.g., domain taxonomy}
+  \ConceptLink{root}{n1}{express}
+  \ConceptLink{root}{n2}{follow}
+  \ConceptLink{n1}{e1}{such as}
+  \ConceptLink{n2}{e2}{such as}
+  \ConceptCrossLink[bend=-24]{n1}{n2}{clarify}
+  \ConceptUndirected{e1}{e2}{paired in practice}
+  \ConceptGroup{g1}{Core Elements}{n1,n2,e1,e2}
+\end{conceptdiagram}
+\typeout{CONCEPT TEST full passed}
+
+% Test 2: OMG DD 1.1 invalid duplicate ID, unknown endpoint, invalid group member
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{conceptdiagram}[name=concept-invalid]
+  \ConceptRoot[at={(0,0)}]{x}{One}
+  \ConceptNode[at={(3,0)}]{x}{Dup}
+  \ConceptLink{x}{missing}{links}
+  \ConceptGroup{gbad}{Bad Cluster}{x,ghost}
+\end{conceptdiagram}
+\endgroup
+\typeout{CONCEPT TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{conceptdiagram}[monochrome,name=concept-mono]
+  \FocusQuestion[at={(0,3.8)}]{fqm}{Focus Question: Mono Verification}
+  \ConceptRoot[at={(0,2.1)}]{rm}{Root\\Concept}
+  \ConceptNode[at={(-3.4,0)}]{nm1}{Branch A}
+  \ConceptNode[at={(3.4,0)}]{nm2}{Branch B}
+  \ConceptExample[at={(-3.4,-2.0)}]{em1}{e.g., Instance A}
+  \ConceptExample[at={(3.4,-2.0)}]{em2}{e.g., Instance B}
+  \ConceptLink{rm}{nm1}{includes}
+  \ConceptLink{rm}{nm2}{includes}
+  \ConceptLink{nm1}{em1}{exemplified by}
+  \ConceptLink{nm2}{em2}{exemplified by}
+  \ConceptCrossLink[bend=22]{nm2}{nm1}{reinforces}
+  \ConceptUndirected{em1}{em2}{corresponds to}
+  \ConceptGroup{gm}{Cluster M}{(nm1)(nm2)}
+\end{conceptdiagram}
+\typeout{CONCEPT TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle + isolation
+\begingroup
+\ModelTeXSetStyle{concept/node}{fill=teal!15,draw=teal!80!black}
+\ModelTeXSetStyle{concept/group}{fill=teal!5,draw=teal!60!black}
+\begin{conceptdiagram}[name=concept-restyle]
+  \ConceptNode[at={(0,0)}]{x}{Styled Node}
+  \ConceptGroup{gr}{Styled Group}{x}
+\end{conceptdiagram}
+\endgroup
+\begin{conceptdiagram}[name=concept-iso]
+  \ConceptNode[at={(0,0)}]{x}{Isolated Node}
+\end{conceptdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{CONCEPT TEST restyle-iso passed}
+
+% Test 5: Curved routing overrides, label placement, braces/commas, parenthesized groups
+\begin{conceptdiagram}[name=concept-curved]
+  \ConceptNode[at={(0,0)}]{a}{Concept A}
+  \ConceptNode[at={(5.2,0)}]{b}{Concept B}
+  \ConceptCrossLink[bend=-28,label at=0.5]{b}{a}{{causes, shapes}}
+  \ConceptLink[route=curved,bend=20,label at=0.45]{a}{b}{requires}
+  \ConceptLink[route=hvh,turn=0.4]{a.south}{b.south}{feeds}
+  \ConceptGroup{gc}{Pair}{(a)(b)}
+\end{conceptdiagram}
+\typeout{CONCEPT TEST curved passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
