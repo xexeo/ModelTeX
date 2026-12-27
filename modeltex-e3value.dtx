@@ -1,0 +1,274 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-e3value}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+\DocInput{modeltex-e3value.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-e3value} Package\\
+%   \large Gordijn and Akkermans $e^3$-value Business Value Networks for \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-e3value} package implements Jaap Gordijn and Hans
+% Akkermans' $e^3$-value business value network ontology in \LaTeX{} using
+% TikZ and \textsf{modeltex-base}. It provides Actors, stacked Market
+% Segments, Value Activities, Value Interfaces with directional Value Ports,
+% Value Exchanges, Consumer Needs (start stimuli), Boundary Elements (end
+% stimuli), internal Dependency Paths, and a print-ready \texttt{monochrome}
+% option.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% The $e^3$-value methodology (Gordijn and Akkermans, 2001, 2003) models how
+% economically independent actors create, distribute, and consume objects of
+% economic value in multi-actor business networks. Every exchange obeys
+% economic reciprocity via paired Value Interfaces, while internal
+% dependency paths trace how a Consumer Need propagates across the network.
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-e3value}
+% \usepackage[monochrome]{modeltex-e3value}
+% \end{verbatim}
+%
+% \section{User Commands}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{e3value\}[tikz opts] ... \textbackslash end\{e3value\}}
+%   \item \texttt{\textbackslash EThreeActor[at=(x,y), width=3.2cm, height=2.2cm, fit=...]\{id\}\{Name\}}: Economic Actor box.
+%   \item \texttt{\textbackslash EThreeMarket[at=(x,y), width=3.2cm, height=2.2cm, fit=...]\{id\}\{Name\}}: Stacked Market Segment box.
+%   \item \texttt{\textbackslash EThreeActivity[at=(x,y), width=2.4cm, height=1.1cm]\{id\}\{Name\}}: Rounded Value Activity inside an Actor.
+%   \item \texttt{\textbackslash EThreeInterface[at=(x,y), orient=v,h]\{id\}}: Value Interface pill exposing ports \texttt{(id-1)} and \texttt{(id-2)}.
+%   \item \texttt{\textbackslash EThreeExchange[route=straight,bendleft,bendright, bend=16, pos=0.5, swap, money=false]\{from\}\{to\}\{Value Object\}}: Directed Value Exchange between ports.
+%   \item \texttt{\textbackslash EThreeNeed[at=(x,y)]\{id\}\{Label\}} and \texttt{\textbackslash EThreeEnd[at=(x,y)]\{id\}}: Consumer Need (filled circle) and Boundary Element (bullseye).
+%   \item \texttt{\textbackslash EThreeDep\{from\}\{to\}}: Internal dashed dependency path.
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-e3value}[2026/12/27 v0.1.0 ModelTeX Gordijn and Akkermans e3-value]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\pgfdeclarelayer{e3outer}
+\pgfsetlayers{e3outer,background,main}
+
+\newif\ifeval@monochrome
+\eval@monochromefalse
+\DeclareOption{monochrome}{\eval@monochrometrue}
+\ProcessOptions\relax
+
+% Color palette
+\definecolor{e3ActorFill}{HTML}{FEFCE8}
+\definecolor{e3ActorBorder}{HTML}{B45309}
+\definecolor{e3MarketFill}{HTML}{F0FDFA}
+\definecolor{e3MarketBack}{HTML}{CCFBF1}
+\definecolor{e3MarketBorder}{HTML}{065F46}
+\definecolor{e3ActFill}{HTML}{FFFFFF}
+\definecolor{e3ActBorder}{HTML}{1D4ED8}
+\definecolor{e3IntFill}{HTML}{DCFCE7}
+\definecolor{e3IntBorder}{HTML}{15803D}
+\definecolor{e3ExLine}{HTML}{1E293B}
+\definecolor{e3MoneyLine}{HTML}{065F46}
+\definecolor{e3DepLine}{HTML}{64748B}
+\definecolor{e3Ink}{HTML}{0F172A}
+
+\ifeval@monochrome
+  \definecolor{e3ActorFill}{HTML}{FFFFFF}
+  \definecolor{e3ActorBorder}{HTML}{000000}
+  \definecolor{e3MarketFill}{HTML}{FFFFFF}
+  \definecolor{e3MarketBack}{HTML}{E5E7EB}
+  \definecolor{e3MarketBorder}{HTML}{000000}
+  \definecolor{e3ActFill}{HTML}{FFFFFF}
+  \definecolor{e3ActBorder}{HTML}{000000}
+  \definecolor{e3IntFill}{HTML}{FFFFFF}
+  \definecolor{e3IntBorder}{HTML}{000000}
+  \definecolor{e3ExLine}{HTML}{000000}
+  \definecolor{e3MoneyLine}{HTML}{000000}
+  \definecolor{e3DepLine}{HTML}{000000}
+  \definecolor{e3Ink}{HTML}{000000}
+\fi
+
+\pgfkeys{
+  /e3/node/.is family, /e3/node,
+  at/.store in=\eval@at,
+  at={(0,0)},
+  width/.store in=\eval@w,
+  width=3.2cm,
+  height/.store in=\eval@h,
+  height=2.2cm,
+  orient/.store in=\eval@orient,
+  orient=v,
+  fit/.store in=\eval@fit,
+  fit={},
+  extra/.store in=\eval@extra,
+  extra={}
+}
+
+\newif\ifeval@swap
+\newif\ifeval@money
+\pgfkeys{
+  /e3/link/.is family, /e3/link,
+  route/.store in=\eval@route,
+  route=straight,
+  bend/.store in=\eval@bend,
+  bend=16,
+  pos/.store in=\eval@pos,
+  pos=0.5,
+  swap/.is if=eval@swap,
+  swap=false,
+  money/.is if=eval@money,
+  money=false,
+  extra/.store in=\eval@lextra,
+  extra={}
+}
+
+\tikzset{
+  e3 ex/.style={draw=e3ExLine, line width=1pt, -{Stealth[length=4.8pt]}},
+  e3 money/.style={draw=e3MoneyLine, line width=1.1pt, -{Stealth[length=4.8pt]}}
+}
+
+\newcommand{\EThreeActor}[3][]{% #1=opts, #2=id, #3=Name
+  \pgfkeys{/e3/node, at={(0,0)}, width=3.2cm, height=2.2cm, fit={}, extra={}}%
+  \pgfkeys{/e3/node, #1}%
+  \ifx\eval@fit\@empty
+    \ModelTeXPlaceCoordinate{\eval@at}{e3@pos@#2}%
+    \begin{pgfonlayer}{e3outer}
+      \node[rectangle, draw=e3ActorBorder, fill=e3ActorFill, line width=1.1pt,
+        minimum width=\eval@w, minimum height=\eval@h, inner sep=6pt] (#2) at (e3@pos@#2) {};
+      \node[anchor=north, font=\sffamily\footnotesize\bfseries, text=e3ActorBorder, inner sep=4pt] (#2-title) at (#2.north) {#3};
+    \end{pgfonlayer}
+  \else
+    \begin{pgfonlayer}{e3outer}
+      \edef\eval@acmd{\noexpand\node[rectangle, draw=e3ActorBorder, fill=e3ActorFill, line width=1.1pt, inner xsep=14pt, inner ysep=20pt, fit=\eval@fit, \eval@extra] (#2) {};}%
+      \eval@acmd
+      \node[anchor=north, font=\sffamily\footnotesize\bfseries, text=e3ActorBorder, inner sep=4pt] (#2-title) at (#2.north) {#3};
+    \end{pgfonlayer}
+  \fi
+}
+
+\newcommand{\EThreeMarket}[3][]{% #1=opts, #2=id, #3=Name
+  \pgfkeys{/e3/node, at={(0,0)}, width=3.2cm, height=2.2cm, fit={}, extra={}}%
+  \pgfkeys{/e3/node, #1}%
+  \ModelTeXPlaceCoordinate{\eval@at}{e3@pos@#2}%
+  \begin{pgfonlayer}{e3outer}
+    % Stacked back-sheets for Market Segment
+    \node[rectangle, draw=e3MarketBorder, fill=e3MarketBack, line width=0.85pt,
+      minimum width=\eval@w, minimum height=\eval@h] at ([xshift=6pt, yshift=6pt]e3@pos@#2) {};
+    \node[rectangle, draw=e3MarketBorder, fill=e3MarketBack, line width=0.85pt,
+      minimum width=\eval@w, minimum height=\eval@h] at ([xshift=3pt, yshift=3pt]e3@pos@#2) {};
+    \node[rectangle, draw=e3MarketBorder, fill=e3MarketFill, line width=1.1pt,
+      minimum width=\eval@w, minimum height=\eval@h, inner sep=6pt] (#2) at (e3@pos@#2) {};
+    \node[anchor=north, font=\sffamily\footnotesize\bfseries, text=e3MarketBorder, inner sep=4pt] (#2-title) at (#2.north) {#3};
+  \end{pgfonlayer}
+}
+
+\newcommand{\EThreeActivity}[3][]{% #1=opts, #2=id, #3=Name
+  \pgfkeys{/e3/node, at={(0,0)}, width=2.3cm, height=1.0cm, extra={}}%
+  \pgfkeys{/e3/node, #1}%
+  \ModelTeXPlaceCoordinate{\eval@at}{e3@pos@#2}%
+  \begin{pgfonlayer}{background}
+    \node[rectangle, rounded corners=7pt, draw=e3ActBorder, fill=e3ActFill, line width=0.95pt,
+      minimum width=\eval@w, minimum height=\eval@h, align=center,
+      font=\sffamily\scriptsize\bfseries, text=e3Ink, inner sep=4pt] (#2) at (e3@pos@#2) {#3};
+  \end{pgfonlayer}
+}
+
+\newcommand{\EThreeInterface}[2][]{% #1=opts (at=, orient=v/h), #2=id
+  \pgfkeys{/e3/node, at={(0,0)}, orient=v}%
+  \pgfkeys{/e3/node, #1}%
+  \ModelTeXPlaceCoordinate{\eval@at}{e3@pos@#2}%
+  \def\eval@o@h{h}%
+  \ifx\eval@orient\eval@o@h
+    \node[rectangle, rounded corners=4pt, draw=e3IntBorder, fill=e3IntFill, line width=0.9pt,
+      minimum width=0.92cm, minimum height=0.34cm, inner sep=0pt] (#2) at (e3@pos@#2) {};
+    \node[circle, fill=e3IntBorder, minimum size=3.5pt, inner sep=0pt] (#2-1) at ([xshift=-0.22cm]#2.center) {};
+    \node[circle, fill=e3IntBorder, minimum size=3.5pt, inner sep=0pt] (#2-2) at ([xshift=0.22cm]#2.center) {};
+  \else
+    \node[rectangle, rounded corners=4pt, draw=e3IntBorder, fill=e3IntFill, line width=0.9pt,
+      minimum width=0.34cm, minimum height=0.92cm, inner sep=0pt] (#2) at (e3@pos@#2) {};
+    \node[circle, fill=e3IntBorder, minimum size=3.5pt, inner sep=0pt] (#2-1) at ([yshift=0.22cm]#2.center) {};
+    \node[circle, fill=e3IntBorder, minimum size=3.5pt, inner sep=0pt] (#2-2) at ([yshift=-0.22cm]#2.center) {};
+  \fi
+}
+
+\newcommand{\EThreeNeed}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/e3/node, at={(0,0)}}%
+  \pgfkeys{/e3/node, #1}%
+  \ModelTeXPlaceCoordinate{\eval@at}{e3@pos@#2}%
+  \node[circle, fill=e3Ink, minimum size=7pt, inner sep=0pt] (#2) at (e3@pos@#2) {};
+  \def\eval@lbl{#3}%
+  \ifx\eval@lbl\@empty\else
+    \node[below=2pt of #2, font=\sffamily\tiny\itshape, text=e3Ink, align=center] (#2-lbl) {#3};
+  \fi
+}
+
+\newcommand{\EThreeEnd}[2][]{% #1=opts, #2=id
+  \pgfkeys{/e3/node, at={(0,0)}}%
+  \pgfkeys{/e3/node, #1}%
+  \ModelTeXPlaceCoordinate{\eval@at}{e3@pos@#2}%
+  \node[circle, draw=e3Ink, fill=white, line width=0.9pt, minimum size=10pt, inner sep=0pt] (#2) at (e3@pos@#2) {};
+  \node[circle, fill=e3Ink, minimum size=4.5pt, inner sep=0pt] at (#2.center) {};
+}
+
+\newcommand{\EThreeDep}[2]{% #1=from, #2=to
+  \draw[e3DepLine, dashed, line width=0.8pt] (#1) -- (#2);
+}
+
+\newcommand{\EThreeExchange}[4][]{% #1=opts, #2=from-port, #3=to-port, #4=Value Object
+  \pgfkeys{/e3/link, route=straight, bend=16, pos=0.5, swap=false, money=false, extra={}}%
+  \pgfkeys{/e3/link, #1}%
+  \ifeval@swap\def\eval@side{below}\else\def\eval@side{above}\fi
+  \ifeval@money\def\eval@st{e3 money}\else\def\eval@st{e3 ex}\fi
+  \def\eval@r@bl{bendleft}\def\eval@r@br{bendright}%
+  \def\eval@lbl{#4}%
+  \ifx\eval@route\eval@r@bl
+    \draw[\eval@st, \eval@lextra] (#2) to[bend left=\eval@bend]
+      node[pos=\eval@pos, \eval@side=1.5pt, font=\sffamily\tiny\bfseries, text=e3Ink, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] {\eval@lbl} (#3);
+  \else\ifx\eval@route\eval@r@br
+    \draw[\eval@st, \eval@lextra] (#2) to[bend right=\eval@bend]
+      node[pos=\eval@pos, \eval@side=1.5pt, font=\sffamily\tiny\bfseries, text=e3Ink, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] {\eval@lbl} (#3);
+  \else
+    \draw[\eval@st, \eval@lextra] (#2) --
+      node[pos=\eval@pos, \eval@side=1.5pt, font=\sffamily\tiny\bfseries, text=e3Ink, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] {\eval@lbl} (#3);
+  \fi\fi
+}
+
+\newenvironment{e3value}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{macrocode}
+%
+% \Finale
+\endinput
