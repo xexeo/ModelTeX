@@ -50,45 +50,37 @@ O [ModelTeX-dimensional v0.1.0](https://xexeo.github.io/ModelTeX-dimensional/pt/
 - OMG. *Common Warehouse Metamodel* (CWM) 1.1.
 - Linstedt, D.; Olschimke, M. (2015). *Building a Scalable Data Warehouse with Data Vault 2.0* (para delimitar o escopo).
 
-## Em seguida (itens 8 a 14)
+## Em seguida (itens 8 a 14 — concluídos)
 
-Incluídos por escolha expressa do autor (2026-12-21); vêm antes do backlog priorizado. A pedido do autor, estão ordenados do mais simples para o mais complexo, por estimativa (número de notações e de símbolos, dificuldade de layout e tamanho da norma), sem medição. `modeltex-dimensional` foi reservado primeiro por escolha expressa do autor. Itens marcados "a conferir" não tiveram a referência verificada na web.
+Todos os itens 12–14 foram concluídos e publicados em v0.1.0:
+- ~~12. `modeltex-ifml`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX-ifml/
+- ~~13. `modeltex-navigation`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX-navigation/
+- ~~14. `modeltex-uaf`~~ (v0.1.0) — https://xexeo.github.io/ModelTeX-uaf/
 
-12. `modeltex-ifml` — OMG IFML 1.0 (https://www.omg.org/spec/IFML/1.0): contêineres e componentes de interface, eventos, ações e fluxos de navegação e dados. Primeiro incremento e exemplo de aceitação (busca, seleção e detalhe com parâmetros) no README do repositório `ModelTeX-ifml`, que já existe sem implementação (também listado no [TODO.md](TODO.md)). Inclui um perfil **WebML**, notação em que o IFML se inspirou (Ceri, Brambilla e Fraternali, *The history of WebML*).
-13. `modeltex-navigation` — Mapas de site e ligação entre telas, um perfil por notação: fluxo de diálogo (Engenharia de Informação; documentado no CA Gen); diagramas de transição de Wasserman (1985, https://www.researchgate.net/publication/3188749_Extending_State_Transition_Diagrams_for_the_Specification_of_Human-Computer_Interaction); Dialog Flow Notation (Book e Gruhn, a conferir, https://doi.org/10.1007/978-3-540-27834-4_57); OOHDM (Schwabe e Rossi); UWE (Koch, https://www.pst.ifi.lmu.de/~kochn/JWE-final.pdf); mapa do site (Garrett, *Visual Vocabulary*, a conferir); mapa de navegação (Constantine e Lockwood, a conferir).
-14. `modeltex-uaf` — Arquitetura de defesa e de sistemas de sistemas: OMG Unified Architecture Framework (versão a conferir em omg.org), com relação a DoDAF 2.02 (inclui a visão OV-1) e NAF v4. Avaliar reaproveitamento de `modeltex-sysml`.
+## Backlog priorizado (itens 16 a 35 — concluídos)
 
-## Backlog priorizado
+Todos os itens 16–35 do backlog priorizado foram concluídos, verificados em pdfLaTeX e LuaLaTeX, inspecionados visualmente e publicados no catálogo (98/98 lançados):
 
-### Confiabilidade, risco e arquitetura (itens 15 a 18)
-
-| Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
-|---:|---|:---:|:---:|:---:|---|---|
-| 16 | `modeltex-rbd` | B | M | ? | IEC 61078 | Reliability tools; coordinate with RAAML |
-| 18 | `modeltex-aadl` | B | M | ? | SAE AS5506 series | OSATE |
-
-### Candidatos levantados em 2026-12-21 (itens 19 a 35)
-
-Triagem por lacuna no catálogo (busca por palavras-chave nos `.dtx`). Uso em livros, uso em aula e acesso ainda não foram avaliados; as referências são pontos de partida e precisam ser confirmadas. Os itens 19 a 23 são de prioridade alta sugerida; os demais, média.
-
-| Ordem | Pacote candidato | Livros | Aula | Acesso | Referência primária | Ferramenta / observação |
-|---:|---|:---:|:---:|:---:|---|---|
-| 19 | `modeltex-usecasemap` | ? | ? | ? | ITU-T Z.151 (parte UCM) | Avaliar como perfil de goals, que cobre GRL |
-| 20 | `modeltex-stpa` | ? | ? | ? | Leveson & Thomas, *STPA Handbook* | Estrutura de controle |
-| 21 | `modeltex-ishikawa` | ? | ? | ? | Ishikawa; ferramentas da qualidade | Causa e efeito |
-| 22 | `modeltex-datastructures` | ? | ? | ? | Cormen et al. | Listas, hash, ponteiros; complementa trees |
-| 23 | `modeltex-pipeline` | ? | ? | ? | Hennessy & Patterson | Pipeline e caminho de dados |
-| 24 | `modeltex-expressg` | ? | ? | ? | ISO 10303-11 | Comparar com expressg (CTAN) |
-| 25 | `modeltex-yang` | ? | ? | ? | RFC 8340 | Árvores de módulos YANG |
-| 26 | `modeltex-iec61499` | ? | ? | ? | IEC 61499 | Blocos funcionais distribuídos |
-| 27 | `modeltex-kinematic` | ? | ? | ? | ISO 3952 | Diagramas cinemáticos |
-| 28 | `modeltex-ffbd` | ? | ? | ? | NASA Systems Engineering Handbook | FFBD e N²; N² talvez em tables |
-| 29 | `modeltex-contextmap` | ? | ? | ? | Evans, *Domain-Driven Design* | Comparar com c4 |
-| 30 | `modeltex-timedautomata` | ? | ? | ? | Alur & Dill; UPPAAL | Perfil de automata |
-| 32 | `modeltex-taskmodels` | ? | ? | ? | ConcurTaskTrees; W3C MBUI | Interação humano-computador |
-| 33 | `modeltex-fram` | ? | ? | ? | Hollnagel, FRAM | Nicho: segurança |
-| 34 | `modeltex-demo` | ? | ? | ? | Dietz, *Enterprise Ontology* | Nicho: ontologia empresarial |
-| 35 | `modeltex-e3value` | ? | ? | ? | Gordijn & Akkermans | Nicho: redes de valor |
+| Ordem | Pacote | Versão | Site |
+|---:|---|---|---|
+| 16 | `modeltex-rbd` | v0.1.0 | https://xexeo.github.io/ModelTeX-rbd/ |
+| 18 | `modeltex-aadl` | v0.1.0 | https://xexeo.github.io/ModelTeX-aadl/ |
+| 19 | `modeltex-usecasemap` | v0.1.0 | https://xexeo.github.io/ModelTeX-usecasemap/ |
+| 20 | `modeltex-stpa` | v0.1.0 | https://xexeo.github.io/ModelTeX-stpa/ |
+| 21 | `modeltex-ishikawa` | v0.1.0 | https://xexeo.github.io/ModelTeX-ishikawa/ |
+| 22 | `modeltex-datastructures` | v0.1.0 | https://xexeo.github.io/ModelTeX-datastructures/ |
+| 23 | `modeltex-pipeline` | v0.1.0 | https://xexeo.github.io/ModelTeX-pipeline/ |
+| 24 | `modeltex-expressg` | v0.1.0 | https://xexeo.github.io/ModelTeX-expressg/ |
+| 25 | `modeltex-yang` | v0.1.0 | https://xexeo.github.io/ModelTeX-yang/ |
+| 26 | `modeltex-iec61499` | v0.1.0 | https://xexeo.github.io/ModelTeX-iec61499/ |
+| 27 | `modeltex-kinematic` | v0.1.0 | https://xexeo.github.io/ModelTeX-kinematic/ |
+| 28 | `modeltex-ffbd` | v0.1.0 | https://xexeo.github.io/ModelTeX-ffbd/ |
+| 29 | `modeltex-contextmap` | v0.1.0 | https://xexeo.github.io/ModelTeX-contextmap/ |
+| 30 | `modeltex-timedautomata` | v0.1.0 | https://xexeo.github.io/ModelTeX-timedautomata/ |
+| 32 | `modeltex-taskmodels` | v0.1.0 | https://xexeo.github.io/ModelTeX-taskmodels/ |
+| 33 | `modeltex-fram` | v0.1.0 | https://xexeo.github.io/ModelTeX-fram/ |
+| 34 | `modeltex-demo` | v0.1.0 | https://xexeo.github.io/ModelTeX-demo/ |
+| 35 | `modeltex-e3value` | v0.1.0 | https://xexeo.github.io/ModelTeX-e3value/ |
 
 ## Escopo e dependências
 
