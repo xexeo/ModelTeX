@@ -1,0 +1,21 @@
+\begin{mscdiagram}[title=ConcurrentDispatch]
+  \MSCInstance{cli}{Client}
+  \MSCInstance{rtr}{Router}
+  \MSCInstance{wrk}{Worker}
+  \MSCMessage{cli}{rtr}{OpenStream}
+  \MSCCoregionStart{rtr}
+  \MSCMessage{cli}{rtr}{ChunkA}
+  \MSCMessage{wrk}{rtr}{ReadyAck}
+  \MSCCoregionEnd{rtr}
+  \begin{MSCInline}[guard=cached]{alt}{cli}{wrk}
+    \MSCMessage{rtr}{cli}{CachedReply}
+  \MSCDivider{miss}
+    \MSCMessage[drop=1]{rtr}{wrk}{DispatchJob}
+    \begin{MSCInline}[guard=trace]{opt}{rtr}{wrk}
+      \MSCAction{wrk}{process()}
+    \end{MSCInline}
+    \MSCMessage{wrk}{cli}{StreamResult}
+  \end{MSCInline}
+  \MSCStop{wrk}
+  \MSCMessage{rtr}{cli}{CloseStream}
+\end{mscdiagram}

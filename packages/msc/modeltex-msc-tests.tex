@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-msc}
+\ExplSyntaxOn
+\msg_new:nnn {msc-test} {failed} {#1}
+\NewDocumentCommand \MSCTestPosition {m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.02pt}
+      {\msg_fatal:nnn {msc-test}{failed}{Unexpected~x~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \MSCTestExpectedErrors {}
+  {
+    \msg_redirect_module:nnn {modeltex-msc} {error} {warning}
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{mscdiagram}[title=FullZ120]
+  \MSCInstance{u}{User}
+  \MSCInstance{s}{Switch}
+  \MSCInstance{db}{Database}
+  \MSCMessage{left}{u}{Dial}
+  \MSCTimerSet[side=left,duration=4s]{u}{T1}
+  \MSCMessage{u}{s}{Setup}
+  \MSCMessage[dashed]{s}{s}{validate()}
+  \MSCCoregionStart{s}
+  \MSCMessage{u}{s}{Info1}
+  \MSCMessage{db}{s}{CacheReady}
+  \MSCCoregionEnd{s}
+  \MSCTimerReset{u}{T1}
+  \MSCCondition{u,s,db}{Active}
+  \begin{MSCInline}[guard=ok]{alt}{s}{db}
+    \MSCAction{db}{query()}
+    \MSCMessage[drop=1]{s}{db}{Commit}
+  \MSCDivider{fail}
+    \MSCMessage{s}{u}{Reject}
+  \end{MSCInline}
+  \MSCTimerSet[side=right]{db}{T2}
+  \MSCTimerTimeout{db}{T2}
+  \MSCStop{db}
+  \MSCMessage{s}{right}{TraceOut}
+\end{mscdiagram}
+\typeout{MSC TEST full passed}
+
+\begingroup
+\MSCTestExpectedErrors
+\begin{mscdiagram}[title=InvalidSpec]
+  \MSCInstance{a}{Alpha}
+  \MSCInstance{a}{Duplicate}
+  \MSCMessage{a}{ghost}{Lost}
+  \MSCCondition{a,nobody}{BadCond}
+  \begin{MSCInline}{opt}{a}{missing}
+    \MSCStep
+  \end{MSCInline}
+  \MSCCoregionStart{a}
+\end{mscdiagram}
+\endgroup
+\typeout{MSC TEST invalid passed}
+
+\diagramfit{\input{modeltex-msc-monochrome.tex}}\par
+\typeout{MSC TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{msc/instance}{fill=teal!12,draw=teal!80!black}
+\ModelTeXSetStyle{msc/condition}{fill=teal!8,draw=teal!80!black}
+\ModelTeXSetStyle{msc/message}{draw=teal!80!black}
+\begin{mscdiagram}[title=StyledGeom,step=8mm]
+  \MSCInstance[x=1.5cm]{a}{NodeA}
+  \MSCInstance[x=6.0cm]{b}{NodeB}
+  \MSCMessage{a}{b}{Hello}
+  \MSCCondition{a,b}{Synced}
+  \MSCTestPosition{msc@inst@a}{1.5cm}
+  \MSCTestPosition{msc@inst@b}{6.0cm}
+\end{mscdiagram}
+\endgroup
+\begin{mscdiagram}[title=UnstyledIso]
+  \MSCInstance{a}{CleanA}
+  \MSCInstance{b}{CleanB}
+  \MSCMessage{a}{b}{CleanMsg}
+\end{mscdiagram}
+\begin{tikzpicture}
+  \node[draw] (a) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{MSC TEST restyle-iso passed}
+
+\diagramfit{\input{modeltex-msc-minimal.tex}}\par
+\diagramfit{\input{modeltex-msc-handshake.tex}}\par
+\diagramfit{\input{modeltex-msc-inline.tex}}\par
+\diagramfit{\input{modeltex-msc-monochrome.tex}}\par
+\typeout{MSC TEST examples-dual passed}
+\end{document}
