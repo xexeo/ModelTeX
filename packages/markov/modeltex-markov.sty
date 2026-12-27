@@ -1,0 +1,279 @@
+%%
+%% This is file `modeltex-markov.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-markov.dtx  (with options: `package')
+%% 
+%% This is a generated file from modeltex-markov.dtx.
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o
+%% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%% 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-markov}[2026/12/26 v0.1.0 Markov Chains, HMM, MDP & POMDP for ModelTeX]
+\RequirePackage{modeltex-base}[2026/12/26]
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\definecolor{mk@ink}{HTML}{0F172A}
+\definecolor{mk@edge}{HTML}{334155}
+\definecolor{mk@state}{HTML}{2563EB}
+\definecolor{mk@fail}{HTML}{DC2626}
+\definecolor{mk@hidden}{HTML}{7C3AED}
+\definecolor{mk@obs}{HTML}{0F766E}
+\definecolor{mk@act}{HTML}{D97706}
+\definecolor{mk@rew}{HTML}{059669}
+\definecolor{mk@titledraw}{HTML}{CBD5E1}
+\definecolor{mk@titlefill}{HTML}{F8FAFC}
+
+\def\mk@dmono{0}
+\def\mk@apply@mono{\def\mk@dmono{1}}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \mk_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\mk@apply@mono} }
+\cs_new_eq:NN \mk@sync@mono \mk_sync_mono:
+\ModelTeXDeclareDiagramKind{markov/chain}{%
+  \bool_if:NT \l__modeltex_monochrome_bool {\mk@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareStyle{mk/state}{}
+\ModelTeXDeclareStyle{mk/trans}{}
+\ModelTeXDeclareStyle{mk/emit}{}
+\tikzset{
+  mk title/.style={
+    draw=mk@titledraw,fill=mk@titlefill,text=mk@ink,rounded corners=3pt,
+    line width=0.75pt,inner xsep=6pt,inner ysep=2.5pt,
+    font=\sffamily\bfseries\footnotesize
+  },
+  mk arrow/.style={
+    line width=1.05pt,draw=mk@edge,-{Stealth[length=2.4mm,width=1.8mm]}
+  },
+  mk emit/.style={
+    line width=0.95pt,draw=mk@obs,dashed,-{Stealth[length=2.2mm,width=1.6mm]}
+  },
+  mk elbl/.style={
+    font=\sffamily\scriptsize,text=mk@ink,
+    fill=white,fill opacity=0.9,text opacity=1,inner sep=1.5pt,rounded corners=1.5pt
+  }
+}
+
+\def\mk@dname{}\def\mk@dtitle{}\def\mk@drest{}
+\pgfqkeys{/mk/diagram}{
+  name/.store in=\mk@dname,
+  title/.store in=\mk@dtitle,
+  monochrome/.code={\mk@apply@mono},
+  .unknown/.code={\modeltex@appendopt\mk@drest{#1}}}
+\def\mk@begin@env#1{%
+  \begingroup
+  \def\mk@dname{}\def\mk@dtitle{}\def\mk@dmono{0}\def\mk@drest{}%
+  \pgfqkeys{/mk/diagram}{#1}%
+  \edef\mk@mtargs{kind=markov/chain%
+    \ifx\mk@dname\@empty\else,name=\mk@dname\fi
+    \ifnum\mk@dmono=1 ,monochrome\fi
+    \ifx\mk@drest\@empty\else\unexpanded\expandafter{\mk@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\mk@mtargs]}
+\def\mk@end@env{%
+  \ifx\mk@dtitle\@empty\else
+    \edef\mk@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\mk@draw@title{\unexpanded\expandafter{\mk@dtitle}}}}%
+    \mk@mktitle
+  \fi
+  \endmodeltexdiagram\endgroup}
+\def\mk@draw@title#1{%
+  \mk@sync@mono
+  \ifnum\mk@dmono=1\relax
+    \node[mk title,anchor=south,yshift=9pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[mk title,anchor=south,yshift=9pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{markovchain}{O{}}
+  {\mk@begin@env{#1}}
+  {\mk@end@env}
+\def\mk@sat{(0,0)}\def\mk@sinit{0}\def\mk@sabs{0}\def\mk@sfail{0}\def\mk@shid{0}\def\mk@sbel{0}
+\def\mk@scol{}\def\mk@sfill{}\def\mk@ssz{1.15cm}
+\pgfqkeys{/mk/state}{
+  at/.store in=\mk@sat,
+  initial/.code={\def\mk@sinit{1}},
+  absorbing/.code={\def\mk@sabs{1}},
+  failed/.code={\def\mk@sfail{1}},
+  hidden/.code={\def\mk@shid{1}},
+  belief/.code={\def\mk@sbel{1}},
+  color/.store in=\mk@scol,
+  fill/.store in=\mk@sfill,
+  size/.store in=\mk@ssz}
+
+\def\mk@draw@state#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \mk@sync@mono
+  \def\mk@sat{(0,0)}\def\mk@sinit{0}\def\mk@sabs{0}\def\mk@sfail{0}\def\mk@shid{0}\def\mk@sbel{0}%
+  \def\mk@scol{}\def\mk@sfill{}\def\mk@ssz{1.15cm}%
+  \pgfqkeys{/mk/state}{#1}%
+  \ifnum\mk@dmono=1\relax
+    \def\mk@dc{black}\def\mk@fc{white}\def\mk@tc{black}%
+  \else
+    \edef\mk@dc{\ifx\mk@scol\@empty
+      \ifnum\mk@sfail=1 mk@fail\else\ifnum\mk@shid=1 mk@hidden\else\ifnum\mk@sbel=1 mk@hidden\else mk@state\fi\fi\fi
+      \else\mk@scol\fi}%
+    \edef\mk@fc{\ifx\mk@sfill\@empty \mk@dc!10\else\mk@sfill\fi}%
+    \def\mk@tc{mk@ink}%
+  \fi
+  \ModelTeXPlaceCoordinate{\mk@sat}{mk@pos}%
+  \edef\mk@extra{\ifnum\mk@sabs=1 ,double,double distance=1.6pt\fi\ifnum\mk@shid=1 ,dashed\fi}%
+  \tikzset{mk@tmps/.style/.expanded={circle,draw=\mk@dc,fill=\mk@fc,line width=1.05pt,
+    minimum size=\mk@ssz,inner sep=2pt,align=center,text=\mk@tc\mk@extra}}%
+  \node[mk@tmps,font=\sffamily\bfseries\footnotesize] (#2) at (mk@pos) {#3};
+  \ifnum\mk@sinit=1\relax
+    \draw[mk arrow,draw=\mk@dc] ($(#2.west)+(-0.65,0)$) -- (#2.west);
+  \fi
+  \endgroup}
+\NewDocumentCommand\MarkovState{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\mk@draw@state{#1}{#2}{#3}}}
+    {\mk@draw@state{#1}{#2}{#3}}}
+
+\def\mk@draw@action#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \mk@sync@mono
+  \def\mk@sat{(0,0)}\def\mk@scol{}\def\mk@sfill{}\def\mk@ssz{0.56cm}%
+  \pgfqkeys{/mk/state}{#1}%
+  \edef\mk@dc{\ifnum\mk@dmono=1 black\else\ifx\mk@scol\@empty mk@act\else\mk@scol\fi\fi}%
+  \edef\mk@fc{\ifnum\mk@dmono=1 black\else\ifx\mk@sfill\@empty mk@act\else\mk@sfill\fi\fi}%
+  \ModelTeXPlaceCoordinate{\mk@sat}{mk@pos}%
+  \node[diamond,draw=\mk@dc,fill=\mk@fc,minimum size=\mk@ssz,inner sep=1pt,
+    font=\sffamily\bfseries\scriptsize,text=white] (#2) at (mk@pos) {#3};
+  \endgroup}
+\NewDocumentCommand\MarkovAction{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\mk@draw@action{#1}{#2}{#3}}}
+    {\mk@draw@action{#1}{#2}{#3}}}
+
+\def\mk@draw@obs#1#2#3{% #1=opts, #2=id, #3=label
+  \begingroup
+  \mk@sync@mono
+  \def\mk@sat{(0,0)}\def\mk@scol{}\def\mk@sfill{}\def\mk@ssz{0.92cm}%
+  \pgfqkeys{/mk/state}{#1}%
+  \edef\mk@dc{\ifnum\mk@dmono=1 black\else\ifx\mk@scol\@empty mk@obs\else\mk@scol\fi\fi}%
+  \edef\mk@fc{\ifnum\mk@dmono=1 white\else\ifx\mk@sfill\@empty mk@obs!12\else\mk@sfill\fi\fi}%
+  \edef\mk@tc{\ifnum\mk@dmono=1 black\else mk@ink\fi}%
+  \ModelTeXPlaceCoordinate{\mk@sat}{mk@pos}%
+  \node[rectangle,rounded corners=3pt,draw=\mk@dc,fill=\mk@fc,line width=1.0pt,
+    minimum width=\mk@ssz,minimum height=0.68cm,inner sep=3pt,align=center,
+    font=\sffamily\bfseries\footnotesize,text=\mk@tc] (#2) at (mk@pos) {#3};
+  \endgroup}
+\NewDocumentCommand\MarkovObs{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\mk@draw@obs{#1}{#2}{#3}}}
+    {\mk@draw@obs{#1}{#2}{#3}}}
+\def\mk@tprob{}\def\mk@trate{}\def\mk@trew{}\def\mk@tact{}\def\mk@tlpos{above}\def\mk@tpos{0.5}
+\def\mk@tcol{}\def\mk@tdash{0}\def\mk@tloop{}\def\mk@trest{}
+\pgfqkeys{/mk/trans}{
+  prob/.store in=\mk@tprob,
+  rate/.store in=\mk@trate,
+  reward/.store in=\mk@trew,
+  action/.store in=\mk@tact,
+  label/.store in=\mk@tprob,
+  label pos/.store in=\mk@tlpos,
+  pos/.store in=\mk@tpos,
+  color/.store in=\mk@tcol,
+  dashed/.code={\def\mk@tdash{1}},
+  loop above/.code={\def\mk@tloop{loop above}\def\mk@tlpos{above}},
+  loop below/.code={\def\mk@tloop{loop below}\def\mk@tlpos{below}},
+  loop left/.code={\def\mk@tloop{loop left}\def\mk@tlpos{left}},
+  loop right/.code={\def\mk@tloop{loop right}\def\mk@tlpos{right}},
+  .unknown/.code={\modeltex@appendopt\mk@trest{#1}}}
+
+\def\mk@draw@trans#1#2#3{% #1=opts, #2=from, #3=to
+  \begingroup
+  \mk@sync@mono
+  \def\mk@tprob{}\def\mk@trate{}\def\mk@trew{}\def\mk@tact{}\def\mk@tlpos{above}\def\mk@tpos{0.5}%
+  \def\mk@tcol{}\def\mk@tdash{0}\def\mk@tloop{}\def\mk@trest{}%
+  \pgfqkeys{/mk/trans}{#1}%
+  \edef\mk@ec{\ifnum\mk@dmono=1 black\else\ifx\mk@tcol\@empty mk@edge\else\mk@tcol\fi\fi}%
+  \edef\mk@tc{\ifnum\mk@dmono=1 black\else mk@ink\fi}%
+  \edef\mk@rc{\ifnum\mk@dmono=1 black\else mk@rew\fi}%
+  \tikzset{mk@tmpe/.style/.expanded={mk arrow,draw=\mk@ec\ifnum\mk@tdash=1 ,dashed\fi}}%
+  \tikzset{mk@tmpp/.style/.expanded={\mk@tloop\unexpanded\expandafter{\mk@trest}}}%
+  \tikzset{mk@tmpl/.style/.expanded={mk elbl,text=\mk@tc,pos=\mk@tpos,\mk@tlpos=2pt}}%
+  \draw[mk@tmpe] (#2) to[mk@tmpp] node[mk@tmpl] {%
+    \ifx\mk@tact\@empty\else\textbf{\mk@tact}: \fi
+    \ifx\mk@tprob\@empty\else\mk@tprob\fi
+    \ifx\mk@trate\@empty\else\mk@trate\fi
+    \ifx\mk@trew\@empty\else\ifx\mk@tprob\@empty\ifx\mk@trate\@empty\else,\space\fi\else,\space\fi{\color{\mk@rc}\textbf{\mk@trew}}\fi} (#3);
+  \endgroup}
+\NewDocumentCommand\MarkovTrans{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\mk@draw@trans{#1}{#2}{#3}}}
+    {\mk@draw@trans{#1}{#2}{#3}}}
+
+\def\mk@draw@emit#1#2#3{% #1=opts, #2=hidden, #3=obs
+  \begingroup
+  \mk@sync@mono
+  \def\mk@tprob{}\def\mk@tlpos{right}\def\mk@tpos{0.5}\def\mk@tcol{}\def\mk@trest{}%
+  \pgfqkeys{/mk/trans}{#1}%
+  \edef\mk@ec{\ifnum\mk@dmono=1 black\else\ifx\mk@tcol\@empty mk@obs\else\mk@tcol\fi\fi}%
+  \edef\mk@tc{\ifnum\mk@dmono=1 black\else mk@obs\fi}%
+  \tikzset{mk@tmpp/.style/.expanded={\unexpanded\expandafter{\mk@trest}}}%
+  \tikzset{mk@tmpl/.style/.expanded={mk elbl,text=\mk@tc,pos=\mk@tpos,\mk@tlpos=2pt}}%
+  \draw[mk emit,draw=\mk@ec] (#2) to[mk@tmpp] node[mk@tmpl] {\mk@tprob} (#3);
+  \endgroup}
+\NewDocumentCommand\MarkovEmit{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\mk@draw@emit{#1}{#2}{#3}}}
+    {\mk@draw@emit{#1}{#2}{#3}}}
+
+\def\mk@bdat{(0,0)}\def\mk@bdstep{2.2}\def\mk@bdst{0,1,2,3}\def\mk@bdbirth{}\def\mk@bddeath{}\def\mk@bdell{0}
+\pgfqkeys{/mk/bd}{
+  at/.store in=\mk@bdat,
+  step/.store in=\mk@bdstep,
+  states/.store in=\mk@bdst,
+  births/.store in=\mk@bdbirth,
+  deaths/.store in=\mk@bddeath,
+  ellipsis/.code={\def\mk@bdell{1}}}
+
+\ExplSyntaxOn
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
+\seq_new:N \l__mk_st_seq
+\seq_new:N \l__mk_b_seq
+\seq_new:N \l__mk_d_seq
+\int_new:N \l__mk_n_int
+\cs_new_protected:Npn \mk_draw_bd:nn #1#2
+  {
+    \group_begin:
+    \mk@sync@mono
+    \def\mk@bdat{(0,0)}\def\mk@bdstep{2.2}\def\mk@bdst{0,1,2,3}\def\mk@bdbirth{}\def\mk@bddeath{}\def\mk@bdell{0}%
+    \pgfqkeys{/mk/bd}{#1}%
+    \seq_set_from_clist:NV \l__mk_st_seq \mk@bdst
+    \seq_set_from_clist:NV \l__mk_b_seq \mk@bdbirth
+    \seq_set_from_clist:NV \l__mk_d_seq \mk@bddeath
+    \int_set:Nn \l__mk_n_int { \seq_count:N \l__mk_st_seq }
+    \ModelTeXBeginShiftedScope{\mk@bdat}
+      \int_step_inline:nn {\l__mk_n_int}
+        {
+          \pgfmathsetmacro{\mk@x}{(##1-1)*\mk@bdstep}
+          \mk@draw@state{at={(\mk@x,0)}}{#2##1}{\seq_item:Nn \l__mk_st_seq {##1}}
+        }
+      \int_step_inline:nn {\l__mk_n_int - 1}
+        {
+          \int_set:Nn \l_tmpa_int {##1 + 1}
+          \edef\mk@u{#2##1}
+          \edef\mk@v{#2\int_use:N \l_tmpa_int}
+          \mk@draw@trans{rate={\seq_item:Nn \l__mk_b_seq {##1}},bend~left=26,label~pos=above}{\mk@u}{\mk@v}
+          \mk@draw@trans{rate={\seq_item:Nn \l__mk_d_seq {##1}},bend~left=26,label~pos=below}{\mk@v}{\mk@u}
+        }
+      \ifnum\mk@bdell=1\relax
+        \pgfmathsetmacro{\mk@ex}{\l__mk_n_int*\mk@bdstep - 0.55*\mk@bdstep}
+        \node[font=\sffamily\bfseries\large] at (\mk@ex,0) {$\cdots$};
+      \fi
+    \ModelTeXEndShiftedScope
+    \group_end:
+  }
+\cs_new_eq:NN \mk@draw@bd \mk_draw_bd:nn
+\ExplSyntaxOff
+\NewDocumentCommand\BirthDeathChain{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\mk@draw@bd{#1}{#2}}}{\mk@draw@bd{#1}{#2}}}
+\endinput
+%%
+%% End of file `modeltex-markov.sty'.
