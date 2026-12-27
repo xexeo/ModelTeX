@@ -10,6 +10,13 @@
   <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-idef/pt/">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* ModelTeX inline example source code */
+    details.mtx-code-box{margin:.65rem 0 0;border:1px solid #CBD5E1;border-radius:8px;background:#F8FAFC;text-align:left}
+    details.mtx-code-box summary{cursor:pointer;padding:.42rem .75rem;font-weight:600;font-size:.86rem;color:#1E3A8A;user-select:none}
+    details.mtx-code-box pre{margin:0;padding:.85rem 1rem;overflow-x:auto;background:#0F172A;color:#E2E8F0;border-radius:0 0 8px 8px;font-size:.78rem;line-height:1.45;white-space:pre}
+    details.mtx-code-box code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:transparent;color:inherit;padding:0}
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -90,24 +97,118 @@
             <span class="pill-tag">IDEF0</span>
             <h3>A0 decomposition &amp; tunneling</h3>
             <figure style="margin:12px 0 0;"><img src="ex-idef0.png" alt="IDEF0 A0 decomposition example" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-idef}
+\begin{document}
+\begin{idefzero}
+  \IdefFunction[at={(0,5.4)},number=A1,color=blue!5]{a1}{Plan \&amp;\\Validate Order}
+  \IdefFunction[at={(5.4,2.7)},number=A2,color=blue!5]{a2}{Produce \&amp;\\Inspect Goods}
+  \IdefFunction[at={(10.8,0)},number=A3,color=blue!5]{a3}{Pack \&amp;\\Ship Order}
+
+  \IdefInput{a1}{Customer\\Order}
+  \IdefControl{a1}{Sales Policy}
+  \IdefMechanism{a1}{Order Clerk}
+
+  \IdefInput[pos=-0.35]{a2}{Raw\\Materials}
+  \IdefControl[tunnel]{a2}{Quality Std.}
+  \IdefMechanism{a2}{Assembly Line}
+
+  \IdefControl[pos=0.85]{a3}{Shipping Rules}
+  \IdefOutput{a3}{Delivered\\Goods}
+  \IdefOutput[pos=-0.35]{a3}{Invoice}
+  \IdefMechanism[tunnel,pos=-0.85]{a3}{Carrier\\Fleet}
+  \IdefCall[pos=0.85]{a3}{ERP\\Billing}
+
+  \IdefFlow[route=hvh,from shift={(0,0.45)},to shift={(0,0.45)},label pos=e]{a1.east}{a2.west}{Work\\Order}
+  \IdefFlow[route=hv,from shift={(0,-0.45)},to shift={(-0.7,0)},label at=0.26,label pos=n]{a1.east}{a3.north}{Dispatch Spec}
+  \IdefFlow[route=hvh,label pos=e]{a2.east}{a3.west}{Finished\\Goods}
+\end{idefzero}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">IDEF3</span>
             <h3>Process flow, junctions &amp; referent</h3>
             <figure style="margin:12px 0 0;"><img src="ex-idef3.png" alt="IDEF3 process flow example" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-idef}
+\begin{document}
+\begin{idefthree}
+  \IdefUob[at={(0,0)},number=1,color=teal!6]{u1}{Receive\\Order}
+  \IdefJunction[at={(3.2,0)},type=and,number=J1]{j1}
+  \IdefUob[at={(6.4,1.5)},number=2,color=teal!6]{u2}{Verify\\Credit}
+  \IdefUob[at={(6.4,-1.5)},number=3,color=teal!6]{u3}{Reserve\\Inventory}
+  \IdefJunction[at={(9.6,0)},type=and,sync,number=J2]{j2}
+  \IdefJunction[at={(11.8,0)},type=xor,number=J3]{j3}
+  \IdefUob[at={(15.0,1.5)},number=4,color=teal!6]{u4}{Pack \&amp; Ship\\Order}
+  \IdefUob[at={(15.0,-1.5)},number=5,color=orange!8]{u5}{Notify\\Rejection}
+  \IdefReferent[at={(6.4,-3.9)},type=OBJECT,number=R1]{r1}{Warehouse Stock\\Record}
+
+  \IdefPrecedence[route=straight]{u1.east}{j1.west}{}
+  \IdefPrecedence[route=straight]{j1.east}{u2.west}{}
+  \IdefPrecedence[route=straight]{j1.east}{u3.west}{}
+  \IdefPrecedence[route=straight]{u2.east}{j2.west}{}
+  \IdefPrecedence[route=straight]{u3.east}{j2.west}{}
+  \IdefPrecedence[route=straight]{j2.east}{j3.west}{}
+  \IdefPrecedence[route=straight,label pos=nw,label at=0.52]{j3.east}{u4.west}{approved}
+  \IdefPrecedence[route=straight,label pos=sw,label at=0.52]{j3.east}{u5.west}{rejected}
+  \IdefRelational[route=straight,label pos=e]{u2.south}{u3.north}{checks}
+  \IdefRelational[route=straight,label pos=e]{u3.south}{r1.north}{updates}
+\end{idefthree}
+\end{document}</code></pre></details>
+</article>
           <article class="card">
             <span class="pill-tag">IDEF5</span>
             <h3>Ontology schematic &amp; relations</h3>
             <figure style="margin:12px 0 0;"><img src="ex-idef5.png" alt="IDEF5 ontology schematic example" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=6pt]{standalone}
+\usepackage{modeltex-idef}
+\begin{document}
+\begin{idefive}
+  \IdefKind[at={(0,3.6)},color=violet!6]{k1}{Person}
+  \IdefKind[at={(6.6,3.6)},oval,color=violet!6]{k2}{Organization}
+  \IdefKind[at={(0,0)},color=violet!6]{k3}{Employee}
+  \IdefKind[at={(6.6,0)},color=violet!6]{k4}{Division}
+  \IdefKind[at={(0,-3.5)},color=violet!6]{k5}{Manager}
+  \IdefIndividual[at={(6.6,-3.5)},color=orange!8]{i1}{Acme\\Corp}
+
+  \IdefSubkind{k3}{k1}{}
+  \IdefSubkind{k5}{k3}{}
+  \IdefPartOf[label pos=e]{k4.north}{k2.south}{part of}
+  \IdefRelation[box]{k1.east}{k2.west}{affiliated with}
+  \IdefRelation[label pos=n]{k3.east}{k4.west}{assigned to}
+  \IdefRelation[label pos=s]{k5.east}{i1.west}{leads}
+  \IdefTransition[route=curved,bend=-32,label pos=e]{k3.south east}{k5.north east}{promoted}
+\end{idefive}
+\end{document}</code></pre></details>
+</article>
         </div>
         <div style="margin-top:24px;">
           <article class="card">
             <span class="pill-tag">Monochrome (B&amp;W)</span>
             <h3>Pure black-and-white IDEF0 (<code>monochrome</code>)</h3>
             <figure style="margin:12px 0 0;"><img src="ex-monochrome.png" alt="Pure black-and-white IDEF0 diagram" style="width:100%;max-width:720px;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
-          </article>
+          
+          <details class="mtx-code-box"><summary>LaTeX Code</summary><pre><code>\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-idef}
+\begin{document}
+\begin{idefzero}[monochrome]
+  \IdefFunction[at={(0,2.5)},number=A1]{a1}{Receive\\Order}
+  \IdefFunction[at={(6.0,0)},number=A2]{a2}{Fulfill\\Order}
+  \IdefInput{a1}{Customer Order}
+  \IdefControl{a1}{Sales Policy}
+  \IdefMechanism[tunnel]{a1}{Clerk}
+  \IdefControl{a2}{Shipping Rules}
+  \IdefOutput{a2}{Shipped Goods}
+  \IdefCall{a2}{WMS}
+  \IdefFlow[route=hvh,label pos=e]{a1.east}{a2.west}{Approved\\Order}
+\end{idefzero}
+\end{document}</code></pre></details>
+</article>
         </div>
       </div>
     </section>
@@ -157,6 +258,17 @@ lualatex modeltex-idef.dtx</code></pre>
   \IdefCall{a2}{WMS}
   \IdefFlow[route=hvh,label pos=e]{a1.east}{a2.west}{Approved\\Order}
 \end{idefzero}</code></pre>
+      </div>
+    </section>
+  
+    <section class="alt" id="references">
+      <div class="wrap">
+        <h2 class="sec-title">References, Standards &amp; Tools</h2>
+        <ul>
+          <li><strong>NIST (1993)</strong>. <em>Integration Definition for Function Modeling (IDEF0)</em>, FIPS PUB 183 (no DOI) &mdash; <a href="https://www.idef.com/idefo-function_modeling_method/" target="_blank" rel="noopener">IDEF0 Specification &#x2197;</a></li>
+          <li><strong>NIST (1993)</strong>. <em>Integration Definition for Information Modeling (IDEF1X)</em>, FIPS PUB 184 (no DOI) &mdash; <a href="https://www.idef.com/idef1x-data-modeling-method/" target="_blank" rel="noopener">IDEF1X Specification &#x2197;</a></li>
+          <li><strong>Object Management Group (2015)</strong>. <em>Diagram Definition (DD)</em>, Version 1.1 (<code>formal/2015-06-01</code>) (no DOI) &mdash; <a href="https://www.omg.org/spec/DD/1.1/" target="_blank" rel="noopener">OMG DD 1.1 Specification &#x2197;</a></li>
+        </ul>
       </div>
     </section>
   </main>
