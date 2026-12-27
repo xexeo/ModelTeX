@@ -1,0 +1,255 @@
+% \iffalse meta-comment
+%
+% Copyright (C) 2026 Geraldo Xex\'eo
+% Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+%<*driver>
+\documentclass{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{modeltex-timedautomata}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\begin{document}
+\DocInput{modeltex-timedautomata.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-timedautomata} Package\\
+%   \large Alur--Dill and UPPAAL Timed Automata for \LaTeX}
+% \author{Geraldo Xex\'eo\\
+%   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{2026/12/27 v0.1.0}
+% \maketitle
+%
+% \begin{abstract}
+% The \textsf{modeltex-timedautomata} package renders Alur--Dill (1994) and
+% UPPAAL Timed Automata in \LaTeX{} using TikZ and \textsf{modeltex-base}.
+% It provides standard, initial (double-circle), urgent (\texttt{U}), and
+% committed (\texttt{C}) locations with magenta clock invariants, UPPAAL
+% four-color transition annotations (select, guard, synchronization, and
+% clock reset/update), template frames with clock declarations, and a pure
+% black-and-white \texttt{monochrome} mode.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction}
+%
+% Timed Automata (Alur and Dill, 1994) extend finite-state machines with
+% real-valued clock variables, location invariants, clock guards, and clock
+% resets. The UPPAAL model checker (Behrmann, David, and Larsen, 2004) adds
+% urgent and committed locations, CSP-style channel synchronization
+% (\texttt{ch!} and \texttt{ch?}), and color-coded edge annotations.
+%
+% \section{Package Options}
+% \begin{verbatim}
+% \usepackage{modeltex-timedautomata}
+% \usepackage[monochrome]{modeltex-timedautomata}
+% \end{verbatim}
+%
+% \section{User Commands}
+% \begin{itemize}
+%   \item \texttt{\textbackslash begin\{timedautomaton\}[tikz opts] ... \textbackslash end\{timedautomaton\}}
+%   \item \texttt{\textbackslash TALoc[at=(x,y), initial, urgent, committed, invariant=\{...\}, name pos=above, inv pos=below]\{id\}\{Name\}}
+%   \item \texttt{\textbackslash TATrans[select=, guard=, sync=, update=, route=straight,bendleft,bendright,loopabove,loopbelow, bend=20, pos=0.5, swap]\{from\}\{to\}}
+%   \item \texttt{\textbackslash TATemplate[fit=..., clocks=\{clock x, y;\}]\{id\}\{TemplateName\}}
+% \end{itemize}
+%
+% \section{Implementation}
+%
+%    \begin{macrocode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-timedautomata}[2026/12/27 v0.1.0 ModelTeX Alur-Dill and UPPAAL Timed Automata]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+\pgfdeclarelayer{taouter}
+\pgfsetlayers{taouter,background,main}
+
+\newif\ifta@monochrome
+\ta@monochromefalse
+\DeclareOption{monochrome}{\ta@monochrometrue}
+\ProcessOptions\relax
+
+% UPPAAL canonical color palette
+\definecolor{taLocFill}{HTML}{EFF6FF}
+\definecolor{taLocBorder}{HTML}{1E3A8A}
+\definecolor{taUrgFill}{HTML}{FEF3C7}
+\definecolor{taUrgBorder}{HTML}{B45309}
+\definecolor{taComFill}{HTML}{FFE4E6}
+\definecolor{taComBorder}{HTML}{BE123C}
+\definecolor{taInvFg}{HTML}{9333EA}
+\definecolor{taSelFg}{HTML}{B45309}
+\definecolor{taGuardFg}{HTML}{15803D}
+\definecolor{taSyncFg}{HTML}{0E7490}
+\definecolor{taUpdFg}{HTML}{1D4ED8}
+\definecolor{taLine}{HTML}{1E293B}
+\definecolor{taTplFill}{HTML}{F8FAFC}
+\definecolor{taTplBorder}{HTML}{475569}
+\definecolor{taInk}{HTML}{0F172A}
+
+\ifta@monochrome
+  \definecolor{taLocFill}{HTML}{FFFFFF}
+  \definecolor{taLocBorder}{HTML}{000000}
+  \definecolor{taUrgFill}{HTML}{FFFFFF}
+  \definecolor{taUrgBorder}{HTML}{000000}
+  \definecolor{taComFill}{HTML}{FFFFFF}
+  \definecolor{taComBorder}{HTML}{000000}
+  \definecolor{taInvFg}{HTML}{000000}
+  \definecolor{taSelFg}{HTML}{000000}
+  \definecolor{taGuardFg}{HTML}{000000}
+  \definecolor{taSyncFg}{HTML}{000000}
+  \definecolor{taUpdFg}{HTML}{000000}
+  \definecolor{taLine}{HTML}{000000}
+  \definecolor{taTplFill}{HTML}{FFFFFF}
+  \definecolor{taTplBorder}{HTML}{000000}
+  \definecolor{taInk}{HTML}{000000}
+\fi
+
+% Location keys
+\newif\ifta@initial
+\newif\ifta@urgent
+\newif\ifta@committed
+\pgfkeys{
+  /ta/loc/.is family, /ta/loc,
+  at/.store in=\ta@at,
+  at={(0,0)},
+  initial/.is if=ta@initial,
+  initial=false,
+  urgent/.is if=ta@urgent,
+  urgent=false,
+  committed/.is if=ta@committed,
+  committed=false,
+  invariant/.store in=\ta@inv,
+  invariant={},
+  name pos/.store in=\ta@npos,
+  name pos=above,
+  inv pos/.store in=\ta@ipos,
+  inv pos=below,
+  size/.store in=\ta@size,
+  size=0.72cm,
+  fit/.store in=\ta@fit,
+  fit={},
+  clocks/.store in=\ta@clocks,
+  clocks={},
+  extra/.store in=\ta@extra,
+  extra={}
+}
+
+% Transition keys
+\newif\ifta@swap
+\pgfkeys{
+  /ta/trans/.is family, /ta/trans,
+  select/.store in=\ta@sel,
+  select={},
+  guard/.store in=\ta@guard,
+  guard={},
+  sync/.store in=\ta@sync,
+  sync={},
+  update/.store in=\ta@upd,
+  update={},
+  route/.store in=\ta@route,
+  route=straight,
+  bend/.store in=\ta@bend,
+  bend=20,
+  pos/.store in=\ta@pos,
+  pos=0.5,
+  swap/.is if=ta@swap,
+  swap=false,
+  extra/.store in=\ta@lextra,
+  extra={}
+}
+
+\newcommand{\TALoc}[3][]{% #1=opts, #2=id, #3=Name
+  \pgfkeys{/ta/loc, at={(0,0)}, initial=false, urgent=false, committed=false, invariant={}, name pos=above, inv pos=below, size=0.72cm, extra={}}%
+  \pgfkeys{/ta/loc, #1}%
+  \ModelTeXPlaceCoordinate{\ta@at}{ta@pos@#2}%
+  \def\ta@bg{taLocFill}\def\ta@bd{taLocBorder}\def\ta@glyph{}%
+  \ifta@urgent
+    \def\ta@bg{taUrgFill}\def\ta@bd{taUrgBorder}\def\ta@glyph{U}%
+  \fi
+  \ifta@committed
+    \def\ta@bg{taComFill}\def\ta@bd{taComBorder}\def\ta@glyph{C}%
+  \fi
+  \ifta@initial
+    \node[circle, draw=\ta@bd, fill=\ta@bg, double, double distance=1.6pt, line width=0.95pt,
+      minimum size=\ta@size, inner sep=0pt, font=\sffamily\footnotesize\bfseries, text=\ta@bd] (#2) at (ta@pos@#2) {\ta@glyph};
+  \else
+    \node[circle, draw=\ta@bd, fill=\ta@bg, line width=1.05pt,
+      minimum size=\ta@size, inner sep=0pt, font=\sffamily\footnotesize\bfseries, text=\ta@bd] (#2) at (ta@pos@#2) {\ta@glyph};
+  \fi
+  \def\ta@nm{#3}%
+  \ifx\ta@nm\@empty\else
+    \node[\ta@npos=2pt of #2, font=\sffamily\scriptsize\bfseries, text=taInk] (#2-name) {#3};
+  \fi
+  \ifx\ta@inv\@empty\else
+    \node[\ta@ipos=2pt of #2, font=\sffamily\scriptsize, text=taInvFg] (#2-inv) {\ta@inv};
+  \fi
+}
+
+\newcommand{\ta@format@label}{%
+  \begin{tabular}{@{}c@{}}%
+    \ifx\ta@sel\@empty\else{\color{taSelFg}\sffamily\tiny\ta@sel}\\\fi
+    \ifx\ta@guard\@empty\else{\color{taGuardFg}\sffamily\scriptsize\ta@guard}\\\fi
+    \ifx\ta@sync\@empty\else{\color{taSyncFg}\sffamily\scriptsize\bfseries\ta@sync}\\\fi
+    \ifx\ta@upd\@empty\else{\color{taUpdFg}\sffamily\scriptsize\ta@upd}\fi
+  \end{tabular}%
+}
+
+\newcommand{\TATrans}[3][]{% #1=opts, #2=from, #3=to
+  \pgfkeys{/ta/trans, select={}, guard={}, sync={}, update={}, route=straight, bend=20, pos=0.5, swap=false, extra={}}%
+  \pgfkeys{/ta/trans, #1}%
+  \ifta@swap\def\ta@side{below}\else\def\ta@side{above}\fi
+  \def\ta@r@bl{bendleft}\def\ta@r@br{bendright}\def\ta@r@la{loopabove}\def\ta@r@lb{loopbelow}%
+  \ifx\ta@route\ta@r@bl
+    \draw[taLine, line width=0.95pt, -{Stealth[length=5pt]}, \ta@lextra] (#2) to[bend left=\ta@bend]
+      node[pos=\ta@pos, \ta@side=2pt, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\ta@format@label} (#3);
+  \else\ifx\ta@route\ta@r@br
+    \draw[taLine, line width=0.95pt, -{Stealth[length=5pt]}, \ta@lextra] (#2) to[bend right=\ta@bend]
+      node[pos=\ta@pos, \ta@side=2pt, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\ta@format@label} (#3);
+  \else\ifx\ta@route\ta@r@la
+    \draw[taLine, line width=0.95pt, -{Stealth[length=5pt]}, \ta@lextra] (#2) to[loop above, looseness=6, in=60, out=120]
+      node[above=2pt, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\ta@format@label} (#3);
+  \else\ifx\ta@route\ta@r@lb
+    \draw[taLine, line width=0.95pt, -{Stealth[length=5pt]}, \ta@lextra] (#2) to[loop below, looseness=6, in=240, out=300]
+      node[below=2pt, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\ta@format@label} (#3);
+  \else
+    \draw[taLine, line width=0.95pt, -{Stealth[length=5pt]}, \ta@lextra] (#2) --
+      node[pos=\ta@pos, \ta@side=2pt, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\ta@format@label} (#3);
+  \fi\fi\fi\fi
+}
+
+\newcommand{\TATemplate}[3][]{% #1=opts (fit=, clocks=), #2=id, #3=TemplateName
+  \pgfkeys{/ta/loc, fit={}, clocks={}, extra={}}%
+  \pgfkeys{/ta/loc, #1}%
+  \begin{pgfonlayer}{taouter}
+    \edef\ta@tcmd{\noexpand\node[draw=taTplBorder, fill=taTplFill, line width=0.95pt, rounded corners=5pt, inner xsep=16pt, inner ysep=24pt, fit=\ta@fit, \ta@extra] (#2) {};}%
+    \ta@tcmd
+    \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=taLocBorder] at ([xshift=6pt, yshift=-4pt]#2.north west) {#3};
+    \ifx\ta@clocks\@empty\else
+      \node[anchor=north east, font=\ttfamily\tiny, text=taTplBorder] at ([xshift=-6pt, yshift=-5pt]#2.north east) {\ta@clocks};
+    \fi
+  \end{pgfonlayer}
+}
+
+\newenvironment{timedautomaton}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%</package>
+%    \end{macrocode}
+%
+% \Finale
+\endinput

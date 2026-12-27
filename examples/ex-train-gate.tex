@@ -1,0 +1,25 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-timedautomata}
+
+\begin{document}
+\begin{timedautomaton}
+  \TALoc[at={(0,3.0)}, initial, name pos=left]{safe}{Safe}
+  \TALoc[at={(4.4,3.0)}, invariant={$x \le 20$}, name pos=above left, inv pos=above right]{appr}{Appr}
+  \TALoc[at={(4.4,-0.4)}, name pos=left]{stop}{Stop}
+  \TALoc[at={(9.0,-0.4)}, invariant={$x \le 15$}, name pos=right, inv pos=below]{start}{Start}
+  \TALoc[at={(9.0,3.0)}, invariant={$x \le 5$}, name pos=right, inv pos=above right]{cross}{Cross}
+
+  \TATrans[swap, sync={appr[id]!}, update={$x := 0$}]{safe}{appr}
+  \TATrans[pos=0.55, guard={$x \le 10$}, sync={stop[id]?}]{appr}{stop}
+  \TATrans[swap, guard={$x \ge 10$}, update={$x := 0$}]{appr}{cross}
+  \TATrans[sync={go[id]?}, update={$x := 0$}]{stop}{start}
+  \TATrans[pos=0.55, guard={$x \ge 7$}, update={$x := 0$}]{start}{cross}
+  \TATrans[route=bendright, bend=36, guard={$x \ge 3$}, sync={leave[id]!}]{cross}{safe}
+
+  \coordinate (topguard) at (4.4, 5.2);
+  \TATemplate[fit=(safe)(appr)(stop)(start)(cross)(safe-name)(start-inv)(cross-inv)(topguard), clocks={clock x;}]{tpl}{Train(const id\_t id)}
+\end{timedautomaton}
+\end{document}
