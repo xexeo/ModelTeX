@@ -1,0 +1,157 @@
+%%
+%% This is file `modeltex-fram.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-fram.dtx  (with options: `package')
+%% This is a generated file from ModelTeX-fram.
+%% Copyright (C) 2026 Geraldo Xexeo
+%% Programa de Engenharia de Sistemas e Computacao, COPPE,
+%% Universidade Federal do Rio de Janeiro.
+%% Licensed under the MIT License.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-fram}[2026/12/27 v0.1.0 ModelTeX Hollnagel FRAM Hexagonal Models]
+
+\RequirePackage{modeltex-base}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,backgrounds,shapes.geometric}
+
+\newif\iffram@monochrome
+\fram@monochromefalse
+\DeclareOption{monochrome}{\fram@monochrometrue}
+\ProcessOptions\relax
+
+\definecolor{framHumanFill}{HTML}{FFF7ED}
+\definecolor{framHumanBorder}{HTML}{C2410C}
+\definecolor{framTechFill}{HTML}{EFF6FF}
+\definecolor{framTechBorder}{HTML}{1D4ED8}
+\definecolor{framOrgFill}{HTML}{F0FDFA}
+\definecolor{framOrgBorder}{HTML}{0F766E}
+\definecolor{framBgFill}{HTML}{F8FAFC}
+\definecolor{framBgBorder}{HTML}{64748B}
+\definecolor{framPortFill}{HTML}{FFFFFF}
+\definecolor{framLine}{HTML}{334155}
+\definecolor{framResLine}{HTML}{DC2626}
+\definecolor{framInk}{HTML}{0F172A}
+
+\iffram@monochrome
+  \definecolor{framHumanFill}{HTML}{FFFFFF}
+  \definecolor{framHumanBorder}{HTML}{000000}
+  \definecolor{framTechFill}{HTML}{FFFFFF}
+  \definecolor{framTechBorder}{HTML}{000000}
+  \definecolor{framOrgFill}{HTML}{FFFFFF}
+  \definecolor{framOrgBorder}{HTML}{000000}
+  \definecolor{framBgFill}{HTML}{FFFFFF}
+  \definecolor{framBgBorder}{HTML}{000000}
+  \definecolor{framPortFill}{HTML}{FFFFFF}
+  \definecolor{framLine}{HTML}{000000}
+  \definecolor{framResLine}{HTML}{000000}
+  \definecolor{framInk}{HTML}{000000}
+\fi
+
+\newif\iffram@var
+\pgfkeys{
+  /fram/func/.is family, /fram/func,
+  at/.store in=\fram@at,
+  at={(0,0)},
+  type/.store in=\fram@type,
+  type=human,
+  r/.store in=\fram@r,
+  r=1.45cm,
+  variability/.is if=fram@var,
+  variability=false
+}
+
+\newif\iffram@swap
+\newif\iffram@res
+\pgfkeys{
+  /fram/link/.is family, /fram/link,
+  route/.store in=\fram@route,
+  route=straight,
+  bend/.store in=\fram@bend,
+  bend=20,
+  pos/.store in=\fram@pos,
+  pos=0.5,
+  swap/.is if=fram@swap,
+  swap=false,
+  resonant/.is if=fram@res,
+  resonant=false,
+  extra/.store in=\fram@lextra,
+  extra={}
+}
+
+\newcommand{\FRAMFunc}[3][]{% #1=opts, #2=id, #3=Label
+  \pgfkeys{/fram/func, at={(0,0)}, type=human, r=1.45cm, variability=false}%
+  \pgfkeys{/fram/func, #1}%
+  \ModelTeXPlaceCoordinate{\fram@at}{fram@pos@#2}%
+  \def\fram@t@tech{tech}\def\fram@t@org{org}\def\fram@t@bg{background}%
+  \edef\fram@t@cur{\fram@type}%
+  \def\fram@dash{}%
+  \ifx\fram@t@cur\fram@t@tech
+    \def\fram@fill{framTechFill}\def\fram@bd{framTechBorder}%
+  \else\ifx\fram@t@cur\fram@t@org
+    \def\fram@fill{framOrgFill}\def\fram@bd{framOrgBorder}%
+  \else\ifx\fram@t@cur\fram@t@bg
+    \def\fram@fill{framBgFill}\def\fram@bd{framBgBorder}\def\fram@dash{dashed}%
+  \else
+    \def\fram@fill{framHumanFill}\def\fram@bd{framHumanBorder}%
+  \fi\fi\fi
+  \coordinate (#2) at (fram@pos@#2);
+  % Flat-topped hexagon vertices at 180(I), 120(T), 60(C), 0(O), 300(R), 240(P)
+  \draw[\fram@bd, fill=\fram@fill, \fram@dash, line width=1.15pt, line join=round]
+    ([shift=(180:\fram@r)]#2) -- ([shift=(120:\fram@r)]#2) -- ([shift=(60:\fram@r)]#2) --
+    ([shift=(0:\fram@r)]#2) -- ([shift=(300:\fram@r)]#2) -- ([shift=(240:\fram@r)]#2) -- cycle;
+  % Center label
+  \node[align=center, font=\sffamily\scriptsize\bfseries, text=framInk, text width=1.55*\fram@r] (#2-lbl) at (#2) {#3};
+  % Optional variability sine wave badge at top inside hexagon
+  \iffram@var
+    \draw[framResLine, line width=1.1pt]
+      ([xshift=-0.28cm, yshift=0.58*\fram@r]#2) sin ++(0.14cm, 0.1cm) cos ++(0.14cm, -0.1cm)
+      sin ++(0.14cm, -0.1cm) cos ++(0.14cm, 0.1cm);
+  \fi
+  % 6 Aspect port circles
+  \node[circle, draw=\fram@bd, fill=framPortFill, line width=0.85pt, minimum size=11pt, inner sep=0pt, font=\sffamily\tiny\bfseries, text=\fram@bd] (#2-I) at ([shift=(180:\fram@r)]#2) {I};
+  \node[circle, draw=\fram@bd, fill=framPortFill, line width=0.85pt, minimum size=11pt, inner sep=0pt, font=\sffamily\tiny\bfseries, text=\fram@bd] (#2-T) at ([shift=(120:\fram@r)]#2) {T};
+  \node[circle, draw=\fram@bd, fill=framPortFill, line width=0.85pt, minimum size=11pt, inner sep=0pt, font=\sffamily\tiny\bfseries, text=\fram@bd] (#2-C) at ([shift=(60:\fram@r)]#2) {C};
+  \node[circle, draw=\fram@bd, fill=framPortFill, line width=0.85pt, minimum size=11pt, inner sep=0pt, font=\sffamily\tiny\bfseries, text=\fram@bd] (#2-O) at ([shift=(0:\fram@r)]#2) {O};
+  \node[circle, draw=\fram@bd, fill=framPortFill, line width=0.85pt, minimum size=11pt, inner sep=0pt, font=\sffamily\tiny\bfseries, text=\fram@bd] (#2-R) at ([shift=(300:\fram@r)]#2) {R};
+  \node[circle, draw=\fram@bd, fill=framPortFill, line width=0.85pt, minimum size=11pt, inner sep=0pt, font=\sffamily\tiny\bfseries, text=\fram@bd] (#2-P) at ([shift=(240:\fram@r)]#2) {P};
+}
+
+\tikzset{
+  fram link/.style={draw=framLine, line width=0.9pt, -{Stealth[length=4.5pt]}},
+  fram reslink/.style={draw=framResLine, line width=1.45pt, -{Stealth[length=5.2pt]}}
+}
+
+\newcommand{\FRAMLink}[4][]{% #1=opts, #2=from-port, #3=to-port, #4=label
+  \pgfkeys{/fram/link, route=straight, bend=20, pos=0.5, swap=false, resonant=false, extra={}}%
+  \pgfkeys{/fram/link, #1}%
+  \iffram@swap\def\fram@side{below}\else\def\fram@side{above}\fi
+  \iffram@res
+    \def\fram@lstyle{fram reslink}%
+  \else
+    \def\fram@lstyle{fram link}%
+  \fi
+  \def\fram@r@bl{bendleft}\def\fram@r@br{bendright}%
+  \def\fram@lbl{#4}%
+  \ifx\fram@route\fram@r@bl
+    \draw[\fram@lstyle, \fram@lextra] (#2) to[bend left=\fram@bend]
+      node[pos=\fram@pos, \fram@side=2pt, font=\sffamily\tiny, text=framInk, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\fram@lbl} (#3);
+  \else\ifx\fram@route\fram@r@br
+    \draw[\fram@lstyle, \fram@lextra] (#2) to[bend right=\fram@bend]
+      node[pos=\fram@pos, \fram@side=2pt, font=\sffamily\tiny, text=framInk, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\fram@lbl} (#3);
+  \else
+    \draw[\fram@lstyle, \fram@lextra] (#2) --
+      node[pos=\fram@pos, \fram@side=2pt, font=\sffamily\tiny, text=framInk, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.5pt] {\fram@lbl} (#3);
+  \fi\fi
+}
+
+\newenvironment{fram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+\endinput
+%%
+%% End of file `modeltex-fram.sty'.
