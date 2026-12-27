@@ -56,6 +56,7 @@
     { slug: 'modeltex-essence',      short: 'Essence',         full: 'modeltex-essence',      url: 'https://xexeo.github.io/ModelTeX-essence/',      hasPt: true },
     { slug: 'modeltex-eventstorming', short: 'Event Storming', full: 'modeltex-eventstorming', url: 'https://xexeo.github.io/ModelTeX-eventstorming/', hasPt: true },
     { slug: 'modeltex-eventtree',    short: 'Event Tree',      full: 'modeltex-eventtree',    url: 'https://xexeo.github.io/ModelTeX-eventtree/',    hasPt: true },
+    { slug: 'modeltex-expressg',     short: 'EXPRESS-G',       full: 'modeltex-expressg',     url: 'https://xexeo.github.io/ModelTeX-expressg/',     hasPt: true },
     { slug: 'modeltex-faulttree',    short: 'Fault Tree',      full: 'modeltex-faulttree',    url: 'https://xexeo.github.io/ModelTeX-faulttree/',    hasPt: true },
     { slug: 'modeltex-feature',      short: 'Feature',         full: 'modeltex-feature',      url: 'https://xexeo.github.io/ModelTeX-feature/',      hasPt: true },
     { slug: 'modeltex-flowchart',    short: 'Flowchart',       full: 'modeltex-flowchart',    url: 'https://xexeo.github.io/ModelTeX-flowchart/',    hasPt: true },
