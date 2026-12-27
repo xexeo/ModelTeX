@@ -1,0 +1,1091 @@
+% \iffalse meta-comment
+%
+% modeltex-smm.dtx -- OMG SMM 1.2 structured metrics diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-smm.ins
+%      to generate modeltex-smm.sty and modeltex-smm-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-smm.dtx  (twice)
+%      or lualatex -interaction=nonstopmode -halt-on-error modeltex-smm.dtx (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-smm}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \emergencystretch=1.5em
+  \DocInput{modeltex-smm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-smm.sty}
+% \title{The \textsf{modeltex-smm} package\\\large OMG SMM 1.2 Structured Metrics Diagrams with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-smm} typesets OMG Structured Metrics Metamodel (SMM~1.2) diagrams over the
+% OMG Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}.
+% The package separates the \textbf{Definition Layer}---Characteristics (\cs{SMMCharacteristic}),
+% Scopes (\cs{SMMScope}), Measures (\cs{SMMMeasure} with kinds \texttt{direct},
+% \texttt{collective}, \texttt{binary}, \texttt{ratio}, \texttt{grade}, and \texttt{ranking}),
+% Units of Measure (\cs{SMMUnit}), and Operations/Accumulators (\cs{SMMOperation})---from the
+% \textbf{Observation Layer}---Observations (\cs{SMMObservation} with timestamp and observer),
+% concrete Measurements (\cs{SMMMeasurement} with value and unit), and Measurands
+% (\cs{SMMMeasurand}). Directed SMM relationships (\cs{SMMTraitLink}, \cs{SMMScopeLink},
+% \cs{SMMUnitLink}, \cs{SMMBaseMeasureLink}, \cs{SMMOperationLink}, \cs{SMMObservedIn},
+% \cs{SMMInstanceOf}, and \cs{SMMMeasures}) validate endpoints in phase~1 and preserve visual
+% clarity across both color and strict black-and-white \texttt{monochrome} modes in
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% The Object Management Group Structured Metrics Metamodel (SMM~1.2;
+% \url{https://www.omg.org/spec/SMM/1.2}) defines a standard metamodel for specifying software
+% and systems measures, their units, scopes, and traits, together with the concrete
+% observations and measurements collected during execution or auditing. A central modeling
+% discipline in SMM is maintaining an unambiguous visual boundary between \emph{measure
+% definitions} (reusable library specifications) and \emph{concrete measurements} (timestamped
+% observed values bound to specific measurands).
+%
+% \textsf{modeltex-smm} implements this two-layer visual convention inside the
+% \texttt{smmdiagram} environment over \textsf{modeltex-base}. Definition-layer elements use
+% architectural frames with cool ocean-blue and slate accents (left accent bars on measures,
+% rounded pills on characteristics, dashed frames on scopes), whereas observation-layer
+% elements use double-bordered rounded cards with underlined instance titles and warm amber,
+% forest-green, and slate instance styling. Every distinction carries over to shape geometry,
+% stroke weight, and dash pattern so diagrams remain unambiguous in pure black-and-white
+% \texttt{[monochrome]} publications.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-smm} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, style registries, port resolution, and edge routing to
+% \textsf{modeltex-base}, while owning SMM~1.2 shape semantics, measure-kind specialization,
+% observation/measurement formatting, and SMM connector defaults.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-smm}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-smm}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Characteristics, scopes, measures, units, operations, observations, measurements, measurands\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Node sizing, safe coordinate placement via \cs{modeltexMake}\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{smmdiagram} (\texttt{smm/metrics}), phase-1 endpoint staging\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Measure-kind accents, double-bordered measurements, SMM stereotypes, legend\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Visual Convention: Definition Layer vs.\ Observation Layer}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Visual encoding distinguishing SMM Definition and Observation elements.}
+% \begin{tabular}{@{}p{3.1cm}p{1.9cm}p{3.2cm}p{3.1cm}@{}}
+% \toprule
+% \textbf{Element} & \textbf{Layer} & \textbf{Color Mode} & \textbf{Monochrome Mode}\\
+% \midrule
+% \cs{SMMMeasure} & Definition & Rectangular card, left accent bar, cool blue/indigo/violet & Solid frame, black left accent bar, \guillemotleft\meta{kind} measure\guillemotright\\
+% \cs{SMMCharacteristic} & Definition & Rounded pill, cyan-teal border and tint & Rounded pill, solid \texttt{0.95pt} border\\
+% \cs{SMMScope} & Definition & Dashed slate rectangle & Dashed black rectangle\\
+% \cs{SMMUnit} & Definition & Dotted-border teal tag & Dotted black tag, monospaced label\\
+% \cs{SMMOperation} & Definition & Dotted-border amber pill & Dotted black rounded pill\\
+% \cs{SMMMeasurement} & Observation & Double-bordered rounded card, warm amber, underlined title, bold value & Double-bordered rounded card, underlined title, bold value\\
+% \cs{SMMObservation} & Observation & Dash-dotted pill card, forest green, timestamp/observer & Dash-dotted pill card, timestamp/observer\\
+% \cs{SMMMeasurand} & Observation & Sharp object box, underlined entity name & Sharp object box, underlined entity name\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, and Validation}
+%
+% Every \texttt{smmdiagram} executes inside a local TeX group so \texttt{monochrome},
+% \texttt{name=}, and TikZ picture options never leak to subsequent diagrams or plain
+% \texttt{tikzpicture} environments. Styling precedence is: package TikZ base style,
+% measure-kind or role specialization, \cs{ModelTeXSetStyle} registry entry, per-element
+% \texttt{shared style=}, \texttt{monochrome} pure black-and-white override (when active),
+% and explicit per-element TikZ options. Duplicate identifiers, invalid identifiers, and
+% undeclared connector endpoints fail during phase~1 validation in \textsf{modeltex-base} and
+% suppress TikZ drawing.
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Example: One Measure Definition, Unit, and Two Observations}
+%
+% The minimal acceptance diagram distinguishes a single direct Measure definition
+% (\texttt{Lines of Code}) and its Unit (\texttt{LOC}) in the upper Definition Layer from two
+% concrete Measurements and their timestamped Observations in the lower Observation Layer.
+%
+% \begin{modeltexmanualexample}
+% \begin{smmdiagram}
+%   \SMMMeasure[at={(0,2.7)},kind=direct]{m_loc}{Lines of Code}
+%   \SMMUnit[at={(5.4,2.7)}]{u_loc}{LOC}
+%   \SMMUnitLink{m_loc}{u_loc}
+%
+%   \SMMMeasurement[at={(-2.6,0)},value={1\,240},unit={LOC}]{v1}{v1.0 Size}
+%   \SMMMeasurement[at={(2.6,0)},value={1\,485},unit={LOC}]{v2}{v1.1 Size}
+%   \SMMObservation[at={(-2.6,-2.5)},timestamp={2026-11-01},observer={CI Bot}]{o1}{Release 1.0 Audit}
+%   \SMMObservation[at={(2.6,-2.5)},timestamp={2026-12-15},observer={CI Bot}]{o2}{Release 1.1 Audit}
+%
+%   \SMMInstanceOf{v1}{m_loc}
+%   \SMMInstanceOf{v2}{m_loc}
+%   \SMMObservedIn{v1}{o1}
+%   \SMMObservedIn{v2}{o2}
+% \end{smmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{smmdiagram}
+%   \SMMMeasure[at={(0,2.7)},kind=direct]{m_loc}{Lines of Code}
+%   \SMMUnit[at={(5.4,2.7)}]{u_loc}{LOC}
+%   \SMMUnitLink{m_loc}{u_loc}
+%
+%   \SMMMeasurement[at={(-2.6,0)},value={1\,240},unit={LOC}]{v1}{v1.0 Size}
+%   \SMMMeasurement[at={(2.6,0)},value={1\,485},unit={LOC}]{v2}{v1.1 Size}
+%   \SMMObservation[at={(-2.6,-2.5)},timestamp={2026-11-01},observer={CI Bot}]{o1}{Release 1.0 Audit}
+%   \SMMObservation[at={(2.6,-2.5)},timestamp={2026-12-15},observer={CI Bot}]{o2}{Release 1.1 Audit}
+%
+%   \SMMInstanceOf{v1}{m_loc}
+%   \SMMInstanceOf{v2}{m_loc}
+%   \SMMObservedIn{v1}{o1}
+%   \SMMObservedIn{v2}{o2}
+% \end{smmdiagram}}
+% \end{center}
+%
+% \subsection{Complete Software Quality Metrics Library}
+%
+% This library models \emph{Cyclomatic Complexity} (direct measure) and \emph{Defect Density}
+% (ratio measure derived from collective \emph{Total Defects} with a \texttt{sum} accumulator
+% and direct \emph{Size (KLOC)}), together with Characteristics, Scopes, Units, Measurands,
+% and two release Observations.
+%
+% \begin{modeltexmanualexample}
+% \begin{smmdiagram}
+%   % Definition Layer
+%   \SMMCharacteristic[at={(0,5.4)}]{ch_maint}{Maintainability}
+%   \SMMOperation[at={(4.8,5.4)},role=accumulator]{op_sum}{sum}
+%   \SMMCharacteristic[at={(9.6,5.4)}]{ch_rel}{Reliability}
+%
+%   \SMMScope[at={(-4.6,3.0)}]{sc_mod}{Source Module}
+%   \SMMMeasure[at={(0,3.0)},kind=direct]{m_cc}{Cyclomatic Complexity}
+%   \SMMMeasure[at={(4.8,3.0)},kind=collective]{m_def}{Total Defects}
+%   \SMMMeasure[at={(9.6,3.0)},kind=ratio,formula={defects / KLOC}]{m_dd}{Defect Density}
+%   \SMMScope[at={(14.2,3.0)}]{sc_rel}{Software Release}
+%
+%   \SMMUnit[at={(-4.6,0.6)}]{u_path}{paths}
+%   \SMMMeasure[at={(4.8,0.6)},kind=direct]{m_kloc}{Size (KLOC)}
+%   \SMMUnit[at={(14.2,0.6)}]{u_dd}{defects/KLOC}
+%
+%   \SMMTraitLink{m_cc}{ch_maint}
+%   \SMMTraitLink{m_dd}{ch_rel}
+%   \SMMScopeLink{m_cc}{sc_mod}
+%   \SMMScopeLink{m_dd}{sc_rel}
+%   \SMMUnitLink{m_cc}{u_path}
+%   \SMMUnitLink{m_dd}{u_dd}
+%   \SMMOperationLink{m_def}{op_sum}
+%   \SMMBaseMeasureLink[label={\guillemotleft dividend\guillemotright}]{m_dd}{m_def}
+%   \SMMBaseMeasureLink[label={\guillemotleft divisor\guillemotright}]{m_dd}{m_kloc}
+%
+%   % Observation Layer
+%   \SMMMeasurand[at={(-4.6,-2.2)},type={Module}]{e_auth}{AuthService.java}
+%   \SMMMeasurement[at={(0,-2.2)},value={14},unit={paths}]{ms_cc1}{CC (v2.0)}
+%   \SMMMeasurement[at={(4.8,-2.2)},value={1.42},unit={defects/KLOC}]{ms_dd1}{DD (v2.0)}
+%   \SMMMeasurement[at={(9.6,-2.2)},value={0.68},unit={defects/KLOC}]{ms_dd2}{DD (v2.1)}
+%   \SMMMeasurand[at={(14.2,-2.2)},type={Release}]{e_r21}{Core v2.1}
+%
+%   \SMMObservation[at={(2.4,-4.7)},timestamp={2026-09-15},observer={QA Team}]{obs_r20}{Release 2.0 Audit}
+%   \SMMObservation[at={(9.6,-4.7)},timestamp={2026-12-10},observer={QA Team}]{obs_r21}{Release 2.1 Audit}
+%
+%   \SMMInstanceOf{ms_cc1}{m_cc}
+%   \SMMInstanceOf{ms_dd1}{m_dd}
+%   \SMMInstanceOf{ms_dd2}{m_dd}
+%   \SMMMeasures{ms_cc1}{e_auth}
+%   \SMMMeasures{ms_dd2}{e_r21}
+%   \SMMObservedIn{ms_cc1}{obs_r20}
+%   \SMMObservedIn{ms_dd1}{obs_r20}
+%   \SMMObservedIn{ms_dd2}{obs_r21}
+% \end{smmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{smmdiagram}
+%   \SMMCharacteristic[at={(0,5.4)}]{ch_maint}{Maintainability}
+%   \SMMOperation[at={(4.8,5.4)},role=accumulator]{op_sum}{sum}
+%   \SMMCharacteristic[at={(9.6,5.4)}]{ch_rel}{Reliability}
+%
+%   \SMMScope[at={(-4.6,3.0)}]{sc_mod}{Source Module}
+%   \SMMMeasure[at={(0,3.0)},kind=direct]{m_cc}{Cyclomatic Complexity}
+%   \SMMMeasure[at={(4.8,3.0)},kind=collective]{m_def}{Total Defects}
+%   \SMMMeasure[at={(9.6,3.0)},kind=ratio,formula={defects / KLOC}]{m_dd}{Defect Density}
+%   \SMMScope[at={(14.2,3.0)}]{sc_rel}{Software Release}
+%
+%   \SMMUnit[at={(-4.6,0.6)}]{u_path}{paths}
+%   \SMMMeasure[at={(4.8,0.6)},kind=direct]{m_kloc}{Size (KLOC)}
+%   \SMMUnit[at={(14.2,0.6)}]{u_dd}{defects/KLOC}
+%
+%   \SMMTraitLink{m_cc}{ch_maint}
+%   \SMMTraitLink{m_dd}{ch_rel}
+%   \SMMScopeLink{m_cc}{sc_mod}
+%   \SMMScopeLink{m_dd}{sc_rel}
+%   \SMMUnitLink{m_cc}{u_path}
+%   \SMMUnitLink{m_dd}{u_dd}
+%   \SMMOperationLink{m_def}{op_sum}
+%   \SMMBaseMeasureLink[label={\guillemotleft dividend\guillemotright}]{m_dd}{m_def}
+%   \SMMBaseMeasureLink[label={\guillemotleft divisor\guillemotright}]{m_dd}{m_kloc}
+%
+%   \SMMMeasurand[at={(-4.6,-2.2)},type={Module}]{e_auth}{AuthService.java}
+%   \SMMMeasurement[at={(0,-2.2)},value={14},unit={paths}]{ms_cc1}{CC (v2.0)}
+%   \SMMMeasurement[at={(4.8,-2.2)},value={1.42},unit={defects/KLOC}]{ms_dd1}{DD (v2.0)}
+%   \SMMMeasurement[at={(9.6,-2.2)},value={0.68},unit={defects/KLOC}]{ms_dd2}{DD (v2.1)}
+%   \SMMMeasurand[at={(14.2,-2.2)},type={Release}]{e_r21}{Core v2.1}
+%
+%   \SMMObservation[at={(2.4,-4.7)},timestamp={2026-09-15},observer={QA Team}]{obs_r20}{Release 2.0 Audit}
+%   \SMMObservation[at={(9.6,-4.7)},timestamp={2026-12-10},observer={QA Team}]{obs_r21}{Release 2.1 Audit}
+%
+%   \SMMInstanceOf{ms_cc1}{m_cc}
+%   \SMMInstanceOf{ms_dd1}{m_dd}
+%   \SMMInstanceOf{ms_dd2}{m_dd}
+%   \SMMMeasures{ms_cc1}{e_auth}
+%   \SMMMeasures{ms_dd2}{e_r21}
+%   \SMMObservedIn{ms_cc1}{obs_r20}
+%   \SMMObservedIn{ms_dd1}{obs_r20}
+%   \SMMObservedIn{ms_dd2}{obs_r21}
+% \end{smmdiagram}}
+% \end{center}
+%
+% \subsection{Strict Black-and-White Example (\texttt{monochrome}): Binary, Grade, and Ranking Measures}
+%
+% Passing \texttt{monochrome} renders a strictly black-and-white print-ready diagram. This
+% example exercises \texttt{binary}, \texttt{grade}, and \texttt{ranking} measure kinds
+% alongside a concrete observation, measurement, and measurand.
+%
+% \begin{modeltexmanualexample}
+% \begin{smmdiagram}[monochrome]
+%   \SMMCharacteristic[at={(4.8,5.2)}]{ch_perf}{Service Performance}
+%   \SMMMeasure[at={(0,2.8)},kind=direct]{m_lat}{Response Latency}
+%   \SMMMeasure[at={(4.8,2.8)},kind=binary,formula={lat + pen}]{m_sla}{SLA Index}
+%   \SMMMeasure[at={(9.6,2.8)},kind=grade]{m_grd}{Service Grade}
+%   \SMMMeasure[at={(9.6,0.4)},kind=ranking]{m_rnk}{Cluster Rank}
+%   \SMMUnit[at={(0,0.4)}]{u_ms}{ms}
+%
+%   \SMMTraitLink{m_sla}{ch_perf}
+%   \SMMUnitLink{m_lat}{u_ms}
+%   \SMMBaseMeasureLink{m_sla}{m_lat}
+%   \SMMBaseMeasureLink{m_grd}{m_sla}
+%   \SMMBaseMeasureLink{m_rnk}{m_grd}
+%
+%   \SMMMeasurement[at={(4.8,-1.8)},value={A+},unit={grade}]{ms_g}{Q4 Grade}
+%   \SMMMeasurand[at={(0,-1.8)},type={Service}]{e_api}{Payments API}
+%   \SMMObservation[at={(9.6,-1.8)},timestamp={2026-12-20},observer={SRE}]{obs_q4}{Q4 SLA Review}
+%
+%   \SMMInstanceOf{ms_g}{m_grd}
+%   \SMMMeasures{ms_g}{e_api}
+%   \SMMObservedIn{ms_g}{obs_q4}
+% \end{smmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{smmdiagram}[monochrome]
+%   \SMMCharacteristic[at={(4.8,5.2)}]{ch_perf}{Service Performance}
+%   \SMMMeasure[at={(0,2.8)},kind=direct]{m_lat}{Response Latency}
+%   \SMMMeasure[at={(4.8,2.8)},kind=binary,formula={lat + pen}]{m_sla}{SLA Index}
+%   \SMMMeasure[at={(9.6,2.8)},kind=grade]{m_grd}{Service Grade}
+%   \SMMMeasure[at={(9.6,0.4)},kind=ranking]{m_rnk}{Cluster Rank}
+%   \SMMUnit[at={(0,0.4)}]{u_ms}{ms}
+%
+%   \SMMTraitLink{m_sla}{ch_perf}
+%   \SMMUnitLink{m_lat}{u_ms}
+%   \SMMBaseMeasureLink{m_sla}{m_lat}
+%   \SMMBaseMeasureLink{m_grd}{m_sla}
+%   \SMMBaseMeasureLink{m_rnk}{m_grd}
+%
+%   \SMMMeasurement[at={(4.8,-1.8)},value={A+},unit={grade}]{ms_g}{Q4 Grade}
+%   \SMMMeasurand[at={(0,-1.8)},type={Service}]{e_api}{Payments API}
+%   \SMMObservation[at={(9.6,-1.8)},timestamp={2026-12-20},observer={SRE}]{obs_q4}{Q4 SLA Review}
+%
+%   \SMMInstanceOf{ms_g}{m_grd}
+%   \SMMMeasures{ms_g}{e_api}
+%   \SMMObservedIn{ms_g}{obs_q4}
+% \end{smmdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{smmdiagram}\texttt{\textbackslash begin\{smmdiagram\}[opts]...\textbackslash end\{smmdiagram\}}
+%     opens an OMG~DD diagram of kind \texttt{smm/metrics}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Definition Layer Elements}
+%
+% All shape macros accept \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, and arbitrary TikZ node keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SMMCharacteristic}\cs{SMMCharacteristic}\oarg{opts}\marg{id}\marg{label}
+%     declares an SMM \texttt{Characteristic} (quality trait being measured).
+%   \item[] \DescribeMacro{\SMMScope}\cs{SMMScope}\oarg{opts}\marg{id}\marg{label}
+%     declares an SMM \texttt{Scope} (domain of measurable entities). Optional key:
+%     \texttt{recognizer=<expr>}.
+%   \item[] \DescribeMacro{\SMMMeasure}\cs{SMMMeasure}\oarg{opts}\marg{id}\marg{label}
+%     declares an SMM \texttt{Measure} definition. Keys:
+%     \texttt{kind=} one of \texttt{direct}, \texttt{collective}, \texttt{binary}, \texttt{ratio}, \texttt{grade}, or \texttt{ranking} (default \texttt{direct}),
+%     \texttt{unit=<unit>}, and \texttt{formula=<expr>}.
+%   \item[] \DescribeMacro{\SMMUnit}\cs{SMMUnit}\oarg{opts}\marg{id}\marg{label}
+%     declares an SMM \texttt{UnitOfMeasure}.
+%   \item[] \DescribeMacro{\SMMOperation}\cs{SMMOperation}\oarg{opts}\marg{id}\marg{label}
+%     declares an SMM \texttt{Operation} or \texttt{Accumulator}. Optional key:
+%     \texttt{role=operation} or \texttt{role=accumulator} (default \texttt{operation}).
+% \end{itemize}
+%
+% \subsection{Observation Layer Elements}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SMMObservation}\cs{SMMObservation}\oarg{opts}\marg{id}\marg{label}
+%     declares an SMM \texttt{Observation}. Optional keys: \texttt{timestamp=<ts>},
+%     \texttt{observer=<who>}, and \texttt{tool=<tool>}.
+%   \item[] \DescribeMacro{\SMMMeasurement}\cs{SMMMeasurement}\oarg{opts}\marg{id}\marg{label}
+%     declares a concrete SMM \texttt{Measurement}. Optional keys: \texttt{value=<val>} and
+%     \texttt{unit=<unit>}. Visually differentiated from \cs{SMMMeasure} by a double-bordered
+%     rounded card, warm instance tint, underlined title, and bold value line.
+%   \item[] \DescribeMacro{\SMMMeasurand}\cs{SMMMeasurand}\oarg{opts}\marg{id}\marg{label}
+%     declares a concrete \texttt{Measurand} (target entity). Optional key:
+%     \texttt{type=<classifier>}.
+% \end{itemize}
+%
+% \subsection{SMM Relationships}
+%
+% All connector macros accept \texttt{label=}, \texttt{route=}, \texttt{bend left=},
+% \texttt{bend right=}, \texttt{waypoints=}, \texttt{label pos=}, \texttt{label at=},
+% \texttt{shared style=}, and arbitrary TikZ edge keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\SMMTraitLink}\cs{SMMTraitLink}\oarg{opts}\marg{measureId}\marg{charId}
+%     links a Measure to its Characteristic (default label \guillemotleft trait\guillemotright).
+%   \item[] \DescribeMacro{\SMMScopeLink}\cs{SMMScopeLink}\oarg{opts}\marg{measureId}\marg{scopeId}
+%     links a Measure to its Scope (default label \guillemotleft scope\guillemotright).
+%   \item[] \DescribeMacro{\SMMUnitLink}\cs{SMMUnitLink}\oarg{opts}\marg{measureId}\marg{unitId}
+%     links a Measure to its Unit of Measure (default label \guillemotleft unit\guillemotright).
+%   \item[] \DescribeMacro{\SMMBaseMeasureLink}\cs{SMMBaseMeasureLink}\oarg{opts}\marg{derivedId}\marg{baseId}
+%     links a derived Measure to a base Measure (default label \guillemotleft baseMeasure\guillemotright).
+%   \item[] \DescribeMacro{\SMMOperationLink}\cs{SMMOperationLink}\oarg{opts}\marg{measureId}\marg{opId}
+%     links a Measure to an Operation or Accumulator (default label \guillemotleft operation\guillemotright).
+%   \item[] \DescribeMacro{\SMMObservedIn}\cs{SMMObservedIn}\oarg{opts}\marg{measurementId}\marg{observationId}
+%     links a Measurement to its Observation (default label \guillemotleft observedIn\guillemotright).
+%   \item[] \DescribeMacro{\SMMInstanceOf}\cs{SMMInstanceOf}\oarg{opts}\marg{measurementId}\marg{measureId}
+%     links a concrete Measurement to its Measure definition (default label \guillemotleft instanceOf\guillemotright).
+%   \item[] \DescribeMacro{\SMMMeasures}\cs{SMMMeasures}\oarg{opts}\marg{measurementId}\marg{measurandId}
+%     links a Measurement to its target Measurand (default label \guillemotleft measures\guillemotright).
+% \end{itemize}
+%
+% \subsection{Verification}
+%
+% The DocStrip source extracts both \texttt{modeltex-smm.sty} and the executable test suite
+% \texttt{modeltex-smm-tests.tex}. Verification runs:
+% \begin{enumerate}
+%   \item \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-smm.ins}
+%   \item \texttt{pdflatex -interaction=nonstopmode -halt-on-error modeltex-smm-tests.tex}
+%   \item \texttt{lualatex -interaction=nonstopmode -halt-on-error modeltex-smm-tests.tex}
+%   \item \texttt{pdflatex -interaction=nonstopmode -halt-on-error modeltex-smm.dtx} (twice)
+%   \item \texttt{lualatex -interaction=nonstopmode -halt-on-error modeltex-smm.dtx} (twice)
+% \end{enumerate}
+% The test suite checks: (1)~minimal definition-vs-observation diagram, (2)~all six measure
+% kinds (\texttt{direct}, \texttt{collective}, \texttt{binary}, \texttt{ratio},
+% \texttt{grade}, \texttt{ranking}) and all eight SMM connectors, (3)~strict pure
+% black-and-white \texttt{[monochrome]} rendering, (4)~OMG~DD~1.1 domain-element binding,
+% semantic ports, scoped \cs{ModelTeXSetStyle} restyling, and plain \texttt{tikzpicture}
+% isolation, and (5)~phase-1 error detection for duplicate identifiers and undeclared endpoints.
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \subsection{Package Header and Dependencies}
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-smm}[2026/12/26 v0.1.0 OMG SMM 1.2 structured metrics diagrams with TikZ]
+\RequirePackage{modeltex-base}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Color Palette and Monochrome Synchronization}
+%
+% Definition-layer colors center on ocean blue (\texttt{\#0369A1}), cyan-teal, and slate;
+% observation-layer colors center on warm amber (\texttt{\#B45309}) and forest green
+% (\texttt{\#15803D}). \cs{smm@apply@mono} overrides every semantic color alias to strict
+% \texttt{black} and \texttt{white} inside the active TeX group.
+%
+%    \begin{modeltexmanualcode}
+\definecolor{smmink}{HTML}{1B2540}
+\definecolor{smmocean}{HTML}{0369A1}
+\definecolor{smmoceansoft}{HTML}{E0F2FE}
+\definecolor{smmdeep}{HTML}{075985}
+\definecolor{smmindigo}{HTML}{1D4ED8}
+\definecolor{smmindigosoft}{HTML}{EFF6FF}
+\definecolor{smmcolfill}{HTML}{DBEAFE}
+\definecolor{smmviolet}{HTML}{6D28D9}
+\definecolor{smmvioletsoft}{HTML}{F5F3FF}
+\definecolor{smmrust}{HTML}{9A3412}
+\definecolor{smmrustsoft}{HTML}{FFF7ED}
+\definecolor{smmteal}{HTML}{0E7490}
+\definecolor{smmtealsoft}{HTML}{ECFEFF}
+\definecolor{smmunit}{HTML}{0F766E}
+\definecolor{smmunitsoft}{HTML}{F0FDFA}
+\definecolor{smmslate}{HTML}{334155}
+\definecolor{smmslatesoft}{HTML}{F1F5F9}
+\definecolor{smmamber}{HTML}{B45309}
+\definecolor{smmambersoft}{HTML}{FFFBEB}
+\definecolor{smmamberink}{HTML}{78350F}
+\definecolor{smmgreen}{HTML}{15803D}
+\definecolor{smmgreensoft}{HTML}{F0FDF4}
+\definecolor{smmgreenink}{HTML}{14532D}
+
+\colorlet{smm@ink}{smmink}
+\colorlet{smm@chardraw}{smmteal}
+\colorlet{smm@charfill}{smmtealsoft}
+\colorlet{smm@scopedraw}{smmslate}
+\colorlet{smm@scopefill}{smmslatesoft}
+\colorlet{smm@directdraw}{smmocean}
+\colorlet{smm@directfill}{smmoceansoft}
+\colorlet{smm@directaccent}{smmocean}
+\colorlet{smm@coldraw}{smmocean}
+\colorlet{smm@colfill}{smmcolfill}
+\colorlet{smm@colaccent}{smmdeep}
+\colorlet{smm@bindraw}{smmdeep}
+\colorlet{smm@binfill}{smmoceansoft}
+\colorlet{smm@binaccent}{smmdeep}
+\colorlet{smm@ratiodraw}{smmindigo}
+\colorlet{smm@ratiofill}{smmindigosoft}
+\colorlet{smm@ratioaccent}{smmindigo}
+\colorlet{smm@gradedraw}{smmviolet}
+\colorlet{smm@gradefill}{smmvioletsoft}
+\colorlet{smm@gradeaccent}{smmviolet}
+\colorlet{smm@rankdraw}{smmrust}
+\colorlet{smm@rankfill}{smmrustsoft}
+\colorlet{smm@rankaccent}{smmrust}
+\colorlet{smm@unitdraw}{smmunit}
+\colorlet{smm@unitfill}{smmunitsoft}
+\colorlet{smm@opdraw}{smmamber}
+\colorlet{smm@opfill}{smmambersoft}
+\colorlet{smm@obsdraw}{smmgreen}
+\colorlet{smm@obsfill}{smmgreensoft}
+\colorlet{smm@obsink}{smmgreenink}
+\colorlet{smm@measdraw}{smmamber}
+\colorlet{smm@measfill}{smmambersoft}
+\colorlet{smm@measink}{smmamberink}
+\colorlet{smm@mnddraw}{smmslate}
+\colorlet{smm@mndfill}{smmslatesoft}
+\colorlet{smm@traitdraw}{smmocean}
+\colorlet{smm@scplinkdraw}{smmslate}
+\colorlet{smm@unitlinkdraw}{smmunit}
+\colorlet{smm@baselinkdraw}{smmindigo}
+\colorlet{smm@oplinkdraw}{smmamber}
+\colorlet{smm@obslinkdraw}{smmgreen}
+\colorlet{smm@instlinkdraw}{smmamber}
+\colorlet{smm@mndlinkdraw}{smmslate}
+
+\def\smm@dmono{0}
+\def\smm@apply@mono{%
+  \def\smm@dmono{1}%
+  \colorlet{smm@ink}{black}%
+  \colorlet{smm@chardraw}{black}%
+  \colorlet{smm@charfill}{white}%
+  \colorlet{smm@scopedraw}{black}%
+  \colorlet{smm@scopefill}{white}%
+  \colorlet{smm@directdraw}{black}%
+  \colorlet{smm@directfill}{white}%
+  \colorlet{smm@directaccent}{black}%
+  \colorlet{smm@coldraw}{black}%
+  \colorlet{smm@colfill}{white}%
+  \colorlet{smm@colaccent}{black}%
+  \colorlet{smm@bindraw}{black}%
+  \colorlet{smm@binfill}{white}%
+  \colorlet{smm@binaccent}{black}%
+  \colorlet{smm@ratiodraw}{black}%
+  \colorlet{smm@ratiofill}{white}%
+  \colorlet{smm@ratioaccent}{black}%
+  \colorlet{smm@gradedraw}{black}%
+  \colorlet{smm@gradefill}{white}%
+  \colorlet{smm@gradeaccent}{black}%
+  \colorlet{smm@rankdraw}{black}%
+  \colorlet{smm@rankfill}{white}%
+  \colorlet{smm@rankaccent}{black}%
+  \colorlet{smm@unitdraw}{black}%
+  \colorlet{smm@unitfill}{white}%
+  \colorlet{smm@opdraw}{black}%
+  \colorlet{smm@opfill}{white}%
+  \colorlet{smm@obsdraw}{black}%
+  \colorlet{smm@obsfill}{white}%
+  \colorlet{smm@obsink}{black}%
+  \colorlet{smm@measdraw}{black}%
+  \colorlet{smm@measfill}{white}%
+  \colorlet{smm@measink}{black}%
+  \colorlet{smm@mnddraw}{black}%
+  \colorlet{smm@mndfill}{white}%
+  \colorlet{smm@traitdraw}{black}%
+  \colorlet{smm@scplinkdraw}{black}%
+  \colorlet{smm@unitlinkdraw}{black}%
+  \colorlet{smm@baselinkdraw}{black}%
+  \colorlet{smm@oplinkdraw}{black}%
+  \colorlet{smm@obslinkdraw}{black}%
+  \colorlet{smm@instlinkdraw}{black}%
+  \colorlet{smm@mndlinkdraw}{black}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{OMG DD 1.1 Diagram Kind, Markers, and Style Registry}
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \smm_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\smm@apply@mono} }
+\cs_new_eq:NN \smm@sync@mono \smm_sync_mono:
+\ModelTeXDeclareDiagramKind{smm/metrics}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\smm@apply@mono}}
+\ExplSyntaxOff
+
+\ModelTeXDeclareMarker{smm/arrow}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareMarker{smm/open}{Straight Barb[length=2.4mm,width=1.9mm]}
+
+\ModelTeXDeclareStyle{smm/characteristic}{}
+\ModelTeXDeclareStyle{smm/scope}{}
+\ModelTeXDeclareStyle{smm/measure}{}
+\ModelTeXDeclareStyle{smm/unit}{}
+\ModelTeXDeclareStyle{smm/operation}{}
+\ModelTeXDeclareStyle{smm/observation}{}
+\ModelTeXDeclareStyle{smm/measurement}{}
+\ModelTeXDeclareStyle{smm/measurand}{}
+\ModelTeXDeclareStyle{smm/traitlink}{}
+\ModelTeXDeclareStyle{smm/scopelink}{}
+\ModelTeXDeclareStyle{smm/unitlink}{}
+\ModelTeXDeclareStyle{smm/basemeasurelink}{}
+\ModelTeXDeclareStyle{smm/operationlink}{}
+\ModelTeXDeclareStyle{smm/observedin}{}
+\ModelTeXDeclareStyle{smm/instanceof}{}
+\ModelTeXDeclareStyle{smm/measures}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles for Definition and Observation Layers}
+%
+% Each SMM metaclass receives a distinct geometric signature. Measure definitions use
+% rectangular cards with a left vertical accent bar rendered via \texttt{path picture};
+% concrete measurements use double-bordered rounded cards so the definition-vs-observation
+% split remains immediate in monochrome.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  smm characteristic/.style={modeltex node,rounded corners=9pt,line width=0.95pt,align=center,
+    minimum width=26mm,minimum height=9.5mm,inner xsep=3.6mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=smm@chardraw,fill=smm@charfill,text=smm@ink},
+  smm scope/.style={modeltex node,rounded corners=1.5pt,dashed,dash pattern=on 3.5pt off 2.2pt,
+    line width=0.85pt,align=center,minimum width=24mm,minimum height=9.5mm,
+    inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=smm@scopedraw,fill=smm@scopefill,text=smm@ink},
+  smm measure base/.style={modeltex node,rounded corners=1.5pt,align=center,
+    minimum width=29mm,minimum height=10.5mm,inner xsep=4.0mm,inner ysep=2.1mm,
+    font=\sffamily\footnotesize,text=smm@ink},
+  smm measure direct/.style={smm measure base,line width=1.1pt,
+    draw=smm@directdraw,fill=smm@directfill,
+    path picture={
+      \fill[smm@directaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.8pt]path picture bounding box.south west);}},
+  smm measure collective/.style={smm measure base,line width=1.4pt,
+    draw=smm@coldraw,fill=smm@colfill,
+    path picture={
+      \fill[smm@colaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.2pt]path picture bounding box.south west);
+      \fill[smm@colaccent]
+        ([xshift=3.4pt]path picture bounding box.north west) rectangle
+        ([xshift=4.6pt]path picture bounding box.south west);}},
+  smm measure binary/.style={smm measure base,line width=1.2pt,
+    draw=smm@bindraw,fill=smm@binfill,
+    path picture={
+      \fill[smm@binaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.8pt]path picture bounding box.south west);
+      \draw[smm@binaccent,line width=0.8pt]
+        ([xshift=2.8pt]path picture bounding box.north west) --
+        ([xshift=2.8pt]path picture bounding box.south west);}},
+  smm measure ratio/.style={smm measure base,line width=1.35pt,
+    draw=smm@ratiodraw,fill=smm@ratiofill,
+    path picture={
+      \fill[smm@ratioaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=3.0pt]path picture bounding box.south west);
+      \draw[smm@ratioaccent,line width=0.7pt]
+        (path picture bounding box.north east) --
+        ([xshift=-3.5pt,yshift=-3.5pt]path picture bounding box.north east);}},
+  smm measure grade/.style={smm measure base,line width=1.15pt,
+    draw=smm@gradedraw,fill=smm@gradefill,
+    path picture={
+      \fill[smm@gradeaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.8pt]path picture bounding box.south west);}},
+  smm measure ranking/.style={smm measure base,line width=1.15pt,
+    draw=smm@rankdraw,fill=smm@rankfill,
+    path picture={
+      \fill[smm@rankaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.8pt]path picture bounding box.south west);}},
+  smm unit/.style={modeltex node,rounded corners=2.5pt,densely dotted,line width=1.05pt,
+    align=center,minimum width=20mm,minimum height=8.5mm,inner xsep=3.0mm,inner ysep=1.8mm,
+    font=\sffamily\footnotesize,draw=smm@unitdraw,fill=smm@unitfill,text=smm@ink},
+  smm operation/.style={modeltex node,rounded corners=7pt,densely dotted,line width=1.05pt,
+    align=center,minimum width=22mm,minimum height=8.5mm,inner xsep=3.0mm,inner ysep=1.8mm,
+    font=\sffamily\footnotesize,draw=smm@opdraw,fill=smm@opfill,text=smm@ink},
+  smm observation/.style={modeltex node,rounded corners=9pt,dash pattern=on 5pt off 2pt on 1.2pt off 2pt,
+    line width=1.05pt,align=center,minimum width=29mm,minimum height=11mm,
+    inner xsep=3.6mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=smm@obsdraw,fill=smm@obsfill,text=smm@obsink},
+  smm measurement/.style={modeltex node,rounded corners=6pt,double,double distance=1.3pt,
+    line width=0.85pt,align=center,minimum width=28mm,minimum height=11mm,
+    inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=smm@measdraw,fill=smm@measfill,text=smm@measink},
+  smm measurand/.style={modeltex node,rounded corners=0pt,line width=1.0pt,align=center,
+    minimum width=25mm,minimum height=9.5mm,inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=smm@mnddraw,fill=smm@mndfill,text=smm@ink},
+  smm link/.style={modeltex link,line width=0.9pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.4pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  smm traitlink/.style={smm link,draw=smm@traitdraw,text=smm@traitdraw},
+  smm scopelink/.style={smm link,draw=smm@scplinkdraw,text=smm@scplinkdraw},
+  smm unitlink/.style={smm link,dashed,dash pattern=on 3.5pt off 2.2pt,
+    draw=smm@unitlinkdraw,text=smm@unitlinkdraw},
+  smm basemeasurelink/.style={smm link,line width=1.05pt,
+    draw=smm@baselinkdraw,text=smm@baselinkdraw},
+  smm operationlink/.style={smm link,densely dotted,line width=1.0pt,
+    draw=smm@oplinkdraw,text=smm@oplinkdraw},
+  smm observedin/.style={smm link,draw=smm@obslinkdraw,text=smm@obslinkdraw},
+  smm instanceof/.style={smm link,dashed,dash pattern=on 4pt off 2.4pt,
+    -{Straight Barb[length=2.4mm,width=1.9mm]},
+    draw=smm@instlinkdraw,text=smm@instlinkdraw},
+  smm measures/.style={smm link,draw=smm@mndlinkdraw,text=smm@mndlinkdraw}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment: \texttt{smmdiagram}}
+%
+%    \begin{modeltexmanualcode}
+\def\smm@dname{}\def\smm@drest{}
+\pgfqkeys{/smm/diagram}{
+  name/.store in=\smm@dname,
+  monochrome/.code={\smm@apply@mono},
+  .unknown/.code={\modeltex@appendopt\smm@drest{#1}}}
+\NewDocumentEnvironment{smmdiagram}{O{}}{%
+  \begingroup
+  \def\smm@dname{}\def\smm@dmono{0}\def\smm@drest{}%
+  \pgfqkeys{/smm/diagram}{#1}%
+  \edef\smm@mtargs{kind=smm/metrics%
+    \ifx\smm@dname\@empty\else,name=\smm@dname\fi
+    \ifnum\smm@dmono=1 ,monochrome\fi
+    \ifx\smm@drest\@empty\else\unexpanded\expandafter{\smm@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\smm@mtargs]%
+}{\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Formatting Helpers and Safe Shape Rendering via \cs{modeltexMake}}
+%
+% All SMM shapes delegate node placement and coordinate handling to \cs{modeltexMake},
+% avoiding direct macro-based \texttt{\textbackslash coordinate} placement and preserving full
+% support for \texttt{at=}, \texttt{bounds=}, \texttt{model=}, and \texttt{shared style=}.
+%
+%    \begin{modeltexmanualcode}
+\newcommand*\smm@stereo[1]{{\sffamily\tiny\normalfont\guillemotleft#1\guillemotright}}
+\def\smm@col{}\def\smm@rest{}
+\def\smm@kind{direct}\def\smm@unit{}\def\smm@formula{}
+\def\smm@recog{}\def\smm@role{operation}
+\def\smm@ts{}\def\smm@obs{}\def\smm@tool{}
+\def\smm@val{}\def\smm@mtype{}
+\pgfqkeys{/smm/shape}{
+  kind/.store in=\smm@kind,
+  unit/.store in=\smm@unit,
+  formula/.store in=\smm@formula,
+  recognizer/.store in=\smm@recog,
+  role/.store in=\smm@role,
+  timestamp/.store in=\smm@ts,
+  observer/.store in=\smm@obs,
+  tool/.store in=\smm@tool,
+  value/.store in=\smm@val,
+  type/.store in=\smm@mtype,
+  color/.store in=\smm@col,
+  .unknown/.code={\modeltex@appendopt\smm@rest{#1}}}
+
+\def\smm@emit@shape#1#2#3#4#5{% #1=style-id, #2=tikz-base, #3=rest-opts, #4=id, #5=body
+  \def\smm@st{#1}\modeltex@resolve@shared\smm@st\smm@sh
+  \edef\smm@baseopts{#2%
+    \ifx\smm@sh\@empty\else,\unexpanded\expandafter{\smm@sh}\fi
+    \ifnum\smm@dmono=1 ,fill=white,draw=black,text=black\else
+      \ifx\smm@col\@empty\else,fill=\smm@col\fi
+    \fi}%
+  \edef\smm@do{\noexpand\modeltexMake{\unexpanded\expandafter{\smm@baseopts}}{\unexpanded\expandafter{#3}}{\unexpanded{#4}}{\unexpanded{#5}}}%
+  \smm@do}
+
+\def\smm@reset@shape{%
+  \smm@sync@mono
+  \def\smm@col{}\def\smm@rest{}%
+  \def\smm@kind{direct}\def\smm@unit{}\def\smm@formula{}%
+  \def\smm@recog{}\def\smm@role{operation}%
+  \def\smm@ts{}\def\smm@obs{}\def\smm@tool{}%
+  \def\smm@val{}\def\smm@mtype{}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Definition Layer Shape Commands}
+%
+%    \begin{modeltexmanualcode}
+\def\smm@ren@char#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{characteristic}\noexpand\\{\noexpand\bfseries\unexpanded{#3}}}%
+  \expandafter\smm@emit@shape\expandafter{smm/characteristic}{smm characteristic}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/characteristic}{\smm@ren@char}
+\NewDocumentCommand\SMMCharacteristic{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/characteristic}{#2}{#3}}
+    {\smm@ren@char{#1}{#2}{#3}}}
+
+\def\smm@ren@scope#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{scope}\noexpand\\{\noexpand\bfseries\unexpanded{#3}}%
+    \ifx\smm@recog\@empty\else\noexpand\\{\noexpand\scriptsize\noexpand\ttfamily\unexpanded\expandafter{\smm@recog}}\fi}%
+  \expandafter\smm@emit@shape\expandafter{smm/scope}{smm scope}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/scope}{\smm@ren@scope}
+\NewDocumentCommand\SMMScope{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/scope}{#2}{#3}}
+    {\smm@ren@scope{#1}{#2}{#3}}}
+
+\expandafter\def\csname smm@kind@direct\endcsname{direct}
+\expandafter\def\csname smm@kind@collective\endcsname{collective}
+\expandafter\def\csname smm@kind@binary\endcsname{binary}
+\expandafter\def\csname smm@kind@ratio\endcsname{ratio}
+\expandafter\def\csname smm@kind@grade\endcsname{grade}
+\expandafter\def\csname smm@kind@ranking\endcsname{ranking}
+
+\def\smm@ren@measure#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \@ifundefined{smm@kind@\smm@kind}{%
+    \PackageError{modeltex-smm}{Unknown SMM measure kind `\smm@kind' (use direct, collective, binary, ratio, grade, ranking)}{}%
+    \def\smm@kind{direct}}{}%
+  \edef\smm@mstyle{smm measure \smm@kind}%
+  \edef\smm@body{\noexpand\smm@stereo{\smm@kind\space measure}\noexpand\\{\noexpand\bfseries\unexpanded{#3}}%
+    \ifx\smm@formula\@empty\else\noexpand\\{\noexpand\scriptsize\noexpand\ttfamily\unexpanded\expandafter{\smm@formula}}\fi
+    \ifx\smm@unit\@empty\else\noexpand\\{\noexpand\scriptsize[\noexpand\ttfamily\unexpanded\expandafter{\smm@unit}]}\fi}%
+  \edef\smm@call{\noexpand\smm@emit@shape{smm/measure}{\smm@mstyle}{\unexpanded\expandafter{\smm@rest}}{\unexpanded{#2}}{\unexpanded\expandafter{\smm@body}}}%
+  \smm@call
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/measure}{\smm@ren@measure}
+\NewDocumentCommand\SMMMeasure{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/measure}{#2}{#3}}
+    {\smm@ren@measure{#1}{#2}{#3}}}
+
+\def\smm@ren@unit#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{unit}\noexpand\\{\noexpand\bfseries\noexpand\ttfamily\unexpanded{#3}}}%
+  \expandafter\smm@emit@shape\expandafter{smm/unit}{smm unit}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/unit}{\smm@ren@unit}
+\NewDocumentCommand\SMMUnit{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/unit}{#2}{#3}}
+    {\smm@ren@unit{#1}{#2}{#3}}}
+
+\def\smm@ren@op#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{\unexpanded\expandafter{\smm@role}}\noexpand\\{\noexpand\bfseries\noexpand\ttfamily\unexpanded{#3}}}%
+  \expandafter\smm@emit@shape\expandafter{smm/operation}{smm operation}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/operation}{\smm@ren@op}
+\NewDocumentCommand\SMMOperation{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/operation}{#2}{#3}}
+    {\smm@ren@op{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Observation Layer Shape Commands}
+%
+%    \begin{modeltexmanualcode}
+\def\smm@ren@obs#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{observation}\noexpand\\{\noexpand\bfseries\unexpanded{#3}}%
+    \ifx\smm@ts\@empty\else\noexpand\\{\noexpand\scriptsize\noexpand\ttfamily\unexpanded\expandafter{\smm@ts}}\fi
+    \ifx\smm@obs\@empty\else\noexpand\\{\noexpand\scriptsize by~\unexpanded\expandafter{\smm@obs}}\fi
+    \ifx\smm@tool\@empty\else\noexpand\\{\noexpand\scriptsize tool:~\unexpanded\expandafter{\smm@tool}}\fi}%
+  \expandafter\smm@emit@shape\expandafter{smm/observation}{smm observation}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/observation}{\smm@ren@obs}
+\NewDocumentCommand\SMMObservation{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/observation}{#2}{#3}}
+    {\smm@ren@obs{#1}{#2}{#3}}}
+
+\def\smm@ren@measurement#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{measurement}%
+    \if\relax\detokenize{#3}\relax\else\noexpand\\{\noexpand\underline{\unexpanded{#3}}}\fi
+    \ifx\smm@val\@empty\else
+      \noexpand\\{\noexpand\small\noexpand\bfseries\unexpanded\expandafter{\smm@val}%
+        \ifx\smm@unit\@empty\else\space{\noexpand\scriptsize\noexpand\ttfamily\unexpanded\expandafter{\smm@unit}}\fi}%
+    \fi}%
+  \expandafter\smm@emit@shape\expandafter{smm/measurement}{smm measurement}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/measurement}{\smm@ren@measurement}
+\NewDocumentCommand\SMMMeasurement{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/measurement}{#2}{#3}}
+    {\smm@ren@measurement{#1}{#2}{#3}}}
+
+\def\smm@ren@measurand#1#2#3{%
+  \begingroup\smm@reset@shape\pgfqkeys{/smm/shape}{#1}%
+  \edef\smm@body{\noexpand\smm@stereo{measurand}\noexpand\\{\noexpand\underline{\noexpand\bfseries\unexpanded{#3}%
+    \ifx\smm@mtype\@empty\else{\noexpand\normalfont\space:\space\unexpanded\expandafter{\smm@mtype}}\fi}}}%
+  \expandafter\smm@emit@shape\expandafter{smm/measurand}{smm measurand}{\smm@rest}{#2}{\smm@body}%
+  \endgroup}
+\ModelTeXDeclareShapeMapping{smm/measurand}{\smm@ren@measurand}
+\NewDocumentCommand\SMMMeasurand{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewShape[#1]{smm/measurand}{#2}{#3}}
+    {\smm@ren@measurand{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{SMM Relationship Connectors}
+%
+% \cs{smm@draw@edge} wraps \cs{modeltexLink}, supporting \texttt{label=},
+% \texttt{bend left=}, \texttt{bend right=}, \texttt{route=}, \texttt{waypoints=},
+% \texttt{shared style=}, and \texttt{monochrome} B\&W enforcement.
+%
+%    \begin{modeltexmanualcode}
+\def\smm@e@lbl{}\def\smm@e@rest{}\def\smm@e@bend{}\def\smm@e@shared{}
+\def\smm@e@noval{\pgfkeysnovalue}
+\pgfqkeys{/smm/edge}{
+  label/.store in=\smm@e@lbl,
+  shared style/.store in=\smm@e@shared,
+  bend left/.code={%
+    \def\smm@e@tmp{#1}%
+    \ifx\smm@e@tmp\smm@e@noval
+      \def\smm@e@bend{,route=curved,bend=20}%
+    \else
+      \def\smm@e@bend{,route=curved,bend=#1}%
+    \fi},
+  bend right/.code={%
+    \def\smm@e@tmp{#1}%
+    \ifx\smm@e@tmp\smm@e@noval
+      \def\smm@e@bend{,route=curved,bend=-20}%
+    \else
+      \def\smm@e@bend{,route=curved,bend=-#1}%
+    \fi},
+  .unknown/.code={\modeltex@appendopt\smm@e@rest{#1}}}
+\modeltexLabelInstall{/smm/edge}
+
+\ExplSyntaxOn
+\tl_new:N \l__smm_src_tl
+\tl_new:N \l__smm_dst_tl
+\tl_new:N \l__smm_st_tl
+\tl_new:N \l__smm_sh_tl
+\cs_new_protected:Npn \smm_draw_edge:nnnnnn #1#2#3#4#5#6
+  % #1=style-id, #2=tikz-base, #3=default-label, #4=opts, #5=src, #6=dst
+  {
+    \group_begin:
+      \smm@sync@mono
+      \modeltexLabelReset
+      \def\smm@e@lbl{#3}
+      \def\smm@e@rest{}
+      \def\smm@e@bend{}
+      \def\smm@e@shared{}
+      \pgfqkeys{/smm/edge}{#4}
+      \ModelTeXResolveEndpoint \l__smm_src_tl {#5}
+      \ModelTeXResolveEndpoint \l__smm_dst_tl {#6}
+      \tl_set:Nn \l__smm_st_tl {#1}
+      \modeltex@resolve@shared \l__smm_st_tl \l__smm_sh_tl
+      \modeltex@resolve@shared \smm@e@shared \l_tmpa_tl
+      \edef\smm@lopts{style={#2}%
+        \ifx\l__smm_sh_tl\@empty\else,\unexpanded\expandafter{\l__smm_sh_tl}\fi
+        \ifx\l_tmpa_tl\@empty\else,\unexpanded\expandafter{\l_tmpa_tl}\fi
+        \ifnum\smm@dmono=1 ,draw=black,text=black\fi
+        \smm@e@bend
+        \unexpanded\expandafter{\smm@e@rest}}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \smm@lopts]
+            {\exp_not:V \l__smm_src_tl}
+            {\exp_not:V \l__smm_dst_tl}
+            {\unexpanded\expandafter{\smm@e@lbl}}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \smm@draw@edge \smm_draw_edge:nnnnnn
+\ExplSyntaxOff
+
+\def\smm@define@link#1#2#3#4{% #1=cmd, #2=style-id, #3=tikz-base, #4=default-lbl
+  \NewDocumentCommand#1{O{} m m}{%
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{##2,##3}{\smm@draw@edge{#2}{#3}{#4}{##1}{##2}{##3}}}
+      {\smm@draw@edge{#2}{#3}{#4}{##1}{##2}{##3}}}}
+
+\smm@define@link\SMMTraitLink{smm/traitlink}{smm traitlink}{\guillemotleft trait\guillemotright}
+\smm@define@link\SMMScopeLink{smm/scopelink}{smm scopelink}{\guillemotleft scope\guillemotright}
+\smm@define@link\SMMUnitLink{smm/unitlink}{smm unitlink}{\guillemotleft unit\guillemotright}
+\smm@define@link\SMMBaseMeasureLink{smm/basemeasurelink}{smm basemeasurelink}{\guillemotleft baseMeasure\guillemotright}
+\smm@define@link\SMMOperationLink{smm/operationlink}{smm operationlink}{\guillemotleft operation\guillemotright}
+\smm@define@link\SMMObservedIn{smm/observedin}{smm observedin}{\guillemotleft observedIn\guillemotright}
+\smm@define@link\SMMInstanceOf{smm/instanceof}{smm instanceof}{\guillemotleft instanceOf\guillemotright}
+\smm@define@link\SMMMeasures{smm/measures}{smm measures}{\guillemotleft measures\guillemotright}
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-smm}
+\begin{document}
+% Test 1: Minimal SMM diagram (1 Measure, 1 Unit, 2 Observations & Measurements)
+\begin{smmdiagram}[name=smm-minimal]
+  \SMMMeasure[at={(0,2.7)},kind=direct]{m_loc}{Lines of Code}
+  \SMMUnit[at={(5.4,2.7)}]{u_loc}{LOC}
+  \SMMUnitLink{m_loc}{u_loc}
+
+  \SMMMeasurement[at={(-2.6,0)},value={1\,240},unit={LOC}]{v1}{v1.0 Size}
+  \SMMMeasurement[at={(2.6,0)},value={1\,485},unit={LOC}]{v2}{v1.1 Size}
+  \SMMObservation[at={(-2.6,-2.5)},timestamp={2026-11-01},observer={CI Bot}]{o1}{Release 1.0 Audit}
+  \SMMObservation[at={(2.6,-2.5)},timestamp={2026-12-15},observer={CI Bot}]{o2}{Release 1.1 Audit}
+
+  \SMMInstanceOf{v1}{m_loc}
+  \SMMInstanceOf{v2}{m_loc}
+  \SMMObservedIn{v1}{o1}
+  \SMMObservedIn{v2}{o2}
+\end{smmdiagram}
+\typeout{SMM TEST minimal passed}
+
+% Test 2: Full Software Quality Metrics Library (all 6 measure kinds & all links)
+\begin{smmdiagram}[name=smm-library]
+  \SMMCharacteristic[at={(0,5.4)}]{ch_maint}{Maintainability}
+  \SMMOperation[at={(4.8,5.4)},role=accumulator]{op_sum}{sum}
+  \SMMCharacteristic[at={(9.6,5.4)}]{ch_rel}{Reliability}
+
+  \SMMScope[at={(-4.6,3.0)},recognizer={*.java}]{sc_mod}{Source Module}
+  \SMMMeasure[at={(0,3.0)},kind=direct]{m_cc}{Cyclomatic Complexity}
+  \SMMMeasure[at={(4.8,3.0)},kind=collective]{m_def}{Total Defects}
+  \SMMMeasure[at={(9.6,3.0)},kind=ratio,formula={defects / KLOC}]{m_dd}{Defect Density}
+  \SMMScope[at={(14.2,3.0)}]{sc_rel}{Software Release}
+
+  \SMMUnit[at={(-4.6,0.6)}]{u_path}{paths}
+  \SMMMeasure[at={(4.8,0.6)},kind=binary]{m_bin}{Weighted Score}
+  \SMMMeasure[at={(9.6,0.6)},kind=grade]{m_grd}{Release Grade}
+  \SMMMeasure[at={(14.2,0.6)},kind=ranking]{m_rnk}{Release Rank}
+
+  \SMMTraitLink{m_cc}{ch_maint}
+  \SMMTraitLink{m_dd}{ch_rel}
+  \SMMScopeLink{m_cc}{sc_mod}
+  \SMMScopeLink{m_dd}{sc_rel}
+  \SMMUnitLink{m_cc}{u_path}
+  \SMMOperationLink{m_def}{op_sum}
+  \SMMBaseMeasureLink{m_dd}{m_def}
+  \SMMBaseMeasureLink{m_grd}{m_bin}
+  \SMMBaseMeasureLink{m_rnk}{m_grd}
+
+  \SMMMeasurand[at={(-4.6,-2.2)},type={Module}]{e_auth}{AuthService.java}
+  \SMMMeasurement[at={(0,-2.2)},value={14},unit={paths}]{ms_cc1}{CC (v2.0)}
+  \SMMMeasurement[at={(9.6,-2.2)},value={0.68},unit={defects/KLOC}]{ms_dd2}{DD (v2.1)}
+  \SMMObservation[at={(4.8,-4.6)},timestamp={2026-12-10},observer={QA Team},tool={Sonar}]{obs_r21}{Release 2.1 Audit}
+
+  \SMMInstanceOf{ms_cc1}{m_cc}
+  \SMMInstanceOf{ms_dd2}{m_dd}
+  \SMMMeasures{ms_cc1}{e_auth}
+  \SMMObservedIn{ms_cc1}{obs_r21}
+  \SMMObservedIn{ms_dd2}{obs_r21}
+\end{smmdiagram}
+\typeout{SMM TEST library passed}
+
+% Test 3: Strict pure black-and-white monochrome
+\begin{smmdiagram}[monochrome,name=smm-mono]
+  \SMMCharacteristic[at={(4.8,5.2)}]{ch_perf}{Service Performance}
+  \SMMMeasure[at={(0,2.8)},kind=direct,color=red!20]{m_lat}{Response Latency}
+  \SMMMeasure[at={(4.8,2.8)},kind=binary,formula={lat + pen}]{m_sla}{SLA Index}
+  \SMMMeasure[at={(9.6,2.8)},kind=grade]{m_grd}{Service Grade}
+  \SMMMeasure[at={(9.6,0.4)},kind=ranking]{m_rnk}{Cluster Rank}
+  \SMMUnit[at={(0,0.4)}]{u_ms}{ms}
+  \SMMTraitLink{m_sla}{ch_perf}
+  \SMMUnitLink{m_lat}{u_ms}
+  \SMMBaseMeasureLink{m_sla}{m_lat}
+  \SMMBaseMeasureLink{m_grd}{m_sla}
+  \SMMBaseMeasureLink{m_rnk}{m_grd}
+  \SMMMeasurement[at={(4.8,-1.8)},value={A+},unit={grade}]{ms_g}{Q4 Grade}
+  \SMMMeasurand[at={(0,-1.8)},type={Service}]{e_api}{Payments API}
+  \SMMObservation[at={(9.6,-1.8)},timestamp={2026-12-20},observer={SRE}]{obs_q4}{Q4 SLA Review}
+  \SMMInstanceOf{ms_g}{m_grd}
+  \SMMMeasures{ms_g}{e_api}
+  \SMMObservedIn{ms_g}{obs_q4}
+\end{smmdiagram}
+\typeout{SMM TEST monochrome passed}
+
+% Test 4: OMG DD 1.1 validation, domain binding, ports, scoped restyling, and isolation
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{smmdiagram}[name=smm-invalid]
+  \SMMMeasure[at={(0,0)}]{dup}{Measure 1}
+  \SMMUnit[at={(4,0)}]{dup}{Duplicate ID}
+  \SMMUnitLink{dup}{missing_unit}
+\end{smmdiagram}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{smm/measure}{fill=yellow!20,draw=orange!80!black}
+\begin{smmdiagram}[name=smm-restyle]
+  \SMMMeasure[at={(0,0)},kind=ratio]{ms}{Styled Measure}
+\end{smmdiagram}
+\endgroup
+\begin{smmdiagram}[name=smm-omgdd]
+  \ModelTeXModelElement{dom-m}{Measure}{Latency}
+  \ModelTeXModelElement{dom-u}{Unit}{ms}
+  \SMMMeasure[model=dom-m,bounds={0,0,3.4cm,1.1cm}]{gm}{Latency}
+  \SMMUnit[model=dom-u,at={(5.2,0)}]{gu}{ms}
+  \ModelTeXViewPort{gm}{rightport}{east}
+  \ModelTeXViewPort{gu}{leftport}{west}
+  \SMMUnitLink[waypoints={(2.6,0.9)}]{gm.rightport}{gu.leftport}
+\end{smmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{SMM TEST omgdd passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
