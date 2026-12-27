@@ -1,0 +1,303 @@
+%%
+%% This is file `modeltex-block-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-block.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-block-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-block.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{modeltex-block}
+\ExplSyntaxOn
+\msg_new:nnn {block-test} {failed} {#1}
+\NewDocumentCommand \BlockTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {block-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \BlockTestAssertMissing {m}
+  {
+    \cs_if_exist:cT {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {block-test} {failed} {Expected~TikZ~node~'#1'~NOT~to~exist.}}
+  }
+\NewDocumentCommand \BlockTestAssertXY {m m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.05pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpb_dim - #3}} < {0.05pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~y~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {block-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertAnchor {m m m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.6pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~x~of~anchor~'#2'~of~'#1'.}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpb_dim - #4}} < {0.6pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~y~of~anchor~'#2'~of~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertDiagnosed {m}
+  {
+    \seq_if_in:NnF \g__block_diag_seq {#1}
+      {\msg_fatal:nnn {block-test} {failed} {Missing~diagnostic~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+
+\begin{blockdiagram}[name=block-closed-loop,title={Closed-Loop Feedback System}]
+  \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+  \BlockSum[at={(1.8,0)},west=+,south=-]{sum1}
+  \BlockTF[at={(3.7,0)}]{c}{$C(s)$}
+  \BlockTF[at={(6.2,0)}]{g}{$\dfrac{K}{\tau s + 1}$}
+  \BlockBranch[at={(8.3,0)}]{br1}
+  \BlockTerminal[at={(9.8,0)}]{y}{$Y(s)$}
+  \BlockTF[at={(5.0,-2.0)}]{h}{$H(s)$}
+  \BlockSignal{r}{sum1}{}
+  \BlockSignal{sum1}{c}{$E(s)$}
+  \BlockSignal{c}{g}{$U(s)$}
+  \BlockSignal{g}{br1}{}
+  \BlockSignal{br1}{y}{}
+  \BlockSignal[route=vh]{br1}{h}{}
+  \BlockSignal[route=hv]{h}{sum1}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{r}%
+    \BlockTestAssertExists{sum1}%
+    \BlockTestAssertExists{c}%
+    \BlockTestAssertExists{g}%
+    \BlockTestAssertExists{br1}%
+    \BlockTestAssertExists{y}%
+    \BlockTestAssertExists{h}%
+    \BlockTestAssertXY{sum1}{1.8cm}{0pt}%
+    \BlockTestAssertXY{g}{6.2cm}{0pt}%
+    \BlockTestAssertXY{h}{5.0cm}{-2.0cm}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST closed-loop passed}
+
+\begin{blockdiagram}[name=block-cascade-nonlinear,title={Cascade Nonlinear Control}]
+  \BlockTerminal[at={(0,0)},label pos=left]{r}{$R(s)$}
+  \BlockSum[at={(1.6,0)},west=+,south=-,style=quadrant]{sum1}
+  \BlockTF[at={(3.3,0)}]{pid}{PID}
+  \BlockNonlinear[at={(5.2,0)},kind=sat,label={Saturation}]{sat}
+  \BlockNonlinear[at={(7.0,0)},kind=deadzone,label={Deadzone}]{dz}
+  \BlockNonlinear[at={(8.8,0)},kind=relay,label={Relay}]{rel}
+  \BlockGain[at={(10.6,0)},dir=right]{ka}{$K_a$}
+  \BlockTF[at={(12.6,0)}]{plant}{$G(s)$}
+  \BlockBranch[at={(14.4,0)}]{br1}
+  \BlockTerminal[at={(15.6,0)},label pos=right]{y}{$Y(s)$}
+  \BlockGain[at={(8.0,-2.0)},dir=left]{kf}{$K_f$}
+  \BlockTerminal[at={(3.3,1.6)},label pos=above]{d}{$D(s)$}
+  \BlockSignal{r}{sum1}{}
+  \BlockSignal{sum1}{pid}{$e$}
+  \BlockSignal{pid}{sat}{}
+  \BlockSignal{sat}{dz}{}
+  \BlockSignal{dz}{rel}{}
+  \BlockSignal{rel}{ka}{}
+  \BlockSignal{ka}{plant}{}
+  \BlockSignal{plant}{br1}{}
+  \BlockSignal{br1}{y}{}
+  \BlockSignal[route=vh]{br1}{kf}{}
+  \BlockSignal[route=hv]{kf}{sum1}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{sat}%
+    \BlockTestAssertExists{block-lbl-sat}%
+    \BlockTestAssertExists{dz}%
+    \BlockTestAssertExists{rel}%
+    \BlockTestAssertExists{ka}%
+    \BlockTestAssertExists{kf}%
+    \BlockTestAssertExists{block-lbl-r}%
+    \BlockTestAssertExists{block-lbl-y}%
+    \BlockTestAssertExists{block-lbl-d}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST cascade-nonlinear passed}
+
+\begin{blockdiagram}[name=block-subsystem]
+  \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+  \BlockSum[at={(1.6,0)},west=+,south=-,north=-]{sum1}
+  \BlockTF[at={(3.6,0)},label={Compensator}]{c}{$C(s)$}
+  \BlockNonlinear[at={(5.8,0)},kind=sat,label={Limiter}]{lim}
+  \BlockTF[at={(8.2,0)},label={Process}]{p}{$G(s)$}
+  \BlockBranch[at={(10.2,0)}]{br1}
+  \BlockTerminal[at={(11.6,0)}]{y}{$Y(s)$}
+  \BlockSubsystem[padding=10pt]{sub_ctrl}{c,lim}{Controller}
+  \BlockSubsystem[padding=10pt]{sub_proc}{p}{Plant}
+  \BlockSignal{r}{sum1}{}
+  \BlockSignal{sum1}{c}{}
+  \BlockSignal{c}{lim}{}
+  \BlockSignal{lim}{p}{}
+  \BlockSignal{p}{br1}{}
+  \BlockSignal{br1}{y}{}
+  \BlockFeedback[drop=1.55cm]{br1}{sum1}{Primary Feedback}
+  \BlockFeedback[drop=-1.4cm,label pos=above]{br1}{sum1.north}{Outer Loop}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{sub_ctrl}%
+    \BlockTestAssertExists{sub_proc}%
+    \BlockTestAssertExists{block-lbl-sub_ctrl}%
+    \BlockTestAssertExists{block-lbl-sub_proc}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST subsystem passed}
+
+\begingroup
+\ModelTeXSetStyle{block/tf}{fill=orange!20,draw=orange!80!black}
+\ModelTeXSetStyle{block/signal}{draw=red,thick}
+\begin{blockdiagram}[name=block-restyle]
+  \BlockTF[at={(0,0)}]{t0}{$G_0(s)$}
+  \BlockTF[at={(3,0)}]{t1}{$G_1(s)$}
+  \BlockSignal{t0}{t1}{}
+\end{blockdiagram}
+\endgroup
+\begin{blockdiagram}[monochrome,name=block-mono-opt,title={Monochrome Option}]
+  \BlockTerminal[at={(0,0)}]{r}{$r$}
+  \BlockSum[at={(1.6,0)},west=+,south=-]{s1}
+  \BlockGain[at={(3.4,0)}]{g1}{$K$}
+  \BlockNonlinear[at={(5.4,0)},kind=relay,label={Relay}]{nl1}
+  \BlockTF[at={(7.6,0)}]{p1}{$G(s)$}
+  \BlockBranch[at={(9.5,0)}]{b1}
+  \BlockTerminal[at={(10.8,0)}]{y}{$y$}
+  \BlockSubsystem[padding=9pt]{sub1}{g1,nl1}{Actuator}
+  \BlockSignal{r}{s1}{}
+  \BlockSignal{s1}{g1}{}
+  \BlockSignal{g1}{nl1}{}
+  \BlockSignal{nl1}{p1}{}
+  \BlockSignal{p1}{b1}{}
+  \BlockSignal{b1}{y}{}
+  \BlockFeedback[drop=1.4cm]{b1}{s1}{$-1$}
+\end{blockdiagram}
+\begin{blockdiagram}[name=block-mono-cmd]
+  \ModelTeXMonochrome
+  \BlockTF[at={(0,0)}]{m0}{$A(s)$}
+  \BlockTF[at={(3,0)}]{m1}{$B(s)$}
+  \BlockSignal{m0}{m1}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{m0}%
+    \BlockTestAssertExists{m1}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST mono-iso passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{blockdiagram}[name=block-invalid]
+  \BlockTF[at={(0,0)}]{v1}{$G(s)$}
+  \BlockTF[at={(2,0)}]{v1}{Dup}
+  \BlockSignal{v1}{missing_dst}{}
+  \BlockFeedback{v1}{missing_fb}{}
+  \BlockSubsystem{g1}{v1,missing_member}{Bad Group}
+\end{blockdiagram}
+\BlockTestAssertMissing{v1}
+\endgroup
+\begin{blockdiagram}[name=block-omgdd]
+  \ModelTeXModelElement{dom-ctrl}{Controller}{PID Controller}
+  \ModelTeXModelElement{dom-plant}{Plant}{Thermal Process}
+  \BlockTF[model=dom-ctrl,bounds={0,0,2.0cm,1.1cm}]{o0}{PID}
+  \BlockTF[model=dom-plant,bounds={4.0,0,2.2cm,1.1cm}]{o1}{$G(s)$}
+  \BlockSignal[waypoints={(2.0,0.8)},label pos=above]{o0}{o1}{$u(t)$}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertModel{o0}{dom-ctrl}%
+    \BlockTestAssertModel{o1}{dom-plant}%
+    \BlockTestAssertXY{o0}{0pt}{0pt}%
+    \BlockTestAssertXY{o1}{4.0cm}{0pt}%
+  }
+\end{blockdiagram}
+\begin{tikzpicture}
+  \BlockTF[at={(0,0)}]{i0}{$G_1$}
+  \BlockTF[at={(3,0)}]{i1}{$G_2$}
+  \BlockSignal{i0}{i1}{}
+  \BlockTestAssertExists{i0}
+  \BlockTestAssertExists{i1}
+\end{tikzpicture}
+\typeout{BLOCK TEST invalid-omgdd passed}
+\begin{blockdiagram}[name=block-simulation]
+  \BlockSource[at={(0,1)},kind=step]{s1}
+  \BlockSource[at={(0,0)},kind=ramp]{s2}
+  \BlockSource[at={(0,-1)},kind=pulse]{s3}
+  \BlockMux[at={(2,0)},inputs=3,bounds={2,0,2mm,3cm}]{mx}
+  \BlockLookup[at={(4,0)},points={0/0,1/2,3/2}]{lt}
+  \BlockDelay[at={(6,0)},steps=3]{dl}
+  \BlockIntegrator[at={(8,0)}]{in}
+  \BlockDemux[at={(10,0)},bounds={10,0,2mm,2cm}]{dx}
+  \BlockScope[at={(12,0)},inputs=2,bounds={12,0,1.2cm,2cm}]{sc}
+  \BlockSignal[route=hv]{s1}{mx.in1}{}
+  \BlockSignal{s2}{mx.in2}{}
+  \BlockSignal[route=hv]{s3}{mx.in3}{}
+  \BlockSignal{mx.out}{lt}{}
+  \BlockSignal{lt}{dl}{}
+  \BlockSignal{dl}{in}{}
+  \BlockSignal{in}{dx.in}{}
+  \BlockSignal{dx.out1}{sc.in1}{}
+  \BlockSignal{dx.out2}{sc.in2}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{s1}\BlockTestAssertExists{s2}\BlockTestAssertExists{s3}%
+    \BlockTestAssertExists{lt}\BlockTestAssertExists{dl}\BlockTestAssertExists{in}%
+    \BlockTestAssertAnchor{mx}{in1}{1.9cm}{1cm}%
+    \BlockTestAssertAnchor{mx}{in2}{1.9cm}{0pt}%
+    \BlockTestAssertAnchor{mx}{in3}{1.9cm}{-1cm}%
+    \BlockTestAssertAnchor{mx}{out}{2.1cm}{0pt}%
+    \BlockTestAssertAnchor{dx}{out1}{10.1cm}{0.5cm}%
+    \BlockTestAssertAnchor{dx}{out2}{10.1cm}{-0.5cm}%
+    \BlockTestAssertAnchor{sc}{in1}{11.4cm}{0.5cm}%
+    \BlockTestAssertXY{lt}{4cm}{0pt}%
+  }
+\end{blockdiagram}
+\begin{blockdiagram}[monochrome,name=block-simulation-mono]
+  \BlockSource[at={(0,0)},kind=sine]{a}
+  \BlockSource[at={(0,-2)},kind=constant,value={9.81}]{b}
+  \BlockScope[at={(2,0)}]{c}
+  \BlockSignal{a}{c}{}
+  \ModelTeXViewAnnotation{\BlockTestAssertExists{a}\BlockTestAssertExists{b}\BlockTestAssertExists{c}}
+\end{blockdiagram}
+\typeout{BLOCK TEST simulation passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex-block} {error} {warning}
+\ExplSyntaxOff
+\begin{tikzpicture}
+  \BlockSource[kind=noise]{e1}
+  \BlockMux[inputs=9]{e2}
+  \BlockDelay[steps=0]{e3}
+  \BlockLookup[points={0/0}]{e4}
+  \BlockMux[inputs=2]{e5}
+  \path (e5.in3);
+\end{tikzpicture}
+\endgroup
+\BlockTestAssertDiagnosed{source-kind}
+\BlockTestAssertDiagnosed{port-count}
+\BlockTestAssertDiagnosed{steps}
+\BlockTestAssertDiagnosed{points}
+\BlockTestAssertDiagnosed{port}
+\typeout{BLOCK TEST simulation-diagnostics passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-block-tests.tex'.

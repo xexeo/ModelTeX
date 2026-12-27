@@ -1,0 +1,2342 @@
+% \iffalse meta-comment
+%
+% modeltex-block.dtx -- Control Systems Block Diagrams with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-block.ins
+%      to generate modeltex-block.sty and modeltex-block-tests.tex.
+% Run  lualatex -interaction=nonstopmode -halt-on-error modeltex-block.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-block}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DocInput{modeltex-block.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-block.sty}
+% \title{The \textsf{modeltex-block} package\\\large Control Systems Block Diagrams with TikZ, version 0.2.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{21 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-block} typesets control systems block diagrams following Ogata~(2010),
+% \AA{}str\"om and Murray~(2008), and MathWorks Simulink conventions on top of the OMG
+% Diagram Definition~1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of
+% \textsf{modeltex-base}. Inside \texttt{blockdiagram} (kind \texttt{block/control}),
+% authors declare transfer function rectangles (\cs{BlockTF}), directional gain
+% triangles (\cs{BlockGain}), nonlinear characteristic blocks (\cs{BlockNonlinear} with
+% saturation, deadzone, and relay curves), dashed subsystem containers
+% (\cs{BlockSubsystem}), summing junctions (\cs{BlockSum} with perimeter or quadrant
+% \texttt{+}/\texttt{-} signs), take-off branch points (\cs{BlockBranch}), signal
+% terminals (\cs{BlockTerminal}), directed signal paths (\cs{BlockSignal}), and
+% orthogonal feedback loops (\cs{BlockFeedback}). All constructs integrate with Phase-1
+% validation, domain-element binding (\texttt{model=}), scoped \cs{ModelTeXSetStyle},
+% strict pure black-and-white \texttt{monochrome} output, and dual-engine execution in
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and Control Notation}
+%
+% Classical and modern control engineering rely on block diagrams to represent transfer
+% functions, summing junctions, take-off points, scalar gains, nonlinear actuators, and
+% feedback loops as directed signal-flow networks. \textsf{modeltex-block} embeds this
+% notation inside the three normative layers of OMG Diagram Definition~1.1
+% (\texttt{formal/2015-06-01}) implemented by \textsf{modeltex-base}: \textbf{Diagram
+% Common (DC)} manages coordinates and bounding boxes, \textbf{Diagram Interchange (DI)}
+% manages two-phase collection, identifier and endpoint validation, subsystem containment
+% groups, and domain bindings, and \textbf{Diagram Graphics (DG)} manages scoped styles,
+% arrow markers, layered TikZ rendering, and pure black-and-white \texttt{monochrome}
+% output.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-block}.}
+% \begin{tabular}{@{}p{2.3cm}p{4.5cm}p{4.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-block}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Plants, controllers, gains, nonlinearities, signals\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Block dimensions, summing radius, feedback drop rail\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and group checks & \texttt{blockdiagram} (\texttt{block/control}), subsystem groups\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & TF boxes, gain triangles, \texttt{path picture} curves, sum signs\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Visual Vocabulary Across Color and Monochrome Modes}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Visual encoding across default color mode and pure black-and-white \texttt{monochrome} mode.}
+% \begin{tabular}{@{}p{3.3cm}p{4.2cm}p{3.9cm}@{}}
+% \toprule
+% \textbf{Construct} & \textbf{Default Color Mode} & \textbf{\texttt{monochrome} Mode}\\
+% \midrule
+% \cs{BlockTF} & Blue-bordered soft-blue rectangle & Black-bordered white rectangle\\
+% \cs{BlockGain} & Teal-bordered soft-teal triangle (\texttt{right}/\texttt{left}) & Black-bordered white triangle\\
+% \cs{BlockNonlinear} & Gold-bordered cream box, slate axes, amber curve & Black box, pure black axes and curve\\
+% \cs{BlockSubsystem} & Dashed slate-blue enclosure with white badge & Dashed black-on-white enclosure\\
+% \cs{BlockSum} & Navy-bordered white circle ($7\,\mathrm{mm}$) with signs & Black-bordered white circle with black signs\\
+% \cs{BlockBranch} & Solid deep-navy take-off dot ($3.2\,\mathrm{pt}$) & Solid pure-black dot ($3.2\,\mathrm{pt}$)\\
+% \cs{BlockSignal} / \cs{BlockFeedback} & Solid navy/blue arrows with \texttt{Stealth} tip & Solid pure-black arrows with \texttt{Stealth} tip\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Geometry, Precedence, and Validation}
+%
+% Every \texttt{blockdiagram} environment executes inside a local \TeX{} group so diagram
+% options (\texttt{monochrome}, \texttt{name=}, \texttt{title=}) and style updates never
+% leak into subsequent diagrams or plain \texttt{tikzpicture} environments.
+%
+% \begin{itemize}
+%   \item \textbf{Directional gains and summing signs:} \cs{BlockGain} supports
+%     \texttt{dir=right} (default) for forward paths and \texttt{dir=left} for feedback
+%     paths. \cs{BlockSum} places \texttt{+} and \texttt{-} port signs either outside the
+%     perimeter (\texttt{style=perimeter}, offset clear of incoming arrow shafts) or inside
+%     the quadrants (\texttt{style=quadrant}).
+%   \item \textbf{Resolution-independent nonlinear curves:} \cs{BlockNonlinear} draws its
+%     internal $x$-$y$ axes and piecewise saturation (\texttt{sat}), deadzone
+%     (\texttt{deadzone}), or relay (\texttt{relay}) curve dynamically from
+%     \texttt{path picture bounding box}, adapting automatically to \texttt{bounds=}.
+%   \item \textbf{Style precedence:} Package base TikZ style, then \cs{ModelTeXSetStyle}
+%     registry entry, then per-element \texttt{shared style=}, then \texttt{monochrome}
+%     pure black-and-white override (when active), and finally explicit per-element TikZ
+%     options.
+%   \item \textbf{Phase-1 validation:} Duplicate identifiers, invalid identifiers, unknown
+%     signal or feedback endpoints, and empty or invalid \cs{BlockSubsystem} members fail
+%     during Phase~1 validation and suppress TikZ drawing.
+% \end{itemize}
+%
+% \subsection{Contract of the Simulation Blocks (version 0.2.0)}
+%
+% Version~0.2.0 adds the blocks used to draw \emph{simulation} models in Simulink and
+% Xcos: sources, integrator, delay, multiplexer, demultiplexer, scope, and lookup table.
+% They only draw the model; nothing is simulated.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Simulation blocks: inputs, outputs, and defaults.}
+% \begin{tabular}{@{}p{3.2cm}p{4.6cm}p{3.9cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Options (default)} & \textbf{Ports}\\
+% \midrule
+% \cs{BlockSource} & \texttt{kind=} constant, step, ramp, sine, or pulse (\texttt{step}); \texttt{value=} (\texttt{1}, constant only) & one output\\
+% \cs{BlockIntegrator} & -- (shows $1/s$) & one input, one output\\
+% \cs{BlockDelay} & \texttt{steps=} positive integer (\texttt{1}); shows $z^{-n}$ & one input, one output\\
+% \cs{BlockMux} & \texttt{inputs=2..8} (\texttt{2}) & \texttt{.in1}\ldots\texttt{.inN}, \texttt{.out}\\
+% \cs{BlockDemux} & \texttt{outputs=2..8} (\texttt{2}) & \texttt{.in}, \texttt{.out1}\ldots\texttt{.outN}\\
+% \cs{BlockScope} & \texttt{inputs=1..8} (\texttt{1}) & \texttt{.in1}\ldots\texttt{.inN}\\
+% \cs{BlockLookup} & \texttt{points=\{x/y,\ldots\}} (at least two) & one input, one output\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% All of them also accept \texttt{at=}, \texttt{bounds=}, \texttt{label=},
+% \texttt{label pos=}, \texttt{shared style=}, \texttt{model=}, \texttt{color=}, and TikZ
+% node keys, with the same style precedence and \texttt{monochrome} override as the other
+% blocks. Ports are numbered from top to bottom and are written as ordinary anchors, for
+% example \texttt{m.in2}. State is local to each command. Diagnostics, issued by
+% \textsf{modeltex-block}: unknown source \texttt{kind}, port count out of range,
+% non-positive \texttt{steps}, fewer than two lookup \texttt{points}, and a reference to a
+% port beyond the declared count. A lookup table draws the piecewise linear curve of the
+% given points, scaled to the box; points are joined in the order given.
+%
+% \section{Models and Examples}
+%
+% \subsection{Canonical Closed-Loop Feedback Control System}
+%
+% A standard negative-feedback control loop combines a reference terminal $R(s)$, a
+% summing junction (\texttt{west=+}, \texttt{south=-}), a controller $C(s)$, a
+% disturbance input $D(s)$, a first-order plant $G(s)$, a take-off branch point, a
+% sensor block $H(s)$, and an output terminal $Y(s)$.
+%
+% \begin{modeltexmanualexample}
+% \begin{blockdiagram}[title={Canonical Closed-Loop Feedback System}]
+%   \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+%   \BlockSum[at={(1.8,0)},west=+,south=-]{sum1}
+%   \BlockTF[at={(3.7,0)}]{c}{$C(s)$}
+%   \BlockSum[at={(6.0,0)},west=+,north=+]{sum2}
+%   \BlockTerminal[at={(6.0,1.65)}]{d}{$D(s)$}
+%   \BlockTF[at={(8.2,0)}]{g}{$\dfrac{K}{\tau s + 1}$}
+%   \BlockBranch[at={(10.2,0)}]{br1}
+%   \BlockTerminal[at={(11.7,0)}]{y}{$Y(s)$}
+%   \BlockTF[at={(6.0,-2.0)}]{h}{$H(s)$}
+%   \BlockSignal{r}{sum1}{}
+%   \BlockSignal{sum1}{c}{$E(s)$}
+%   \BlockSignal[label at=0.42]{c}{sum2}{$U(s)$}
+%   \BlockSignal{d}{sum2}{}
+%   \BlockSignal{sum2}{g}{}
+%   \BlockSignal{g}{br1}{}
+%   \BlockSignal{br1}{y}{}
+%   \BlockSignal[route=vh]{br1}{h}{}
+%   \BlockSignal[route=hv,label at=0.25]{h}{sum1}{$B(s)$}
+% \end{blockdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{blockdiagram}[title={Canonical Closed-Loop Feedback System}]
+%   \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+%   \BlockSum[at={(1.8,0)},west=+,south=-]{sum1}
+%   \BlockTF[at={(3.7,0)}]{c}{$C(s)$}
+%   \BlockSum[at={(6.0,0)},west=+,north=+]{sum2}
+%   \BlockTerminal[at={(6.0,1.65)}]{d}{$D(s)$}
+%   \BlockTF[at={(8.2,0)}]{g}{$\dfrac{K}{\tau s + 1}$}
+%   \BlockBranch[at={(10.2,0)}]{br1}
+%   \BlockTerminal[at={(11.7,0)}]{y}{$Y(s)$}
+%   \BlockTF[at={(6.0,-2.0)}]{h}{$H(s)$}
+%   \BlockSignal{r}{sum1}{}
+%   \BlockSignal{sum1}{c}{$E(s)$}
+%   \BlockSignal[label at=0.42]{c}{sum2}{$U(s)$}
+%   \BlockSignal{d}{sum2}{}
+%   \BlockSignal{sum2}{g}{}
+%   \BlockSignal{g}{br1}{}
+%   \BlockSignal{br1}{y}{}
+%   \BlockSignal[route=vh]{br1}{h}{}
+%   \BlockSignal[route=hv,label at=0.25]{h}{sum1}{$B(s)$}
+% \end{blockdiagram}}
+% \end{center}
+%
+% \subsection{Cascade PID Control with Actuator Saturation, Gain, and Subsystem Grouping}
+%
+% \cs{BlockNonlinear} adds piecewise characteristic curves (\texttt{sat},
+% \texttt{deadzone}, \texttt{relay}), \cs{BlockGain} draws forward or reverse gain
+% triangles, and \cs{BlockSubsystem} encloses logical subsystems on the background layer
+% while fitting optional block captions cleanly.
+%
+% \begin{modeltexmanualexample}
+% \begin{blockdiagram}[title={Cascade PID Control with Actuator Saturation and Noise}]
+%   \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+%   \BlockSum[at={(1.7,0)},west=+,south=-,style=quadrant]{sum1}
+%   \BlockTF[at={(3.6,0)}]{pid}{PID}
+%   \BlockNonlinear[at={(5.6,0)},kind=sat,label={Saturation}]{sat}
+%   \BlockGain[at={(7.6,0)},dir=right]{ka}{$K_a$}
+%   \BlockTF[at={(9.9,0)}]{plant}{$\dfrac{1}{s(s+2)}$}
+%   \BlockBranch[at={(11.8,0)}]{br1}
+%   \BlockTerminal[at={(13.2,0)}]{y}{$Y(s)$}
+%   \BlockSum[at={(8.7,-2.0)},east=+,south=+,style=perimeter]{sumN}
+%   \BlockTerminal[at={(8.7,-3.25)}]{n}{$N(s)$}
+%   \BlockGain[at={(5.6,-2.0)},dir=left]{kf}{$K_f$}
+%   \BlockSubsystem[padding=11pt]{ctrl}{pid,sat}{Controller \& Actuator}
+%   \BlockSubsystem[padding=11pt]{plt}{ka,plant}{Plant Stage}
+%   \BlockSignal{r}{sum1}{}
+%   \BlockSignal{sum1}{pid}{$e(t)$}
+%   \BlockSignal{pid}{sat}{}
+%   \BlockSignal{sat}{ka}{$u(t)$}
+%   \BlockSignal{ka}{plant}{}
+%   \BlockSignal{plant}{br1}{}
+%   \BlockSignal{br1}{y}{}
+%   \BlockSignal[route=vh]{br1}{sumN}{}
+%   \BlockSignal{n}{sumN}{}
+%   \BlockSignal{sumN}{kf}{}
+%   \BlockSignal[route=hv]{kf}{sum1}{}
+% \end{blockdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{blockdiagram}[title={Cascade PID Control with Actuator Saturation and Noise}]
+%   \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+%   \BlockSum[at={(1.7,0)},west=+,south=-,style=quadrant]{sum1}
+%   \BlockTF[at={(3.6,0)}]{pid}{PID}
+%   \BlockNonlinear[at={(5.6,0)},kind=sat,label={Saturation}]{sat}
+%   \BlockGain[at={(7.6,0)},dir=right]{ka}{$K_a$}
+%   \BlockTF[at={(9.9,0)}]{plant}{$\dfrac{1}{s(s+2)}$}
+%   \BlockBranch[at={(11.8,0)}]{br1}
+%   \BlockTerminal[at={(13.2,0)}]{y}{$Y(s)$}
+%   \BlockSum[at={(8.7,-2.0)},east=+,south=+,style=perimeter]{sumN}
+%   \BlockTerminal[at={(8.7,-3.25)}]{n}{$N(s)$}
+%   \BlockGain[at={(5.6,-2.0)},dir=left]{kf}{$K_f$}
+%   \BlockSubsystem[padding=11pt]{ctrl}{pid,sat}{Controller \& Actuator}
+%   \BlockSubsystem[padding=11pt]{plt}{ka,plant}{Plant Stage}
+%   \BlockSignal{r}{sum1}{}
+%   \BlockSignal{sum1}{pid}{$e(t)$}
+%   \BlockSignal{pid}{sat}{}
+%   \BlockSignal{sat}{ka}{$u(t)$}
+%   \BlockSignal{ka}{plant}{}
+%   \BlockSignal{plant}{br1}{}
+%   \BlockSignal{br1}{y}{}
+%   \BlockSignal[route=vh]{br1}{sumN}{}
+%   \BlockSignal{n}{sumN}{}
+%   \BlockSignal{sumN}{kf}{}
+%   \BlockSignal[route=hv]{kf}{sum1}{}
+% \end{blockdiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Unity-Feedback Loop with Relay and Deadzone (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} switches every block, nonlinear axis, curve, container, and
+% signal arrow to strict pure black-and-white graphics for academic print venues, while
+% \cs{BlockFeedback} routes a unity feedback path cleanly below the forward chain.
+%
+% \begin{modeltexmanualexample}
+% \begin{blockdiagram}[monochrome,title={Monochrome Unity-Feedback Nonlinear Control Loop}]
+%   \BlockTerminal[at={(0,0)}]{r}{$r(t)$}
+%   \BlockSum[at={(1.7,0)},west=+,south=-]{sum1}
+%   \BlockGain[at={(3.5,0)}]{k}{$K_p$}
+%   \BlockNonlinear[at={(5.6,0)},kind=relay,label={Relay}]{rel}
+%   \BlockNonlinear[at={(7.8,0)},kind=deadzone,label={Deadzone}]{dz}
+%   \BlockTF[at={(10.2,0)}]{g}{$G(s)$}
+%   \BlockBranch[at={(12.1,0)}]{br1}
+%   \BlockTerminal[at={(13.5,0)}]{y}{$y(t)$}
+%   \BlockSignal{r}{sum1}{}
+%   \BlockSignal{sum1}{k}{$e$}
+%   \BlockSignal{k}{rel}{}
+%   \BlockSignal{rel}{dz}{}
+%   \BlockSignal{dz}{g}{}
+%   \BlockSignal{g}{br1}{}
+%   \BlockSignal{br1}{y}{}
+%   \BlockFeedback[drop=1.55cm]{br1}{sum1}{Unity Feedback}
+% \end{blockdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{blockdiagram}[monochrome,title={Monochrome Unity-Feedback Nonlinear Control Loop}]
+%   \BlockTerminal[at={(0,0)}]{r}{$r(t)$}
+%   \BlockSum[at={(1.7,0)},west=+,south=-]{sum1}
+%   \BlockGain[at={(3.5,0)}]{k}{$K_p$}
+%   \BlockNonlinear[at={(5.6,0)},kind=relay,label={Relay}]{rel}
+%   \BlockNonlinear[at={(7.8,0)},kind=deadzone,label={Deadzone}]{dz}
+%   \BlockTF[at={(10.2,0)}]{g}{$G(s)$}
+%   \BlockBranch[at={(12.1,0)}]{br1}
+%   \BlockTerminal[at={(13.5,0)}]{y}{$y(t)$}
+%   \BlockSignal{r}{sum1}{}
+%   \BlockSignal{sum1}{k}{$e$}
+%   \BlockSignal{k}{rel}{}
+%   \BlockSignal{rel}{dz}{}
+%   \BlockSignal{dz}{g}{}
+%   \BlockSignal{g}{br1}{}
+%   \BlockSignal{br1}{y}{}
+%   \BlockFeedback[drop=1.55cm]{br1}{sum1}{Unity Feedback}
+% \end{blockdiagram}}
+% \end{center}
+%
+% \subsection{Minimal Simulation Model}
+%
+% A source drives an integrator, whose output is shown on a scope. Only the three
+% block commands are new; the arrows are ordinary \cs{BlockSignal}.
+%
+% \begin{modeltexmanualexample}
+% \begin{blockdiagram}
+%   \BlockSource[at={(0,0)},kind=step]{in}
+%   \BlockIntegrator[at={(2.2,0)}]{int}
+%   \BlockScope[at={(4.4,0)}]{sc}
+%   \BlockSignal{in}{int}{$u$}
+%   \BlockSignal{int}{sc}{$y$}
+% \end{blockdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{blockdiagram}
+%   \BlockSource[at={(0,0)},kind=step]{in}
+%   \BlockIntegrator[at={(2.2,0)}]{int}
+%   \BlockScope[at={(4.4,0)}]{sc}
+%   \BlockSignal{in}{int}{$u$}
+%   \BlockSignal{int}{sc}{$y$}
+% \end{blockdiagram}}
+% \end{center}
+%
+% \subsection{Monochrome Simulation Model with All New Blocks}
+%
+% The multiplexer joins two sources; the ports \texttt{mux.in1} and \texttt{mux.in2} are
+% placed from top to bottom. The lookup table draws its own five points, the delay is
+% written $z^{-2}$, and the demultiplexer feeds a two-input scope. The option
+% \texttt{monochrome} gives a print-ready black-and-white figure.
+%
+% \begin{modeltexmanualexample}
+% \begin{blockdiagram}[monochrome,title={Sampled Actuator with Lookup Table}]
+%   \BlockSource[at={(0,0.9)},kind=sine,label={Reference}]{ref}
+%   \BlockSource[at={(0,-0.9)},kind=constant,value={0.5}]{bias}
+%   \BlockMux[at={(1.8,0)},inputs=2]{mux}
+%   \BlockLookup[at={(3.6,0)},points={-2/-1,-1/-1,0/0,1/0.6,2/1},label={Valve}]{lut}
+%   \BlockDelay[at={(5.6,0)},steps=2]{dly}
+%   \BlockIntegrator[at={(7.6,0)}]{int}
+%   \BlockDemux[at={(9.4,0)},outputs=2]{dmx}
+%   \BlockScope[at={(11.4,0)},inputs=2]{sc}
+%   \BlockSignal[route=hvh]{ref}{mux.in1}{}
+%   \BlockSignal[route=hvh]{bias}{mux.in2}{}
+%   \BlockSignal{mux.out}{lut}{}
+%   \BlockSignal{lut}{dly}{}
+%   \BlockSignal{dly}{int}{}
+%   \BlockSignal{int}{dmx.in}{}
+%   \BlockSignal{dmx.out1}{sc.in1}{}
+%   \BlockSignal{dmx.out2}{sc.in2}{}
+% \end{blockdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{blockdiagram}[monochrome,title={Sampled Actuator with Lookup Table}]
+%   \BlockSource[at={(0,0.9)},kind=sine,label={Reference}]{ref}
+%   \BlockSource[at={(0,-0.9)},kind=constant,value={0.5}]{bias}
+%   \BlockMux[at={(1.8,0)},inputs=2]{mux}
+%   \BlockLookup[at={(3.6,0)},points={-2/-1,-1/-1,0/0,1/0.6,2/1},label={Valve}]{lut}
+%   \BlockDelay[at={(5.6,0)},steps=2]{dly}
+%   \BlockIntegrator[at={(7.6,0)}]{int}
+%   \BlockDemux[at={(9.4,0)},outputs=2]{dmx}
+%   \BlockScope[at={(11.4,0)},inputs=2]{sc}
+%   \BlockSignal[route=hvh]{ref}{mux.in1}{}
+%   \BlockSignal[route=hvh]{bias}{mux.in2}{}
+%   \BlockSignal{mux.out}{lut}{}
+%   \BlockSignal{lut}{dly}{}
+%   \BlockSignal{dly}{int}{}
+%   \BlockSignal{int}{dmx.in}{}
+%   \BlockSignal{dmx.out1}{sc.in1}{}
+%   \BlockSignal{dmx.out2}{sc.in2}{}
+% \end{blockdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{blockdiagram}\texttt{\textbackslash begin\{blockdiagram\}[opts]\ldots\textbackslash end\{blockdiagram\}}\\
+%     opens an OMG~DD diagram of kind \texttt{block/control}. Accepts:
+%     \texttt{monochrome}, \texttt{name=<id>}, \texttt{title=<text>}, and arbitrary TikZ
+%     \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Control Blocks}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\BlockTF}\cs{BlockTF}\oarg{opts}\marg{id}\marg{content}
+%     --- Draws a rectangular Transfer Function block at \texttt{at=\{(x,y)\}} (default
+%     \texttt{(0,0)}) or \texttt{bounds=\{x,y,w,h\}}. Optional external caption
+%     \texttt{label=<text>} with \texttt{label pos=below\textbar above\textbar left\textbar right}
+%     (default \texttt{below}). Supports \texttt{model=<id>}, \texttt{shared style=<id>},
+%     \texttt{color=<color>}, and arbitrary TikZ node keys.
+%   \item[] \DescribeMacro{\BlockGain}\cs{BlockGain}\oarg{opts}\marg{id}\marg{K}
+%     --- Draws a directional Gain triangle with scalar label \meta{K} centered inside.
+%     Accepts \texttt{dir=right\textbar left} (default \texttt{right}; use \texttt{left}
+%     in feedback branches), \texttt{at=\{(x,y)\}}, \texttt{bounds=\{x,y,w,h\}},
+%     optional caption \texttt{label=<text>}, \texttt{label pos=}, \texttt{model=},
+%     \texttt{shared style=}, \texttt{color=}, and TikZ node keys.
+%   \item[] \DescribeMacro{\BlockNonlinear}\cs{BlockNonlinear}\oarg{opts}\marg{id}
+%     --- Draws a rectangular nonlinear block with internal $x$-$y$ axes and piecewise
+%     characteristic curve via TikZ \texttt{path picture}. Accepts
+%     \texttt{kind=sat\textbar deadzone\textbar relay} (default \texttt{sat}), optional
+%     caption \texttt{label=<text>}, \texttt{label pos=}, \texttt{at=\{(x,y)\}},
+%     \texttt{bounds=\{x,y,w,h\}}, \texttt{model=}, \texttt{shared style=},
+%     \texttt{color=}, and TikZ node keys.
+%   \item[] \DescribeMacro{\BlockSubsystem}\cs{BlockSubsystem}\oarg{opts}\marg{id}\marg{memberIds}\marg{label}
+%     --- Encloses \meta{memberIds} (and earlier groups) inside a dashed, rounded
+%     \cs{ModelTeXStageGroup} container on the \texttt{background} layer. Supports
+%     \texttt{padding=<dim>} (default \texttt{10pt}), \texttt{label pos=} (default
+%     \texttt{nw}), \texttt{fit labels=true\textbar false} (default \texttt{true}),
+%     \texttt{shared style=}, and \texttt{color=}.
+% \end{itemize}
+%
+% \subsection{Simulation Blocks}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\BlockSource}\cs{BlockSource}\oarg{opts}\marg{id} ---
+%     signal source, e.g.\newline \verb|\BlockSource[kind=constant,value={9.81}]{g}|.
+%   \item[] \DescribeMacro{\BlockIntegrator}\cs{BlockIntegrator}\oarg{opts}\marg{id} ---
+%     continuous integrator, e.g.\newline \verb|\BlockIntegrator[label={Position}]{x}|.
+%   \item[] \DescribeMacro{\BlockDelay}\cs{BlockDelay}\oarg{opts}\marg{id} ---
+%     discrete delay, e.g. \verb|\BlockDelay[steps=3]{d}|.
+%   \item[] \DescribeMacro{\BlockMux}\cs{BlockMux}\oarg{opts}\marg{id} and
+%     \DescribeMacro{\BlockDemux}\cs{BlockDemux}\oarg{opts}\marg{id} --- vertical bars, e.g.
+%     \verb|\BlockMux[inputs=3]{m}| and then \verb|\BlockSignal{a}{m.in1}{}|.
+%   \item[] \DescribeMacro{\BlockScope}\cs{BlockScope}\oarg{opts}\marg{id} ---
+%     signal display, e.g. \verb|\BlockScope[inputs=2]{s}|.
+%   \item[] \DescribeMacro{\BlockLookup}\cs{BlockLookup}\oarg{opts}\marg{id} ---
+%     one-dimensional lookup table, e.g. \verb|\BlockLookup[points={0/0,1/2,3/2}]{t}|.
+% \end{itemize}
+%
+% The styles \texttt{block/source}, \texttt{block/integrator}, \texttt{block/delay},
+% \texttt{block/mux}, \texttt{block/demux}, \texttt{block/scope}, and \texttt{block/lookup}
+% are registered for \cs{ModelTeXSetStyle}.
+%
+% \subsection{Junctions and Terminals}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\BlockSum}\cs{BlockSum}\oarg{opts}\marg{id}
+%     --- Draws a $7\,\mathrm{mm}$ circular summing junction with optional port signs
+%     \texttt{west=<sign>}, \texttt{east=<sign>}, \texttt{north=<sign>},
+%     \texttt{south=<sign>} (plus shorthands \texttt{w}, \texttt{e}, \texttt{n},
+%     \texttt{s}). \texttt{style=perimeter\textbar quadrant} (default \texttt{perimeter})
+%     places signs either outside the rim clear of incoming shafts or inside the four
+%     quadrants. Supports \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+%     \texttt{shared style=}, \texttt{color=}, and TikZ node keys.
+%   \item[] \DescribeMacro{\BlockBranch}\cs{BlockBranch}\oarg{opts}\marg{id}
+%     --- Draws a filled $3.2\,\mathrm{pt}$ take-off / branch point dot. Supports
+%     \texttt{at=}, \texttt{bounds=}, \texttt{model=}, \texttt{shared style=},
+%     \texttt{color=}, and TikZ node keys.
+%   \item[] \DescribeMacro{\BlockTerminal}\cs{BlockTerminal}\oarg{opts}\marg{id}\marg{label}
+%     --- Declares a borderless signal terminal or coordinate port. Without
+%     \texttt{label pos=}, the node hugs \meta{label} cleanly so connected arrows stop at
+%     its margin; when \texttt{label pos=left\textbar right\textbar above\textbar below}
+%     is supplied, \meta{id} acts as a zero-size coordinate at \texttt{at=} with a
+%     companion label placed at the requested side.
+% \end{itemize}
+%
+% \subsection{Signals and Feedback Loops}
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\BlockSignal}\cs{BlockSignal}\oarg{opts}\marg{src}\marg{dst}\marg{label}
+%     --- Draws a directed solid signal arrow from \meta{src} to \meta{dst}. Supports
+%     \texttt{route=straight\textbar hv\textbar vh\textbar hvh\textbar vhv\textbar curved}
+%     (default \texttt{straight}), \texttt{waypoints=}, \texttt{label pos=above\textbar below\textbar left\textbar right\textbar n\textbar s\textbar e\textbar w\textbar ne\textbar nw\textbar se\textbar sw},
+%     \texttt{label at=}, \texttt{label align=}, \texttt{label rotate=},
+%     \texttt{shared style=}, \texttt{start marker=}, \texttt{end marker=}, and TikZ path
+%     keys.
+%   \item[] \DescribeMacro{\BlockFeedback}\cs{BlockFeedback}\oarg{opts}\marg{src}\marg{dst}\marg{label}
+%     --- Draws an orthogonal feedback loop dropping below (when \texttt{drop=<dim>} is
+%     positive, default \texttt{1.35cm}) from \texttt{src.south} horizontally to
+%     \texttt{dst.south} and entering \texttt{dst.south}, or rising above (when
+%     \texttt{drop} is negative) from \texttt{src.north} to \texttt{dst.north}. Supports
+%     \texttt{label pos=below\textbar above}, \texttt{label at=}, \texttt{shared style=},
+%     \texttt{start marker=}, \texttt{end marker=}, and TikZ path keys.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles and Markers for \cs{ModelTeXSetStyle}}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local
+% \TeX{} group to restyle any element: \texttt{block/tf}, \texttt{block/gain},
+% \texttt{block/nonlinear}, \texttt{block/sum}, \texttt{block/branch},
+% \texttt{block/terminal}, \texttt{block/subsystem}, \texttt{block/signal},
+% \texttt{block/feedback}, and \texttt{block/caption}. The registered arrow tip marker is
+% \texttt{block/signal}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-block.ins}
+% extracts \texttt{modeltex-block-tests.tex}, an executable 7-test verification suite
+% validated on both \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{block-closed-loop}):} Canonical closed-loop feedback
+%     system with $R(s)$, summing junction, $C(s)$, $G(s)=\frac{K}{\tau s+1}$, branch
+%     point, $H(s)$, $Y(s)$, and \cs{BlockSignal}, asserting exact node existence and
+%     $(x,y)$ coordinates.
+%   \item \textbf{Test~2 (\texttt{block-cascade-nonlinear}):} Cascade PID + Saturation +
+%     Deadzone + Relay + forward/reverse \cs{BlockGain} + \texttt{style=quadrant} summing
+%     junction + disturbance/noise terminals + \cs{BlockFeedback}.
+%   \item \textbf{Test~3 (\texttt{block-subsystem}):} \cs{BlockSubsystem} containers
+%     enclosing blocks with captions, plus negative-drop \cs{BlockFeedback} rising above
+%     the loop.
+%   \item \textbf{Test~4 (\texttt{block-mono-iso}):} Pure black-and-white
+%     \texttt{monochrome} mode (both diagram option and \cs{ModelTeXMonochrome}), scoped
+%     \cs{ModelTeXSetStyle}, and style isolation across subsequent diagrams and plain
+%     \texttt{tikzpicture}.
+%   \item \textbf{Test~5 (\texttt{block-invalid-omgdd}):} Phase-1 validation (duplicate
+%     node ID, unknown signal endpoint, unknown feedback endpoint, empty/invalid subsystem
+%     member), OMG~DD~1.1 \cs{ModelTeXModelElement} (\texttt{model=}), explicit
+%     \texttt{bounds=} and \texttt{waypoints=}, and immediate-mode rendering.
+%   \item \textbf{Test~6 (\texttt{block-simulation}):} every simulation block in both
+%     monochrome and color diagrams; checks node existence, the positions of the mux,
+%     demux, and scope ports, and block centres. A failure means a missing block, a wrong
+%     port order, or a port that signals cannot reach.
+%   \item \textbf{Test~7 (\texttt{block-simulation-diagnostics}):} unknown source kind,
+%     port count out of range, non-positive \texttt{steps}, one-point lookup table, and
+%     port beyond the count; each must record its named diagnostic.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item K.~Ogata, \emph{Modern Control Engineering}, 5th~ed. Prentice Hall / Pearson,
+%     2010, ISBN~978-0-13-615673-4 (no DOI assigned).
+%   \item K.~J.~\AA{}str\"om and R.~M.~Murray, \emph{Feedback Systems: An Introduction for
+%     Scientists and Engineers}. Princeton University Press, 2008.
+%     DOI: \href{https://doi.org/10.1515/9781400828739}{\texttt{10.1515/9781400828739}}
+%     (verified via \texttt{doi.org}).
+%   \item S.~J.~Mason, ``Feedback Theory---Some Properties of Signal Flow Graphs,''
+%     \emph{Proceedings of the IRE}, vol.~41, no.~9, pp.~1144--1156, Sep.~1953.
+%     DOI: \href{https://doi.org/10.1109/JRPROC.1953.274449}{\texttt{10.1109/JRPROC.1953.274449}}
+%     (verified via \texttt{doi.org}).
+%   \item MathWorks, \emph{Simulink --- Model-Based Design and Block Diagram Simulation}.
+%     \url{https://www.mathworks.com/products/simulink.html}.
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1
+%     (\texttt{formal/2015-06-01}), 2015. \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% \textsf{modeltex-block} loads \textsf{amsmath} (for \cs{dfrac} in transfer functions),
+% builds on \textsf{modeltex-base}, and loads TikZ library \texttt{shapes.geometric} for
+% directional gain triangles. All colors resolve through semantic \cs{colorlet} aliases
+% so \cs{block@apply@mono} converts every stroke, fill, nonlinear axis, characteristic
+% curve, and label to pure \texttt{black} and \texttt{white} inside the active \TeX{}
+% group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-block}[2026/12/21 v0.2.0 Control and Simulation Block Diagrams with TikZ]
+\RequirePackage{amsmath}
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.geometric}
+\definecolor{blockink}{HTML}{1B2540}
+\definecolor{blockblue}{HTML}{24598F}
+\definecolor{blockbluedark}{HTML}{183E66}
+\definecolor{blockbluesoft}{HTML}{EAF2FB}
+\definecolor{blockgold}{HTML}{C26D18}
+\definecolor{blockgoldbright}{HTML}{E08A2E}
+\definecolor{blockgoldsoft}{HTML}{FFF7EB}
+\definecolor{blockteal}{HTML}{0F766E}
+\definecolor{blocktealsoft}{HTML}{F0FDFA}
+\definecolor{blockslate}{HTML}{475569}
+\definecolor{blockslatebg}{HTML}{F8FAFC}
+\definecolor{blocksubborder}{HTML}{64748B}
+\colorlet{block@ink}{blockink}
+\colorlet{block@tfdraw}{blockblue}
+\colorlet{block@tffill}{blockbluesoft}
+\colorlet{block@gaindraw}{blockteal}
+\colorlet{block@gainfill}{blocktealsoft}
+\colorlet{block@nldraw}{blockgold}
+\colorlet{block@nlfill}{blockgoldsoft}
+\colorlet{block@nlaxis}{blockslate}
+\colorlet{block@nlcurve}{blockgold}
+\colorlet{block@sumdraw}{blockink}
+\colorlet{block@sumfill}{white}
+\colorlet{block@branchfill}{blockink}
+\colorlet{block@sigdraw}{blockink}
+\colorlet{block@fbdraw}{blockblue}
+\colorlet{block@subdraw}{blocksubborder}
+\colorlet{block@subfill}{blockslatebg}
+\colorlet{block@subbadge}{blocksubborder}
+\colorlet{block@titlefill}{blockbluesoft}
+\colorlet{block@titledraw}{blockblue}
+%    \end{modeltexmanualcode}
+%
+% \cs{block@apply@mono} sets every color alias to pure \texttt{black} or \texttt{white},
+% and \cs{block@sync@mono} checks \cs{l\_\_modeltex\_monochrome\_bool} before rendering
+% each element.
+%
+%    \begin{modeltexmanualcode}
+\def\block@dmono{0}
+\def\block@apply@mono{%
+  \def\block@dmono{1}%
+  \colorlet{block@ink}{black}%
+  \colorlet{block@tfdraw}{black}%
+  \colorlet{block@tffill}{white}%
+  \colorlet{block@gaindraw}{black}%
+  \colorlet{block@gainfill}{white}%
+  \colorlet{block@nldraw}{black}%
+  \colorlet{block@nlfill}{white}%
+  \colorlet{block@nlaxis}{black}%
+  \colorlet{block@nlcurve}{black}%
+  \colorlet{block@sumdraw}{black}%
+  \colorlet{block@sumfill}{white}%
+  \colorlet{block@branchfill}{black}%
+  \colorlet{block@sigdraw}{black}%
+  \colorlet{block@fbdraw}{black}%
+  \colorlet{block@subdraw}{black}%
+  \colorlet{block@subfill}{white}%
+  \colorlet{block@subbadge}{black}%
+  \colorlet{block@titlefill}{white}%
+  \colorlet{block@titledraw}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \block_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\block@apply@mono} }
+\cs_new_eq:NN \block@sync@mono \block_sync_mono:
+\ModelTeXDeclareDiagramKind{block/control}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\block@apply@mono}}
+\ExplSyntaxOff
+\ModelTeXDeclareMarker{block/signal}{Stealth[length=2.3mm,width=1.75mm]}
+\ModelTeXDeclareStyle{block/tf}{}
+\ModelTeXDeclareStyle{block/gain}{}
+\ModelTeXDeclareStyle{block/nonlinear}{}
+\ModelTeXDeclareStyle{block/sum}{}
+\ModelTeXDeclareStyle{block/branch}{}
+\ModelTeXDeclareStyle{block/terminal}{}
+\ModelTeXDeclareStyle{block/subsystem}{}
+\ModelTeXDeclareStyle{block/signal}{}
+\ModelTeXDeclareStyle{block/feedback}{}
+\ModelTeXDeclareStyle{block/caption}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{TikZ Base Styles and Nonlinear \texttt{path picture} Curves}
+%
+% All TikZ styles---including the \texttt{calc} \texttt{let} expressions inside
+% \texttt{path picture} for \texttt{sat}, \texttt{deadzone}, and \texttt{relay}---are
+% defined outside \cs{ExplSyntaxOn} so colon catcodes remain standard.
+%
+%    \begin{modeltexmanualcode}
+\tikzset{
+  block tf/.style={rectangle,minimum width=16mm,minimum height=10mm,
+    inner xsep=5pt,inner ysep=3.5pt,rounded corners=1.5pt,line width=0.95pt,
+    align=center,font=\small,draw=block@tfdraw,fill=block@tffill,text=block@ink},
+  block gain/.style={isosceles triangle,isosceles triangle apex angle=58,
+    minimum height=10.5mm,minimum width=9.5mm,inner sep=1.6pt,line width=0.95pt,
+    align=center,font=\small,draw=block@gaindraw,fill=block@gainfill,text=block@ink},
+  block nonlinear base/.style={rectangle,minimum width=12mm,minimum height=10.5mm,
+    inner sep=0pt,outer sep=0pt,rounded corners=1.5pt,line width=0.95pt,
+    draw=block@nldraw,fill=block@nlfill},
+  block nl axis/.style={draw=block@nlaxis,line width=0.45pt},
+  block nl curve/.style={draw=block@nlcurve,line width=1.15pt,line cap=round,line join=round},
+  block nonlinear sat/.style={block nonlinear base,
+    path picture={
+      \draw[block nl axis] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        ({0.5*(\x1+\x2)-0.38*(\x2-\x1)},{0.5*(\y1+\y2)}) --
+        ({0.5*(\x1+\x2)+0.38*(\x2-\x1)},{0.5*(\y1+\y2)})
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)-0.36*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)+0.36*(\y2-\y1)});
+      \draw[block nl curve] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        ({0.5*(\x1+\x2)-0.34*(\x2-\x1)},{0.5*(\y1+\y2)-0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)-0.15*(\x2-\x1)},{0.5*(\y1+\y2)-0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)+0.15*(\x2-\x1)},{0.5*(\y1+\y2)+0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)+0.34*(\x2-\x1)},{0.5*(\y1+\y2)+0.28*(\y2-\y1)});
+    }},
+  block nonlinear deadzone/.style={block nonlinear base,
+    path picture={
+      \draw[block nl axis] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        ({0.5*(\x1+\x2)-0.38*(\x2-\x1)},{0.5*(\y1+\y2)}) --
+        ({0.5*(\x1+\x2)+0.38*(\x2-\x1)},{0.5*(\y1+\y2)})
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)-0.36*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)+0.36*(\y2-\y1)});
+      \draw[block nl curve] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        ({0.5*(\x1+\x2)-0.34*(\x2-\x1)},{0.5*(\y1+\y2)-0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)-0.14*(\x2-\x1)},{0.5*(\y1+\y2)}) --
+        ({0.5*(\x1+\x2)+0.14*(\x2-\x1)},{0.5*(\y1+\y2)}) --
+        ({0.5*(\x1+\x2)+0.34*(\x2-\x1)},{0.5*(\y1+\y2)+0.28*(\y2-\y1)});
+    }},
+  block nonlinear relay/.style={block nonlinear base,
+    path picture={
+      \draw[block nl axis] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        ({0.5*(\x1+\x2)-0.38*(\x2-\x1)},{0.5*(\y1+\y2)}) --
+        ({0.5*(\x1+\x2)+0.38*(\x2-\x1)},{0.5*(\y1+\y2)})
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)-0.36*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)+0.36*(\y2-\y1)});
+      \draw[block nl curve] let \p1=(path picture bounding box.south west),
+        \p2=(path picture bounding box.north east) in
+        ({0.5*(\x1+\x2)-0.34*(\x2-\x1)},{0.5*(\y1+\y2)-0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)-0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)},{0.5*(\y1+\y2)+0.28*(\y2-\y1)}) --
+        ({0.5*(\x1+\x2)+0.34*(\x2-\x1)},{0.5*(\y1+\y2)+0.28*(\y2-\y1)});
+    }},
+  block sum/.style={circle,minimum size=7mm,inner sep=0pt,outer sep=0pt,
+    line width=0.95pt,draw=block@sumdraw,fill=block@sumfill},
+  block sum sign/.style={inner sep=0.6pt,outer sep=0pt,font=\scriptsize\bfseries,
+    text=block@ink},
+  block branch/.style={circle,minimum size=3.2pt,inner sep=0pt,outer sep=0pt,
+    line width=0.6pt,draw=block@branchfill,fill=block@branchfill},
+  block terminal/.style={rectangle,inner sep=2.5pt,outer sep=0pt,align=center,
+    font=\small,text=block@ink},
+  block terminal point/.style={circle,minimum size=0pt,inner sep=0pt,outer sep=0pt},
+  block caption/.style={font=\scriptsize\sffamily,text=block@ink,fill=white,
+    fill opacity=0.92,text opacity=1,inner sep=1.1pt,rounded corners=1.2pt},
+  block edge label/.style={fill=white,fill opacity=0.94,text opacity=1,
+    inner sep=1.3pt,rounded corners=1.2pt,font=\scriptsize,text=block@ink},
+  block signal/.style={modeltex link,arrows={-{Stealth[length=2.3mm,width=1.75mm]}},
+    draw=block@sigdraw,text=block@ink,line width=0.85pt,line join=round,
+    modeltex label/.append style={block edge label}},
+  block feedback/.style={modeltex link,arrows={-{Stealth[length=2.3mm,width=1.75mm]}},
+    draw=block@fbdraw,text=block@ink,line width=0.85pt,line join=round,
+    modeltex label/.append style={block edge label}},
+  block subsystem/.style={draw=block@subdraw,fill=block@subfill,densely dashed,
+    line width=0.9pt,rounded corners=6pt},
+  block subsystem badge/.style={fill=white,fill opacity=0.95,text opacity=1,
+    rounded corners=2pt,line width=0.65pt,draw=block@subbadge,inner xsep=3.5pt,
+    inner ysep=1.3pt,font=\scriptsize\sffamily,text=block@ink},
+  block title/.style={draw=block@titledraw,fill=block@titlefill,text=block@ink,
+    rounded corners=3pt,line width=0.75pt,inner xsep=5.5pt,inner ysep=2.3pt,
+    font=\sffamily\bfseries\footnotesize}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment (\texttt{blockdiagram}) and Shared Helpers}
+%
+% \texttt{blockdiagram} opens an OMG~DD diagram of kind \texttt{block/control} inside a
+% local \TeX{} group, registers \texttt{title=} as a Phase-6 \cs{ModelTeXViewAnnotation}
+% so it renders above the complete diagram, and forwards any unknown keys to
+% \texttt{tikzpicture}.
+%
+%    \begin{modeltexmanualcode}
+\def\block@dname{}\def\block@dtitle{}\def\block@drest{}
+\pgfqkeys{/block/diagram}{
+  name/.store in=\block@dname,
+  title/.store in=\block@dtitle,
+  monochrome/.code={\block@apply@mono},
+  .unknown/.code={\modeltex@appendopt\block@drest{#1}}}
+\def\block@draw@title#1{%
+  \block@sync@mono
+  \ifnum\block@dmono=1\relax
+    \node[block title,anchor=south,yshift=6pt,draw=black,fill=white,text=black]
+      at (current bounding box.north) {#1};
+  \else
+    \node[block title,anchor=south,yshift=6pt]
+      at (current bounding box.north) {#1};
+  \fi}
+\NewDocumentEnvironment{blockdiagram}{O{}}{%
+  \begingroup
+  \def\block@dname{}\def\block@dtitle{}\def\block@dmono{0}\def\block@drest{}%
+  \pgfqkeys{/block/diagram}{#1}%
+  \edef\block@mtargs{kind=block/control%
+    \ifx\block@dname\@empty\else,name=\block@dname\fi
+    \ifnum\block@dmono=1 ,monochrome\fi
+    \ifx\block@drest\@empty\else\unexpanded\expandafter{\block@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\block@mtargs]%
+  \ifx\block@dtitle\@empty\else
+    \edef\block@mktitle{\noexpand\ModelTeXViewAnnotation{%
+      \noexpand\block@draw@title{\unexpanded\expandafter{\block@dtitle}}}}%
+    \block@mktitle
+  \fi}%
+  {\endmodeltexdiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% Shared LaTeX3 helpers handle \texttt{bounds=\{x,y,w,h\}} parsing, companion caption
+% positioning, and compass normalization for edge and feedback labels.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__block_at_tl
+\tl_new:N \l__block_bdims_tl
+\tl_new:N \l__block_lbl_tl
+\tl_new:N \l__block_lpos_tl
+\tl_new:N \l__block_shared_tl
+\tl_new:N \l__block_col_tl
+\tl_new:N \l__block_rest_tl
+\tl_new:N \l__block_nopts_tl
+\tl_new:N \l__block_lbl_anchor_tl
+\tl_new:N \l__block_lbl_keys_tl
+\tl_new:N \l__block_tmp_tl
+\cs_new_protected:Npn \block_parse_bounds:nnnn #1#2#3#4
+  {
+    \tl_set:Nn \l__block_at_tl {(#1,#2)}
+    \tl_set:Nn \l__block_bdims_tl {,minimum~width=#3,minimum~height=#4}
+  }
+\cs_new_protected:Npn \block_parse_bounds_aux:w #1,#2,#3,#4 \q_stop
+  {\block_parse_bounds:nnnn {#1}{#2}{#3}{#4}}
+\cs_new_protected:Npn \block_parse_bounds_wrapper:n #1
+  {\block_parse_bounds_aux:w #1 \q_stop}
+\cs_new_protected:Npn \block_normalize_lpos:N #1
+  {
+    \str_case:Vn #1
+      {
+        {above} {\tl_set:Nn #1 {n}}
+        {below} {\tl_set:Nn #1 {s}}
+        {right} {\tl_set:Nn #1 {e}}
+        {left}  {\tl_set:Nn #1 {w}}
+        {above~right} {\tl_set:Nn #1 {ne}}
+        {above~left}  {\tl_set:Nn #1 {nw}}
+        {below~right} {\tl_set:Nn #1 {se}}
+        {below~left}  {\tl_set:Nn #1 {sw}}
+      }
+  }
+\cs_new_protected:Npn \block_resolve_caption_lpos:n #1
+  {
+    \tl_set:Nx \l__block_tmp_tl {#1}
+    \block_normalize_lpos:N \l__block_tmp_tl
+    \str_case:VnF \l__block_tmp_tl
+      {
+        {s}  {\tl_set:Nn \l__block_lbl_anchor_tl {south} \tl_set:Nn \l__block_lbl_keys_tl {below=2.5pt}}
+        {n}  {\tl_set:Nn \l__block_lbl_anchor_tl {north} \tl_set:Nn \l__block_lbl_keys_tl {above=2.5pt}}
+        {e}  {\tl_set:Nn \l__block_lbl_anchor_tl {east}  \tl_set:Nn \l__block_lbl_keys_tl {right=3pt}}
+        {w}  {\tl_set:Nn \l__block_lbl_anchor_tl {west}  \tl_set:Nn \l__block_lbl_keys_tl {left=3pt}}
+        {ne} {\tl_set:Nn \l__block_lbl_anchor_tl {north~east} \tl_set:Nn \l__block_lbl_keys_tl {above~right=2pt}}
+        {nw} {\tl_set:Nn \l__block_lbl_anchor_tl {north~west} \tl_set:Nn \l__block_lbl_keys_tl {above~left=2pt}}
+        {se} {\tl_set:Nn \l__block_lbl_anchor_tl {south~east} \tl_set:Nn \l__block_lbl_keys_tl {below~right=2pt}}
+        {sw} {\tl_set:Nn \l__block_lbl_anchor_tl {south~west} \tl_set:Nn \l__block_lbl_keys_tl {below~left=2pt}}
+      }
+      {
+        \PackageError{modeltex-block}
+          {Unknown~label~pos~`#1'~(use~above,~below,~left,~right,~n,~s,~e,~w,~ne,~nw,~se,~sw)}{}
+      }
+  }
+\cs_new_protected:Npn \block_render_caption:n #1
+  {
+    \exp_args:NV \tl_if_blank:nF \l__block_lbl_tl
+      {
+        \block_resolve_caption_lpos:n {\l__block_lpos_tl}
+        \tl_set:Nn \l_tmpa_tl {block/caption}
+        \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+        \tl_set:Nx \l__block_nopts_tl {block~caption,\exp_not:V \l__block_lbl_keys_tl}
+        \tl_if_empty:NF \l_tmpb_tl
+          {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+        \int_compare:nNnT {\block@dmono} = {1}
+          {\tl_put_right:Nn \l__block_nopts_tl {,fill=white,fill~opacity=1,text=black}}
+        \use:e
+          {
+            \exp_not:N \node[\exp_not:V \l__block_nopts_tl]
+              (block-lbl-#1) at (#1.\exp_not:V \l__block_lbl_anchor_tl)
+              {\exp_not:V \l__block_lbl_tl};
+          }
+      }
+  }
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{BlockTF}, \cs{BlockGain}, and \cs{BlockNonlinear}}
+%
+% Each block command registers an OMG~DD shape mapping (\texttt{block/tf},
+% \texttt{block/gain}, \texttt{block/nonlinear}), executes inside a local group,
+% synchronizes \texttt{monochrome}, resolves \cs{ModelTeXSetStyle} and \texttt{shared style=},
+% and optionally emits a companion caption node \texttt{block-lbl-\meta{id}}.
+%
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/block/tf}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  label/.code={\tl_set:Nn \l__block_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_render_tf:nnn #1#2#3
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_clear:N \l__block_lbl_tl
+      \tl_set:Nn \l__block_lpos_tl {below}
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \pgfqkeys{/block/tf}{#1}
+      \tl_set:Nn \l_tmpa_tl {block/tf}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_set:Nn \l__block_nopts_tl {block~tf}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \int_compare:nNnTF {\block@dmono} = {1}
+        {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=white,text=black}}
+        {
+          \tl_if_empty:NF \l__block_col_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,fill=\l__block_col_tl}}
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl
+            {\exp_not:n {#3}};
+        }
+      \block_render_caption:n {#2}
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@tf \block_render_tf:nnn
+\ModelTeXDeclareShapeMapping{block/tf}{\block@render@tf}
+\NewDocumentCommand \BlockTF {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{block/tf}{#2}{#3}}
+      {\block_render_tf:nnn {#1}{#2}{#3}}
+  }
+\tl_new:N \l__block_gain_dir_tl
+\pgfqkeys{/block/gain}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  dir/.code={\tl_set:Nn \l__block_gain_dir_tl {#1}},
+  label/.code={\tl_set:Nn \l__block_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_render_gain:nnn #1#2#3
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_set:Nn \l__block_gain_dir_tl {right}
+      \tl_clear:N \l__block_lbl_tl
+      \tl_set:Nn \l__block_lpos_tl {below}
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \pgfqkeys{/block/gain}{#1}
+      \str_case:VnF \l__block_gain_dir_tl
+        { {right}{} {left}{} }
+        {\PackageError{modeltex-block}{Unknown~gain~dir~`\l__block_gain_dir_tl'~(use~right~or~left)}{}}
+      \tl_set:Nn \l_tmpa_tl {block/gain}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_set:Nn \l__block_nopts_tl {block~gain}
+      \str_if_eq:VnT \l__block_gain_dir_tl {left}
+        {\tl_put_right:Nn \l__block_nopts_tl {,shape~border~rotate=180}}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \int_compare:nNnTF {\block@dmono} = {1}
+        {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=white,text=black}}
+        {
+          \tl_if_empty:NF \l__block_col_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,fill=\l__block_col_tl}}
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl
+            {\exp_not:n {#3}};
+        }
+      \block_render_caption:n {#2}
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@gain \block_render_gain:nnn
+\ModelTeXDeclareShapeMapping{block/gain}{\block@render@gain}
+\NewDocumentCommand \BlockGain {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{block/gain}{#2}{#3}}
+      {\block_render_gain:nnn {#1}{#2}{#3}}
+  }
+\tl_new:N \l__block_nl_kind_tl
+\pgfqkeys{/block/nonlinear}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  kind/.code={\tl_set:Nn \l__block_nl_kind_tl {#1}},
+  label/.code={\tl_set:Nn \l__block_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_render_nonlinear:nnn #1#2#3
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_set:Nn \l__block_nl_kind_tl {sat}
+      \tl_clear:N \l__block_lbl_tl
+      \tl_set:Nn \l__block_lpos_tl {below}
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \pgfqkeys{/block/nonlinear}{#1}
+      \str_case:VnF \l__block_nl_kind_tl
+        { {sat}{} {deadzone}{} {relay}{} }
+        {\PackageError{modeltex-block}{Unknown~nonlinear~kind~`\l__block_nl_kind_tl'~(use~sat,~deadzone,~or~relay)}{}}
+      \tl_set:Nn \l_tmpa_tl {block/nonlinear}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_set:Nx \l__block_nopts_tl {block~nonlinear~\l__block_nl_kind_tl}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \int_compare:nNnTF {\block@dmono} = {1}
+        {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=white,text=black}}
+        {
+          \tl_if_empty:NF \l__block_col_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,fill=\l__block_col_tl}}
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl {};
+        }
+      \block_render_caption:n {#2}
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@nonlinear \block_render_nonlinear:nnn
+\ModelTeXDeclareShapeMapping{block/nonlinear}{\block@render@nonlinear}
+\NewDocumentCommand \BlockNonlinear {O{} m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{block/nonlinear}{#2}{}}
+      {\block_render_nonlinear:nnn {#1}{#2}{}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{BlockSubsystem}: Background Grouping}
+%
+% \cs{BlockSubsystem} wraps \cs{ModelTeXStageGroup} so member existence and acyclicity
+% are verified in Phase~1 and enclosures render on the \texttt{background} layer in
+% Phase~4, automatically enclosing companion captions (\texttt{block-lbl-\meta{id}}) when
+% \texttt{fit labels=true}.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__block_sub_pad_tl
+\tl_new:N \l__block_sub_lpos_tl
+\tl_new:N \l__block_sub_shared_tl
+\tl_new:N \l__block_sub_col_tl
+\tl_new:N \l__block_sub_rest_tl
+\tl_new:N \l__block_sub_fit_tl
+\bool_new:N \l__block_sub_fitlbl_bool
+\pgfqkeys{/block/subsystem}{
+  padding/.code={\tl_set:Nn \l__block_sub_pad_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_sub_lpos_tl {#1}},
+  fit~labels/.code={
+    \str_if_eq:nnTF {#1} {false}
+      {\bool_set_false:N \l__block_sub_fitlbl_bool}
+      {\bool_set_true:N \l__block_sub_fitlbl_bool}
+  },
+  fit~labels/.default=true,
+  shared~style/.code={\tl_set:Nn \l__block_sub_shared_tl {#1}},
+  color/.code={\tl_set:Nn \l__block_sub_col_tl {#1}},
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\l__block_sub_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_sub_badge_pos:NNn #1#2#3
+  {
+    \tl_set:Nx \l__block_tmp_tl {#3}
+    \block_normalize_lpos:N \l__block_tmp_tl
+    \str_case:VnF \l__block_tmp_tl
+      {
+        {n}  {\tl_set:Nn #1 {north} \tl_set:Nn #2 {anchor=south,yshift=2pt}}
+        {s}  {\tl_set:Nn #1 {south} \tl_set:Nn #2 {anchor=north,yshift=-2pt}}
+        {e}  {\tl_set:Nn #1 {east}  \tl_set:Nn #2 {anchor=west,xshift=3pt}}
+        {w}  {\tl_set:Nn #1 {west}  \tl_set:Nn #2 {anchor=east,xshift=-3pt}}
+        {ne} {\tl_set:Nn #1 {north~east} \tl_set:Nn #2 {anchor=south~east,xshift=-3pt,yshift=1.5pt}}
+        {nw} {\tl_set:Nn #1 {north~west} \tl_set:Nn #2 {anchor=south~west,xshift=3pt,yshift=1.5pt}}
+        {se} {\tl_set:Nn #1 {south~east} \tl_set:Nn #2 {anchor=north~east,xshift=-3pt,yshift=-1.5pt}}
+        {sw} {\tl_set:Nn #1 {south~west} \tl_set:Nn #2 {anchor=north~west,xshift=3pt,yshift=-1.5pt}}
+      }
+      {\tl_set:Nn #1 {north~west} \tl_set:Nn #2 {anchor=south~west,xshift=3pt,yshift=1.5pt}}
+  }
+\cs_new_protected:Npn \block_render_subsystem:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_sub_pad_tl {10pt}
+      \tl_set:Nn \l__block_sub_lpos_tl {nw}
+      \bool_set_true:N \l__block_sub_fitlbl_bool
+      \tl_clear:N \l__block_sub_shared_tl
+      \tl_clear:N \l__block_sub_col_tl
+      \tl_clear:N \l__block_sub_rest_tl
+      \pgfqkeys{/block/subsystem}{#1}
+      \tl_set:Nn \l_tmpa_tl {block/subsystem}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_sub_shared_tl \l__block_sub_shared_tl
+      \tl_clear:N \l__block_sub_fit_tl
+      \clist_map_inline:nn {#3}
+        {
+          \tl_put_right:Nn \l__block_sub_fit_tl {(##1)}
+          \bool_if:NT \l__block_sub_fitlbl_bool
+            {
+              \cs_if_exist:cT {pgf@sh@ns@block-lbl-##1}
+                {\tl_put_right:Nn \l__block_sub_fit_tl {(block-lbl-##1)}}
+            }
+        }
+      \tl_set:Nx \l_tmpa_tl {block~subsystem,inner~sep=\l__block_sub_pad_tl}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_sub_shared_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,\exp_not:V \l__block_sub_shared_tl}}
+      \int_compare:nNnTF {\block@dmono} = {1}
+        {\tl_put_right:Nn \l_tmpa_tl {,draw=black,fill=white}}
+        {
+          \tl_if_empty:NF \l__block_sub_col_tl
+            {\tl_put_right:Nx \l_tmpa_tl {,draw=\l__block_sub_col_tl}}
+        }
+      \tl_if_empty:NF \l__block_sub_rest_tl
+        {\tl_put_right:NV \l_tmpa_tl \l__block_sub_rest_tl}
+      \begin{scope}[on~background~layer]
+        \use:e
+          {
+            \exp_not:N \node[\exp_not:V \l_tmpa_tl,fit/.expanded={\exp_not:V \l__block_sub_fit_tl}] (#2) {};
+          }
+        \tl_if_blank:nF {#4}
+          {
+            \block_sub_badge_pos:NNn \l_tmpa_tl \l_tmpb_tl {\l__block_sub_lpos_tl}
+            \use:e
+              {
+                \exp_not:N \node[block~subsystem~badge,\exp_not:V \l_tmpb_tl
+                  \int_compare:nNnT {\block@dmono} = {1} {,draw=black,fill=white,fill~opacity=1,text=black}]
+                  (block-lbl-#2) at (#2.\exp_not:V \l_tmpa_tl) {\exp_not:n {#4}};
+              }
+          }
+      \end{scope}
+    \group_end:
+  }
+\NewDocumentCommand \BlockSubsystem {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageGroup{#2}{#3}{\block_render_subsystem:nnnn {#1}{#2}{#3}{#4}}}
+      {\block_render_subsystem:nnnn {#1}{#2}{#3}{#4}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{BlockSum}, \cs{BlockBranch}, and \cs{BlockTerminal}}
+%
+% \cs{BlockSum} renders a $7\,\mathrm{mm}$ summing circle and formats bare \texttt{+} or
+% \texttt{-} port tokens in math mode so minus signs appear as crisp mathematical symbols
+% rather than short hyphens. In \texttt{style=perimeter}, signs sit diagonally clear of
+% incoming arrow shafts; in \texttt{style=quadrant}, signs sit symmetrically inside the
+% circle. \cs{BlockBranch} draws a $3.2\,\mathrm{pt}$ take-off dot. \cs{BlockTerminal}
+% either hugs its label directly (default) or anchors a zero-size coordinate at
+% \texttt{at=} with a companion label at \texttt{label pos=}.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__block_sum_w_tl
+\tl_new:N \l__block_sum_e_tl
+\tl_new:N \l__block_sum_n_tl
+\tl_new:N \l__block_sum_s_tl
+\tl_new:N \l__block_sum_style_tl
+\pgfqkeys{/block/sum}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  west/.code={\tl_set:Nn \l__block_sum_w_tl {#1}},
+  w/.code={\tl_set:Nn \l__block_sum_w_tl {#1}},
+  left/.code={\tl_set:Nn \l__block_sum_w_tl {#1}},
+  east/.code={\tl_set:Nn \l__block_sum_e_tl {#1}},
+  e/.code={\tl_set:Nn \l__block_sum_e_tl {#1}},
+  right/.code={\tl_set:Nn \l__block_sum_e_tl {#1}},
+  north/.code={\tl_set:Nn \l__block_sum_n_tl {#1}},
+  n/.code={\tl_set:Nn \l__block_sum_n_tl {#1}},
+  above/.code={\tl_set:Nn \l__block_sum_n_tl {#1}},
+  south/.code={\tl_set:Nn \l__block_sum_s_tl {#1}},
+  s/.code={\tl_set:Nn \l__block_sum_s_tl {#1}},
+  below/.code={\tl_set:Nn \l__block_sum_s_tl {#1}},
+  style/.code={\tl_set:Nn \l__block_sum_style_tl {#1}},
+  sign~style/.code={\tl_set:Nn \l__block_sum_style_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_format_sign:Nn #1#2
+  {
+    \str_case:nnF {#2}
+      {
+        {+} {\tl_set:Nn #1 {$+$}}
+        {-} {\tl_set:Nn #1 {$-$}}
+      }
+      {\tl_set:Nn #1 {#2}}
+  }
+\cs_new_protected:Npn \block_place_sum_sign:nnn #1#2#3
+  % #1=node id, #2=port (west|east|north|south), #3=raw sign
+  {
+    \tl_if_blank:nF {#3}
+      {
+        \block_format_sign:Nn \l__block_tmp_tl {#3}
+        \str_if_eq:VnTF \l__block_sum_style_tl {quadrant}
+          {
+            \str_case:nn {#2}
+              {
+                {west}  {\tl_set:Nn \l__block_lbl_keys_tl {at~([xshift=1.65mm]#1.west)}}
+                {east}  {\tl_set:Nn \l__block_lbl_keys_tl {at~([xshift=-1.65mm]#1.east)}}
+                {north} {\tl_set:Nn \l__block_lbl_keys_tl {at~([yshift=-1.65mm]#1.north)}}
+                {south} {\tl_set:Nn \l__block_lbl_keys_tl {at~([yshift=1.65mm]#1.south)}}
+              }
+            \use:e
+              {
+                \exp_not:N \node[block~sum~sign
+                  \int_compare:nNnT {\block@dmono} = {1} {,text=black}]
+                  \exp_not:V \l__block_lbl_keys_tl {\exp_not:V \l__block_tmp_tl};
+              }
+          }
+          {
+            \str_case:nn {#2}
+              {
+                {west}  {\tl_set:Nn \l__block_lbl_keys_tl {anchor=south~east,xshift=-1.2pt,yshift=1.2pt} \tl_set:Nn \l__block_lbl_anchor_tl {#1.west}}
+                {east}  {\tl_set:Nn \l__block_lbl_keys_tl {anchor=south~west,xshift=1.2pt,yshift=1.2pt} \tl_set:Nn \l__block_lbl_anchor_tl {#1.east}}
+                {north} {\tl_set:Nn \l__block_lbl_keys_tl {anchor=south~east,xshift=-1.2pt,yshift=1.2pt} \tl_set:Nn \l__block_lbl_anchor_tl {#1.north}}
+                {south} {\tl_set:Nn \l__block_lbl_keys_tl {anchor=north~east,xshift=-1.2pt,yshift=-1.2pt} \tl_set:Nn \l__block_lbl_anchor_tl {#1.south}}
+              }
+            \use:e
+              {
+                \exp_not:N \node[block~sum~sign,\exp_not:V \l__block_lbl_keys_tl
+                  \int_compare:nNnT {\block@dmono} = {1} {,text=black}]
+                  at~(\exp_not:V \l__block_lbl_anchor_tl) {\exp_not:V \l__block_tmp_tl};
+              }
+          }
+      }
+  }
+\cs_new_protected:Npn \block_render_sum:nnn #1#2#3
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_clear:N \l__block_sum_w_tl
+      \tl_clear:N \l__block_sum_e_tl
+      \tl_clear:N \l__block_sum_n_tl
+      \tl_clear:N \l__block_sum_s_tl
+      \tl_set:Nn \l__block_sum_style_tl {perimeter}
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \pgfqkeys{/block/sum}{#1}
+      \str_case:VnF \l__block_sum_style_tl
+        { {perimeter}{} {quadrant}{} }
+        {\PackageError{modeltex-block}{Unknown~sum~style~`\l__block_sum_style_tl'~(use~perimeter~or~quadrant)}{}}
+      \tl_set:Nn \l_tmpa_tl {block/sum}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_set:Nn \l__block_nopts_tl {block~sum}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \int_compare:nNnTF {\block@dmono} = {1}
+        {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=white,text=black}}
+        {
+          \tl_if_empty:NF \l__block_col_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,fill=\l__block_col_tl}}
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl {};
+        }
+      \exp_args:NnnV \block_place_sum_sign:nnn {#2} {west} \l__block_sum_w_tl
+      \exp_args:NnnV \block_place_sum_sign:nnn {#2} {east} \l__block_sum_e_tl
+      \exp_args:NnnV \block_place_sum_sign:nnn {#2} {north} \l__block_sum_n_tl
+      \exp_args:NnnV \block_place_sum_sign:nnn {#2} {south} \l__block_sum_s_tl
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@sum \block_render_sum:nnn
+\ModelTeXDeclareShapeMapping{block/sum}{\block@render@sum}
+\NewDocumentCommand \BlockSum {O{} m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{block/sum}{#2}{}}
+      {\block_render_sum:nnn {#1}{#2}{}}
+  }
+\pgfqkeys{/block/branch}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_render_branch:nnn #1#2#3
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \pgfqkeys{/block/branch}{#1}
+      \tl_set:Nn \l_tmpa_tl {block/branch}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_set:Nn \l__block_nopts_tl {block~branch}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \int_compare:nNnTF {\block@dmono} = {1}
+        {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=black}}
+        {
+          \tl_if_empty:NF \l__block_col_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,draw=\l__block_col_tl,fill=\l__block_col_tl}}
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl {};
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@branch \block_render_branch:nnn
+\ModelTeXDeclareShapeMapping{block/branch}{\block@render@branch}
+\NewDocumentCommand \BlockBranch {O{} m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{block/branch}{#2}{}}
+      {\block_render_branch:nnn {#1}{#2}{}}
+  }
+\pgfqkeys{/block/terminal}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_render_terminal:nnn #1#2#3
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_clear:N \l__block_lpos_tl
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \pgfqkeys{/block/terminal}{#1}
+      \tl_set:Nn \l_tmpa_tl {block/terminal}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \bool_lazy_any:nTF
+        {
+          {\tl_if_empty_p:N \l__block_lpos_tl}
+          {\str_if_eq_p:Vn \l__block_lpos_tl {inside}}
+          {\str_if_eq_p:Vn \l__block_lpos_tl {center}}
+        }
+        {
+          \tl_set:Nn \l__block_nopts_tl {block~terminal}
+          \tl_if_empty:NF \l_tmpb_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+          \tl_if_empty:NF \l__block_shared_tl
+            {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+          \tl_if_empty:NF \l__block_bdims_tl
+            {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+          \int_compare:nNnTF {\block@dmono} = {1}
+            {\tl_put_right:Nn \l__block_nopts_tl {,text=black}}
+            {
+              \tl_if_empty:NF \l__block_col_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,text=\l__block_col_tl}}
+            }
+          \tl_if_empty:NF \l__block_rest_tl
+            {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl
+                {\exp_not:n {#3}};
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \node[block~terminal~point] (#2) at \exp_not:V \l__block_at_tl {};
+            }
+          \tl_if_blank:nF {#3}
+            {
+              \block_resolve_caption_lpos:n {\l__block_lpos_tl}
+              \tl_set:Nx \l__block_nopts_tl {block~terminal,\exp_not:V \l__block_lbl_keys_tl}
+              \tl_if_empty:NF \l_tmpb_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+              \tl_if_empty:NF \l__block_shared_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+              \int_compare:nNnTF {\block@dmono} = {1}
+                {\tl_put_right:Nn \l__block_nopts_tl {,text=black}}
+                {
+                  \tl_if_empty:NF \l__block_col_tl
+                    {\tl_put_right:Nx \l__block_nopts_tl {,text=\l__block_col_tl}}
+                }
+              \tl_if_empty:NF \l__block_rest_tl
+                {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+              \use:e
+                {
+                  \exp_not:N \node[\exp_not:V \l__block_nopts_tl]
+                    (block-lbl-#2) at (#2.\exp_not:V \l__block_lbl_anchor_tl) {\exp_not:n {#3}};
+                }
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@terminal \block_render_terminal:nnn
+\ModelTeXDeclareShapeMapping{block/terminal}{\block@render@terminal}
+\NewDocumentCommand \BlockTerminal {O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewShape[#1]{block/terminal}{#2}{#3}}
+      {\block_render_terminal:nnn {#1}{#2}{#3}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Ported Shape and Icons of the Simulation Blocks}
+%
+% The simulation blocks share the PGF shape \texttt{block ported}: a rectangle with the
+% extra anchors \texttt{in1}--\texttt{in8}, \texttt{out1}--\texttt{out8}, \texttt{in}
+% (west), and \texttt{out} (east). Port~$k$ of $N$ sits at the fraction
+% $(2k-1)/(2N)$ of the height, counted from the top. Because the ports are ordinary
+% anchors, \cs{BlockSignal}\verb|{a}{m.in2}{}| needs no extra registry: Phase-1 validation
+% only checks the node name before the dot. Icons are polylines in coordinates from 0 to
+% 1, drawn with the $x$ and $y$ vectors set to the size of the box, so they follow
+% \texttt{bounds=}. \cs{block@icon} receives them from the renderer.
+%
+%    \begin{modeltexmanualcode}
+\pgfkeys{/pgf/block inputs/.initial=1,/pgf/block outputs/.initial=1}
+\def\block@portanchor#1#2#3{% #1 count, #2 index, #3 side point
+  \ifnum#2>#1\relax
+    \block@diag@port{#2}%
+  \fi
+  \pgf@process{\northeast}\pgf@ya=\pgf@y
+  \pgf@process{\southwest}\advance\pgf@ya-\pgf@y
+  \c@pgf@counta=#1\relax \multiply\c@pgf@counta2
+  \c@pgf@countb=#2\relax \multiply\c@pgf@countb2 \advance\c@pgf@countb-1
+  \advance\c@pgf@countb-\c@pgf@counta \multiply\c@pgf@countb-1
+  \divide\pgf@ya\c@pgf@counta \multiply\pgf@ya\c@pgf@countb
+  \advance\pgf@ya\pgf@y
+  \pgf@process{#3}\pgf@y=\pgf@ya}
+\def\block@in#1{\block@portanchor{\nin}{#1}{\southwest}}
+\def\block@out#1{\block@portanchor{\nout}{#1}{\northeast}}
+\pgfdeclareshape{block ported}{%
+  \inheritsavedanchors[from=rectangle]%
+  \savedmacro\nin{\edef\nin{\pgfkeysvalueof{/pgf/block inputs}}}%
+  \savedmacro\nout{\edef\nout{\pgfkeysvalueof{/pgf/block outputs}}}%
+  \inheritanchor[from=rectangle]{center}\inheritanchor[from=rectangle]{north}%
+  \inheritanchor[from=rectangle]{south}\inheritanchor[from=rectangle]{east}%
+  \inheritanchor[from=rectangle]{west}\inheritanchor[from=rectangle]{north east}%
+  \inheritanchor[from=rectangle]{north west}\inheritanchor[from=rectangle]{south east}%
+  \inheritanchor[from=rectangle]{south west}%
+  \inheritanchorborder[from=rectangle]%
+  \inheritbackgroundpath[from=rectangle]%
+  \anchor{in}{\pgf@process{\southwest}\pgf@xa=\pgf@x
+    \pgf@process{\northeast}\pgf@ya=\pgf@y
+    \pgf@process{\southwest}\advance\pgf@ya\pgf@y \divide\pgf@ya2
+    \pgf@x=\pgf@xa \pgf@y=\pgf@ya}%
+  \anchor{out}{\pgf@process{\southwest}\pgf@ya=\pgf@y
+    \pgf@process{\northeast}\advance\pgf@ya\pgf@y \divide\pgf@ya2 \pgf@y=\pgf@ya}%
+  \anchor{in1}{\block@in1}\anchor{in2}{\block@in2}\anchor{in3}{\block@in3}%
+  \anchor{in4}{\block@in4}\anchor{in5}{\block@in5}\anchor{in6}{\block@in6}%
+  \anchor{in7}{\block@in7}\anchor{in8}{\block@in8}%
+  \anchor{out1}{\block@out1}\anchor{out2}{\block@out2}\anchor{out3}{\block@out3}%
+  \anchor{out4}{\block@out4}\anchor{out5}{\block@out5}\anchor{out6}{\block@out6}%
+  \anchor{out7}{\block@out7}\anchor{out8}{\block@out8}}
+\def\block@icon{}
+\def\block@drawicon{%
+  \pgfpointanchor{path picture bounding box}{south west}%
+  \edef\block@xa{\the\pgf@x}\edef\block@ya{\the\pgf@y}%
+  \pgfpointanchor{path picture bounding box}{north east}%
+  \edef\block@xb{\the\pgf@x}\edef\block@yb{\the\pgf@y}%
+  \begin{scope}
+    \pgftransformshift{\pgfqpoint{\block@xa}{\block@ya}}%
+    \pgfsetxvec{\pgfqpoint{\dimexpr\block@xb-\block@xa\relax}{0pt}}%
+    \pgfsetyvec{\pgfqpoint{0pt}{\dimexpr\block@yb-\block@ya\relax}}%
+    \block@icon
+  \end{scope}}
+\tikzset{
+  block source/.style={block tf,shape=block ported,minimum width=11mm,
+    minimum height=10mm,inner sep=0pt,outer sep=0pt},
+  block mux/.style={shape=block ported,inner sep=0pt,outer sep=0pt,
+    minimum width=1.6mm,line width=0.6pt,draw=block@ink,fill=block@ink},
+  block icon/.style={path picture={\block@drawicon}}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{The Simulation Block Commands}
+%
+% All seven public commands call one renderer, \cs{block\_render\_sim:nnn}, with their
+% \emph{kind}; the renderer resets the options, validates them, builds the icon or text,
+% and emits one node of shape \texttt{block ported} plus the optional caption. Errors go
+% through \cs{block\_diag:n}, which records the diagnostic name (used by the tests) and
+% raises the message.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\seq_new:N \g__block_diag_seq
+\msg_new:nnn {modeltex-block} {source-kind}
+  {Unknown~source~kind~'#1'~(use~constant,~step,~ramp,~sine,~or~pulse).}
+\msg_new:nnn {modeltex-block} {port-count} {Number~of~ports~'#1'~is~out~of~range.}
+\msg_new:nnn {modeltex-block} {steps} {Delay~steps~'#1'~must~be~a~positive~integer.}
+\msg_new:nnn {modeltex-block} {points} {Lookup~table~needs~at~least~two~points~'x/y'.}
+\msg_new:nnn {modeltex-block} {port} {Port~#1~does~not~exist~on~this~block.}
+\cs_new_protected:Npn \block_diag:nn #1#2
+  {
+    \seq_gput_right:Nn \g__block_diag_seq {#1}
+    \msg_error:nnn {modeltex-block} {#1} {#2}
+  }
+\cs_new_protected:Npn \block@diag@port #1 { \block_diag:nn {port} {#1} }
+\tl_new:N \l__block_kind_tl
+\tl_new:N \l__block_value_tl
+\tl_new:N \l__block_steps_tl
+\tl_new:N \l__block_points_tl
+\tl_new:N \l__block_body_tl
+\tl_new:N \l__block_icon_tl
+\int_new:N \l__block_in_int
+\int_new:N \l__block_out_int
+\int_new:N \l__block_ports_int
+\seq_new:N \l__block_pts_seq
+\seq_new:N \l__block_pair_seq
+\fp_new:N \l__block_xmin_fp
+\fp_new:N \l__block_xmax_fp
+\fp_new:N \l__block_ymin_fp
+\fp_new:N \l__block_ymax_fp
+\pgfqkeys{/block/sim}{
+  at/.code={\tl_set:Nn \l__block_at_tl {#1}},
+  bounds/.code={\block_parse_bounds_wrapper:n {#1}},
+  kind/.code={\tl_set:Nn \l__block_kind_tl {#1}},
+  value/.code={\tl_set:Nn \l__block_value_tl {#1}},
+  steps/.code={\tl_set:Nn \l__block_steps_tl {#1}},
+  points/.code={\tl_set:Nn \l__block_points_tl {#1}},
+  inputs/.code={\tl_set:Nn \l__block_in_tl {#1}},
+  outputs/.code={\tl_set:Nn \l__block_out_tl {#1}},
+  label/.code={\tl_set:Nn \l__block_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_shared_tl {#1}},
+  model/.code={},
+  color/.code={\tl_set:Nn \l__block_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__block_rest_tl{#1}}
+}
+\tl_new:N \l__block_in_tl
+\tl_new:N \l__block_out_tl
+% #1 = TikZ draw style, #2 = polyline coordinates
+\cs_new_protected:Npn \block_icon_add:nn #1#2
+  { \tl_put_right:Nn \l__block_icon_tl { \draw[#1] #2 ; } }
+\cs_generate_variant:Nn \block_icon_add:nn {ne,nV}
+\cs_new_protected:Npn \block_icon_source:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        {step}  {\block_icon_add:nn {block~nl~curve}
+                   {(0.15,0.28)--(0.45,0.28)--(0.45,0.72)--(0.85,0.72)}}
+        {ramp}  {\block_icon_add:nn {block~nl~curve}
+                   {(0.15,0.25)--(0.35,0.25)--(0.85,0.78)}}
+        {pulse} {\block_icon_add:nn {block~nl~curve}
+                   {(0.12,0.28)--(0.28,0.28)--(0.28,0.72)--(0.45,0.72)--(0.45,0.28)
+                    --(0.62,0.28)--(0.62,0.72)--(0.78,0.72)--(0.78,0.28)--(0.90,0.28)}}
+        {sine}  {\block_icon_wave:n {0.5}}
+      }
+      { \block_diag:nn {source-kind} {#1} }
+  }
+\cs_new_protected:Npn \block_icon_wave:n #1
+  {
+    \tl_set:Nn \l__block_tmp_tl {(0.12,#1)}
+    \int_step_inline:nn {24}
+      {
+        \tl_put_right:Ne \l__block_tmp_tl
+          {--(\fp_eval:n{round(0.12+0.76*##1/24,4)},\fp_eval:n{round(#1+0.27*sin(2*pi*##1/24),4)})}
+      }
+    \block_icon_add:nV {block~nl~curve} \l__block_tmp_tl
+  }
+\cs_new_protected:Npn \block_icon_lookup:
+  {
+    \exp_args:NNV \seq_set_from_clist:Nn \l__block_pts_seq \l__block_points_tl
+    \int_compare:nNnTF {\seq_count:N \l__block_pts_seq} < {2}
+      { \block_diag:nn {points} {} }
+      {
+        \fp_set:Nn \l__block_xmin_fp {inf}
+        \fp_set:Nn \l__block_ymin_fp {inf}
+        \fp_set:Nn \l__block_xmax_fp {-inf}
+        \fp_set:Nn \l__block_ymax_fp {-inf}
+        \seq_map_inline:Nn \l__block_pts_seq { \block_lookup_range:w ##1 \q_stop }
+        \tl_clear:N \l__block_tmp_tl
+        \seq_map_inline:Nn \l__block_pts_seq { \block_lookup_point:w ##1 \q_stop }
+        \block_icon_add:nn {block~nl~axis} {(0.12,0.12)--(0.12,0.90)}
+        \block_icon_add:nn {block~nl~axis} {(0.10,0.15)--(0.90,0.15)}
+        \exp_args:NnV \block_icon_add:nn {block~nl~curve} \l__block_tmp_tl
+      }
+  }
+\cs_new_protected:Npn \block_lookup_range:w #1/#2 \q_stop
+  {
+    \fp_set:Nn \l__block_xmin_fp {min(\l__block_xmin_fp,#1)}
+    \fp_set:Nn \l__block_xmax_fp {max(\l__block_xmax_fp,#1)}
+    \fp_set:Nn \l__block_ymin_fp {min(\l__block_ymin_fp,#2)}
+    \fp_set:Nn \l__block_ymax_fp {max(\l__block_ymax_fp,#2)}
+  }
+\cs_new_protected:Npn \block_lookup_point:w #1/#2 \q_stop
+  {
+    \tl_if_empty:NF \l__block_tmp_tl { \tl_put_right:Nn \l__block_tmp_tl {--} }
+    \tl_put_right:Ne \l__block_tmp_tl
+      {
+        (\fp_eval:n {round(\l__block_xmax_fp = \l__block_xmin_fp ? 0.5 :
+            0.18+0.68*((#1)-\l__block_xmin_fp)/(\l__block_xmax_fp-\l__block_xmin_fp),4)},
+         \fp_eval:n {round(\l__block_ymax_fp = \l__block_ymin_fp ? 0.5 :
+            0.22+0.62*((#2)-\l__block_ymin_fp)/(\l__block_ymax_fp-\l__block_ymin_fp),4)})
+      }
+  }
+% #1 = option list tl, #2 = default, #3 = minimum, result in \l__block_ports_int
+\cs_new_protected:Npn \block_port_count:Nnn #1#2#3
+  {
+    \tl_if_empty:NTF #1
+      { \int_set:Nn \l__block_ports_int {#2} }
+      {
+        \regex_match:nVTF {\A [0-9]+ \Z} #1
+          { \int_set:Nn \l__block_ports_int {#1} }
+          { \int_set:Nn \l__block_ports_int {0} }
+      }
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn {\l__block_ports_int} < {#3} }
+      { \int_compare_p:nNn {\l__block_ports_int} > {8} }
+      {
+        \exp_args:NnV \block_diag:nn {port-count} #1
+        \int_set:Nn \l__block_ports_int {#2}
+      }
+  }
+\cs_new_protected:Npn \block_render_sim:nnn #1#2#3
+  % #1 options, #2 id, #3 kind (source, integrator, delay, mux, demux, scope, lookup)
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_at_tl {(0,0)}
+      \tl_clear:N \l__block_bdims_tl
+      \tl_clear:N \l__block_lbl_tl
+      \tl_set:Nn \l__block_lpos_tl {below}
+      \tl_clear:N \l__block_shared_tl
+      \tl_clear:N \l__block_col_tl
+      \tl_clear:N \l__block_rest_tl
+      \tl_set:Nn \l__block_kind_tl {step}
+      \tl_set:Nn \l__block_value_tl {1}
+      \tl_set:Nn \l__block_steps_tl {1}
+      \tl_clear:N \l__block_points_tl
+      \tl_clear:N \l__block_in_tl
+      \tl_clear:N \l__block_out_tl
+      \tl_clear:N \l__block_body_tl
+      \tl_clear:N \l__block_icon_tl
+      \int_set:Nn \l__block_in_int {1}
+      \int_set:Nn \l__block_out_int {1}
+      \pgfqkeys{/block/sim}{#1}
+      \tl_set:Nn \l__block_nopts_tl {block~source}
+      \str_case:nn {#3}
+        {
+          {source}
+            {
+              \str_if_eq:VnTF \l__block_kind_tl {constant}
+                { \tl_set_eq:NN \l__block_body_tl \l__block_value_tl }
+                { \exp_args:NV \block_icon_source:n \l__block_kind_tl }
+            }
+          {integrator} { \tl_set:Nn \l__block_body_tl {$\dfrac{1}{s}$} }
+          {delay}
+            {
+              \regex_match:nVF {\A 0* [1-9] [0-9]* \Z} \l__block_steps_tl
+                {
+                  \exp_args:NnV \block_diag:nn {steps} \l__block_steps_tl
+                  \tl_set:Nn \l__block_steps_tl {1}
+                }
+              \tl_set:Ne \l__block_body_tl
+                {$z\sp{-\l__block_steps_tl}$}
+            }
+          {mux}
+            {
+              \block_port_count:Nnn \l__block_in_tl {2} {2}
+              \int_set_eq:NN \l__block_in_int \l__block_ports_int
+              \tl_set:Ne \l__block_nopts_tl
+                {block~mux,minimum~height=\int_eval:n {\int_max:nn {12} {6*\l__block_in_int}}mm}
+            }
+          {demux}
+            {
+              \block_port_count:Nnn \l__block_out_tl {2} {2}
+              \int_set_eq:NN \l__block_out_int \l__block_ports_int
+              \tl_set:Ne \l__block_nopts_tl
+                {block~mux,minimum~height=\int_eval:n {\int_max:nn {12} {6*\l__block_out_int}}mm}
+            }
+          {scope}
+            {
+              \block_port_count:Nnn \l__block_in_tl {1} {1}
+              \int_set_eq:NN \l__block_in_int \l__block_ports_int
+              \tl_set:Ne \l__block_nopts_tl
+                {block~source,minimum~height=\int_eval:n {\int_max:nn {12} {6*\l__block_in_int}}mm}
+              \block_icon_add:nn {block~nl~axis,rounded~corners=1pt}
+                {(0.18,0.20)--(0.82,0.20)--(0.82,0.80)--(0.18,0.80)--cycle}
+              \block_icon_add:nn {block~nl~curve}
+                {(0.24,0.38)--(0.38,0.64)--(0.50,0.42)--(0.62,0.62)--(0.76,0.50)}
+            }
+          {lookup}
+            {
+              \tl_set:Nn \l__block_nopts_tl {block~source,minimum~width=13mm,minimum~height=11mm}
+              \block_icon_lookup:
+            }
+        }
+      \tl_put_right:Ne \l__block_nopts_tl
+        {,block~inputs=\int_use:N \l__block_in_int,block~outputs=\int_use:N \l__block_out_int}
+      \tl_if_empty:NF \l__block_icon_tl
+        { \tl_put_right:Nn \l__block_nopts_tl {,block~icon} }
+      \tl_set:Nn \l_tmpa_tl {block/#3}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_shared_tl \l__block_shared_tl
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_shared_tl
+        {\tl_put_right:Nx \l__block_nopts_tl {,\exp_not:V \l__block_shared_tl}}
+      \tl_if_empty:NF \l__block_bdims_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_bdims_tl}
+      \bool_lazy_or:nnTF
+        { \str_if_eq_p:nn {#3} {mux} } { \str_if_eq_p:nn {#3} {demux} }
+        {
+          \int_compare:nNnTF {\block@dmono} = {1}
+            {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=black}}
+            {
+              \tl_if_empty:NF \l__block_col_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,draw=\l__block_col_tl,fill=\l__block_col_tl}}
+            }
+        }
+        {
+          \int_compare:nNnTF {\block@dmono} = {1}
+            {\tl_put_right:Nn \l__block_nopts_tl {,draw=black,fill=white,text=black}}
+            {
+              \tl_if_empty:NF \l__block_col_tl
+                {\tl_put_right:Nx \l__block_nopts_tl {,fill=\l__block_col_tl}}
+            }
+        }
+      \tl_if_empty:NF \l__block_rest_tl
+        {\tl_put_right:NV \l__block_nopts_tl \l__block_rest_tl}
+      \cs_set_eq:NN \block@icon \l__block_icon_tl
+      \use:e
+        {
+          \exp_not:N \node[\exp_not:V \l__block_nopts_tl] (#2) at \exp_not:V \l__block_at_tl
+            {\exp_not:V \l__block_body_tl};
+        }
+      \block_render_caption:n {#2}
+    \group_end:
+  }
+\clist_map_inline:nn
+  {source/Source,integrator/Integrator,delay/Delay,mux/Mux,demux/Demux,scope/Scope,lookup/Lookup}
+  {
+    \cs_set_protected:Npn \__block_define_sim:w ##1/##2 \q_stop
+      {
+        \ModelTeXDeclareStyle{block/##1}{}
+        \cs_new_protected:cpn {block@render@##1} ####1####2####3
+          { \block_render_sim:nnn {####1} {####2} {##1} }
+        \exp_args:Nnc \ModelTeXDeclareShapeMapping {block/##1} {block@render@##1}
+        \exp_args:Nc \NewDocumentCommand {Block##2} {O{} m}
+          {
+            \ModelTeXIfCollectingTF
+              {\ModelTeXViewShape[####1]{block/##1}{####2}{}}
+              {\block_render_sim:nnn {####1} {####2} {##1}}
+          }
+      }
+    \__block_define_sim:w #1 \q_stop
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{\cs{BlockSignal} and \cs{BlockFeedback}}
+%
+% \cs{BlockSignal} wraps \cs{modeltexLink} with normalized \texttt{label pos} aliases
+% (\texttt{above}, \texttt{below}, \texttt{left}, \texttt{right}) and registered DG
+% styles. \cs{BlockFeedback} computes the minimum (when \texttt{drop} $\ge 0$) or maximum
+% (when \texttt{drop} $< 0$) port elevation across \meta{src} and \meta{dst}, then draws a
+% clean orthogonal rail exiting and re-entering \texttt{south} (or \texttt{north})
+% vertically.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__block_sig_lbl_tl
+\tl_new:N \l__block_sig_shared_tl
+\tl_new:N \l__block_sig_extra_tl
+\tl_new:N \l__block_sig_rest_tl
+\tl_new:N \l__block_sig_src_tl
+\tl_new:N \l__block_sig_dst_tl
+\pgfqkeys{/block/signal}{
+  label/.code={\tl_set:Nn \l__block_sig_lbl_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_sig_shared_tl {#1}},
+  model/.code={},
+  label~pos/.code={
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \block_normalize_lpos:N \l_tmpa_tl
+    \tl_put_right:Nx \l__block_sig_extra_tl {,label~pos={\exp_not:V \l_tmpa_tl}}
+  },
+  .unknown/.code={\modeltex@appendopt\l__block_sig_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_render_signal:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \block_sync_mono:
+      \modeltexLabelReset
+      \tl_clear:N \l__block_sig_lbl_tl
+      \tl_clear:N \l__block_sig_shared_tl
+      \tl_clear:N \l__block_sig_extra_tl
+      \tl_clear:N \l__block_sig_rest_tl
+      \pgfqkeys{/block/signal}{#1}
+      \tl_if_blank:nF {#4} {\tl_set:Nn \l__block_sig_lbl_tl {#4}}
+      \ModelTeXResolveEndpoint \l__block_sig_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__block_sig_dst_tl {#3}
+      \tl_set:Nn \l_tmpa_tl {block/signal}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_sig_shared_tl \l__block_sig_shared_tl
+      \tl_set:Nn \l_tmpa_tl {route=straight,style={block~signal}}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,style={\exp_not:V \l_tmpb_tl}}}
+      \tl_if_empty:NF \l__block_sig_shared_tl
+        {\tl_put_right:Nx \l_tmpa_tl {,style={\exp_not:V \l__block_sig_shared_tl}}}
+      \int_compare:nNnT {\block@dmono} = {1}
+        {\tl_put_right:Nn \l_tmpa_tl {,draw=black,text=black,modeltex~label/.append~style={fill=white,fill~opacity=1,text=black}}}
+      \tl_if_empty:NF \l__block_sig_extra_tl
+        {\tl_put_right:NV \l_tmpa_tl \l__block_sig_extra_tl}
+      \tl_if_empty:NF \l__block_sig_rest_tl
+        {\tl_put_right:NV \l_tmpa_tl \l__block_sig_rest_tl}
+      \use:e
+        {
+          \exp_not:N \modeltexLink[\exp_not:V \l_tmpa_tl]
+            {\exp_not:V \l__block_sig_src_tl}
+            {\exp_not:V \l__block_sig_dst_tl}
+            {\exp_not:V \l__block_sig_lbl_tl}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@signal \block_render_signal:nnnn
+\ModelTeXDeclareEdgeMapping{block/signal}{\block@render@signal}
+\NewDocumentCommand \BlockSignal {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\block_render_signal:nnnn {#1}{#2}{#3}{#4}}}
+      {\block_render_signal:nnnn {#1}{#2}{#3}{#4}}
+  }
+\tl_new:N \l__block_fb_drop_tl
+\tl_new:N \l__block_fb_lpos_tl
+\tl_new:N \l__block_fb_lat_tl
+\tl_new:N \l__block_fb_shared_tl
+\tl_new:N \l__block_fb_sm_tl
+\tl_new:N \l__block_fb_em_tl
+\tl_new:N \l__block_fb_rest_tl
+\tl_new:N \l__block_fb_lbl_tl
+\tl_new:N \l__block_fb_src_tl
+\tl_new:N \l__block_fb_dst_tl
+\tl_new:N \l__block_fb_opts_tl
+\tl_new:N \l__block_fb_lkeys_tl
+\dim_new:N \l__block_fb_drop_dim
+\dim_new:N \l__block_fb_ysrc_dim
+\dim_new:N \l__block_fb_ydst_dim
+\dim_new:N \l__block_fb_y_dim
+\seq_new:N \l__block_tmp_seq
+\pgfqkeys{/block/feedback}{
+  drop/.code={\tl_set:Nn \l__block_fb_drop_tl {#1}},
+  label/.code={\tl_set:Nn \l__block_fb_lbl_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__block_fb_lpos_tl {#1}},
+  label~at/.code={\tl_set:Nn \l__block_fb_lat_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__block_fb_shared_tl {#1}},
+  start~marker/.code={\tl_set:Nn \l__block_fb_sm_tl {#1}},
+  end~marker/.code={\tl_set:Nn \l__block_fb_em_tl {#1}},
+  model/.code={},
+  .unknown/.code={\modeltex@appendopt\l__block_fb_rest_tl{#1}}
+}
+\cs_new_protected:Npn \block_extract_point_y:Nn #1#2
+  {
+    \tl_set:Nx \l__block_tmp_tl {#2}
+    \str_if_in:NnTF \l__block_tmp_tl {.}
+      {
+        \seq_set_split:NnV \l__block_tmp_seq {.} \l__block_tmp_tl
+        \pgfextracty{#1}{\pgfpointanchor{\seq_item:Nn \l__block_tmp_seq {1}}{\seq_item:Nn \l__block_tmp_seq {2}}}
+      }
+      { \pgfextracty{#1}{\pgfpointanchor{\l__block_tmp_tl}{center}} }
+  }
+\cs_new_protected:Npn \block_render_feedback:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \block_sync_mono:
+      \tl_set:Nn \l__block_fb_drop_tl {1.35cm}
+      \tl_clear:N \l__block_fb_lpos_tl
+      \tl_set:Nn \l__block_fb_lat_tl {0.5}
+      \tl_clear:N \l__block_fb_shared_tl
+      \tl_clear:N \l__block_fb_sm_tl
+      \tl_clear:N \l__block_fb_em_tl
+      \tl_clear:N \l__block_fb_rest_tl
+      \tl_clear:N \l__block_fb_lbl_tl
+      \pgfqkeys{/block/feedback}{#1}
+      \tl_if_blank:nF {#4} {\tl_set:Nn \l__block_fb_lbl_tl {#4}}
+      \ModelTeXResolveEndpoint \l__block_fb_src_tl {#2}
+      \ModelTeXResolveEndpoint \l__block_fb_dst_tl {#3}
+      \dim_set:Nn \l__block_fb_drop_dim {\l__block_fb_drop_tl}
+      \dim_compare:nNnTF {\l__block_fb_drop_dim} < {0pt}
+        {
+          \str_if_in:NnF \l__block_fb_src_tl {.}
+            {\tl_put_right:Nn \l__block_fb_src_tl {.north}}
+          \str_if_in:NnF \l__block_fb_dst_tl {.}
+            {\tl_put_right:Nn \l__block_fb_dst_tl {.north}}
+          \block_extract_point_y:Nn \l__block_fb_ysrc_dim {\l__block_fb_src_tl}
+          \block_extract_point_y:Nn \l__block_fb_ydst_dim {\l__block_fb_dst_tl}
+          \dim_set:Nn \l__block_fb_y_dim {\dim_max:nn {\l__block_fb_ysrc_dim} {\l__block_fb_ydst_dim} - \l__block_fb_drop_dim}
+          \tl_if_empty:NT \l__block_fb_lpos_tl {\tl_set:Nn \l__block_fb_lpos_tl {above}}
+        }
+        {
+          \str_if_in:NnF \l__block_fb_src_tl {.}
+            {\tl_put_right:Nn \l__block_fb_src_tl {.south}}
+          \str_if_in:NnF \l__block_fb_dst_tl {.}
+            {\tl_put_right:Nn \l__block_fb_dst_tl {.south}}
+          \block_extract_point_y:Nn \l__block_fb_ysrc_dim {\l__block_fb_src_tl}
+          \block_extract_point_y:Nn \l__block_fb_ydst_dim {\l__block_fb_dst_tl}
+          \dim_set:Nn \l__block_fb_y_dim {\dim_min:nn {\l__block_fb_ysrc_dim} {\l__block_fb_ydst_dim} - \l__block_fb_drop_dim}
+          \tl_if_empty:NT \l__block_fb_lpos_tl {\tl_set:Nn \l__block_fb_lpos_tl {below}}
+        }
+      \tl_set:Nn \l_tmpa_tl {block/feedback}
+      \modeltex@resolve@shared \l_tmpa_tl \l_tmpb_tl
+      \modeltex@resolve@shared \l__block_fb_shared_tl \l__block_fb_shared_tl
+      \modeltex@resolve@markers \l__block_fb_sm_tl \l__block_fb_em_tl \l__block_tmp_tl
+      \tl_set:Nn \l__block_fb_opts_tl {block~feedback}
+      \tl_if_empty:NF \l_tmpb_tl
+        {\tl_put_right:Nx \l__block_fb_opts_tl {,\exp_not:V \l_tmpb_tl}}
+      \tl_if_empty:NF \l__block_fb_shared_tl
+        {\tl_put_right:Nx \l__block_fb_opts_tl {,\exp_not:V \l__block_fb_shared_tl}}
+      \tl_if_empty:NF \l__block_tmp_tl
+        {\tl_put_right:Nx \l__block_fb_opts_tl {,\exp_not:V \l__block_tmp_tl}}
+      \int_compare:nNnT {\block@dmono} = {1}
+        {\tl_put_right:Nn \l__block_fb_opts_tl {,draw=black,text=black}}
+      \tl_if_empty:NF \l__block_fb_rest_tl
+        {\tl_put_right:NV \l__block_fb_opts_tl \l__block_fb_rest_tl}
+      \block_normalize_lpos:N \l__block_fb_lpos_tl
+      \str_case:VnF \l__block_fb_lpos_tl
+        {
+          {n} {\tl_set:Nn \l__block_fb_lkeys_tl {above=2pt}}
+          {s} {\tl_set:Nn \l__block_fb_lkeys_tl {below=2pt}}
+        }
+        {\tl_set:Nn \l__block_fb_lkeys_tl {below=2pt}}
+      \coordinate (block-fb-rail) at (0,\dim_use:N \l__block_fb_y_dim);
+      \exp_args:NV \tl_if_blank:nTF \l__block_fb_lbl_tl
+        {
+          \use:e
+            {
+              \exp_not:N \draw[\exp_not:V \l__block_fb_opts_tl]
+                (\exp_not:V \l__block_fb_src_tl) --
+                (\exp_not:V \l__block_fb_src_tl |- block-fb-rail) --
+                (\exp_not:V \l__block_fb_dst_tl |- block-fb-rail) --
+                (\exp_not:V \l__block_fb_dst_tl);
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \draw[\exp_not:V \l__block_fb_opts_tl]
+                (\exp_not:V \l__block_fb_src_tl) --
+                (\exp_not:V \l__block_fb_src_tl |- block-fb-rail) --
+                node[block~edge~label,\exp_not:V \l__block_fb_lkeys_tl,pos=\exp_not:V \l__block_fb_lat_tl
+                  \int_compare:nNnT {\block@dmono} = {1} {,fill=white,fill~opacity=1,text=black}]
+                  {\exp_not:V \l__block_fb_lbl_tl}
+                (\exp_not:V \l__block_fb_dst_tl |- block-fb-rail) --
+                (\exp_not:V \l__block_fb_dst_tl);
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \block@render@feedback \block_render_feedback:nnnn
+\ModelTeXDeclareEdgeMapping{block/feedback}{\block@render@feedback}
+\NewDocumentCommand \BlockFeedback {O{} m m +m}
+  {
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageConnection{#2,#3}{\block_render_feedback:nnnn {#1}{#2}{#3}{#4}}}
+      {\block_render_feedback:nnnn {#1}{#2}{#3}{#4}}
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{modeltex-block}
+\ExplSyntaxOn
+\msg_new:nnn {block-test} {failed} {#1}
+\NewDocumentCommand \BlockTestAssertExists {m}
+  {
+    \cs_if_exist:cF {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {block-test} {failed} {Expected~TikZ~node~'#1'~to~exist.}}
+  }
+\NewDocumentCommand \BlockTestAssertMissing {m}
+  {
+    \cs_if_exist:cT {pgf@sh@ns@#1}
+      {\msg_fatal:nnn {block-test} {failed} {Expected~TikZ~node~'#1'~NOT~to~exist.}}
+  }
+\NewDocumentCommand \BlockTestAssertXY {m m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{center}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{center}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #2}} < {0.05pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~x~coordinate~for~'#1'.}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpb_dim - #3}} < {0.05pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~y~coordinate~for~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertModel {m m}
+  {
+    \str_if_eq:eeF {\ModelTeXGetModelElement{#1}} {#2}
+      {\msg_fatal:nnn {block-test} {failed} {Expected~model~'#2'~for~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertAnchor {m m m m}
+  {
+    \pgfextractx{\l_tmpa_dim}{\pgfpointanchor{#1}{#2}}
+    \pgfextracty{\l_tmpb_dim}{\pgfpointanchor{#1}{#2}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpa_dim - #3}} < {0.6pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~x~of~anchor~'#2'~of~'#1'.}}
+    \dim_compare:nNnF {\dim_abs:n {\l_tmpb_dim - #4}} < {0.6pt}
+      {\msg_fatal:nnn {block-test} {failed} {Unexpected~y~of~anchor~'#2'~of~'#1'.}}
+  }
+\NewDocumentCommand \BlockTestAssertDiagnosed {m}
+  {
+    \seq_if_in:NnF \g__block_diag_seq {#1}
+      {\msg_fatal:nnn {block-test} {failed} {Missing~diagnostic~'#1'.}}
+  }
+\ExplSyntaxOff
+\begin{document}
+
+% Test 1: Canonical closed-loop feedback system with G(s), H(s), summing junction, branch, and signals
+\begin{blockdiagram}[name=block-closed-loop,title={Closed-Loop Feedback System}]
+  \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+  \BlockSum[at={(1.8,0)},west=+,south=-]{sum1}
+  \BlockTF[at={(3.7,0)}]{c}{$C(s)$}
+  \BlockTF[at={(6.2,0)}]{g}{$\dfrac{K}{\tau s + 1}$}
+  \BlockBranch[at={(8.3,0)}]{br1}
+  \BlockTerminal[at={(9.8,0)}]{y}{$Y(s)$}
+  \BlockTF[at={(5.0,-2.0)}]{h}{$H(s)$}
+  \BlockSignal{r}{sum1}{}
+  \BlockSignal{sum1}{c}{$E(s)$}
+  \BlockSignal{c}{g}{$U(s)$}
+  \BlockSignal{g}{br1}{}
+  \BlockSignal{br1}{y}{}
+  \BlockSignal[route=vh]{br1}{h}{}
+  \BlockSignal[route=hv]{h}{sum1}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{r}%
+    \BlockTestAssertExists{sum1}%
+    \BlockTestAssertExists{c}%
+    \BlockTestAssertExists{g}%
+    \BlockTestAssertExists{br1}%
+    \BlockTestAssertExists{y}%
+    \BlockTestAssertExists{h}%
+    \BlockTestAssertXY{sum1}{1.8cm}{0pt}%
+    \BlockTestAssertXY{g}{6.2cm}{0pt}%
+    \BlockTestAssertXY{h}{5.0cm}{-2.0cm}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST closed-loop passed}
+
+% Test 2: Cascade PID + Gain (right/left) + Nonlinear (sat, deadzone, relay) + quadrant sum + feedback
+\begin{blockdiagram}[name=block-cascade-nonlinear,title={Cascade Nonlinear Control}]
+  \BlockTerminal[at={(0,0)},label pos=left]{r}{$R(s)$}
+  \BlockSum[at={(1.6,0)},west=+,south=-,style=quadrant]{sum1}
+  \BlockTF[at={(3.3,0)}]{pid}{PID}
+  \BlockNonlinear[at={(5.2,0)},kind=sat,label={Saturation}]{sat}
+  \BlockNonlinear[at={(7.0,0)},kind=deadzone,label={Deadzone}]{dz}
+  \BlockNonlinear[at={(8.8,0)},kind=relay,label={Relay}]{rel}
+  \BlockGain[at={(10.6,0)},dir=right]{ka}{$K_a$}
+  \BlockTF[at={(12.6,0)}]{plant}{$G(s)$}
+  \BlockBranch[at={(14.4,0)}]{br1}
+  \BlockTerminal[at={(15.6,0)},label pos=right]{y}{$Y(s)$}
+  \BlockGain[at={(8.0,-2.0)},dir=left]{kf}{$K_f$}
+  \BlockTerminal[at={(3.3,1.6)},label pos=above]{d}{$D(s)$}
+  \BlockSignal{r}{sum1}{}
+  \BlockSignal{sum1}{pid}{$e$}
+  \BlockSignal{pid}{sat}{}
+  \BlockSignal{sat}{dz}{}
+  \BlockSignal{dz}{rel}{}
+  \BlockSignal{rel}{ka}{}
+  \BlockSignal{ka}{plant}{}
+  \BlockSignal{plant}{br1}{}
+  \BlockSignal{br1}{y}{}
+  \BlockSignal[route=vh]{br1}{kf}{}
+  \BlockSignal[route=hv]{kf}{sum1}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{sat}%
+    \BlockTestAssertExists{block-lbl-sat}%
+    \BlockTestAssertExists{dz}%
+    \BlockTestAssertExists{rel}%
+    \BlockTestAssertExists{ka}%
+    \BlockTestAssertExists{kf}%
+    \BlockTestAssertExists{block-lbl-r}%
+    \BlockTestAssertExists{block-lbl-y}%
+    \BlockTestAssertExists{block-lbl-d}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST cascade-nonlinear passed}
+
+% Test 3: BlockSubsystem containers and positive/negative drop BlockFeedback
+\begin{blockdiagram}[name=block-subsystem]
+  \BlockTerminal[at={(0,0)}]{r}{$R(s)$}
+  \BlockSum[at={(1.6,0)},west=+,south=-,north=-]{sum1}
+  \BlockTF[at={(3.6,0)},label={Compensator}]{c}{$C(s)$}
+  \BlockNonlinear[at={(5.8,0)},kind=sat,label={Limiter}]{lim}
+  \BlockTF[at={(8.2,0)},label={Process}]{p}{$G(s)$}
+  \BlockBranch[at={(10.2,0)}]{br1}
+  \BlockTerminal[at={(11.6,0)}]{y}{$Y(s)$}
+  \BlockSubsystem[padding=10pt]{sub_ctrl}{c,lim}{Controller}
+  \BlockSubsystem[padding=10pt]{sub_proc}{p}{Plant}
+  \BlockSignal{r}{sum1}{}
+  \BlockSignal{sum1}{c}{}
+  \BlockSignal{c}{lim}{}
+  \BlockSignal{lim}{p}{}
+  \BlockSignal{p}{br1}{}
+  \BlockSignal{br1}{y}{}
+  \BlockFeedback[drop=1.55cm]{br1}{sum1}{Primary Feedback}
+  \BlockFeedback[drop=-1.4cm,label pos=above]{br1}{sum1.north}{Outer Loop}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{sub_ctrl}%
+    \BlockTestAssertExists{sub_proc}%
+    \BlockTestAssertExists{block-lbl-sub_ctrl}%
+    \BlockTestAssertExists{block-lbl-sub_proc}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST subsystem passed}
+
+% Test 4: Strict monochrome mode (option and command) & scoped ModelTeXSetStyle isolation
+\begingroup
+\ModelTeXSetStyle{block/tf}{fill=orange!20,draw=orange!80!black}
+\ModelTeXSetStyle{block/signal}{draw=red,thick}
+\begin{blockdiagram}[name=block-restyle]
+  \BlockTF[at={(0,0)}]{t0}{$G_0(s)$}
+  \BlockTF[at={(3,0)}]{t1}{$G_1(s)$}
+  \BlockSignal{t0}{t1}{}
+\end{blockdiagram}
+\endgroup
+\begin{blockdiagram}[monochrome,name=block-mono-opt,title={Monochrome Option}]
+  \BlockTerminal[at={(0,0)}]{r}{$r$}
+  \BlockSum[at={(1.6,0)},west=+,south=-]{s1}
+  \BlockGain[at={(3.4,0)}]{g1}{$K$}
+  \BlockNonlinear[at={(5.4,0)},kind=relay,label={Relay}]{nl1}
+  \BlockTF[at={(7.6,0)}]{p1}{$G(s)$}
+  \BlockBranch[at={(9.5,0)}]{b1}
+  \BlockTerminal[at={(10.8,0)}]{y}{$y$}
+  \BlockSubsystem[padding=9pt]{sub1}{g1,nl1}{Actuator}
+  \BlockSignal{r}{s1}{}
+  \BlockSignal{s1}{g1}{}
+  \BlockSignal{g1}{nl1}{}
+  \BlockSignal{nl1}{p1}{}
+  \BlockSignal{p1}{b1}{}
+  \BlockSignal{b1}{y}{}
+  \BlockFeedback[drop=1.4cm]{b1}{s1}{$-1$}
+\end{blockdiagram}
+\begin{blockdiagram}[name=block-mono-cmd]
+  \ModelTeXMonochrome
+  \BlockTF[at={(0,0)}]{m0}{$A(s)$}
+  \BlockTF[at={(3,0)}]{m1}{$B(s)$}
+  \BlockSignal{m0}{m1}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{m0}%
+    \BlockTestAssertExists{m1}%
+  }
+\end{blockdiagram}
+\typeout{BLOCK TEST mono-iso passed}
+
+% Test 5: Phase-1 validation, OMG DD 1.1 model=/bounds=/waypoints=, and immediate mode
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{blockdiagram}[name=block-invalid]
+  \BlockTF[at={(0,0)}]{v1}{$G(s)$}
+  \BlockTF[at={(2,0)}]{v1}{Dup}
+  \BlockSignal{v1}{missing_dst}{}
+  \BlockFeedback{v1}{missing_fb}{}
+  \BlockSubsystem{g1}{v1,missing_member}{Bad Group}
+\end{blockdiagram}
+\BlockTestAssertMissing{v1}
+\endgroup
+\begin{blockdiagram}[name=block-omgdd]
+  \ModelTeXModelElement{dom-ctrl}{Controller}{PID Controller}
+  \ModelTeXModelElement{dom-plant}{Plant}{Thermal Process}
+  \BlockTF[model=dom-ctrl,bounds={0,0,2.0cm,1.1cm}]{o0}{PID}
+  \BlockTF[model=dom-plant,bounds={4.0,0,2.2cm,1.1cm}]{o1}{$G(s)$}
+  \BlockSignal[waypoints={(2.0,0.8)},label pos=above]{o0}{o1}{$u(t)$}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertModel{o0}{dom-ctrl}%
+    \BlockTestAssertModel{o1}{dom-plant}%
+    \BlockTestAssertXY{o0}{0pt}{0pt}%
+    \BlockTestAssertXY{o1}{4.0cm}{0pt}%
+  }
+\end{blockdiagram}
+\begin{tikzpicture}
+  \BlockTF[at={(0,0)}]{i0}{$G_1$}
+  \BlockTF[at={(3,0)}]{i1}{$G_2$}
+  \BlockSignal{i0}{i1}{}
+  \BlockTestAssertExists{i0}
+  \BlockTestAssertExists{i1}
+\end{tikzpicture}
+\typeout{BLOCK TEST invalid-omgdd passed}
+% Test 6: simulation blocks, port positions, color and monochrome
+\begin{blockdiagram}[name=block-simulation]
+  \BlockSource[at={(0,1)},kind=step]{s1}
+  \BlockSource[at={(0,0)},kind=ramp]{s2}
+  \BlockSource[at={(0,-1)},kind=pulse]{s3}
+  \BlockMux[at={(2,0)},inputs=3,bounds={2,0,2mm,3cm}]{mx}
+  \BlockLookup[at={(4,0)},points={0/0,1/2,3/2}]{lt}
+  \BlockDelay[at={(6,0)},steps=3]{dl}
+  \BlockIntegrator[at={(8,0)}]{in}
+  \BlockDemux[at={(10,0)},bounds={10,0,2mm,2cm}]{dx}
+  \BlockScope[at={(12,0)},inputs=2,bounds={12,0,1.2cm,2cm}]{sc}
+  \BlockSignal[route=hv]{s1}{mx.in1}{}
+  \BlockSignal{s2}{mx.in2}{}
+  \BlockSignal[route=hv]{s3}{mx.in3}{}
+  \BlockSignal{mx.out}{lt}{}
+  \BlockSignal{lt}{dl}{}
+  \BlockSignal{dl}{in}{}
+  \BlockSignal{in}{dx.in}{}
+  \BlockSignal{dx.out1}{sc.in1}{}
+  \BlockSignal{dx.out2}{sc.in2}{}
+  \ModelTeXViewAnnotation{%
+    \BlockTestAssertExists{s1}\BlockTestAssertExists{s2}\BlockTestAssertExists{s3}%
+    \BlockTestAssertExists{lt}\BlockTestAssertExists{dl}\BlockTestAssertExists{in}%
+    \BlockTestAssertAnchor{mx}{in1}{1.9cm}{1cm}%
+    \BlockTestAssertAnchor{mx}{in2}{1.9cm}{0pt}%
+    \BlockTestAssertAnchor{mx}{in3}{1.9cm}{-1cm}%
+    \BlockTestAssertAnchor{mx}{out}{2.1cm}{0pt}%
+    \BlockTestAssertAnchor{dx}{out1}{10.1cm}{0.5cm}%
+    \BlockTestAssertAnchor{dx}{out2}{10.1cm}{-0.5cm}%
+    \BlockTestAssertAnchor{sc}{in1}{11.4cm}{0.5cm}%
+    \BlockTestAssertXY{lt}{4cm}{0pt}%
+  }
+\end{blockdiagram}
+\begin{blockdiagram}[monochrome,name=block-simulation-mono]
+  \BlockSource[at={(0,0)},kind=sine]{a}
+  \BlockSource[at={(0,-2)},kind=constant,value={9.81}]{b}
+  \BlockScope[at={(2,0)}]{c}
+  \BlockSignal{a}{c}{}
+  \ModelTeXViewAnnotation{\BlockTestAssertExists{a}\BlockTestAssertExists{b}\BlockTestAssertExists{c}}
+\end{blockdiagram}
+\typeout{BLOCK TEST simulation passed}
+
+% Test 7: diagnostics of the simulation blocks
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex-block} {error} {warning}
+\ExplSyntaxOff
+\begin{tikzpicture}
+  \BlockSource[kind=noise]{e1}
+  \BlockMux[inputs=9]{e2}
+  \BlockDelay[steps=0]{e3}
+  \BlockLookup[points={0/0}]{e4}
+  \BlockMux[inputs=2]{e5}
+  \path (e5.in3);
+\end{tikzpicture}
+\endgroup
+\BlockTestAssertDiagnosed{source-kind}
+\BlockTestAssertDiagnosed{port-count}
+\BlockTestAssertDiagnosed{steps}
+\BlockTestAssertDiagnosed{points}
+\BlockTestAssertDiagnosed{port}
+\typeout{BLOCK TEST simulation-diagnostics passed}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput
