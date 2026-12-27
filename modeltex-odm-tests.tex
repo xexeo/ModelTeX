@@ -1,0 +1,128 @@
+%%
+%% This is file `modeltex-odm-tests.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-odm.dtx  (with options: `test')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-odm-tests.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-odm.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-odm}
+\begin{document}
+\begin{odmdiagram}[name=odm-minimal]
+  \ODMClass[at={(0,2.4)}]{agent}{Agent}
+  \ODMClass[at={(0,0)}]{person}{Person}
+  \ODMClass[at={(5.4,0)}]{org}{Organization}
+  \ODMIndividual[at={(0,-2.4)},type=Person]{ada}{ada}
+  \ODMSubClassOf{person}{agent}
+  \ODMObjectProp[mult={1..*}]{person}{org}{affiliatedWith}
+  \ODMTypeOf{ada}{person}
+\end{odmdiagram}
+\typeout{ODM TEST minimal passed}
+
+\begin{odmdiagram}[name=odm-university]
+  \ODMClass[at={(3.4,4.4)}]{person}{Person}
+  \ODMClass[at={(0.2,2.1)}]{prof}{Professor}
+  \ODMClass[at={(6.6,2.1)}]{stud}{Student}
+  \ODMClass[at={(3.4,-0.3)}]{course}{Course}
+  \ODMDatatype[at={(10.6,4.4)}]{xsdstr}{xsd:string}
+  \ODMProperty[at={(10.6,2.1)},kind=datatype,characteristics={functional}]{email}{hasEmail}
+  \ODMRestriction[at={(-3.5,2.1)},kind=someValuesFrom,onProperty=teaches]{r1}{Course}
+  \ODMRestriction[at={(10.6,-0.3)},kind=allValuesFrom,onProperty=enrolledIn]{r2}{Course}
+  \ODMRestriction[at={(3.4,-2.6)},kind=cardinality,onProperty=taughtBy,card=1..*]{r3}{Professor}
+  \ODMIndividual[at={(-3.5,-0.5)},type=Professor,slots={hasEmail = "ada@uni.edu"}]{ada}{profAda}
+  \ODMOntology[uri={http://uni.edu/ont}]{uni}{person,prof,stud,course,xsdstr,email,r1,r2,r3,ada}{UniversityOntology}
+  \ODMOntology[at={(10.6,-3.2)},uri={http://xmlns.com/foaf/0.1}]{foaf}{}{FOAF}
+  \ODMSubClassOf{prof}{person}
+  \ODMSubClassOf{stud}{person}
+  \ODMDisjoint{prof}{stud}
+  \ODMObjectProp[mult={1..*}]{prof}{course}{teaches}
+  \ODMObjectProp[mult={0..*}]{stud}{course}{enrolledIn}
+  \ODMObjectProp[kind=datatype]{person}{xsdstr}{hasName}
+  \ODMRestrictionLink{prof}{r1}
+  \ODMRestrictionLink{stud}{r2}
+  \ODMRestrictionLink{course}{r3}
+  \ODMTypeOf{ada}{prof}
+  \ODMImports[route=vh]{uni.south east}{foaf.west}
+\end{odmdiagram}
+\typeout{ODM TEST university passed}
+
+\begin{odmdiagram}[name=odm-restrictions-enum]
+  \ODMClass[at={(0,2.4)},attributes={title : xsd:string}]{pub}{Publication}
+  \ODMEnumeration[at={(5.6,2.4)},values={Draft, PeerReviewed, Published}]{status}{PubStatus}
+  \ODMProperty[at={(0,0)},kind=object,characteristics={functional}]{pstat}{hasStatus}
+  \ODMRestriction[at={(5.6,0)},kind=hasValue,onProperty=hasStatus]{rval}{Published}
+  \ODMClass[at={(5.6,-2.4)}]{rel}{ReleasedPub}
+  \ODMRestrictionLink[kind=onProperty]{rval}{pstat}
+  \ODMRestrictionLink[kind=equivalentClass]{rel}{rval}
+  \ODMObjectProp[mult={1}]{pub}{status}{hasStatus}
+\end{odmdiagram}
+\typeout{ODM TEST restrictions-enum passed}
+
+\begin{odmdiagram}[monochrome,name=odm-monochrome]
+  \ODMClass[at={(0,2.4)}]{pub}{Publication}
+  \ODMClass[at={(-3.2,0)}]{article}{JournalArticle}
+  \ODMClass[at={(3.2,0)}]{thesis}{Thesis}
+  \ODMEnumeration[at={(7.6,2.4)},values={Draft, Published}]{status}{PubStatus}
+  \ODMRestriction[at={(7.6,0)},kind=hasValue,onProperty=hasStatus]{rstat}{Published}
+  \ODMIndividual[at={(-3.2,-2.4)},type=JournalArticle]{p1}{paper2026}
+  \ODMSubClassOf{article}{pub}
+  \ODMSubClassOf{thesis}{pub}
+  \ODMDisjoint{article}{thesis}
+  \ODMEquivalent[route=vh]{rstat}{article}
+  \ODMObjectProp[mult={1}]{pub}{status}{hasStatus}
+  \ODMTypeOf{p1}{article}
+\end{odmdiagram}
+\typeout{ODM TEST monochrome passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{odmdiagram}[name=odm-invalid]
+  \ODMClass[at={(0,0)}]{dup}{ClassA}
+  \ODMClass[at={(4,0)}]{dup}{DuplicateID}
+  \ODMSubClassOf{dup}{missing_super}
+\end{odmdiagram}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{odm/class}{fill=yellow!20,draw=orange!80!black}
+\begin{odmdiagram}[name=odm-restyle]
+  \ODMClass[at={(0,0)}]{cs}{StyledClass}
+\end{odmdiagram}
+\endgroup
+\begin{odmdiagram}[name=odm-omgdd]
+  \ModelTeXModelElement{dom-c1}{OWLClass}{Entity}
+  \ModelTeXModelElement{dom-c2}{OWLClass}{Resource}
+  \ODMClass[model=dom-c1,bounds={0,0,3.2cm,1.1cm}]{e1}{Entity}
+  \ODMClass[model=dom-c2,at={(0,2.6)}]{r1}{Resource}
+  \ModelTeXViewPort{e1}{top}{north}
+  \ModelTeXViewPort{r1}{bot}{south}
+  \ODMSubClassOf[waypoints={(1.2,1.3)}]{e1.top}{r1.bot}
+\end{odmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{ODM TEST omgdd-val passed}
+\end{document}
+\endinput
+%%
+%% End of file `modeltex-odm-tests.tex'.

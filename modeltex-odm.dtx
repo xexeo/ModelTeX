@@ -1,0 +1,1188 @@
+% \iffalse meta-comment
+%
+% modeltex-odm.dtx -- OMG ODM 1.1 Ontology Diagrams (UML Profile for RDF/OWL) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-odm.ins
+%      to generate modeltex-odm.sty and modeltex-odm-tests.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-odm.dtx  (twice)
+%  or  lualatex -interaction=nonstopmode -halt-on-error modeltex-odm.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-odm}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \emergencystretch=1.5em
+  \DocInput{modeltex-odm.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-odm.sty}
+% \title{The \textsf{modeltex-odm} package\\\large OMG ODM 1.1 Ontology Diagrams (UML Profile for RDF/OWL) with TikZ, version 0.1.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{26 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-odm} typesets ontology diagrams conforming to the OMG Ontology Definition
+% Metamodel (ODM) 1.1 UML Profile for RDF and OWL over the OMG Diagram Definition 1.1
+% (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}. Inside the
+% \texttt{odmdiagram} environment, authors declare ontology packages and enclosing frames
+% (\cs{ODMOntology}), OWL classes (\cs{ODMClass}), RDF/XSD datatypes (\cs{ODMDatatype}),
+% typed individuals with underlined UML instance notation (\cs{ODMIndividual}), reified
+% object and datatype properties (\cs{ODMProperty}), anonymous OWL restrictions
+% (\cs{ODMRestriction} supporting \texttt{someValuesFrom}, \texttt{allValuesFrom},
+% \texttt{hasValue}, and cardinality variants), and enumerations (\cs{ODMEnumeration}).
+% Semantic relationships render through \cs{ODMSubClassOf} (hollow generalization triangle),
+% \cs{ODMTypeOf} (\texttt{<<rdf:type>>}), \cs{ODMObjectProp} (directed property edges with
+% optional multiplicities and characteristics), \cs{ODMRestrictionLink}, \cs{ODMDisjoint},
+% \cs{ODMEquivalent}, and \cs{ODMImports}. The package supports \cs{ModelTeXSetStyle},
+% semantic ports, domain binding, strict pure black-and-white \texttt{monochrome} output,
+% and dual-engine execution in \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction, OMG DD 1.1 Architecture, and ODM 1.1 Coverage}
+%
+% The Object Management Group's Ontology Definition Metamodel (ODM~1.1) bridges model-driven
+% engineering and Semantic Web knowledge representation by defining metamodels and UML~2
+% profiles for RDF Schema and the Web Ontology Language (OWL). In UML-based ontology
+% engineering, classes, datatypes, individuals, properties, anonymous restrictions, and
+% modular ontology imports appear as stereotyped classifiers, instance specifications,
+% packages, and typed associations. \textsf{modeltex-odm} provides a concise, reproducible
+% LaTeX/TikZ DSL for these diagrams without external diagramming tools.
+%
+% \subsection{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-odm} delegates two-phase view collection, identifier and endpoint
+% validation, domain-element binding, style registries, port resolution, and edge routing to
+% \textsf{modeltex-base}, while owning ODM~1.1 stereotype formatting, classifier and
+% instance compartments, UML package tabs, OWL restriction boxes, and generalization,
+% typing, property, disjointness, equivalence, and import connectors.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-odm}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{4.8cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-odm}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Ontologies, OWL classes, properties, individuals, restrictions\\
+% DC (Common) & \texttt{at=}, \texttt{bounds=}, \texttt{waypoints=}, \cs{diagramfit} & Classifier widths, package padding, multiplicity offsets\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID and endpoint checks & \texttt{odmdiagram} (\texttt{odm/ontology}), group framing\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, routing & Stereotype headers, underlined instances, hollow triangles, dashed links\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{OMG ODM 1.1 Profile Coverage}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Implemented subset of the OMG ODM 1.1 UML Profile for RDF/OWL.}
+% \begin{tabular}{@{}p{3.0cm}p{3.4cm}p{5.4cm}@{}}
+% \toprule
+% \textbf{ODM / OWL Construct} & \textbf{Command} & \textbf{Visual Representation}\\
+% \midrule
+% \texttt{owl:Ontology} & \cs{ODMOntology} & UML package tab (\texttt{<<owlOntology>>}) enclosing members or standalone\\
+% \texttt{owl:Class} & \cs{ODMClass} & Stereotyped class box (\texttt{<<owlClass>>}) with optional attribute compartment\\
+% \texttt{rdfs:Datatype} & \cs{ODMDatatype} & Datatype classifier (\texttt{<<rdfsDatatype>>}) with distinct accent\\
+% \texttt{owl:NamedIndividual} & \cs{ODMIndividual} & Rounded box (\texttt{<<owlIndividual>>}), underlined \texttt{name : Type}, optional slots\\
+% \texttt{owl:ObjectProperty} / \texttt{DatatypeProperty} & \cs{ODMProperty} & Reified property box (\texttt{<<objectProperty>>} / \texttt{<<datatypeProperty>>})\\
+% \texttt{owl:Restriction} & \cs{ODMRestriction} & Dashed rounded box (\texttt{<<someValuesFrom>>}, \texttt{<<allValuesFrom>>}, \texttt{<<hasValue>>}, \texttt{<<cardinality>>})\\
+% \texttt{owl:oneOf} & \cs{ODMEnumeration} & Enumeration classifier (\texttt{<<owl:oneOf>>}) with member compartment\\
+% \texttt{rdfs:subClassOf} & \cs{ODMSubClassOf} & Solid line with hollow generalization triangle\\
+% \texttt{rdf:type} & \cs{ODMTypeOf} & Dashed directed arrow labeled \texttt{<<rdf:type>>}\\
+% Property assertion / axiom & \cs{ODMObjectProp} & Solid directed arrow with name, characteristics, and multiplicities\\
+% Restriction attachment & \cs{ODMRestrictionLink} & Generalization, equivalence, or \texttt{<<owl:onProperty>>} link\\
+% \texttt{owl:disjointWith} & \cs{ODMDisjoint} & Dashed bidirectional arrow labeled \texttt{<<owl:disjointWith>>}\\
+% \texttt{owl:equivalentClass} & \cs{ODMEquivalent} & Dashed bidirectional arrow labeled \texttt{<<owl:equivalentClass>>}\\
+% \texttt{owl:imports} & \cs{ODMImports} & Dashed directed arrow labeled \texttt{<<owl:imports>>}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \subsection{Contract: Scope, Precedence, Edge Cases, and Diagnostics}
+%
+% Every \texttt{odmdiagram} environment executes inside a local TeX group. Diagram options
+% (\texttt{monochrome}, \texttt{name=}, and TikZ keys) never leak into subsequent diagrams
+% or plain \texttt{tikzpicture} environments. Element styling follows strict precedence:
+% package TikZ base style, then \cs{ModelTeXSetStyle} registry entry, then per-element
+% \texttt{shared style=}, then \texttt{monochrome} pure black-and-white override (when
+% active), and finally explicit per-element TikZ keys.
+%
+% Edge cases handled by design:
+% \begin{itemize}
+%   \item \textbf{Dual-mode \cs{ODMOntology}:} When the \meta{members} argument is non-empty,
+%     \cs{ODMOntology} registers a validated OMG~DD group (\cs{ModelTeXStageGroup}) drawn on
+%     the background layer around all listed nodes or earlier groups, with a UML package tab
+%     on the upper-left corner. When \meta{members} is empty, \cs{ODMOntology} registers a
+%     standalone package node (placed via \texttt{at=}), enabling external imported ontologies
+%     to participate in \cs{ODMImports} edges.
+%   \item \textbf{Encoding-safe stereotypes:} Guillemet chevrons use \cs{textless} and
+%     \cs{textgreater} with tight kerning so stereotypes compile identically under
+%     \texttt{OT1}, \texttt{T1}, and \texttt{TU} encodings in both \texttt{pdfLaTeX} and
+%     \texttt{LuaLaTeX}.
+%   \item \textbf{Safe coordinate placement:} All node placements use \cs{modeltexMake} or
+%     \cs{ModelTeXPlaceCoordinate}; no macro is passed directly to raw TikZ
+%     \texttt{\textbackslash coordinate (id) at \textbackslash macro;}.
+%   \item \textbf{Strict B\&W differentiation in \texttt{monochrome}:} Classes (bold solid),
+%     datatypes (thin double-rule top/bottom), individuals (rounded with underlined name),
+%     properties (left accent bar), restrictions (dashed rounded), and enumerations (dotted
+%     border) remain visually distinct using strictly black strokes and white fills.
+%   \item \textbf{Phase~1 validation:} Duplicate identifiers, invalid identifiers, invalid
+%     group members, and undeclared connector endpoints fail during phase~1 validation in
+%     \textsf{modeltex-base} and suppress TikZ drawing.
+% \end{itemize}
+%
+% \section{Models and Examples}
+%
+% \subsection{Minimal Ontology: Classes, Subclassing, Property, and Individual}
+%
+% A minimal ODM ontology defines a superclass, a subclass, a datatype, an object property,
+% and a typed individual.
+%
+% \begin{modeltexmanualexample}
+% \begin{odmdiagram}
+%   \ODMClass[at={(0,2.4)}]{agent}{Agent}
+%   \ODMClass[at={(0,0)}]{person}{Person}
+%   \ODMClass[at={(5.4,0)}]{org}{Organization}
+%   \ODMIndividual[at={(0,-2.4)},type=Person]{ada}{ada}
+%   \ODMSubClassOf{person}{agent}
+%   \ODMObjectProp[mult={1..*}]{person}{org}{affiliatedWith}
+%   \ODMTypeOf{ada}{person}
+% \end{odmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{odmdiagram}
+%   \ODMClass[at={(0,2.4)}]{agent}{Agent}
+%   \ODMClass[at={(0,0)}]{person}{Person}
+%   \ODMClass[at={(5.4,0)}]{org}{Organization}
+%   \ODMIndividual[at={(0,-2.4)},type=Person]{ada}{ada}
+%   \ODMSubClassOf{person}{agent}
+%   \ODMObjectProp[mult={1..*}]{person}{org}{affiliatedWith}
+%   \ODMTypeOf{ada}{person}
+% \end{odmdiagram}}
+% \end{center}
+%
+% \subsection{Complete Academic/University Ontology with Restrictions and Imports}
+%
+% This comprehensive ontology models an academic domain inside an \cs{ODMOntology} package
+% frame importing an external FOAF ontology. It exercises OWL classes, datatypes, reified
+% datatype properties, typed individuals with property slots, disjointness, and OWL
+% restrictions (\texttt{someValuesFrom}, \texttt{allValuesFrom}, and \texttt{cardinality}).
+%
+% \begin{modeltexmanualexample}
+% \begin{odmdiagram}
+%   \ODMClass[at={(3.4,4.4)}]{person}{Person}
+%   \ODMClass[at={(0.2,2.1)}]{prof}{Professor}
+%   \ODMClass[at={(6.6,2.1)}]{stud}{Student}
+%   \ODMClass[at={(3.4,-0.3)}]{course}{Course}
+%   \ODMDatatype[at={(10.6,4.4)}]{xsdstr}{xsd:string}
+%   \ODMProperty[at={(10.6,2.1)},kind=datatype,characteristics={functional}]{email}{hasEmail}
+%   \ODMRestriction[at={(-3.5,2.1)},kind=someValuesFrom,onProperty=teaches]{r1}{Course}
+%   \ODMRestriction[at={(10.6,-0.3)},kind=allValuesFrom,onProperty=enrolledIn]{r2}{Course}
+%   \ODMRestriction[at={(3.4,-2.6)},kind=cardinality,onProperty=taughtBy,card=1..*]{r3}{Professor}
+%   \ODMIndividual[at={(-3.5,-0.5)},type=Professor,slots={hasEmail = "ada@uni.edu"}]{ada}{profAda}
+%   \ODMOntology[uri={http://uni.edu/ont}]{uni}{person,prof,stud,course,xsdstr,email,r1,r2,r3,ada}{UniversityOntology}
+%   \ODMOntology[at={(10.6,-3.2)},uri={http://xmlns.com/foaf/0.1}]{foaf}{}{FOAF}
+%   \ODMSubClassOf{prof}{person}
+%   \ODMSubClassOf{stud}{person}
+%   \ODMDisjoint{prof}{stud}
+%   \ODMObjectProp[mult={1..*}]{prof}{course}{teaches}
+%   \ODMObjectProp[mult={0..*}]{stud}{course}{enrolledIn}
+%   \ODMObjectProp[kind=datatype]{person}{xsdstr}{hasName}
+%   \ODMRestrictionLink{prof}{r1}
+%   \ODMRestrictionLink{stud}{r2}
+%   \ODMRestrictionLink{course}{r3}
+%   \ODMTypeOf{ada}{prof}
+%   \ODMImports[route=vh]{uni.south east}{foaf.west}
+% \end{odmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{odmdiagram}
+%   \ODMClass[at={(3.4,4.4)}]{person}{Person}
+%   \ODMClass[at={(0.2,2.1)}]{prof}{Professor}
+%   \ODMClass[at={(6.6,2.1)}]{stud}{Student}
+%   \ODMClass[at={(3.4,-0.3)}]{course}{Course}
+%   \ODMDatatype[at={(10.6,4.4)}]{xsdstr}{xsd:string}
+%   \ODMProperty[at={(10.6,2.1)},kind=datatype,characteristics={functional}]{email}{hasEmail}
+%   \ODMRestriction[at={(-3.5,2.1)},kind=someValuesFrom,onProperty=teaches]{r1}{Course}
+%   \ODMRestriction[at={(10.6,-0.3)},kind=allValuesFrom,onProperty=enrolledIn]{r2}{Course}
+%   \ODMRestriction[at={(3.4,-2.6)},kind=cardinality,onProperty=taughtBy,card=1..*]{r3}{Professor}
+%   \ODMIndividual[at={(-3.5,-0.5)},type=Professor,slots={hasEmail = "ada@uni.edu"}]{ada}{profAda}
+%   \ODMOntology[uri={http://uni.edu/ont}]{uni}{person,prof,stud,course,xsdstr,email,r1,r2,r3,ada}{UniversityOntology}
+%   \ODMOntology[at={(10.6,-3.2)},uri={http://xmlns.com/foaf/0.1}]{foaf}{}{FOAF}
+%   \ODMSubClassOf{prof}{person}
+%   \ODMSubClassOf{stud}{person}
+%   \ODMDisjoint{prof}{stud}
+%   \ODMObjectProp[mult={1..*}]{prof}{course}{teaches}
+%   \ODMObjectProp[mult={0..*}]{stud}{course}{enrolledIn}
+%   \ODMObjectProp[kind=datatype]{person}{xsdstr}{hasName}
+%   \ODMRestrictionLink{prof}{r1}
+%   \ODMRestrictionLink{stud}{r2}
+%   \ODMRestrictionLink{course}{r3}
+%   \ODMTypeOf{ada}{prof}
+%   \ODMImports[route=vh]{uni.south east}{foaf.west}
+% \end{odmdiagram}}
+% \end{center}
+%
+% \subsection{Strict Pure Black-and-White Ontology (\texttt{monochrome})}
+%
+% Passing \texttt{monochrome} renders a strictly black-and-white print-ready diagram suitable
+% for academic journals and monochrome proceedings. Stereotypes, border weights, dash
+% patterns, and underlined instance labels preserve every semantic distinction.
+%
+% \begin{modeltexmanualexample}
+% \begin{odmdiagram}[monochrome]
+%   \ODMClass[at={(0,2.5)}]{pub}{Publication}
+%   \ODMClass[at={(-3.2,0)}]{article}{JournalArticle}
+%   \ODMClass[at={(3.2,0)}]{thesis}{Thesis}
+%   \ODMEnumeration[at={(7.6,2.5)},values={Draft, PeerReviewed, Published}]{status}{PubStatus}
+%   \ODMRestriction[at={(7.6,0)},kind=hasValue,onProperty=hasStatus]{rstat}{Published}
+%   \ODMIndividual[at={(-3.2,-2.4)},type=JournalArticle]{p1}{paper2026}
+%   \ODMSubClassOf{article}{pub}
+%   \ODMSubClassOf{thesis}{pub}
+%   \ODMDisjoint{article}{thesis}
+%   \ODMEquivalent[route=vh]{rstat}{article}
+%   \ODMObjectProp[mult={1}]{pub}{status}{hasStatus}
+%   \ODMTypeOf{p1}{article}
+% \end{odmdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{odmdiagram}[monochrome]
+%   \ODMClass[at={(0,2.5)}]{pub}{Publication}
+%   \ODMClass[at={(-3.2,0)}]{article}{JournalArticle}
+%   \ODMClass[at={(3.2,0)}]{thesis}{Thesis}
+%   \ODMEnumeration[at={(7.6,2.5)},values={Draft, PeerReviewed, Published}]{status}{PubStatus}
+%   \ODMRestriction[at={(7.6,0)},kind=hasValue,onProperty=hasStatus]{rstat}{Published}
+%   \ODMIndividual[at={(-3.2,-2.4)},type=JournalArticle]{p1}{paper2026}
+%   \ODMSubClassOf{article}{pub}
+%   \ODMSubClassOf{thesis}{pub}
+%   \ODMDisjoint{article}{thesis}
+%   \ODMEquivalent[route=vh]{rstat}{article}
+%   \ODMObjectProp[mult={1}]{pub}{status}{hasStatus}
+%   \ODMTypeOf{p1}{article}
+% \end{odmdiagram}}
+% \end{center}
+%
+% \section{Reference Manual}
+%
+% \subsection{Diagram Environment}
+%
+% \begin{itemize}
+%   \item[] \DescribeEnv{odmdiagram}\texttt{\textbackslash begin\{odmdiagram\}[opts]...\textbackslash end\{odmdiagram\}}
+%     opens an OMG~DD diagram of kind \texttt{odm/ontology}. Accepts \texttt{monochrome},
+%     \texttt{name=<title>}, and arbitrary TikZ \texttt{tikzpicture} keys.
+% \end{itemize}
+%
+% \subsection{Classifier, Instance, Property, Restriction, and Package Commands}
+%
+% All node commands accept \texttt{at=}, \texttt{bounds=}, \texttt{model=},
+% \texttt{shared style=}, \texttt{color=}, and arbitrary TikZ node keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\ODMOntology}\cs{ODMOntology}\oarg{opts}\marg{id}\marg{members}\marg{name}
+%     --- Declares an \texttt{<<owlOntology>>} UML package. When \meta{members} is a
+%     comma-separated list of node or group IDs, draws a background package frame with a
+%     top-left tab fitting those members. When \meta{members} is empty, draws a standalone
+%     package node placed at \texttt{at=}. Optional keys: \texttt{uri=<iri>},
+%     \texttt{padding=<dim>} (default \texttt{12pt}).
+%   \item[] \DescribeMacro{\ODMClass}\cs{ODMClass}\oarg{opts}\marg{id}\marg{name}
+%     --- Declares an OWL class (\texttt{<<owlClass>>}). Optional keys:
+%     \texttt{stereotype=<text>} (overrides default \texttt{owlClass}),
+%     \texttt{attributes=<lines>} (renders a lower compartment separated by a rule).
+%   \item[] \DescribeMacro{\ODMDatatype}\cs{ODMDatatype}\oarg{opts}\marg{id}\marg{name}
+%     --- Declares an RDF/XSD datatype classifier (\texttt{<<rdfsDatatype>>}). Optional key:
+%     \texttt{stereotype=<text>}.
+%   \item[] \DescribeMacro{\ODMIndividual}\cs{ODMIndividual}\oarg{opts}\marg{id}\marg{name}
+%     --- Declares an OWL named individual (\texttt{<<owlIndividual>>}) with UML underlined
+%     instance notation. Optional keys: \texttt{type=<ClassName>} (appends \texttt{: Type}
+%     inside the underline), \texttt{slots=<lines>} (renders property-value slots in a lower
+%     compartment), \texttt{stereotype=<text>}.
+%   \item[] \DescribeMacro{\ODMProperty}\cs{ODMProperty}\oarg{opts}\marg{id}\marg{name}
+%     --- Declares a reified OWL property node. Optional keys:
+%     \texttt{kind=object\textbar datatype\textbar annotation} (default \texttt{object},
+%     selecting \texttt{<<objectProperty>>}, \texttt{<<datatypeProperty>>}, or
+%     \texttt{<<annotationProperty>>}), \texttt{characteristics=<text>} (displays
+%     \texttt{\{...\}} constraints), \texttt{domain=<text>}, \texttt{range=<text>}.
+%   \item[] \DescribeMacro{\ODMRestriction}\cs{ODMRestriction}\oarg{opts}\marg{id}\marg{expr}
+%     --- Declares an anonymous OWL restriction class. Optional keys:
+%     \texttt{kind=someValuesFrom\textbar allValuesFrom\textbar hasValue\textbar cardinality\textbar minCardinality\textbar maxCardinality\textbar exactCardinality}
+%     (default \texttt{someValuesFrom}), \texttt{onProperty=<prop>}, \texttt{card=<n>}.
+%   \item[] \DescribeMacro{\ODMEnumeration}\cs{ODMEnumeration}\oarg{opts}\marg{id}\marg{name}
+%     --- Declares an OWL enumeration class (\texttt{<<owl:oneOf>>}). Optional key:
+%     \texttt{values=<items>} (displayed in a lower compartment).
+% \end{itemize}
+%
+% \subsection{Connector Commands}
+%
+% All connector commands accept \textsf{modeltex-base} routing keys (\texttt{route=},
+% \texttt{bend=}, \texttt{turn=}, \texttt{detour=}, \texttt{waypoints=}), label keys
+% (\texttt{label=}, \texttt{label pos=}, \texttt{label at=}, \texttt{label align=}),
+% \texttt{shared style=}, and arbitrary TikZ edge keys.
+%
+% \begin{itemize}
+%   \item[] \DescribeMacro{\ODMSubClassOf}\cs{ODMSubClassOf}\oarg{opts}\marg{subId}\marg{superId}
+%     --- Solid generalization arrow with a hollow triangle arrowhead (\texttt{rdfs:subClassOf}).
+%   \item[] \DescribeMacro{\ODMTypeOf}\cs{ODMTypeOf}\oarg{opts}\marg{indId}\marg{classId}
+%     --- Dashed directed arrow labeled \texttt{<<rdf:type>>} by default.
+%   \item[] \DescribeMacro{\ODMObjectProp}\cs{ODMObjectProp}\oarg{opts}\marg{domainId}\marg{rangeId}\marg{propName}
+%     --- Solid directed property arrow labeled with \meta{propName}. Optional keys:
+%     \texttt{kind=object\textbar datatype} (default \texttt{object}),
+%     \texttt{mult=<card>} / \texttt{range mult=<card>} (range multiplicity),
+%     \texttt{src mult=<card>} / \texttt{domain mult=<card>} (domain multiplicity),
+%     \texttt{characteristics=<text>} (appends \texttt{\{...\}} tag).
+%   \item[] \DescribeMacro{\ODMRestrictionLink}\cs{ODMRestrictionLink}\oarg{opts}\marg{sourceId}\marg{targetId}
+%     --- Connects a class or property to an \cs{ODMRestriction}. Option
+%     \texttt{kind=subClassOf\textbar equivalentClass\textbar onProperty\textbar valuesFrom}
+%     (default \texttt{subClassOf}).
+%   \item[] \DescribeMacro{\ODMDisjoint}\cs{ODMDisjoint}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Dashed bidirectional arrow labeled \texttt{<<owl:disjointWith>>} by default.
+%   \item[] \DescribeMacro{\ODMEquivalent}\cs{ODMEquivalent}\oarg{opts}\marg{fromId}\marg{toId}
+%     --- Dashed bidirectional arrow labeled \texttt{<<owl:equivalentClass>>} by default
+%     (or \texttt{<<owl:equivalentProperty>>} when \texttt{kind=property}).
+%   \item[] \DescribeMacro{\ODMImports}\cs{ODMImports}\oarg{opts}\marg{sourceOntId}\marg{targetOntId}
+%     --- Dashed directed dependency arrow labeled \texttt{<<owl:imports>>} by default.
+% \end{itemize}
+%
+% \subsection{Registered DG Styles for \cs{ModelTeXSetStyle} and DG Markers}
+%
+% Call \cs{ModelTeXSetStyle}\marg{style-id}\marg{tikz-keys} globally or inside a local TeX
+% group to restyle any element:
+% \texttt{odm/ontology}, \texttt{odm/class}, \texttt{odm/datatype}, \texttt{odm/individual},
+% \texttt{odm/property}, \texttt{odm/restriction}, \texttt{odm/enumeration},
+% \texttt{odm/subclassof}, \texttt{odm/typeof}, \texttt{odm/objectprop},
+% \texttt{odm/restrictionlink}, \texttt{odm/disjoint}, \texttt{odm/equivalent}, and
+% \texttt{odm/imports}.
+% Registered DG markers: \texttt{odm/generalization}, \texttt{odm/arrow}, and
+% \texttt{odm/dependency}.
+%
+% \subsection{Verification and Test Suite}
+%
+% Running \texttt{latex -interaction=nonstopmode -halt-on-error modeltex-odm.ins} extracts
+% \texttt{modeltex-odm-tests.tex}, an executable 5-test verification suite validated on both
+% \texttt{pdflatex} and \texttt{lualatex}:
+%
+% \begin{enumerate}
+%   \item \textbf{Test~1 (\texttt{odm-minimal}):} Exercises \cs{ODMClass}, \cs{ODMIndividual},
+%     \cs{ODMSubClassOf}, \cs{ODMObjectProp}, and \cs{ODMTypeOf}.
+%   \item \textbf{Test~2 (\texttt{odm-university}):} Exercises \cs{ODMOntology} (both
+%     enclosing frame and standalone external package), \cs{ODMClass}, \cs{ODMDatatype},
+%     \cs{ODMProperty}, \cs{ODMRestriction} (\texttt{someValuesFrom}, \texttt{allValuesFrom},
+%     \texttt{cardinality}), \cs{ODMIndividual} with slots, \cs{ODMDisjoint},
+%     \cs{ODMRestrictionLink}, and \cs{ODMImports}.
+%   \item \textbf{Test~3 (\texttt{odm-restrictions-enum}):} Exercises \cs{ODMEnumeration},
+%     \cs{ODMRestriction} (\texttt{hasValue}, \texttt{minCardinality}, \texttt{maxCardinality}),
+%     \cs{ODMEquivalent}, and \cs{ODMRestrictionLink} across \texttt{onProperty} and
+%     \texttt{equivalentClass} kinds.
+%   \item \textbf{Test~4 (\texttt{odm-monochrome}):} Exercises strict \texttt{monochrome}
+%     mode across all node and connector types.
+%   \item \textbf{Test~5 (\texttt{odm-omgdd-val}):} Exercises scoped \cs{ModelTeXSetStyle},
+%     isolation into a plain \texttt{tikzpicture}, OMG~DD~1.1 \cs{ModelTeXModelElement}
+%     binding, \texttt{bounds=}, semantic \cs{ModelTeXViewPort}, \texttt{waypoints=}, and
+%     Phase~1 error suppression for duplicate IDs and undeclared endpoints.
+% \end{enumerate}
+%
+% \subsection{References}
+%
+% \begin{itemize}
+%   \item Object Management Group, \emph{Ontology Definition Metamodel (ODM)}, Version~1.1,
+%     2014, \url{https://www.omg.org/spec/ODM/1.1}.
+%   \item W3C OWL Working Group, \emph{OWL~2 Web Ontology Language Document Overview (Second
+%     Edition)}, W3C Recommendation, 11~December~2012,
+%     \url{https://www.w3.org/TR/owl2-overview/}.
+%   \item Object Management Group, \emph{Diagram Definition (DD)}, Version~1.1,
+%     \url{https://www.omg.org/spec/DD/1.1/}.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \section{Implementation}
+%
+% \subsection{Package Preamble, Color Palette, and OMG DD Registrations}
+%
+% The package builds on \textsf{modeltex-base} and loads TikZ libraries \texttt{arrows.meta},
+% \texttt{backgrounds}, \texttt{calc}, \texttt{fit}, and \texttt{positioning}. Every stroke,
+% fill, and text color binds to semantic \cs{colorlet} aliases so \cs{odm@apply@mono}
+% switches all elements to pure black and white within the active TeX group.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-odm}[2026/12/26 v0.1.0 OMG ODM 1.1 ontology diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\definecolor{odmink}{HTML}{1B2540}
+\definecolor{odmviolet}{HTML}{6D28D9}
+\definecolor{odmvioletsoft}{HTML}{F5F3FF}
+\definecolor{odmindigo}{HTML}{4338CA}
+\definecolor{odmindigosoft}{HTML}{EEF2FF}
+\definecolor{odmteal}{HTML}{0F766E}
+\definecolor{odmtealsoft}{HTML}{F0FDFA}
+\definecolor{odmamber}{HTML}{B45309}
+\definecolor{odmambersoft}{HTML}{FFFBEB}
+\definecolor{odmamberink}{HTML}{78350F}
+\definecolor{odmslate}{HTML}{334155}
+\definecolor{odmslatesoft}{HTML}{F8FAFC}
+\definecolor{odmcrimson}{HTML}{B91C1C}
+\definecolor{odmgreen}{HTML}{15803D}
+\colorlet{odm@ink}{odmink}
+\colorlet{odm@classdraw}{odmviolet}
+\colorlet{odm@classfill}{odmvioletsoft}
+\colorlet{odm@dtddraw}{odmteal}
+\colorlet{odm@dtdfill}{odmtealsoft}
+\colorlet{odm@inddraw}{odmamber}
+\colorlet{odm@indfill}{odmambersoft}
+\colorlet{odm@indink}{odmamberink}
+\colorlet{odm@propdraw}{odmslate}
+\colorlet{odm@propfill}{odmslatesoft}
+\colorlet{odm@propaccent}{odmviolet}
+\colorlet{odm@restrdraw}{odmindigo}
+\colorlet{odm@restrfill}{odmindigosoft}
+\colorlet{odm@enumdraw}{odmviolet}
+\colorlet{odm@enumfill}{white}
+\colorlet{odm@pkgdraw}{odmslate}
+\colorlet{odm@pkgfill}{odmslatesoft}
+\colorlet{odm@pkgtabfill}{odmvioletsoft}
+\colorlet{odm@edgedraw}{odmink}
+\colorlet{odm@disjdraw}{odmcrimson}
+\colorlet{odm@equivdraw}{odmgreen}
+\colorlet{odm@impdraw}{odmviolet}
+\colorlet{odm@stereotext}{odmslate}
+%    \end{modeltexmanualcode}
+%
+% \cs{odm@apply@mono} overrides every semantic color alias to \texttt{black} or
+% \texttt{white} in the active TeX group. The diagram kind \texttt{odm/ontology}, three DG
+% markers, and fourteen \cs{ModelTeXDeclareStyle} keys are registered with
+% \textsf{modeltex-base}.
+%
+%    \begin{modeltexmanualcode}
+\def\odm@dmono{0}
+\def\odm@apply@mono{%
+  \def\odm@dmono{1}%
+  \colorlet{odm@ink}{black}%
+  \colorlet{odm@classdraw}{black}%
+  \colorlet{odm@classfill}{white}%
+  \colorlet{odm@dtddraw}{black}%
+  \colorlet{odm@dtdfill}{white}%
+  \colorlet{odm@inddraw}{black}%
+  \colorlet{odm@indfill}{white}%
+  \colorlet{odm@indink}{black}%
+  \colorlet{odm@propdraw}{black}%
+  \colorlet{odm@propfill}{white}%
+  \colorlet{odm@propaccent}{black}%
+  \colorlet{odm@restrdraw}{black}%
+  \colorlet{odm@restrfill}{white}%
+  \colorlet{odm@enumdraw}{black}%
+  \colorlet{odm@enumfill}{white}%
+  \colorlet{odm@pkgdraw}{black}%
+  \colorlet{odm@pkgfill}{white}%
+  \colorlet{odm@pkgtabfill}{white}%
+  \colorlet{odm@edgedraw}{black}%
+  \colorlet{odm@disjdraw}{black}%
+  \colorlet{odm@equivdraw}{black}%
+  \colorlet{odm@impdraw}{black}%
+  \colorlet{odm@stereotext}{black}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \odm_sync_mono:
+  { \bool_if:NT \l__modeltex_monochrome_bool {\odmApplyMono} }
+\ModelTeXDeclareDiagramKind{odm/ontology}{%
+  \modeltexDefaultRoute{straight}%
+  \bool_if:NT \l__modeltex_monochrome_bool {\odmApplyMono}}
+\ExplSyntaxOff
+\let\odmApplyMono\odm@apply@mono
+\ExplSyntaxOn
+\cs_new_protected:Npn \odmSyncMono {\odm_sync_mono:}
+\ExplSyntaxOff
+\let\odm@sync@mono\odmSyncMono
+\ModelTeXDeclareMarker{odm/generalization}{Triangle[open,fill=white,length=2.8mm,width=2.4mm]}
+\ModelTeXDeclareMarker{odm/arrow}{Stealth[length=2.2mm,width=1.7mm]}
+\ModelTeXDeclareMarker{odm/dependency}{Straight Barb[length=2.2mm,width=1.9mm]}
+\ModelTeXDeclareStyle{odm/ontology}{}
+\ModelTeXDeclareStyle{odm/class}{}
+\ModelTeXDeclareStyle{odm/datatype}{}
+\ModelTeXDeclareStyle{odm/individual}{}
+\ModelTeXDeclareStyle{odm/property}{}
+\ModelTeXDeclareStyle{odm/restriction}{}
+\ModelTeXDeclareStyle{odm/enumeration}{}
+\ModelTeXDeclareStyle{odm/subclassof}{}
+\ModelTeXDeclareStyle{odm/typeof}{}
+\ModelTeXDeclareStyle{odm/objectprop}{}
+\ModelTeXDeclareStyle{odm/restrictionlink}{}
+\ModelTeXDeclareStyle{odm/disjoint}{}
+\ModelTeXDeclareStyle{odm/equivalent}{}
+\ModelTeXDeclareStyle{odm/imports}{}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Encoding-Safe Stereotype Helper and TikZ Base Styles}
+%
+% \cs{odm@stereo} formats UML/ODM stereotypes using \cs{textless} and \cs{textgreater} so
+% they render identically across \texttt{OT1}, \texttt{T1}, and \texttt{TU} encodings in both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}. Each ODM element receives a distinct geometric
+% signature preserved in \texttt{monochrome} mode.
+%
+%    \begin{modeltexmanualcode}
+\newcommand*\odm@stereo[1]{%
+  {\normalfont\sffamily\scriptsize\color{odm@stereotext}%
+    \textless\kern-0.14em\textless#1\textgreater\kern-0.14em\textgreater}}
+\newcommand*\odm@rule{%
+  \par\vspace{1.2pt}\noindent\rule{22mm}{0.4pt}\par\vspace{1.2pt}}
+\tikzset{
+  odm class/.style={modeltex node,rounded corners=1.5pt,line width=1.1pt,align=center,
+    minimum width=26mm,minimum height=10.5mm,inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=odm@classdraw,fill=odm@classfill,text=odm@ink},
+  odm datatype/.style={modeltex node,rounded corners=0pt,line width=0.85pt,align=center,
+    minimum width=25mm,minimum height=10mm,inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=odm@dtddraw,fill=odm@dtdfill,text=odm@ink,
+    path picture={
+      \draw[odm@dtddraw,line width=0.55pt]
+        ([yshift=-2.2pt]path picture bounding box.north west) --
+        ([yshift=-2.2pt]path picture bounding box.north east);}},
+  odm individual/.style={modeltex node,rounded corners=4pt,line width=0.95pt,align=center,
+    minimum width=26mm,minimum height=10mm,inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=odm@inddraw,fill=odm@indfill,text=odm@indink},
+  odm property/.style={modeltex node,rounded corners=1.5pt,line width=0.9pt,align=center,
+    minimum width=28mm,minimum height=10mm,inner xsep=4.0mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=odm@propdraw,fill=odm@propfill,text=odm@ink,
+    path picture={
+      \fill[odm@propaccent]
+        (path picture bounding box.north west) rectangle
+        ([xshift=2.6pt]path picture bounding box.south west);}},
+  odm restriction/.style={modeltex node,rounded corners=5pt,dashed,
+    dash pattern=on 3.5pt off 2.2pt,line width=0.95pt,align=center,
+    minimum width=28mm,minimum height=10.5mm,inner xsep=3.4mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=odm@restrdraw,fill=odm@restrfill,text=odm@ink},
+  odm enumeration/.style={modeltex node,rounded corners=1pt,dotted,line width=1.15pt,
+    align=center,minimum width=27mm,minimum height=10.5mm,inner xsep=3.2mm,inner ysep=2.0mm,
+    font=\sffamily\footnotesize,draw=odm@enumdraw,fill=odm@enumfill,text=odm@ink},
+  odm package/.style={modeltex node,rounded corners=1pt,line width=0.95pt,align=center,
+    minimum width=28mm,minimum height=11mm,inner xsep=3.6mm,inner ysep=2.2mm,
+    font=\sffamily\footnotesize,draw=odm@pkgdraw,fill=odm@pkgfill,text=odm@ink},
+  odm package tab/.style={draw=odm@pkgdraw,fill=odm@pkgtabfill,line width=0.95pt,
+    anchor=south west,inner xsep=3.0mm,inner ysep=1.2mm,
+    font=\sffamily\scriptsize,text=odm@ink},
+  odm link/.style={modeltex link,draw=odm@edgedraw,text=odm@ink,line width=0.9pt,
+    -{Stealth[length=2.2mm,width=1.7mm]},
+    modeltex label/.append style={fill=white,inner sep=1.5pt,rounded corners=1.2pt,
+      font=\sffamily\scriptsize}},
+  odm subclass/.style={odm link,line width=0.95pt,
+    -{Triangle[open,fill=white,length=2.8mm,width=2.4mm]}},
+  odm typeof/.style={odm link,dashed,dash pattern=on 3.8pt off 2.2pt,
+    -{Straight Barb[length=2.2mm,width=1.9mm]}},
+  odm objprop/.style={odm link,line width=0.9pt,
+    -{Stealth[length=2.2mm,width=1.7mm]}},
+  odm disjoint/.style={odm link,dashed,dash pattern=on 3.6pt off 2.2pt,
+    draw=odm@disjdraw,text=odm@disjdraw,
+    arrows={{Stealth[length=2.0mm,width=1.6mm]}-{Stealth[length=2.0mm,width=1.6mm]}}},
+  odm equivalent/.style={odm link,dashed,dash pattern=on 3.6pt off 2.2pt,
+    draw=odm@equivdraw,text=odm@equivdraw,
+    arrows={{Stealth[length=2.0mm,width=1.6mm]}-{Stealth[length=2.0mm,width=1.6mm]}}},
+  odm imports/.style={odm link,dashed,dash pattern=on 3.8pt off 2.2pt,
+    draw=odm@impdraw,text=odm@impdraw,
+    -{Straight Barb[length=2.2mm,width=1.9mm]}},
+  odm mult/.style={font=\sffamily\scriptsize,text=odm@ink,fill=white,inner sep=1pt}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Diagram Environment}
+%
+% \texttt{odmdiagram} wraps \texttt{modeltexdiagram} with \texttt{kind=odm/ontology}.
+%
+%    \begin{modeltexmanualcode}
+\NewDocumentEnvironment{odmdiagram}{O{}}
+  {\begin{modeltexdiagram}[kind=odm/ontology,#1]}
+  {\end{modeltexdiagram}}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Internal Style Resolution and Key-Value Parsing Helpers}
+%
+% \cs{odm@get@style} retrieves any registered \cs{ModelTeXSetStyle} entry for an ODM style
+% identifier so custom shapes and connectors honor the exact same styling precedence as
+% \cs{ModelTeXDefineShapeCommand}.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \odm_get_style:nN #1#2
+  {
+    \prop_get:NnNTF \l__modeltex_styles_prop {#1} #2
+      {} {\tl_clear:N #2}
+  }
+\NewDocumentCommand \odmGetStyle {m m}
+  { \odm_get_style:nN {#1} #2 }
+\ExplSyntaxOff
+\let\odm@get@style\odmGetStyle
+%    \end{modeltexmanualcode}
+%
+% \subsection{Node Commands: Class, Datatype, Individual, Property, Restriction, Enumeration, and Ontology}
+%
+% Each classifier command parses its domain-specific options via \cs{pgfqkeys} and forwards
+% remaining options (\texttt{at=}, \texttt{bounds=}, \texttt{model=}, \texttt{shared style=},
+% TikZ keys) through \cs{modeltexMake} inside a two-phase \cs{ModelTeXViewNode} mapping.
+%
+%    \begin{modeltexmanualcode}
+\def\odm@stereo@opt{}\def\odm@attrs{}\def\odm@type{}\def\odm@slots{}
+\def\odm@kind{}\def\odm@chars{}\def\odm@dom{}\def\odm@rng{}
+\def\odm@onprop{}\def\odm@card{}\def\odm@vals{}\def\odm@uri{}\def\odm@pad{}
+\def\odm@rest{}
+\pgfqkeys{/odm/class}{%
+  stereotype/.store in=\odm@stereo@opt,
+  attributes/.store in=\odm@attrs,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+\pgfqkeys{/odm/datatype}{%
+  stereotype/.store in=\odm@stereo@opt,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+\pgfqkeys{/odm/individual}{%
+  stereotype/.store in=\odm@stereo@opt,
+  type/.store in=\odm@type,
+  slots/.store in=\odm@slots,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+\pgfqkeys{/odm/property}{%
+  kind/.store in=\odm@kind,
+  stereotype/.store in=\odm@stereo@opt,
+  characteristics/.store in=\odm@chars,
+  domain/.store in=\odm@dom,
+  range/.store in=\odm@rng,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+\pgfqkeys{/odm/restriction}{%
+  kind/.store in=\odm@kind,
+  stereotype/.store in=\odm@stereo@opt,
+  onProperty/.store in=\odm@onprop,
+  card/.store in=\odm@card,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+\pgfqkeys{/odm/enumeration}{%
+  stereotype/.store in=\odm@stereo@opt,
+  values/.store in=\odm@vals,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+\pgfqkeys{/odm/ontology}{%
+  uri/.store in=\odm@uri,
+  padding/.store in=\odm@pad,
+  .unknown/.code={\modeltex@appendopt\odm@rest{#1}}}
+
+\newcommand\odm@call@make[4]{%
+  % #1=basestyle macro, #2=rest macro, #3=id, #4=body macro
+  \edef\odm@do{\noexpand\modeltexMake{\unexpanded\expandafter{#1}}{\unexpanded\expandafter{#2}}{\unexpanded{#3}}{\noexpand#4}}%
+  \odm@do}
+
+\newcommand\odm@render@class[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@stereo@opt{owlClass}\def\odm@attrs{}\def\odm@rest{}%
+  \pgfqkeys{/odm/class}{#1}%
+  \odm@get@style{odm/class}\odm@regstyle
+  \edef\odm@basestyle{odm class%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \ifx\odm@attrs\@empty
+    \def\odm@body{%
+      \odm@stereo{\odm@stereo@opt}\\%
+      \textbf{#3}}%
+  \else
+    \def\odm@body{%
+      \begin{tabular}{@{}c@{}}%
+        \odm@stereo{\odm@stereo@opt}\\
+        \textbf{#3}\\[2pt]\hline
+        \noalign{\vskip 2pt}%
+        {\scriptsize\odm@attrs}%
+      \end{tabular}}%
+  \fi
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/class}{\odm@render@class}
+\NewDocumentCommand\ODMClass{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewNode[#1]{odm/class}{#2}{#3}}
+    {\odm@render@class{#1}{#2}{#3}}}
+
+\newcommand\odm@render@datatype[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@stereo@opt{rdfsDatatype}\def\odm@rest{}%
+  \pgfqkeys{/odm/datatype}{#1}%
+  \odm@get@style{odm/datatype}\odm@regstyle
+  \edef\odm@basestyle{odm datatype%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \def\odm@body{\odm@stereo{\odm@stereo@opt}\\\texttt{#3}}%
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/datatype}{\odm@render@datatype}
+\NewDocumentCommand\ODMDatatype{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewNode[#1]{odm/datatype}{#2}{#3}}
+    {\odm@render@datatype{#1}{#2}{#3}}}
+
+\newcommand\odm@render@individual[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@stereo@opt{owlIndividual}\def\odm@type{}\def\odm@slots{}\def\odm@rest{}%
+  \pgfqkeys{/odm/individual}{#1}%
+  \odm@get@style{odm/individual}\odm@regstyle
+  \edef\odm@basestyle{odm individual%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \ifx\odm@slots\@empty
+    \def\odm@body{%
+      \odm@stereo{\odm@stereo@opt}\\%
+      \underline{#3\ifx\odm@type\@empty\else\ :\ \odm@type\fi}}%
+  \else
+    \def\odm@body{%
+      \begin{tabular}{@{}c@{}}%
+        \odm@stereo{\odm@stereo@opt}\\
+        \underline{#3\ifx\odm@type\@empty\else\ :\ \odm@type\fi}\\[2pt]\hline
+        \noalign{\vskip 2pt}%
+        {\scriptsize\odm@slots}%
+      \end{tabular}}%
+  \fi
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/individual}{\odm@render@individual}
+\NewDocumentCommand\ODMIndividual{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewNode[#1]{odm/individual}{#2}{#3}}
+    {\odm@render@individual{#1}{#2}{#3}}}
+
+\newcommand\odm@set@prop@stereo[1]{%
+  \def\odm@tmpk{#1}%
+  \def\odm@tmpdt{datatype}\def\odm@tmpan{annotation}%
+  \ifx\odm@tmpk\odm@tmpdt
+    \def\odm@stereo@opt{datatypeProperty}%
+  \else\ifx\odm@tmpk\odm@tmpan
+    \def\odm@stereo@opt{annotationProperty}%
+  \else
+    \def\odm@stereo@opt{objectProperty}%
+  \fi\fi}
+
+\newcommand\odm@render@property[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@kind{object}\def\odm@stereo@opt{}\def\odm@chars{}%
+  \def\odm@dom{}\def\odm@rng{}\def\odm@rest{}%
+  \pgfqkeys{/odm/property}{#1}%
+  \ifx\odm@stereo@opt\@empty
+    \expandafter\odm@set@prop@stereo\expandafter{\odm@kind}%
+  \fi
+  \odm@get@style{odm/property}\odm@regstyle
+  \edef\odm@basestyle{odm property%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \def\odm@body{\odm@stereo{\odm@stereo@opt}\\\textbf{#3}}%
+  \ifx\odm@chars\@empty\else
+    \expandafter\def\expandafter\odm@body\expandafter{\odm@body\\{\scriptsize\{\odm@chars\}}}%
+  \fi
+  \ifx\odm@dom\@empty\else
+    \expandafter\def\expandafter\odm@body\expandafter{\odm@body\\{\scriptsize dom: \odm@dom}}%
+  \fi
+  \ifx\odm@rng\@empty\else
+    \expandafter\def\expandafter\odm@body\expandafter{\odm@body\\{\scriptsize rng: \odm@rng}}%
+  \fi
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/property}{\odm@render@property}
+\NewDocumentCommand\ODMProperty{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewNode[#1]{odm/property}{#2}{#3}}
+    {\odm@render@property{#1}{#2}{#3}}}
+
+\newcommand\odm@render@restriction[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@kind{someValuesFrom}\def\odm@stereo@opt{}%
+  \def\odm@onprop{}\def\odm@card{}\def\odm@rest{}%
+  \pgfqkeys{/odm/restriction}{#1}%
+  \ifx\odm@stereo@opt\@empty
+    \let\odm@stereo@opt\odm@kind
+  \fi
+  \odm@get@style{odm/restriction}\odm@regstyle
+  \edef\odm@basestyle{odm restriction%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \ifx\odm@onprop\@empty
+    \def\odm@body{%
+      \odm@stereo{\odm@stereo@opt}\\%
+      #3\ifx\odm@card\@empty\else\ [\odm@card]\fi}%
+  \else
+    \def\odm@body{%
+      \odm@stereo{\odm@stereo@opt}\\%
+      {\scriptsize\textit{on:} \odm@onprop}\\%
+      #3\ifx\odm@card\@empty\else\ [\odm@card]\fi}%
+  \fi
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/restriction}{\odm@render@restriction}
+\NewDocumentCommand\ODMRestriction{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewNode[#1]{odm/restriction}{#2}{#3}}
+    {\odm@render@restriction{#1}{#2}{#3}}}
+
+\newcommand\odm@render@enumeration[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@stereo@opt{owl:oneOf}\def\odm@vals{}\def\odm@rest{}%
+  \pgfqkeys{/odm/enumeration}{#1}%
+  \odm@get@style{odm/enumeration}\odm@regstyle
+  \edef\odm@basestyle{odm enumeration%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \ifx\odm@vals\@empty
+    \def\odm@body{%
+      \odm@stereo{\odm@stereo@opt}\\%
+      \textbf{#3}}%
+  \else
+    \def\odm@body{%
+      \begin{tabular}{@{}c@{}}%
+        \odm@stereo{\odm@stereo@opt}\\
+        \textbf{#3}\\[2pt]\hline
+        \noalign{\vskip 2pt}%
+        {\scriptsize\{\odm@vals\}}%
+      \end{tabular}}%
+  \fi
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/enumeration}{\odm@render@enumeration}
+\NewDocumentCommand\ODMEnumeration{O{} m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXViewNode[#1]{odm/enumeration}{#2}{#3}}
+    {\odm@render@enumeration{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \cs{ODMOntology} supports both enclosing UML package frames (via \cs{ModelTeXStageGroup}
+% on the \texttt{background} layer) and standalone package nodes (when \meta{members} is
+% empty) so external ontologies can serve as \cs{ODMImports} targets.
+%
+%    \begin{modeltexmanualcode}
+\newcommand\odm@render@pkgnode[3]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@uri{}\def\odm@pad{12pt}\def\odm@rest{}%
+  \pgfqkeys{/odm/ontology}{#1}%
+  \odm@get@style{odm/ontology}\odm@regstyle
+  \edef\odm@basestyle{odm package%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi}%
+  \ifx\odm@uri\@empty
+    \def\odm@body{\textbf{#3}}%
+  \else
+    \def\odm@body{\textbf{#3}\\{\tiny\texttt{\odm@uri}}}%
+  \fi
+  \odm@call@make\odm@basestyle\odm@rest{#2}\odm@body
+  \node[odm package tab] (#2-tab) at (#2.north west) {\odm@stereo{owlOntology}};
+  \endgroup}
+\ModelTeXDeclareNodeType{odm/ontology}{\odm@render@pkgnode}
+
+\newcommand\odm@render@pkggroup[4]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@uri{}\def\odm@pad{12pt}\def\odm@rest{}%
+  \pgfqkeys{/odm/ontology}{#1}%
+  \odm@get@style{odm/ontology}\odm@regstyle
+  \def\odm@fitlist{}%
+  \@for\odm@m:=#3\do{%
+    \ifx\odm@m\@empty\else
+      \edef\odm@fitlist{\unexpanded\expandafter{\odm@fitlist}(\odm@m)}%
+    \fi}%
+  \begin{scope}[on background layer]
+    \edef\odm@fitopts{draw=odm@pkgdraw,fill=odm@pkgfill,line width=0.95pt,
+      rounded corners=1pt,inner sep=\odm@pad
+      \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi
+      \unexpanded\expandafter{\odm@rest}}%
+    \edef\odm@do{\noexpand\node[\unexpanded\expandafter{\odm@fitopts},
+      fit={\unexpanded\expandafter{\odm@fitlist}}] (#2) {};}%
+    \odm@do
+    \node[odm package tab] (#2-tab) at (#2.north west)
+      {\odm@stereo{owlOntology}\ \textbf{#4}%
+        \ifx\odm@uri\@empty\else\ {\tiny\texttt{(\odm@uri)}}\fi};
+  \end{scope}
+  \endgroup}
+\NewDocumentCommand\ODMOntology{O{} m m +m}{%
+  \def\odm@tmp@mem{#3}%
+  \ifx\odm@tmp@mem\@empty
+    \ModelTeXIfCollectingTF
+      {\ModelTeXViewNode[#1]{odm/ontology}{#2}{#4}}
+      {\odm@render@pkgnode{#1}{#2}{#4}}%
+  \else
+    \ModelTeXIfCollectingTF
+      {\ModelTeXStageGroup{#2}{#3}{\odm@render@pkggroup{#1}{#2}{#3}{#4}}}
+      {\odm@render@pkggroup{#1}{#2}{#3}{#4}}%
+  \fi}
+%    \end{modeltexmanualcode}
+%
+% \subsection{Connector Commands}
+%
+% Every connector resolves semantic ports via \cs{ModelTeXResolveEndpoint}, applies its
+% registered \cs{ModelTeXSetStyle} entry, honors \texttt{monochrome}, and delegates routing
+% and label placement to \cs{modeltexLink}.
+%
+%    \begin{modeltexmanualcode}
+\def\odm@lbl{}\def\odm@mult{}\def\odm@srcmult{}\def\odm@lkind{}\def\odm@lchars{}\def\odm@lrest{}
+\pgfqkeys{/odm/edge}{%
+  label/.store in=\odm@lbl,
+  kind/.store in=\odm@lkind,
+  mult/.store in=\odm@mult,
+  range mult/.store in=\odm@mult,
+  card/.store in=\odm@mult,
+  src mult/.store in=\odm@srcmult,
+  domain mult/.store in=\odm@srcmult,
+  characteristics/.store in=\odm@lchars,
+  .unknown/.code={\modeltex@appendopt\odm@lrest{#1}}}
+
+\newcommand\odm@draw@link[6]{%
+  % #1=style-id, #2=base-tikz-style, #3=opts, #4=from, #5=to, #6=label
+  \begingroup
+  \odm@sync@mono
+  \modeltexLabelReset
+  \ModelTeXResolveEndpoint\odm@src{#4}%
+  \ModelTeXResolveEndpoint\odm@dst{#5}%
+  \odm@get@style{#1}\odm@regstyle
+  \edef\odm@allopts{#2%
+    \ifx\odm@regstyle\@empty\else,\unexpanded\expandafter{\odm@regstyle}\fi
+    \unexpanded\expandafter{#3}}%
+  \edef\odm@call{\noexpand\modeltexLink[\unexpanded\expandafter{\odm@allopts}]%
+    {\unexpanded\expandafter{\odm@src}}{\unexpanded\expandafter{\odm@dst}}%
+    {\unexpanded\expandafter{#6}}}%
+  \odm@call
+  \endgroup}
+
+\newcommand\odm@render@subclass[3]{%
+  \begingroup
+  \def\odm@lbl{}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \odm@draw@link{odm/subclassof}{odm subclass}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \endgroup}
+\NewDocumentCommand\ODMSubClassOf{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@subclass{#1}{#2}{#3}}}
+    {\odm@render@subclass{#1}{#2}{#3}}}
+
+\newcommand\odm@render@typeof[3]{%
+  \begingroup
+  \def\odm@lbl{\odm@stereo{rdf:type}}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \odm@draw@link{odm/typeof}{odm typeof}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \endgroup}
+\NewDocumentCommand\ODMTypeOf{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@typeof{#1}{#2}{#3}}}
+    {\odm@render@typeof{#1}{#2}{#3}}}
+
+\newcommand\odm@render@objprop[4]{%
+  \begingroup
+  \odm@sync@mono
+  \def\odm@lbl{}\def\odm@mult{}\def\odm@srcmult{}%
+  \def\odm@lkind{object}\def\odm@lchars{}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \def\odm@tmpdt{datatype}%
+  \def\odm@fullbl{#4%
+    \ifx\odm@lkind\odm@tmpdt\ {\tiny\odm@stereo{dt}}\fi
+    \ifx\odm@lchars\@empty\else\ {\tiny\{\odm@lchars\}}\fi
+    \ifx\odm@srcmult\@empty\else\ {\tiny[\odm@srcmult\ $\to$]}\fi
+    \ifx\odm@mult\@empty\else\ {\tiny[\odm@mult]}\fi}%
+  \odm@draw@link{odm/objectprop}{odm objprop}{\odm@lrest}{#2}{#3}{\odm@fullbl}%
+  \endgroup}
+\NewDocumentCommand\ODMObjectProp{O{} m m +m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@objprop{#1}{#2}{#3}{#4}}}
+    {\odm@render@objprop{#1}{#2}{#3}{#4}}}
+
+\newcommand\odm@render@restrlink[3]{%
+  \begingroup
+  \def\odm@lbl{}\def\odm@lkind{subClassOf}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \def\odm@keq{equivalentClass}\def\odm@kop{onProperty}\def\odm@kvf{valuesFrom}%
+  \ifx\odm@lkind\odm@keq
+    \ifx\odm@lbl\@empty\def\odm@lbl{\odm@stereo{owl:equivalentClass}}\fi
+    \odm@draw@link{odm/restrictionlink}{odm equivalent}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \else\ifx\odm@lkind\odm@kop
+    \ifx\odm@lbl\@empty\def\odm@lbl{\odm@stereo{owl:onProperty}}\fi
+    \odm@draw@link{odm/restrictionlink}{odm typeof}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \else\ifx\odm@lkind\odm@kvf
+    \ifx\odm@lbl\@empty\def\odm@lbl{\odm@stereo{owl:valuesFrom}}\fi
+    \odm@draw@link{odm/restrictionlink}{odm typeof}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \else
+    \odm@draw@link{odm/restrictionlink}{odm subclass}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \fi\fi\fi
+  \endgroup}
+\NewDocumentCommand\ODMRestrictionLink{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@restrlink{#1}{#2}{#3}}}
+    {\odm@render@restrlink{#1}{#2}{#3}}}
+
+\newcommand\odm@render@disjoint[3]{%
+  \begingroup
+  \def\odm@lbl{\odm@stereo{owl:disjointWith}}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \odm@draw@link{odm/disjoint}{odm disjoint}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \endgroup}
+\NewDocumentCommand\ODMDisjoint{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@disjoint{#1}{#2}{#3}}}
+    {\odm@render@disjoint{#1}{#2}{#3}}}
+
+\newcommand\odm@render@equivalent[3]{%
+  \begingroup
+  \def\odm@lbl{}\def\odm@lkind{class}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \def\odm@kprop{property}%
+  \ifx\odm@lbl\@empty
+    \ifx\odm@lkind\odm@kprop
+      \def\odm@lbl{\odm@stereo{owl:equivalentProperty}}%
+    \else
+      \def\odm@lbl{\odm@stereo{owl:equivalentClass}}%
+    \fi
+  \fi
+  \odm@draw@link{odm/equivalent}{odm equivalent}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \endgroup}
+\NewDocumentCommand\ODMEquivalent{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@equivalent{#1}{#2}{#3}}}
+    {\odm@render@equivalent{#1}{#2}{#3}}}
+
+\newcommand\odm@render@imports[3]{%
+  \begingroup
+  \def\odm@lbl{\odm@stereo{owl:imports}}\def\odm@lrest{}%
+  \pgfqkeys{/odm/edge}{#1}%
+  \odm@draw@link{odm/imports}{odm imports}{\odm@lrest}{#2}{#3}{\odm@lbl}%
+  \endgroup}
+\NewDocumentCommand\ODMImports{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\odm@render@imports{#1}{#2}{#3}}}
+    {\odm@render@imports{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \subsection{Automated Verification Test Suite}
+%
+% Extracted to \texttt{modeltex-odm-tests.tex} by \texttt{modeltex-odm.ins} and verified
+% under both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-odm}
+\begin{document}
+% Test 1: Minimal ontology
+\begin{odmdiagram}[name=odm-minimal]
+  \ODMClass[at={(0,2.4)}]{agent}{Agent}
+  \ODMClass[at={(0,0)}]{person}{Person}
+  \ODMClass[at={(5.4,0)}]{org}{Organization}
+  \ODMIndividual[at={(0,-2.4)},type=Person]{ada}{ada}
+  \ODMSubClassOf{person}{agent}
+  \ODMObjectProp[mult={1..*}]{person}{org}{affiliatedWith}
+  \ODMTypeOf{ada}{person}
+\end{odmdiagram}
+\typeout{ODM TEST minimal passed}
+
+% Test 2: Complete university ontology with package frame, imports, properties, restrictions
+\begin{odmdiagram}[name=odm-university]
+  \ODMClass[at={(3.4,4.4)}]{person}{Person}
+  \ODMClass[at={(0.2,2.1)}]{prof}{Professor}
+  \ODMClass[at={(6.6,2.1)}]{stud}{Student}
+  \ODMClass[at={(3.4,-0.3)}]{course}{Course}
+  \ODMDatatype[at={(10.6,4.4)}]{xsdstr}{xsd:string}
+  \ODMProperty[at={(10.6,2.1)},kind=datatype,characteristics={functional}]{email}{hasEmail}
+  \ODMRestriction[at={(-3.5,2.1)},kind=someValuesFrom,onProperty=teaches]{r1}{Course}
+  \ODMRestriction[at={(10.6,-0.3)},kind=allValuesFrom,onProperty=enrolledIn]{r2}{Course}
+  \ODMRestriction[at={(3.4,-2.6)},kind=cardinality,onProperty=taughtBy,card=1..*]{r3}{Professor}
+  \ODMIndividual[at={(-3.5,-0.5)},type=Professor,slots={hasEmail = "ada@uni.edu"}]{ada}{profAda}
+  \ODMOntology[uri={http://uni.edu/ont}]{uni}{person,prof,stud,course,xsdstr,email,r1,r2,r3,ada}{UniversityOntology}
+  \ODMOntology[at={(10.6,-3.2)},uri={http://xmlns.com/foaf/0.1}]{foaf}{}{FOAF}
+  \ODMSubClassOf{prof}{person}
+  \ODMSubClassOf{stud}{person}
+  \ODMDisjoint{prof}{stud}
+  \ODMObjectProp[mult={1..*}]{prof}{course}{teaches}
+  \ODMObjectProp[mult={0..*}]{stud}{course}{enrolledIn}
+  \ODMObjectProp[kind=datatype]{person}{xsdstr}{hasName}
+  \ODMRestrictionLink{prof}{r1}
+  \ODMRestrictionLink{stud}{r2}
+  \ODMRestrictionLink{course}{r3}
+  \ODMTypeOf{ada}{prof}
+  \ODMImports[route=vh]{uni.south east}{foaf.west}
+\end{odmdiagram}
+\typeout{ODM TEST university passed}
+
+% Test 3: Enumerations, hasValue, equivalentClass, onProperty restriction links
+\begin{odmdiagram}[name=odm-restrictions-enum]
+  \ODMClass[at={(0,2.4)},attributes={title : xsd:string}]{pub}{Publication}
+  \ODMEnumeration[at={(5.6,2.4)},values={Draft, PeerReviewed, Published}]{status}{PubStatus}
+  \ODMProperty[at={(0,0)},kind=object,characteristics={functional}]{pstat}{hasStatus}
+  \ODMRestriction[at={(5.6,0)},kind=hasValue,onProperty=hasStatus]{rval}{Published}
+  \ODMClass[at={(5.6,-2.4)}]{rel}{ReleasedPub}
+  \ODMRestrictionLink[kind=onProperty]{rval}{pstat}
+  \ODMRestrictionLink[kind=equivalentClass]{rel}{rval}
+  \ODMObjectProp[mult={1}]{pub}{status}{hasStatus}
+\end{odmdiagram}
+\typeout{ODM TEST restrictions-enum passed}
+
+% Test 4: Strict pure black-and-white monochrome
+\begin{odmdiagram}[monochrome,name=odm-monochrome]
+  \ODMClass[at={(0,2.4)}]{pub}{Publication}
+  \ODMClass[at={(-3.2,0)}]{article}{JournalArticle}
+  \ODMClass[at={(3.2,0)}]{thesis}{Thesis}
+  \ODMEnumeration[at={(7.6,2.4)},values={Draft, Published}]{status}{PubStatus}
+  \ODMRestriction[at={(7.6,0)},kind=hasValue,onProperty=hasStatus]{rstat}{Published}
+  \ODMIndividual[at={(-3.2,-2.4)},type=JournalArticle]{p1}{paper2026}
+  \ODMSubClassOf{article}{pub}
+  \ODMSubClassOf{thesis}{pub}
+  \ODMDisjoint{article}{thesis}
+  \ODMEquivalent[route=vh]{rstat}{article}
+  \ODMObjectProp[mult={1}]{pub}{status}{hasStatus}
+  \ODMTypeOf{p1}{article}
+\end{odmdiagram}
+\typeout{ODM TEST monochrome passed}
+
+% Test 5: OMG DD 1.1 validation, domain binding, ports, scoped restyling, isolation
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{odmdiagram}[name=odm-invalid]
+  \ODMClass[at={(0,0)}]{dup}{ClassA}
+  \ODMClass[at={(4,0)}]{dup}{DuplicateID}
+  \ODMSubClassOf{dup}{missing_super}
+\end{odmdiagram}
+\endgroup
+\begingroup
+\ModelTeXSetStyle{odm/class}{fill=yellow!20,draw=orange!80!black}
+\begin{odmdiagram}[name=odm-restyle]
+  \ODMClass[at={(0,0)}]{cs}{StyledClass}
+\end{odmdiagram}
+\endgroup
+\begin{odmdiagram}[name=odm-omgdd]
+  \ModelTeXModelElement{dom-c1}{OWLClass}{Entity}
+  \ModelTeXModelElement{dom-c2}{OWLClass}{Resource}
+  \ODMClass[model=dom-c1,bounds={0,0,3.2cm,1.1cm}]{e1}{Entity}
+  \ODMClass[model=dom-c2,at={(0,2.6)}]{r1}{Resource}
+  \ModelTeXViewPort{e1}{top}{north}
+  \ModelTeXViewPort{r1}{bot}{south}
+  \ODMSubClassOf[waypoints={(1.2,1.3)}]{e1.top}{r1.bot}
+\end{odmdiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{ODM TEST omgdd-val passed}
+\end{document}
+%</test>
+% \fi
+% \Finale
+\endinput
