@@ -13,10 +13,11 @@ def main():
     ap.add_argument("--shard",type=int,default=0)
     ap.add_argument("--shards",type=int,default=1)
     ap.add_argument("--engine", choices=["pdflatex","lualatex"],required=True)
+    ap.add_argument("--only",nargs="+",help="Restrict to named modules for focused retests")
     args=ap.parse_args()
     root=Path(__file__).resolve().parent.parent
     entries=sorted(json.loads((root/"packages.yml").read_text(encoding="utf-8"))["packages"],key=lambda x:x["slug"])
-    selected=entries[args.shard::args.shards]
+    selected=[p for p in entries if p["slug"] in args.only] if args.only else entries[args.shard::args.shards]
     report={}
     with tempfile.TemporaryDirectory(prefix="modeltex-verify-") as td:
         td=Path(td); styles=td/"styles"; styles.mkdir()
@@ -24,16 +25,16 @@ def main():
         # below verifies the selected package's own .dtx/.ins in its isolated copy.
         owners={}
         for p in entries:
-            for src in (root/p["path"]).glob("*.sty"):
+            for src in sorted({f for pattern in ("*.sty","tikzlibrary*.code.tex","*.lua","*.def","*.cfg") for f in (root/p["path"]).glob(pattern)}):
                 if src.name in owners and src.read_bytes()!=(styles/src.name).read_bytes():
                     raise RuntimeError(f"Conflicting owners: {src.name}: {owners[src.name]}, {p['slug']}")
                 shutil.copy2(src, styles/src.name);owners[src.name]=p["slug"]
-        env=dict(os.environ,TEXINPUTS=str(styles)+os.pathsep+os.environ.get("TEXINPUTS",""))
+        env=dict(os.environ,TEXINPUTS="."+os.pathsep+str(styles)+os.pathsep+os.environ.get("TEXINPUTS",""),LUAINPUTS="."+os.pathsep+str(styles)+os.pathsep+os.environ.get("LUAINPUTS",""))
         failures=0
         for p in selected:
             slug=p["slug"]; source=root/p["path"]; work=td/slug
             shutil.copytree(source,work)
-            cmds=[]; result={"extraction":[],"documents":[],"failures":[]}
+            cmds=[]; result={"extraction":[],"documents":[],"failures":[],"excluded":[]}
             def run(file,expected_fail=False,exe=args.engine):
                 command=[exe,"-interaction=nonstopmode","-halt-on-error","-no-shell-escape",file.name]
                 try:
@@ -58,6 +59,11 @@ def main():
                 if "\\documentclass" in txt:docs.append(f)
             if not docs:result["failures"].append("No standalone TeX sources found")
             for f in docs:
+                if slug=="dfd" and f.name in ("ex-gane.tex","ex-yourdon.tex"):
+                    reason="Legacy book wrapper needs author-owned input D:/GitHub/Livros/Diagramas; not a self-contained test"
+                    result["excluded"].append([f.name,reason])
+                    print(f"EXCLUDED {slug}/{f.name}: {reason}",flush=True)
+                    continue
                 negative=bool("negative-" in f.name)
                 ok=run(f,expected_fail=negative)
                 result["documents"].append([f.name,ok])
