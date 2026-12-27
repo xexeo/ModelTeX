@@ -1,0 +1,489 @@
+% \iffalse meta-comment
+%
+% modeltex-sets.dtx -- Venn, Euler, and UpSet Set Diagrams for ModelTeX
+% Copyright (C) 2026 Geraldo Xexéo
+% Programa de Engenharia de Sistemas e Computação, COPPE,
+% Universidade Federal do Rio de Janeiro.
+% Licensed under the MIT License.
+%
+% Run  tex modeltex-sets.ins  to generate modeltex-sets.sty and modeltex-sets-tests.tex.
+% Run  pdflatex modeltex-sets.dtx  (or lualatex) twice to typeset this manual.
+%
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\ifdefined\directlua
+  \usepackage{fontspec}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=22mm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage[hidelinks]{hyperref}
+\usepackage{modeltex-sets}
+\EnableCrossrefs
+\CodelineIndex
+\RecordChanges
+\setlength{\emergencystretch}{2em}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexexamplecode}{Verbatim}{
+  fontsize=\footnotesize,
+  gobble=2,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=1,
+  xleftmargin=2.4em,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!25}
+}
+\begin{document}
+\DocInput{modeltex-sets.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \title{The \textsf{modeltex-sets} Package\\
+%   \large Version 0.1.0 --- Venn, Euler, and UpSet Set-Intersection Diagrams on OMG DD 1.1}
+% \author{Geraldo Xexéo\\
+%   Programa de Engenharia de Sistemas e Computação, COPPE\\
+%   Universidade Federal do Rio de Janeiro}
+% \date{27 December 2026}
+% \maketitle
+%
+% \begin{abstract}\noindent
+% The \textsf{modeltex-sets} package renders \textbf{Venn diagrams} (2-set and
+% 3-set with exact region counts and universe frames), \textbf{Euler diagrams}
+% (arbitrary nested, disjoint, and partially overlapping ellipses), and
+% \textbf{UpSet plots} (Lex et al., 2014 --- horizontal set-size bars,
+% dot-and-spine intersection matrix, and vertical cardinality bars) natively
+% over \textsf{modeltex-base} (OMG Diagram Definition~1.1). Every diagram
+% preserves explicit author-supplied counts without inventing unverified area
+% proportions and supports pure black-and-white \texttt{[monochrome]} printing
+% under both \textsf{pdfLaTeX} and \textsf{LuaLaTeX}.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and Rendered Examples}
+%
+% \section{Package Options}
+% \begin{modeltexexamplecode}
+% \usepackage{modeltex-sets}             % Semantic color palette (default)
+% \usepackage[monochrome]{modeltex-sets} % Pure black-and-white print mode
+% \end{modeltexexamplecode}
+%
+% \section{Example 1: Three-Set Venn Diagram with Region Counts}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{setdiagram}
+%   \VennThree[at={(0,0)}, r=1.85, sep=1.95,
+%     labelA={Databases}, labelB={ML / AI}, labelC={Systems},
+%     cA={42}, cB={35}, cC={28}, cAB={18}, cAC={11}, cBC={14}, cABC={9},
+%     outside={6}, universe={$U$ ($N=163$)}]{v3}
+% \end{setdiagram}%
+% }
+% \end{center}
+%
+% \section{Example 2: UpSet Plot for Four Intersecting Sets}
+%
+% \begin{center}
+% \diagramfit{%
+% \begin{setdiagram}
+%   \UpSetBegin[at={(0,0)}, maxbar=45, maxset=90, barheight=3.2cm,
+%     sets={IEEE Xplore/86, ACM DL/74, Scopus/68, Web of Science/52}]{up1}
+%   \UpSetCol[col=1, count=42, active={1,2,3,4}, highlight]{up1}
+%   \UpSetCol[col=2, count=24, active={1,2,3}]{up1}
+%   \UpSetCol[col=3, count=19, active={1,3}]{up1}
+%   \UpSetCol[col=4, count=15, active={2,3,4}]{up1}
+%   \UpSetCol[col=5, count=12, active={1}]{up1}
+%   \UpSetCol[col=6, count=9,  active={2}]{up1}
+%   \UpSetCol[col=7, count=6,  active={4}]{up1}
+%   \UpSetEnd
+% \end{setdiagram}%
+% }
+% \end{center}
+%
+% \part{Command Reference and Bibliographic References}
+%
+% \section{Command Reference}
+%
+% \begin{longtable}{@{}p{3.4cm}p{5.8cm}p{5.6cm}@{}}
+% \caption{Public commands of \textsf{modeltex-sets}.}\\
+% \toprule
+% \textbf{Command} & \textbf{Key Options} & \textbf{Description} \\
+% \midrule
+% \endfirsthead
+% \cs{VennTwo} & \texttt{at=}, \texttt{r=1.8}, \texttt{sep=2.0}, \texttt{labelA=}, \texttt{labelB=}, \texttt{cA=}, \texttt{cB=}, \texttt{cAB=}, \texttt{outside=}, \texttt{universe=} & Draws a 2-set Venn diagram with exact region counts. \\
+% \cs{VennThree} & \texttt{at=}, \texttt{r=1.85}, \texttt{sep=1.95}, \texttt{labelA/B/C=}, \texttt{cA/B/C/AB/AC/BC/ABC=}, \texttt{outside=}, \texttt{universe=} & Draws a 3-set equilateral Venn diagram covering all 7 interior regions. \\
+% \cs{EulerUniverse} & \texttt{at=}, \texttt{width=9.5cm}, \texttt{height=5.6cm}, \texttt{label=} & Outer universe frame for Euler diagrams. \\
+% \cs{EulerSet} & \texttt{at=}, \texttt{rx=2.0}, \texttt{ry=1.3}, \texttt{color=}, \texttt{label=}, \texttt{label pos=}, \texttt{rotate=} & Arbitrary Euler ellipse supporting nested, disjoint, or overlapping topologies. \\
+% \cs{SetRegionLabel} & \texttt{at=}, \texttt{bold} & Places an exact count or element list inside any Euler region. \\
+% \cs{UpSetBegin} & \texttt{at=}, \texttt{maxbar=50}, \texttt{maxset=100}, \texttt{barheight=3.2cm}, \texttt{rowsep=0.52cm}, \texttt{colsep=0.66cm}, \texttt{sets=\{Name/Size,...\}} & Opens an UpSet intersection matrix with left set-size bars and zebra rows. \\
+% \cs{UpSetCol} & \texttt{col=}, \texttt{count=}, \texttt{active=\{i,j,...\}}, \texttt{highlight} & Adds one UpSet intersection column (vertical bar + active dots + spine). \\
+% \cs{UpSetEnd} & none & Closes the active UpSet scope. \\
+% \bottomrule
+% \end{longtable}
+%
+% \section{Standards and Bibliographic References}
+% \begin{itemize}
+%   \item Venn, John (1880). ``I. On the diagrammatic and mechanical representation of propositions and reasonings.'' \emph{The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science} 10, no.~59: 1--18. \url{https://doi.org/10.1080/14786448008626877}.
+%   \item Rodgers, Peter (2014). ``A survey of Euler diagrams.'' \emph{Journal of Visual Languages \& Computing} 25, no.~3: 134--155. \url{https://doi.org/10.1016/j.jvlc.2013.08.006}.
+%   \item Lex, Alexander, Nils Gehlenborg, Hendrik Strobelt, Romain Vuillemot, and Hanspeter Pfister (2014). ``UpSet: Visualization of Intersecting Sets.'' \emph{IEEE Transactions on Visualization and Computer Graphics} 20, no.~12: 1983--1992. \url{https://doi.org/10.1109/TVCG.2014.2346248}.
+%   \item Object Management Group (2015). \emph{Diagram Definition (DD)}, Version~1.1 (\texttt{formal/2015-06-01}) (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+% \end{itemize}
+%
+% \clearpage
+% \part{Literate Implementation}
+%
+% \section{Package Header and Palette}
+% \textbf{Purpose:} Declares package metadata, loads \textsf{modeltex-base},
+% processes \texttt{[monochrome]}, and defines the set palette.
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}[firstnumber=1]
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-sets}[2026/12/27 v0.1.0 ModelTeX Venn, Euler, and UpSet Set Diagrams]
+
+\RequirePackage{modeltex-base}[2026/12/27]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+
+\newif\ifset@monochrome
+\set@monochromefalse
+\DeclareOption{monochrome}{\set@monochrometrue}
+\ProcessOptions\relax
+
+\definecolor{setA}{HTML}{2563EB}
+\definecolor{setB}{HTML}{0D9488}
+\definecolor{setC}{HTML}{D97706}
+\definecolor{setD}{HTML}{7C3AED}
+\definecolor{setInk}{HTML}{0F172A}
+\definecolor{setMuted}{HTML}{64748B}
+\definecolor{setBar}{HTML}{1E293B}
+\definecolor{setHi}{HTML}{DC2626}
+\definecolor{setDotOff}{HTML}{CBD5E1}
+\definecolor{setZebra}{HTML}{F1F5F9}
+\definecolor{setFrame}{HTML}{94A3B8}
+
+\ifset@monochrome
+  \definecolor{setA}{HTML}{000000}
+  \definecolor{setB}{HTML}{333333}
+  \definecolor{setC}{HTML}{555555}
+  \definecolor{setD}{HTML}{222222}
+  \definecolor{setInk}{HTML}{000000}
+  \definecolor{setMuted}{HTML}{444444}
+  \definecolor{setBar}{HTML}{000000}
+  \definecolor{setHi}{HTML}{000000}
+  \definecolor{setDotOff}{HTML}{D1D5DB}
+  \definecolor{setZebra}{HTML}{F3F4F6}
+  \definecolor{setFrame}{HTML}{000000}
+\fi
+%    \end{modeltexmanualcode}
+%
+% \section{Venn Diagrams (\cs{VennTwo} and \cs{VennThree})}
+% \textbf{Purpose:} Renders canonical 2-set and 3-set Venn diagrams with
+% translucent fills (or crisp monochrome strokes), exact region counts, and
+% optional outer universe boxes.
+%    \begin{modeltexmanualcode}
+\pgfkeys{
+  /set/venn/.is family, /set/venn,
+  at/.store in=\set@at, at={(0,0)},
+  r/.store in=\set@r, r=1.8,
+  sep/.store in=\set@sep, sep=2.0,
+  labelA/.store in=\set@lA, labelA={$A$},
+  labelB/.store in=\set@lB, labelB={$B$},
+  labelC/.store in=\set@lC, labelC={$C$},
+  cA/.store in=\set@cA, cA={},
+  cB/.store in=\set@cB, cB={},
+  cC/.store in=\set@cC, cC={},
+  cAB/.store in=\set@cAB, cAB={},
+  cAC/.store in=\set@cAC, cAC={},
+  cBC/.store in=\set@cBC, cBC={},
+  cABC/.store in=\set@cABC, cABC={},
+  outside/.store in=\set@out, outside={},
+  universe/.store in=\set@univ, universe={}
+}
+
+\newcommand{\VennTwo}[2][]{% #1=opts, #2=id
+  \pgfkeys{/set/venn, at={(0,0)}, r=1.8, sep=2.0, labelA={$A$}, labelB={$B$}, cA={}, cB={}, cAB={}, outside={}, universe={}}%
+  \pgfkeys{/set/venn, #1}%
+  \ModelTeXPlaceCoordinate{\set@at}{set@pt@#2}%
+  \begin{scope}[shift={(set@pt@#2)}]
+    \pgfmathsetmacro{\set@hs}{0.5*\set@sep}%
+    \pgfmathsetmacro{\set@uw}{\set@hs+\set@r+0.85}%
+    \pgfmathsetmacro{\set@uh}{\set@r+0.95}%
+    \ifx\set@univ\@empty\else
+      \draw[setFrame, rounded corners=4pt, line width=0.9pt] (-\set@uw,-\set@uh) rectangle (\set@uw,\set@uh);
+      \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=setInk] at (-\set@uw+0.15,\set@uh-0.12) {\set@univ};
+    \fi
+    \ifset@monochrome
+      \draw[setA, line width=1.15pt] (-\set@hs,0) circle (\set@r);
+      \draw[setB, line width=1.15pt, dashed] (\set@hs,0) circle (\set@r);
+    \else
+      \fill[setA, fill opacity=0.18] (-\set@hs,0) circle (\set@r);
+      \fill[setB, fill opacity=0.18] (\set@hs,0) circle (\set@r);
+      \draw[setA, line width=1.15pt] (-\set@hs,0) circle (\set@r);
+      \draw[setB, line width=1.15pt] (\set@hs,0) circle (\set@r);
+    \fi
+    \coordinate (#2-A) at (-\set@hs,0);
+    \coordinate (#2-B) at (\set@hs,0);
+    \coordinate (#2-AB) at (0,0);
+    \node[font=\sffamily\footnotesize\bfseries, text=setA] at (-\set@hs-0.45,\set@r+0.32) {\set@lA};
+    \node[font=\sffamily\footnotesize\bfseries, text=setB] at (\set@hs+0.45,\set@r+0.32) {\set@lB};
+    \ifx\set@cA\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (-\set@hs-0.52*\set@r+0.35,0) {\set@cA};\fi
+    \ifx\set@cB\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (\set@hs+0.52*\set@r-0.35,0) {\set@cB};\fi
+    \ifx\set@cAB\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (0,0) {\set@cAB};\fi
+    \ifx\set@out\@empty\else\node[anchor=south east, font=\sffamily\scriptsize, text=setMuted] at (\set@uw-0.18,-\set@uh+0.14) {\set@out};\fi
+  \end{scope}
+}
+
+\newcommand{\VennThree}[2][]{% #1=opts, #2=id
+  \pgfkeys{/set/venn, at={(0,0)}, r=1.85, sep=1.95, labelA={$A$}, labelB={$B$}, labelC={$C$}, cA={}, cB={}, cC={}, cAB={}, cAC={}, cBC={}, cABC={}, outside={}, universe={}}%
+  \pgfkeys{/set/venn, #1}%
+  \ModelTeXPlaceCoordinate{\set@at}{set@pt@#2}%
+  \begin{scope}[shift={(set@pt@#2)}]
+    \pgfmathsetmacro{\set@hs}{0.5*\set@sep}%
+    \pgfmathsetmacro{\set@vy}{0.58*\set@sep}%
+    \pgfmathsetmacro{\set@uw}{\set@hs+\set@r+0.95}%
+    \pgfmathsetmacro{\set@uh}{\set@vy+\set@r+0.95}%
+    \ifx\set@univ\@empty\else
+      \draw[setFrame, rounded corners=4pt, line width=0.9pt] (-\set@uw,-\set@uh) rectangle (\set@uw,\set@uh);
+      \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=setInk] at (-\set@uw+0.15,\set@uh-0.12) {\set@univ};
+    \fi
+    \ifset@monochrome
+      \draw[setA, line width=1.15pt] (-\set@hs, 0.35*\set@vy) circle (\set@r);
+      \draw[setB, line width=1.15pt, dashed] (\set@hs, 0.35*\set@vy) circle (\set@r);
+      \draw[setC, line width=1.15pt, dotted] (0, -0.95*\set@vy) circle (\set@r);
+    \else
+      \fill[setA, fill opacity=0.16] (-\set@hs, 0.35*\set@vy) circle (\set@r);
+      \fill[setB, fill opacity=0.16] (\set@hs, 0.35*\set@vy) circle (\set@r);
+      \fill[setC, fill opacity=0.16] (0, -0.95*\set@vy) circle (\set@r);
+      \draw[setA, line width=1.15pt] (-\set@hs, 0.35*\set@vy) circle (\set@r);
+      \draw[setB, line width=1.15pt] (\set@hs, 0.35*\set@vy) circle (\set@r);
+      \draw[setC, line width=1.15pt] (0, -0.95*\set@vy) circle (\set@r);
+    \fi
+    \node[font=\sffamily\footnotesize\bfseries, text=setA] at (-\set@hs-0.65, 0.35*\set@vy+\set@r+0.28) {\set@lA};
+    \node[font=\sffamily\footnotesize\bfseries, text=setB] at (\set@hs+0.65, 0.35*\set@vy+\set@r+0.28) {\set@lB};
+    \node[font=\sffamily\footnotesize\bfseries, text=setC] at (0, -0.95*\set@vy-\set@r-0.30) {\set@lC};
+    \ifx\set@cA\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (-\set@hs-0.42*\set@r, 0.35*\set@vy+0.30*\set@r) {\set@cA};\fi
+    \ifx\set@cB\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (\set@hs+0.42*\set@r, 0.35*\set@vy+0.30*\set@r) {\set@cB};\fi
+    \ifx\set@cC\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (0, -0.95*\set@vy-0.46*\set@r) {\set@cC};\fi
+    \ifx\set@cAB\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (0, 0.35*\set@vy+0.42*\set@r) {\set@cAB};\fi
+    \ifx\set@cAC\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (-0.85*\set@hs, -0.42*\set@vy) {\set@cAC};\fi
+    \ifx\set@cBC\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (0.85*\set@hs, -0.42*\set@vy) {\set@cBC};\fi
+    \ifx\set@cABC\@empty\else\node[font=\sffamily\small\bfseries, text=setInk] at (0, -0.05*\set@vy) {\set@cABC};\fi
+    \ifx\set@out\@empty\else\node[anchor=south east, font=\sffamily\scriptsize, text=setMuted] at (\set@uw-0.18,-\set@uh+0.14) {\set@out};\fi
+  \end{scope}
+}
+%    \end{modeltexmanualcode}
+%
+% \section{Euler Diagrams (\cs{EulerUniverse}, \cs{EulerSet}, \cs{SetRegionLabel})}
+% \textbf{Purpose:} Provides flexible Euler diagrams where subsets, disjoint
+% regions, and partial overlaps are positioned explicitly using ellipses and
+% \texttt{DG::Transform}.
+%    \begin{modeltexmanualcode}
+\newif\ifset@bold
+\pgfkeys{
+  /set/euler/.is family, /set/euler,
+  at/.store in=\set@eat, at={(0,0)},
+  width/.store in=\set@ew, width=9.5cm,
+  height/.store in=\set@eh, height=5.4cm,
+  rx/.store in=\set@rx, rx=2.0,
+  ry/.store in=\set@ry, ry=1.3,
+  color/.store in=\set@ecol, color=setA,
+  label/.store in=\set@elbl, label={},
+  label pos/.store in=\set@elpos, label pos=top,
+  bold/.is if=set@bold, bold=false
+}
+\ModelTeXTransformInstall{/set/euler}
+
+\newcommand{\EulerUniverse}[2][]{%
+  \pgfkeys{/set/euler, at={(0,0)}, width=9.5cm, height=5.4cm, label={}}%
+  \pgfkeys{/set/euler, #1}%
+  \ModelTeXPlaceCoordinate{\set@eat}{set@eu@#2}%
+  \node[rectangle, rounded corners=5pt, draw=setFrame, fill=white, line width=0.95pt,
+    minimum width=\set@ew, minimum height=\set@eh, inner sep=0pt] (#2) at (set@eu@#2) {};
+  \ifx\set@elbl\@empty\else
+    \node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=setInk, inner sep=5pt] at (#2.north west) {\set@elbl};
+  \fi
+}
+
+\newcommand{\EulerSet}[2][]{%
+  \ModelTeXTransformReset
+  \pgfkeys{/set/euler, at={(0,0)}, rx=2.0, ry=1.3, color=setA, label={}, label pos=top}%
+  \pgfkeys{/set/euler, #1}%
+  \ModelTeXBeginTransformScope{\set@eat}%
+    \coordinate (#2) at (0,0);
+    \ifset@monochrome
+      \draw[\set@ecol, line width=1.1pt] (0,0) ellipse [x radius=\set@rx, y radius=\set@ry];
+    \else
+      \fill[\set@ecol, fill opacity=0.15] (0,0) ellipse [x radius=\set@rx, y radius=\set@ry];
+      \draw[\set@ecol, line width=1.1pt] (0,0) ellipse [x radius=\set@rx, y radius=\set@ry];
+    \fi
+  \ModelTeXEndTransformScope
+  \ifx\set@elbl\@empty\else
+    \def\set@lp@bot{bottom}\def\set@lp@in{inside}\edef\set@lp@cur{\set@elpos}%
+    \ifx\set@lp@cur\set@lp@bot
+      \node[font=\sffamily\scriptsize\bfseries, text=\set@ecol] at ([yshift=-\set@ry cm - 0.25cm]#2) {\set@elbl};
+    \else\ifx\set@lp@cur\set@lp@in
+      \node[font=\sffamily\scriptsize\bfseries, text=\set@ecol] at (#2) {\set@elbl};
+    \else
+      \node[font=\sffamily\scriptsize\bfseries, text=\set@ecol] at ([yshift=\set@ry cm - 0.30cm]#2) {\set@elbl};
+    \fi\fi
+  \fi
+}
+
+\newcommand{\SetRegionLabel}[2][]{%
+  \pgfkeys{/set/euler, at={(0,0)}, bold=false}%
+  \pgfkeys{/set/euler, #1}%
+  \ModelTeXPlaceCoordinate{\set@eat}{set@rl@pt}%
+  \ifset@bold
+    \node[font=\sffamily\scriptsize\bfseries, text=setInk, align=center] at (set@rl@pt) {#2};
+  \else
+    \node[font=\sffamily\scriptsize, text=setMuted, align=center] at (set@rl@pt) {#2};
+  \fi
+}
+%    \end{modeltexmanualcode}
+%
+% \section{UpSet Plots (\cs{UpSetBegin}, \cs{UpSetCol}, \cs{UpSetEnd})}
+% \textbf{Purpose:} Implements native vector UpSet plots (Lex et al., 2014):
+% horizontal set-size bars on the left, zebra-striped row labels, dot-and-spine
+% intersection matrix, and vertical intersection-size bars on top.
+%    \begin{modeltexmanualcode}
+\newif\ifset@uphi
+\newcount\set@up@rows
+\newcount\set@up@ridx
+\newcount\set@up@min
+\newcount\set@up@max
+\pgfkeys{
+  /set/upset/.is family, /set/upset,
+  at/.store in=\set@upat, at={(0,0)},
+  maxbar/.store in=\set@upmaxb, maxbar=50,
+  maxset/.store in=\set@upmaxs, maxset=100,
+  barheight/.store in=\set@upbh, barheight=3.2cm,
+  setbarw/.store in=\set@upsbw, setbarw=2.2cm,
+  rowsep/.store in=\set@uprs, rowsep=0.52cm,
+  colsep/.store in=\set@upcs, colsep=0.66cm,
+  sets/.store in=\set@upsets, sets={},
+  col/.store in=\set@upcol, col=1,
+  count/.store in=\set@upcnt, count=0,
+  active/.store in=\set@upact, active={},
+  highlight/.is if=set@uphi, highlight=false
+}
+
+\def\set@parse@pair#1/#2\relax{\def\set@pname{#1}\def\set@psize{#2}}
+
+\newcommand{\UpSetBegin}[2][]{% #1=opts, #2=id
+  \pgfkeys{/set/upset, at={(0,0)}, maxbar=50, maxset=100, barheight=3.2cm, setbarw=2.2cm, rowsep=0.52cm, colsep=0.66cm, sets={}}%
+  \pgfkeys{/set/upset, #1}%
+  \ModelTeXPlaceCoordinate{\set@upat}{set@up@#2}%
+  \begin{scope}[shift={(set@up@#2)}]
+    \set@up@rows=0\relax
+    \@for\set@tmp:=\set@upsets\do{\advance\set@up@rows by 1\relax}%
+    % Draw vertical intersection-size axis
+    \draw[setFrame, line width=0.8pt] (0, 0.35cm) -- (0, \set@upbh + 0.35cm);
+    \node[rotate=90, anchor=south, font=\sffamily\scriptsize\bfseries, text=setInk] at (-0.65cm, 0.5*\set@upbh + 0.35cm) {Intersection Size};
+    \node[anchor=east, font=\sffamily\tiny, text=setMuted] at (-0.08cm, 0.35cm) {0};
+    \node[anchor=east, font=\sffamily\tiny, text=setMuted] at (-0.08cm, \set@upbh + 0.35cm) {\set@upmaxb};
+    % Draw set rows & left horizontal set-size bars
+    \set@up@ridx=0\relax
+    \@for\set@pair:=\set@upsets\do{%
+      \advance\set@up@ridx by 1\relax
+      \expandafter\set@parse@pair\set@pair\relax
+      \pgfmathsetlengthmacro{\set@ry}{-(\the\set@up@ridx - 1)*\set@uprs}%
+      \pgfmathsetlengthmacro{\set@bw}{(\set@psize / \set@upmaxs) * \set@upsbw}%
+      \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=setInk, inner sep=4pt] at (-0.15cm, \set@ry) {\set@pname};
+      \fill[setBar, rounded corners=1pt] (-2.35cm - \set@bw, \set@ry - 0.14cm) rectangle (-2.35cm, \set@ry + 0.14cm);
+      \node[anchor=east, font=\sffamily\tiny, text=setMuted] at (-2.42cm - \set@bw, \set@ry) {\set@psize};
+    }%
+    \node[anchor=north, font=\sffamily\scriptsize\bfseries, text=setMuted] at (-2.35cm - 0.5*\set@upsbw, -\the\set@up@rows*\set@uprs + 0.15cm) {Set Size};
+}
+
+\newcommand{\UpSetCol}[2][]{% #1=opts, #2=id
+  \pgfkeys{/set/upset, col=1, count=0, active={}, highlight=false}%
+  \pgfkeys{/set/upset, #1}%
+  \pgfmathsetlengthmacro{\set@cx}{\set@upcol * \set@upcs}%
+  \pgfmathsetlengthmacro{\set@bh}{(\set@upcnt / \set@upmaxb) * \set@upbh}%
+  \ifset@uphi\def\set@bcol{setHi}\else\def\set@bcol{setBar}\fi
+  % Vertical bar + count
+  \fill[\set@bcol, rounded corners=1pt] (\set@cx - 0.18cm, 0.35cm) rectangle (\set@cx + 0.18cm, 0.35cm + \set@bh);
+  \node[anchor=south, font=\sffamily\tiny\bfseries, text=\set@bcol, inner sep=2pt] at (\set@cx, 0.35cm + \set@bh) {\set@upcnt};
+  % Inactive background dots
+  \foreach \set@r in {1,...,\the\set@up@rows} {%
+    \pgfmathsetlengthmacro{\set@dy}{-(\set@r - 1)*\set@uprs}%
+    \fill[setDotOff] (\set@cx, \set@dy) circle (3.6pt);
+  }%
+  % Active dots and connecting spine
+  \set@up@min=999\relax
+  \set@up@max=0\relax
+  \@for\set@ar:=\set@upact\do{%
+    \ifnum\set@ar<\set@up@min \set@up@min=\set@ar\relax\fi
+    \ifnum\set@ar>\set@up@max \set@up@max=\set@ar\relax\fi
+  }%
+  \ifnum\set@up@max>\set@up@min
+    \pgfmathsetlengthmacro{\set@ytop}{-(\the\set@up@min - 1)*\set@uprs}%
+    \pgfmathsetlengthmacro{\set@ybot}{-(\the\set@up@max - 1)*\set@uprs}%
+    \draw[\set@bcol, line width=1.6pt] (\set@cx, \set@ytop) -- (\set@cx, \set@ybot);
+  \fi
+  \@for\set@ar:=\set@upact\do{%
+    \pgfmathsetlengthmacro{\set@dy}{-(\set@ar - 1)*\set@uprs}%
+    \fill[\set@bcol] (\set@cx, \set@dy) circle (4.0pt);
+  }%
+}
+
+\newcommand{\UpSetEnd}{\end{scope}}
+
+\newenvironment{setdiagram}[1][]{%
+  \begin{tikzpicture}[>=Stealth, #1]%
+}{%
+  \end{tikzpicture}%
+}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{modeltex-sets}
+\begin{document}
+\begin{setdiagram}
+  \VennTwo[at={(0,0)}, labelA={A}, labelB={B}, cA={10}, cB={7}, cAB={4}, outside={3}, universe={$U$}]{v2}
+\end{setdiagram}
+\begin{setdiagram}
+  \UpSetBegin[at={(0,0)}, maxbar=30, maxset=50, sets={S1/40, S2/35, S3/25}]{u1}
+  \UpSetCol[col=1, count=22, active={1,2}, highlight]{u1}
+  \UpSetCol[col=2, count=14, active={2,3}]{u1}
+  \UpSetEnd
+\end{setdiagram}
+\end{document}
+%</test>
+% \fi
+%
+% \Finale
+\endinput

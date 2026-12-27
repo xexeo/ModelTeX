@@ -114,6 +114,7 @@
     { slug: 'modeltex-sdl',        short: 'SDL/GR',          full: 'modeltex-sdl',        url: 'https://xexeo.github.io/ModelTeX-sdl/',        hasPt: true },
     { slug: 'modeltex-sdmn',       short: 'SDMN',            full: 'modeltex-sdmn',       url: 'https://xexeo.github.io/ModelTeX-sdmn/',       hasPt: true },
     { slug: 'modeltex-serviceblueprint', short: 'Service Blueprint', full: 'modeltex-serviceblueprint', url: 'https://xexeo.github.io/ModelTeX-serviceblueprint/', hasPt: true },
+    { slug: 'modeltex-sets',       short: 'Sets',            full: 'modeltex-sets',       url: 'https://xexeo.github.io/ModelTeX/sets/',       hasPt: true },
     { slug: 'modeltex-skillatoms', short: 'Skill Atoms',     full: 'modeltex-skillatoms', url: 'https://xexeo.github.io/ModelTeX-skillatoms/', hasPt: true },
     { slug: 'modeltex-smm',        short: 'SMM',             full: 'modeltex-smm',        url: 'https://xexeo.github.io/ModelTeX-smm/',        hasPt: true },
     { slug: 'modeltex-spem',       short: 'SPEM',            full: 'modeltex-spem',       url: 'https://xexeo.github.io/ModelTeX-spem/',       hasPt: true },
