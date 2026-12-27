@@ -26,9 +26,9 @@
 \end{document}
 %</driver>
 % \fi
-% \title{The \textsf{modeltex-sd} package\\\large System Dynamics Diagrams (Causal Loops and Stocks \& Flows) with TikZ, version 0.1.0}
+% \title{The \textsf{modeltex-sd} package\\\large System Dynamics Diagrams (Causal Loops and Stocks \& Flows) with TikZ, version 0.2.0}
 % \author{Geraldo Xexéo}
-% \date{20 December 2026}
+% \date{27 December 2026}
 % \maketitle
 % \tableofcontents
 % \section{Introduction}
@@ -101,8 +101,12 @@
 % \section{Reference}
 % \texttt{sdcld} and \texttt{sdsfd} take optional diagram keys.
 % \texttt{notation=vensim} is the default. \texttt{notation=stella} draws
-% auxiliaries as circles and uses a circular valve. Vensim uses plain
-% auxiliary names and a bow-tie valve. Both profiles share CLD variable
+% auxiliaries as circles and uses a circle-with-faucet (spigot) valve. Vensim
+% uses plain auxiliary names and a vertical hourglass valve across horizontal
+% pipes. The optional \texttt{valve=} key (accepted on both \texttt{sdsfd} and
+% individual \cs{SDFlow} commands) selects \texttt{vertical},
+% \texttt{horizontal} (for vertical flow pipes), \texttt{faucet} (STELLA circle
+% with T-handle spigot), or \texttt{circle}. Both profiles share CLD variable
 % geometry and meaning. The conventions follow
 % \href{https://www.vensim.com/documentation/usr05.html}{Vensim} and
 % \href{https://www.iseesystems.com/resources/help/v1-1/Content/03-BuildingModels/Working_with_building_blocks.htm}{Stella}.
@@ -321,7 +325,7 @@
 % \fi
 %    \begin{SDManualCode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-sd}[2026/12/20 v0.1.0 System Dynamics diagrams]
+\ProvidesPackage{modeltex-sd}[2026/12/27 v0.2.0 System Dynamics diagrams]
 \RequirePackage{modeltex-basic}[2026/12/20]
 %    \end{SDManualCode}
 % \iffalse
@@ -364,14 +368,43 @@
   sd stella aux/.style={modeltex node,circle,draw=sd ink,fill=sd ink!9,
     minimum size=9mm},
   sd valve label/.style={label={[font=\scriptsize,text=black]below:{#1}}},
-  sd vensim valve/.style={rectangle,minimum width=9pt,minimum height=6pt,
-    inner sep=0pt,outer sep=0pt,draw opacity=0,fill=white,path picture={
-      \draw[draw=black,draw opacity=1] (path picture bounding box.north west) --
-        (path picture bounding box.south east) --
-        (path picture bounding box.north east) --
-        (path picture bounding box.south west) -- cycle;}},
-  sd stella valve/.style={circle,draw=sd ink,fill=white,
-    minimum size=8pt,inner sep=0pt,outer sep=0pt}}
+  sd valve vertical/.style={rectangle,minimum width=9pt,minimum height=13pt,
+    inner sep=0pt,outer sep=0pt,draw=sd ink,draw opacity=0,fill opacity=0,
+    path picture={
+      \draw[draw,draw opacity=1,double=white,double distance=1.25pt]
+        (path picture bounding box.west) -- (path picture bounding box.east);
+      \filldraw[draw,draw opacity=1,fill=white,fill opacity=1,line join=miter]
+        ([xshift=.5pt,yshift=-.5pt]path picture bounding box.north west) --
+        ([xshift=-.5pt,yshift=-.5pt]path picture bounding box.north east) --
+        ([xshift=.5pt,yshift=.5pt]path picture bounding box.south west) --
+        ([xshift=-.5pt,yshift=.5pt]path picture bounding box.south east) -- cycle;}},
+  sd valve horizontal/.style={rectangle,minimum width=13pt,minimum height=9pt,
+    inner sep=0pt,outer sep=0pt,draw=sd ink,draw opacity=0,fill opacity=0,
+    path picture={
+      \draw[draw,draw opacity=1,double=white,double distance=1.25pt]
+        (path picture bounding box.south) -- (path picture bounding box.north);
+      \filldraw[draw,draw opacity=1,fill=white,fill opacity=1,line join=miter]
+        ([xshift=.5pt,yshift=-.5pt]path picture bounding box.north west) --
+        ([xshift=.5pt,yshift=.5pt]path picture bounding box.south west) --
+        ([xshift=-.5pt,yshift=-.5pt]path picture bounding box.north east) --
+        ([xshift=-.5pt,yshift=.5pt]path picture bounding box.south east) -- cycle;}},
+  sd valve faucet/.style={rectangle,minimum width=11pt,minimum height=22pt,
+    inner sep=0pt,outer sep=0pt,draw=sd ink,draw opacity=0,fill opacity=0,
+    path picture={
+      \draw[draw,draw opacity=1,double=white,double distance=1.25pt]
+        (path picture bounding box.west) -- (path picture bounding box.east);
+      \draw[draw,draw opacity=1,line width=.85pt]
+        ([yshift=-2pt]path picture bounding box.center) --
+        ([yshift=7pt]path picture bounding box.center);
+      \draw[draw,draw opacity=1,line width=1.15pt,line cap=round]
+        ([xshift=-4.8pt,yshift=7pt]path picture bounding box.center) --
+        ([xshift=4.8pt,yshift=7pt]path picture bounding box.center);
+      \filldraw[draw,draw opacity=1,fill=white,fill opacity=1,line width=.65pt]
+        ([yshift=-6pt]path picture bounding box.center) circle[radius=4.5pt];}},
+  sd valve circle/.style={circle,draw=sd ink,fill=white,
+    minimum size=8pt,inner sep=0pt,outer sep=0pt},
+  sd vensim valve/.style={sd valve vertical},
+  sd stella valve/.style={sd valve faucet}}
 \ModelTeXDefineShapeCommand\sdInternalVariable{sd/variable}{sd variable}
 \ModelTeXDefineShapeCommand\sdInternalStock{sd/stock}{sd stock}
 \ModelTeXDefineShapeCommand\sdInternalAux{sd/aux}{sd profile aux}
@@ -400,6 +433,8 @@
 \tl_new:N \l__sd_polarity_tl
 \tl_new:N \l__sd_inlet_tl
 \tl_new:N \l__sd_outlet_tl
+\tl_new:N \l__sd_valve_tl
+\tl_new:N \l__sd_flow_valve_tl
 \bool_new:N \l__sd_active_bool
 \bool_new:N \l__sd_valid_bool
 \bool_new:N \l__sd_delay_bool
@@ -407,8 +442,12 @@
 \msg_new:nnn {modeltex-sd}{bad-flow}{Flow~'#1'~has~incompatible~endpoints~'#2'~and~'#3'.}
 \msg_new:nnn {modeltex-sd}{bad-link}{Invalid~#1~link~from~'#2'~to~'#3'.}
 \keys_define:nn {modeltex-sd/diagram}
-  {notation .choices:nn = {vensim,stella}
-    {\tl_set_eq:NN \l__sd_notation_tl \l_keys_choice_tl}}
+  {
+    notation .choices:nn = {vensim,stella}
+      {\tl_set_eq:NN \l__sd_notation_tl \l_keys_choice_tl},
+    valve .choices:nn = {auto,vertical,horizontal,faucet,circle}
+      {\tl_set_eq:NN \l__sd_valve_tl \l_keys_choice_tl}
+  }
 \tl_new:N \l__sd_stock_type_tl
 \tl_new:N \l__sd_stock_style_tl
 \tl_new:N \l__sd_stock_label_tl
@@ -425,7 +464,12 @@
     delay .default:n = true
   }
 \keys_define:nn {modeltex-sd/flow}
-  {inlet .tl_set:N = \l__sd_inlet_tl, outlet .tl_set:N = \l__sd_outlet_tl}
+  {
+    inlet .tl_set:N = \l__sd_inlet_tl,
+    outlet .tl_set:N = \l__sd_outlet_tl,
+    valve .choices:nn = {vertical,horizontal,faucet,circle}
+      {\tl_set_eq:NN \l__sd_flow_valve_tl \l_keys_choice_tl}
+  }
 %    \end{SDManualCode}
 % \iffalse
 %</package>
@@ -443,10 +487,19 @@
   {
     \tl_set:Nn \l__sd_kind_tl {#1}
     \tl_set:Nn \l__sd_notation_tl {vensim}
+    \tl_set:Nn \l__sd_valve_tl {auto}
     \keys_set_known:nnN {modeltex-sd/diagram}{#2}\l__sd_options_tl
-    \exp_args:Ne \tikzset
-      {sd~profile~aux/.style={sd~\l__sd_notation_tl\c_space_tl aux},
-       sd~profile~valve/.style={sd~\l__sd_notation_tl\c_space_tl valve}}
+    \str_if_eq:VnTF \l__sd_valve_tl {auto}
+      {
+        \exp_args:Ne \tikzset
+          {sd~profile~aux/.style={sd~\l__sd_notation_tl\c_space_tl aux},
+           sd~profile~valve/.style={sd~\l__sd_notation_tl\c_space_tl valve}}
+      }
+      {
+        \exp_args:Ne \tikzset
+          {sd~profile~aux/.style={sd~\l__sd_notation_tl\c_space_tl aux},
+           sd~profile~valve/.style={sd~valve~\l__sd_valve_tl}}
+      }
     \prop_clear:N \l__sd_roles_prop
     \seq_clear:N \l__sd_checks_seq
     \seq_clear:N \l__sd_view_seq
@@ -670,7 +723,13 @@
         \seq_put_right:Nn \l__sd_checks_seq {\__sd_check_flow:nnn{#2}{#3}{#4}}
         \tl_clear:N \l__sd_inlet_tl
         \tl_clear:N \l__sd_outlet_tl
+        \tl_clear:N \l__sd_flow_valve_tl
         \keys_set_known:nnN {modeltex-sd/flow}{#1}\l__sd_options_tl
+        \tl_if_empty:NF \l__sd_flow_valve_tl
+          {
+            \tl_put_left:Nx \l__sd_options_tl
+              {sd~valve~\exp_not:V \l__sd_flow_valve_tl,}
+          }
         \seq_put_right:Ne \l__sd_view_seq
           {
             \exp_not:N\sdInternalValve
