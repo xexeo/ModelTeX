@@ -53,8 +53,10 @@
     { slug: 'modeltex-demo',       short: 'DEMO',            full: 'modeltex-demo',       url: 'https://xexeo.github.io/ModelTeX-demo/',       hasPt: true },
     { slug: 'modeltex-devs',       short: 'DEVS',            full: 'modeltex-devs',       url: 'https://xexeo.github.io/ModelTeX-devs/',       hasPt: true },
     { slug: 'modeltex-dfd',        short: 'DFD',             full: 'modeltex-dfd',        url: 'https://xexeo.github.io/ModelTeX-dfd/',        hasPt: true },
+    { slug: 'modeltex-digital', short: 'Digital', full: 'modeltex-digital', url: 'https://xexeo.github.io/ModelTeX-digital/', hasPt: true },
     { slug: 'modeltex-dimensional', short: 'Dimensional',     full: 'modeltex-dimensional', url: 'https://xexeo.github.io/ModelTeX-dimensional/', hasPt: true },
     { slug: 'modeltex-dmn',        short: 'DMN',             full: 'modeltex-dmn',        url: 'https://xexeo.github.io/ModelTeX-dmn/',        hasPt: true },
+    { slug: 'modeltex-dsm', short: 'DSM', full: 'modeltex-dsm', url: 'https://xexeo.github.io/ModelTeX-dsm/', hasPt: true },
     { slug: 'modeltex-e3value',    short: 'e3-value',        full: 'modeltex-e3value',    url: 'https://xexeo.github.io/ModelTeX-e3value/',    hasPt: true },
     { slug: 'modeltex-er',         short: 'ER',              full: 'modeltex-er',         url: 'https://xexeo.github.io/ModelTeX-er/',         hasPt: true },
     { slug: 'modeltex-essence',      short: 'Essence',         full: 'modeltex-essence',      url: 'https://xexeo.github.io/ModelTeX-essence/',      hasPt: true },
@@ -68,6 +70,7 @@
     { slug: 'modeltex-fram',         short: 'FRAM',            full: 'modeltex-fram',         url: 'https://xexeo.github.io/ModelTeX-fram/',         hasPt: true },
     { slug: 'modeltex-gameflow',     short: 'Gameflow',        full: 'modeltex-gameflow',     url: 'https://xexeo.github.io/ModelTeX-gameflow/',     hasPt: true },
     { slug: 'modeltex-gametree',     short: 'GameTree',        full: 'modeltex-gametree',     url: 'https://xexeo.github.io/ModelTeX-gametree/',     hasPt: true },
+    { slug: 'modeltex-gantt', short: 'Gantt', full: 'modeltex-gantt', url: 'https://xexeo.github.io/ModelTeX-gantt/', hasPt: true },
     { slug: 'modeltex-goals',        short: 'Goals',           full: 'modeltex-goals',        url: 'https://xexeo.github.io/ModelTeX-goals/',        hasPt: true },
     { slug: 'modeltex-gpss',         short: 'GPSS',            full: 'modeltex-gpss',         url: 'https://xexeo.github.io/ModelTeX-gpss/',         hasPt: true },
     { slug: 'modeltex-grafcet',      short: 'GRAFCET',         full: 'modeltex-grafcet',      url: 'https://xexeo.github.io/ModelTeX-grafcet/',      hasPt: true },
@@ -85,6 +88,7 @@
     { slug: 'modeltex-markov',       short: 'Markov',          full: 'modeltex-markov',       url: 'https://xexeo.github.io/ModelTeX-markov/',       hasPt: true },
     { slug: 'modeltex-mission',      short: 'Mission',         full: 'modeltex-mission',      url: 'https://xexeo.github.io/ModelTeX-mission/',      hasPt: true },
     { slug: 'modeltex-msc',          short: 'MSC',             full: 'modeltex-msc',          url: 'https://xexeo.github.io/ModelTeX-msc/',          hasPt: true },
+    { slug: 'modeltex-multiview', short: 'Multiview', full: 'modeltex-multiview', url: 'https://xexeo.github.io/ModelTeX-multiview/', hasPt: true },
     { slug: 'modeltex-nassi',        short: 'Nassi',           full: 'modeltex-nassi',        url: 'https://xexeo.github.io/ModelTeX-nassi/',        hasPt: true },
     { slug: 'modeltex-navigation',   short: 'Navigation',      full: 'modeltex-navigation',   url: 'https://xexeo.github.io/ModelTeX-navigation/',   hasPt: true },
     { slug: 'modeltex-neural',       short: 'Neural',          full: 'modeltex-neural',       url: 'https://xexeo.github.io/ModelTeX-neural/',       hasPt: true },
@@ -114,6 +118,7 @@
     { slug: 'modeltex-spem',       short: 'SPEM',            full: 'modeltex-spem',       url: 'https://xexeo.github.io/ModelTeX-spem/',       hasPt: true },
     { slug: 'modeltex-ssm',        short: 'SSM',             full: 'modeltex-ssm',        url: 'https://xexeo.github.io/ModelTeX-ssm/',        hasPt: true },
     { slug: 'modeltex-story',      short: 'Story',           full: 'modeltex-story',      url: 'https://xexeo.github.io/ModelTeX-story/',      hasPt: true },
+    { slug: 'modeltex-storymap', short: 'Story Map', full: 'modeltex-storymap', url: 'https://xexeo.github.io/ModelTeX-storymap/', hasPt: true },
     { slug: 'modeltex-stpa',       short: 'STPA',            full: 'modeltex-stpa',       url: 'https://xexeo.github.io/ModelTeX-stpa/',       hasPt: true },
     { slug: 'modeltex-structurechart', short: 'Structure Chart', full: 'modeltex-structurechart', url: 'https://xexeo.github.io/ModelTeX-structurechart/', hasPt: true },
     { slug: 'modeltex-sysml',      short: 'SysML',           full: 'modeltex-sysml',      url: 'https://xexeo.github.io/ModelTeX-sysml/',      hasPt: true },
@@ -131,7 +136,7 @@
     { slug: 'modeltex-utp2',       short: 'UTP 2',           full: 'modeltex-utp2',       url: 'https://xexeo.github.io/ModelTeX-utp2/',       hasPt: true },
     { slug: 'modeltex-vsm',        short: 'VSM',             full: 'modeltex-vsm',        url: 'https://xexeo.github.io/ModelTeX-vsm/',        hasPt: true },
     { slug: 'modeltex-wardley',    short: 'Wardley',         full: 'modeltex-wardley',    url: 'https://xexeo.github.io/ModelTeX-wardley/',    hasPt: true },
-    { slug: 'modeltex-yang',       short: 'YANG',            full: 'modeltex-yang',       url: 'https://xexeo.github.io/ModelTeX-yang/',       hasPt: true }
+    { slug: 'modeltex-yang',       short: 'YANG',            full: 'modeltex-yang',       url: 'https://xexeo.github.io/ModelTeX-yang/',       hasPt: true },
   ];
 
   function packagesByLabel(label) {
