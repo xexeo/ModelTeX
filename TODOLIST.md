@@ -21,9 +21,9 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
 
 O autor solicitou incluir as propostas abaixo no backlog. A ordem é inicial, sujeita aos critérios de prioridade acima e à verificação de sobreposição com o catálogo atual, CTAN e normas. A entrada na lista não autoriza construir todos os repositórios simultaneamente. Não se propõem bibliotecas de padrões GoF/GRASP nem layout automático.
 
-### Extensão ortogonal em desenvolvimento
+### Extensão ortogonal publicada
 
-- `modeltex-multiview` — definir modelos uma vez, selecionar etapas/níveis/vistas, aplicar deltas, compor painéis manualmente, ligar ocorrências por âncoras qualificadas e comparar instantâneos por IDs. Dependência obrigatória exclusiva de `modeltex-base`; sem alterações ou dependências recíprocas nos demais pacotes. Repositório: https://github.com/xexeo/ModelTeX-multiview. Comandos com prefixo MV.
+- `modeltex-multiview` — definir modelos uma vez, selecionar etapas/níveis/vistas, aplicar deltas, compor painéis manualmente, ligar ocorrências por âncoras qualificadas e comparar instantâneos por IDs. Dependência obrigatória exclusiva de `modeltex-base`; sem alterações ou dependências recíprocas nos demais pacotes. Repositório: https://github.com/xexeo/ModelTeX-multiview. Comandos com prefixo MV. **Publicado v0.1.0** em 27/12/2026, com seleção, deltas, composição, correspondência e comparação de nós e arestas binárias, testes pdfLaTeX/LuaLaTeX e manual. Próximas extensões: grupos, portas e comparações semânticas, somente se justificadas.
 
 ### Novos modelos candidatos
 
