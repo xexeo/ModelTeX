@@ -43,11 +43,11 @@ License: LPPL 1.3c
 %</driver>
 % \fi
 %
-% \title{The \textsf{modeltex-datastructures} package\thanks{Version 0.1.0 (2026/12/26). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
+% \title{The \textsf{modeltex-datastructures} package\thanks{Version 0.2.0 (2026/12/27). Built on \textsf{modeltex-base} (OMG DD 1.1).}}
 % \author{Geraldo Xex\'eo\\
 %   Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
 %   Universidade Federal do Rio de Janeiro}
-% \date{2026/12/26}
+% \date{2026/12/27}
 % \maketitle
 %
 % \begin{abstract}
@@ -95,7 +95,7 @@ License: LPPL 1.3c
 %    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
-\ProvidesPackage{modeltex-datastructures}[2026/12/26 v0.1.0 Classic Data Structure Diagrams for ModelTeX]
+\ProvidesPackage{modeltex-datastructures}[2026/12/27 v0.2.0 Classic & Advanced Data Structure Diagrams for ModelTeX]
 
 \RequirePackage{modeltex-base}
 \RequirePackage{tikz}
@@ -418,6 +418,83 @@ License: LPPL 1.3c
     \edef\ds@cmd{\noexpand\draw[ds/idx] ([yshift=-8mm]#2.south) -- (#2.south); \noexpand\node[below=8.5mm of #2.south, font=\noexpand\ttfamily\noexpand\bfseries\noexpand\scriptsize, text=dsHiDraw] {\unexpanded{#3}};}%
   \fi
   \expandafter\g@addto@macro\expandafter\ds@edge@list\expandafter{\ds@cmd}%
+}
+
+% ============================================================================
+% 7. v0.2.0 Extensions: Bloom Filter, Union-Find (DSU), Skip List Tower
+% ============================================================================
+\def\ds@ext@at{(0,0)}\def\ds@ext@lbl{}\def\ds@ext@rank{}\def\ds@ext@lvls{3}
+\newif\ifds@ext@root
+\pgfkeys{
+  /ds/ext/.is family, /ds/ext,
+  at/.store in=\ds@ext@at,
+  label/.store in=\ds@ext@lbl,
+  rank/.store in=\ds@ext@rank,
+  levels/.store in=\ds@ext@lvls,
+  root/.is if=ds@ext@root, root/.default=true,
+}
+
+\NewDocumentCommand{\DSBloomFilter}{O{} m m}{%
+  \begingroup
+  \def\ds@ext@at{(0,0)}\def\ds@ext@lbl{Bloom Filter}%
+  \pgfkeys{/ds/ext, #1}%
+  \node[coordinate] (ds@bf@orig) at \ds@ext@at {};%
+  \foreach \b [count=\bi from 0] in {#3}{%
+    \ifnum\b=1\relax
+      \node[rectangle, draw=dsHiDraw, fill=dsHiFill, line width=1pt,
+        minimum width=0.68cm, minimum height=0.68cm, inner sep=0pt,
+        font=\ttfamily\bfseries\footnotesize, text=dsInk]
+        (#2@\bi) at ([xshift=\bi*0.68cm]ds@bf@orig) {1};%
+    \else
+      \node[rectangle, draw=dsDraw, fill=dsCellFill, line width=0.8pt,
+        minimum width=0.68cm, minimum height=0.68cm, inner sep=0pt,
+        font=\ttfamily\footnotesize, text=dsMuted]
+        (#2@\bi) at ([xshift=\bi*0.68cm]ds@bf@orig) {0};%
+    \fi
+    \node[below=1.5pt of #2@\bi, font=\ttfamily\tiny, text=dsMuted] {\bi};%
+  }%
+  \node[above=3pt of #2@0.north west, anchor=south west, font=\sffamily\bfseries\scriptsize, text=dsDraw] {\ds@ext@lbl};%
+  \endgroup
+}
+
+\NewDocumentCommand{\DSUFNode}{O{} m m}{%
+  \begingroup
+  \def\ds@ext@at{(0,0)}\def\ds@ext@rank{}\ds@ext@rootfalse
+  \pgfkeys{/ds/ext, #1}%
+  \ifds@ext@root
+    \node[circle, draw=dsHiDraw, fill=dsHiFill, double, double distance=1.2pt,
+      line width=1pt, minimum size=0.85cm, font=\ttfamily\bfseries\footnotesize, text=dsInk]
+      (#2) at \ds@ext@at {#3};%
+  \else
+    \node[circle, draw=dsDraw, fill=dsFill, line width=0.95pt,
+      minimum size=0.85cm, font=\ttfamily\bfseries\footnotesize, text=dsInk]
+      (#2) at \ds@ext@at {#3};%
+  \fi
+  \ifx\ds@ext@rank\@empty\else
+    \node[above right=-2pt of #2, font=\sffamily\tiny\bfseries, text=dsMuted] {r=\ds@ext@rank};%
+  \fi
+  \endgroup
+}
+
+\NewDocumentCommand{\DSUFParent}{O{} m m}{%
+  \edef\ds@cmd{\noexpand\draw[ds/idx,#1] (#2) -- (#3);}%
+  \expandafter\g@addto@macro\expandafter\ds@edge@list\expandafter{\ds@cmd}%
+}
+
+\NewDocumentCommand{\DSSkipTower}{O{} m m}{%
+  \begingroup
+  \def\ds@ext@at{(0,0)}\def\ds@ext@lvls{3}%
+  \pgfkeys{/ds/ext, #1}%
+  \node[coordinate] (ds@sk@orig) at \ds@ext@at {};%
+  \node[rectangle, draw=dsDraw, fill=dsFill, line width=0.95pt,
+    minimum width=0.9cm, minimum height=0.6cm, font=\ttfamily\bfseries\footnotesize, text=dsInk]
+    (#2@base) at (ds@sk@orig) {#3};%
+  \foreach \lv in {1,...,\ds@ext@lvls}{%
+    \node[rectangle, draw=dsDraw, fill=dsPtrCell, line width=0.8pt,
+      minimum width=0.9cm, minimum height=0.52cm, font=\ttfamily\tiny, text=dsMuted]
+      (#2@L\lv) at ([yshift=\lv*0.56cm]ds@sk@orig) {L\lv};%
+  }%
+  \endgroup
 }
 
 %</package>
