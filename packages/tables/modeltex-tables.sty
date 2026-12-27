@@ -5,10 +5,10 @@
 %% The original source files were:
 %%
 %% modeltex-tables.dtx  (with options: `package')
-%% Copyright (C) 2026 Geraldo Xexéo. LPPL 1.3c or later.
+%% Copyright (C) 2026 Geraldo Xex^^c3^^a9o. LPPL 1.3c or later.
 %% Generated file. Edit modeltex-tables.dtx instead.
 \NeedsTeXFormat{LaTeX2e}[2021-11-15]
-\ProvidesPackage{modeltex-tables}[2026/12/25 v0.4.0 Analysis tables and QFD over modeltex-table-basic]
+\ProvidesPackage{modeltex-tables}[2026/12/27 v0.5.0 Analysis tables, Visual SWOT/CRUD Boards, and QFD House of Quality]
 \RequirePackage{modeltex-table-basic}[2026/12/25]
 \RequirePackage{modeltex-basic}[2026/12/20]
 
@@ -55,9 +55,9 @@
         align=j,valign=t,col~width=\l_tmpa_dim,msg~module=modeltex-tables]
       \str_if_eq:nnTF {#1}{pt}
         {
-          \TableColumns{Forças,Fraquezas}
+          \TableColumns{For^^c3^^a7as,Fraquezas}
           \TableRow{{#2},{#3}}
-          \TableSectionRow{Oportunidades,Ameaças}
+          \TableSectionRow{Oportunidades,Amea^^c3^^a7as}
           \TableRow{{#4},{#5}}
         }
         {
@@ -192,6 +192,393 @@
     \group_end:
   }
 \ExplSyntaxOff
+
+\newif\ifmttbl@vmono
+\mttbl@vmonofalse
+\newcommand*\mttbl@setvcolors{%
+  \ifmttbl@vmono
+    \definecolor{MTQFDHead}{HTML}{E5E5E5}\definecolor{MTQFDRoof}{HTML}{F5F5F5}
+    \definecolor{MTQFDStroke}{HTML}{111111}\definecolor{MTQFDAccent}{HTML}{111111}
+    \definecolor{MTQFDPos}{HTML}{111111}\definecolor{MTQFDNeg}{HTML}{333333}
+    \definecolor{MTQFDScore}{HTML}{EAEAEA}\definecolor{MTQFDBenchA}{HTML}{111111}
+    \definecolor{MTQFDBenchB}{HTML}{555555}
+    \definecolor{MTCRUDHead}{HTML}{222222}\definecolor{MTCRUDZebra}{HTML}{F7F7F7}
+    \definecolor{MTCRUDC}{HTML}{E5E5E5}\definecolor{MTCRUDCTxt}{HTML}{111111}
+    \definecolor{MTCRUDR}{HTML}{F0F0F0}\definecolor{MTCRUDRTxt}{HTML}{111111}
+    \definecolor{MTCRUDU}{HTML}{DCDCDC}\definecolor{MTCRUDUTxt}{HTML}{111111}
+    \definecolor{MTCRUDD}{HTML}{CCCCCC}\definecolor{MTCRUDDTxt}{HTML}{111111}
+    \definecolor{MTSWOTS}{HTML}{222222}\definecolor{MTSWOTSBg}{HTML}{FAFAFA}
+    \definecolor{MTSWOTW}{HTML}{444444}\definecolor{MTSWOTWBg}{HTML}{F4F4F4}
+    \definecolor{MTSWOTO}{HTML}{333333}\definecolor{MTSWOTOBg}{HTML}{F8F8F8}
+    \definecolor{MTSWOTT}{HTML}{111111}\definecolor{MTSWOTTBg}{HTML}{F0F0F0}
+    \definecolor{MTSWOTAxis}{HTML}{E5E5E5}\definecolor{MTSWOTAxisTxt}{HTML}{111111}
+  \else
+    \definecolor{MTQFDHead}{HTML}{1E3A5F}\definecolor{MTQFDRoof}{HTML}{F1F5F9}
+    \definecolor{MTQFDStroke}{HTML}{334155}\definecolor{MTQFDAccent}{HTML}{0F766E}
+    \definecolor{MTQFDPos}{HTML}{15803D}\definecolor{MTQFDNeg}{HTML}{DC2626}
+    \definecolor{MTQFDScore}{HTML}{E0F2FE}\definecolor{MTQFDBenchA}{HTML}{1D4ED8}
+    \definecolor{MTQFDBenchB}{HTML}{D97706}
+    \definecolor{MTCRUDHead}{HTML}{1E293B}\definecolor{MTCRUDZebra}{HTML}{F8FAFC}
+    \definecolor{MTCRUDC}{HTML}{DCFCE7}\definecolor{MTCRUDCTxt}{HTML}{166534}
+    \definecolor{MTCRUDR}{HTML}{DBEAFE}\definecolor{MTCRUDRTxt}{HTML}{1E40AF}
+    \definecolor{MTCRUDU}{HTML}{FEF3C7}\definecolor{MTCRUDUTxt}{HTML}{92400E}
+    \definecolor{MTCRUDD}{HTML}{FEE2E2}\definecolor{MTCRUDDTxt}{HTML}{991B1B}
+    \definecolor{MTSWOTS}{HTML}{15803D}\definecolor{MTSWOTSBg}{HTML}{F0FDF4}
+    \definecolor{MTSWOTW}{HTML}{D97706}\definecolor{MTSWOTWBg}{HTML}{FFFBEB}
+    \definecolor{MTSWOTO}{HTML}{1D4ED8}\definecolor{MTSWOTOBg}{HTML}{EFF6FF}
+    \definecolor{MTSWOTT}{HTML}{B91C1C}\definecolor{MTSWOTTBg}{HTML}{FEF2F2}
+    \definecolor{MTSWOTAxis}{HTML}{E2E8F0}\definecolor{MTSWOTAxisTxt}{HTML}{1E293B}
+  \fi
+}
+
+\newlength\mtqfd@cw\newlength\mtqfd@rh\newlength\mtqfd@lw\newlength\mtqfd@iw\newlength\mtqfd@bw
+\newcount\mtqfd@ncols\newcount\mtqfd@nrows\newcount\mtqfd@extra
+\pgfkeys{
+  /mttbl/qfd/.is family, /mttbl/qfd,
+  monochrome/.is if=mttbl@vmono, monochrome/.default=true,
+  col width/.code={\setlength\mtqfd@cw{#1}},
+  row height/.code={\setlength\mtqfd@rh{#1}},
+  label width/.code={\setlength\mtqfd@lw{#1}},
+  bench width/.code={\setlength\mtqfd@bw{#1}},
+  imp/.store in=\mtqfd@imp,
+  label/.store in=\mtqfd@blbl,
+  series/.store in=\mtqfd@bser,
+}
+\newenvironment{qfdhouse}[1][]{%
+  \begingroup
+  \mttbl@vmonofalse
+  \setlength\mtqfd@cw{1.12cm}\setlength\mtqfd@rh{0.76cm}%
+  \setlength\mtqfd@lw{3.7cm}\setlength\mtqfd@iw{0.92cm}\setlength\mtqfd@bw{2.7cm}%
+  \mtqfd@ncols=0\mtqfd@nrows=0\mtqfd@extra=0%
+  \pgfkeys{/mttbl/qfd, #1}%
+  \mttbl@setvcolors
+  \begin{tikzpicture}[>=Stealth]
+}{%
+  % Bottom legend bar
+  \pgfmathsetmacro{\mtqfd@legy}{-\the\mtqfd@nrows*\mtqfd@rh - \the\mtqfd@extra*0.68cm - 0.55cm}%
+  \node[anchor=west, font=\sffamily\scriptsize, text=MTQFDStroke] at (0,\mtqfd@legy pt) {%
+    \textbf{Relationships:}\;
+    \tikz[baseline=-0.5ex]{\draw[MTQFDAccent,line width=0.9pt](0,0)circle(3.5pt);\fill[MTQFDAccent](0,0)circle(1.6pt);}\;Strong (9)\quad
+    \tikz[baseline=-0.5ex]{\draw[MTQFDStroke,line width=0.9pt](0,0)circle(3.2pt);}\;Medium (3)\quad
+    \tikz[baseline=-0.5ex]{\draw[MTQFDNeg,line width=0.9pt](-3pt,-2.2pt)--(3pt,-2.2pt)--(0,3.2pt)--cycle;}\;Weak (1)\qquad
+    \textbf{Roof:}\; \textcolor{MTQFDPos}{\textbf{++}}/\textcolor{MTQFDPos}{\textbf{+}} Positive,\; \textcolor{MTQFDNeg}{\textbf{--}}/\textcolor{MTQFDNeg}{\textbf{-}} Negative};%
+  \end{tikzpicture}\endgroup%
+}
+\newcommand{\QFDHows}[1]{%
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \mtqfd@ncols=0%
+  \foreach \h [count=\hi from 1] in {#1}{%
+    \global\mtqfd@ncols=\hi%
+    \pgfmathsetlengthmacro{\mtqfd@xl}{\mtqfd@xzero + (\hi-1)*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xr}{\mtqfd@xzero + \hi*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xc}{\mtqfd@xzero + (\hi-0.5)*\mtqfd@cw}%
+    \draw[MTQFDStroke, fill=MTQFDHead, line width=0.75pt] (\mtqfd@xl,0.62cm) rectangle (\mtqfd@xr,3.15cm);%
+    \node[rotate=90, anchor=west, font=\sffamily\scriptsize\bfseries, text=white] at (\mtqfd@xc, 0.78cm) {\h};%
+  }%
+  % Corner title over WHATs + Imp
+  \draw[MTQFDStroke, fill=MTQFDHead, line width=0.75pt] (0,0) rectangle (\mtqfd@lw, 3.15cm);%
+  \node[font=\sffamily\footnotesize\bfseries, text=white, align=center] at (0.5\mtqfd@lw, 1.58cm) {Customer\\Requirements\\(WHATs)};%
+  \draw[MTQFDStroke, fill=MTQFDHead!88!white, line width=0.75pt] (\mtqfd@lw,0) rectangle (\mtqfd@xzero, 3.15cm);%
+  \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=white] at (\dimexpr\mtqfd@lw+0.5\mtqfd@iw\relax, 1.58cm) {Importance};%
+  % Contiguous 45-degree triangular roof directly on y = 3.15cm
+  \pgfmathsetlengthmacro{\mtqfd@rx}{\mtqfd@xzero + \the\mtqfd@ncols*\mtqfd@cw}%
+  \pgfmathsetlengthmacro{\mtqfd@mx}{\mtqfd@xzero + 0.5*\the\mtqfd@ncols*\mtqfd@cw}%
+  \pgfmathsetlengthmacro{\mtqfd@ty}{3.15cm + 0.5*\the\mtqfd@ncols*\mtqfd@cw}%
+  \fill[MTQFDRoof] (\mtqfd@xzero,3.15cm) -- (\mtqfd@mx,\mtqfd@ty) -- (\mtqfd@rx,3.15cm) -- cycle;%
+  \foreach \k in {1,...,\the\numexpr\mtqfd@ncols-1\relax}{%
+    \pgfmathsetlengthmacro{\mtqfd@kx}{\mtqfd@xzero + \k*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@urx}{\mtqfd@xzero + 0.5*(\the\mtqfd@ncols+\k)*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@ury}{3.15cm + 0.5*(\the\mtqfd@ncols-\k)*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@ulx}{\mtqfd@xzero + 0.5*\k*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@uly}{3.15cm + 0.5*\k*\mtqfd@cw}%
+    \draw[MTQFDStroke!55, line width=0.6pt] (\mtqfd@kx,3.15cm) -- (\mtqfd@urx,\mtqfd@ury);%
+    \draw[MTQFDStroke!55, line width=0.6pt] (\mtqfd@kx,3.15cm) -- (\mtqfd@ulx,\mtqfd@uly);%
+  }%
+  \draw[MTQFDStroke, line width=0.95pt] (\mtqfd@xzero,3.15cm) -- (\mtqfd@mx,\mtqfd@ty) -- (\mtqfd@rx,3.15cm) -- cycle;%
+}
+\newcommand{\QFDImprove}[1]{%
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \foreach \d [count=\di from 1] in {#1}{%
+    \pgfmathsetlengthmacro{\mtqfd@xl}{\mtqfd@xzero + (\di-1)*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xr}{\mtqfd@xzero + \di*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xc}{\mtqfd@xzero + (\di-0.5)*\mtqfd@cw}%
+    \draw[MTQFDStroke, fill=MTQFDRoof, line width=0.7pt] (\mtqfd@xl,0) rectangle (\mtqfd@xr,0.62cm);%
+    \def\mtqfd@u{up}\def\mtqfd@dn{down}\def\mtqfd@tg{target}%
+    \edef\mtqfd@cur{\d}%
+    \ifx\mtqfd@cur\mtqfd@u
+      \node[font=\sffamily\small\bfseries, text=MTQFDPos] at (\mtqfd@xc,0.31cm) {$\uparrow$};%
+    \else\ifx\mtqfd@cur\mtqfd@dn
+      \node[font=\sffamily\small\bfseries, text=MTQFDNeg] at (\mtqfd@xc,0.31cm) {$\downarrow$};%
+    \else
+      \node[font=\sffamily\small\bfseries, text=MTQFDAccent] at (\mtqfd@xc,0.31cm) {$\circ$};%
+    \fi\fi
+  }%
+}
+\newcommand{\QFDRoofCell}[3]{%
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \pgfmathsetlengthmacro{\mtqfd@cx}{\mtqfd@xzero + 0.5*(#1+#2-1)*\mtqfd@cw}%
+  \pgfmathsetlengthmacro{\mtqfd@cy}{3.15cm + 0.5*(#2-#1)*\mtqfd@cw}%
+  \def\mtqfd@pp{++}\def\mtqfd@p{+}\def\mtqfd@m{-}\def\mtqfd@mm{--}\def\mtqfd@val{#3}%
+  \ifx\mtqfd@val\mtqfd@pp
+    \node[font=\sffamily\scriptsize\bfseries, text=MTQFDPos] at (\mtqfd@cx,\mtqfd@cy) {++};%
+  \else\ifx\mtqfd@val\mtqfd@p
+    \node[font=\sffamily\scriptsize\bfseries, text=MTQFDPos] at (\mtqfd@cx,\mtqfd@cy) {+};%
+  \else\ifx\mtqfd@val\mtqfd@mm
+    \node[font=\sffamily\scriptsize\bfseries, text=MTQFDNeg] at (\mtqfd@cx,\mtqfd@cy) {--};%
+  \else
+    \node[font=\sffamily\scriptsize\bfseries, text=MTQFDNeg] at (\mtqfd@cx,\mtqfd@cy) {#3};%
+  \fi\fi\fi
+}
+\newcommand{\QFDWhat}[3][]{%
+  \def\mtqfd@imp{5}%
+  \pgfkeys{/mttbl/qfd, #1}%
+  \global\advance\mtqfd@nrows by 1\relax
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \pgfmathsetlengthmacro{\mtqfd@yt}{-(\the\mtqfd@nrows-1)*\mtqfd@rh}%
+  \pgfmathsetlengthmacro{\mtqfd@yb}{-\the\mtqfd@nrows*\mtqfd@rh}%
+  \pgfmathsetlengthmacro{\mtqfd@ym}{-(\the\mtqfd@nrows-0.5)*\mtqfd@rh}%
+  \draw[MTQFDStroke, fill=white, line width=0.65pt] (0,\mtqfd@yb) rectangle (\mtqfd@lw,\mtqfd@yt);%
+  \node[anchor=west, font=\sffamily\scriptsize, text=MTQFDStroke] at (0.14cm,\mtqfd@ym) {#2};%
+  \draw[MTQFDStroke, fill=MTQFDRoof, line width=0.65pt] (\mtqfd@lw,\mtqfd@yb) rectangle (\mtqfd@xzero,\mtqfd@yt);%
+  \node[font=\sffamily\scriptsize\bfseries, text=MTQFDStroke] at (\dimexpr\mtqfd@lw+0.5\mtqfd@iw\relax,\mtqfd@ym) {\mtqfd@imp};%
+  \foreach \v [count=\vi from 1] in {#3}{%
+    \pgfmathsetlengthmacro{\mtqfd@xl}{\mtqfd@xzero + (\vi-1)*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xr}{\mtqfd@xzero + \vi*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xc}{\mtqfd@xzero + (\vi-0.5)*\mtqfd@cw}%
+    \draw[MTQFDStroke!75, fill=white, line width=0.6pt] (\mtqfd@xl,\mtqfd@yb) rectangle (\mtqfd@xr,\mtqfd@yt);%
+    \edef\mtqfd@cv{\v}%
+    \def\mtqfd@snine{9}\def\mtqfd@sthree{3}\def\mtqfd@sone{1}%
+    \ifx\mtqfd@cv\mtqfd@snine
+      \draw[MTQFDAccent, line width=1.0pt] (\mtqfd@xc,\mtqfd@ym) circle (4.3pt);%
+      \fill[MTQFDAccent] (\mtqfd@xc,\mtqfd@ym) circle (2.0pt);%
+    \else\ifx\mtqfd@cv\mtqfd@sthree
+      \draw[MTQFDStroke, line width=1.05pt] (\mtqfd@xc,\mtqfd@ym) circle (3.8pt);%
+    \else\ifx\mtqfd@cv\mtqfd@sone
+      \draw[MTQFDNeg, line width=0.95pt] (\mtqfd@xc,\mtqfd@ym) ++(-3.6pt,-2.6pt) -- ++(7.2pt,0) -- ++(-3.6pt,6.2pt) -- cycle;%
+    \fi\fi\fi
+  }%
+}
+\newcommand{\QFDBenchHeader}[1][Competitive (1--5)]{%
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \pgfmathsetlengthmacro{\mtqfd@bx}{\mtqfd@xzero + \the\mtqfd@ncols*\mtqfd@cw}%
+  \pgfmathsetlengthmacro{\mtqfd@bxr}{\mtqfd@bx + \mtqfd@bw}%
+  \pgfmathsetlengthmacro{\mtqfd@byb}{-\the\mtqfd@nrows*\mtqfd@rh}%
+  \draw[MTQFDStroke, fill=MTQFDHead, line width=0.75pt] (\mtqfd@bx,0.62cm) rectangle (\mtqfd@bxr,3.15cm);%
+  \node[font=\sffamily\scriptsize\bfseries, text=white, align=center] at (\dimexpr\mtqfd@bx+0.5\mtqfd@bw\relax,1.88cm) {#1};%
+  \draw[MTQFDStroke, fill=MTQFDRoof, line width=0.7pt] (\mtqfd@bx,0) rectangle (\mtqfd@bxr,0.62cm);%
+  \draw[MTQFDStroke, fill=white, line width=0.7pt] (\mtqfd@bx,\mtqfd@byb) rectangle (\mtqfd@bxr,0);%
+  \foreach \sc in {1,...,5}{%
+    \pgfmathsetlengthmacro{\mtqfd@sx}{\mtqfd@bx + (\sc-0.5)*0.2*\mtqfd@bw}%
+    \node[font=\sffamily\tiny\bfseries, text=MTQFDStroke] at (\mtqfd@sx,0.31cm) {\sc};%
+    \draw[MTQFDStroke!25, line width=0.45pt] (\mtqfd@sx,0) -- (\mtqfd@sx,\mtqfd@byb);%
+  }%
+  \foreach \r in {1,...,\the\mtqfd@nrows}{%
+    \pgfmathsetlengthmacro{\mtqfd@ry}{-\r*\mtqfd@rh}%
+    \draw[MTQFDStroke!35, line width=0.45pt] (\mtqfd@bx,\mtqfd@ry) -- (\mtqfd@bxr,\mtqfd@ry);%
+  }%
+}
+\newcommand{\QFDBenchmark}[2][]{%
+  \def\mtqfd@bser{A}%
+  \pgfkeys{/mttbl/qfd, #1}%
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \pgfmathsetlengthmacro{\mtqfd@bx}{\mtqfd@xzero + \the\mtqfd@ncols*\mtqfd@cw}%
+  \def\mtqfd@sa{A}%
+  \ifx\mtqfd@bser\mtqfd@sa
+    \def\mtqfd@bcol{MTQFDBenchA}\def\mtqfd@blsty{solid}%
+  \else
+    \def\mtqfd@bcol{MTQFDBenchB}\def\mtqfd@blsty{dashed}%
+  \fi
+  \foreach \val [count=\ri from 1] in {#2}{%
+    \pgfmathsetlengthmacro{\mtqfd@px}{\mtqfd@bx + (\val-0.5)*0.2*\mtqfd@bw}%
+    \pgfmathsetlengthmacro{\mtqfd@py}{-(\ri-0.5)*\mtqfd@rh}%
+    \coordinate (qfd-b-\mtqfd@bser-\ri) at (\mtqfd@px,\mtqfd@py);%
+    \ifnum\ri>1\relax
+      \draw[\mtqfd@bcol, \mtqfd@blsty, line width=1.1pt] (qfd-b-\mtqfd@bser-\the\numexpr\ri-1\relax) -- (qfd-b-\mtqfd@bser-\ri);%
+    \fi
+    \ifx\mtqfd@bser\mtqfd@sa
+      \fill[\mtqfd@bcol] (qfd-b-\mtqfd@bser-\ri) circle (2.6pt);%
+    \else
+      \fill[\mtqfd@bcol] ($(qfd-b-\mtqfd@bser-\ri)+(-2.2pt,-2.2pt)$) rectangle ($(qfd-b-\mtqfd@bser-\ri)+(2.2pt,2.2pt)$);%
+    \fi
+  }%
+}
+\newcommand{\QFDBottomRow}[3][white]{%
+  \global\advance\mtqfd@extra by 1\relax
+  \def\mtqfd@xzero{\dimexpr\mtqfd@lw+\mtqfd@iw\relax}%
+  \pgfmathsetlengthmacro{\mtqfd@yt}{-\the\mtqfd@nrows*\mtqfd@rh - (\the\mtqfd@extra-1)*0.68cm}%
+  \pgfmathsetlengthmacro{\mtqfd@yb}{-\the\mtqfd@nrows*\mtqfd@rh - \the\mtqfd@extra*0.68cm}%
+  \pgfmathsetlengthmacro{\mtqfd@ym}{0.5*\mtqfd@yt + 0.5*\mtqfd@yb}%
+  \draw[MTQFDStroke, fill=#1, line width=0.7pt] (0,\mtqfd@yb) rectangle (\mtqfd@xzero,\mtqfd@yt);%
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=MTQFDStroke] at (0.14cm,\mtqfd@ym) {#2};%
+  \foreach \v [count=\vi from 1] in {#3}{%
+    \pgfmathsetlengthmacro{\mtqfd@xl}{\mtqfd@xzero + (\vi-1)*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xr}{\mtqfd@xzero + \vi*\mtqfd@cw}%
+    \pgfmathsetlengthmacro{\mtqfd@xc}{\mtqfd@xzero + (\vi-0.5)*\mtqfd@cw}%
+    \draw[MTQFDStroke, fill=#1, line width=0.7pt] (\mtqfd@xl,\mtqfd@yb) rectangle (\mtqfd@xr,\mtqfd@yt);%
+    \node[font=\sffamily\scriptsize\bfseries, text=MTQFDStroke] at (\mtqfd@xc,\mtqfd@ym) {\v};%
+  }%
+}
+
+\newlength\mtcrud@cw\newlength\mtcrud@rh\newlength\mtcrud@lw
+\newcount\mtcrud@ncols\newcount\mtcrud@nrows
+\pgfkeys{
+  /mttbl/crud/.is family, /mttbl/crud,
+  monochrome/.is if=mttbl@vmono, monochrome/.default=true,
+  col width/.code={\setlength\mtcrud@cw{#1}},
+  row height/.code={\setlength\mtcrud@rh{#1}},
+  label width/.code={\setlength\mtcrud@lw{#1}},
+  corner/.store in=\mtcrud@corner,
+}
+\newcommand*\mtcrud@badge[1]{%
+  \def\mtcrud@c{C}\def\mtcrud@r{R}\def\mtcrud@u{U}\def\mtcrud@d{D}\def\mtcrud@ch{#1}%
+  \ifx\mtcrud@ch\mtcrud@c
+    \tikz[baseline=-0.6ex]{\node[rounded corners=2pt,fill=MTCRUDC,draw=MTCRUDCTxt!60,text=MTCRUDCTxt,font=\sffamily\scriptsize\bfseries,minimum width=4.4mm,minimum height=4.4mm,inner sep=1pt]{C};}%
+  \else\ifx\mtcrud@ch\mtcrud@r
+    \tikz[baseline=-0.6ex]{\node[rounded corners=2pt,fill=MTCRUDR,draw=MTCRUDRTxt!60,text=MTCRUDRTxt,font=\sffamily\scriptsize\bfseries,minimum width=4.4mm,minimum height=4.4mm,inner sep=1pt]{R};}%
+  \else\ifx\mtcrud@ch\mtcrud@u
+    \tikz[baseline=-0.6ex]{\node[rounded corners=2pt,fill=MTCRUDU,draw=MTCRUDUTxt!60,text=MTCRUDUTxt,font=\sffamily\scriptsize\bfseries,minimum width=4.4mm,minimum height=4.4mm,inner sep=1pt]{U};}%
+  \else\ifx\mtcrud@ch\mtcrud@d
+    \tikz[baseline=-0.6ex]{\node[rounded corners=2pt,fill=MTCRUDD,draw=MTCRUDDTxt!60,text=MTCRUDDTxt,font=\sffamily\scriptsize\bfseries,minimum width=4.4mm,minimum height=4.4mm,inner sep=1pt]{D};}%
+  \fi\fi\fi\fi
+}
+\newcommand*\mtcrud@renderstr[1]{\mtcrud@scan#1\relax}
+\def\mtcrud@scan#1{%
+  \ifx#1\relax\else
+    \mtcrud@badge{#1}\hspace{1.2pt}%
+    \expandafter\mtcrud@scan
+  \fi
+}
+\newenvironment{crudboard}[1][]{%
+  \begingroup
+  \mttbl@vmonofalse
+  \setlength\mtcrud@cw{2.05cm}\setlength\mtcrud@rh{0.78cm}\setlength\mtcrud@lw{4.2cm}%
+  \def\mtcrud@corner{Business Process / Use Case}%
+  \mtcrud@ncols=0\mtcrud@nrows=0%
+  \pgfkeys{/mttbl/crud, #1}%
+  \mttbl@setvcolors
+  \begin{tikzpicture}
+}{%
+  \pgfmathsetlengthmacro{\mtcrud@ly}{-\the\mtcrud@nrows*\mtcrud@rh - 0.55cm}%
+  \node[anchor=west, font=\sffamily\scriptsize, text=MTQFDStroke] at (0,\mtcrud@ly) {%
+    \mtcrud@badge{C}\;Create\quad \mtcrud@badge{R}\;Read\quad \mtcrud@badge{U}\;Update\quad \mtcrud@badge{D}\;Delete};%
+  \end{tikzpicture}\endgroup%
+}
+\newcommand{\CRUDEntities}[1]{%
+  \mtcrud@ncols=0%
+  \draw[MTCRUDHead, fill=MTCRUDHead, line width=0.8pt] (0,0) rectangle (\mtcrud@lw,0.82cm);%
+  \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=white] at (0.16cm,0.41cm) {\mtcrud@corner};%
+  \foreach \e [count=\ei from 1] in {#1}{%
+    \global\mtcrud@ncols=\ei%
+    \pgfmathsetlengthmacro{\mtcrud@xl}{\mtcrud@lw + (\ei-1)*\mtcrud@cw}%
+    \pgfmathsetlengthmacro{\mtcrud@xr}{\mtcrud@lw + \ei*\mtcrud@cw}%
+    \pgfmathsetlengthmacro{\mtcrud@xc}{\mtcrud@lw + (\ei-0.5)*\mtcrud@cw}%
+    \draw[MTCRUDHead, fill=MTCRUDHead, line width=0.8pt] (\mtcrud@xl,0) rectangle (\mtcrud@xr,0.82cm);%
+    \node[font=\sffamily\scriptsize\bfseries, text=white] at (\mtcrud@xc,0.41cm) {\e};%
+  }%
+}
+\newcommand{\CRUDGroup}[3]{%
+  \pgfmathsetlengthmacro{\mtcrud@xl}{\mtcrud@lw + (#1-1)*\mtcrud@cw}%
+  \pgfmathsetlengthmacro{\mtcrud@xr}{\mtcrud@lw + #2*\mtcrud@cw}%
+  \pgfmathsetlengthmacro{\mtcrud@xc}{0.5*\mtcrud@xl + 0.5*\mtcrud@xr}%
+  \draw[MTCRUDHead, fill=MTCRUDHead!80!white, line width=0.75pt] (\mtcrud@xl,0.82cm) rectangle (\mtcrud@xr,1.38cm);%
+  \node[font=\sffamily\scriptsize\bfseries, text=white] at (\mtcrud@xc,1.10cm) {#3};%
+}
+\newcommand{\CRUDRow}[2]{%
+  \global\advance\mtcrud@nrows by 1\relax
+  \pgfmathsetlengthmacro{\mtcrud@yt}{-(\the\mtcrud@nrows-1)*\mtcrud@rh}%
+  \pgfmathsetlengthmacro{\mtcrud@yb}{-\the\mtcrud@nrows*\mtcrud@rh}%
+  \pgfmathsetlengthmacro{\mtcrud@ym}{-(\the\mtcrud@nrows-0.5)*\mtcrud@rh}%
+  \ifodd\mtcrud@nrows\def\mtcrud@bg{white}\else\def\mtcrud@bg{MTCRUDZebra}\fi
+  \draw[MTQFDStroke!55, fill=\mtcrud@bg, line width=0.65pt] (0,\mtcrud@yb) rectangle (\mtcrud@lw,\mtcrud@yt);%
+  \node[anchor=west, font=\sffamily\scriptsize, text=MTQFDStroke] at (0.16cm,\mtcrud@ym) {#1};%
+  \foreach \c [count=\ci from 1] in {#2}{%
+    \pgfmathsetlengthmacro{\mtcrud@xl}{\mtcrud@lw + (\ci-1)*\mtcrud@cw}%
+    \pgfmathsetlengthmacro{\mtcrud@xr}{\mtcrud@lw + \ci*\mtcrud@cw}%
+    \pgfmathsetlengthmacro{\mtcrud@xc}{\mtcrud@lw + (\ci-0.5)*\mtcrud@cw}%
+    \draw[MTQFDStroke!55, fill=\mtcrud@bg, line width=0.65pt] (\mtcrud@xl,\mtcrud@yb) rectangle (\mtcrud@xr,\mtcrud@yt);%
+    \edef\mtcrud@val{\c}%
+    \ifx\mtcrud@val\@empty\else
+      \node[inner sep=1pt] at (\mtcrud@xc,\mtcrud@ym) {\expandafter\mtcrud@renderstr\expandafter{\mtcrud@val}};%
+    \fi
+  }%
+}
+
+\newlength\mtswot@w\newlength\mtswot@h
+\pgfkeys{
+  /mttbl/swot/.is family, /mttbl/swot,
+  monochrome/.is if=mttbl@vmono, monochrome/.default=true,
+  width/.code={\setlength\mtswot@w{#1}},
+  height/.code={\setlength\mtswot@h{#1}},
+  helpful/.store in=\mtswot@help,
+  harmful/.store in=\mtswot@harm,
+  internal/.store in=\mtswot@int,
+  external/.store in=\mtswot@ext,
+}
+\newenvironment{swotboard}[1][]{%
+  \begingroup
+  \mttbl@vmonofalse
+  \setlength\mtswot@w{6.3cm}\setlength\mtswot@h{3.7cm}%
+  \def\mtswot@help{HELPFUL (Achieving Objectives)}%
+  \def\mtswot@harm{HARMFUL (Obstacle to Objectives)}%
+  \def\mtswot@int{INTERNAL}%
+  \def\mtswot@ext{EXTERNAL}%
+  \pgfkeys{/mttbl/swot, #1}%
+  \mttbl@setvcolors
+  \begin{tikzpicture}
+    \pgfmathsetlengthmacro{\mtswot@gap}{0.26cm}%
+    \pgfmathsetlengthmacro{\mtswot@ax}{0.68cm}%
+    % Top Helpful / Harmful banners
+    \draw[MTQFDStroke!40, fill=MTSWOTAxis, rounded corners=3pt, line width=0.6pt]
+      (\mtswot@ax, \mtswot@h + \mtswot@gap + 0.14cm) rectangle (\mtswot@ax + \mtswot@w, \mtswot@h + \mtswot@gap + 0.72cm);%
+    \node[font=\sffamily\scriptsize\bfseries, text=MTSWOTAxisTxt]
+      at (\mtswot@ax + 0.5\mtswot@w, \mtswot@h + \mtswot@gap + 0.43cm) {\mtswot@help};%
+    \draw[MTQFDStroke!40, fill=MTSWOTAxis, rounded corners=3pt, line width=0.6pt]
+      (\mtswot@ax + \mtswot@w + \mtswot@gap, \mtswot@h + \mtswot@gap + 0.14cm) rectangle (\mtswot@ax + 2\mtswot@w + \mtswot@gap, \mtswot@h + \mtswot@gap + 0.72cm);%
+    \node[font=\sffamily\scriptsize\bfseries, text=MTSWOTAxisTxt]
+      at (\mtswot@ax + 1.5\mtswot@w + \mtswot@gap, \mtswot@h + \mtswot@gap + 0.43cm) {\mtswot@harm};%
+    % Left Internal / External rotated banners
+    \draw[MTQFDStroke!40, fill=MTSWOTAxis, rounded corners=3pt, line width=0.6pt]
+      (0, \mtswot@gap) rectangle (0.54cm, \mtswot@h + \mtswot@gap);%
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=MTSWOTAxisTxt]
+      at (0.27cm, 0.5\mtswot@h + \mtswot@gap) {\mtswot@int};%
+    \draw[MTQFDStroke!40, fill=MTSWOTAxis, rounded corners=3pt, line width=0.6pt]
+      (0, -\mtswot@h) rectangle (0.54cm, 0);%
+    \node[rotate=90, font=\sffamily\scriptsize\bfseries, text=MTSWOTAxisTxt]
+      at (0.27cm, -0.5\mtswot@h) {\mtswot@ext};%
+}{%
+  \end{tikzpicture}\endgroup%
+}
+\newcommand{\SWOTQuadrant}[3]{% #1=S|W|O|T, #2=Title, #3=Bullet body
+  \pgfmathsetlengthmacro{\mtswot@gap}{0.26cm}%
+  \pgfmathsetlengthmacro{\mtswot@ax}{0.68cm}%
+  \def\mtswot@kS{S}\def\mtswot@kW{W}\def\mtswot@kO{O}\def\mtswot@k{#1}%
+  \ifx\mtswot@k\mtswot@kS
+    \pgfmathsetlengthmacro{\mtswot@x}{\mtswot@ax}\pgfmathsetlengthmacro{\mtswot@y}{\mtswot@gap}%
+    \def\mtswot@col{MTSWOTS}\def\mtswot@bg{MTSWOTSBg}%
+  \else\ifx\mtswot@k\mtswot@kW
+    \pgfmathsetlengthmacro{\mtswot@x}{\mtswot@ax + \mtswot@w + \mtswot@gap}\pgfmathsetlengthmacro{\mtswot@y}{\mtswot@gap}%
+    \def\mtswot@col{MTSWOTW}\def\mtswot@bg{MTSWOTWBg}%
+  \else\ifx\mtswot@k\mtswot@kO
+    \pgfmathsetlengthmacro{\mtswot@x}{\mtswot@ax}\pgfmathsetlengthmacro{\mtswot@y}{-\mtswot@h}%
+    \def\mtswot@col{MTSWOTO}\def\mtswot@bg{MTSWOTOBg}%
+  \else
+    \pgfmathsetlengthmacro{\mtswot@x}{\mtswot@ax + \mtswot@w + \mtswot@gap}\pgfmathsetlengthmacro{\mtswot@y}{-\mtswot@h}%
+    \def\mtswot@col{MTSWOTT}\def\mtswot@bg{MTSWOTTBg}%
+  \fi\fi\fi
+  \draw[\mtswot@col, fill=\mtswot@bg, rounded corners=5pt, line width=1.1pt]
+    (\mtswot@x,\mtswot@y) rectangle (\mtswot@x+\mtswot@w,\mtswot@y+\mtswot@h);%
+  \fill[\mtswot@col, rounded corners=4pt]
+    (\mtswot@x,\mtswot@y+\mtswot@h-0.78cm) rectangle (\mtswot@x+\mtswot@w,\mtswot@y+\mtswot@h);%
+  \fill[\mtswot@col]
+    (\mtswot@x,\mtswot@y+\mtswot@h-0.78cm) rectangle (\mtswot@x+\mtswot@w,\mtswot@y+\mtswot@h-0.55cm);%
+  \node[circle, fill=white, text=\mtswot@col, font=\sffamily\small\bfseries, minimum size=0.52cm, inner sep=0pt]
+    at (\mtswot@x+0.44cm,\mtswot@y+\mtswot@h-0.39cm) {#1};%
+  \node[anchor=west, font=\sffamily\small\bfseries, text=white]
+    at (\mtswot@x+0.82cm,\mtswot@y+\mtswot@h-0.39cm) {#2};%
+  \node[anchor=north west, text width=\dimexpr\mtswot@w-0.45cm\relax, align=left,
+    font=\sffamily\scriptsize, text=MTQFDStroke]
+    at (\mtswot@x+0.20cm,\mtswot@y+\mtswot@h-0.92cm) {#3};%
+}
 \endinput
 %%
 %% End of file `modeltex-tables.sty'.
