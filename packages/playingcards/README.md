@@ -1,6 +1,16 @@
-# ModelTeX-playingcards
+<p align="center"><img src="logo.svg" alt="ModelTeX-playingcards logo" width="440"></p>
 
-`modeltex-playingcards` is a LaTeX package for typesetting playing card diagrams, hands, layouts, and spreads (French, Spanish, Tarot, Hanafuda, and custom decks) conforming to OMG Diagram Definition (DD) 1.1 on top of `modeltex-base`.
+# ModelTeX-playingcards (v0.2.0)
+
+`modeltex-playingcards` is a literate LaTeX/TikZ package for typesetting playing cards, hands, tableaus, draw piles, and card-play flows across traditional and tabletop card families on top of `modeltex-base` (OMG Diagram Definition 1.1).
+
+## Supported Card Families
+
+- **French Deck:** Standard 2-color and tournament 4-color suits ($\spadesuit$, $\heartsuit$, $\diamondsuit$, $\clubsuit$) with exact mirrored corner indices.
+- **Spanish Deck (*Baraja Española*):** *Oros*, *Copas*, *Espadas*, and *Bastos* with traditional *pintas* inner border breaks and mirrored corner numerals.
+- **Full Tarot:** Bespoke clean-room vector emblems for all **22 Major Arcana (`0`–`XXI` / `0`–`21`)**, all **56 Minor Arcana** (Wands, Cups, Swords, Pentacles), and **French Tarot trumps**.
+- **Hanafuda:** Representative floral months across *Bright*, *Animal*, *Ribbon*, and *Chaff* tiers.
+- **Custom Game Cards:** Header, cost badge, `modeltex-base` `DG::Image` (`image=`) artwork frame, rules body, footer stats, and strict `[monochrome]` print output.
 
 ## Documentation & Files
 
@@ -8,13 +18,14 @@
 - [Quick Reference (PDF)](docs/quickref.pdf)
 - [Web Documentation (EN)](docs/index.html)
 - [Web Documentation (PT-BR)](docs/pt/index.html)
+- [Standalone Examples](examples/README.md)
 
 ## Build Commands
 
-To extract and compile documentation and tests:
-
 ```powershell
 latex modeltex-playingcards.ins
+pdflatex modeltex-playingcards-tests.tex
+lualatex modeltex-playingcards-tests.tex
 pdflatex modeltex-playingcards.dtx
 pdflatex modeltex-playingcards.dtx
 pdflatex modeltex-playingcards-quickref.tex
@@ -24,7 +35,7 @@ pdflatex modeltex-playingcards-quickref.tex
 
 **Geraldo Xexéo**  
 Programa de Engenharia de Sistemas e Computação, COPPE  
-Universidade Federal do Rio de Janeiro (UFRJ)  
+Universidade Federal do Rio de Janeiro
 
 ## License
 
