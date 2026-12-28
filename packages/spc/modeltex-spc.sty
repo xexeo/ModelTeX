@@ -1,0 +1,730 @@
+%%
+%% This is file `modeltex-spc.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-spc.dtx  (with options: `package')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-spc.sty.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-spc.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-spc}[2026/12/28 v0.1.0 Statistical Process Control and Pareto Charts over modeltex-charts]
+\RequirePackage{modeltex-charts}[2026/12/28]
+\RequirePackage{xparse}
+
+\definecolor{spc@teal}{HTML}{0D9488}
+\definecolor{spc@tealdark}{HTML}{0F766E}
+\definecolor{spc@teallight}{HTML}{CCFBF1}
+\definecolor{spc@slate}{HTML}{64748B}
+\definecolor{spc@red}{HTML}{DC2626}
+\definecolor{spc@amber}{HTML}{D97706}
+\definecolor{spc@navy}{HTML}{1B2540}
+\definecolor{spc@zoneC}{HTML}{ECFDF5}
+\definecolor{spc@zoneB}{HTML}{FEF3C7}
+\definecolor{spc@zoneA}{HTML}{FEE2E2}
+
+\newif\ifspc@mono\spc@monofalse
+\newif\ifspc@zones\spc@zonesfalse
+\newif\ifspc@rules\spc@rulestrue
+\newif\ifspc@plbl\spc@plblfalse
+\newif\ifspc@dlbl\spc@dlbltrue
+\newif\ifspc@normal\spc@normalfalse
+\def\spc@ptitle{}\def\spc@pw{7.0cm}\def\spc@ph{4.0cm}\def\spc@pscale{1}
+\def\spc@pylbl{Count}\def\spc@prlbl{Cum. \%}\def\spc@pthresh{80}
+\def\spc@psort{desc}\def\spc@pymax{}
+\pgfkeys{/spc/pareto/.cd,
+  monochrome/.code={\spc@monotrue},
+  title/.store in=\spc@ptitle,
+  width/.store in=\spc@pw,
+  height/.store in=\spc@ph,
+  scale/.store in=\spc@pscale,
+  ylabel/.store in=\spc@pylbl,
+  rlabel/.store in=\spc@prlbl,
+  threshold/.store in=\spc@pthresh,
+  sort/.store in=\spc@psort,
+  ymax/.store in=\spc@pymax,
+  percent labels/.code={\spc@plbltrue},
+  direct labels/.code={\spc@dlbltrue},
+  no direct labels/.code={\spc@dlblfalse}}
+
+\ExplSyntaxOn
+\seq_new:N \l__spc_lbls_seq
+\seq_new:N \l__spc_vals_seq
+\seq_new:N \l__spc_order_seq
+\seq_new:N \l__spc_tmp_seq
+\int_new:N \l__spc_n_int
+\fp_new:N \l__spc_tot_fp
+\fp_new:N \l__spc_ymax_fp
+\fp_new:N \l__spc_cum_fp
+\fp_new:N \l__spc_prevcum_fp
+\fp_new:N \l__spc_cw_fp
+\fp_new:N \l__spc_ch_fp
+
+\cs_new:Npn \spc_fmt_num:n #1
+  {
+    \fp_compare:nNnTF { round(#1,0) } = { round(#1,2) }
+      { \fp_eval:n { round(#1,0) } }
+      { \fp_eval:n { round(#1,1) } }
+  }
+
+\cs_new_protected:Npn \spc_pareto_chart:nnn #1#2#3
+  {
+    \group_begin:
+      \spc@monofalse\spc@plblfalse\spc@dlbltrue
+      \def\spc@ptitle{}\def\spc@pw{7.0cm}\def\spc@ph{4.0cm}\def\spc@pscale{1}%
+      \def\spc@pylbl{Count}\def\spc@prlbl{Cum.~\%}\def\spc@pthresh{80}%
+      \def\spc@psort{desc}\def\spc@pymax{}%
+      \pgfqkeys{/spc/pareto}{#1}
+      \seq_clear:N \l__spc_lbls_seq
+      \seq_clear:N \l__spc_vals_seq
+      \fp_zero:N \l__spc_tot_fp
+      \seq_set_from_clist:Nn \l__spc_tmp_seq {#3}
+      \seq_map_inline:Nn \l__spc_tmp_seq
+        {
+          \seq_set_split:Nnn \l_tmpa_seq { / } {##1}
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {1} } }
+          \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {2} } }
+          \seq_put_right:NV \l__spc_lbls_seq \l_tmpa_tl
+          \seq_put_right:NV \l__spc_vals_seq \l_tmpb_tl
+          \fp_add:Nn \l__spc_tot_fp { \l_tmpb_tl }
+        }
+      \int_set:Nn \l__spc_n_int { \seq_count:N \l__spc_lbls_seq }
+      % Build index sequence 1..N and stably sort descending via l3seq mergesort
+      \seq_clear:N \l__spc_order_seq
+      \int_step_inline:nnn {1} {\l__spc_n_int}
+        { \seq_put_right:Nn \l__spc_order_seq {##1} }
+      \exp_args:NV \str_if_eq:nnT \spc@psort {desc}
+        {
+          \seq_sort:Nn \l__spc_order_seq
+            {
+              \fp_compare:nNnTF
+                { \seq_item:Nn \l__spc_vals_seq {##1} } <
+                { \seq_item:Nn \l__spc_vals_seq {##2} }
+                { \sort_return_swapped: }
+                { \sort_return_same: }
+            }
+        }
+      \tl_if_empty:NTF \spc@pymax
+        { \fp_set:Nn \l__spc_ymax_fp { max(1, \l__spc_tot_fp) } }
+        { \fp_set:Nn \l__spc_ymax_fp { max(1, \spc@pymax) } }
+      \fp_set:Nn \l__spc_cw_fp { \dim_to_fp:n {\spc@pw} / 28.452743 }
+      \fp_set:Nn \l__spc_ch_fp { \dim_to_fp:n {\spc@ph} / 28.452743 }
+      \begin{tikzpicture}[scale=\spc@pscale, transform~shape]
+        \edef\spc@cwcm{\fp_use:N \l__spc_cw_fp}
+        \edef\spc@chcm{\fp_use:N \l__spc_ch_fp}
+        \edef\spc@inkc{\ifspc@mono black\else spc@navy\fi}
+        \edef\spc@grdc{\ifspc@mono black!15\else ch@grid\fi}
+        \edef\spc@vitc{\ifspc@mono black!82\else spc@teal\fi}
+        \edef\spc@trvc{\ifspc@mono black!28\else spc@slate!55\fi}
+        \edef\spc@cumc{\ifspc@mono black\else ch@fewd2\fi}
+        \edef\spc@thrc{\ifspc@mono black\else spc@red\fi}
+        \fill[white] (0,0) rectangle (\spc@cwcm,\spc@chcm);
+        % Horizontal gridlines & dual left/right ticks (0%, 25%, 50%, 75%, 100%)
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__spc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 4 * \l__spc_ymax_fp }
+            \edef\spc@gy{\fp_use:N \l_tmpa_fp}
+            \edef\spc@yl{\spc_fmt_num:n {\fp_use:N \l_tmpb_fp}}
+            \edef\spc@rl{\int_eval:n{##1 * 25}\%}
+            \ifnum##1>0\relax\draw[\spc@grdc,line~width=0.45pt] (0,\spc@gy) -- (\spc@cwcm,\spc@gy);\fi
+            \draw[\spc@inkc,line~width=0.5pt] (0,\spc@gy) -- (-0.08,\spc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.5pt] at (-0.10,\spc@gy) {\spc@yl};
+            \draw[\spc@inkc,line~width=0.5pt] (\spc@cwcm,\spc@gy) -- (\spc@cwcm+0.08,\spc@gy);
+            \node[anchor=west,font=\sffamily\tiny,text=\spc@cumc,inner~sep=1.5pt] at (\spc@cwcm+0.10,\spc@gy) {\spc@rl};
+          }
+        % 80% Vital-Few horizontal cutoff
+        \fp_set:Nn \l_tmpa_fp { (\spc@pthresh / 100) * \l__spc_ch_fp }
+        \edef\spc@thy{\fp_use:N \l_tmpa_fp}
+        \draw[\spc@thrc,dashed,line~width=0.8pt] (0,\spc@thy) -- (\spc@cwcm,\spc@thy);
+        \node[anchor=south~east,font=\sffamily\bfseries\tiny,text=\spc@thrc,inner~sep=1.2pt]
+          at (\spc@cwcm-0.06,\spc@thy) {\spc@pthresh\%};
+        % Draw bars + build cumulative curve points
+        \fp_set:Nn \l_tmpc_fp { min(0.68, 0.56 * \l__spc_cw_fp / max(1,\l__spc_n_int)) }
+        \tl_clear:N \l_tmpa_tl % polyline
+        \fp_zero:N \l__spc_cum_fp
+        \int_step_inline:nnn {1} {\l__spc_n_int}
+          {
+            \int_set:Nn \l_tmpa_int { \seq_item:Nn \l__spc_order_seq {##1} }
+            \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l__spc_lbls_seq {\l_tmpa_int} }
+            \tl_set:Nx \l_tmpc_tl { \seq_item:Nn \l__spc_vals_seq {\l_tmpa_int} }
+            \fp_set:Nn \l__spc_prevcum_fp { \l__spc_cum_fp }
+            \fp_add:Nn \l__spc_cum_fp { 100 * (\l_tmpc_tl) / max(1, \l__spc_tot_fp) }
+            \fp_set:Nn \l_tmpd_fp { (##1 - 0.5) * \l__spc_cw_fp / max(1,\l__spc_n_int) }
+            \fp_set:Nn \l_tmpa_fp { (\l_tmpc_tl) / \l__spc_ymax_fp * \l__spc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { \l__spc_cum_fp / 100 * \l__spc_ch_fp }
+            \edef\spc@bx{\fp_use:N \l_tmpd_fp}
+            \edef\spc@bh{\fp_use:N \l_tmpa_fp}
+            \edef\spc@bwcm{\fp_use:N \l_tmpc_fp}
+            \edef\spc@cy{\fp_use:N \l_tmpb_fp}
+            \fp_compare:nNnTF { \l__spc_prevcum_fp } < { \spc@pthresh }
+              { \edef\spc@bc{\spc@vitc} }
+              { \edef\spc@bc{\spc@trvc} }
+            \fill[\spc@bc] ({\spc@bx-0.5*\spc@bwcm},0) rectangle ({\spc@bx+0.5*\spc@bwcm},\spc@bh);
+            \ifspc@mono\draw[black,line~width=0.55pt] ({\spc@bx-0.5*\spc@bwcm},0) rectangle ({\spc@bx+0.5*\spc@bwcm},\spc@bh);\fi
+            \ifspc@dlbl
+              \node[anchor=south,font=\sffamily\bfseries\tiny,text=\spc@inkc,inner~sep=1.2pt] at (\spc@bx,\spc@bh) {\l_tmpc_tl};
+            \fi
+            \ifnum\l__spc_n_int>5\relax
+              \node[anchor=east,rotate=26,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.5pt] at (\spc@bx,-0.12) {\l_tmpb_tl};
+            \else
+              \node[anchor=north,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.5pt] at (\spc@bx,-0.10) {\l_tmpb_tl};
+            \fi
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\spc@bx,\spc@cy) }
+          }
+        % Cumulative polyline + markers
+        \use:x { \exp_not:N \draw[\spc@cumc,line~width=1.35pt,line~join=round] \l_tmpa_tl; }
+        \fp_zero:N \l__spc_cum_fp
+        \int_step_inline:nnn {1} {\l__spc_n_int}
+          {
+            \int_set:Nn \l_tmpa_int { \seq_item:Nn \l__spc_order_seq {##1} }
+            \tl_set:Nx \l_tmpc_tl { \seq_item:Nn \l__spc_vals_seq {\l_tmpa_int} }
+            \fp_add:Nn \l__spc_cum_fp { 100 * (\l_tmpc_tl) / max(1, \l__spc_tot_fp) }
+            \fp_set:Nn \l_tmpd_fp { (##1 - 0.5) * \l__spc_cw_fp / max(1,\l__spc_n_int) }
+            \fp_set:Nn \l_tmpb_fp { \l__spc_cum_fp / 100 * \l__spc_ch_fp }
+            \edef\spc@bx{\fp_use:N \l_tmpd_fp}
+            \edef\spc@cy{\fp_use:N \l_tmpb_fp}
+            \fill[\spc@cumc,draw=white,line~width=0.55pt] (\spc@bx,\spc@cy) circle (2.2pt);
+            \ifspc@plbl
+              \int_compare:nNnTF {##1} = {1}
+                {
+                  \node[anchor=south~west,font=\sffamily\bfseries\tiny,text=\spc@cumc,fill=white,fill~opacity=0.88,text~opacity=1,inner~sep=0.8pt]
+                    at (\spc@bx+0.06,\spc@cy+0.12) {\int_eval:n{\fp_to_int:n{round(\l__spc_cum_fp,0)}}\%};
+                }
+                {
+                  \node[anchor=south,font=\sffamily\bfseries\tiny,text=\spc@cumc,fill=white,fill~opacity=0.85,text~opacity=1,inner~sep=0.8pt]
+                    at (\spc@bx,\spc@cy+0.11) {\int_eval:n{\fp_to_int:n{round(\l__spc_cum_fp,0)}}\%};
+                }
+            \fi
+          }
+        % Frame axes & axis titles
+        \draw[\spc@inkc,line~width=0.8pt] (0,\spc@chcm) -- (0,0) -- (\spc@cwcm,0) -- (\spc@cwcm,\spc@chcm);
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\spc@inkc] at (-0.65,0.5*\spc@chcm) {\spc@pylbl};
+        \node[anchor=north,rotate=90,font=\sffamily\bfseries\tiny,text=\spc@cumc] at (\spc@cwcm+0.78,0.5*\spc@chcm) {\spc@prlbl};
+        \ifx\spc@ptitle\@empty\else
+          \edef\spc@tbg{\ifspc@mono white\else spc@teallight\fi}
+          \edef\spc@tbd{\ifspc@mono black\else spc@teal!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\spc@inkc,
+            fill=\spc@tbg,draw=\spc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\spc@ptitle};
+        \fi
+        \coordinate (#2) at (0.5*\spc@cwcm,0.5*\spc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+\cs_new_eq:NN \spc@draw@pareto \spc_pareto_chart:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\ParetoChart{O{} m m}{\spc@draw@pareto{#1}{#2}{#3}}
+\def\spc@ctitle{}\def\spc@cw{7.4cm}\def\spc@ch{3.8cm}\def\spc@cscale{1}
+\def\spc@ctype{xbar}\def\spc@cylbl{Value}\def\spc@cxlbl{Subgroup}
+\def\spc@cucl{}\def\spc@ccl{}\def\spc@clcl{}\def\spc@csigma{}
+\def\spc@cymin{}\def\spc@cymax{}\def\spc@cxlbls{}
+\pgfkeys{/spc/control/.cd,
+  monochrome/.code={\spc@monotrue},
+  zones/.code={\spc@zonestrue},
+  rules/.is if=spc@rules,
+  type/.store in=\spc@ctype,
+  title/.store in=\spc@ctitle,
+  width/.store in=\spc@cw,
+  height/.store in=\spc@ch,
+  scale/.store in=\spc@cscale,
+  ylabel/.store in=\spc@cylbl,
+  xlabel/.store in=\spc@cxlbl,
+  ucl/.store in=\spc@cucl,
+  cl/.store in=\spc@ccl,
+  lcl/.store in=\spc@clcl,
+  sigma/.store in=\spc@csigma,
+  ymin/.store in=\spc@cymin,
+  ymax/.store in=\spc@cymax,
+  xlabels/.store in=\spc@cxlbls,
+  % Xbar-R extra limits
+  rucl/.store in=\spc@rucl,
+  rcl/.store in=\spc@rcl,
+  rlcl/.store in=\spc@rlcl}
+\def\spc@rucl{}\def\spc@rcl{}\def\spc@rlcl{}
+
+\ExplSyntaxOn
+\seq_new:N \l__spc_cvals_seq
+\seq_new:N \l__spc_sorted_seq
+\fp_new:N \l__spc_mean_fp
+\fp_new:N \l__spc_cl_fp
+\fp_new:N \l__spc_ucl_fp
+\fp_new:N \l__spc_lcl_fp
+\fp_new:N \l__spc_sig_fp
+\fp_new:N \l__spc_mr_fp
+\fp_new:N \l__spc_vmin_fp
+\fp_new:N \l__spc_vmax_fp
+\fp_new:N \l__spc_ymin_fp
+\int_new:N \l__spc_runabove_int
+\int_new:N \l__spc_runbelow_int
+
+\cs_new_protected:Npn \spc_control_chart:nnn #1#2#3
+  {
+    \group_begin:
+      \spc@monofalse\spc@zonesfalse\spc@rulestrue
+      \def\spc@ctitle{}\def\spc@cw{7.4cm}\def\spc@ch{3.8cm}\def\spc@cscale{1}%
+      \def\spc@ctype{xbar}\def\spc@cylbl{Value}\def\spc@cxlbl{Subgroup}%
+      \def\spc@cucl{}\def\spc@ccl{}\def\spc@clcl{}\def\spc@csigma{}%
+      \def\spc@cymin{}\def\spc@cymax{}\def\spc@cxlbls{}%
+      \pgfqkeys{/spc/control}{#1}
+      \seq_set_from_clist:Nn \l__spc_cvals_seq {#3}
+      \int_set:Nn \l__spc_n_int { \seq_count:N \l__spc_cvals_seq }
+      % Mean, min, max, moving range
+      \fp_zero:N \l__spc_mean_fp
+      \fp_set:Nn \l__spc_vmin_fp { 1e9 }
+      \fp_set:Nn \l__spc_vmax_fp { -1e9 }
+      \fp_zero:N \l__spc_mr_fp
+      \tl_clear:N \l_tmpa_tl % previous val
+      \seq_map_inline:Nn \l__spc_cvals_seq
+        {
+          \fp_add:Nn \l__spc_mean_fp {##1}
+          \fp_compare:nNnT {##1} < {\l__spc_vmin_fp} { \fp_set:Nn \l__spc_vmin_fp {##1} }
+          \fp_compare:nNnT {##1} > {\l__spc_vmax_fp} { \fp_set:Nn \l__spc_vmax_fp {##1} }
+          \tl_if_empty:NF \l_tmpa_tl
+            { \fp_add:Nn \l__spc_mr_fp { abs(##1 - \l_tmpa_tl) } }
+          \tl_set:Nn \l_tmpa_tl {##1}
+        }
+      \fp_set:Nn \l__spc_mean_fp { \l__spc_mean_fp / max(1,\l__spc_n_int) }
+      \fp_set:Nn \l__spc_mr_fp { \l__spc_mr_fp / max(1,\l__spc_n_int - 1) }
+      % Centerline
+      \tl_if_empty:NTF \spc@ccl
+        {
+          \exp_args:NV \str_if_eq:nnTF \spc@ctype {run}
+            {
+              \seq_set_eq:NN \l__spc_sorted_seq \l__spc_cvals_seq
+              \seq_sort:Nn \l__spc_sorted_seq
+                { \fp_compare:nNnTF {##1} > {##2} { \sort_return_swapped: } { \sort_return_same: } }
+              \int_set:Nn \l_tmpa_int { \int_div_truncate:nn {\l__spc_n_int + 1} {2} }
+              \fp_set:Nn \l__spc_cl_fp { \seq_item:Nn \l__spc_sorted_seq {\l_tmpa_int} }
+            }
+            { \fp_set:Nn \l__spc_cl_fp { \l__spc_mean_fp } }
+        }
+        { \fp_set:Nn \l__spc_cl_fp { \spc@ccl } }
+      % Control limits (UCL, LCL, sigma)
+      \exp_args:NV \str_if_eq:nnTF \spc@ctype {run}
+        {
+          \fp_set:Nn \l__spc_ucl_fp { \l__spc_vmax_fp }
+          \fp_set:Nn \l__spc_lcl_fp { \l__spc_vmin_fp }
+          \fp_zero:N \l__spc_sig_fp
+        }
+        {
+          \tl_if_empty:NTF \spc@csigma
+            {
+              \exp_args:NV \str_if_eq:nnTF \spc@ctype {c}
+                { \fp_set:Nn \l__spc_sig_fp { sqrt(max(0.01, \l__spc_cl_fp)) } }
+                { \fp_set:Nn \l__spc_sig_fp { max(0.001, \l__spc_mr_fp / 1.128) } }
+            }
+            { \fp_set:Nn \l__spc_sig_fp { \spc@csigma } }
+          \tl_if_empty:NTF \spc@cucl
+            { \fp_set:Nn \l__spc_ucl_fp { \l__spc_cl_fp + 3 * \l__spc_sig_fp } }
+            {
+              \fp_set:Nn \l__spc_ucl_fp { \spc@cucl }
+              \tl_if_empty:NT \spc@csigma
+                { \fp_set:Nn \l__spc_sig_fp { max(0.001, (\l__spc_ucl_fp - \l__spc_cl_fp)/3) } }
+            }
+          \tl_if_empty:NTF \spc@clcl
+            {
+              \fp_set:Nn \l__spc_lcl_fp { \l__spc_cl_fp - 3 * \l__spc_sig_fp }
+              \exp_args:NV \str_if_eq:nnT \spc@ctype {c} { \fp_set:Nn \l__spc_lcl_fp { max(0, \l__spc_lcl_fp) } }
+              \exp_args:NV \str_if_eq:nnT \spc@ctype {r} { \fp_set:Nn \l__spc_lcl_fp { max(0, \l__spc_lcl_fp) } }
+              \exp_args:NV \str_if_eq:nnT \spc@ctype {p} { \fp_set:Nn \l__spc_lcl_fp { max(0, \l__spc_lcl_fp) } }
+              \exp_args:NV \str_if_eq:nnT \spc@ctype {u} { \fp_set:Nn \l__spc_lcl_fp { max(0, \l__spc_lcl_fp) } }
+            }
+            { \fp_set:Nn \l__spc_lcl_fp { \spc@clcl } }
+        }
+      % Y axis bounds
+      \fp_set:Nn \l_tmpa_fp { min(\l__spc_vmin_fp, \l__spc_lcl_fp) }
+      \fp_set:Nn \l_tmpb_fp { max(\l__spc_vmax_fp, \l__spc_ucl_fp) }
+      \fp_set:Nn \l_tmpc_fp { max(0.5, 0.14 * (\l_tmpb_fp - \l_tmpa_fp)) }
+      \tl_if_empty:NTF \spc@cymin
+        {
+          \fp_set:Nn \l__spc_ymin_fp { \l_tmpa_fp - \l_tmpc_fp }
+          \fp_compare:nNnT {\l_tmpa_fp} > { -0.001 }
+            { \fp_compare:nNnT {\l__spc_ymin_fp} < {0} { \fp_zero:N \l__spc_ymin_fp } }
+        }
+        { \fp_set:Nn \l__spc_ymin_fp { \spc@cymin } }
+      \tl_if_empty:NTF \spc@cymax
+        { \fp_set:Nn \l__spc_ymax_fp { \l_tmpb_fp + \l_tmpc_fp } }
+        { \fp_set:Nn \l__spc_ymax_fp { \spc@cymax } }
+      \fp_set:Nn \l__spc_cw_fp { \dim_to_fp:n {\spc@cw} / 28.452743 }
+      \fp_set:Nn \l__spc_ch_fp { \dim_to_fp:n {\spc@ch} / 28.452743 }
+      \begin{tikzpicture}[scale=\spc@cscale, transform~shape]
+        \edef\spc@cwcm{\fp_use:N \l__spc_cw_fp}
+        \edef\spc@chcm{\fp_use:N \l__spc_ch_fp}
+        \edef\spc@inkc{\ifspc@mono black\else spc@navy\fi}
+        \edef\spc@linec{\ifspc@mono black\else spc@teal\fi}
+        \edef\spc@limc{\ifspc@mono black\else spc@red\fi}
+        \edef\spc@warc{\ifspc@mono black!55\else spc@amber\fi}
+        \edef\spc@grdc{\ifspc@mono black!15\else ch@grid\fi}
+        \fill[white] (0,0) rectangle (\spc@cwcm,\spc@chcm);
+        % Zone shading (1s, 2s, 3s)
+        \ifspc@zones
+          \exp_args:NV \str_if_eq:nnF \spc@ctype {run}
+            {
+              \fp_set:Nn \l_tmpa_fp { max(\l__spc_ymin_fp, \l__spc_cl_fp - 3*\l__spc_sig_fp) }
+              \fp_set:Nn \l_tmpb_fp { min(\l__spc_ymax_fp, \l__spc_cl_fp + 3*\l__spc_sig_fp) }
+              \edef\spc@zA{\fp_eval:n { (\l_tmpa_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+              \edef\spc@zB{\fp_eval:n { (\l_tmpb_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+              \fill[\ifspc@mono black!12\else spc@zoneA\fi] (0,\spc@zA) rectangle (\spc@cwcm,\spc@zB);
+              \fp_set:Nn \l_tmpa_fp { max(\l__spc_ymin_fp, \l__spc_cl_fp - 2*\l__spc_sig_fp) }
+              \fp_set:Nn \l_tmpb_fp { min(\l__spc_ymax_fp, \l__spc_cl_fp + 2*\l__spc_sig_fp) }
+              \edef\spc@zA{\fp_eval:n { (\l_tmpa_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+              \edef\spc@zB{\fp_eval:n { (\l_tmpb_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+              \fill[\ifspc@mono black!7\else spc@zoneB\fi] (0,\spc@zA) rectangle (\spc@cwcm,\spc@zB);
+              \fp_set:Nn \l_tmpa_fp { max(\l__spc_ymin_fp, \l__spc_cl_fp - \l__spc_sig_fp) }
+              \fp_set:Nn \l_tmpb_fp { min(\l__spc_ymax_fp, \l__spc_cl_fp + \l__spc_sig_fp) }
+              \edef\spc@zA{\fp_eval:n { (\l_tmpa_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+              \edef\spc@zB{\fp_eval:n { (\l_tmpb_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+              \fill[\ifspc@mono black!3\else spc@zoneC\fi] (0,\spc@zA) rectangle (\spc@cwcm,\spc@zB);
+            }
+        \fi
+        % Y-axis ticks (5 evenly spaced)
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__spc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { \l__spc_ymin_fp + ##1 / 4 * (\l__spc_ymax_fp - \l__spc_ymin_fp) }
+            \edef\spc@gy{\fp_use:N \l_tmpa_fp}
+            \edef\spc@yl{\spc_fmt_num:n {\fp_use:N \l_tmpb_fp}}
+            \ifnum##1>0\relax\draw[\spc@grdc,line~width=0.45pt] (0,\spc@gy) -- (\spc@cwcm,\spc@gy);\fi
+            \draw[\spc@inkc,line~width=0.5pt] (0,\spc@gy) -- (-0.08,\spc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.5pt] at (-0.10,\spc@gy) {\spc@yl};
+          }
+        % Draw CL / UCL / LCL
+        \edef\spc@yc{\fp_eval:n { (\l__spc_cl_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+        \draw[\spc@inkc!70,line~width=0.85pt] (0,\spc@yc) -- (\spc@cwcm,\spc@yc);
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\spc@inkc,inner~sep=1.5pt]
+          at (\spc@cwcm+0.08,\spc@yc) {CL=\spc_fmt_num:n{\fp_use:N \l__spc_cl_fp}};
+        \coordinate (#2-cl) at (0.5*\spc@cwcm,\spc@yc);
+        \exp_args:NV \str_if_eq:nnF \spc@ctype {run}
+          {
+            \edef\spc@yu{\fp_eval:n { (\l__spc_ucl_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+            \edef\spc@yl{\fp_eval:n { (\l__spc_lcl_fp - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }}
+            \draw[\spc@limc,dashed,line~width=0.9pt] (0,\spc@yu) -- (\spc@cwcm,\spc@yu);
+            \node[anchor=west,font=\sffamily\bfseries\tiny,text=\spc@limc,inner~sep=1.5pt]
+              at (\spc@cwcm+0.08,\spc@yu) {UCL=\spc_fmt_num:n{\fp_use:N \l__spc_ucl_fp}};
+            \draw[\spc@limc,dashed,line~width=0.9pt] (0,\spc@yl) -- (\spc@cwcm,\spc@yl);
+            \node[anchor=west,font=\sffamily\bfseries\tiny,text=\spc@limc,inner~sep=1.5pt]
+              at (\spc@cwcm+0.08,\spc@yl) {LCL=\spc_fmt_num:n{\fp_use:N \l__spc_lcl_fp}};
+            \coordinate (#2-ucl) at (0.5*\spc@cwcm,\spc@yu);
+            \coordinate (#2-lcl) at (0.5*\spc@cwcm,\spc@yl);
+          }
+        % Polyline connecting points
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpa_int
+        \seq_map_inline:Nn \l__spc_cvals_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \fp_set:Nn \l_tmpa_fp { (\l_tmpa_int - 0.5) / max(1,\l__spc_n_int) * \l__spc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1 - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) }
+          }
+        \use:x { \exp_not:N \draw[\spc@linec,line~width=1.25pt,line~join=round] \l_tmpa_tl; }
+        % Markers + Western Electric R1 / R2 checks + x-ticks
+        \int_zero:N \l_tmpa_int
+        \int_zero:N \l__spc_runabove_int
+        \int_zero:N \l__spc_runbelow_int
+        \seq_map_inline:Nn \l__spc_cvals_seq
+          {
+            \int_incr:N \l_tmpa_int
+            \fp_set:Nn \l_tmpa_fp { (\l_tmpa_int - 0.5) / max(1,\l__spc_n_int) * \l__spc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1 - \l__spc_ymin_fp)/max(0.001,\l__spc_ymax_fp - \l__spc_ymin_fp)*\l__spc_ch_fp }
+            \edef\spc@px{\fp_use:N \l_tmpa_fp}
+            \edef\spc@py{\fp_use:N \l_tmpb_fp}
+            % X-tick
+            \draw[\spc@inkc,line~width=0.5pt] (\spc@px,0) -- (\spc@px,-0.08);
+            \node[anchor=north,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.2pt] at (\spc@px,-0.10) {\int_use:N \l_tmpa_int};
+            % Update consecutive runs vs CL
+            \fp_compare:nNnTF {##1} > {\l__spc_cl_fp}
+              { \int_incr:N \l__spc_runabove_int \int_zero:N \l__spc_runbelow_int }
+              {
+                \fp_compare:nNnTF {##1} < {\l__spc_cl_fp}
+                  { \int_incr:N \l__spc_runbelow_int \int_zero:N \l__spc_runabove_int }
+                  { \int_zero:N \l__spc_runabove_int \int_zero:N \l__spc_runbelow_int }
+              }
+            % Check Rule 1 & Rule 2
+            \bool_set_false:N \l_tmpa_bool % R1 flag
+            \bool_set_false:N \l_tmpb_bool % R2 flag
+            \ifspc@rules
+              \exp_args:NV \str_if_eq:nnF \spc@ctype {run}
+                {
+                  \fp_compare:nNnT {##1} > {\l__spc_ucl_fp} { \bool_set_true:N \l_tmpa_bool }
+                  \fp_compare:nNnT {##1} < {\l__spc_lcl_fp} { \bool_set_true:N \l_tmpa_bool }
+                }
+              \int_compare:nNnT {\l__spc_runabove_int} > {6} { \bool_set_true:N \l_tmpb_bool }
+              \int_compare:nNnT {\l__spc_runbelow_int} > {6} { \bool_set_true:N \l_tmpb_bool }
+            \fi
+            \bool_if:NTF \l_tmpa_bool
+              {
+                \fill[\spc@limc,draw=white,line~width=0.6pt] (\spc@px,\spc@py) circle (3.1pt);
+                \fp_compare:nNnTF {##1} < {\l__spc_cl_fp}
+                  { \node[anchor=north,font=\sffamily\bfseries\tiny,text=\spc@limc,fill=white,fill~opacity=0.8,text~opacity=1,inner~sep=0.8pt] at (\spc@px,\spc@py-0.12) {R1}; }
+                  { \node[anchor=south,font=\sffamily\bfseries\tiny,text=\spc@limc,fill=white,fill~opacity=0.8,text~opacity=1,inner~sep=0.8pt] at (\spc@px,\spc@py+0.12) {R1}; }
+              }
+              {
+                \bool_if:NTF \l_tmpb_bool
+                  {
+                    \fill[\spc@warc,draw=white,line~width=0.6pt] (\spc@px,\spc@py) circle (2.8pt);
+                    \fp_compare:nNnTF {##1} < {\l__spc_cl_fp}
+                      { \node[anchor=north,font=\sffamily\bfseries\tiny,text=\spc@warc,fill=white,fill~opacity=0.8,text~opacity=1,inner~sep=0.8pt] at (\spc@px,\spc@py-0.11) {R2}; }
+                      { \node[anchor=south,font=\sffamily\bfseries\tiny,text=\spc@warc,fill=white,fill~opacity=0.8,text~opacity=1,inner~sep=0.8pt] at (\spc@px,\spc@py+0.11) {R2}; }
+                  }
+                  {
+                    \fill[\spc@linec,draw=white,line~width=0.55pt] (\spc@px,\spc@py) circle (2.1pt);
+                  }
+              }
+          }
+        % Axes frame & labels
+        \draw[\spc@inkc,line~width=0.8pt] (0,\spc@chcm) -- (0,0) -- (\spc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\spc@inkc] at (0.5*\spc@cwcm,-0.38) {\spc@cxlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\spc@inkc] at (-0.65,0.5*\spc@chcm) {\spc@cylbl};
+        \ifx\spc@ctitle\@empty\else
+          \edef\spc@tbg{\ifspc@mono white\else spc@teallight\fi}
+          \edef\spc@tbd{\ifspc@mono black\else spc@teal!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\spc@inkc,
+            fill=\spc@tbg,draw=\spc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\spc@ctitle};
+        \fi
+        \coordinate (#2) at (0.5*\spc@cwcm,0.5*\spc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \spc_xbar_r_chart:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \spc@monofalse\spc@zonesfalse\spc@rulestrue
+      \def\spc@ctitle{}\def\spc@cw{7.4cm}\def\spc@ch{2.7cm}\def\spc@cscale{1}%
+      \def\spc@cucl{}\def\spc@ccl{}\def\spc@clcl{}\def\spc@csigma{}%
+      \def\spc@rucl{}\def\spc@rcl{}\def\spc@rlcl{}%
+      \pgfqkeys{/spc/control}{#1}
+      \tl_set:Nx \l_tmpa_tl
+        {
+          type=xbar,
+          width=\exp_not:V \spc@cw,
+          height=\exp_not:V \spc@ch,
+          scale=\exp_not:V \spc@cscale,
+          ylabel=\exp_not:n {Mean~$\bar{X}$},
+          xlabel={},
+          ucl=\exp_not:V \spc@cucl,
+          cl=\exp_not:V \spc@ccl,
+          lcl=\exp_not:V \spc@clcl
+          \ifspc@mono ,monochrome\fi
+          \ifspc@zones ,zones\fi
+        }
+      \tl_set:Nx \l_tmpb_tl
+        {
+          type=r,
+          width=\exp_not:V \spc@cw,
+          height=\exp_not:V \spc@ch,
+          scale=\exp_not:V \spc@cscale,
+          ylabel=\exp_not:n {Range~$R$},
+          xlabel=Subgroup,
+          ucl=\exp_not:V \spc@rucl,
+          cl=\exp_not:V \spc@rcl,
+          lcl=\exp_not:V \spc@rlcl
+          \ifspc@mono ,monochrome\fi
+        }
+      \begin{tabular}{@{}c@{}}
+        \ifx\spc@ctitle\@empty\else
+          \edef\spc@inkc{\ifspc@mono black\else spc@navy\fi}
+          \edef\spc@tbg{\ifspc@mono white\else spc@teallight\fi}
+          \edef\spc@tbd{\ifspc@mono black\else spc@teal!45\fi}
+          \tikz[scale=\spc@cscale,transform~shape]\node[font=\sffamily\bfseries\small,text=\spc@inkc,fill=\spc@tbg,draw=\spc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]{\spc@ctitle};\\[2mm]
+        \fi
+        \exp_args:NV \spc_control_chart:nnn \l_tmpa_tl {#2-xbar} {#3}
+        \\[2mm]
+        \exp_args:NV \spc_control_chart:nnn \l_tmpb_tl {#2-r} {#4}
+      \end{tabular}
+    \group_end:
+  }
+\cs_new_eq:NN \spc@draw@control \spc_control_chart:nnn
+\cs_new_eq:NN \spc@draw@xbarr \spc_xbar_r_chart:nnnn
+\ExplSyntaxOff
+\NewDocumentCommand\ControlChart{O{} m m}{\spc@draw@control{#1}{#2}{#3}}
+\NewDocumentCommand\XbarRChart{O{} m m m}{\spc@draw@xbarr{#1}{#2}{#3}{#4}}
+\def\spc@htitle{}\def\spc@hw{6.8cm}\def\spc@hh{3.8cm}\def\spc@hscale{1}
+\def\spc@hxmin{0}\def\spc@hxmax{10}\def\spc@hylbl{Frequency}\def\spc@hxlbl{Measurement}
+\def\spc@hlsl{}\def\spc@husl{}\def\spc@htgt{}\def\spc@hmean{}\def\spc@hsd{}
+\def\spc@hcp{}\def\spc@hcpk{}
+\pgfkeys{/spc/hist/.cd,
+  monochrome/.code={\spc@monotrue},
+  normal/.code={\spc@normaltrue},
+  title/.store in=\spc@htitle,
+  width/.store in=\spc@hw,
+  height/.store in=\spc@hh,
+  scale/.store in=\spc@hscale,
+  xmin/.store in=\spc@hxmin,
+  xmax/.store in=\spc@hxmax,
+  ylabel/.store in=\spc@hylbl,
+  xlabel/.store in=\spc@hxlbl,
+  lsl/.store in=\spc@hlsl,
+  usl/.store in=\spc@husl,
+  target/.store in=\spc@htgt,
+  mean/.store in=\spc@hmean,
+  sd/.store in=\spc@hsd,
+  cp/.store in=\spc@hcp,
+  cpk/.store in=\spc@hcpk}
+
+\ExplSyntaxOn
+\fp_new:N \l__spc_hmax_fp
+\fp_new:N \l__spc_cp_fp
+\fp_new:N \l__spc_cpk_fp
+\cs_new_protected:Npn \spc_capability_hist:nnn #1#2#3
+  {
+    \group_begin:
+      \spc@monofalse\spc@normalfalse
+      \def\spc@htitle{}\def\spc@hw{6.8cm}\def\spc@hh{3.8cm}\def\spc@hscale{1}%
+      \def\spc@hxmin{0}\def\spc@hxmax{10}\def\spc@hylbl{Frequency}\def\spc@hxlbl{Measurement}%
+      \def\spc@hlsl{}\def\spc@husl{}\def\spc@htgt{}\def\spc@hmean{}\def\spc@hsd{}%
+      \def\spc@hcp{}\def\spc@hcpk{}%
+      \pgfqkeys{/spc/hist}{#1}
+      \seq_clear:N \l__spc_lbls_seq
+      \seq_clear:N \l__spc_vals_seq
+      \fp_set:Nn \l__spc_hmax_fp { 1 }
+      \seq_set_from_clist:Nn \l__spc_tmp_seq {#3}
+      \seq_map_inline:Nn \l__spc_tmp_seq
+        {
+          \seq_set_split:Nnn \l_tmpa_seq { / } {##1}
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {1} } }
+          \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {2} } }
+          \seq_put_right:NV \l__spc_lbls_seq \l_tmpa_tl
+          \seq_put_right:NV \l__spc_vals_seq \l_tmpb_tl
+          \fp_compare:nNnT {\l_tmpb_tl} > {\l__spc_hmax_fp} { \fp_set:Nn \l__spc_hmax_fp {\l_tmpb_tl} }
+        }
+      \fp_set:Nn \l__spc_hmax_fp { 1.15 * \l__spc_hmax_fp }
+      \int_set:Nn \l__spc_n_int { \seq_count:N \l__spc_lbls_seq }
+      \fp_set:Nn \l__spc_cw_fp { \dim_to_fp:n {\spc@hw} / 28.452743 }
+      \fp_set:Nn \l__spc_ch_fp { \dim_to_fp:n {\spc@hh} / 28.452743 }
+      \begin{tikzpicture}[scale=\spc@hscale, transform~shape]
+        \edef\spc@cwcm{\fp_use:N \l__spc_cw_fp}
+        \edef\spc@chcm{\fp_use:N \l__spc_ch_fp}
+        \edef\spc@inkc{\ifspc@mono black\else spc@navy\fi}
+        \edef\spc@barc{\ifspc@mono black!72\else spc@teal!78\fi}
+        \edef\spc@specc{\ifspc@mono black\else spc@red\fi}
+        \edef\spc@grdc{\ifspc@mono black!15\else ch@grid\fi}
+        \fill[white] (0,0) rectangle (\spc@cwcm,\spc@chcm);
+        % Horizontal gridlines & Y ticks
+        \int_step_inline:nnn {0} {3}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 3 * \l__spc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 3 * \l__spc_hmax_fp }
+            \edef\spc@gy{\fp_use:N \l_tmpa_fp}
+            \ifnum##1>0\relax\draw[\spc@grdc,line~width=0.45pt] (0,\spc@gy) -- (\spc@cwcm,\spc@gy);\fi
+            \draw[\spc@inkc,line~width=0.5pt] (0,\spc@gy) -- (-0.08,\spc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.5pt] at (-0.10,\spc@gy) {\spc_fmt_num:n{\fp_use:N \l_tmpb_fp}};
+          }
+        % Adjacent histogram bars mapped via numeric bin centers
+        \fp_set:Nn \l_tmpc_fp { 0.88 * \l__spc_cw_fp / max(1,\l__spc_n_int + 1) }
+        \edef\spc@bwcm{\fp_use:N \l_tmpc_fp}
+        \int_step_inline:nnn {1} {\l__spc_n_int}
+          {
+            \tl_set:Nx \l_tmpa_tl { \seq_item:Nn \l__spc_lbls_seq {##1} }
+            \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l__spc_vals_seq {##1} }
+            \fp_set:Nn \l_tmpa_fp { (\l_tmpa_tl - \spc@hxmin)/max(0.001, \spc@hxmax - \spc@hxmin) * \l__spc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { \l_tmpb_tl / \l__spc_hmax_fp * \l__spc_ch_fp }
+            \edef\spc@bx{\fp_use:N \l_tmpa_fp}
+            \edef\spc@bh{\fp_use:N \l_tmpb_fp}
+            \fill[\spc@barc] ({\spc@bx-0.5*\spc@bwcm},0) rectangle ({\spc@bx+0.5*\spc@bwcm},\spc@bh);
+            \draw[white,line~width=0.6pt] ({\spc@bx-0.5*\spc@bwcm},0) rectangle ({\spc@bx+0.5*\spc@bwcm},\spc@bh);
+            \ifspc@mono\draw[black,line~width=0.55pt] ({\spc@bx-0.5*\spc@bwcm},0) rectangle ({\spc@bx+0.5*\spc@bwcm},\spc@bh);\fi
+            \draw[\spc@inkc,line~width=0.45pt] (\spc@bx,0) -- (\spc@bx,-0.07);
+            \node[anchor=north,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1.2pt] at (\spc@bx,-0.09) {\l_tmpa_tl};
+          }
+        % Fitted Normal curve overlay if enabled & mean/sd set
+        \ifspc@normal
+          \tl_if_empty:NF \spc@hmean
+            {
+              \tl_if_empty:NF \spc@hsd
+                {
+                  \tl_clear:N \l_tmpa_tl
+                  \int_step_inline:nnn {0} {36}
+                    {
+                      \fp_set:Nn \l_tmpa_fp { \spc@hxmin + ##1/36 * (\spc@hxmax - \spc@hxmin) }
+                      \fp_set:Nn \l_tmpb_fp { (\l_tmpa_fp - \spc@hmean) / max(0.0001, \spc@hsd) }
+                      \fp_set:Nn \l_tmpc_fp { 0.88 * \l__spc_ch_fp * exp(-0.5 * \l_tmpb_fp * \l_tmpb_fp) }
+                      \fp_set:Nn \l_tmpd_fp { ##1/36 * \l__spc_cw_fp }
+                      \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+                      \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpd_fp, \fp_use:N \l_tmpc_fp) }
+                    }
+                  \use:x { \exp_not:N \draw[\spc@inkc,line~width=1.15pt,line~join=round] \l_tmpa_tl; }
+                }
+            }
+        \fi
+        % Specification lines (LSL, USL, Target)
+        \tl_if_empty:NF \spc@hlsl
+          {
+            \edef\spc@xl{\fp_eval:n { (\spc@hlsl - \spc@hxmin)/max(0.001,\spc@hxmax - \spc@hxmin)*\l__spc_cw_fp }}
+            \draw[\spc@specc,dashed,line~width=0.95pt] (\spc@xl,0) -- (\spc@xl,\spc@chcm);
+            \node[anchor=south,font=\sffamily\bfseries\tiny,text=\spc@specc,inner~sep=1pt] at (\spc@xl,\spc@chcm+0.03) {LSL};
+          }
+        \tl_if_empty:NF \spc@husl
+          {
+            \edef\spc@xu{\fp_eval:n { (\spc@husl - \spc@hxmin)/max(0.001,\spc@hxmax - \spc@hxmin)*\l__spc_cw_fp }}
+            \draw[\spc@specc,dashed,line~width=0.95pt] (\spc@xu,0) -- (\spc@xu,\spc@chcm);
+            \node[anchor=south,font=\sffamily\bfseries\tiny,text=\spc@specc,inner~sep=1pt] at (\spc@xu,\spc@chcm+0.03) {USL};
+          }
+        \tl_if_empty:NF \spc@htgt
+          {
+            \edef\spc@xt{\fp_eval:n { (\spc@htgt - \spc@hxmin)/max(0.001,\spc@hxmax - \spc@hxmin)*\l__spc_cw_fp }}
+            \draw[\spc@inkc,dotted,line~width=0.85pt] (\spc@xt,0) -- (\spc@xt,\spc@chcm);
+            \node[anchor=south,font=\sffamily\tiny,text=\spc@inkc,inner~sep=1pt] at (\spc@xt,\spc@chcm+0.03) {Target};
+          }
+        % Capability badge (Cp / Cpk)
+        \tl_if_empty:NF \spc@hlsl
+          {
+            \tl_if_empty:NF \spc@husl
+              {
+                \tl_if_empty:NF \spc@hsd
+                  {
+                    \tl_if_empty:NTF \spc@hcp
+                      { \fp_set:Nn \l__spc_cp_fp { round((\spc@husl - \spc@hlsl)/(6*\spc@hsd), 2) } }
+                      { \fp_set:Nn \l__spc_cp_fp { \spc@hcp } }
+                    \tl_if_empty:NTF \spc@hcpk
+                      {
+                        \tl_if_empty:NTF \spc@hmean
+                          { \fp_set_eq:NN \l__spc_cpk_fp \l__spc_cp_fp }
+                          { \fp_set:Nn \l__spc_cpk_fp { round(min((\spc@husl - \spc@hmean)/(3*\spc@hsd), (\spc@hmean - \spc@hlsl)/(3*\spc@hsd)), 2) } }
+                      }
+                      { \fp_set:Nn \l__spc_cpk_fp { \spc@hcpk } }
+                    \node[anchor=north~east,font=\sffamily\bfseries\tiny,text=\spc@inkc,
+                      fill=white,draw=\spc@inkc!30,rounded~corners=1.5pt,inner~sep=2.2pt]
+                      at (\spc@cwcm-0.05,\spc@chcm-0.05)
+                      {$C\sb{p}=\fp_use:N\l__spc_cp_fp,\;C\sb{pk}=\fp_use:N\l__spc_cpk_fp$};
+                  }
+              }
+          }
+        \draw[\spc@inkc,line~width=0.8pt] (0,\spc@chcm) -- (0,0) -- (\spc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\spc@inkc] at (0.5*\spc@cwcm,-0.38) {\spc@hxlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\spc@inkc] at (-0.65,0.5*\spc@chcm) {\spc@hylbl};
+        \ifx\spc@htitle\@empty\else
+          \edef\spc@tbg{\ifspc@mono white\else spc@teallight\fi}
+          \edef\spc@tbd{\ifspc@mono black\else spc@teal!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\spc@inkc,
+            fill=\spc@tbg,draw=\spc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\spc@htitle};
+        \fi
+        \coordinate (#2) at (0.5*\spc@cwcm,0.5*\spc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+\cs_new_eq:NN \spc@draw@hist \spc_capability_hist:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\CapabilityHistogram{O{} m m}{\spc@draw@hist{#1}{#2}{#3}}
+\endinput
+%%
+%% End of file `modeltex-spc.sty'.
