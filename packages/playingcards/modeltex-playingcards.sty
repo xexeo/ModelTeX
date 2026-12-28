@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-playingcards.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-playingcards}[2026/12/28 v0.2.0 Playing Cards and Traditional Decks over OMG DD 1.1]
+\ProvidesPackage{modeltex-playingcards}[2026/12/28 v0.3.0 Playing Cards and Traditional Decks over OMG DD 1.1]
 \RequirePackage{modeltex-base}[2026/12/28]
 \RequirePackage{xparse}
 \RequirePackage{graphicx}
@@ -62,6 +62,7 @@
 \def\pc@at{(0,0)}\def\pc@rot{0}\def\pc@cscale{1}\def\pc@size{poker}
 \def\pc@deck{french}\def\pc@four{0}\def\pc@isback{0}\def\pc@bstyle{lattice}
 \def\pc@hlflag{0}\def\pc@shflag{0}\def\pc@ctitle{}\def\pc@ccost{}\def\pc@cbody{}\def\pc@cfoot{}
+\def\pc@cart{}\def\pc@ctype{}\def\pc@cstats{}\def\pc@crows{}\def\pc@ctheme{ink}\def\pc@ckind{}
 \pgfkeys{/playingcards/card/.cd,
   at/.store in=\pc@at,
   rot/.store in=\pc@rot,
@@ -76,7 +77,13 @@
   title/.store in=\pc@ctitle,
   cost/.store in=\pc@ccost,
   body/.store in=\pc@cbody,
-  footer/.store in=\pc@cfoot}
+  footer/.store in=\pc@cfoot,
+  art/.store in=\pc@cart,
+  type/.store in=\pc@ctype,
+  stats/.store in=\pc@cstats,
+  rows/.store in=\pc@crows,
+  theme/.store in=\pc@ctheme,
+  kind/.store in=\pc@ckind}
 \ModelTeXImageInstall{/playingcards/card}
 
 \def\pc@setdims#1{% sets \pc@cw, \pc@ch (in cm)
@@ -377,13 +384,81 @@
   \node[fill=white, inner sep=1pt, font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink\fi]
     at (0, -0.76*#4) {M#1};}
 
+\ExplSyntaxOn
+\int_new:N \l__pc_ri_int
+\cs_new_protected:Npn \pc_draw_trunfo_rows:nn #1#2
+  {
+    \int_zero:N \l__pc_ri_int
+    \exp_args:NNV \seq_set_from_clist:Nn \l_tmpa_seq \pc@crows
+    \seq_map_inline:Nn \l_tmpa_seq
+      {
+        \int_incr:N \l__pc_ri_int
+        \seq_set_split:Nnn \l_tmpb_seq { / } {##1}
+        \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+        \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+        \fp_set:Nn \l_tmpa_fp { (#1) - (\l__pc_ri_int - 1)*0.22 }
+        \use:x
+          {
+            \exp_not:N \pc@trunfo@one@row
+              { \int_use:N \l__pc_ri_int }
+              { \fp_use:N \l_tmpa_fp }
+              { #2 }
+              { \exp_not:V \l_tmpa_tl }
+              { \exp_not:V \l_tmpb_tl }
+          }
+      }
+  }
+\cs_new_eq:NN \pc@draw@trunfo@rows \pc_draw_trunfo_rows:nn
+\ExplSyntaxOff
+
+\def\pc@trunfo@one@row#1#2#3#4#5{% #1=idx,#2=ytop,#3=hw,#4=key,#5=val
+  \ifodd#1\relax
+    \fill[\ifpc@mono pc@mfaint\else \pc@thmc!12\fi] (-#3+0.09,#2-0.19) rectangle (#3-0.09,#2);
+  \fi
+  \node[anchor=west,font=\sffamily\tiny,text=\ifpc@mono black\else pc@ink\fi,inner sep=1pt]
+    at (-#3+0.11,#2-0.095) {#4};
+  \node[anchor=east,font=\sffamily\bfseries\tiny,text=\pc@thmc,inner sep=1pt]
+    at (#3-0.11,#2-0.095) {#5};}
+
+\def\pc@resolve@theme#1{% sets \pc@thmc
+  \def\pc@thmc{pc@ink}%
+  \ifpc@mono\def\pc@thmc{black}\else
+    \edef\pc@ttm{#1}%
+    \def\pc@tm@r{red}\def\pc@tm@b{blue}\def\pc@tm@g{green}\def\pc@tm@y{gold}\def\pc@tm@p{purple}%
+    \ifx\pc@ttm\pc@tm@r\def\pc@thmc{pc@red}\fi
+    \ifx\pc@ttm\pc@tm@b\def\pc@thmc{pc@blue}\fi
+    \ifx\pc@ttm\pc@tm@g\def\pc@thmc{pc@green}\fi
+    \ifx\pc@ttm\pc@tm@y\def\pc@thmc{pc@gold}\fi
+    \ifx\pc@ttm\pc@tm@p\def\pc@thmc{pc@purple}\fi
+  \fi}
+
+\def\pc@draw@artbox#1#2#3#4{% #1=x1,#2=y1,#3=x2,#4=y2
+  \fill[\ifpc@mono pc@mfaint\else pc@cream\fi,draw=\pc@thmc!55,line width=0.45pt,rounded corners=1.5pt]
+    (#1,#2) rectangle (#3,#4);
+  \ModelTeXIfImageTF{%
+    \begin{scope}
+      \clip (#1+0.02,#2+0.02) rectangle (#3-0.02,#4-0.02);
+      \ModelTeXDrawActiveImageInBox{(#1+0.02,#2+0.02)}{(#3-0.02,#4-0.02)}
+    \end{scope}%
+  }{%
+    \ifx\pc@cart\@empty\else
+      \begin{scope}
+        \clip (#1+0.02,#2+0.02) rectangle (#3-0.02,#4-0.02);
+        \node[text=\pc@thmc,font=\sffamily\scriptsize,align=center]
+          at ({0.5*(#1+#3)},{0.5*(#2+#4)}) {\pc@cart};
+      \end{scope}
+    \fi
+  }}
+
 \def\pc@draw@card#1#2#3#4{% #1=opts, #2=id, #3=rank, #4=suit
   \begingroup
   \def\pc@at{(0,0)}\def\pc@rot{0}\def\pc@cscale{1}\def\pc@size{poker}%
   \def\pc@deck{french}\def\pc@four{0}\def\pc@isback{0}\def\pc@bstyle{lattice}%
   \def\pc@hlflag{0}\def\pc@shflag{0}\def\pc@ctitle{}\def\pc@ccost{}\def\pc@cbody{}\def\pc@cfoot{}%
+  \def\pc@cart{}\def\pc@ctype{}\def\pc@cstats{}\def\pc@crows{}\def\pc@ctheme{ink}\def\pc@ckind{}%
   \ModelTeXImageReset
   \pgfqkeys{/playingcards/card}{#1}%
+  \pc@resolve@theme{\pc@ctheme}%
   \pc@setdims{\pc@size}%
   \pgfmathsetmacro{\pc@hw}{0.5*\pc@cw}%
   \pgfmathsetmacro{\pc@hh}{0.5*\pc@ch}%
@@ -397,6 +472,7 @@
     \edef\pc@bdcol{\ifnum\pc@hlflag=1 \ifpc@mono black\else pc@hl\fi\else \ifpc@mono black\else pc@border\fi\fi}%
     \edef\pc@bdw{\ifnum\pc@hlflag=1 1.6pt\else 0.8pt\fi}%
     \def\pc@dk@hana{hanafuda}\def\pc@dk@sp{spanish}\def\pc@dk@tr{tarot}\def\pc@dk@cu{custom}%
+    \def\pc@dk@tcg{tcg}\def\pc@dk@trf{trunfo}\def\pc@dk@mon{monopoly}\def\pc@dk@sym{symbol}%
     \ifx\pc@deck\pc@dk@hana
       \fill[\ifpc@mono white\else pc@cream\fi, rounded corners=1.6pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
       \draw[\ifpc@mono black\else black!90\fi, line width=2.2pt, rounded corners=1.6pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
@@ -421,78 +497,179 @@
         }%
       \end{scope}
     \else
-      % Optional imported artwork via modeltex-base DG::Image
-      \ModelTeXIfImageTF{%
-        \begin{scope}
-          \clip (-\pc@hw+0.08,-\pc@hh+0.08) rectangle (\pc@hw-0.08,\pc@hh-0.08);
-          \ModelTeXDrawActiveImageInBox{(-\pc@hw+0.08,-\pc@hh+0.08)}{(\pc@hw-0.08,\pc@hh-0.08)}
-        \end{scope}%
-      }{%
-        \ifx\pc@deck\pc@dk@hana
-          \pc@draw@hanafuda{#3}{#4}{\pc@hw}{\pc@hh}%
-        \else\ifx\pc@deck\pc@dk@cu
-          % Custom game card layout
-          \fill[\ifpc@mono black!12\else pc@ink!12\fi, rounded corners=2pt]
-            (-\pc@hw+0.08,\pc@hh-0.42) rectangle (\pc@hw-0.08,\pc@hh-0.08);
-          \node[anchor=west, font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink\fi]
-            at (-\pc@hw+0.12,\pc@hh-0.25) {\pc@ctitle};
-          \ifx\pc@ccost\@empty\else
-            \node[circle, fill=\ifpc@mono black\else pc@red\fi, text=white,
-              font=\sffamily\bfseries\tiny, inner sep=0.8pt, minimum size=3.4mm]
-              at (\pc@hw-0.22,\pc@hh-0.25) {\pc@ccost};
-          \fi
-          \fill[\ifpc@mono black!5\else pc@cream\fi, draw=\ifpc@mono black!50\else pc@ink!25\fi, line width=0.4pt]
-            (-\pc@hw+0.10,0.02) rectangle (\pc@hw-0.10,\pc@hh-0.48);
+      \ifx\pc@deck\pc@dk@tcg
+        % TCG (Magic/Pokemon-style): header + cost, art box, type bar, body, footer + stats
+        \fill[\ifpc@mono pc@mfaint\else \pc@thmc!14\fi, draw=\pc@thmc, line width=0.5pt, rounded corners=2pt]
+          (-\pc@hw+0.07,\pc@hh-0.35) rectangle (\pc@hw-0.07,\pc@hh-0.07);
+        \node[anchor=west, font=\sffamily\bfseries\fontsize{4.8pt}{5.5pt}\selectfont, text=\ifpc@mono black\else pc@ink\fi]
+          at (-\pc@hw+0.10,\pc@hh-0.21) {\pc@ctitle};
+        \ifx\pc@ccost\@empty\else
+          \node[anchor=east, fill=\pc@thmc, text=white, font=\sffamily\bfseries\fontsize{4.4pt}{5pt}\selectfont,
+            rounded corners=1.6pt, inner xsep=2pt, inner ysep=0.9pt]
+            at (\pc@hw-0.10,\pc@hh-0.21) {\pc@ccost};
+        \fi
+        \pc@draw@artbox{-\pc@hw+0.08}{0.10}{\pc@hw-0.08}{\pc@hh-0.39}
+        \fill[\ifpc@mono pc@mfaint\else \pc@thmc!12\fi, draw=\pc@thmc!65, line width=0.4pt, rounded corners=1pt]
+          (-\pc@hw+0.08,-0.13) rectangle (\pc@hw-0.08,0.06);
+        \node[anchor=west, font=\sffamily\bfseries\fontsize{4.3pt}{5pt}\selectfont, text=\pc@thmc]
+          at (-\pc@hw+0.11,-0.035) {\pc@ctype};
+        \draw[\pc@thmc!45, line width=0.4pt, rounded corners=1.5pt]
+          (-\pc@hw+0.08,-\pc@hh+0.34) rectangle (\pc@hw-0.08,-0.17);
+        \node[font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink\fi,
+          text width=\dimexpr\pc@cw cm - 0.22cm\relax, align=center, anchor=north]
+          at (0,-0.20) {\pc@cbody};
+        \ifx\pc@cfoot\@empty\else
+          \node[anchor=south west, font=\sffamily\fontsize{4.4pt}{5pt}\selectfont, text=\ifpc@mono black\else pc@ink!75\fi]
+            at (-\pc@hw+0.09,-\pc@hh+0.06) {\pc@cfoot};
+        \fi
+        \ifx\pc@cstats\@empty\else
+          \node[anchor=south east, fill=\pc@thmc, text=white, font=\sffamily\bfseries\fontsize{4.4pt}{5pt}\selectfont,
+            rounded corners=1.5pt, inner xsep=2.2pt, inner ysep=0.8pt]
+            at (\pc@hw-0.09,-\pc@hh+0.07) {\pc@cstats};
+        \fi
+      \else\ifx\pc@deck\pc@dk@trf
+        % Super Trunfo / Top Trumps: ID badge + title, art box, striped rows table
+        \fill[\pc@thmc, rounded corners=2pt]
+          (-\pc@hw+0.07,\pc@hh-0.35) rectangle (\pc@hw-0.07,\pc@hh-0.07);
+        \ifx\pc@ccost\@empty\else
+          \node[anchor=west, fill=white, text=\pc@thmc, font=\sffamily\bfseries\tiny,
+            rounded corners=1.5pt, inner xsep=2pt, inner ysep=0.8pt]
+            at (-\pc@hw+0.10,\pc@hh-0.21) {\pc@ccost};
+        \fi
+        \node[anchor=east, font=\sffamily\bfseries\tiny, text=white]
+          at (\pc@hw-0.11,\pc@hh-0.21) {\pc@ctitle};
+        \pc@draw@artbox{-\pc@hw+0.08}{0.14}{\pc@hw-0.08}{\pc@hh-0.39}
+        \draw[\pc@thmc!55, line width=0.45pt, rounded corners=1.5pt]
+          (-\pc@hw+0.08,-\pc@hh+0.30) rectangle (\pc@hw-0.08,0.10);
+        \ifx\pc@crows\@empty
           \node[font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink\fi,
-            text width=\dimexpr\pc@cw cm - 0.24cm\relax, align=center, anchor=north]
-            at (0,-0.04) {\pc@cbody};
-          \ifx\pc@cfoot\@empty\else
-            \node[font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink!75\fi, anchor=south]
-              at (0,-\pc@hh+0.08) {\pc@cfoot};
-          \fi
-        \else\ifx\pc@deck\pc@dk@sp
-          % Spanish deck with pintas frame notches and symmetric inside indices
-          \edef\pc@spcol{\ifpc@mono black\else pc@ink\fi}%
-          \draw[\pc@spcol, line width=0.6pt] (-\pc@hw+0.10,-\pc@hh+0.10) rectangle (\pc@hw-0.10,\pc@hh-0.10);
-          % Pintas (top/bottom border breaks: C=1, E=2, B=3)
-          \def\pc@sp@C{C}\def\pc@sp@E{E}\def\pc@sp@B{B}%
-          \ifx#4\pc@sp@C\draw[white, line width=1.8pt] (-0.12,\pc@hh-0.10) -- (0.12,\pc@hh-0.10) (-0.12,-\pc@hh+0.10) -- (0.12,-\pc@hh+0.10);\fi
-          \ifx#4\pc@sp@E\draw[white, line width=1.8pt] (-0.26,\pc@hh-0.10) -- (-0.08,\pc@hh-0.10) (0.08,\pc@hh-0.10) -- (0.26,\pc@hh-0.10) (-0.26,-\pc@hh+0.10) -- (-0.08,-\pc@hh+0.10) (0.08,-\pc@hh+0.10) -- (0.26,-\pc@hh+0.10);\fi
-          \ifx#4\pc@sp@B\draw[white, line width=1.8pt] (-0.34,\pc@hh-0.10) -- (-0.20,\pc@hh-0.10) (-0.07,\pc@hh-0.10) -- (0.07,\pc@hh-0.10) (0.20,\pc@hh-0.10) -- (0.34,\pc@hh-0.10) (-0.34,-\pc@hh+0.10) -- (-0.20,-\pc@hh+0.10) (-0.07,-\pc@hh+0.10) -- (0.07,-\pc@hh+0.10) (0.20,-\pc@hh+0.10) -- (0.34,-\pc@hh+0.10);\fi
-          \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@spcol, inner sep=1pt]
-            at (-\pc@hw+0.14,\pc@hh-0.14) {#3};
-          \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=\pc@spcol, inner sep=1pt]
-            at (\pc@hw-0.14,-\pc@hh+0.14) {\rotatebox[origin=c]{180}{#3}};
-          \pc@draw@spanish@icon{#4}{1.10}%
-        \else\ifx\pc@deck\pc@dk@tr
-          % Tarot deck (22 Major Arcana, 56 Minor Arcana, French trumps)
-          \fill[\ifpc@mono white\else pc@cream!70\fi, rounded corners=2pt]
-            (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
-          \draw[\ifpc@mono black\else pc@gold!80!black\fi, line width=0.65pt, rounded corners=1.8pt]
-            (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
-          \node[anchor=north, font=\sffamily\bfseries\scriptsize, text=\ifpc@mono black\else pc@ink\fi]
-            at (0,\pc@hh-0.11) {#3};
-          \begin{scope}[scale=\pc@tscale]
-            \pc@draw@tarot@icon{#4}{#3}%
-          \end{scope}
-          \node[anchor=south, font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink!75\fi]
-            at (0,-\pc@hh+0.11) {\MakeUppercase{#4}};
+            text width=\dimexpr\pc@cw cm - 0.22cm\relax, align=center, anchor=north]
+            at (0,0.06) {\pc@cbody};
         \else
-          % French deck (2-color or 4-color) with exact mirrored corners
-          \def\pc@ssym{$\spadesuit$}\def\pc@scol{pc@ink}%
-          \edef\pc@fs{#4}\def\pc@fs@S{S}\def\pc@fs@H{H}\def\pc@fs@D{D}\def\pc@fs@C{C}%
-          \ifx\pc@fs\pc@fs@S\def\pc@ssym{$\spadesuit$}\def\pc@scol{pc@ink}\fi
-          \ifx\pc@fs\pc@fs@H\def\pc@ssym{$\heartsuit$}\def\pc@scol{pc@red}\fi
-          \ifx\pc@fs\pc@fs@D\def\pc@ssym{$\diamondsuit$}\edef\pc@scol{\ifnum\pc@four=1 pc@blue\else pc@red\fi}\fi
-          \ifx\pc@fs\pc@fs@C\def\pc@ssym{$\clubsuit$}\edef\pc@scol{\ifnum\pc@four=1 pc@green\else pc@ink\fi}\fi
-          \ifpc@mono\def\pc@scol{black}\fi
-          \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
-            align=center, inner sep=1.2pt] at (-\pc@hw+0.07,\pc@hh-0.07) {#3\\[-2pt]\tiny\pc@ssym};
-          \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
-            inner sep=1.2pt] at (\pc@hw-0.07,-\pc@hh+0.07) {\rotatebox[origin=c]{180}{\begin{tabular}{@{}c@{}}#3\\[-2pt]\tiny\pc@ssym\end{tabular}}};
-          \node[font=\Large, text=\pc@scol] at (0,0) {\pc@ssym};
-        \fi\fi\fi\fi
-      }%
+          \pc@draw@trunfo@rows{0.07}{\pc@hw}
+        \fi
+        \ifx\pc@cfoot\@empty\else
+          \node[anchor=south, font=\sffamily\bfseries\fontsize{4.5pt}{5pt}\selectfont, text=\pc@thmc]
+            at (0,-\pc@hh+0.05) {\pc@cfoot};
+        \fi
+      \else\ifx\pc@deck\pc@dk@mon
+        % Monopoly-style: deed (color banner + title + rent table) or luck/chance (double border + emblem + text)
+        \def\pc@mk@deed{deed}%
+        \ifx\pc@ckind\pc@mk@deed
+          \draw[\ifpc@mono black\else pc@ink\fi, line width=0.6pt]
+            (-\pc@hw+0.08,-\pc@hh+0.08) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+          \fill[\pc@thmc] (-\pc@hw+0.09,\pc@hh-0.50) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+          \node[font=\sffamily\tiny, text=white] at (0,\pc@hh-0.20) {\pc@ctype};
+          \node[font=\sffamily\bfseries\tiny, text=white] at (0,\pc@hh-0.37) {\pc@ctitle};
+          \node[font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink\fi,
+            text width=\dimexpr\pc@cw cm - 0.22cm\relax, align=center, anchor=north]
+            at (0,\pc@hh-0.58) {\pc@cbody};
+          \ifx\pc@cfoot\@empty\else
+            \node[anchor=south, font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink!75\fi]
+              at (0,-\pc@hh+0.11) {\pc@cfoot};
+          \fi
+        \else
+          \fill[\ifpc@mono white\else pc@cream!75\fi, rounded corners=2pt]
+            (-\pc@hw+0.08,-\pc@hh+0.08) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+          \draw[\pc@thmc, dashed, line width=0.65pt, rounded corners=2pt]
+            (-\pc@hw+0.08,-\pc@hh+0.08) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+          \node[anchor=north, fill=\pc@thmc, text=white, font=\sffamily\bfseries\tiny,
+            rounded corners=1.5pt, inner xsep=4pt, inner ysep=1.2pt]
+            at (0,\pc@hh-0.13) {\ifx\pc@ctype\@empty CHANCE\else\pc@ctype\fi};
+          \node[text=\pc@thmc, font=\sffamily\bfseries, align=center]
+            at (0,0.22) {\pc@cart};
+          \node[font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink\fi,
+            text width=\dimexpr\pc@cw cm - 0.26cm\relax, align=center, anchor=north]
+            at (0,-0.02) {\pc@cbody};
+          \ifx\pc@cfoot\@empty\else
+            \node[anchor=south, font=\sffamily\bfseries\tiny, text=\pc@thmc]
+              at (0,-\pc@hh+0.11) {\pc@cfoot};
+          \fi
+        \fi
+      \else\ifx\pc@deck\pc@dk@sym
+        % Open Symbol / Character Card: header + generous art/symbol box + footer
+        \ifx\pc@ctitle\@empty\else
+          \fill[\ifpc@mono pc@mfaint\else \pc@thmc!14\fi, rounded corners=2pt]
+            (-\pc@hw+0.08,\pc@hh-0.36) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+          \node[font=\sffamily\bfseries\tiny, text=\pc@thmc] at (0,\pc@hh-0.22) {\pc@ctitle};
+        \fi
+        \pc@draw@artbox{-\pc@hw+0.10}{-\pc@hh+0.35}{\pc@hw-0.10}{\ifx\pc@ctitle\@empty\pc@hh-0.10\else\pc@hh-0.40\fi}
+        \ifx\pc@cfoot\@empty\else
+          \node[anchor=south, font=\sffamily\bfseries\tiny, text=\pc@thmc]
+            at (0,-\pc@hh+0.06) {\pc@cfoot};
+        \fi
+      \else
+        % Optional full-card DG::Image for french/spanish/tarot/custom without sub-area override
+        \ModelTeXIfImageTF{%
+          \begin{scope}
+            \clip (-\pc@hw+0.08,-\pc@hh+0.08) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+            \ModelTeXDrawActiveImageInBox{(-\pc@hw+0.08,-\pc@hh+0.08)}{(\pc@hw-0.08,\pc@hh-0.08)}
+          \end{scope}%
+        }{%
+          \ifx\pc@deck\pc@dk@hana
+            \pc@draw@hanafuda{#3}{#4}{\pc@hw}{\pc@hh}%
+          \else\ifx\pc@deck\pc@dk@cu
+            % Custom game card layout
+            \fill[\ifpc@mono black!12\else pc@ink!12\fi, rounded corners=2pt]
+              (-\pc@hw+0.08,\pc@hh-0.42) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+            \node[anchor=west, font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink\fi]
+              at (-\pc@hw+0.12,\pc@hh-0.25) {\pc@ctitle};
+            \ifx\pc@ccost\@empty\else
+              \node[circle, fill=\ifpc@mono black\else pc@red\fi, text=white,
+                font=\sffamily\bfseries\tiny, inner sep=0.8pt, minimum size=3.4mm]
+                at (\pc@hw-0.22,\pc@hh-0.25) {\pc@ccost};
+            \fi
+            \pc@draw@artbox{-\pc@hw+0.10}{0.02}{\pc@hw-0.10}{\pc@hh-0.48}
+            \node[font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink\fi,
+              text width=\dimexpr\pc@cw cm - 0.24cm\relax, align=center, anchor=north]
+              at (0,-0.04) {\pc@cbody};
+            \ifx\pc@cfoot\@empty\else
+              \node[font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink!75\fi, anchor=south]
+                at (0,-\pc@hh+0.08) {\pc@cfoot};
+            \fi
+          \else\ifx\pc@deck\pc@dk@sp
+            % Spanish deck with pintas frame notches and symmetric inside indices
+            \edef\pc@spcol{\ifpc@mono black\else pc@ink\fi}%
+            \draw[\pc@spcol, line width=0.6pt] (-\pc@hw+0.10,-\pc@hh+0.10) rectangle (\pc@hw-0.10,\pc@hh-0.10);
+            \def\pc@sp@C{C}\def\pc@sp@E{E}\def\pc@sp@B{B}%
+            \ifx#4\pc@sp@C\draw[white, line width=1.8pt] (-0.12,\pc@hh-0.10) -- (0.12,\pc@hh-0.10) (-0.12,-\pc@hh+0.10) -- (0.12,-\pc@hh+0.10);\fi
+            \ifx#4\pc@sp@E\draw[white, line width=1.8pt] (-0.26,\pc@hh-0.10) -- (-0.08,\pc@hh-0.10) (0.08,\pc@hh-0.10) -- (0.26,\pc@hh-0.10) (-0.26,-\pc@hh+0.10) -- (-0.08,-\pc@hh+0.10) (0.08,-\pc@hh+0.10) -- (0.26,-\pc@hh+0.10);\fi
+            \ifx#4\pc@sp@B\draw[white, line width=1.8pt] (-0.34,\pc@hh-0.10) -- (-0.20,\pc@hh-0.10) (-0.07,\pc@hh-0.10) -- (0.07,\pc@hh-0.10) (0.20,\pc@hh-0.10) -- (0.34,\pc@hh-0.10) (-0.34,-\pc@hh+0.10) -- (-0.20,-\pc@hh+0.10) (-0.07,-\pc@hh+0.10) -- (0.07,-\pc@hh+0.10) (0.20,-\pc@hh+0.10) -- (0.34,-\pc@hh+0.10);\fi
+            \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@spcol, inner sep=1pt]
+              at (-\pc@hw+0.14,\pc@hh-0.14) {#3};
+            \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=\pc@spcol, inner sep=1pt]
+              at (\pc@hw-0.14,-\pc@hh+0.14) {\rotatebox[origin=c]{180}{#3}};
+            \pc@draw@spanish@icon{#4}{1.10}%
+          \else\ifx\pc@deck\pc@dk@tr
+            % Tarot deck (22 Major Arcana, 56 Minor Arcana, French trumps)
+            \fill[\ifpc@mono white\else pc@cream!70\fi, rounded corners=2pt]
+              (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+            \draw[\ifpc@mono black\else pc@gold!80!black\fi, line width=0.65pt, rounded corners=1.8pt]
+              (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+            \node[anchor=north, font=\sffamily\bfseries\scriptsize, text=\ifpc@mono black\else pc@ink\fi]
+              at (0,\pc@hh-0.11) {#3};
+            \begin{scope}[scale=\pc@tscale]
+              \pc@draw@tarot@icon{#4}{#3}%
+            \end{scope}
+            \node[anchor=south, font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink!75\fi]
+              at (0,-\pc@hh+0.11) {\MakeUppercase{#4}};
+          \else
+            % French deck (2-color or 4-color) with exact mirrored corners
+            \def\pc@ssym{$\spadesuit$}\def\pc@scol{pc@ink}%
+            \edef\pc@fs{#4}\def\pc@fs@S{S}\def\pc@fs@H{H}\def\pc@fs@D{D}\def\pc@fs@C{C}%
+            \ifx\pc@fs\pc@fs@S\def\pc@ssym{$\spadesuit$}\def\pc@scol{pc@ink}\fi
+            \ifx\pc@fs\pc@fs@H\def\pc@ssym{$\heartsuit$}\def\pc@scol{pc@red}\fi
+            \ifx\pc@fs\pc@fs@D\def\pc@ssym{$\diamondsuit$}\edef\pc@scol{\ifnum\pc@four=1 pc@blue\else pc@red\fi}\fi
+            \ifx\pc@fs\pc@fs@C\def\pc@ssym{$\clubsuit$}\edef\pc@scol{\ifnum\pc@four=1 pc@green\else pc@ink\fi}\fi
+            \ifpc@mono\def\pc@scol{black}\fi
+            \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
+              align=center, inner sep=1.2pt] at (-\pc@hw+0.07,\pc@hh-0.07) {#3\\[-2pt]\tiny\pc@ssym};
+            \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
+              inner sep=1.2pt] at (\pc@hw-0.07,-\pc@hh+0.07) {\rotatebox[origin=c]{180}{\begin{tabular}{@{}c@{}}#3\\[-2pt]\tiny\pc@ssym\end{tabular}}};
+            \node[font=\Large, text=\pc@scol] at (0,0) {\pc@ssym};
+          \fi\fi\fi\fi
+        }%
+      \fi\fi\fi\fi
     \fi
   \ModelTeXEndShiftedScope
   \endgroup}

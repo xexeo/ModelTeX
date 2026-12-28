@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.svg" alt="ModelTeX-playingcards logo" width="440"></p>
 
-# ModelTeX-playingcards (v0.2.0)
+# ModelTeX-playingcards (v0.3.0)
 
 `modeltex-playingcards` is a literate LaTeX/TikZ package for typesetting playing cards, hands, tableaus, draw piles, and card-play flows across traditional and tabletop card families on top of `modeltex-base` (OMG Diagram Definition 1.1).
 
@@ -10,7 +10,7 @@
 - **Spanish Deck (*Baraja Española*):** *Oros*, *Copas*, *Espadas*, and *Bastos* with traditional *pintas* inner border breaks and mirrored corner numerals.
 - **Full Tarot:** Bespoke clean-room vector emblems for all **22 Major Arcana (`0`–`XXI` / `0`–`21`)**, all **56 Minor Arcana** (Wands, Cups, Swords, Pentacles), and **French Tarot trumps**.
 - **Hanafuda:** Representative floral months across *Bright*, *Animal*, *Ribbon*, and *Chaff* tiers.
-- **Custom Game Cards:** Header, cost badge, `modeltex-base` `DG::Image` (`image=`) artwork frame, rules body, footer stats, and strict `[monochrome]` print output.
+- **TCG, Super Trunfo, Monopoly & Symbol Cards (`v0.3.0`):** Structured sub-area frames (`deck=tcg|trunfo|monopoly|symbol|custom`) accepting arbitrary TikZ/LaTeX `art=`, `type=`, striped `rows=`, `stats=`, `theme=`, `DG::Image` artwork (`image=`), and strict `[monochrome]` print output.
 
 ## Documentation & Files
 
