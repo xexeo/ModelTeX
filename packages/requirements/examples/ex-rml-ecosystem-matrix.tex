@@ -1,0 +1,38 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-requirements}
+\begin{document}
+\begin{tabular}{@{}c@{}}
+\begin{requirements}[title={RML Ecosystem Map (Target, Actors \& External Interfaces)}]
+  \ReqSystem[at={(5.3,1.5)},kind=target,sub={Core Platform}]{sys}{Order Portal}
+  \ReqSystem[at={(0,2.7)},kind=actor]{act}{Customer App}
+  \ReqSystem[at={(0,0.3)},kind=external]{erp}{SAP ERP}
+  \ReqSystem[at={(10.6,2.7)},kind=external]{pay}{Stripe API}
+  \ReqSystem[at={(10.6,0.3)},kind=hardware]{pos}{Warehouse Scanner}
+  \ReqZone[kind=scope,label={Enterprise Integration Boundary},members={act,sys,erp,pay,pos}]{zeco}
+  \ReqFeeds[bidirectional]{act.east}{sys.north west}{orders}
+  \ReqFeeds[bidirectional]{erp.east}{sys.south west}{inventory}
+  \ReqFeeds[bidirectional]{sys.north east}{pay.west}{charges}
+  \ReqFeeds{pos.west}{sys.south east}{scan events}
+\end{requirements}
+\\[10mm]
+\begin{tabular}{@{}c@{\hspace{6mm}}c@{}}
+\begin{requirements}[title={RML Roles \& Permissions Matrix}]
+  \ReqPermMatrix[at={(0,0)}]{pm1}{Admin, Analyst, Guest}{
+    Order/CRUD/R/--,
+    Invoice/CRUD/R/--,
+    Catalog/CRUD/RU/R
+  }
+\end{requirements}
+&
+\begin{requirements}[title={RML Event--Response Specification}]
+  \ReqEventTable[at={(0,0)}]{ev1}{
+    Cart Checkout/Auth ok/Reserve stock + charge/Customer,
+    Stock Low/Qty < Min/Emit reorder alert/Warehouse
+  }
+\end{requirements}
+\end{tabular}
+\end{tabular}
+\end{document}

@@ -1,0 +1,908 @@
+% \iffalse meta-comment
+%
+% modeltex-requirements.dtx -- RML, Impact Mapping & Volere Traceability over OMG DD 1.1
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-requirements.ins
+%      to generate modeltex-requirements.sty, modeltex-requirements-tests.tex,
+%      and modeltex-requirements-quickref.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-requirements.dtx (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-requirements}
+\usepackage[interior]{modeltex-doc}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\ModelTeXDocSetup{
+  package=requirements,
+  accent=2563EB,
+  subtitle={Requirements Modeling Language (RML), Impact Mapping \& Volere Snow Cards},
+  series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} SOFTWARE \& BUSINESS},
+  right top={OMG DD 1.1 \textperiodcentered{} REQUIREMENTS},
+  right sub={pdfLaTeX \& LuaLaTeX Native},
+  version={v0.1.0},
+  standard={OMG DD 1.1},
+  license={LPPL 1.3c},
+  date={December 2026},
+  showcase title={LIVE REQUIREMENTS SHOWCASE (RML, IMPACT MAP \& VOLERE)},
+  showcase caption={Compiled natively with \texttt{modeltex-requirements} v0.1.0 over OMG DD 1.1.},
+  showcase tag={v0.1.0}
+}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DeleteShortVerb{\|}
+  \DocInput{modeltex-requirements.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-requirements.sty}
+% \ModelTeXMakeCover{%
+%   \diagramfit[0.95\linewidth]{%
+%   \begin{requirements}[title={RML Objective Chain + Feature Decomposition + Volere Traceability}]
+%     \ReqBusinessObj[at={(0,1.2)},sub={+18\% Revenue}]{bo1}{Reduce Cart Drop}
+%     \ReqProdObj[at={(4.2,1.2)},kpi={< 12s Flow}]{po1}{1-Click Checkout}
+%     \ReqFeature[at={(8.5,2.2)},level=1]{f1}{Saved Wallet Token}
+%     \ReqFeature[at={(8.5,0.2)},level=2]{f2}{Express Tax Quote}
+%     \ReqSnowCard[at={(13.0,1.2)},reqid={FR-104},type={Functional},fit={Checkout completes <= 12s for 95\% users},priority={Must}]{sc1}{Express wallet flow omits billing re-entry.}
+%     \ReqDerives[step=1]{bo1}{po1}{}
+%     \ReqDerives[pos=0.55,label pos=n]{po1.east}{f1.west}{L1}
+%     \ReqDerives[pos=0.55,label pos=s]{po1.east}{f2.west}{L2}
+%     \ReqTrace{sc1.west}{f1.east}{satisfies}
+%   \end{requirements}}%
+% }
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-requirements} provides declarative \LaTeX{}/TikZ visual
+% modeling for \textbf{Requirements Modeling Language (RML)} (Beatty \& Chen,
+% 2012: Objective Chains, Feature Trees, Ecosystem Maps, Roles \& Permissions
+% Matrices, Event--Response Specifications), \textbf{Impact Mapping} (Adzic,
+% 2012: Goal $\to$ Actor $\to$ Impact $\to$ Deliverable), and \textbf{Volere
+% Snow Card traceability} (Robertson \& Robertson, 2012) built over
+% \textsf{modeltex-base} (OMG Diagram Definition~1.1). Every node supports
+% deferred OMG~DD validation, containment zones (\cs{ReqZone}), imported
+% \texttt{DG::Image} thumbnails (\texttt{image=}), and strict
+% \texttt{[monochrome]} print output on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}, without duplicating FODA variability models
+% (\textsf{modeltex-feature}), goal graphs (\textsf{modeltex-goals}), or
+% business canvases.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and Architecture}
+%
+% \section{Domain Scope and OMG DD 1.1 Mapping}
+% Requirements engineering bridges strategic business outcomes, behavioral
+% impacts, feature scopes, system boundaries, access rules, and verifiable
+% specifications. \textsf{modeltex-requirements} unifies these perspectives on
+% a single OMG~DD collector.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{OMG DD 1.1 layer mapping in \textsf{modeltex-requirements}.}
+% \begin{tabular}{@{}p{2.7cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{Requirements Equivalent} & \textbf{Package Constructs}\\
+% \midrule
+% Domain Model & Objectives, Features, Actors, Systems, Volere Cards & \cs{ReqBusinessObj}, \cs{ReqProdObj}, \cs{ReqFeature}, \cs{ReqSystem}, \cs{ReqImpactGoal}, \cs{ReqSnowCard}\\
+% DC (Common) & Positions, Matrices, Event Rows & \texttt{at=}, \texttt{level=}, \cs{ReqPermMatrix}, \cs{ReqEventTable}, \cs{ReqZone}\\
+% DI (Interchange) & Decomposition, Feeds, Traceability & \cs{ReqDerives}, \cs{ReqContributes}, \cs{ReqFeeds}, \cs{ReqTrace}\\
+% DG (Graphics) & Semantic Coding \& Print Modes & Semantic RML/Impact colors, \texttt{image=}, strict \texttt{monochrome}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \part{Models, Frameworks, and Traceability}
+%
+% \section{RML Objective Chain \& Multi-Level Feature Tree}
+% Objective Chains trace business value (\cs{ReqBusinessObj}) through
+% measurable product objectives (\cs{ReqProdObj}) down to L1--L3 features
+% (\cs{ReqFeature}) and success KPIs (\cs{ReqKPI}).
+%
+% \begin{mtxcode}
+% \begin{requirements}[title={RML Objective Chain \& Feature Tree (L1--L2)}]
+%   \ReqBusinessObj[at={(0,1.4)},sub={Value Driver}]{bo}{Grow Retention}
+%   \ReqProdObj[at={(4.0,1.4)},kpi={-25\% Churn}]{po}{Fast Onboarding}
+%   \ReqFeature[at={(8.0,2.5)},level=1]{f1}{OAuth Social Login}
+%   \ReqFeature[at={(8.0,0.3)},level=1]{f2}{Guided First Task}
+%   \ReqFeature[at={(12.0,0.3)},level=2]{f2a}{Interactive Checklist}
+%   \ReqDerives[step=1]{bo}{po}{}
+%   \ReqDerives{po.east}{f1.west}{}
+%   \ReqDerives{po.east}{f2.west}{}
+%   \ReqDerives{f2}{f2a}{}
+% \end{requirements}
+% \end{mtxcode}
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{requirements}[title={RML Objective Chain \& Feature Tree (L1--L2)}]
+%   \ReqBusinessObj[at={(0,1.4)},sub={Value Driver}]{bo}{Grow Retention}
+%   \ReqProdObj[at={(4.0,1.4)},kpi={-25\% Churn}]{po}{Fast Onboarding}
+%   \ReqFeature[at={(8.0,2.5)},level=1]{f1}{OAuth Social Login}
+%   \ReqFeature[at={(8.0,0.3)},level=1]{f2}{Guided First Task}
+%   \ReqFeature[at={(12.0,0.3)},level=2]{f2a}{Interactive Checklist}
+%   \ReqDerives[step=1]{bo}{po}{}
+%   \ReqDerives{po.east}{f1.west}{}
+%   \ReqDerives{po.east}{f2.west}{}
+%   \ReqDerives{f2}{f2a}{}
+% \end{requirements}}
+% \end{center}
+%
+% \section{RML Ecosystem Map, Roles/Permissions \& Event--Response}
+% \cs{ReqSystem} separates the target system boundary from external systems
+% and actors connected via bidirectional \cs{ReqFeeds} interface flows.
+% \cs{ReqPermMatrix} and \cs{ReqEventTable} typeset structured access rules
+% and stimulus--response specifications natively inside TikZ.
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{requirements}[title={RML Ecosystem Map (Interfaces \& Data Feeds)}]
+%   \ReqSystem[at={(5.4,1.6)},kind=target,sub={Core Platform}]{sys}{Order Portal}
+%   \ReqSystem[at={(0,2.8)},kind=actor]{act}{Customer App}
+%   \ReqSystem[at={(0,0.4)},kind=external]{erp}{SAP ERP}
+%   \ReqSystem[at={(10.8,2.8)},kind=external]{pay}{Stripe API}
+%   \ReqSystem[at={(10.8,0.4)},kind=hardware]{pos}{Warehouse Scanner}
+%   \ReqZone[kind=scope,label={Enterprise Integration Boundary},members={act,sys,erp,pay,pos}]{zeco}
+%   \ReqFeeds[bidirectional]{act.east}{sys.north west}{orders}
+%   \ReqFeeds[bidirectional]{erp.east}{sys.south west}{inventory}
+%   \ReqFeeds[bidirectional]{sys.north east}{pay.west}{charges}
+%   \ReqFeeds{pos.west}{sys.south east}{scan events}
+% \end{requirements}}
+% \end{center}
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{6mm}}c@{}}
+% \begin{requirements}[title={RML Roles \& Permissions Matrix}]
+%   \ReqPermMatrix[at={(0,0)}]{pm1}{Admin, Analyst, Guest}{
+%     Order/CRUD/R/--,
+%     Invoice/CRUD/R/--,
+%     Catalog/CRUD/RU/R
+%   }
+% \end{requirements}
+% &
+% \begin{requirements}[title={RML Event--Response Specification}]
+%   \ReqEventTable[at={(0,0)}]{ev1}{
+%     Cart Checkout/Auth ok/Reserve stock + charge/Customer,
+%     Stock Low/Qty < Min/Emit reorder alert/Warehouse
+%   }
+% \end{requirements}
+% \end{tabular}}
+% \end{center}
+%
+% \section{Impact Mapping (Why -- Who -- How -- What) \& Volere Traceability}
+% Gojko Adzic's Impact Map connects Goal (\cs{ReqImpactGoal}), Actor
+% (\cs{ReqImpactActor}), Behavior Impact (\cs{ReqImpact}), and Deliverable
+% (\cs{ReqDeliverable}), traceable to testable Volere Snow Cards (\cs{ReqSnowCard}).
+%
+% \begin{center}
+% \diagramfit[0.96\linewidth]{%
+% \begin{requirements}[title={Impact Mapping + Volere Snow Card Traceability}]
+%   \ReqImpactGoal[at={(0,1.4)},sub={WHY}]{g1}{Cut Support Tickets 40\%}
+%   \ReqImpactActor[at={(3.9,2.4)},sub={WHO}]{a1}{New Users}
+%   \ReqImpactActor[at={(3.9,0.4)},sub={WHO}]{a2}{Ops Team}
+%   \ReqImpact[at={(7.8,2.4)},sub={HOW}]{i1}{Self-serve Password Reset}
+%   \ReqImpact[at={(7.8,0.4)},sub={HOW}]{i2}{Auto-triage Alerts}
+%   \ReqDeliverable[at={(11.7,2.4)},sub={WHAT}]{d1}{Magic Link Flow}
+%   \ReqSnowCard[at={(11.7,0.2)},reqid={NFR-08},type={Usability},fit={90\% complete reset in < 45s},priority={Must}]{sc}{Zero-ticket recovery flow.}
+%   \ReqContributes{g1.east}{a1.west}{}
+%   \ReqContributes{g1.east}{a2.west}{}
+%   \ReqContributes{a1}{i1}{}
+%   \ReqContributes{a2}{i2}{}
+%   \ReqContributes{i1}{d1}{}
+%   \ReqTrace{sc.north}{d1.south}{verifies}
+% \end{requirements}}
+% \end{center}
+%
+% \section{Strict Monochrome Print Edition}
+% Passing \texttt{monochrome} maps every badge, permission chip, Impact node,
+% and Volere card to print-ready pure black-and-white graphics.
+%
+% \begin{center}
+% \diagramfit[0.92\linewidth]{%
+% \begin{requirements}[monochrome,title={Monochrome Print Edition --- Objective, Deliverable \& Volere Card}]
+%   \ReqBusinessObj[at={(0,0)}]{mbo}{SLA 99.9\%}
+%   \ReqDeliverable[at={(4.0,0)}]{md}{Health Monitor}
+%   \ReqSnowCard[at={(8.3,0)},reqid={NFR-01},type={Reliability},fit={Alert <= 10s},priority={Must}]{msc}{Automated failover trigger.}
+%   \ReqDerives{mbo}{md}{}
+%   \ReqTrace{msc}{md}{satisfies}
+% \end{requirements}}
+% \end{center}
+%
+% \part{Complete Command Reference and Verification}
+%
+% \section{Complete Command Reference (v0.1.0)}
+%
+% \begin{table}[htbp]\centering\footnotesize
+% \caption{All public environments, nodes, tables, and connectors in \textsf{modeltex-requirements} v0.1.0.}
+% \begin{tabular}{@{}p{5.0cm}>{\raggedright\arraybackslash}p{8.3cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Key Options \& Purpose}\\
+% \midrule
+% \texttt{requirements}[opts] & Diagram environment (\texttt{modeltexdiagram}): \texttt{title=}, \texttt{monochrome}, \texttt{scale=}, \texttt{name=}, \texttt{kind=rml\textbar\allowbreak impact\textbar\allowbreak volere}.\\
+% \texttt{\textbackslash ReqBusinessObj}, \texttt{\textbackslash ReqProdObj}, \texttt{\textbackslash ReqFeature}, \texttt{\textbackslash ReqKPI} & RML Objective Chain \& Feature Tree cards (\texttt{[opts]\{id\}\{label\}}): \texttt{at=}, \texttt{sub=}, \texttt{kpi=}, \texttt{level=1\textbar 2\textbar 3}, \texttt{width=}, \texttt{image=}, \texttt{highlight}, \texttt{shadow}.\\
+% \texttt{\textbackslash ReqSystem[opts]\{id\}\{lbl\}} & Ecosystem node: \texttt{kind=target\textbar\allowbreak external\textbar\allowbreak actor\textbar\allowbreak hardware}, \texttt{sub=}.\\
+% \texttt{\textbackslash ReqPermMatrix\allowbreak[opts]\{id\}\{roles\}\{rows\}} & RML Roles \& Permissions Matrix (\texttt{Obj/p1/p2/...}).\\
+% \texttt{\textbackslash ReqEventTable\allowbreak[opts]\{id\}\{rows\}} & RML Event--Response table (\texttt{Event/Precond/Response/Actor,...}).\\
+% \texttt{\textbackslash ReqImpactGoal}, \texttt{\textbackslash ReqImpactActor}, \texttt{\textbackslash ReqImpact}, \texttt{\textbackslash ReqDeliverable} & Impact Mapping nodes (Why, Who, How, What) with \texttt{at=}, \texttt{sub=}, \texttt{width=}.\\
+% \texttt{\textbackslash ReqSnowCard\allowbreak[opts]\{id\}\{summary\}} & Volere Snow Card shell: \texttt{reqid=}, \texttt{type=}, \texttt{rationale=}, \texttt{fit=}, \texttt{priority=}, \texttt{sat=}.\\
+% \texttt{\textbackslash ReqDerives}, \texttt{\textbackslash ReqContributes}, \texttt{\textbackslash ReqFeeds}, \texttt{\textbackslash ReqTrace}, \texttt{\textbackslash ReqZone} & Typed connectors (\texttt{step=}, \texttt{bidirectional}, \texttt{route=hv\textbar vh}, \texttt{pos=}, \texttt{label pos=}) and OMG~DD \texttt{background} zones.\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Verification and Test Suite}
+% The DocStrip guard \texttt{test} generates \texttt{modeltex-requirements-tests.tex},
+% compiled on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% \begin{itemize}
+%   \item \textbf{Tests 1--2:} RML Objective Chain, L1--L3 Feature Tree, and Ecosystem Map.
+%   \item \textbf{Tests 3--4:} Roles \& Permissions Matrix, Event--Response Table, Impact Map, and Volere Snow Cards.
+%   \item \textbf{Tests 5--6:} Strict \texttt{[monochrome]} mode, post-monochrome color recovery, and deferred unknown-endpoint validation guard.
+% \end{itemize}
+%
+% \section{References}
+% \begin{itemize}
+%   \item Beatty, J., \& Chen, A. (2012). \emph{Visual Models for Software Requirements}. Microsoft Press (no DOI).
+%   \item Adzic, G. (2012). \emph{Impact Mapping: Making a Big Impact with Software Products and Projects}. Provoking Thoughts (no DOI).
+%   \item Robertson, S., \& Robertson, J. (2012). \emph{Mastering the Requirements Process: Getting Requirements Right} (3rd ed.). Addison-Wesley / Volere (no DOI).
+%   \item OMG (2015). \emph{Diagram Definition (DD), Version 1.1}. Object Management Group (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+% \end{itemize}
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \section{Package Header, Palette, and Environment}
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-requirements}[2026/12/28 v0.1.0 RML, Impact Mapping and Volere Traceability over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/28]
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+\definecolor{rq@ink}{HTML}{0F172A}
+\definecolor{rq@muted}{HTML}{475569}
+\definecolor{rq@blue}{HTML}{2563EB}
+\definecolor{rq@bluebg}{HTML}{EFF6FF}
+\definecolor{rq@amber}{HTML}{D97706}
+\definecolor{rq@amberbg}{HTML}{FFFBEB}
+\definecolor{rq@green}{HTML}{15803D}
+\definecolor{rq@greenbg}{HTML}{F0FDF4}
+\definecolor{rq@teal}{HTML}{0F766E}
+\definecolor{rq@tealbg}{HTML}{F0FDFA}
+\definecolor{rq@purple}{HTML}{6D28D9}
+\definecolor{rq@purplebg}{HTML}{F5F3FF}
+\definecolor{rq@rose}{HTML}{BE185D}
+\definecolor{rq@rosebg}{HTML}{FFF1F2}
+\definecolor{rq@slate}{HTML}{334155}
+\definecolor{rq@slatebg}{HTML}{F8FAFC}
+\definecolor{rq@mhi}{gray}{0.18}
+\definecolor{rq@mmid}{gray}{0.46}
+\definecolor{rq@mfaint}{gray}{0.95}
+
+\newif\ifrq@mono\rq@monofalse
+\def\rq@title{}\def\rq@scale{1}\def\rq@name{req-view}\def\rq@kind{rml}
+\pgfkeys{/requirements/env/.cd,
+  monochrome/.code={\rq@monotrue},
+  title/.store in=\rq@title,
+  scale/.store in=\rq@scale,
+  name/.store in=\rq@name,
+  kind/.store in=\rq@kind}
+
+\ModelTeXDeclareDiagramKind{requirements/rml}{}
+\ModelTeXDeclareDiagramKind{requirements/impact}{}
+\ModelTeXDeclareDiagramKind{requirements/volere}{}
+
+\tikzset{
+  rq lbl pill/.style={font=\sffamily\tiny,fill=white,inner sep=1.3pt,rounded corners=1.5pt},
+  rq step pill/.style={circle,minimum size=3.7mm,inner sep=0pt,font=\sffamily\bfseries\tiny,line width=0.6pt},
+  rq zone pill/.style={rounded corners=2pt,font=\sffamily\bfseries\tiny,inner xsep=4pt,inner ysep=1.5pt,anchor=north west}
+}
+
+\NewDocumentEnvironment{requirements}{O{}}{%
+  \begingroup
+  \rq@monofalse\def\rq@title{}\def\rq@scale{1}\def\rq@name{req-view}\def\rq@kind{rml}%
+  \pgfqkeys{/requirements/env}{#1}%
+  \edef\rq@begcmd{\noexpand\begin{modeltexdiagram}[kind=requirements/\rq@kind,name=\rq@name,scale=\rq@scale,transform shape]}%
+  \rq@begcmd
+}{%
+  \ifx\rq@title\@empty\else
+    \edef\rq@ttx{\ifrq@mono black\else rq@ink\fi}%
+    \edef\rq@tbg{\ifrq@mono rq@mfaint\else rq@bluebg\fi}%
+    \edef\rq@tbd{\ifrq@mono black\else rq@blue\fi}%
+    \ModelTeXViewAnnotation{%
+      \node[anchor=south,font=\sffamily\bfseries\small,text=\rq@ttx,
+        fill=\rq@tbg,draw=\rq@tbd,rounded corners=3pt,inner xsep=8pt,inner ysep=2.5pt]
+        at ([yshift=8pt]current bounding box.north) {\rq@title};}%
+  \fi
+  \end{modeltexdiagram}
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \section{RML, Impact Mapping \& Volere Node Renderers}
+%    \begin{modeltexmanualcode}
+\def\rq@at{(0,0)}\def\rq@sub{}\def\rq@kpi{}\def\rq@lvl{1}\def\rq@width{3.15cm}
+\def\rq@nkind{external}\def\rq@hl{0}\def\rq@sh{0}
+\def\rq@reqid{REQ-1}\def\rq@rtype{Functional}\def\rq@rfit{}\def\rq@rrat{}\def\rq@rprio{Should}
+\pgfkeys{/requirements/node/.cd,
+  at/.store in=\rq@at,
+  sub/.store in=\rq@sub,
+  kpi/.store in=\rq@kpi,
+  level/.store in=\rq@lvl,
+  width/.store in=\rq@width,
+  kind/.store in=\rq@nkind,
+  highlight/.code={\def\rq@hl{1}},
+  shadow/.code={\def\rq@sh{1}},
+  reqid/.store in=\rq@reqid,
+  type/.store in=\rq@rtype,
+  fit/.store in=\rq@rfit,
+  rationale/.store in=\rq@rrat,
+  priority/.store in=\rq@rprio}
+\ModelTeXImageInstall{/requirements/node}
+
+\def\rq@render@card#1#2#3#4#5{% #1=opts,#2=id,#3=label,#4=defaultbadge,#5=colorstem
+  \begingroup
+  \def\rq@at{(0,0)}\def\rq@sub{}\def\rq@kpi{}\def\rq@lvl{1}\def\rq@width{3.15cm}%
+  \def\rq@nkind{external}\def\rq@hl{0}\def\rq@sh{0}%
+  \ModelTeXImageReset
+  \pgfqkeys{/requirements/node}{#1}%
+  \def\rq@cstem{#5}%
+  \edef\rq@cacc{\ifrq@mono black\else \rq@cstem\fi}%
+  \edef\rq@cbg{\ifrq@mono rq@mfaint\else \rq@cstem bg\fi}%
+  \edef\rq@ctxt{\ifrq@mono black\else rq@ink\fi}%
+  \edef\rq@csub{\ifrq@mono rq@mmid\else rq@muted\fi}%
+  \edef\rq@lw{\ifnum\rq@hl=1 1.5pt\else 0.85pt\fi}%
+  \edef\rq@bdg{#4}%
+  \edef\rq@bot{\ifx\rq@kpi\@empty \rq@sub\else \rq@kpi\fi}%
+  \edef\rq@cyoff{\ifx\rq@bot\@empty -1.5mm\else 0.1mm\fi}%
+  \ModelTeXBeginShiftedScope{\rq@at}
+    \ifnum\rq@sh=1\relax
+      \fill[black!14,rounded corners=4pt] (-1.55,-0.66) rectangle (1.61,0.60);
+    \fi
+    \node[rectangle,rounded corners=3.5pt,draw=\rq@cacc,fill=white,line width=\rq@lw,
+      minimum width=\rq@width,minimum height=1.28cm,inner xsep=5pt,inner ysep=4pt] (#2) at (0,0) {};
+    \fill[\rq@cbg,rounded corners=2.5pt]
+      ([xshift=1.5pt,yshift=-1.5pt]#2.north west) rectangle ([xshift=-1.5pt,yshift=-0.40cm]#2.north east);
+    \node[anchor=west,fill=\rq@cacc,text=white,font=\sffamily\bfseries\tiny,
+      rounded corners=1.5pt,inner xsep=3.2pt,inner ysep=1.1pt]
+      at ([xshift=2.0mm,yshift=-2.2mm]#2.north west) {\rq@bdg};
+    \ModelTeXIfImageTF{%
+      \begin{scope}
+        \clip ([xshift=2.5mm,yshift=1.5mm]#2.south west) rectangle ([xshift=-2.5mm,yshift=-4.4mm]#2.north east);
+        \ModelTeXDrawActiveImageInBox{([xshift=2.5mm,yshift=1.5mm]#2.south west)}{([xshift=-2.5mm,yshift=-4.4mm]#2.north east)}
+      \end{scope}%
+    }{%
+      \node[anchor=center,font=\sffamily\bfseries\scriptsize,text=\rq@ctxt,align=center,
+        text width=\dimexpr\rq@width-10pt\relax]
+        at ([yshift=\rq@cyoff]#2.center) {#3};
+      \ifx\rq@bot\@empty\else
+        \node[anchor=south,font=\sffamily\tiny,text=\rq@csub]
+          at ([yshift=1.5pt]#2.south) {\rq@bot};
+      \fi
+    }%
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\def\rq@render@snowcard#1#2#3{% #1=opts,#2=id,#3=summary
+  \begingroup
+  \def\rq@at{(0,0)}\def\rq@sub{}\def\rq@kpi{}\def\rq@lvl{1}\def\rq@width{3.55cm}%
+  \def\rq@reqid{FR-1}\def\rq@rtype{Functional}\def\rq@rfit{}\def\rq@rrat{}\def\rq@rprio{Must}%
+  \def\rq@hl{0}\def\rq@sh{0}%
+  \ModelTeXImageReset
+  \pgfqkeys{/requirements/node}{#1}%
+  \edef\rq@cacc{\ifrq@mono black\else rq@purple\fi}%
+  \edef\rq@cbg{\ifrq@mono rq@mfaint\else rq@purplebg\fi}%
+  \edef\rq@ctxt{\ifrq@mono black\else rq@ink\fi}%
+  \ModelTeXBeginShiftedScope{\rq@at}
+    \node[rectangle,rounded corners=3pt,draw=\rq@cacc,fill=white,line width=0.95pt,
+      minimum width=\rq@width,minimum height=1.78cm,inner sep=4pt] (#2) at (0,0) {};
+    \fill[\rq@cacc,rounded corners=2pt]
+      ([xshift=1.5pt,yshift=-1.5pt]#2.north west) rectangle ([xshift=-1.5pt,yshift=-0.42cm]#2.north east);
+    \node[anchor=west,font=\sffamily\bfseries\tiny,text=white]
+      at ([xshift=3pt,yshift=-2.3mm]#2.north west) {VOLERE \textperiodcentered{} \rq@reqid};
+    \node[anchor=east,fill=white,text=\rq@cacc,font=\sffamily\bfseries\tiny,
+      rounded corners=1.2pt,inner xsep=2.5pt,inner ysep=0.8pt]
+      at ([xshift=-3pt,yshift=-2.3mm]#2.north east) {\rq@rtype};
+    \node[anchor=north,font=\sffamily\bfseries\tiny,text=\rq@ctxt,
+      text width=\dimexpr\rq@width-10pt\relax,align=center]
+      at ([yshift=-4.8mm]#2.north) {#3};
+    \ifx\rq@rfit\@empty\else
+      \fill[\rq@cbg,rounded corners=1.5pt]
+        ([xshift=2.5pt,yshift=4.6mm]#2.south west) rectangle ([xshift=-2.5pt,yshift=10.2mm]#2.south east);
+      \node[anchor=center,font=\sffamily\tiny,text=\rq@ctxt,
+        text width=\dimexpr\rq@width-12pt\relax,align=center]
+        at ([yshift=7.4mm]#2.south) {\textbf{Fit:} \rq@rfit};
+    \fi
+    \node[anchor=south east,fill=\rq@cacc,text=white,font=\sffamily\bfseries\tiny,
+      rounded corners=1.2pt,inner xsep=2.8pt,inner ysep=0.8pt]
+      at ([xshift=-2.5pt,yshift=1.5pt]#2.south east) {\rq@rprio};
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\def\rq@render@system#1#2#3{% #1=opts,#2=id,#3=label
+  \begingroup
+  \def\rq@at{(0,0)}\def\rq@sub{}\def\rq@width{2.85cm}\def\rq@nkind{external}\def\rq@hl{0}\def\rq@sh{0}%
+  \ModelTeXImageReset
+  \pgfqkeys{/requirements/node}{#1}%
+  \def\rq@kt{target}\def\rq@ka{actor}%
+  \edef\rq@sysdash{\ifx\rq@nkind\rq@kt solid\else dashed\fi}%
+  \edef\rq@syscol{\ifrq@mono black\else \ifx\rq@nkind\rq@kt rq@blue\else \ifx\rq@nkind\rq@ka rq@teal\else rq@slate\fi\fi\fi}%
+  \edef\rq@sysbg{\ifrq@mono rq@mfaint\else \ifx\rq@nkind\rq@kt rq@bluebg\else \ifx\rq@nkind\rq@ka rq@tealbg\else rq@slatebg\fi\fi\fi}%
+  \edef\rq@syslw{\ifx\rq@nkind\rq@kt 1.35pt\else 0.85pt\fi}%
+  \edef\rq@sysbdg{\ifx\rq@nkind\rq@kt SYSTEM\else \ifx\rq@nkind\rq@ka ACTOR\else EXTERNAL\fi\fi}%
+  \edef\rq@cyoff{\ifx\rq@sub\@empty -1.3mm\else -0.6mm\fi}%
+  \ModelTeXBeginShiftedScope{\rq@at}
+    \node[rectangle,rounded corners=3.5pt,draw=\rq@syscol,\rq@sysdash,fill=white,line width=\rq@syslw,
+      minimum width=\rq@width,minimum height=1.12cm,inner sep=4pt] (#2) at (0,0) {};
+    \fill[\rq@sysbg,rounded corners=2.5pt]
+      ([xshift=1.5pt,yshift=-1.5pt]#2.north west) rectangle ([xshift=-1.5pt,yshift=-0.40cm]#2.north east);
+    \node[anchor=west,fill=\rq@syscol,text=white,font=\sffamily\bfseries\tiny,
+      rounded corners=1.5pt,inner xsep=3pt,inner ysep=1pt]
+      at ([xshift=2.0mm,yshift=-2.2mm]#2.north west) {\rq@sysbdg};
+    \node[anchor=center,font=\sffamily\bfseries\scriptsize,text=\ifrq@mono black\else rq@ink\fi,
+      align=center,text width=\dimexpr\rq@width-10pt\relax]
+      at ([yshift=\rq@cyoff]#2.center) {#3};
+    \ifx\rq@sub\@empty\else
+      \node[anchor=south,font=\sffamily\tiny,text=\ifrq@mono rq@mmid\else rq@muted\fi]
+        at ([yshift=1.5pt]#2.south) {\rq@sub};
+    \fi
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\NewDocumentCommand\ReqBusinessObj{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqBusinessObj[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{BUSINESS OBJ}{rq@amber}}}
+\NewDocumentCommand\ReqProdObj{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqProdObj[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{PRODUCT OBJ}{rq@blue}}}
+\def\rq@render@feature#1#2#3{%
+  \begingroup
+  \def\rq@lvl{1}\pgfqkeys{/requirements/node}{#1}%
+  \edef\rq@flbl{FEATURE L\rq@lvl}%
+  \rq@render@card{#1}{#2}{#3}{\rq@flbl}{rq@teal}%
+  \endgroup}
+\NewDocumentCommand\ReqFeature{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqFeature[#1]{#2}{#3}}}
+    {\rq@render@feature{#1}{#2}{#3}}}
+\NewDocumentCommand\ReqKPI{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqKPI[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{KPI}{rq@green}}}
+\NewDocumentCommand\ReqSystem{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqSystem[#1]{#2}{#3}}}
+    {\rq@render@system{#1}{#2}{#3}}}
+\NewDocumentCommand\ReqImpactGoal{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqImpactGoal[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{GOAL}{rq@amber}}}
+\NewDocumentCommand\ReqImpactActor{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqImpactActor[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{ACTOR}{rq@teal}}}
+\NewDocumentCommand\ReqImpact{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqImpact[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{IMPACT}{rq@rose}}}
+\NewDocumentCommand\ReqDeliverable{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqDeliverable[#1]{#2}{#3}}}
+    {\rq@render@card{#1}{#2}{#3}{DELIVERABLE}{rq@blue}}}
+\NewDocumentCommand\ReqSnowCard{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqSnowCard[#1]{#2}{#3}}}
+    {\rq@render@snowcard{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
+% \section{Roles/Permissions Matrix, Event--Response Table, Zones \& Links}
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\int_new:N \l__rq_row_int
+\int_new:N \l__rq_col_int
+\cs_new_protected:Npn \rq_draw_perm_matrix:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \def\rq@at{(0,0)}
+      \pgfqkeys{/requirements/node}{#1}
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \seq_set_from_clist:Nn \l_tmpb_seq {#4}
+      \fp_set:Nn \l_tmpa_fp { 2.2 + 1.25 * \seq_count:N \l_tmpa_seq }
+      \fp_set:Nn \l_tmpb_fp { 0.55 + 0.45 * \seq_count:N \l_tmpb_seq }
+      \use:x
+        {
+          \exp_not:N \rq@perm@begin
+            { #2 } { \fp_use:N \l_tmpa_fp } { \fp_use:N \l_tmpb_fp }
+        }
+        \int_zero:N \l__rq_col_int
+        \seq_map_inline:Nn \l_tmpa_seq
+          {
+            \int_incr:N \l__rq_col_int
+            \fp_set:Nn \l_tmpc_fp { 1.1 + (\l__rq_col_int - 0.5)*1.25 }
+            \rq@perm@hdr { \fp_use:N \l_tmpc_fp } { ##1 }
+          }
+        \int_zero:N \l__rq_row_int
+        \seq_map_inline:Nn \l_tmpb_seq
+          {
+            \int_incr:N \l__rq_row_int
+            \seq_set_split:Nnn \l_tmpc_seq { / } { ##1 }
+            \fp_set:Nn \l_tmpd_fp { -0.45 * \l__rq_row_int }
+            \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpc_seq {1} } }
+            \use:x { \exp_not:N \rq@perm@obj { \int_use:N \l__rq_row_int } { \fp_use:N \l_tmpd_fp } { \exp_not:V \l_tmpa_tl } }
+            \int_set:Nn \l__rq_col_int { 1 }
+            \int_while_do:nn { \l__rq_col_int <= \seq_count:N \l_tmpa_seq }
+              {
+                \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpc_seq { \int_eval:n {\l__rq_col_int + 1} } } }
+                \fp_set:Nn \l_tmpc_fp { 1.1 + (\l__rq_col_int - 0.5)*1.25 }
+                \use:x
+                  {
+                    \exp_not:N \rq@perm@cell
+                      { \fp_use:N \l_tmpc_fp }
+                      { \fp_use:N \l_tmpd_fp }
+                      { \exp_not:V \l_tmpb_tl }
+                  }
+                \int_incr:N \l__rq_col_int
+              }
+          }
+      \rq@perm@end
+    \group_end:
+  }
+\cs_new_protected:Npn \rq_draw_event_table:nnn #1#2#3
+  {
+    \group_begin:
+      \def\rq@at{(0,0)}
+      \pgfqkeys{/requirements/node}{#1}
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \rq@evt@begin { #2 } { \seq_count:N \l_tmpa_seq }
+      \int_zero:N \l__rq_row_int
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \int_incr:N \l__rq_row_int
+          \seq_set_split:Nnn \l_tmpb_seq { / } { ##1 }
+          \fp_set:Nn \l_tmpa_fp { -0.46 * \l__rq_row_int }
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+          \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+          \tl_set:Nx \l_tmpc_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {3} } }
+          \tl_set:Nx \l_tmpd_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {4} } }
+          \use:x
+            {
+              \exp_not:N \rq@evt@row
+                { \int_use:N \l__rq_row_int }
+                { \fp_use:N \l_tmpa_fp }
+                { \exp_not:V \l_tmpa_tl }
+                { \exp_not:V \l_tmpb_tl }
+                { \exp_not:V \l_tmpc_tl }
+                { \exp_not:V \l_tmpd_tl }
+            }
+        }
+      \rq@evt@end
+    \group_end:
+  }
+\cs_new_eq:NN \rq@draw@perm \rq_draw_perm_matrix:nnnn
+\cs_new_eq:NN \rq@draw@evt \rq_draw_event_table:nnn
+\ExplSyntaxOff
+
+\def\rq@perm@begin#1#2#3{%
+  \ModelTeXBeginShiftedScope{\rq@at}
+  \node[minimum width=#2 cm,minimum height=#3 cm,inner sep=0pt] (#1) at ({0.5*(#2-1.1)},{-0.5*(#3-0.45)}) {};
+  \edef\rq@pmcol{\ifrq@mono black\else rq@blue\fi}%
+  \edef\rq@pmbg{\ifrq@mono rq@mfaint\else rq@bluebg\fi}%
+  \fill[\rq@pmcol,rounded corners=2pt] (-1.05,-0.20) rectangle ({#2-1.05},0.22);
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=white] at (-0.98,0.01) {Object};}
+\def\rq@perm@hdr#1#2{\node[font=\sffamily\bfseries\tiny,text=white] at (#1,0.01) {#2};}
+\def\rq@perm@obj#1#2#3{%
+  \ifodd#1\relax\fill[\ifrq@mono rq@mfaint\else rq@slatebg\fi] (-1.05,#2-0.20) rectangle (1.10,#2+0.20);\fi
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifrq@mono black\else rq@ink\fi] at (-0.98,#2) {#3};}
+\def\rq@perm@cell#1#2#3{%
+  \node[fill=\ifrq@mono white\else rq@bluebg\fi,draw=\ifrq@mono black!60\else rq@blue!50\fi,
+    rounded corners=1.2pt,font=\ttfamily\bfseries\tiny,text=\ifrq@mono black\else rq@ink\fi,inner xsep=2.5pt,inner ysep=1pt]
+    at (#1,#2) {#3};}
+\def\rq@perm@end{\ModelTeXEndShiftedScope}
+
+\def\rq@evt@begin#1#2{%
+  \ModelTeXBeginShiftedScope{\rq@at}
+  \pgfmathsetmacro{\rq@evh}{0.52 + 0.46*(#2)}%
+  \node[minimum width=8.2cm,minimum height=\rq@evh cm,inner sep=0pt] (#1) at (3.05,{-0.5*(\rq@evh-0.44)}) {};
+  \fill[\ifrq@mono black\else rq@teal\fi,rounded corners=2pt] (-1.05,-0.20) rectangle (7.15,0.22);
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=white] at (-0.98,0.01) {Event};
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=white] at (1.05,0.01) {Precondition};
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=white] at (3.10,0.01) {System Response};
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=white] at (5.65,0.01) {Actor};}
+\def\rq@evt@row#1#2#3#4#5#6{%
+  \ifodd#1\relax\fill[\ifrq@mono rq@mfaint\else rq@tealbg\fi] (-1.05,#2-0.21) rectangle (7.15,#2+0.21);\fi
+  \draw[\ifrq@mono black!30\else rq@slate!25\fi,line width=0.35pt] (-1.05,#2-0.21) -- (7.15,#2-0.21);
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifrq@mono black\else rq@ink\fi] at (-0.98,#2) {#3};
+  \node[anchor=west,font=\sffamily\tiny,text=\ifrq@mono black\else rq@muted\fi] at (1.05,#2) {#4};
+  \node[anchor=west,font=\sffamily\tiny,text=\ifrq@mono black\else rq@ink\fi] at (3.10,#2) {#5};
+  \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifrq@mono black\else rq@teal\fi] at (5.65,#2) {#6};}
+\def\rq@evt@end{\ModelTeXEndShiftedScope}
+
+\NewDocumentCommand\ReqPermMatrix{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqPermMatrix[#1]{#2}{#3}{#4}}}
+    {\rq@draw@perm{#1}{#2}{#3}{#4}}}
+\NewDocumentCommand\ReqEventTable{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\ReqEventTable[#1]{#2}{#3}}}
+    {\rq@draw@evt{#1}{#2}{#3}}}
+
+\def\rq@zkind{scope}\def\rq@zlabel{}\def\rq@zmembers{}\def\rq@zlvl{1}
+\pgfkeys{/requirements/zone/.cd,
+  kind/.store in=\rq@zkind,
+  label/.store in=\rq@zlabel,
+  members/.store in=\rq@zmembers,
+  level/.store in=\rq@zlvl}
+
+\def\rq@render@zone#1#2{%
+  \begingroup
+  \def\rq@zkind{scope}\def\rq@zlabel{}\def\rq@zmembers{}\def\rq@zlvl{1}%
+  \pgfqkeys{/requirements/zone}{#1}%
+  \edef\rq@zc{\ifrq@mono black\else rq@blue\fi}%
+  \edef\rq@zbg{\ifrq@mono rq@mfaint\else rq@bluebg\fi}%
+  \pgfmathsetmacro{\rq@zpad}{5 + (\rq@zlvl - 1)*6}%
+  \pgfmathsetmacro{\rq@ztop}{14 + (\rq@zlvl - 1)*8}%
+  \def\rq@fitlist{}%
+  \@for\rq@m:=\rq@zmembers\do{%
+    \ifx\rq@fitlist\@empty\edef\rq@fitlist{(\rq@m)}%
+    \else\edef\rq@fitlist{\rq@fitlist (\rq@m)}\fi}%
+  \begin{scope}[on background layer]
+    \node[rectangle,rounded corners=4pt,draw=none,fill=none,inner sep=\rq@zpad pt,fit=\rq@fitlist] (#2) {};
+    \fill[\rq@zbg,rounded corners=4pt] ([yshift=\rq@ztop pt]#2.north west) rectangle (#2.south east);
+    \draw[\rq@zc,dashed,line width=0.8pt,rounded corners=4pt]
+      ([yshift=\rq@ztop pt]#2.north west) -- ([yshift=\rq@ztop pt]#2.north east)
+      -- (#2.south east) -- (#2.south west) -- cycle;
+    \ifx\rq@zlabel\@empty\else
+      \node[rq zone pill,fill=\rq@zc,text=white]
+        at ([xshift=4pt,yshift=\rq@ztop pt - 2pt]#2.north west) {\rq@zlabel};
+    \fi
+  \end{scope}
+  \endgroup}
+
+\NewDocumentCommand\ReqZone{O{} m}{%
+  \ModelTeXIfCollectingTF{%
+    \def\rq@zmembers{}%
+    \pgfqkeys{/requirements/zone}{#1}%
+    \edef\rq@zst{\noexpand\ModelTeXStageGroup{#2}{\unexpanded\expandafter{\rq@zmembers}}}%
+    \rq@zst{\rq@render@zone{#1}{#2}}%
+  }{\rq@render@zone{#1}{#2}}}
+
+\def\rq@eroute{straight}\def\rq@estep{}\def\rq@epos{0.5}\def\rq@elpos{above}\def\rq@ebidi{0}
+\pgfkeys{/requirements/edge/.cd,
+  route/.store in=\rq@eroute,
+  step/.store in=\rq@estep,
+  pos/.store in=\rq@epos,
+  label pos/.code={%
+    \def\rq@lt{#1}%
+    \def\rq@ln{n}\def\rq@ls{s}\def\rq@le{e}\def\rq@lw{w}%
+    \ifx\rq@lt\rq@ln\def\rq@elpos{above}\else
+    \ifx\rq@lt\rq@ls\def\rq@elpos{below}\else
+    \ifx\rq@lt\rq@le\def\rq@elpos{right}\else
+    \ifx\rq@lt\rq@lw\def\rq@elpos{left}\else
+    \def\rq@elpos{#1}\fi\fi\fi\fi},
+  bidirectional/.code={\def\rq@ebidi{1}}}
+
+\def\rq@render@edge#1#2#3#4#5#6{%
+  \begingroup
+  \def\rq@eroute{straight}\def\rq@estep{}\def\rq@epos{0.5}\def\rq@elpos{above}\def\rq@ebidi{0}%
+  \pgfqkeys{/requirements/edge}{#1}%
+  \def\rq@ek{#5}\def\rq@ek@tr{trace}\def\rq@ek@fd{feeds}%
+  \edef\rq@ec{\ifrq@mono black\else #6\fi}%
+  \edef\rq@edash{\ifx\rq@ek\rq@ek@tr dashed\else solid\fi}%
+  \def\rq@earr{\ifnum\rq@ebidi=1 {Stealth[length=2.1mm,width=1.5mm]}-{Stealth[length=2.1mm,width=1.5mm]}\else -{Stealth[length=2.2mm,width=1.6mm]}\fi}%
+  \def\rq@lbltmp{#4}%
+  \edef\rq@stfrac{\ifx\rq@lbltmp\@empty 0.5\else 0.22\fi}%
+  \ifx\rq@estep\@empty\else\ifx\rq@lbltmp\@empty\else\def\rq@epos{0.68}\fi\fi
+  \def\rq@r@hv{hv}\def\rq@r@vh{vh}%
+  \ifx\rq@eroute\rq@r@hv
+    \draw[\rq@ec,\rq@edash,line width=0.95pt,\rq@earr] (#2) -|
+      node[pos=\rq@epos,rq lbl pill,\rq@elpos,text=\rq@ec] {#4}
+      coordinate[pos=\rq@stfrac] (rq@stpt) (#3);
+  \else\ifx\rq@eroute\rq@r@vh
+    \draw[\rq@ec,\rq@edash,line width=0.95pt,\rq@earr] (#2) |-
+      node[pos=\rq@epos,rq lbl pill,\rq@elpos,text=\rq@ec] {#4}
+      coordinate[pos=\rq@stfrac] (rq@stpt) (#3);
+  \else
+    \draw[\rq@ec,\rq@edash,line width=0.95pt,\rq@earr] (#2) --
+      node[pos=\rq@epos,rq lbl pill,\rq@elpos,text=\rq@ec] {#4}
+      coordinate[pos=\rq@stfrac] (rq@stpt) (#3);
+  \fi\fi
+  \ifx\rq@estep\@empty\else
+    \node[rq step pill,fill=\rq@ec,text=white] at (rq@stpt) {\rq@estep};
+  \fi
+  \endgroup}
+
+\NewDocumentCommand\ReqDerives{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ReqDerives[#1]{#2}{#3}{#4}}}
+    {\rq@render@edge{#1}{#2}{#3}{#4}{derives}{rq@blue}}}
+\NewDocumentCommand\ReqContributes{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ReqContributes[#1]{#2}{#3}{#4}}}
+    {\rq@render@edge{#1}{#2}{#3}{#4}{contrib}{rq@amber}}}
+\NewDocumentCommand\ReqFeeds{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ReqFeeds[#1]{#2}{#3}{#4}}}
+    {\rq@render@edge{#1}{#2}{#3}{#4}{feeds}{rq@teal}}}
+\NewDocumentCommand\ReqTrace{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageConnection{#2,#3}{\ReqTrace[#1]{#2}{#3}{#4}}}
+    {\rq@render@edge{#1}{#2}{#3}{#4}{trace}{rq@purple}}}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage{modeltex-requirements}
+\begin{document}
+\section*{Test 1: RML Objective Chain \& Feature Tree}
+\begin{requirements}[title={Test 1: RML Objective Chain}]
+  \ReqBusinessObj[at={(0,1.2)}]{bo1}{Grow Revenue}
+  \ReqProdObj[at={(3.9,1.2)},kpi={+15\%}]{po1}{Fast Pay}
+  \ReqFeature[at={(7.8,2.2)},level=1]{f1}{Wallet}
+  \ReqFeature[at={(7.8,0.2)},level=2]{f2}{Tax Calc}
+  \ReqKPI[at={(11.6,1.2)}]{k1}{95\% Conv}
+  \ReqDerives[step=1]{bo1}{po1}{}
+  \ReqDerives{po1.east}{f1.west}{}
+  \ReqDerives{po1.east}{f2.west}{}
+  \ReqDerives{f1}{k1}{}
+\end{requirements}
+
+\section*{Test 2: RML Ecosystem Map, Permissions \& Event--Response}
+\begin{requirements}[title={Test 2: RML Ecosystem Map}]
+  \ReqSystem[at={(4.5,1.4)},kind=target]{sys}{Core App}
+  \ReqSystem[at={(0,1.4)},kind=actor]{act}{User Web}
+  \ReqSystem[at={(9.0,1.4)},kind=external]{ext}{CRM API}
+  \ReqZone[label={Scope},members={act,sys,ext}]{zs}
+  \ReqFeeds[bidirectional]{act}{sys}{HTTPS}
+  \ReqFeeds{sys}{ext}{sync}
+\end{requirements}
+\par\medskip
+\begin{requirements}[title={Test 3: Matrix \& Event Table}]
+  \ReqPermMatrix[at={(0,0)}]{pm}{Admin, User}{Order/CRUD/R, Item/CR/R}
+  \ReqEventTable[at={(6.8,0)}]{et}{Submit/Valid/Save order/Buyer}
+\end{requirements}
+
+\section*{Test 4: Impact Map \& Volere Snow Card}
+\begin{requirements}[title={Test 4: Impact Map + Volere}]
+  \ReqImpactGoal[at={(0,1.2)}]{ig}{Cut Tickets}
+  \ReqImpactActor[at={(3.8,1.2)}]{ia}{Users}
+  \ReqImpact[at={(7.6,1.2)}]{ii}{Self Reset}
+  \ReqDeliverable[at={(11.4,1.2)}]{id1}{Magic Link}
+  \ReqSnowCard[at={(11.4,-1.1)},reqid={FR-1},type={Func},fit={<30s},priority={Must}]{sc}{Reset flow.}
+  \ReqContributes{ig}{ia}{}
+  \ReqContributes{ia}{ii}{}
+  \ReqContributes{ii}{id1}{}
+  \ReqTrace{sc.north}{id1.south}{satisfies}
+\end{requirements}
+
+\section*{Test 5--6: Monochrome, Recovery \& Deferred Validation}
+\begin{requirements}[monochrome,title={Test 5: Monochrome}]
+  \ReqBusinessObj[at={(0,0)}]{mb}{SLA}
+  \ReqSnowCard[at={(4.4,0)},reqid={NFR-1},type={Rel},fit={99.9\%},priority={Must}]{ms}{Uptime target.}
+  \ReqTrace{ms}{mb}{satisfies}
+\end{requirements}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{requirements}[name=val-test]
+  \ReqBusinessObj[at={(0,0)}]{ok}{OK}
+  \ReqDerives{ok}{missing_req}{broken}
+\end{requirements}
+\endgroup
+\typeout{REQUIREMENTS TESTS PASSED}
+\end{document}
+%</test>
+%<*quickref>
+\documentclass[a4paper,landscape,9pt]{article}
+\usepackage{modeltex-quickref}
+\usepackage{modeltex-requirements}
+\ModelTeXQRSetup{
+  package=requirements,
+  accent=2563EB,
+  version=v0.1.0,
+  subtitle={RML Objective Chains, Feature Trees, Ecosystem Maps, Impact Mapping \& Volere},
+  standard={OMG DD 1.1}
+}
+\begin{document}
+\ModelTeXQRHeader
+\begin{multicols}{3}
+\begin{qrpanel}[theme=blue]{1. RML Objective Chain \& Feature Tree}
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{requirements}
+  \ReqBusinessObj[at={(0,1.0)}]{qb}{Revenue}
+  \ReqProdObj[at={(3.7,1.0)},kpi={-20\%}]{qp}{Fast Pay}
+  \ReqFeature[at={(0,-0.6)},level=1]{qf}{1-Click}
+  \ReqKPI[at={(3.7,-0.6)}]{qk}{Conv Rate}
+  \ReqDerives[step=1]{qb}{qp}{}
+  \ReqDerives{qf}{qk}{}
+\end{requirements}}
+\end{center}
+\texttt{\textbackslash ReqBusinessObj}, \texttt{\textbackslash ReqProdObj}, \texttt{\textbackslash ReqFeature[level=1]}, \texttt{\textbackslash ReqKPI}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=green]{2. RML Ecosystem Map \& Matrices}
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{requirements}
+  \ReqSystem[at={(3.6,0)},kind=target]{qs}{Target}
+  \ReqSystem[at={(0,0)},kind=actor]{qa}{Actor}
+  \ReqZone[label={Ecosystem},members={qa,qs}]{qz}
+  \ReqFeeds[bidirectional]{qa}{qs}{API}
+\end{requirements}}
+\end{center}
+\texttt{\textbackslash ReqSystem[kind=target\textbar{}external\textbar{}actor]}, \texttt{\textbackslash ReqPermMatrix}, \texttt{\textbackslash ReqEventTable}
+\end{qrpanel}
+
+\columnbreak
+\begin{qrpanel}[theme=amber]{3. Impact Mapping (Why--Who--How--What)}
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{requirements}
+  \ReqImpactGoal[at={(0,1.0)}]{qg}{Goal}
+  \ReqImpactActor[at={(3.7,1.0)}]{qac}{Actor}
+  \ReqImpact[at={(0,-0.6)}]{qi}{Impact}
+  \ReqDeliverable[at={(3.7,-0.6)}]{qd}{Scope}
+  \ReqContributes{qg}{qac}{}
+  \ReqContributes{qi}{qd}{}
+\end{requirements}}
+\end{center}
+\texttt{\textbackslash ReqImpactGoal}, \texttt{\textbackslash ReqImpactActor}, \texttt{\textbackslash ReqImpact}, \texttt{\textbackslash ReqDeliverable}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=purple]{4. Volere Snow Card \& Traceability}
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{requirements}
+  \ReqSnowCard[at={(0,0)},reqid={FR-1},type={Func},fit={< 2s},priority={Must}]{qsc}{Fast search response.}
+\end{requirements}}
+\end{center}
+\texttt{\textbackslash ReqSnowCard[reqid=...,type=...,fit=...,priority=...]} + \texttt{\textbackslash ReqTrace}
+\end{qrpanel}
+
+\columnbreak
+\begin{qrpanel}[theme=rose]{5. Color Customization \& Connectors}
+Connectors: \texttt{\textbackslash ReqDerives}, \texttt{\textbackslash ReqContributes}, \texttt{\textbackslash ReqFeeds}, \texttt{\textbackslash ReqTrace}. Override palette cleanly via \texttt{\textbackslash definecolor\{rq@blue\}\{HTML\}\{...\}}.
+\end{qrpanel}
+
+\begin{qrpanel}[theme=slate]{6. Strict Print-Ready Monochrome}
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{requirements}[monochrome]
+  \ReqBusinessObj[at={(0,0)}]{qmb}{SLA}
+  \ReqDeliverable[at={(3.8,0)}]{qmd}{Monitor}
+  \ReqDerives{qmb}{qmd}{}
+\end{requirements}}
+\end{center}
+Pass \texttt{[monochrome]} to the \texttt{requirements} environment.
+\end{qrpanel}
+\end{multicols}
+\ModelTeXQRFooter
+\end{document}
+%</quickref>
+% \fi
+%
+% \Finale
+\endinput
