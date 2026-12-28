@@ -107,7 +107,9 @@ def main():
         s=urlpat.sub(lambda m:f'{GITHUB}/{m[2] or "tree"}/main/packages/{m[1].lower()}',s)
         s=rawpat.sub(lambda m:f'https://raw.githubusercontent.com/xexeo/ModelTeX/main/packages/{m[1].lower()}',s)
         if args.preview: s=s.replace(BASE, "/ModelTeX/")
-        else: s=s.replace(BASE+"assets/modeltex-chrome.js","/ModelTeX/assets/modeltex-chrome.js")
+        else:
+            s=s.replace(BASE+"assets/modeltex-chrome.js","/ModelTeX/assets/modeltex-chrome.js")
+            s=s.replace(BASE+"assets/package-page.css","/ModelTeX/assets/package-page.css")
         path.write_text(s,encoding="utf-8")
     # Validate physical internal targets; external URLs and fragments are separate checks.
     for path in sorted(out.rglob("*.html")):

@@ -1,0 +1,330 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-doc}[2026/12/27 v0.1.0 Modern book-style manual cover and layout for ModelTeX]
+
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage[export]{adjustbox}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,calc,shapes.geometric,fit}
+\RequirePackage{fvextra}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{pgfkeys}
+
+% --- Brand & Semantic Palette (echoing ModelTeX web design) ---
+\definecolor{mtxNavy}{HTML}{1B2540}
+\definecolor{mtxNavySoft}{HTML}{2A385E}
+\definecolor{mtxGold}{HTML}{E08A2E}
+\definecolor{mtxAccent}{HTML}{5B3FC4}
+\colorlet{mtxAccentTint}{mtxAccent!10!white}
+\definecolor{mtxSlateBg}{HTML}{F8FAFC}
+\definecolor{mtxSlateLine}{HTML}{CBD5E1}
+\definecolor{mtxSlateMuted}{HTML}{475569}
+\definecolor{mtxInk}{HTML}{0F172A}
+\definecolor{mtxBreakRed}{HTML}{C81E1E}
+
+% --- Configurable Metadata ---
+\newcommand{\mtxDocPkgName}{ModelTeX}
+\newcommand{\mtxDocPkgStem}{ModelTeX}
+\newcommand{\mtxDocPkgSuffix}{}
+\newcommand{\mtxDocSubtitle}{Semantic Diagramming in LaTeX \& TikZ}
+\newcommand{\mtxDocSeries}{MODELTEX TECHNICAL REFERENCE SERIES}
+\newcommand{\mtxDocRightTop}{OMG DD 1.1 SPECIFICATION}
+\newcommand{\mtxDocRightSub}{3-Layer LaTeX / TikZ Architecture}
+\newcommand{\mtxDocVersion}{v0.1.0}
+\newcommand{\mtxDocStandard}{OMG DD 1.1}
+\newcommand{\mtxDocLicense}{LPPL 1.3c}
+\newcommand{\mtxDocDate}{December 2026}
+\newcommand{\mtxDocLogo}{}
+\newcommand{\mtxDocShowcaseTitle}{LIVE DIAGRAM SHOWCASE}
+\newcommand{\mtxDocShowcasePkg}{\textbackslash usepackage\{modeltex-base\}}
+\newcommand{\mtxDocShowcaseCaption}{Rendered natively in vector PDF over the ModelTeX OMG DD 1.1 core.}
+\newcommand{\mtxDocShowcaseTag}{LaTeX / TikZ Native}
+\newcommand{\mtxDocAuthor}{Geraldo Xex\'eo}
+\newcommand{\mtxDocAffiliationOne}{Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE}
+\newcommand{\mtxDocAffiliationTwo}{Universidade Federal do Rio de Janeiro}
+
+\pgfkeys{
+  /modeltex/doc/.is family, /modeltex/doc,
+  package/.code={%
+    \def\mtx@tmp{#1}%
+    \ifx\mtx@tmp\@empty
+      \renewcommand{\mtxDocPkgName}{ModelTeX}%
+      \renewcommand{\mtxDocPkgStem}{Model}%
+      \renewcommand{\mtxDocPkgSuffix}{TeX}%
+      \renewcommand{\mtxDocShowcasePkg}{\textbackslash usepackage\{modeltex-base\}}%
+    \else
+      \renewcommand{\mtxDocPkgName}{ModelTeX-#1}%
+      \renewcommand{\mtxDocPkgStem}{ModelTeX}%
+      \renewcommand{\mtxDocPkgSuffix}{-#1}%
+      \renewcommand{\mtxDocShowcasePkg}{\textbackslash usepackage\{modeltex-#1\}}%
+    \fi
+  },
+  accent/.code={%
+    \definecolor{mtxAccent}{HTML}{#1}%
+    \colorlet{mtxAccentTint}{mtxAccent!10!white}%
+  },
+  subtitle/.code={\renewcommand{\mtxDocSubtitle}{#1}},
+  series/.code={\renewcommand{\mtxDocSeries}{#1}},
+  right top/.code={\renewcommand{\mtxDocRightTop}{#1}},
+  right sub/.code={\renewcommand{\mtxDocRightSub}{#1}},
+  version/.code={\renewcommand{\mtxDocVersion}{#1}},
+  standard/.code={\renewcommand{\mtxDocStandard}{#1}},
+  license/.code={\renewcommand{\mtxDocLicense}{#1}},
+  date/.code={\renewcommand{\mtxDocDate}{#1}},
+  logo/.code={\renewcommand{\mtxDocLogo}{#1}},
+  showcase title/.code={\renewcommand{\mtxDocShowcaseTitle}{#1}},
+  showcase pkg/.code={\renewcommand{\mtxDocShowcasePkg}{#1}},
+  showcase caption/.code={\renewcommand{\mtxDocShowcaseCaption}{#1}},
+  showcase tag/.code={\renewcommand{\mtxDocShowcaseTag}{#1}},
+}
+
+\newcommand{\ModelTeXDocSetup}[1]{\pgfkeys{/modeltex/doc,#1}}
+
+% --- Pill Badge Helper ---
+\newcommand{\mtxBadge}[4]{%
+  \tikz[baseline=(p.base)]{%
+    \node[
+      draw=#1, fill=#2, text=#3,
+      rounded corners=3pt, inner xsep=7pt, inner ysep=2.8pt,
+      line width=0.6pt, font=\sffamily\bfseries\footnotesize
+    ] (p) {#4};
+  }%
+}
+
+% --- Vector Fallback Lockup (matches padronizacaologo.md when logo.png is absent) ---
+\newcommand{\mtxFallbackLockup}{%
+  \begin{tikzpicture}[baseline=(box.center)]
+    \node[draw=mtxNavy, fill=white, line width=1.4pt, rounded corners=6pt,
+          minimum size=1.15cm] (box) {};
+    \fill[mtxAccent, rounded corners=1.5pt]
+      ([xshift=-7pt,yshift=2pt]box.center) rectangle ++(6pt,6pt);
+    \fill[mtxNavy, rounded corners=1.5pt]
+      ([xshift=1pt,yshift=-7pt]box.center) rectangle ++(6pt,6pt);
+    \draw[mtxNavy, line width=1pt]
+      ([xshift=-1pt,yshift=5pt]box.center) -- ([xshift=4pt,yshift=-1pt]box.center);
+    \node[text=mtxGold, font=\sffamily\bfseries\scriptsize]
+      at ([xshift=-3.5pt,yshift=-3.5pt]box.north east) {$\star$};
+    \node[anchor=west, font=\sffamily\bfseries\Large] (wm)
+      at ([xshift=6pt,yshift=3.5pt]box.east)
+      {\textcolor{mtxNavy}{\mtxDocPkgStem}\textcolor{mtxAccent}{\mtxDocPkgSuffix}};
+    \fill[mtxGold] ([yshift=-2pt]wm.south west) rectangle ++(0.9cm, 1.5pt);
+    \node[anchor=west, font=\sffamily\bfseries\tiny, text=mtxSlateMuted]
+      at ([xshift=1.05cm,yshift=-1.5pt]wm.south west) {LaTeX / TikZ};
+  \end{tikzpicture}%
+}
+
+% --- Modern Section Headings (Sans-Serif Navy + Accent Badge + Gold Rule) ---
+\titleformat{\section}
+  {\sffamily\bfseries\Large\color{mtxNavy}}
+  {\colorbox{mtxAccentTint}{\textcolor{mtxAccent}{\,\thesection\,}}}
+  {0.65em}
+  {}
+  [\vspace{3pt}{\color{mtxGold}\titlerule[1.4pt]}]
+\titlespacing*{\section}{0pt}{1.4em}{0.85em}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\large\color{mtxNavySoft}}
+  {\textcolor{mtxAccent}{\thesubsection}}
+  {0.55em}
+  {}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.45em}
+
+% --- Running Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{mtxSlateLine}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0.45pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{mtxSlateLine}\leaders\hrule height \footrulewidth\hfill}}
+\fancyhead[L]{\sffamily\footnotesize\textbf{\textcolor{mtxNavy}{\mtxDocPkgName}} \textcolor{mtxSlateMuted}{\textemdash{} Reference Manual}}
+\fancyhead[R]{\sffamily\footnotesize\textcolor{mtxSlateMuted}{\nouppercase{\leftmark}}}
+\fancyfoot[L]{\sffamily\footnotesize\textcolor{mtxSlateMuted}{\mtxDocAuthor{} \textperiodcentered{} COPPE/UFRJ \textperiodcentered{} \mtxDocVersion}}
+\fancyfoot[R]{\sffamily\footnotesize\textbf{\textcolor{mtxNavy}{\thepage}}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+
+% --- Crisp fvextra Code Environment with Red \hookrightarrow ---
+\newcommand{\mtxCodeHeader}[1]{%
+  \par\medskip\noindent
+  \begin{tikzpicture}
+    \node[
+      anchor=north west, fill=mtxNavy, text=white,
+      font=\sffamily\bfseries\scriptsize, inner xsep=9pt, inner ysep=3.5pt,
+      rounded corners=2.5pt
+    ] (hdr) at (0,0) {#1};
+    \draw[mtxGold, line width=1.4pt] ([xshift=6pt]hdr.east) -- (\linewidth, -0.24cm);
+  \end{tikzpicture}\par\vspace{-4pt}%
+}
+
+\DefineVerbatimEnvironment{mtxcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{mtxBreakRed}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  numbersep=8pt,
+  xleftmargin=2.2em,
+  xrightmargin=0.4em,
+  frame=leftline,
+  framerule=2.4pt,
+  rulecolor=\color{mtxAccent},
+  framesep=7pt,
+  bgcolor=mtxSlateBg,
+  bgcolorpadding=6pt,
+  baselinestretch=1.14
+}
+
+% --- Gold-Accented Callout Box ---
+\newsavebox{\mtxNoteBox}
+\newcommand{\mtxNoteTitle}{}
+\newenvironment{mtxnote}[1][Architecture Note]{%
+  \renewcommand{\mtxNoteTitle}{#1}%
+  \begin{lrbox}{\mtxNoteBox}%
+  \begin{minipage}{\dimexpr\linewidth-26pt\relax}%
+    {\sffamily\bfseries\small\textcolor{mtxNavy}{\mtxNoteTitle}}\par\vspace{3pt}%
+    \small\color{mtxInk}\ignorespaces
+}{%
+  \end{minipage}%
+  \end{lrbox}%
+  \par\medskip\noindent
+  \begin{tikzpicture}
+    \node[
+      draw=mtxSlateLine, fill=mtxSlateBg, rounded corners=3pt,
+      inner xsep=12pt, inner ysep=9pt, anchor=north west
+    ] (box) {\usebox{\mtxNoteBox}};
+    \fill[mtxGold] (box.north west) rectangle ([xshift=3.2pt]box.south west);
+  \end{tikzpicture}\par\medskip
+}
+
+% --- Book-Style Cover Generator (\ModelTeXMakeCover{<showcase content>}) ---
+\newcommand{\ModelTeXMakeCover}[1]{%
+  \begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[mtxNavy]
+      (current page.north west) rectangle ([yshift=-11mm]current page.north east);
+    \fill[mtxAccent]
+      ([xshift=14.2cm]current page.north west) rectangle ([yshift=-11mm]current page.north east);
+    \fill[mtxGold]
+      ([yshift=-11mm]current page.north west) rectangle ([yshift=-12.6mm]current page.north east);
+    \fill[mtxSlateBg]
+      ([yshift=-12.6mm]current page.north west) rectangle ([xshift=7mm, yshift=9mm]current page.south west);
+    \draw[mtxSlateLine, line width=0.5pt]
+      ([xshift=7mm, yshift=-12.6mm]current page.north west) -- ([xshift=7mm, yshift=9mm]current page.south west);
+    \fill[mtxNavy]
+      (current page.south west) rectangle ([yshift=7.5mm]current page.south east);
+    \fill[mtxGold]
+      ([yshift=7.5mm]current page.south west) rectangle ([yshift=9.0mm]current page.south east);
+    \fill[mtxAccent]
+      ([xshift=14.2cm]current page.south west) rectangle ([yshift=7.5mm]current page.south east);
+    \node[anchor=west, text=white!90!mtxSlateLine, font=\sffamily\bfseries\scriptsize]
+      at ([xshift=2.2cm, yshift=-5.5mm]current page.north west) {\mtxDocSeries};
+    \node[anchor=east, text=white, font=\sffamily\bfseries\scriptsize]
+      at ([xshift=-2.2cm, yshift=-5.5mm]current page.north east) {REFERENCE MANUAL};
+  \end{tikzpicture}
+
+  \vspace*{0.15cm}
+  \noindent
+  \begin{minipage}[c]{0.64\linewidth}
+    \ifx\mtxDocLogo\@empty
+      \mtxFallbackLockup
+    \else
+      \IfFileExists{\mtxDocLogo}{%
+        \includegraphics[height=1.45cm,width=0.95\linewidth,keepaspectratio]{\mtxDocLogo}%
+      }{\mtxFallbackLockup}%
+    \fi
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.34\linewidth}
+    \raggedleft
+    {\sffamily\scriptsize\bfseries\textcolor{mtxSlateMuted}{\mtxDocRightTop}}\\[2pt]
+    {\sffamily\scriptsize\textcolor{mtxSlateMuted}{\mtxDocRightSub}}
+  \end{minipage}
+
+  \vspace{0.82cm}
+  \noindent
+  {\sffamily\bfseries\fontsize{34}{38}\selectfont
+    \textcolor{mtxNavy}{\mtxDocPkgStem}\textcolor{mtxAccent}{\mtxDocPkgSuffix}}\par
+  \vspace{0.20cm}
+  \noindent
+  {\sffamily\fontsize{14.5}{18}\selectfont\textcolor{mtxNavySoft}{\mtxDocSubtitle}}\par
+  \vspace{0.40cm}
+
+  \noindent
+  \mtxBadge{mtxAccent}{mtxAccentTint}{mtxAccent}{\mtxDocVersion}%
+  \hspace{5pt}%
+  \mtxBadge{mtxNavy!35}{mtxSlateBg}{mtxNavy}{\mtxDocStandard}%
+  \hspace{5pt}%
+  \mtxBadge{mtxSlateLine}{white}{mtxSlateMuted}{\mtxDocLicense}%
+  \hspace{5pt}%
+  \mtxBadge{mtxGold!80}{mtxGold!12}{mtxNavy}{TikZ / PGF Native}
+
+  \vspace{0.46cm}
+  \noindent
+  \begin{tikzpicture}
+    \fill[mtxGold] (0,0) rectangle (4.2cm, 2.4pt);
+    \fill[mtxSlateLine] (4.2cm, 0.8pt) rectangle (\linewidth, 1.5pt);
+  \end{tikzpicture}
+
+  \vspace{0.50cm}
+  \noindent
+  \begin{tikzpicture}
+    \node[
+      draw=mtxSlateLine, fill=mtxSlateBg, rounded corners=6pt,
+      line width=0.8pt, inner sep=0pt,
+      minimum width=\dimexpr\linewidth-0.8pt\relax,
+      minimum height=11.0cm
+    ] (frame) {};
+    \fill[mtxAccent, rounded corners=1.5pt]
+      ([xshift=10pt, yshift=-10pt]frame.north west)
+      rectangle ([xshift=13pt, yshift=-23pt]frame.north west);
+    \node[anchor=west, font=\sffamily\bfseries\scriptsize, text=mtxNavy]
+      at ([xshift=19pt, yshift=-16.5pt]frame.north west) {\mtxDocShowcaseTitle};
+    \node[anchor=east, font=\ttfamily\scriptsize, text=mtxSlateMuted]
+      at ([xshift=-12pt, yshift=-16.5pt]frame.north east) {\mtxDocShowcasePkg};
+    \node[
+      draw=mtxSlateLine!80, fill=white, rounded corners=4pt,
+      line width=0.55pt, minimum width=\dimexpr\linewidth-22pt\relax,
+      minimum height=9.0cm, anchor=north
+    ] (stage) at ([yshift=-29pt]frame.north) {};
+    \node[anchor=center] at (stage.center) {#1};
+    \node[anchor=south west, font=\sffamily\scriptsize, text=mtxSlateMuted]
+      at ([xshift=12pt, yshift=6pt]frame.south west) {\mtxDocShowcaseCaption};
+    \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=mtxAccent]
+      at ([xshift=-12pt, yshift=6pt]frame.south east) {\mtxDocShowcaseTag};
+  \end{tikzpicture}
+
+  \vfill
+  \noindent
+  \begin{tikzpicture}
+    \fill[mtxNavy] (0,0) rectangle (2.6cm, 1.8pt);
+    \fill[mtxSlateLine] (2.6cm, 0.5pt) rectangle (\linewidth, 1.1pt);
+  \end{tikzpicture}
+
+  \vspace{0.30cm}
+  \noindent
+  \begin{minipage}[b]{0.72\linewidth}
+    {\sffamily\bfseries\large\textcolor{mtxNavy}{\mtxDocAuthor}}\\[3.5pt]
+    {\sffamily\small\textcolor{mtxInk}{\mtxDocAffiliationOne}}\\[1.5pt]
+    {\sffamily\small\textcolor{mtxSlateMuted}{\mtxDocAffiliationTwo}}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[b]{0.26\linewidth}
+    \raggedleft
+    {\sffamily\bfseries\small\textcolor{mtxNavy}{ModelTeX Project}}\\[2pt]
+    {\sffamily\footnotesize\textcolor{mtxSlateMuted}{\mtxDocDate}}\\[1.5pt]
+    {\sffamily\footnotesize\textcolor{mtxAccent}{3-Layer Architecture}}
+  \end{minipage}
+  \vspace*{0.50cm}
+  \end{titlepage}
+  \setcounter{page}{2}
+}
+
+% Helper for packages showcasing a rendered PNG example on their cover
+\newcommand{\ModelTeXMakeCoverImage}[1]{%
+  \ModelTeXMakeCover{%
+    \includegraphics[max width=0.90\linewidth, max height=8.4cm, keepaspectratio]{#1}%
+  }%
+}
+\endinput

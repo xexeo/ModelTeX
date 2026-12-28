@@ -1,0 +1,430 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.94]{helvet}
+\usepackage[a4paper,top=2.4cm,bottom=2.3cm,left=2.2cm,right=2.2cm,headheight=19pt,headsep=0.7cm,footskip=1.0cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+% Load Layer 1 (base + doc style), Layer 2 (palette), and Layer 3 examples
+\usepackage{modeltex-base}
+\usepackage{modeltex-doc}
+\usepackage{modeltex-palette}
+\usepackage{modeltex-sd}
+\usepackage{modeltex-hierarchy}
+\usepackage{modeltex-sankey}
+\usepackage{modeltex-psychometrics}
+
+\hypersetup{colorlinks=true,linkcolor=mtxNavy,urlcolor=mtxAccent}
+\providecommand*\cs[1]{\texttt{\textbackslash#1}}
+\providecommand*\meta[1]{\ensuremath{\langle\textit{#1}\rangle}}
+
+\ModelTeXDocSetup{
+  package=,
+  accent=5B3FC4,
+  subtitle={Unified Reference Guide --- Architecture, Palettes, Semantic Models \& Custom Packages},
+  series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} UNIFIED GUIDE},
+  right top={126 PACKAGES \textperiodcentered{} 3 LAYERS},
+  right sub={OMG DD 1.1 \textperiodcentered{} pdfLaTeX \& LuaLaTeX},
+  version={v1.0.0},
+  standard={OMG DD 1.1},
+  license={LPPL 1.3c},
+  date={December 2026},
+  logo={./logo.png},
+  showcase title={LIVE ARCHITECTURE SHOWCASE \textperiodcentered{} THREE-LAYER MODELTEX SUITE},
+  showcase pkg={\textbackslash usepackage\{modeltex-base,modeltex-palette\}},
+  showcase caption={Compiled natively with modeltex-base, modeltex-palette, modeltex-sd, modeltex-hierarchy, and modeltex-sankey.},
+  showcase tag={126 Domain Packages}
+}
+
+\begin{document}
+\ModelTeXMakeCover{%
+  \resizebox{0.92\linewidth}{!}{%
+    \begin{tikzpicture}[
+      layer/.style={draw=mtxStroke1,fill=mtxFill1,rounded corners=6pt,
+        minimum width=13.0cm,minimum height=1.55cm,align=center,font=\sffamily\small},
+      l2/.style={layer,draw=mtxStroke2,fill=mtxFill2},
+      l3/.style={layer,draw=mtxStroke3,fill=mtxFill3},
+      arr/.style={-{Stealth[length=2.8mm]},thick,draw=mtxNavy!75}
+    ]
+      \node[l3] (L3) at (0,4.0) {\textbf{\large Layer 3 --- Domain Modeling Language \& Profile Packages (126 packages)}\\[3pt]
+        \footnotesize Isolated semantics: \texttt{uml}, \texttt{bpmn}, \texttt{er}, \texttt{sd}, \texttt{sankey}, \texttt{hierarchy}, \texttt{psychometrics}, \texttt{consulting}, \texttt{archimate}, \dots};
+      \node[l2] (L2) at (0,2.0) {\textbf{\large Layer 2 --- Shared Mid-Layer Structural \& Visual Engines}\\[3pt]
+        \footnotesize Zero domain semantics: \texttt{modeltex-palette} (themes \& tones), \texttt{modeltex-table-basic} (grids \& matrices)};
+      \node[layer] (L1) at (0,0) {\textbf{\large Layer 1 --- Core Engine (\texttt{modeltex-base}, OMG DD 1.1)}\\[3pt]
+        \footnotesize DC geometry, DI deferred ID/endpoint validation, DG scoped styles, routing, \texttt{monochrome}, palette contract};
+      \draw[arr] (L3) -- (L2);
+      \draw[arr] (L2) -- (L1);
+    \end{tikzpicture}%
+  }%
+}
+\tableofcontents
+\newpage
+
+% ==========================================================================
+\section{Architecture Overview: The Three-Layer ModelTeX Family}
+% ==========================================================================
+ModelTeX organizes 126 LaTeX/TikZ diagramming packages into three clean layers.
+This separation keeps every modeling language semantically independent while
+sharing core geometry, validation, orthogonal routing, monochrome printing, and
+publication-wide color palettes.
+
+\begin{center}
+\begin{tikzpicture}[
+  layer/.style={draw=mtxStroke1,fill=mtxFill1,rounded corners=6pt,
+    minimum width=12.6cm,minimum height=1.25cm,align=center,font=\sffamily\small},
+  l2/.style={layer,draw=mtxStroke2,fill=mtxFill2},
+  l3/.style={layer,draw=mtxStroke3,fill=mtxFill3},
+  arr/.style={-{Stealth[length=2.5mm]},thick,draw=black!65}
+]
+  \node[l3] (L3) at (0,3.2) {\textbf{Layer 3 --- Domain Modeling Language \& Profile Packages (126 packages)}\\
+    \footnotesize Isolated semantics: \texttt{uml}, \texttt{bpmn}, \texttt{er}, \texttt{sd}, \texttt{sankey}, \texttt{hierarchy}, \texttt{psychometrics}, \texttt{archimate}, \dots};
+  \node[l2] (L2) at (0,1.6) {\textbf{Layer 2 --- Shared Mid-Layer Structural \& Visual Engines}\\
+    \footnotesize Zero domain semantics: \texttt{modeltex-palette} (themes \& tones), \texttt{modeltex-table-basic} (grids \& matrices)};
+  \node[layer] (L1) at (0,0) {\textbf{Layer 1 --- Core Engine (\texttt{modeltex-base}, OMG DD 1.1)}\\
+    \footnotesize DC geometry, DI deferred ID/endpoint validation, DG scoped styles, routing, \texttt{monochrome}, palette contract};
+  \draw[arr] (L3) -- (L2);
+  \draw[arr] (L2) -- (L1);
+\end{tikzpicture}
+\end{center}
+
+\begin{description}
+  \item[Layer 1 (\texttt{modeltex-base}):] Implements the OMG Diagram Definition
+    (DD 1.1) separation of concerns: Diagram Common (DC) geometry, Diagram
+    Interchange (DI) deferred identifier and endpoint validation, and Diagram
+    Graphics (DG) scoped styling, orthogonal routing, \texttt{[monochrome]}
+    print mode, and the core palette contract (\texttt{background=white},
+    \texttt{foreground=black}, cyclic slots \texttt{mtxColor1..12},
+    \texttt{mtxFill1..12}, \texttt{mtxStroke1..12}, and semantic roles).
+  \item[Layer 2 (Shared Mid-Layer Engines):] Supplies reusable visual and
+    structural engines without introducing domain vocabulary.
+    \texttt{modeltex-palette} ships 16 curated palettes and swatch previews;
+    \texttt{modeltex-table-basic} powers tabular and grid-based packages
+    (\texttt{tables}, \texttt{gantt}, \texttt{storymap}, \texttt{dsm}).
+  \item[Layer 3 (Domain Language Packages):] Owns one modeling language or
+    formal specification per package. When one semantic model admits multiple
+    visual notations (for example, Entity--Relationship in Chen, Crow's Foot,
+    and Barker; System Dynamics in Vensim and STELLA; or a hierarchy as Org
+    Chart, Pyramid, Treemap, and Sunburst), the package exposes those notations
+    as switchable \emph{profiles} over the same declarations.
+\end{description}
+
+% ==========================================================================
+\section{Publication-Wide Color Palettes, Semantic Roles, and Tones}
+% ==========================================================================
+A single thesis, article, or book often combines diagrams from several packages
+(such as UML, Sankey, Pyramid, and System Dynamics). Loading
+\texttt{modeltex-palette} lets authors define a cohesive visual identity once
+in the preamble while keeping pure \texttt{white} background and \texttt{black}
+foreground by default:
+
+\begin{mtxcode}
+\usepackage{modeltex-palette}
+\ModelTeXSetPalette[tone=pastel]{okabe-ito}          % document-wide default
+\ModelTeXDefinePalette{mybrand}{1B365D, 00A3E0, F2A900, C8102E, 4A773C}
+\ModelTeXDerivePalette[tone=pastel]{coppe}{okabe-ito}{1=003366, 2=C89D28}
+\ModelTeXDefineSemanticPalette[tone=pastel]{myuml}{
+  moment-interval=EC4899, role=EAB308,
+  party-place-thing=22C55E, description=3B82F6
+}
+\end{mtxcode}
+
+\begin{center}
+\ModelTeXPaletteSwatch[title={modeltex (default)}]{modeltex}\par\smallskip
+\ModelTeXPaletteSwatch[tone=pastel,title={okabe-ito + pastel}]{okabe-ito}\par\smallskip
+\ModelTeXPaletteSwatch[tone=vivid,title={viridis + vivid}]{viridis}\par\smallskip
+\ModelTeXSemanticSwatch[tone=pastel,title={uml-color (Coad)}]{uml-color}\par\smallskip
+\ModelTeXSemanticSwatch[tone=pastel,title={archimate layers}]{archimate}
+\end{center}
+
+Every \texttt{modeltexdiagram} and TikZ-based ModelTeX environment also accepts
+local overrides \texttt{[palette=\meta{name}, tone=\meta{tone}]} and
+\texttt{[monochrome]} scoped strictly to that single figure.
+
+% ==========================================================================
+\section{Semantic Modeling Examples}
+% ==========================================================================
+The hallmark of ModelTeX is \textbf{semantic authoring}: authors declare
+domain entities and relationships once, and packages render canonical visual
+notations cleanly.
+
+% --------------------------------------------------------------------------
+\subsection{One System Dynamics Model in Two Notations (\texttt{modeltex-sd})}
+% --------------------------------------------------------------------------
+The exact same stock-and-flow declarations render in \textbf{Vensim} notation
+(vertical hourglass valve across horizontal pipes) or \textbf{STELLA/iThink}
+notation (circle-with-faucet spigot valve and circular converters):
+
+\begin{mtxcode}
+% Shared semantic body:
+\SDSource[at={(-0.4,0)}]{raw}
+\SDFlow[at={(2.2,0)}]{prod}{raw}{inv}{Production}
+\SDStock[at={(5.0,0)}]{inv}{Inventory}
+\SDFlow[at={(7.8,0)}]{ship}{inv}{mkt}{Shipment}
+\SDSink[at={(10.4,0)}]{mkt}
+\SDAux[at={(2.2,2.1)}]{target}{Target}
+\SDInfluence[route=straight]{target}{prod.n}
+\SDInfluence[bend=-20]{inv.n}{prod.ne}
+\SDInfluence[bend=20]{inv.n}{ship.nw}
+\end{mtxcode}
+
+\begin{center}
+\resizebox{0.88\linewidth}{!}{%
+\begin{sdsfd}[notation=vensim]
+  \SDSource[at={(-0.4,0)}]{raw}
+  \SDFlow[at={(2.2,0)}]{prod}{raw}{inv}{Production}
+  \SDStock[at={(5.0,0)}]{inv}{Inventory}
+  \SDFlow[at={(7.8,0)}]{ship}{inv}{mkt}{Shipment}
+  \SDSink[at={(10.4,0)}]{mkt}
+  \SDAux[at={(2.2,2.1)}]{target}{Target}
+  \SDInfluence[route=straight]{target}{prod.n}
+  \SDInfluence[bend=-20]{inv.n}{prod.ne}
+  \SDInfluence[bend=20]{inv.n}{ship.nw}
+\end{sdsfd}}\par\smallskip
+{\footnotesize\textit{Rendered with \texttt{[notation=vensim]} (default vertical hourglass valve).}}
+
+\medskip
+\resizebox{0.88\linewidth}{!}{%
+\begin{sdsfd}[notation=stella,monochrome]
+  \SDSource[at={(-0.4,0)}]{raw}
+  \SDFlow[at={(2.2,0)}]{prod}{raw}{inv}{Production}
+  \SDStock[at={(5.0,0)}]{inv}{Inventory}
+  \SDFlow[at={(7.8,0)}]{ship}{inv}{mkt}{Shipment}
+  \SDSink[at={(10.4,0)}]{mkt}
+  \SDAux[at={(2.2,2.1)}]{target}{Target}
+  \SDInfluence[route=straight]{target}{prod.n}
+  \SDInfluence[bend=-20]{inv.n}{prod.ne}
+  \SDInfluence[bend=20]{inv.n}{ship.nw}
+\end{sdsfd}}\par\smallskip
+{\footnotesize\textit{Same model rendered with \texttt{[notation=stella, monochrome]} (STELLA circle-with-faucet valve).}}
+\end{center}
+
+% --------------------------------------------------------------------------
+\subsection{One Hierarchy, Multiple Views \& Palettes (\texttt{modeltex-hierarchy})}
+% --------------------------------------------------------------------------
+Declaring a tree once with \cs{HNode}\texttt{[parent=, weight=]} allows instant
+switching across seven hierarchical representations (\texttt{orgchart},
+\texttt{pyramid}, \texttt{icicle}, \texttt{indented}, \texttt{radial},
+\texttt{sunburst}, \texttt{treemap}) and any active palette:
+
+\begin{mtxcode}
+\begin{hierarchy}[view=pyramid, palette=okabe-ito, tone=pastel,
+                  title={Organization --- Pyramid View}]
+  \HNode{ceo}{Executive}
+  \HNode[parent=ceo,weight=2]{eng}{Engineering}
+  \HNode[parent=ceo,weight=2]{prod}{Product}
+  \HNode[parent=ceo,weight=1]{ops}{Operations}
+  \HNode[parent=eng]{fe}{Frontend}
+  \HNode[parent=eng]{be}{Backend}
+  \HNode[parent=prod]{ux}{UX Design}
+  \HNode[parent=prod]{pm}{Product Mgmt}
+\end{hierarchy}
+\end{mtxcode}
+
+\begin{center}
+\resizebox{0.82\linewidth}{!}{%
+\begin{hierarchy}[view=pyramid,palette=okabe-ito,tone=pastel,title={Organization --- Pyramid View (okabe-ito + pastel)}]
+  \HNode{ceo}{Executive}
+  \HNode[parent=ceo,weight=2]{eng}{Engineering}
+  \HNode[parent=ceo,weight=2]{prod}{Product}
+  \HNode[parent=ceo,weight=1]{ops}{Operations}
+  \HNode[parent=eng]{fe}{Frontend}
+  \HNode[parent=eng]{be}{Backend}
+  \HNode[parent=prod]{ux}{UX Design}
+  \HNode[parent=prod]{pm}{Product Mgmt}
+\end{hierarchy}}
+\end{center}
+
+% --------------------------------------------------------------------------
+\subsection{Conservation-Checked Sankey Flow (\texttt{modeltex-sankey})}
+% --------------------------------------------------------------------------
+\texttt{modeltex-sankey} automatically scales ribbon widths, checks flow
+conservation, and pulls node and ribbon colors from the active palette:
+
+\begin{mtxcode}
+\begin{sankeydiagram}[palette=tol-muted, scale=0.028, unit=MW,
+                      title={Power Plant Energy Flow (tol-muted)}]
+  \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
+  \SankeyNode[at={(3.6,0)}]{boiler}{Boiler}
+  \SankeyNode[at={(7.2,0.5)}]{elec}{Electricity}
+  \SankeyNode[at={(7.2,-0.8)}]{heat}{Heat}
+  \SankeyNode[at={(7.2,-1.9)}]{loss}{Stack Loss}
+  \SankeyFlow{fuel}{boiler}{100}
+  \SankeyFlow{boiler}{elec}{42}
+  \SankeyFlow{boiler}{heat}{36}
+  \SankeyFlow{boiler}{loss}{22}
+\end{sankeydiagram}
+\end{mtxcode}
+
+\begin{center}
+\resizebox{0.86\linewidth}{!}{%
+\begin{sankeydiagram}[palette=tol-muted,scale=0.028,unit=MW,title={Power Plant Energy Flow (tol-muted)}]
+  \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
+  \SankeyNode[at={(3.6,0)}]{boiler}{Boiler}
+  \SankeyNode[at={(7.2,0.5)}]{elec}{Electricity}
+  \SankeyNode[at={(7.2,-0.8)}]{heat}{Heat}
+  \SankeyNode[at={(7.2,-1.9)}]{loss}{Stack Loss}
+  \SankeyFlow{fuel}{boiler}{100}
+  \SankeyFlow{boiler}{elec}{42}
+  \SankeyFlow{boiler}{heat}{36}
+  \SankeyFlow{boiler}{loss}{22}
+\end{sankeydiagram}}
+\end{center}
+
+% --------------------------------------------------------------------------
+\subsection{Declarative Psychometrics Profile (\texttt{modeltex-psychometrics})}
+% --------------------------------------------------------------------------
+Domain-specific semantic commands (\cs{Openness}, \cs{Conscientiousness},
+\cs{Extraversion}, \cs{Agreeableness}, \cs{Neuroticism}) separate psychometric
+scores from their visual representation (\texttt{view=radar|bars|both|chernoff}):
+
+\begin{mtxcode}
+\begin{ocean}[view=radar, palette=okabe-ito, title={Big Five (OCEAN) Profile}]
+  \Openness{82} \Conscientiousness{74} \Extraversion{58}
+  \Agreeableness{68} \Neuroticism{34}
+\end{ocean}
+\end{mtxcode}
+
+\begin{center}
+\begingroup\ModelTeXSetPalette{okabe-ito}%
+\begin{ocean}[view=radar,title={Big Five (OCEAN) Profile}]
+  \Openness{82}\Conscientiousness{74}\Extraversion{58}\Agreeableness{68}\Neuroticism{34}
+\end{ocean}%
+\endgroup
+\end{center}
+
+% ==========================================================================
+\section{Tutorial: Authoring Your Own ModelTeX Package}
+% ==========================================================================
+Creating a new Layer 3 ModelTeX package requires less than 30 lines of LaTeX
+thanks to the OMG DD 1.1 factories in \texttt{modeltex-base}. Every package
+built with these factories automatically gains deferred ID and endpoint
+validation, scoped \cs{ModelTeXSetStyle}, orthogonal routing,
+\texttt{[monochrome]} printing, and \texttt{[palette=..., tone=...]} theming.
+
+\subsection{Step 1 --- Define Semantic Colors, Shapes, Connectors, and Environment}
+The miniature package below (\texttt{serviceflow}) defines two semantic node
+types (\cs{SFService} and \cs{SFStore}), one semantic connector (\cs{SFCall}),
+and a scoped diagram environment (\texttt{serviceflowdiagram}):
+
+\begin{mtxcode}
+% 1. Register palette-reactive semantic colors (Layer 1 hook)
+\ModelTeXOnPaletteChange{%
+  \colorlet{sfServiceFill}{mtxFill1}\colorlet{sfServiceDraw}{mtxStroke1}%
+  \colorlet{sfStoreFill}{mtxFill2}\colorlet{sfStoreDraw}{mtxStroke2}%
+  \colorlet{sfCallDraw}{mtxForeground}%
+}
+% 2. Declare semantic shape & connector commands (OMG DD DI -> DG)
+\ModelTeXDefineShapeCommand\SFService{sf/service}{%
+  modeltex node, rounded corners=4pt, minimum width=2.6cm,
+  fill=sfServiceFill, draw=sfServiceDraw, text=mtxForeground}
+\ModelTeXDefineShapeCommand\SFStore{sf/store}{%
+  modeltex node, rectangle, minimum width=2.4cm,
+  fill=sfStoreFill, draw=sfStoreDraw, text=mtxForeground}
+\ModelTeXDefineConnectorCommand\SFCall{sf/call}{%
+  draw=sfCallDraw, -{Stealth[length=2.2mm]}, thick}
+% 3. Declare the diagram environment in one line
+\ModelTeXDefineDiagramEnv{serviceflowdiagram}{sf/main}
+\end{mtxcode}
+
+% Execute the exact tutorial code live right here!
+\ModelTeXOnPaletteChange{%
+  \colorlet{sfServiceFill}{mtxFill1}\colorlet{sfServiceDraw}{mtxStroke1}%
+  \colorlet{sfStoreFill}{mtxFill2}\colorlet{sfStoreDraw}{mtxStroke2}%
+  \colorlet{sfCallDraw}{mtxForeground}%
+}
+\ModelTeXDefineShapeCommand\SFService{sf/service}{%
+  modeltex node, rounded corners=4pt, minimum width=2.6cm,
+  fill=sfServiceFill, draw=sfServiceDraw, text=mtxForeground}
+\ModelTeXDefineShapeCommand\SFStore{sf/store}{%
+  modeltex node, rectangle, minimum width=2.4cm,
+  fill=sfStoreFill, draw=sfStoreDraw, text=mtxForeground}
+\ModelTeXDefineConnectorCommand\SFCall{sf/call}{%
+  draw=sfCallDraw, -{Stealth[length=2.2mm]}, thick}
+\ModelTeXDefineDiagramEnv{serviceflowdiagram}{sf/main}
+
+\subsection{Step 2 --- Use the New Package with Any Palette or Monochrome}
+Because \texttt{serviceflowdiagram} inherits from \texttt{modeltex-base}, the
+same declarations immediately support orthogonal routing, palettes, tones, and
+monochrome output:
+
+\begin{mtxcode}
+\begin{serviceflowdiagram}[palette=okabe-ito, tone=pastel]
+  \SFService[at={(0,0)}]{api}{API Gateway}
+  \SFService[at={(4.4,0)}]{auth}{Auth Service}
+  \SFStore[at={(8.8,0)}]{db}{User Store}
+  \SFCall[route=straight]{api.e}{auth.w}{JWT}
+  \SFCall[route=straight]{auth.e}{db.w}{SQL}
+\end{serviceflowdiagram}
+\end{mtxcode}
+
+\begin{center}
+\begin{serviceflowdiagram}[palette=okabe-ito,tone=pastel]
+  \SFService[at={(0,0)}]{api}{API Gateway}
+  \SFService[at={(4.4,0)}]{auth}{Auth Service}
+  \SFStore[at={(8.8,0)}]{db}{User Store}
+  \SFCall[route=straight]{api.e}{auth.w}{JWT}
+  \SFCall[route=straight]{auth.e}{db.w}{SQL}
+\end{serviceflowdiagram}
+\par\medskip
+\begin{serviceflowdiagram}[monochrome]
+  \SFService[at={(0,0)}]{api}{API Gateway}
+  \SFService[at={(4.4,0)}]{auth}{Auth Service}
+  \SFStore[at={(8.8,0)}]{db}{User Store}
+  \SFCall[route=straight]{api.e}{auth.w}{JWT}
+  \SFCall[route=straight]{auth.e}{db.w}{SQL}
+\end{serviceflowdiagram}
+\par\smallskip
+{\footnotesize\textit{Top: \texttt{[palette=okabe-ito, tone=pastel]}. Bottom: identical model with \texttt{[monochrome]}.}}
+\end{center}
+
+\subsection{Step 3 --- Packaging and Quality Checklist}
+To publish a new package inside the ModelTeX monorepo (\texttt{packages/\meta{slug}/}):
+\begin{enumerate}
+  \item \textbf{Single literate source:} Author \texttt{modeltex-\meta{slug}.dtx}
+    and \texttt{modeltex-\meta{slug}.ins} generating both
+    \texttt{modeltex-\meta{slug}.sty} and \texttt{modeltex-\meta{slug}-tests.tex}.
+  \item \textbf{Dual-engine verification:} Run
+    \texttt{python tools/verify\_packages.py --only \meta{slug} --engine pdflatex}
+    and \texttt{--engine lualatex} with zero failures.
+  \item \textbf{Visual identity:} Provide a \texttt{176px} horizontal
+    \texttt{logo.svg} and \texttt{64x64} \texttt{favicon.svg} following
+    \texttt{padronizacaologo.md}.
+  \item \textbf{Bilingual docs \& catalog:} Add EN/PT documentation referencing
+    the shared \texttt{package-page.css}, register the package in
+    \texttt{packages.yml}, and verify \texttt{python tools/build\_site.py --strict}.
+  \item \textbf{Verified references:} Validate every bibliographic reference
+    against \texttt{https://doi.org/\meta{DOI}} (or explicitly note
+    \emph{no DOI} when absent).
+\end{enumerate}
+
+% ==========================================================================
+\section{References}
+% ==========================================================================
+\begin{itemize}
+  \item Object Management Group (OMG). (2015). \emph{Diagram Definition (DD),
+    Version 1.1}. Formal specification \texttt{formal/2015-06-04} (no DOI).
+  \item Harrower, M., \& Brewer, C.~A. (2003). ColorBrewer.org: An Online Tool
+    for Selecting Colour Schemes for Maps. \emph{The Cartographic Journal},
+    40(1), 27--37. \url{https://doi.org/10.1179/000870403235002042}
+  \item Nu\~nez, J.~R., Anderton, C.~R., \& Renslow, R.~S. (2018). Optimizing
+    colormaps with consideration for color vision deficiency to enable accurate
+    interpretation of scientific data. \emph{PLOS ONE}, 13(7), e0199239.
+    \url{https://doi.org/10.1371/journal.pone.0199239}
+  \item Okabe, M., \& Ito, K. (2008). Color Universal Design (CUD) --- How to
+    make figures and presentations that are friendly to colorblind people.
+    J*FLY, University of Tokyo (no DOI).
+  \item Tol, P. (2021). \emph{Colour Schemes}. Technical Note
+    SRON/EPS/TN/09-002, issue 3.2, SRON Netherlands Institute for Space
+    Research (no DOI).
+  \item Coad, P., Lefebvre, E., \& De Luca, J. (1999). \emph{Java Modeling in
+    Color with UML: Enterprise Components and Process}. Prentice Hall, ISBN
+    978-0-13-011510-2 (no DOI).
+  \item Chernoff, H. (1973). The Use of Faces to Represent Points in
+    $k$-Dimensional Space Graphically. \emph{Journal of the American
+    Statistical Association}, 68(342), 361--368.
+    \url{https://doi.org/10.1080/01621459.1973.10482434}
+\end{itemize}
+\end{document}
