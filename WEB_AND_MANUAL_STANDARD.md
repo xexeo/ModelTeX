@@ -7,7 +7,26 @@
 
 ## 1. Web Page Standard (`docs/index.html` and `docs/pt/index.html`)
 
-Every ModelTeX package publishes a bilingual static site under `/docs` (`index.html` in English and `pt/index.html` in Portuguese). Both pages MUST include the following **seven ordered sections** and follow the shared ModelTeX visual chrome.
+Every ModelTeX package publishes a bilingual static site under `/docs` (`index.html` in English and `pt/index.html` in Portuguese). Both pages MUST follow the **exact canonical template** exemplified by `packages/ovm/docs/` and `packages/archimate/docs/` — **never** a dark-gradient banner header or inline ad-hoc CSS.
+
+### Mandatory Visual & Structural Rules (Enforced on Every New or Updated Page)
+1. **Sticky White Top Navigation Bar (`<header class="site-header">`):**
+   - Left: `.nav-brand` with `<img src="favicon.svg">` (64×64 square icon) and `<span>ModelTeX<span class="suffix">-<pkg></span></span>`.
+   - Right: `.nav-links` containing `#overview`, `#examples`, `#quick-reference`, `#references`, `manual.pdf`, `<a class="nav-hub">ModelTeX</a>`, and `<span class="lang-switch">` with US/BR flag pills (`EN` / `PT-BR`).
+2. **Light Centered Hero (`<section class="hero">`):**
+   - Pure light background (`#F8FAFC` → `#FFFFFF` with subtle radial tints, `border-bottom: 1px solid #DCE3EE`). **Dark-gradient hero banners are forbidden.**
+   - Centered `<div class="hero-logo-wrap"><img class="hero-logo" src="logo.svg"></div>` at natural aspect ratio (`max-width: min(100%, 440px); max-height: 112px; width: auto; height: auto;`).
+   - Centered `.badges` pill strip (`vX.Y.Z · OMG DD 1.1`, domain standard/scope, `pdfLaTeX & LuaLaTeX`, `LPPL 1.3c`).
+   - Centered navy `<h1>` (`#1B2540`), centered muted `<p class="lead">`, and centered `.cta-row` buttons (`GitHub`, `Manual (PDF)`, `Quick Reference`, `ModelTeX`).
+3. **Dedicated Canonical Stylesheet:** Use `style.css` (copied from `packages/ovm/docs/style.css` or `docs/assets/package-page.css`) declaring only package-specific `--accent`, `--accent-dark`, `--accent-soft` tokens.
+4. **Seven Ordered Sections:**
+   1. Hero (`<section class="hero">`)
+   2. Overview & Architecture (`<section class="alt" id="overview">`, `.cards-3` with `.pill-tag`)
+   3. Examples Gallery (`<section id="examples">`, `.cards-2` / `.card.wide` with `.fig` + `<details class="mtx-code-box">`)
+   4. Installation, Build & Verification (`<section class="alt" id="install">`)
+   5. Quick Reference (`<section id="quick-reference">`)
+   6. References, Standards & Tools (`<section class="alt" id="references">`, mandatory `doi.org`-verified entries)
+   7. Shared Chrome Scripts (`header.js`, `modeltex-chrome.js`, `footer.js`)
 
 ### Section 1 — Hero (`<section class="hero">`)
 - Language switcher (`EN` / `PT-BR`) pointing to `./` and `pt/` (or `../` and `./` from `pt/`).
