@@ -1,0 +1,651 @@
+%%
+%% This is file `modeltex-projectcharts.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-projectcharts.dtx  (with options: `package')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-projectcharts.sty.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-projectcharts.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-projectcharts}[2026/12/28 v0.1.0 Earned Value and Agile Project Charts over modeltex-charts]
+\RequirePackage{modeltex-charts}[2026/12/28]
+\RequirePackage{xparse}
+
+\definecolor{pc@indigo}{HTML}{4F46E5}
+\definecolor{pc@indigosoft}{HTML}{EEF2FF}
+\definecolor{pc@slate}{HTML}{64748B}
+\definecolor{pc@emerald}{HTML}{059669}
+\definecolor{pc@red}{HTML}{DC2626}
+\definecolor{pc@amber}{HTML}{D97706}
+\definecolor{pc@sky}{HTML}{0284C7}
+\definecolor{pc@navy}{HTML}{1B2540}
+
+\newif\ifpc@mono\pc@monofalse
+\newif\ifpc@var\pc@varfalse
+\newif\ifpc@eac\pc@eacfalse
+\newif\ifpc@dlbl\pc@dlbltrue
+\def\pc@etitle{}\def\pc@ew{7.6cm}\def\pc@eh{4.0cm}\def\pc@escale{1}
+\def\pc@ecut{}\def\pc@ebac{}\def\pc@exlbl{Period}\def\pc@eylbl{Value}
+\def\pc@exprf{M}\def\pc@eunit{}
+\pgfkeys{/projectcharts/evm/.cd,
+  monochrome/.code={\pc@monotrue},
+  variances/.code={\pc@vartrue},
+  eac/.code={\pc@eactrue},
+  title/.store in=\pc@etitle,
+  width/.store in=\pc@ew,
+  height/.store in=\pc@eh,
+  scale/.store in=\pc@escale,
+  cut/.store in=\pc@ecut,
+  bac/.store in=\pc@ebac,
+  xlabel/.store in=\pc@exlbl,
+  ylabel/.store in=\pc@eylbl,
+  xprefix/.store in=\pc@exprf,
+  unit/.store in=\pc@eunit}
+
+\ExplSyntaxOn
+\seq_new:N \l__pc_pv_seq
+\seq_new:N \l__pc_ev_seq
+\seq_new:N \l__pc_ac_seq
+\int_new:N \l__pc_pv_int
+\int_new:N \l__pc_ev_int
+\int_new:N \l__pc_ac_int
+\int_new:N \l__pc_cut_int
+\fp_new:N \l__pc_cw_fp
+\fp_new:N \l__pc_ch_fp
+\fp_new:N \l__pc_ymax_fp
+\fp_new:N \l__pc_pvcut_fp
+\fp_new:N \l__pc_evcut_fp
+\fp_new:N \l__pc_accut_fp
+\fp_new:N \l__pc_cpi_fp
+\fp_new:N \l__pc_spi_fp
+\fp_new:N \l__pc_eac_fp
+
+\cs_new:Npn \pc_fmt_num:n #1
+  {
+    \fp_compare:nNnTF { round(#1,0) } = { round(#1,2) }
+      { \fp_eval:n { round(#1,0) } }
+      { \fp_eval:n { round(#1,2) } }
+  }
+
+\cs_new_protected:Npn \pc_draw_evm:nnnnn #1#2#3#4#5
+  % #1=opts, #2=id, #3=pv, #4=ev, #5=ac
+  {
+    \group_begin:
+      \pc@monofalse\pc@varfalse\pc@eacfalse
+      \def\pc@etitle{}\def\pc@ew{7.6cm}\def\pc@eh{4.0cm}\def\pc@escale{1}%
+      \def\pc@ecut{}\def\pc@ebac{}\def\pc@exlbl{Period}\def\pc@eylbl{Value}%
+      \def\pc@exprf{M}\def\pc@eunit{}%
+      \pgfqkeys{/projectcharts/evm}{#1}
+      \seq_set_from_clist:Nn \l__pc_pv_seq {#3}
+      \seq_set_from_clist:Nn \l__pc_ev_seq {#4}
+      \seq_set_from_clist:Nn \l__pc_ac_seq {#5}
+      \int_set:Nn \l__pc_pv_int { \seq_count:N \l__pc_pv_seq }
+      \int_set:Nn \l__pc_ev_int { \seq_count:N \l__pc_ev_seq }
+      \int_set:Nn \l__pc_ac_int { \seq_count:N \l__pc_ac_seq }
+      % Status cut index (0-based period if list starts at 0)
+      \tl_if_empty:NTF \pc@ecut
+        { \int_set:Nn \l__pc_cut_int { \l__pc_ev_int - 1 } }
+        { \int_set:Nn \l__pc_cut_int { \pc@ecut } }
+      \int_set:Nn \l_tmpa_int { \int_max:nn {1} {\l__pc_pv_int - 1} } % max x index
+      % Max Y across series, BAC, EAC
+      \fp_set:Nn \l__pc_ymax_fp { 1 }
+      \seq_map_inline:Nn \l__pc_pv_seq { \fp_compare:nNnT {##1}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {##1} } }
+      \seq_map_inline:Nn \l__pc_ev_seq { \fp_compare:nNnT {##1}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {##1} } }
+      \seq_map_inline:Nn \l__pc_ac_seq { \fp_compare:nNnT {##1}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {##1} } }
+      \tl_if_empty:NF \pc@ebac { \fp_compare:nNnT {\pc@ebac}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {\pc@ebac} } }
+      % Compute PV/EV/AC at cut date (1-based seq index = cut + 1)
+      \int_set:Nn \l_tmpb_int { \int_min:nn {\l__pc_pv_int} {\l__pc_cut_int + 1} }
+      \fp_set:Nn \l__pc_pvcut_fp { \seq_item:Nn \l__pc_pv_seq {\l_tmpb_int} }
+      \int_set:Nn \l_tmpb_int { \int_min:nn {\l__pc_ev_int} {\l__pc_cut_int + 1} }
+      \fp_set:Nn \l__pc_evcut_fp { \seq_item:Nn \l__pc_ev_seq {\l_tmpb_int} }
+      \int_set:Nn \l_tmpb_int { \int_min:nn {\l__pc_ac_int} {\l__pc_cut_int + 1} }
+      \fp_set:Nn \l__pc_accut_fp { \seq_item:Nn \l__pc_ac_seq {\l_tmpb_int} }
+      \fp_set:Nn \l__pc_cpi_fp { round(\l__pc_evcut_fp / max(0.001, \l__pc_accut_fp), 2) }
+      \fp_set:Nn \l__pc_spi_fp { round(\l__pc_evcut_fp / max(0.001, \l__pc_pvcut_fp), 2) }
+      \tl_if_empty:NTF \pc@ebac
+        { \fp_set:Nn \l__pc_eac_fp { round(\l__pc_accut_fp / max(0.01, \l__pc_cpi_fp), 1) } }
+        {
+          \fp_set:Nn \l__pc_eac_fp { round(\pc@ebac / max(0.01, \l__pc_cpi_fp), 1) }
+          \ifpc@eac
+            \fp_compare:nNnT {\l__pc_eac_fp}>{\l__pc_ymax_fp} { \fp_set_eq:NN \l__pc_ymax_fp \l__pc_eac_fp }
+          \fi
+        }
+      \fp_set:Nn \l__pc_ymax_fp { 1.14 * \l__pc_ymax_fp }
+      \fp_set:Nn \l__pc_cw_fp { \dim_to_fp:n {\pc@ew} / 28.452743 }
+      \fp_set:Nn \l__pc_ch_fp { \dim_to_fp:n {\pc@eh} / 28.452743 }
+      \begin{tikzpicture}[scale=\pc@escale, transform~shape]
+        \edef\pc@cwcm{\fp_use:N \l__pc_cw_fp}
+        \edef\pc@chcm{\fp_use:N \l__pc_ch_fp}
+        \edef\pc@inkc{\ifpc@mono black\else pc@navy\fi}
+        \edef\pc@pvc{\ifpc@mono black!60\else pc@slate\fi}
+        \edef\pc@evc{\ifpc@mono black\else pc@indigo\fi}
+        \edef\pc@acc{\ifpc@mono black!78\else pc@red\fi}
+        \edef\pc@grdc{\ifpc@mono black!15\else ch@grid\fi}
+        \fill[white] (0,0) rectangle (\pc@cwcm,\pc@chcm);
+        % Horizontal gridlines & Y ticks
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__pc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 4 * \l__pc_ymax_fp }
+            \edef\pc@gy{\fp_use:N \l_tmpa_fp}
+            \ifnum##1>0\relax\draw[\pc@grdc,line~width=0.45pt] (0,\pc@gy) -- (\pc@cwcm,\pc@gy);\fi
+            \draw[\pc@inkc,line~width=0.5pt] (0,\pc@gy) -- (-0.08,\pc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.5pt] at (-0.10,\pc@gy) {\pc_fmt_num:n{\fp_use:N \l_tmpb_fp}};
+          }
+        % X ticks
+        \int_step_inline:nnn {0} {\l_tmpa_int}
+          {
+            \edef\pc@gx{\fp_eval:n{ ##1 / \l_tmpa_int * \l__pc_cw_fp }}
+            \draw[\pc@inkc,line~width=0.5pt] (\pc@gx,0) -- (\pc@gx,-0.08);
+            \node[anchor=north,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.2pt] at (\pc@gx,-0.10) {\pc@exprf ##1};
+          }
+        % BAC horizontal line
+        \tl_if_empty:NF \pc@ebac
+          {
+            \edef\pc@by{\fp_eval:n{ \pc@ebac / \l__pc_ymax_fp * \l__pc_ch_fp }}
+            \draw[\pc@pvc,dotted,line~width=0.8pt] (0,\pc@by) -- (\pc@cwcm,\pc@by);
+            \node[anchor=south,font=\sffamily\bfseries\tiny,text=\pc@pvc,fill=white,fill~opacity=0.88,text~opacity=1,inner~sep=1.2pt]
+              at (0.42*\pc@cwcm,\pc@by+0.02) {BAC=\pc@ebac};
+          }
+        % Cut vertical status date
+        \edef\pc@cutx{\fp_eval:n{ \l__pc_cut_int / \l_tmpa_int * \l__pc_cw_fp }}
+        \draw[\pc@inkc,dashdotted,line~width=0.8pt] (\pc@cutx,0) -- (\pc@cutx,\pc@chcm);
+        \node[anchor=south,fill=\pc@inkc,text=white,font=\sffamily\bfseries\tiny,rounded~corners=1.2pt,inner~xsep=2.5pt,inner~ysep=0.8pt]
+          at (\pc@cutx,\pc@chcm+0.02) {Cut~\pc@exprf\int_use:N\l__pc_cut_int};
+        % PV polyline
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_pv_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) }
+            \int_incr:N \l_tmpb_int
+          }
+        \use:x { \exp_not:N \draw[\pc@pvc,dashed,line~width=1.25pt,line~join=round] \l_tmpa_tl; }
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\pc@pvc] at (\pc@cwcm+0.06,\fp_eval:n{\seq_item:Nn\l__pc_pv_seq{\l__pc_pv_int}/\l__pc_ymax_fp*\l__pc_ch_fp}) {PV};
+        % AC polyline
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_ac_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) }
+            \int_incr:N \l_tmpb_int
+          }
+        \use:x { \exp_not:N \draw[\pc@acc,line~width=1.35pt,line~join=round] \l_tmpa_tl; }
+        % EV polyline
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_ev_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) }
+            \int_incr:N \l_tmpb_int
+          }
+        \use:x { \exp_not:N \draw[\pc@evc,line~width=1.45pt,line~join=round] \l_tmpa_tl; }
+        % EAC forecast ray
+        \ifpc@eac
+          \edef\pc@yacc{\fp_eval:n{ \l__pc_accut_fp / \l__pc_ymax_fp * \l__pc_ch_fp }}
+          \edef\pc@yeac{\fp_eval:n{ \l__pc_eac_fp / \l__pc_ymax_fp * \l__pc_ch_fp }}
+          \draw[\pc@acc,dotted,line~width=1.1pt] (\pc@cutx,\pc@yacc) -- (\pc@cwcm,\pc@yeac);
+          \node[anchor=west,font=\sffamily\bfseries\tiny,text=\pc@acc] at (\pc@cwcm+0.06,\pc@yeac) {EAC=\fp_use:N\l__pc_eac_fp};
+        \fi
+        % Cut points & series labels (EV / AC)
+        \edef\pc@ypvc{\fp_eval:n{ \l__pc_pvcut_fp / \l__pc_ymax_fp * \l__pc_ch_fp }}
+        \edef\pc@yevc{\fp_eval:n{ \l__pc_evcut_fp / \l__pc_ymax_fp * \l__pc_ch_fp }}
+        \edef\pc@yacc{\fp_eval:n{ \l__pc_accut_fp / \l__pc_ymax_fp * \l__pc_ch_fp }}
+        \fill[\pc@pvc,draw=white,line~width=0.55pt] (\pc@cutx,\pc@ypvc) circle (2.1pt);
+        \fill[\pc@acc,draw=white,line~width=0.55pt] (\pc@cutx-0.06,\pc@yacc-0.06) rectangle (\pc@cutx+0.06,\pc@yacc+0.06);
+        \fill[\pc@evc,draw=white,line~width=0.55pt] (\pc@cutx,\pc@yevc) circle (2.3pt);
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\pc@evc,fill=white,fill~opacity=0.85,text~opacity=1,inner~sep=1pt]
+          at (\pc@cutx+0.09,\pc@yevc) {EV};
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\pc@acc,fill=white,fill~opacity=0.85,text~opacity=1,inner~sep=1pt]
+          at (\pc@cutx+0.09,\pc@yacc+0.06) {AC};
+        % Variance brackets (SV / CV)
+        \ifpc@var
+          \draw[{Stealth[length=1.4mm]}-{Stealth[length=1.4mm]},\ifpc@mono black\else pc@amber\fi,line~width=0.7pt]
+            (\pc@cutx-0.16,\pc@yevc) -- (\pc@cutx-0.16,\pc@ypvc);
+          \node[anchor=east,font=\sffamily\bfseries\tiny,text=\ifpc@mono black\else pc@amber\fi,fill=white,fill~opacity=0.85,text~opacity=1,inner~sep=0.8pt]
+            at (\pc@cutx-0.19,{0.5*(\pc@yevc+\pc@ypvc)}) {SV};
+        \fi
+        % Performance index badge (CPI / SPI)
+        \node[anchor=north~west,font=\sffamily\bfseries\tiny,text=\pc@inkc,
+          fill=white,draw=\pc@inkc!30,rounded~corners=1.5pt,inner~sep=2.2pt]
+          at (0.08,\pc@chcm-0.06)
+          {CPI=\fp_use:N\l__pc_cpi_fp,\;SPI=\fp_use:N\l__pc_spi_fp};
+        \draw[\pc@inkc,line~width=0.8pt] (0,\pc@chcm) -- (0,0) -- (\pc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (0.5*\pc@cwcm,-0.38) {\pc@exlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (-0.65,0.5*\pc@chcm) {\pc@eylbl};
+        \ifx\pc@etitle\@empty\else
+          \edef\pc@tbg{\ifpc@mono white\else pc@indigosoft\fi}
+          \edef\pc@tbd{\ifpc@mono black\else pc@indigo!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\pc@inkc,
+            fill=\pc@tbg,draw=\pc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\pc@etitle};
+        \fi
+        \coordinate (#2) at (0.5*\pc@cwcm,0.5*\pc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+\cs_new_eq:NN \pc@draw@evm \pc_draw_evm:nnnnn
+\ExplSyntaxOff
+\NewDocumentCommand\EVMChart{O{} m m m m}{\pc@draw@evm{#1}{#2}{#3}{#4}{#5}}
+\def\pc@atitle{}\def\pc@aw{6.2cm}\def\pc@ah{3.6cm}\def\pc@ascale{1}
+\def\pc@astart{100}\def\pc@adays{8}\def\pc@aunit{}\def\pc@axlbl{Day}\def\pc@aylbl{Remaining}
+\def\pc@astages{Done,QA,WIP,Backlog}
+\pgfkeys{/projectcharts/agile/.cd,
+  monochrome/.code={\pc@monotrue},
+  direct labels/.code={\pc@dlbltrue},
+  no direct labels/.code={\pc@dlblfalse},
+  title/.store in=\pc@atitle,
+  width/.store in=\pc@aw,
+  height/.store in=\pc@ah,
+  scale/.store in=\pc@ascale,
+  start/.store in=\pc@astart,
+  days/.store in=\pc@adays,
+  unit/.store in=\pc@aunit,
+  xlabel/.store in=\pc@axlbl,
+  ylabel/.store in=\pc@aylbl,
+  stages/.store in=\pc@astages}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \pc_draw_burndown:nnn #1#2#3
+  {
+    \group_begin:
+      \pc@monofalse
+      \def\pc@atitle{}\def\pc@aw{6.2cm}\def\pc@ah{3.6cm}\def\pc@ascale{1}%
+      \def\pc@astart{100}\def\pc@adays{8}\def\pc@aunit{}\def\pc@axlbl{Day}\def\pc@aylbl{Remaining}%
+      \pgfqkeys{/projectcharts/agile}{#1}
+      \seq_set_from_clist:Nn \l__pc_pv_seq {#3}
+      \int_set:Nn \l__pc_pv_int { \seq_count:N \l__pc_pv_seq }
+      \fp_set:Nn \l__pc_ymax_fp { \pc@astart }
+      \seq_map_inline:Nn \l__pc_pv_seq { \fp_compare:nNnT {##1}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {##1} } }
+      \fp_set:Nn \l__pc_ymax_fp { 1.10 * \l__pc_ymax_fp }
+      \int_set:Nn \l_tmpa_int { \int_max:nn {\pc@adays} {\l__pc_pv_int - 1} }
+      \fp_set:Nn \l__pc_cw_fp { \dim_to_fp:n {\pc@aw} / 28.452743 }
+      \fp_set:Nn \l__pc_ch_fp { \dim_to_fp:n {\pc@ah} / 28.452743 }
+      \begin{tikzpicture}[scale=\pc@ascale, transform~shape]
+        \edef\pc@cwcm{\fp_use:N \l__pc_cw_fp}
+        \edef\pc@chcm{\fp_use:N \l__pc_ch_fp}
+        \edef\pc@inkc{\ifpc@mono black\else pc@navy\fi}
+        \edef\pc@grdc{\ifpc@mono black!15\else ch@grid\fi}
+        \edef\pc@idc{\ifpc@mono black!45\else pc@slate\fi}
+        \edef\pc@actc{\ifpc@mono black\else pc@indigo\fi}
+        \fill[white] (0,0) rectangle (\pc@cwcm,\pc@chcm);
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__pc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 4 * \l__pc_ymax_fp }
+            \edef\pc@gy{\fp_use:N \l_tmpa_fp}
+            \ifnum##1>0\relax\draw[\pc@grdc,line~width=0.45pt] (0,\pc@gy) -- (\pc@cwcm,\pc@gy);\fi
+            \draw[\pc@inkc,line~width=0.5pt] (0,\pc@gy) -- (-0.08,\pc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.5pt] at (-0.10,\pc@gy) {\pc_fmt_num:n{\fp_use:N \l_tmpb_fp}};
+          }
+        \int_step_inline:nnn {0} {\l_tmpa_int}
+          {
+            \edef\pc@gx{\fp_eval:n{ ##1 / \l_tmpa_int * \l__pc_cw_fp }}
+            \draw[\pc@inkc,line~width=0.5pt] (\pc@gx,0) -- (\pc@gx,-0.08);
+            \node[anchor=north,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.2pt] at (\pc@gx,-0.10) {D##1};
+          }
+        % Ideal diagonal
+        \edef\pc@yst{\fp_eval:n{ \pc@astart / \l__pc_ymax_fp * \l__pc_ch_fp }}
+        \draw[\pc@idc,dashed,line~width=1.0pt] (0,\pc@yst) -- (\pc@cwcm,0);
+        \node[anchor=south~west,font=\sffamily\tiny,text=\pc@idc] at (0.45*\pc@cwcm,0.36*\pc@chcm) {Ideal};
+        % Actual curve
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_pv_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) }
+            \int_incr:N \l_tmpb_int
+          }
+        \use:x { \exp_not:N \draw[\pc@actc,line~width=1.45pt,line~join=round] \l_tmpa_tl; }
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_pv_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \fill[\pc@actc,draw=white,line~width=0.55pt] (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) circle (2.0pt);
+            \int_incr:N \l_tmpb_int
+          }
+        \draw[\pc@inkc,line~width=0.8pt] (0,\pc@chcm) -- (0,0) -- (\pc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (0.5*\pc@cwcm,-0.38) {\pc@axlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (-0.65,0.5*\pc@chcm) {\pc@aylbl};
+        \ifx\pc@atitle\@empty\else
+          \edef\pc@tbg{\ifpc@mono white\else pc@indigosoft\fi}
+          \edef\pc@tbd{\ifpc@mono black\else pc@indigo!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\pc@inkc,
+            fill=\pc@tbg,draw=\pc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\pc@atitle};
+        \fi
+        \coordinate (#2) at (0.5*\pc@cwcm,0.5*\pc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \pc_draw_burnup:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=completed, #4=scope
+  {
+    \group_begin:
+      \pc@monofalse
+      \def\pc@atitle{}\def\pc@aw{6.2cm}\def\pc@ah{3.6cm}\def\pc@ascale{1}%
+      \def\pc@aunit{}\def\pc@axlbl{Sprint}\def\pc@aylbl{Completed}%
+      \pgfqkeys{/projectcharts/agile}{#1}
+      \seq_set_from_clist:Nn \l__pc_ev_seq {#3}
+      \seq_set_from_clist:Nn \l__pc_pv_seq {#4}
+      \int_set:Nn \l__pc_ev_int { \seq_count:N \l__pc_ev_seq }
+      \int_set:Nn \l__pc_pv_int { \seq_count:N \l__pc_pv_seq }
+      \int_set:Nn \l_tmpa_int { \int_max:nn {1} {\int_max:nn {\l__pc_ev_int} {\l__pc_pv_int} - 1} }
+      \fp_set:Nn \l__pc_ymax_fp { 1 }
+      \seq_map_inline:Nn \l__pc_pv_seq { \fp_compare:nNnT {##1}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {##1} } }
+      \seq_map_inline:Nn \l__pc_ev_seq { \fp_compare:nNnT {##1}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {##1} } }
+      \fp_set:Nn \l__pc_ymax_fp { 1.15 * \l__pc_ymax_fp }
+      \fp_set:Nn \l__pc_cw_fp { \dim_to_fp:n {\pc@aw} / 28.452743 }
+      \fp_set:Nn \l__pc_ch_fp { \dim_to_fp:n {\pc@ah} / 28.452743 }
+      \begin{tikzpicture}[scale=\pc@ascale, transform~shape]
+        \edef\pc@cwcm{\fp_use:N \l__pc_cw_fp}
+        \edef\pc@chcm{\fp_use:N \l__pc_ch_fp}
+        \edef\pc@inkc{\ifpc@mono black\else pc@navy\fi}
+        \edef\pc@grdc{\ifpc@mono black!15\else ch@grid\fi}
+        \edef\pc@scpc{\ifpc@mono black!65\else pc@red\fi}
+        \edef\pc@donec{\ifpc@mono black\else pc@emerald\fi}
+        \fill[white] (0,0) rectangle (\pc@cwcm,\pc@chcm);
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__pc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 4 * \l__pc_ymax_fp }
+            \edef\pc@gy{\fp_use:N \l_tmpa_fp}
+            \ifnum##1>0\relax\draw[\pc@grdc,line~width=0.45pt] (0,\pc@gy) -- (\pc@cwcm,\pc@gy);\fi
+            \draw[\pc@inkc,line~width=0.5pt] (0,\pc@gy) -- (-0.08,\pc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.5pt] at (-0.10,\pc@gy) {\pc_fmt_num:n{\fp_use:N \l_tmpb_fp}};
+          }
+        \int_step_inline:nnn {0} {\l_tmpa_int}
+          {
+            \edef\pc@gx{\fp_eval:n{ ##1 / \l_tmpa_int * \l__pc_cw_fp }}
+            \draw[\pc@inkc,line~width=0.5pt] (\pc@gx,0) -- (\pc@gx,-0.08);
+            \node[anchor=north,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.2pt] at (\pc@gx,-0.10) {S##1};
+          }
+        % Stepped variable scope curve
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpb_int
+        \tl_clear:N \l_tmpb_tl
+        \seq_map_inline:Nn \l__pc_pv_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \tl_if_empty:NTF \l_tmpa_tl
+              { \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) } }
+              { \tl_put_right:Nx \l_tmpa_tl { -- (\fp_use:N \l_tmpa_fp, \l_tmpb_tl) -- (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) } }
+            \tl_set:Nx \l_tmpb_tl { \fp_use:N \l_tmpb_fp }
+            \int_incr:N \l_tmpb_int
+          }
+        \use:x { \exp_not:N \draw[\pc@scpc,dashed,line~width=1.25pt] \l_tmpa_tl; }
+        \node[anchor=south~east,font=\sffamily\bfseries\tiny,text=\pc@scpc] at (\pc@cwcm,\l_tmpb_tl+0.02) {Scope};
+        % Completed burnup curve
+        \tl_clear:N \l_tmpa_tl
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_ev_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) }
+            \tl_set:Nx \l_tmpb_tl { \fp_use:N \l_tmpa_fp }
+            \tl_set:Nx \l_tmpc_tl { \fp_use:N \l_tmpb_fp }
+            \int_incr:N \l_tmpb_int
+          }
+        \use:x { \exp_not:N \draw[\pc@donec,line~width=1.45pt,line~join=round] \l_tmpa_tl; }
+        \int_zero:N \l_tmpb_int
+        \seq_map_inline:Nn \l__pc_ev_seq
+          {
+            \fp_set:Nn \l_tmpa_fp { \l_tmpb_int / \l_tmpa_int * \l__pc_cw_fp }
+            \fp_set:Nn \l_tmpb_fp { (##1) / \l__pc_ymax_fp * \l__pc_ch_fp }
+            \fill[\pc@donec,draw=white,line~width=0.55pt] (\fp_use:N \l_tmpa_fp, \fp_use:N \l_tmpb_fp) circle (2.0pt);
+            \int_incr:N \l_tmpb_int
+          }
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\pc@donec] at (\l_tmpb_tl+0.08,\l_tmpc_tl) {Done};
+        \draw[\pc@inkc,line~width=0.8pt] (0,\pc@chcm) -- (0,0) -- (\pc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (0.5*\pc@cwcm,-0.38) {\pc@axlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (-0.65,0.5*\pc@chcm) {\pc@aylbl};
+        \ifx\pc@atitle\@empty\else
+          \edef\pc@tbg{\ifpc@mono white\else pc@indigosoft\fi}
+          \edef\pc@tbd{\ifpc@mono black\else pc@indigo!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\pc@inkc,
+            fill=\pc@tbg,draw=\pc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\pc@atitle};
+        \fi
+        \coordinate (#2) at (0.5*\pc@cwcm,0.5*\pc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\seq_new:N \l__pc_vlbl_seq
+\seq_new:N \l__pc_vcom_seq
+\seq_new:N \l__pc_vdon_seq
+\fp_new:N \l__pc_avg_fp
+
+\cs_new_protected:Npn \pc_draw_velocity:nnn #1#2#3
+  % #1=opts, #2=id, #3=s/com/done,...
+  {
+    \group_begin:
+      \pc@monofalse\pc@dlbltrue
+      \def\pc@atitle{}\def\pc@aw{6.2cm}\def\pc@ah{3.6cm}\def\pc@ascale{1}%
+      \def\pc@axlbl{Sprint}\def\pc@aylbl{Story~Points}%
+      \pgfqkeys{/projectcharts/agile}{#1}
+      \seq_clear:N \l__pc_vlbl_seq \seq_clear:N \l__pc_vcom_seq \seq_clear:N \l__pc_vdon_seq
+      \fp_set:Nn \l__pc_ymax_fp { 1 }
+      \fp_zero:N \l__pc_avg_fp
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \seq_set_split:Nnn \l_tmpb_seq { / } {##1}
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+          \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+          \tl_set:Nx \l_tmpc_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {3} } }
+          \seq_put_right:NV \l__pc_vlbl_seq \l_tmpa_tl
+          \seq_put_right:NV \l__pc_vcom_seq \l_tmpb_tl
+          \seq_put_right:NV \l__pc_vdon_seq \l_tmpc_tl
+          \fp_add:Nn \l__pc_avg_fp { \l_tmpc_tl }
+          \fp_compare:nNnT {\l_tmpb_tl}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {\l_tmpb_tl} }
+          \fp_compare:nNnT {\l_tmpc_tl}>{\l__pc_ymax_fp} { \fp_set:Nn \l__pc_ymax_fp {\l_tmpc_tl} }
+        }
+      \int_set:Nn \l__pc_pv_int { \seq_count:N \l__pc_vlbl_seq }
+      \fp_set:Nn \l__pc_avg_fp { round(\l__pc_avg_fp / max(1,\l__pc_pv_int), 1) }
+      \fp_set:Nn \l__pc_ymax_fp { 1.18 * \l__pc_ymax_fp }
+      \fp_set:Nn \l__pc_cw_fp { \dim_to_fp:n {\pc@aw} / 28.452743 }
+      \fp_set:Nn \l__pc_ch_fp { \dim_to_fp:n {\pc@ah} / 28.452743 }
+      \begin{tikzpicture}[scale=\pc@ascale, transform~shape]
+        \edef\pc@cwcm{\fp_use:N \l__pc_cw_fp}
+        \edef\pc@chcm{\fp_use:N \l__pc_ch_fp}
+        \edef\pc@inkc{\ifpc@mono black\else pc@navy\fi}
+        \edef\pc@grdc{\ifpc@mono black!15\else ch@grid\fi}
+        \edef\pc@comc{\ifpc@mono black!30\else pc@slate!45\fi}
+        \edef\pc@donc{\ifpc@mono black!85\else pc@indigo\fi}
+        \fill[white] (0,0) rectangle (\pc@cwcm,\pc@chcm);
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__pc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 4 * \l__pc_ymax_fp }
+            \edef\pc@gy{\fp_use:N \l_tmpa_fp}
+            \ifnum##1>0\relax\draw[\pc@grdc,line~width=0.45pt] (0,\pc@gy) -- (\pc@cwcm,\pc@gy);\fi
+            \draw[\pc@inkc,line~width=0.5pt] (0,\pc@gy) -- (-0.08,\pc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.5pt] at (-0.10,\pc@gy) {\pc_fmt_num:n{\fp_use:N \l_tmpb_fp}};
+          }
+        \fp_set:Nn \l_tmpc_fp { min(0.32, 0.30 * \l__pc_cw_fp / max(1,\l__pc_pv_int)) }
+        \edef\pc@bwcm{\fp_use:N \l_tmpc_fp}
+        \int_step_inline:nnn {1} {\l__pc_pv_int}
+          {
+            \tl_set:Nx \l_tmpa_tl { \seq_item:Nn \l__pc_vlbl_seq {##1} }
+            \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l__pc_vcom_seq {##1} }
+            \tl_set:Nx \l_tmpc_tl { \seq_item:Nn \l__pc_vdon_seq {##1} }
+            \edef\pc@cx{\fp_eval:n{ (##1 - 0.5) * \l__pc_cw_fp / max(1,\l__pc_pv_int) }}
+            \edef\pc@hcom{\fp_eval:n{ \l_tmpb_tl / \l__pc_ymax_fp * \l__pc_ch_fp }}
+            \edef\pc@hdon{\fp_eval:n{ \l_tmpc_tl / \l__pc_ymax_fp * \l__pc_ch_fp }}
+            \fill[\pc@comc] ({\pc@cx-\pc@bwcm},0) rectangle (\pc@cx,\pc@hcom);
+            \fill[\pc@donc] (\pc@cx,0) rectangle ({\pc@cx+\pc@bwcm},\pc@hdon);
+            \ifpc@mono
+              \draw[black,line~width=0.5pt] ({\pc@cx-\pc@bwcm},0) rectangle (\pc@cx,\pc@hcom);
+              \draw[black,line~width=0.5pt] (\pc@cx,0) rectangle ({\pc@cx+\pc@bwcm},\pc@hdon);
+            \fi
+            \ifpc@dlbl
+              \node[anchor=south,font=\sffamily\bfseries\tiny,text=\pc@inkc,inner~sep=1pt] at ({\pc@cx+0.5*\pc@bwcm},\pc@hdon) {\l_tmpc_tl};
+            \fi
+            \node[anchor=north,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.2pt] at (\pc@cx,-0.10) {\l_tmpa_tl};
+          }
+        % Mean velocity reference line
+        \edef\pc@avgy{\fp_eval:n{ \l__pc_avg_fp / \l__pc_ymax_fp * \l__pc_ch_fp }}
+        \draw[\ifpc@mono black\else pc@amber\fi,dashed,line~width=0.9pt] (0,\pc@avgy) -- (\pc@cwcm,\pc@avgy);
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifpc@mono black\else pc@amber\fi,inner~sep=1pt]
+          at (\pc@cwcm+0.06,\pc@avgy) {Avg=\fp_use:N\l__pc_avg_fp};
+        \draw[\pc@inkc,line~width=0.8pt] (0,\pc@chcm) -- (0,0) -- (\pc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (0.5*\pc@cwcm,-0.38) {\pc@axlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (-0.65,0.5*\pc@chcm) {\pc@aylbl};
+        \ifx\pc@atitle\@empty\else
+          \edef\pc@tbg{\ifpc@mono white\else pc@indigosoft\fi}
+          \edef\pc@tbd{\ifpc@mono black\else pc@indigo!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\pc@inkc,
+            fill=\pc@tbg,draw=\pc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\pc@atitle};
+        \fi
+        \coordinate (#2) at (0.5*\pc@cwcm,0.5*\pc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\seq_new:N \l__pc_cA_seq
+\seq_new:N \l__pc_cB_seq
+\seq_new:N \l__pc_cC_seq
+\seq_new:N \l__pc_cD_seq
+
+\cs_new_protected:Npn \pc_draw_cfd:nnn #1#2#3
+  % #1=opts, #2=id, #3=lbl/done/qa/wip/backlog,...
+  {
+    \group_begin:
+      \pc@monofalse
+      \def\pc@atitle{}\def\pc@aw{6.2cm}\def\pc@ah{3.6cm}\def\pc@ascale{1}%
+      \def\pc@axlbl{Period}\def\pc@aylbl{Work~Items}%
+      \def\pc@astages{Done,QA,WIP,Backlog}%
+      \pgfqkeys{/projectcharts/agile}{#1}
+      \seq_clear:N \l__pc_vlbl_seq \seq_clear:N \l__pc_cA_seq \seq_clear:N \l__pc_cB_seq
+      \seq_clear:N \l__pc_cC_seq \seq_clear:N \l__pc_cD_seq
+      \fp_set:Nn \l__pc_ymax_fp { 1 }
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \seq_set_split:Nnn \l_tmpb_seq { / } {##1}
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+          \fp_set:Nn \l_tmpa_fp { \seq_item:Nn \l_tmpb_seq {2} }
+          \fp_set:Nn \l_tmpb_fp { \l_tmpa_fp + \seq_item:Nn \l_tmpb_seq {3} }
+          \fp_set:Nn \l_tmpc_fp { \l_tmpb_fp + \seq_item:Nn \l_tmpb_seq {4} }
+          \fp_set:Nn \l_tmpd_fp { \l_tmpc_fp + \seq_item:Nn \l_tmpb_seq {5} }
+          \seq_put_right:NV \l__pc_vlbl_seq \l_tmpa_tl
+          \seq_put_right:Nx \l__pc_cA_seq { \fp_use:N \l_tmpa_fp }
+          \seq_put_right:Nx \l__pc_cB_seq { \fp_use:N \l_tmpb_fp }
+          \seq_put_right:Nx \l__pc_cC_seq { \fp_use:N \l_tmpc_fp }
+          \seq_put_right:Nx \l__pc_cD_seq { \fp_use:N \l_tmpd_fp }
+          \fp_compare:nNnT {\l_tmpd_fp}>{\l__pc_ymax_fp} { \fp_set_eq:NN \l__pc_ymax_fp \l_tmpd_fp }
+        }
+      \int_set:Nn \l__pc_pv_int { \seq_count:N \l__pc_vlbl_seq }
+      \fp_set:Nn \l__pc_ymax_fp { 1.12 * \l__pc_ymax_fp }
+      \fp_set:Nn \l__pc_cw_fp { \dim_to_fp:n {\pc@aw} / 28.452743 }
+      \fp_set:Nn \l__pc_ch_fp { \dim_to_fp:n {\pc@ah} / 28.452743 }
+      \begin{tikzpicture}[scale=\pc@ascale, transform~shape]
+        \edef\pc@cwcm{\fp_use:N \l__pc_cw_fp}
+        \edef\pc@chcm{\fp_use:N \l__pc_ch_fp}
+        \edef\pc@inkc{\ifpc@mono black\else pc@navy\fi}
+        \edef\pc@grdc{\ifpc@mono black!15\else ch@grid\fi}
+        \fill[white] (0,0) rectangle (\pc@cwcm,\pc@chcm);
+        % Build stacked upper polygons from bottom=0 up: D (Backlog), C (WIP), B (QA), A (Done)
+        \tl_clear:N \l_tmpa_tl \tl_clear:N \l_tmpb_tl \tl_clear:N \l_tmpc_tl \tl_clear:N \l_tmpd_tl
+        \int_step_inline:nnn {1} {\l__pc_pv_int}
+          {
+            \fp_set:Nn \l_tmpa_fp { (##1 - 1) / max(1, \l__pc_pv_int - 1) * \l__pc_cw_fp }
+            \edef\pc@px{\fp_use:N \l_tmpa_fp}
+            \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { -- } \tl_put_right:Nn \l_tmpb_tl { -- } \tl_put_right:Nn \l_tmpc_tl { -- } \tl_put_right:Nn \l_tmpd_tl { -- } }
+            \tl_put_right:Nx \l_tmpa_tl { (\pc@px, \fp_eval:n{\seq_item:Nn\l__pc_cA_seq{##1}/\l__pc_ymax_fp*\l__pc_ch_fp}) }
+            \tl_put_right:Nx \l_tmpb_tl { (\pc@px, \fp_eval:n{\seq_item:Nn\l__pc_cB_seq{##1}/\l__pc_ymax_fp*\l__pc_ch_fp}) }
+            \tl_put_right:Nx \l_tmpc_tl { (\pc@px, \fp_eval:n{\seq_item:Nn\l__pc_cC_seq{##1}/\l__pc_ymax_fp*\l__pc_ch_fp}) }
+            \tl_put_right:Nx \l_tmpd_tl { (\pc@px, \fp_eval:n{\seq_item:Nn\l__pc_cD_seq{##1}/\l__pc_ymax_fp*\l__pc_ch_fp}) }
+          }
+        \use:x { \exp_not:N \fill[\ifpc@mono black!12\else ch@grid\fi] (0,0) -- \l_tmpd_tl -- (\pc@cwcm,0) -- cycle; }
+        \use:x { \exp_not:N \fill[\ifpc@mono black!28\else pc@amber!35\fi] (0,0) -- \l_tmpc_tl -- (\pc@cwcm,0) -- cycle; }
+        \use:x { \exp_not:N \fill[\ifpc@mono black!48\else pc@sky!45\fi] (0,0) -- \l_tmpb_tl -- (\pc@cwcm,0) -- cycle; }
+        \use:x { \exp_not:N \fill[\ifpc@mono black!72\else pc@emerald!75\fi] (0,0) -- \l_tmpa_tl -- (\pc@cwcm,0) -- cycle; }
+        \use:x { \exp_not:N \draw[\pc@inkc,line~width=0.75pt] \l_tmpd_tl; }
+        \use:x { \exp_not:N \draw[\pc@inkc,line~width=0.75pt] \l_tmpc_tl; }
+        \use:x { \exp_not:N \draw[\pc@inkc,line~width=0.75pt] \l_tmpb_tl; }
+        \use:x { \exp_not:N \draw[\pc@inkc,line~width=0.95pt] \l_tmpa_tl; }
+        % Ticks
+        \int_step_inline:nnn {0} {4}
+          {
+            \fp_set:Nn \l_tmpa_fp { ##1 / 4 * \l__pc_ch_fp }
+            \fp_set:Nn \l_tmpb_fp { ##1 / 4 * \l__pc_ymax_fp }
+            \edef\pc@gy{\fp_use:N \l_tmpa_fp}
+            \draw[\pc@inkc,line~width=0.5pt] (0,\pc@gy) -- (-0.08,\pc@gy);
+            \node[anchor=east,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.5pt] at (-0.10,\pc@gy) {\pc_fmt_num:n{\fp_use:N \l_tmpb_fp}};
+          }
+        \int_step_inline:nnn {1} {\l__pc_pv_int}
+          {
+            \edef\pc@px{\fp_eval:n{ (##1 - 1) / max(1, \l__pc_pv_int - 1) * \l__pc_cw_fp }}
+            \draw[\pc@inkc,line~width=0.5pt] (\pc@px,0) -- (\pc@px,-0.08);
+            \node[anchor=north,font=\sffamily\tiny,text=\pc@inkc,inner~sep=1.2pt] at (\pc@px,-0.10) {\seq_item:Nn\l__pc_vlbl_seq{##1}};
+          }
+        % Right-side stage labels
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifpc@mono black\else pc@emerald\fi]
+          at (\pc@cwcm+0.06,\fp_eval:n{0.5*\seq_item:Nn\l__pc_cA_seq{\l__pc_pv_int}/\l__pc_ymax_fp*\l__pc_ch_fp}) {Done};
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifpc@mono black\else pc@sky\fi]
+          at (\pc@cwcm+0.06,\fp_eval:n{0.5*(\seq_item:Nn\l__pc_cA_seq{\l__pc_pv_int}+\seq_item:Nn\l__pc_cB_seq{\l__pc_pv_int})/\l__pc_ymax_fp*\l__pc_ch_fp}) {QA};
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifpc@mono black\else pc@amber\fi]
+          at (\pc@cwcm+0.06,\fp_eval:n{0.5*(\seq_item:Nn\l__pc_cB_seq{\l__pc_pv_int}+\seq_item:Nn\l__pc_cC_seq{\l__pc_pv_int})/\l__pc_ymax_fp*\l__pc_ch_fp}) {WIP};
+        \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifpc@mono black\else pc@slate\fi]
+          at (\pc@cwcm+0.06,\fp_eval:n{0.5*(\seq_item:Nn\l__pc_cC_seq{\l__pc_pv_int}+\seq_item:Nn\l__pc_cD_seq{\l__pc_pv_int})/\l__pc_ymax_fp*\l__pc_ch_fp}) {Backlog};
+        \draw[\pc@inkc,line~width=0.8pt] (0,\pc@chcm) -- (0,0) -- (\pc@cwcm,0);
+        \node[anchor=north,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (0.5*\pc@cwcm,-0.38) {\pc@axlbl};
+        \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\pc@inkc] at (-0.65,0.5*\pc@chcm) {\pc@aylbl};
+        \ifx\pc@atitle\@empty\else
+          \edef\pc@tbg{\ifpc@mono white\else pc@indigosoft\fi}
+          \edef\pc@tbd{\ifpc@mono black\else pc@indigo!45\fi}
+          \node[anchor=south,font=\sffamily\bfseries\small,text=\pc@inkc,
+            fill=\pc@tbg,draw=\pc@tbd,rounded~corners=3pt,inner~xsep=8pt,inner~ysep=2.5pt]
+            at ([yshift=7pt]current~bounding~box.north) {\pc@atitle};
+        \fi
+        \coordinate (#2) at (0.5*\pc@cwcm,0.5*\pc@chcm);
+      \end{tikzpicture}
+    \group_end:
+  }
+
+\cs_new_eq:NN \pc@draw@burndown \pc_draw_burndown:nnn
+\cs_new_eq:NN \pc@draw@burnup \pc_draw_burnup:nnnn
+\cs_new_eq:NN \pc@draw@velocity \pc_draw_velocity:nnn
+\cs_new_eq:NN \pc@draw@cfd \pc_draw_cfd:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\BurndownChart{O{} m m}{\pc@draw@burndown{#1}{#2}{#3}}
+\NewDocumentCommand\BurnupChart{O{} m m m}{\pc@draw@burnup{#1}{#2}{#3}{#4}}
+\NewDocumentCommand\VelocityChart{O{} m m}{\pc@draw@velocity{#1}{#2}{#3}}
+\NewDocumentCommand\CFDChart{O{} m m}{\pc@draw@cfd{#1}{#2}{#3}}
+\endinput
+%%
+%% End of file `modeltex-projectcharts.sty'.
