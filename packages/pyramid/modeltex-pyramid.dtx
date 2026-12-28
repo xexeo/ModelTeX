@@ -1,0 +1,2025 @@
+% \iffalse meta-comment
+%
+% modeltex-pyramid.dtx -- Layered conceptual pyramids with TikZ over OMG DD 1.1
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex modeltex-pyramid.ins  to generate modeltex-pyramid.sty,
+%      modeltex-pyramid-tests.tex, and modeltex-pyramid-quickref.tex.
+% Run  pdflatex modeltex-pyramid.dtx  or  lualatex modeltex-pyramid.dtx  (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{modeltex-pyramid}
+\usepackage[colorlinks=true,linkcolor=pyrCoverAccent,urlcolor=pyrCoverAccent,citecolor=pyrCoverAccent]{hyperref}
+\definecolor{pyrCoverNavy}{HTML}{1B2540}
+\definecolor{pyrCoverAccent}{HTML}{B45309}
+\definecolor{pyrCoverGold}{HTML}{E08A2E}
+\definecolor{pyrCoverSoft}{HTML}{FEF3C7}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  gobble=2
+}
+\begin{document}
+  \DeleteShortVerb{\|}
+  \DocInput{modeltex-pyramid.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-pyramid.sty}
+%
+% \begin{titlepage}
+%   \thispagestyle{empty}
+%   \noindent
+%   \begin{tikzpicture}[remember picture,overlay]
+%     \fill[pyrCoverNavy] (current page.north west) rectangle ([yshift=-2.6cm]current page.north east);
+%     \fill[pyrCoverGold] ([yshift=-2.6cm]current page.north west) rectangle ([yshift=-2.78cm]current page.north east);
+%     \node[anchor=west,text=white,font=\sffamily\bfseries\large] at ([xshift=2.2cm,yshift=-1.3cm]current page.north west)
+%       {MODELTEX FAMILY \textperiodcentered{} OMG DIAGRAM DEFINITION 1.1};
+%     \node[anchor=east,text=pyrCoverSoft,font=\sffamily\bfseries\normalsize] at ([xshift=-2.2cm,yshift=-1.3cm]current page.north east)
+%       {VERSION 0.1.0};
+%     \fill[pyrCoverSoft] ([yshift=2.4cm]current page.south west) rectangle (current page.south east);
+%     \draw[pyrCoverGold,line width=1.2pt] ([yshift=2.4cm]current page.south west) -- ([yshift=2.4cm]current page.south east);
+%   \end{tikzpicture}
+%   \vspace*{2.8cm}
+%   \begin{center}
+%     {\sffamily\bfseries\fontsize{30}{36}\selectfont\color{pyrCoverNavy}ModelTeX\textcolor{pyrCoverAccent}{-pyramid}\par}
+%     \vspace{0.5cm}
+%     {\sffamily\Large\color{black!70}Layered Conceptual Pyramids, Frustums, and Funnels in LaTeX \& TikZ\par}
+%     \vspace{1.2cm}
+%     \begin{pyramiddiagram}[width=8.2cm,height=5.0cm,palette=warm]
+%       \PyramidTier{c1}{Data}
+%       \PyramidTier{c2}{Information}
+%       \PyramidTier{c3}{Knowledge}
+%       \PyramidTier{c4}{Wisdom}
+%       \PyramidAxis[side=left,direction=up,style=block,offset=0.85cm]{Meaning}
+%       \PyramidAxis[side=right,direction=down,style=block,offset=0.85cm]{Volume}
+%     \end{pyramiddiagram}\par
+%     \vspace{1.0cm}
+%     {\large\bfseries Geraldo Xex\'eo\par}
+%     \vspace{0.25cm}
+%     {\normalsize Programa de Engenharia de Sistemas e Computa\c{c}\~ao, COPPE\\
+%     Universidade Federal do Rio de Janeiro\par}
+%     \vspace{0.5cm}
+%     {\small 28 December 2026 \textperiodcentered{} LPPL 1.3c \textperiodcentered{} \texttt{pdfLaTeX} \& \texttt{LuaLaTeX}\par}
+%   \end{center}
+%   \vfill
+%   \begin{center}
+%     \begin{minipage}{0.88\linewidth}\small\noindent
+%       \textbf{Abstract.} \textsf{modeltex-pyramid} provides a declarative modeling language for
+%       layered conceptual pyramids built on the OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG})
+%       architecture of \textsf{modeltex-base}. It supports pointed-apex pyramids, truncated frustums,
+%       and inverted funnels; bottom-to-top or top-to-bottom tier ordering; proportional tier weights;
+%       multi-cell horizontal subdivisions; aligned external callouts; block and line side axis arrows;
+%       legends; scoped restyling via \cs{ModelTeXSetStyle}; and strict black-and-white
+%       \texttt{[monochrome]} output across \texttt{pdfLaTeX} and \texttt{LuaLaTeX}.
+%     \end{minipage}
+%   \end{center}
+% \end{titlepage}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and OMG DD 1.1 Architecture}
+%
+% \section{Purpose and Scope}
+%
+% Conceptual pyramids organize abstractions, needs, value propositions, architectural layers, or
+% conversion stages along a monotonic vertical progression whose width conveys relative breadth,
+% volume, or foundational support. Classic examples include the DIKW wisdom hierarchy (Rowley 2007),
+% Maslow's hierarchy of human motivation (Maslow 1943), Pressman's layered software engineering
+% frustum (Pressman and Maxim 2020), Bain's Elements of Value (Almquist, Senior, and Bloch 2016),
+% and inverted conversion funnels.
+%
+% \textsf{modeltex-pyramid} differs intentionally from \textsf{modeltex-hierarchy}. Whereas
+% \textsf{modeltex-hierarchy} lays out parent-child tree nodes inside a triangular envelope,
+% \textsf{modeltex-pyramid} models \emph{ordered horizontal strata} (trapezoids and apex triangles)
+% with optional intra-tier cell subdivisions, aligned external callouts, side axis arrows, and
+% legends. Project management constraint triangles (scope--time--cost vertices) fall outside the
+% scope of this package.
+%
+% \section{OMG Diagram Definition 1.1 Responsibility Split}
+%
+% \textsf{modeltex-pyramid} delegates diagram collection, identifier validation, domain-element
+% binding (\texttt{model=}), style registries (\cs{ModelTeXSetStyle}), and phased execution to
+% \textsf{modeltex-base}, while owning trapezoid geometry, cell subdivision interpolation,
+% aligned callout columns, side axis arrows, and pyramid color palettes.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-pyramid}.}
+% \begin{tabular}{@{}p{2.4cm}p{4.8cm}p{5.0cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-pyramid}}\\
+% \midrule
+% Domain Model & \cs{ModelTeXModelElement}, \texttt{model=} binding & Conceptual strata, sub-elements, axis semantics\\
+% DC (Common) & Coordinates, \cs{ModelTeXPlaceCoordinate}, \cs{diagramfit} & Base/top width, height, gap, trapezoid and cell geometry\\
+% DI (Interchange) & \texttt{modeltexdiagram}, 6-phase pipeline, ID validation & \texttt{pyramiddiagram}, tier/cell staging, callout validation\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome}, TikZ layers & Tier fills, dividers, outer frame, block/line axes, legends\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Execution Contract, State Scope, and Option Precedence}
+%
+% Every \texttt{pyramiddiagram} environment opens a local TeX group wrapping \texttt{modeltexdiagram}
+% with \texttt{kind=pyramid/diagram}. All tier lists, geometry properties, palette selections, and
+% monochrome flags remain strictly local to that group and never leak into subsequent diagrams or
+% plain \texttt{tikzpicture} environments.
+%
+% At \cs{end}\texttt{\{pyramiddiagram\}}, \textsf{modeltex-base} executes its deterministic
+% six-phase pipeline:
+% \begin{enumerate}
+%   \item \textbf{Validation:} rejects duplicate or invalid tier/cell IDs, unknown \texttt{model=}
+%         references, unknown parent tier IDs in \cs{PyramidCell}, and unknown targets in
+%         \cs{PyramidCallout}. Any failure suppresses drawing to avoid cascading TikZ errors.
+%   \item \textbf{Layout:} computes exact vertical bounds $(y_0,y_1)$ and horizontal half-widths
+%         $(x_0,x_1)$ for every tier and every subdivided cell from \texttt{width}, \texttt{top width},
+%         \texttt{height}, \texttt{gap}, \texttt{orientation}, \texttt{order}, and tier/cell weights.
+%   \item \textbf{Shapes:} renders each tier trapezoid (and its subdivided cells) in declaration
+%         order, creates named TikZ anchors \texttt{(id)}, and draws inner dividers and the outer
+%         contour when \texttt{gap=0pt}.
+%   \item \textbf{Groups:} renders any \cs{ModelTeXViewGroup} annotations if present.
+%   \item \textbf{Edges:} renders \cs{PyramidCallout} leader lines and any standard
+%         \textsf{modeltex-base} connectors.
+%   \item \textbf{Annotations:} renders \cs{PyramidAxis} side arrows, \cs{PyramidLegend} boxes,
+%         and the optional diagram \texttt{title}.
+% \end{enumerate}
+%
+% Style precedence for tiers and cells follows four layers: (1)~built-in palette and base TikZ style,
+% (2)~\cs{ModelTeXSetStyle} registry entries (\texttt{pyramid/tier}, \texttt{pyramid/cell},
+% \texttt{pyramid/callout}, \texttt{pyramid/axis}), (3)~per-element options (\texttt{color=},
+% \texttt{fill=}, \texttt{draw=}, \texttt{text=}), and (4)~strict \texttt{monochrome} override
+% (when active, forcing \texttt{fill=white, draw=black, text=black} everywhere).
+%
+% \part{Diagram Models and Examples}
+%
+% \section{Minimal Pyramid}
+%
+% A minimal three-tier pyramid uses the default \texttt{upright} orientation, pointed apex
+% (\texttt{top width=0cm}), and \texttt{bottom-to-top} declaration order.
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[width=6.6cm,height=4.2cm]
+%   \PyramidTier{base}{Operational}
+%   \PyramidTier{mid}{Tactical}
+%   \PyramidTier{top}{Strategic}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{pyramiddiagram}[width=6.6cm,height=4.2cm]
+%   \PyramidTier{base}{Operational}
+%   \PyramidTier{mid}{Tactical}
+%   \PyramidTier{top}{Strategic}
+% \end{pyramiddiagram}
+% \end{center}
+%
+% \section{DIKW Hierarchy with Side Axis Arrows}
+%
+% Inspired by classic knowledge-management figures, this DIKW pyramid pairs \texttt{divider=dashed}
+% with two opposing \texttt{style=block} \cs{PyramidAxis} arrows indicating increasing meaning
+% upward and increasing ease of programming downward.
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[width=7.2cm,height=5.2cm,divider=dashed,palette=warm]
+%   \PyramidTier{d}{Data}
+%   \PyramidTier{i}{Information}
+%   \PyramidTier{k}{Knowledge}
+%   \PyramidTier{w}{Wisdom}
+%   \PyramidAxis[side=left,direction=up,style=block,offset=0.95cm]{Meaning}
+%   \PyramidAxis[side=right,direction=down,style=block,offset=0.95cm]{Ease of Programming}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pyramiddiagram}[width=7.2cm,height=5.2cm,divider=dashed,palette=warm]
+%   \PyramidTier{d}{Data}
+%   \PyramidTier{i}{Information}
+%   \PyramidTier{k}{Knowledge}
+%   \PyramidTier{w}{Wisdom}
+%   \PyramidAxis[side=left,direction=up,style=block,offset=0.95cm]{Meaning}
+%   \PyramidAxis[side=right,direction=down,style=block,offset=0.95cm]{Ease of Programming}
+% \end{pyramiddiagram}}
+% \end{center}
+%
+% \section{Truncated Frustum: Software Engineering Layers}
+%
+% Setting \texttt{frustum} (or an explicit \texttt{top width=2.4cm}) flattens the apex so the top
+% stratum holds a wide label cleanly. This example reproduces Pressman's layered software
+% engineering bedrock with dashed horizontal dividers and a crisp outer frame.
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[width=7.4cm,top width=2.6cm,height=4.4cm,
+%                        divider=dashed,palette=cool]
+%   \PyramidTier{qual}{Quality Focus}
+%   \PyramidTier{proc}{Process Model}
+%   \PyramidTier{meth}{Methods}
+%   \PyramidTier{tool}{Tools}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{pyramiddiagram}[width=7.4cm,top width=2.6cm,height=4.4cm,
+%                        divider=dashed,palette=cool]
+%   \PyramidTier{qual}{Quality Focus}
+%   \PyramidTier{proc}{Process Model}
+%   \PyramidTier{meth}{Methods}
+%   \PyramidTier{tool}{Tools}
+% \end{pyramiddiagram}
+% \end{center}
+%
+% \section{Proportional Tiers and External Side Callouts (Maslow)}
+%
+% Each \cs{PyramidTier} accepts a \texttt{weight=} factor to scale its vertical share. External
+% \cs{PyramidCallout} annotations attach to the slanted tier midpoints and align neatly along
+% unified left and right columns.
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[width=8.0cm,height=5.8cm,gap=2pt,
+%                        callout distance=0.8cm,callout width=3.2cm]
+%   \PyramidTier[weight=1.15]{phys}{Physiological}
+%   \PyramidTier[weight=1.05]{safe}{Safety}
+%   \PyramidTier[weight=1.0]{belong}{Belonging}
+%   \PyramidTier[weight=1.0]{esteem}{Esteem}
+%   \PyramidTier[weight=1.45,font=\sffamily\bfseries\scriptsize]{self}{Self-\\Actualization}
+%   \PyramidCallout[side=right]{phys}{Air, water, food, shelter, sleep}
+%   \PyramidCallout[side=right]{safe}{Security, employment, health}
+%   \PyramidCallout[side=right]{belong}{Friendship, family, intimacy}
+%   \PyramidCallout[side=left]{esteem}{Respect, status, recognition}
+%   \PyramidCallout[side=left]{self}{Creativity, morality, purpose}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pyramiddiagram}[width=8.0cm,height=5.8cm,gap=2pt,
+%                        callout distance=0.8cm,callout width=3.2cm]
+%   \PyramidTier[weight=1.15]{phys}{Physiological}
+%   \PyramidTier[weight=1.05]{safe}{Safety}
+%   \PyramidTier[weight=1.0]{belong}{Belonging}
+%   \PyramidTier[weight=1.0]{esteem}{Esteem}
+%   \PyramidTier[weight=1.45,font=\sffamily\bfseries\scriptsize]{self}{Self-\\Actualization}
+%   \PyramidCallout[side=right]{phys}{Air, water, food, shelter, sleep}
+%   \PyramidCallout[side=right]{safe}{Security, employment, health}
+%   \PyramidCallout[side=right]{belong}{Friendship, family, intimacy}
+%   \PyramidCallout[side=left]{esteem}{Respect, status, recognition}
+%   \PyramidCallout[side=left]{self}{Creativity, morality, purpose}
+% \end{pyramiddiagram}}
+% \end{center}
+%
+% \section{Subdivided Tiers and Legend (Elements of Value)}
+%
+% \cs{PyramidCell} partitions any tier horizontally into weighted sub-trapezoids, each carrying
+% its own OMG~DD identifier and anchor. When a tier has both a label and cells, its label moves
+% automatically to the left margin (configurable via \texttt{label pos=left|right|none}).
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[width=9.6cm,top width=2.4cm,height=5.2cm,
+%                        gap=2.5pt,palette=warm]
+%   \PyramidTier[weight=1.2,fill=pyrWarm2]{t_func}{Functional}
+%   \PyramidCell{t_func}{c_time}{Saves Time}
+%   \PyramidCell{t_func}{c_simp}{Simplifies}
+%   \PyramidCell{t_func}{c_cost}{Reduces Cost}
+%   \PyramidCell{t_func}{c_qual}{Quality}
+%
+%   \PyramidTier[weight=1.1,fill=pyrWarm3]{t_emot}{Emotional}
+%   \PyramidCell{t_emot}{c_anx}{Reduces Anxiety}
+%   \PyramidCell{t_emot}{c_fun}{Fun / Design}
+%   \PyramidCell{t_emot}{c_well}{Wellness}
+%
+%   \PyramidTier[weight=1.0,fill=pyrWarm4]{t_life}{Life Changing}
+%   \PyramidCell{t_life}{c_hope}{Provides Hope}
+%   \PyramidCell{t_life}{c_bel}{Affiliation}
+%
+%   \PyramidTier[weight=1.0,fill=pyrWarm5]{t_soc}{Social Impact}
+%   \PyramidCell{t_soc}{c_trans}{Self-Transcendence}
+%
+%   \PyramidLegend[pos=bottom]{%
+%     pyrWarm2/Functional, pyrWarm3/Emotional,
+%     pyrWarm4/Life Changing, pyrWarm5/Social Impact}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pyramiddiagram}[width=9.6cm,top width=2.4cm,height=5.2cm,
+%                        gap=2.5pt,palette=warm]
+%   \PyramidTier[weight=1.2,fill=pyrWarm2]{t_func}{Functional}
+%   \PyramidCell{t_func}{c_time}{Saves Time}
+%   \PyramidCell{t_func}{c_simp}{Simplifies}
+%   \PyramidCell{t_func}{c_cost}{Reduces Cost}
+%   \PyramidCell{t_func}{c_qual}{Quality}
+%   \PyramidTier[weight=1.1,fill=pyrWarm3]{t_emot}{Emotional}
+%   \PyramidCell{t_emot}{c_anx}{Reduces Anxiety}
+%   \PyramidCell{t_emot}{c_fun}{Fun / Design}
+%   \PyramidCell{t_emot}{c_well}{Wellness}
+%   \PyramidTier[weight=1.0,fill=pyrWarm4]{t_life}{Life Changing}
+%   \PyramidCell{t_life}{c_hope}{Provides Hope}
+%   \PyramidCell{t_life}{c_bel}{Affiliation}
+%   \PyramidTier[weight=1.0,fill=pyrWarm5]{t_soc}{Social Impact}
+%   \PyramidCell{t_soc}{c_trans}{Self-Transcendence}
+%   \PyramidLegend[pos=bottom]{%
+%     pyrWarm2/Functional, pyrWarm3/Emotional,
+%     pyrWarm4/Life Changing, pyrWarm5/Social Impact}
+% \end{pyramiddiagram}}
+% \end{center}
+%
+% \section{Inverted Pyramid (Conversion Funnel)}
+%
+% Combining \texttt{funnel} (shorthand for \texttt{inverted, order=top-to-bottom}) with
+% \texttt{top width=1.8cm} renders an inverted conversion funnel with side metrics callouts and
+% a sleek line axis arrow.
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[width=7.4cm,top width=1.8cm,height=4.8cm,
+%                        funnel,gap=2pt,palette=amber,callout distance=0.8cm]
+%   \PyramidTier{f1}{Awareness}
+%   \PyramidTier{f2}{Interest}
+%   \PyramidTier{f3}{Evaluation}
+%   \PyramidTier{f4}{Purchase}
+%   \PyramidCallout[side=right,leader=dashed]{f1}{100,000 impressions}
+%   \PyramidCallout[side=right,leader=dashed]{f2}{12,500 visitors}
+%   \PyramidCallout[side=right,leader=dashed]{f3}{1,800 trials}
+%   \PyramidCallout[side=right,leader=dashed]{f4}{340 customers}
+%   \PyramidAxis[side=left,direction=down,style=line,offset=0.75cm]{Conversion Flow}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pyramiddiagram}[width=7.4cm,top width=1.8cm,height=4.8cm,
+%                        funnel,gap=2pt,palette=amber,callout distance=0.8cm]
+%   \PyramidTier{f1}{Awareness}
+%   \PyramidTier{f2}{Interest}
+%   \PyramidTier{f3}{Evaluation}
+%   \PyramidTier{f4}{Purchase}
+%   \PyramidCallout[side=right,leader=dashed]{f1}{100,000 impressions}
+%   \PyramidCallout[side=right,leader=dashed]{f2}{12,500 visitors}
+%   \PyramidCallout[side=right,leader=dashed]{f3}{1,800 trials}
+%   \PyramidCallout[side=right,leader=dashed]{f4}{340 customers}
+%   \PyramidAxis[side=left,direction=down,style=line,offset=0.75cm]{Conversion Flow}
+% \end{pyramiddiagram}}
+% \end{center}
+%
+% \section{Strict Monochrome Mode (Print-Ready)}
+%
+% Passing \texttt{monochrome} to \texttt{pyramiddiagram} (or \cs{usepackage}\texttt{[monochrome]\{modeltex-pyramid\}})
+% strips all chromatic color, emitting pure black ink on a pure white background across tiers,
+% dividers, callouts, side arrows, and legends.
+%
+% \begin{modeltexmanualexample}
+% \begin{pyramiddiagram}[monochrome,width=7.2cm,height=5.0cm,divider=dashed,
+%                        callout distance=0.8cm,callout width=3.1cm]
+%   \PyramidTier{m1}{Data}
+%   \PyramidTier{m2}{Information}
+%   \PyramidTier{m3}{Knowledge}
+%   \PyramidTier{m4}{Wisdom}
+%   \PyramidAxis[side=left,direction=up,style=block,offset=0.9cm]{Meaning}
+%   \PyramidCallout[side=right,leader=dotted]{m1}{Raw symbols and signals}
+%   \PyramidCallout[side=right,leader=dotted]{m4}{Actionable judgment}
+% \end{pyramiddiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{pyramiddiagram}[monochrome,width=7.2cm,height=5.0cm,divider=dashed,
+%                        callout distance=0.8cm,callout width=3.1cm]
+%   \PyramidTier{m1}{Data}
+%   \PyramidTier{m2}{Information}
+%   \PyramidTier{m3}{Knowledge}
+%   \PyramidTier{m4}{Wisdom}
+%   \PyramidAxis[side=left,direction=up,style=block,offset=0.9cm]{Meaning}
+%   \PyramidCallout[side=right,leader=dotted]{m1}{Raw symbols and signals}
+%   \PyramidCallout[side=right,leader=dotted]{m4}{Actionable judgment}
+% \end{pyramiddiagram}}
+% \end{center}
+%
+% \part{Reference Manual and Verification}
+%
+% \section{Package Options}
+%
+% \begin{itemize}
+%   \item \texttt{monochrome}: enables strict black-and-white rendering globally for every
+%         \texttt{pyramiddiagram} in the document.
+% \end{itemize}
+%
+% \section{Environment \texttt{pyramiddiagram}}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Options of \texttt{\textbackslash begin\{pyramiddiagram\}[options]}.}
+% \begin{tabular}{@{}p{3.0cm}p{2.6cm}p{6.6cm}@{}}
+% \toprule
+% \textbf{Key} & \textbf{Default} & \textbf{Meaning}\\
+% \midrule
+% \texttt{width=<dim>} & \texttt{8.0cm} & Base width (upright) or top width (inverted)\\
+% \texttt{top width=<dim>} & \texttt{0cm} & Apex width (\texttt{0cm} = pointed triangle; $>0$ = frustum)\\
+% \texttt{frustum} & off & Shorthand for \texttt{top width=2.4cm}\\
+% \texttt{pointed} & on & Shorthand for \texttt{top width=0cm}\\
+% \texttt{height=<dim>} & \texttt{5.6cm} & Total vertical height of the pyramid\\
+% \texttt{gap=<dim>} & \texttt{0pt} & Vertical gap between adjacent tiers\\
+% \texttt{orientation=<v>} & \texttt{upright} & \texttt{upright} or \texttt{inverted}\\
+% \texttt{upright} / \texttt{inverted} & \texttt{upright} & Shorthand keys for orientation\\
+% \texttt{order=<v>} & \texttt{bottom-to-top} & \texttt{bottom-to-top} or \texttt{top-to-bottom}\\
+% \texttt{funnel} & off & Shorthand for \texttt{inverted, order=top-to-bottom}\\
+% \texttt{divider=<v>} & \texttt{solid} & Inner divider style when \texttt{gap=0pt}: \texttt{solid}, \texttt{dashed}, \texttt{dotted}, \texttt{none}\\
+% \texttt{palette=<v>} & \texttt{warm} & Built-in color palette: \texttt{warm}, \texttt{amber}, \texttt{cool}, \texttt{slate}, \texttt{monochrome}\\
+% \texttt{monochrome} & off & Pure black foreground on pure white background\\
+% \texttt{callout distance=<dim>} & \texttt{1.0cm} & Horizontal distance from $\pm\textrm{width}/2$ to callout column\\
+% \texttt{callout width=<dim>} & \texttt{3.6cm} & Default text width of callout descriptions\\
+% \texttt{title=<text>} & empty & Optional centered title above the pyramid\\
+% \texttt{name=<id>} & empty & Forwarded to \texttt{modeltexdiagram}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Public Commands}
+%
+% \begin{itemize}
+%   \item \cs{PyramidTier}\oarg{options}\marg{id}\marg{label} --- Declares a horizontal tier with
+%         unique OMG~DD identifier \meta{id}. Options: \texttt{weight=<num>} (default \texttt{1}),
+%         \texttt{fill=<color>}, \texttt{color=<color>} (alias for \texttt{fill=}), \texttt{draw=<color>},
+%         \texttt{text=<color>}, \texttt{subtitle=<text>}, \texttt{label pos=auto|inside|left|right|none},
+%         \texttt{model=<id>}, \texttt{shared style=<key>}, \texttt{font=<cmd>}.
+%   \item \cs{PyramidCell}\oarg{options}\marg{tier-id}\marg{cell-id}\marg{label} --- Adds a
+%         horizontal subdivision cell inside \meta{tier-id} with unique identifier \meta{cell-id}.
+%         Options: \texttt{weight=<num>} (default \texttt{1}), \texttt{fill=<color>},
+%         \texttt{color=<color>}, \texttt{draw=<color>}, \texttt{text=<color>}, \texttt{model=<id>},
+%         \texttt{shared style=<key>}, \texttt{font=<cmd>}.
+%   \item \cs{PyramidCallout}\oarg{options}\marg{target-id}\marg{text} --- Attaches an external
+%         annotation to \meta{target-id} (tier or cell). Options: \texttt{side=left|right} (default
+%         \texttt{right}), \texttt{distance=<dim>}, \texttt{text width=<dim>},
+%         \texttt{leader=solid|dashed|dotted|none} (default \texttt{solid}), \texttt{dot} /
+%         \texttt{no dot} (default \texttt{dot}), \texttt{title=<text>}, \texttt{color=<color>}.
+%   \item \cs{PyramidAxis}\oarg{options}\marg{label} --- Draws a side axis arrow beside the pyramid.
+%         Options: \texttt{side=left|right} (default \texttt{left}), \texttt{direction=up|down|both}
+%         (default \texttt{up}), \texttt{style=block|line} (default \texttt{block}),
+%         \texttt{offset=<dim>} (default \texttt{0.95cm}), \texttt{length=<dim>} (default pyramid
+%         height), \texttt{color=<color>}, \texttt{sloped}.
+%   \item \cs{PyramidLegend}\oarg{options}\marg{color1/Label 1, ...} --- Draws a legend box with
+%         color swatches (pure B\&W outline swatches in \texttt{monochrome} mode). Options:
+%         \texttt{pos=bottom|top} (default \texttt{bottom}), \texttt{offset=<dim>} (default
+%         \texttt{0.55cm}), \texttt{title=<text>}.
+% \end{itemize}
+%
+% \section{Named Anchors and Style Keys}
+%
+% Every tier \meta{id} and cell \meta{cell-id} exposes a TikZ anchor node \texttt{(id)} whose
+% \texttt{.center} lies at the geometric midline center, \texttt{.west} and \texttt{.east} lie on
+% the exact midpoints of the left and right slanted edges, and \texttt{.north} and \texttt{.south}
+% lie on the top and bottom midpoints. Standard \textsf{modeltex-base} connectors and
+% \cs{ModelTeXViewPort} aliases attach directly to these anchors.
+%
+% Registered OMG~DD~1.1 shared style keys editable via \cs{ModelTeXSetStyle}:
+% \texttt{pyramid/tier}, \texttt{pyramid/cell}, \texttt{pyramid/callout}, and \texttt{pyramid/axis}.
+%
+% \section{Verification and Test Suite}
+%
+% DocStrip extracts \texttt{modeltex-pyramid-tests.tex} from the \texttt{test} guard of this
+% \texttt{.dtx} file. Each test compiles under both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}
+% with \texttt{-halt-on-error}:
+% \begin{enumerate}
+%   \item \textbf{Test 1 (\texttt{basic-upright}):} Prepares a 4-tier pointed upright pyramid with
+%         proportional weights and \texttt{divider=dashed}. Verifies layout calculation, centroid
+%         apex placement, and anchor availability. Failure would indicate broken trapezoid
+%         interpolation or missing anchor coordinates.
+%   \item \textbf{Test 2 (\texttt{frustum-and-inverted}):} Prepares a truncated frustum
+%         (\texttt{top width=2.4cm}) and an inverted \texttt{funnel} (\texttt{order=top-to-bottom}).
+%         Verifies non-zero apex width and reversed vertical ordering. Failure would reveal
+%         inverted sign errors or wrong order traversal.
+%   \item \textbf{Test 3 (\texttt{subtiers-callouts-axes-legend}):} Prepares subdivided cells
+%         (\cs{PyramidCell}), left/right callouts (\cs{PyramidCallout}), block and line side axes
+%         (\cs{PyramidAxis}), and a legend (\cs{PyramidLegend}). Failure would indicate cell
+%         subdivision math errors or Phase~5/6 scheduling bugs.
+%   \item \textbf{Test 4 (\texttt{validation}):} Redirects \texttt{modeltex} errors to warnings and
+%         declares a duplicate tier ID plus a callout pointing to a nonexistent tier. Verifies that
+%         Phase~1 validation catches both faults and suppresses drawing without TikZ crashes.
+%   \item \textbf{Test 5 (\texttt{monochrome}):} Exercises \texttt{monochrome} across tiers, cells,
+%         callouts, axes, and legend, confirming zero chromatic color overrides.
+%   \item \textbf{Test 6 (\texttt{restyle-isolation-omgdd}):} Applies scoped
+%         \cs{ModelTeXSetStyle}\texttt{\{pyramid/tier\}} and \texttt{model=} binding, followed by a
+%         fresh \texttt{pyramiddiagram} and a plain \texttt{tikzpicture}, confirming complete state
+%         isolation across consecutive figures.
+% \end{enumerate}
+%
+% \section{References and Standards}
+%
+% \begin{itemize}
+%   \item Almquist, Eric, John Senior, and Nicolas Bloch (2016). ``The Elements of Value.''
+%         \emph{Harvard Business Review}, 94(9), 47--53. (no DOI;
+%         \url{https://hbr.org/2016/09/the-elements-of-value})
+%   \item Maslow, A. H. (1943). ``A theory of human motivation.'' \emph{Psychological Review},
+%         50(4), 370--396. DOI: \href{https://doi.org/10.1037/h0054346}{\texttt{10.1037/h0054346}}
+%   \item Object Management Group (2015). \emph{OMG Diagram Definition (DD), Version 1.1}
+%         (\texttt{formal/2015-06-01}). (no DOI; \url{https://www.omg.org/spec/DD/1.1/})
+%   \item Pressman, Roger S., and Bruce R. Maxim (2020). \emph{Software Engineering: A
+%         Practitioner's Approach} (9th ed.). McGraw-Hill Education. (no DOI;
+%         \url{https://www.mheducation.com/})
+%   \item Rowley, Jennifer (2007). ``The wisdom hierarchy: representations of the DIKW hierarchy.''
+%         \emph{Journal of Information Science}, 33(2), 163--180. DOI:
+%         \href{https://doi.org/10.1177/0165551506070706}{\texttt{10.1177/0165551506070706}}
+% \end{itemize}
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \section{Package Identification, Dependencies, and Palettes}
+%
+% \textsf{modeltex-pyramid} builds on \textsf{modeltex-base} (OMG~DD~1.1 core) and loads the
+% \texttt{shapes.arrows} TikZ library for block-style side axis arrows. Package option
+% \texttt{monochrome} sets \cs{pyr@global@mono} so every diagram in the document defaults to
+% strict black-and-white output.
+%
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-pyramid}[2026/12/28 v0.1.0 Layered conceptual pyramids with TikZ over OMG DD 1.1]
+\RequirePackage{xparse}
+\RequirePackage{xcolor}
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.arrows,calc}
+
+\def\pyr@global@mono{0}
+\DeclareOption{monochrome}{\def\pyr@global@mono{1}}
+\ProcessOptions\relax
+%    \end{modeltexmanualcode}
+%
+% \subsection{Built-in Color Palettes and Base Styles}
+%
+% Four chromatic palettes (\texttt{warm}, \texttt{amber}, \texttt{cool}, \texttt{slate}) define
+% seven high-contrast tint steps each so dark navy ink (\texttt{pyrInk}) remains legible across
+% all strata. All colors remain overridable per tier, per cell, or via \cs{ModelTeXSetStyle}.
+%
+%    \begin{modeltexmanualcode}
+\definecolor{pyrInk}{HTML}{1B2540}
+\definecolor{pyrBorder}{HTML}{334155}
+\definecolor{pyrMuted}{HTML}{475569}
+\definecolor{pyrAccent}{HTML}{B45309}
+
+% Palette: warm (default semantic multi-hue academic)
+\definecolor{pyrWarm1}{HTML}{F1F5F9}
+\definecolor{pyrWarm2}{HTML}{E0F2FE}
+\definecolor{pyrWarm3}{HTML}{DCFCE7}
+\definecolor{pyrWarm4}{HTML}{FEF3C7}
+\definecolor{pyrWarm5}{HTML}{FED7AA}
+\definecolor{pyrWarm6}{HTML}{FECACA}
+\definecolor{pyrWarm7}{HTML}{EDE9FE}
+
+% Palette: amber (sandstone progression)
+\definecolor{pyrAmber1}{HTML}{FFFBEB}
+\definecolor{pyrAmber2}{HTML}{FEF3C7}
+\definecolor{pyrAmber3}{HTML}{FDE68A}
+\definecolor{pyrAmber4}{HTML}{FCD34D}
+\definecolor{pyrAmber5}{HTML}{FDBA74}
+\definecolor{pyrAmber6}{HTML}{FED7AA}
+\definecolor{pyrAmber7}{HTML}{FFEDD5}
+
+% Palette: cool (sky-teal-indigo progression)
+\definecolor{pyrCool1}{HTML}{F0F9FF}
+\definecolor{pyrCool2}{HTML}{E0F2FE}
+\definecolor{pyrCool3}{HTML}{BAE6FD}
+\definecolor{pyrCool4}{HTML}{CCFBF1}
+\definecolor{pyrCool5}{HTML}{99F6E4}
+\definecolor{pyrCool6}{HTML}{E0E7FF}
+\definecolor{pyrCool7}{HTML}{C7D2FE}
+
+% Palette: slate (neutral academic grayscale)
+\definecolor{pyrSlate1}{HTML}{F8FAFC}
+\definecolor{pyrSlate2}{HTML}{F1F5F9}
+\definecolor{pyrSlate3}{HTML}{E2E8F0}
+\definecolor{pyrSlate4}{HTML}{CBD5E1}
+\definecolor{pyrSlate5}{HTML}{E2E8F0}
+\definecolor{pyrSlate6}{HTML}{F1F5F9}
+\definecolor{pyrSlate7}{HTML}{F8FAFC}
+
+\tikzset{
+  pyr tier label/.style={font=\sffamily\bfseries\small,text=pyrInk,align=center,inner sep=2pt},
+  pyr tier sub/.style={font=\sffamily\scriptsize,text=pyrMuted,align=center},
+  pyr cell label/.style={font=\sffamily\scriptsize,text=pyrInk,align=center,inner sep=1.5pt},
+  pyr side label/.style={font=\sffamily\bfseries\footnotesize,text=pyrInk,align=right,inner sep=2pt},
+  pyr callout text/.style={font=\sffamily\footnotesize,text=pyrInk,inner sep=2.5pt},
+  pyr callout line/.style={draw=pyrBorder,line width=0.7pt},
+  pyr axis block/.style={single arrow,draw=pyrBorder,fill=pyrWarm1,text=pyrInk,
+    line width=0.8pt,font=\sffamily\bfseries\footnotesize,
+    single arrow head extend=3pt,single arrow head indent=1pt,inner sep=3pt},
+  pyr axis double/.style={double arrow,draw=pyrBorder,fill=pyrWarm1,text=pyrInk,
+    line width=0.8pt,font=\sffamily\bfseries\footnotesize,
+    double arrow head extend=3pt,double arrow head indent=1pt,inner sep=3pt},
+  pyr axis line/.style={draw=pyrBorder,line width=1.1pt,-{Stealth[length=2.6mm,width=2mm]}},
+  pyr axis line both/.style={draw=pyrBorder,line width=1.1pt,
+    {Stealth[length=2.6mm,width=2mm]}-{Stealth[length=2.6mm,width=2mm]}},
+  pyr outer frame/.style={draw=pyrInk,line width=1.1pt},
+  pyr divider/.style={draw=pyrBorder,line width=0.75pt},
+  pyr title/.style={font=\sffamily\bfseries\normalsize,text=pyrInk,align=center},
+  pyr legend text/.style={font=\sffamily\scriptsize,text=pyrInk,inner sep=1.5pt},
+}
+
+\ModelTeXDeclareStyle{pyramid/tier}{}
+\ModelTeXDeclareStyle{pyramid/cell}{}
+\ModelTeXDeclareStyle{pyramid/callout}{}
+\ModelTeXDeclareStyle{pyramid/axis}{}
+
+\ModelTeXDeclareDiagramKind{pyramid/diagram}{}
+%    \end{modeltexmanualcode}
+%
+% \section{Local State, Geometry Engine, and Palette Resolver}
+%
+% All per-diagram state lives in local \texttt{expl3} variables initialized when
+% \texttt{pyramiddiagram} enters its local TeX group. During collection, \cs{PyramidTier} appends
+% each tier ID to \cs{l\_\_pyr\_tiers\_seq} and stores its weight in \cs{l\_\_pyr\_tier\_weight\_prop};
+% \cs{PyramidCell} appends cell IDs to a comma-list property keyed by parent tier ID.
+%
+% During Phase~2 (\cs{pyr@compute@layout}), \cs{pyr\_compute\_layout:} evaluates the exact
+% trapezoid vertices $(x_0, y_0, x_1, y_1)$ in \texttt{pt} for every tier and every cell using
+% \texttt{l3fp} floating-point arithmetic, storing them in local properties for Phase~3 rendering.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\seq_new:N  \l__pyr_tiers_seq
+\prop_new:N \l__pyr_tier_weight_prop
+\prop_new:N \l__pyr_tier_index_prop
+\prop_new:N \l__pyr_tier_cells_prop
+\prop_new:N \l__pyr_cell_weight_prop
+\prop_new:N \l__pyr_cell_parent_prop
+
+% Precomputed DC geometry properties (values in pt)
+\prop_new:N \l__pyr_ybot_prop
+\prop_new:N \l__pyr_ytop_prop
+\prop_new:N \l__pyr_xbot_prop
+\prop_new:N \l__pyr_xtop_prop
+\prop_new:N \l__pyr_xmid_prop
+\prop_new:N \l__pyr_ymid_prop
+\prop_new:N \l__pyr_ylbl_prop
+
+% Cell geometry properties (xBL, xBR, xTR, xTL, xc, yc, wmid in pt)
+\prop_new:N \l__pyr_cell_xbl_prop
+\prop_new:N \l__pyr_cell_xbr_prop
+\prop_new:N \l__pyr_cell_xtr_prop
+\prop_new:N \l__pyr_cell_xtl_prop
+\prop_new:N \l__pyr_cell_xc_prop
+\prop_new:N \l__pyr_cell_yc_prop
+\prop_new:N \l__pyr_cell_wmid_prop
+
+% Diagram-level local configuration
+\dim_new:N  \l__pyr_width_dim
+\dim_new:N  \l__pyr_topwidth_dim
+\dim_new:N  \l__pyr_height_dim
+\dim_new:N  \l__pyr_gap_dim
+\dim_new:N  \l__pyr_callout_dist_dim
+\dim_new:N  \l__pyr_callout_width_dim
+\bool_new:N \l__pyr_inverted_bool
+\bool_new:N \l__pyr_topdown_bool
+\bool_new:N \l__pyr_mono_bool
+\tl_new:N   \l__pyr_palette_tl
+\tl_new:N   \l__pyr_divider_tl
+\tl_new:N   \l__pyr_title_tl
+\tl_new:N   \l__pyr_dname_tl
+\tl_new:N   \l__pyr_drest_tl
+
+% Working registers for layout calculation
+\fp_new:N \l__pyr_wsum_fp
+\fp_new:N \l__pyr_husable_fp
+\fp_new:N \l__pyr_ycur_fp
+\fp_new:N \l__pyr_ybot_fp
+\fp_new:N \l__pyr_ytop_fp
+\fp_new:N \l__pyr_xbot_fp
+\fp_new:N \l__pyr_xtop_fp
+\fp_new:N \l__pyr_xmid_fp
+\fp_new:N \l__pyr_ymid_fp
+\fp_new:N \l__pyr_ylbl_fp
+\fp_new:N \l__pyr_tierh_fp
+\fp_new:N \l__pyr_tbot_fp
+\fp_new:N \l__pyr_ttop_fp
+\fp_new:N \l__pyr_bhalf_fp
+\fp_new:N \l__pyr_thalf_fp
+\fp_new:N \l__pyr_htot_fp
+\fp_new:N \l__pyr_gap_fp
+\fp_new:N \l__pyr_cwsum_fp
+\fp_new:N \l__pyr_cfprev_fp
+\fp_new:N \l__pyr_cfcur_fp
+\int_new:N \l__pyr_ntiers_int
+\int_new:N \l__pyr_idx_int
+
+% Helper: map palette name + 1-based index to color name (fully expandable)
+\cs_new:Npn \pyr_palette_color:nn #1#2
+  {
+    \bool_if:NTF \l__pyr_mono_bool
+      { white }
+      {
+        \str_case:nnF {#1}
+          {
+            {warm}       { pyrWarm\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {amber}      { pyrAmber\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {cool}       { pyrCool\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {slate}      { pyrSlate\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {monochrome} { white }
+          }
+          { pyrWarm\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+      }
+  }
+\cs_generate_variant:Nn \pyr_palette_color:nn { VV }
+
+% Helper: compute half-width at normalized elevation t in [0,1]
+\cs_new:Npn \pyr_halfwidth_at_t:n #1
+  {
+    \bool_if:NTF \l__pyr_inverted_bool
+      { (1 - (#1)) * \l__pyr_thalf_fp + (#1) * \l__pyr_bhalf_fp }
+      { (1 - (#1)) * \l__pyr_bhalf_fp + (#1) * \l__pyr_thalf_fp }
+  }
+
+% Phase 2 Layout Engine: computes exact pt coordinates for every tier and cell
+\cs_new_protected:Npn \pyr_compute_layout:
+  {
+    \int_set:Nn \l__pyr_ntiers_int { \seq_count:N \l__pyr_tiers_seq }
+    \int_compare:nNnF { \l__pyr_ntiers_int } = { 0 }
+      {
+        \fp_set:Nn \l__pyr_htot_fp  { \dim_to_fp:n { \l__pyr_height_dim } }
+        \fp_set:Nn \l__pyr_bhalf_fp { 0.5 * \dim_to_fp:n { \l__pyr_width_dim } }
+        \fp_set:Nn \l__pyr_thalf_fp { 0.5 * \dim_to_fp:n { \l__pyr_topwidth_dim } }
+        \fp_set:Nn \l__pyr_gap_fp   { \dim_to_fp:n { \l__pyr_gap_dim } }
+        \fp_set:Nn \l__pyr_husable_fp
+          { \l__pyr_htot_fp - (\l__pyr_ntiers_int - 1) * \l__pyr_gap_fp }
+        \fp_zero:N \l__pyr_wsum_fp
+        \seq_map_inline:Nn \l__pyr_tiers_seq
+          {
+            \prop_get:NnN \l__pyr_tier_weight_prop {##1} \l_tmpa_tl
+            \fp_add:Nn \l__pyr_wsum_fp { \l_tmpa_tl }
+          }
+        \bool_if:NTF \l__pyr_topdown_bool
+          { \fp_set_eq:NN \l__pyr_ycur_fp \l__pyr_htot_fp }
+          { \fp_zero:N \l__pyr_ycur_fp }
+        \int_zero:N \l__pyr_idx_int
+        \seq_map_inline:Nn \l__pyr_tiers_seq
+          {
+            \int_incr:N \l__pyr_idx_int
+            \prop_put:Nnx \l__pyr_tier_index_prop {##1} { \int_use:N \l__pyr_idx_int }
+            \prop_get:NnN \l__pyr_tier_weight_prop {##1} \l_tmpa_tl
+            \fp_set:Nn \l__pyr_tierh_fp
+              { \l__pyr_husable_fp * (\l_tmpa_tl) / \l__pyr_wsum_fp }
+            \bool_if:NTF \l__pyr_topdown_bool
+              {
+                \fp_set_eq:NN \l__pyr_ytop_fp \l__pyr_ycur_fp
+                \fp_set:Nn \l__pyr_ybot_fp { \l__pyr_ytop_fp - \l__pyr_tierh_fp }
+                \fp_set:Nn \l__pyr_ycur_fp { \l__pyr_ybot_fp - \l__pyr_gap_fp }
+              }
+              {
+                \fp_set_eq:NN \l__pyr_ybot_fp \l__pyr_ycur_fp
+                \fp_set:Nn \l__pyr_ytop_fp { \l__pyr_ybot_fp + \l__pyr_tierh_fp }
+                \fp_set:Nn \l__pyr_ycur_fp { \l__pyr_ytop_fp + \l__pyr_gap_fp }
+              }
+            \fp_set:Nn \l__pyr_tbot_fp { \l__pyr_ybot_fp / \l__pyr_htot_fp }
+            \fp_set:Nn \l__pyr_ttop_fp { \l__pyr_ytop_fp / \l__pyr_htot_fp }
+            \fp_set:Nn \l__pyr_xbot_fp { \pyr_halfwidth_at_t:n { \l__pyr_tbot_fp } }
+            \fp_set:Nn \l__pyr_xtop_fp { \pyr_halfwidth_at_t:n { \l__pyr_ttop_fp } }
+            \fp_set:Nn \l__pyr_ymid_fp { 0.5 * (\l__pyr_ybot_fp + \l__pyr_ytop_fp) }
+            \fp_set:Nn \l__pyr_xmid_fp { 0.5 * (\l__pyr_xbot_fp + \l__pyr_xtop_fp) }
+            % Shift label toward base of pointed apex triangle for optimal clearance
+            \fp_compare:nNnTF { \l__pyr_xtop_fp } < { 0.05 }
+              { \fp_set:Nn \l__pyr_ylbl_fp { \l__pyr_ybot_fp + 0.30 * \l__pyr_tierh_fp } }
+              {
+                \fp_compare:nNnTF { \l__pyr_xbot_fp } < { 0.05 }
+                  { \fp_set:Nn \l__pyr_ylbl_fp { \l__pyr_ytop_fp - 0.30 * \l__pyr_tierh_fp } }
+                  { \fp_set_eq:NN \l__pyr_ylbl_fp \l__pyr_ymid_fp }
+              }
+            \prop_put:Nnx \l__pyr_ybot_prop {##1} { \fp_use:N \l__pyr_ybot_fp }
+            \prop_put:Nnx \l__pyr_ytop_prop {##1} { \fp_use:N \l__pyr_ytop_fp }
+            \prop_put:Nnx \l__pyr_xbot_prop {##1} { \fp_use:N \l__pyr_xbot_fp }
+            \prop_put:Nnx \l__pyr_xtop_prop {##1} { \fp_use:N \l__pyr_xtop_fp }
+            \prop_put:Nnx \l__pyr_xmid_prop {##1} { \fp_use:N \l__pyr_xmid_fp }
+            \prop_put:Nnx \l__pyr_ymid_prop {##1} { \fp_use:N \l__pyr_ymid_fp }
+            \prop_put:Nnx \l__pyr_ylbl_prop {##1} { \fp_use:N \l__pyr_ylbl_fp }
+            % Compute horizontal cell subdivisions if this tier has cells
+            \prop_get:NnNT \l__pyr_tier_cells_prop {##1} \l_tmpb_tl
+              {
+                \clist_set:NV \l_tmpa_clist \l_tmpb_tl
+                \fp_zero:N \l__pyr_cwsum_fp
+                \clist_map_inline:Nn \l_tmpa_clist
+                  {
+                    \prop_get:NnN \l__pyr_cell_weight_prop {####1} \l_tmpa_tl
+                    \fp_add:Nn \l__pyr_cwsum_fp { \l_tmpa_tl }
+                  }
+                \fp_zero:N \l__pyr_cfprev_fp
+                \clist_map_inline:Nn \l_tmpa_clist
+                  {
+                    \prop_get:NnN \l__pyr_cell_weight_prop {####1} \l_tmpa_tl
+                    \fp_set:Nn \l__pyr_cfcur_fp
+                      { \l__pyr_cfprev_fp + (\l_tmpa_tl) / \l__pyr_cwsum_fp }
+                    \prop_put:Nnx \l__pyr_cell_xbl_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xbot_fp + 2 * \l__pyr_cfprev_fp * \l__pyr_xbot_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xbr_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xbot_fp + 2 * \l__pyr_cfcur_fp  * \l__pyr_xbot_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xtr_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xtop_fp + 2 * \l__pyr_cfcur_fp  * \l__pyr_xtop_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xtl_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xtop_fp + 2 * \l__pyr_cfprev_fp * \l__pyr_xtop_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xc_prop {####1}
+                      { \fp_eval:n { (\l__pyr_cfprev_fp + \l__pyr_cfcur_fp - 1) * \l__pyr_xmid_fp } }
+                    \prop_put:Nnx \l__pyr_cell_yc_prop {####1}
+                      { \fp_use:N \l__pyr_ymid_fp }
+                    \prop_put:Nnx \l__pyr_cell_wmid_prop {####1}
+                      { \fp_eval:n { 2 * (\l__pyr_cfcur_fp - \l__pyr_cfprev_fp) * \l__pyr_xmid_fp } }
+                    \fp_set_eq:NN \l__pyr_cfprev_fp \l__pyr_cfcur_fp
+                  }
+              }
+          }
+      }
+  }
+\cs_new_eq:NN \pyr@compute@layout \pyr_compute_layout:
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \section{Diagram Environment \texttt{pyramiddiagram}}
+%
+% \texttt{pyramiddiagram} parses diagram-level keys inside a local group, sets up monochrome
+% styling when requested (either via package option or diagram option), forwards remaining keys
+% to \texttt{modeltexdiagram}, and schedules two Phase~6 annotations: the outer contour / inner
+% divider pass (when \texttt{gap=0pt}) and the optional diagram title.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \pyr_apply_mono:
+  {
+    \bool_set_true:N \l__pyr_mono_bool
+    \tikzset{
+      pyr~tier~label/.append~style={text=black},
+      pyr~tier~sub/.append~style={text=black},
+      pyr~cell~label/.append~style={text=black},
+      pyr~side~label/.append~style={text=black},
+      pyr~callout~text/.append~style={text=black},
+      pyr~callout~line/.append~style={draw=black},
+      pyr~axis~block/.append~style={draw=black,fill=white,text=black},
+      pyr~axis~double/.append~style={draw=black,fill=white,text=black},
+      pyr~axis~line/.append~style={draw=black},
+      pyr~axis~line~both/.append~style={draw=black},
+      pyr~outer~frame/.append~style={draw=black},
+      pyr~divider/.append~style={draw=black},
+      pyr~title/.append~style={text=black},
+      pyr~legend~text/.append~style={text=black},
+    }
+  }
+
+\cs_new_protected:Npn \pyr_draw_frame_and_title:
+  {
+    \int_compare:nNnF { \l__pyr_ntiers_int } = { 0 }
+      {
+        \dim_compare:nNnT { \l__pyr_gap_dim } = { 0pt }
+          {
+            % Draw inner horizontal dividers between contiguous tiers
+            \str_if_eq:VnF \l__pyr_divider_tl {none}
+              {
+                \int_zero:N \l_tmpa_int
+                \seq_map_inline:Nn \l__pyr_tiers_seq
+                  {
+                    \int_incr:N \l_tmpa_int
+                    \int_compare:nNnT { \l_tmpa_int } < { \l__pyr_ntiers_int }
+                      {
+                        \bool_if:NTF \l__pyr_topdown_bool
+                          {
+                            \prop_get:NnN \l__pyr_ybot_prop {##1} \l_tmpa_tl
+                            \prop_get:NnN \l__pyr_xbot_prop {##1} \l_tmpb_tl
+                          }
+                          {
+                            \prop_get:NnN \l__pyr_ytop_prop {##1} \l_tmpa_tl
+                            \prop_get:NnN \l__pyr_xtop_prop {##1} \l_tmpb_tl
+                          }
+                        \use:e
+                          {
+                            \exp_not:N \draw[pyr~divider,\exp_not:V \l__pyr_divider_tl]
+                              (-\exp_not:V \l_tmpb_tl pt, \exp_not:V \l_tmpa_tl pt) --
+                              (\exp_not:V \l_tmpb_tl pt, \exp_not:V \l_tmpa_tl pt);
+                          }
+                      }
+                  }
+              }
+            % Draw crisp outer pyramid contour
+            \fp_set:Nn \l_tmpa_fp { \pyr_halfwidth_at_t:n { 0 } }
+            \fp_set:Nn \l_tmpb_fp { \pyr_halfwidth_at_t:n { 1 } }
+            \use:e
+              {
+                \exp_not:N \draw[pyr~outer~frame]
+                  (-\fp_use:N \l_tmpa_fp pt, 0pt) --
+                  (\fp_use:N \l_tmpa_fp pt, 0pt) --
+                  (\fp_use:N \l_tmpb_fp pt, \fp_use:N \l__pyr_htot_fp pt) --
+                  (-\fp_use:N \l_tmpb_fp pt, \fp_use:N \l__pyr_htot_fp pt) -- cycle;
+              }
+          }
+        % Optional diagram title above the pyramid
+        \tl_if_empty:NF \l__pyr_title_tl
+          {
+            \use:e
+              {
+                \exp_not:N \node[pyr~title,anchor=south] at
+                  (0pt, \fp_eval:n { \l__pyr_htot_fp + 10 } pt)
+                  {\exp_not:V \l__pyr_title_tl};
+              }
+          }
+      }
+  }
+
+\pgfqkeys{/pyr/diagram}{
+  width/.code={\dim_set:Nn \l__pyr_width_dim {#1}},
+  top~width/.code={\dim_set:Nn \l__pyr_topwidth_dim {#1}},
+  frustum/.code={\dim_set:Nn \l__pyr_topwidth_dim {2.4cm}},
+  pointed/.code={\dim_set:Nn \l__pyr_topwidth_dim {0cm}},
+  height/.code={\dim_set:Nn \l__pyr_height_dim {#1}},
+  gap/.code={\dim_set:Nn \l__pyr_gap_dim {#1}},
+  orientation/.is~choice,
+  orientation/upright/.code={\bool_set_false:N \l__pyr_inverted_bool},
+  orientation/inverted/.code={\bool_set_true:N \l__pyr_inverted_bool},
+  upright/.code={\bool_set_false:N \l__pyr_inverted_bool},
+  inverted/.code={\bool_set_true:N \l__pyr_inverted_bool},
+  order/.is~choice,
+  order/bottom-to-top/.code={\bool_set_false:N \l__pyr_topdown_bool},
+  order/top-to-bottom/.code={\bool_set_true:N \l__pyr_topdown_bool},
+  funnel/.code={\bool_set_true:N \l__pyr_inverted_bool \bool_set_true:N \l__pyr_topdown_bool},
+  divider/.code={\tl_set:Nn \l__pyr_divider_tl {#1}},
+  palette/.code={
+    \tl_set:Nn \l__pyr_palette_tl {#1}
+    \str_if_eq:nnT {#1} {monochrome} { \pyr_apply_mono: }
+  },
+  monochrome/.code={\pyr_apply_mono:},
+  callout~distance/.code={\dim_set:Nn \l__pyr_callout_dist_dim {#1}},
+  callout~width/.code={\dim_set:Nn \l__pyr_callout_width_dim {#1}},
+  title/.code={\tl_set:Nn \l__pyr_title_tl {#1}},
+  name/.code={\tl_set:Nn \l__pyr_dname_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_drest_tl{#1}}
+}
+
+\NewDocumentEnvironment{pyramiddiagram}{O{}}
+  {
+    \group_begin:
+    \seq_clear:N  \l__pyr_tiers_seq
+    \prop_clear:N \l__pyr_tier_weight_prop
+    \prop_clear:N \l__pyr_tier_index_prop
+    \prop_clear:N \l__pyr_tier_cells_prop
+    \prop_clear:N \l__pyr_cell_weight_prop
+    \prop_clear:N \l__pyr_cell_parent_prop
+    \prop_clear:N \l__pyr_ybot_prop
+    \prop_clear:N \l__pyr_ytop_prop
+    \prop_clear:N \l__pyr_xbot_prop
+    \prop_clear:N \l__pyr_xtop_prop
+    \prop_clear:N \l__pyr_xmid_prop
+    \prop_clear:N \l__pyr_ymid_prop
+    \prop_clear:N \l__pyr_ylbl_prop
+    \prop_clear:N \l__pyr_cell_xbl_prop
+    \prop_clear:N \l__pyr_cell_xbr_prop
+    \prop_clear:N \l__pyr_cell_xtr_prop
+    \prop_clear:N \l__pyr_cell_xtl_prop
+    \prop_clear:N \l__pyr_cell_xc_prop
+    \prop_clear:N \l__pyr_cell_yc_prop
+    \prop_clear:N \l__pyr_cell_wmid_prop
+    \dim_set:Nn \l__pyr_width_dim { 8.0cm }
+    \dim_set:Nn \l__pyr_topwidth_dim { 0cm }
+    \dim_set:Nn \l__pyr_height_dim { 5.6cm }
+    \dim_set:Nn \l__pyr_gap_dim { 0pt }
+    \dim_set:Nn \l__pyr_callout_dist_dim { 1.0cm }
+    \dim_set:Nn \l__pyr_callout_width_dim { 3.6cm }
+    \bool_set_false:N \l__pyr_inverted_bool
+    \bool_set_false:N \l__pyr_topdown_bool
+    \bool_set_false:N \l__pyr_mono_bool
+    \tl_set:Nn \l__pyr_palette_tl { warm }
+    \tl_set:Nn \l__pyr_divider_tl { solid }
+    \tl_clear:N \l__pyr_title_tl
+    \tl_clear:N \l__pyr_dname_tl
+    \tl_clear:N \l__pyr_drest_tl
+    \ifnum\pyr@global@mono=1 \pyr_apply_mono: \fi
+    \pgfqkeys{/pyr/diagram}{#1}
+    \tl_set:Nx \l_tmpa_tl
+      {
+        kind=pyramid/diagram
+        \tl_if_empty:NF \l__pyr_dname_tl {,name=\exp_not:V \l__pyr_dname_tl}
+        \bool_if:NT \l__pyr_mono_bool {,monochrome}
+        \tl_if_empty:NF \l__pyr_drest_tl {\exp_not:V \l__pyr_drest_tl}
+      }
+    \use:e { \exp_not:N \modeltexdiagram[\exp_not:V \l_tmpa_tl] }
+    \ModelTeXViewLayout{\pyr@compute@layout}
+    \ModelTeXViewAnnotation{\pyr_draw_frame_and_title:}
+  }
+  {
+    \endmodeltexdiagram
+    \group_end:
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \section{Tier and Cell Renderers (\cs{PyramidTier} and \cs{PyramidCell})}
+%
+% \cs{PyramidTier} registers each stratum in \cs{l\_\_pyr\_tiers\_seq} and forwards the shape to
+% \cs{ModelTeXViewShape} with type \texttt{pyramid/tier}. During Phase~3, \cs{pyr\_render\_tier:nnn}
+% fills the exact trapezoid polygon, creates the named TikZ anchor node \texttt{(\#2)} whose
+% \texttt{.west} and \texttt{.east} sit precisely on the slanted edge midpoints, and typesets the
+% label (inside the tier by default, or along the left/right side automatically when cells are
+% present).
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N \l__pyr_t_weight_tl
+\tl_new:N \l__pyr_t_fill_tl
+\tl_new:N \l__pyr_t_draw_tl
+\tl_new:N \l__pyr_t_text_tl
+\tl_new:N \l__pyr_t_sub_tl
+\tl_new:N \l__pyr_t_lpos_tl
+\tl_new:N \l__pyr_t_shared_tl
+\tl_new:N \l__pyr_t_font_tl
+\tl_new:N \l__pyr_t_rest_tl
+\tl_new:N \l__pyr_sh_tl
+\tl_new:N \l__pyr_ush_tl
+\tl_new:N \l__pyr_sh_key_tl
+\tl_new:N \l__pyr_ybot_tl
+\tl_new:N \l__pyr_ytop_tl
+\tl_new:N \l__pyr_xbot_tl
+\tl_new:N \l__pyr_xtop_tl
+\tl_new:N \l__pyr_xmid_tl
+\tl_new:N \l__pyr_ymid_tl
+\tl_new:N \l__pyr_ylbl_tl
+\tl_new:N \l__pyr_tidx_tl
+\tl_new:N \l__pyr_polyopts_tl
+\tl_new:N \l__pyr_lopts_tl
+\tl_new:N \l__pyr_lbody_tl
+\tl_new:N \l__pyr_cp_tl
+\tl_new:N \l__pyr_xbl_tl
+\tl_new:N \l__pyr_xbr_tl
+\tl_new:N \l__pyr_xtr_tl
+\tl_new:N \l__pyr_xtl_tl
+\tl_new:N \l__pyr_xc_tl
+\tl_new:N \l__pyr_yc_tl
+\tl_new:N \l__pyr_wmid_tl
+\tl_new:N \l__pyr_cpoly_tl
+\tl_new:N \l__pyr_clopts_tl
+\tl_new:N \l__pyr_co_anch_tl
+\tl_new:N \l__pyr_co_nanch_tl
+\tl_new:N \l__pyr_co_align_tl
+\tl_new:N \l__pyr_lneopts_tl
+\tl_new:N \l__pyr_co_end_tl
+\tl_new:N \l__pyr_dotcol_tl
+\tl_new:N \l__pyr_txtopts_tl
+\tl_new:N \l__pyr_ax_center_tl
+\tl_new:N \l__pyr_ax_base_tl
+\tl_new:N \l__pyr_axopts_tl
+\tl_new:N \l__pyr_axlopts_tl
+\tl_new:N \l__pyr_leg_anch_tl
+\tl_new:N \l__pyr_leg_pt_tl
+\fp_new:N \l__pyr_slope_fp
+\fp_new:N \l__pyr_dx_fp
+\fp_new:N \l__pyr_dy_fp
+\fp_new:N \l__pyr_rot_fp
+\fp_new:N \l__pyr_hl_fp
+
+\pgfqkeys{/pyr/tier}{
+  weight/.code={\tl_set:Nn \l__pyr_t_weight_tl {#1}},
+  fill/.code={\tl_set:Nn \l__pyr_t_fill_tl {#1}},
+  color/.code={\tl_set:Nn \l__pyr_t_fill_tl {#1}},
+  draw/.code={\tl_set:Nn \l__pyr_t_draw_tl {#1}},
+  text/.code={\tl_set:Nn \l__pyr_t_text_tl {#1}},
+  subtitle/.code={\tl_set:Nn \l__pyr_t_sub_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__pyr_t_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__pyr_t_shared_tl {#1}},
+  model/.code={},
+  font/.code={\tl_set:Nn \l__pyr_t_font_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_t_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_render_tier:nnn #1#2#3
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_t_weight_tl {1}
+      \tl_clear:N \l__pyr_t_fill_tl
+      \tl_clear:N \l__pyr_t_draw_tl
+      \tl_clear:N \l__pyr_t_text_tl
+      \tl_clear:N \l__pyr_t_sub_tl
+      \tl_set:Nn \l__pyr_t_lpos_tl {auto}
+      \tl_clear:N \l__pyr_t_shared_tl
+      \tl_clear:N \l__pyr_t_font_tl
+      \tl_clear:N \l__pyr_t_rest_tl
+      \pgfqkeys{/pyr/tier}{#1}
+      \prop_get:NnN \l__pyr_ybot_prop {#2} \l__pyr_ybot_tl
+      \prop_get:NnN \l__pyr_ytop_prop {#2} \l__pyr_ytop_tl
+      \prop_get:NnN \l__pyr_xbot_prop {#2} \l__pyr_xbot_tl
+      \prop_get:NnN \l__pyr_xtop_prop {#2} \l__pyr_xtop_tl
+      \prop_get:NnN \l__pyr_xmid_prop {#2} \l__pyr_xmid_tl
+      \prop_get:NnN \l__pyr_ymid_prop {#2} \l__pyr_ymid_tl
+      \prop_get:NnN \l__pyr_ylbl_prop {#2} \l__pyr_ylbl_tl
+      \prop_get:NnN \l__pyr_tier_index_prop {#2} \l__pyr_tidx_tl
+      % Resolve fill color from palette unless overridden
+      \tl_if_empty:NT \l__pyr_t_fill_tl
+        { \tl_set:Nx \l__pyr_t_fill_tl { \pyr_palette_color:VV \l__pyr_palette_tl \l__pyr_tidx_tl } }
+      % Resolve OMG DD shared styles
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/tier}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \tl_if_empty:NTF \l__pyr_t_shared_tl
+        { \tl_clear:N \l__pyr_ush_tl }
+        { \modeltex@resolve@shared \l__pyr_t_shared_tl \l__pyr_ush_tl }
+      % Build path drawing options
+      \tl_set:Nx \l__pyr_polyopts_tl
+        {
+          fill=\exp_not:V \l__pyr_t_fill_tl
+          \dim_compare:nNnTF { \l__pyr_gap_dim } > { 0pt }
+            { ,draw=\tl_if_empty:NTF \l__pyr_t_draw_tl {pyrBorder}{\exp_not:V \l__pyr_t_draw_tl}, line~width=0.8pt }
+            { \tl_if_empty:NTF \l__pyr_t_draw_tl {,draw=none}{,draw=\exp_not:V \l__pyr_t_draw_tl} }
+          \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+          \tl_if_empty:NF \l__pyr_ush_tl {,\exp_not:V \l__pyr_ush_tl}
+          \tl_if_empty:NF \l__pyr_t_rest_tl {\exp_not:V \l__pyr_t_rest_tl}
+          \bool_if:NT \l__pyr_mono_bool
+            {
+              ,fill=white
+              \dim_compare:nNnT { \l__pyr_gap_dim } > { 0pt } {,draw=black}
+            }
+        }
+      \use:e
+        {
+          \exp_not:N \path[\exp_not:V \l__pyr_polyopts_tl]
+            (-\exp_not:V \l__pyr_xbot_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xbot_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xtop_tl pt, \exp_not:V \l__pyr_ytop_tl pt) --
+            (-\exp_not:V \l__pyr_xtop_tl pt, \exp_not:V \l__pyr_ytop_tl pt) -- cycle;
+        }
+      % Place named OMG DD anchor node whose .west/.east match slanted edge midpoints
+      \fp_set:Nn \l_tmpa_fp { 2 * (\l__pyr_xmid_tl) }
+      \fp_set:Nn \l_tmpb_fp { (\l__pyr_ytop_tl) - (\l__pyr_ybot_tl) }
+      \use:e
+        {
+          \exp_not:N \node[inner~sep=0pt,outer~sep=0pt,draw=none,fill=none,
+            minimum~width=\fp_use:N \l_tmpa_fp pt,
+            minimum~height=\fp_use:N \l_tmpb_fp pt]
+            (\exp_not:n {#2}) at (0pt, \exp_not:V \l__pyr_ymid_tl pt) {};
+        }
+      % Decide label placement: auto -> left if tier has cells, else inside
+      \str_if_eq:VnT \l__pyr_t_lpos_tl {auto}
+        {
+          \prop_if_in:NnTF \l__pyr_tier_cells_prop {#2}
+            { \tl_set:Nn \l__pyr_t_lpos_tl {left} }
+            { \tl_set:Nn \l__pyr_t_lpos_tl {inside} }
+        }
+      % Typeset label if non-empty and not suppressed
+      \tl_if_blank:nF {#3}
+        {
+          \str_if_eq:VnF \l__pyr_t_lpos_tl {none}
+            {
+              \tl_set:Nx \l__pyr_lopts_tl
+                {
+                  \str_case:VnF \l__pyr_t_lpos_tl
+                    {
+                      {inside} { pyr~tier~label }
+                      {left}   { pyr~side~label, anchor=east }
+                      {right}  { pyr~side~label, align=left, anchor=west }
+                    }
+                    { pyr~tier~label }
+                  \tl_if_empty:NF \l__pyr_t_text_tl {,text=\exp_not:V \l__pyr_t_text_tl}
+                  \tl_if_empty:NF \l__pyr_t_font_tl {,font=\exp_not:V \l__pyr_t_font_tl}
+                  \bool_if:NT \l__pyr_mono_bool {,text=black}
+                }
+              \tl_set:Nn \l__pyr_lbody_tl {#3}
+              \tl_if_empty:NF \l__pyr_t_sub_tl
+                {
+                  \tl_put_right:Nn \l__pyr_lbody_tl
+                    { \\[-1pt]{\normalfont\sffamily\scriptsize\color{pyrMuted}\l__pyr_t_sub_tl} }
+                  \bool_if:NT \l__pyr_mono_bool
+                    {
+                      \tl_set:Nn \l__pyr_lbody_tl {#3}
+                      \tl_put_right:Nn \l__pyr_lbody_tl
+                        { \\[-1pt]{\normalfont\sffamily\scriptsize\color{black}\l__pyr_t_sub_tl} }
+                    }
+                }
+              \str_case:Vn \l__pyr_t_lpos_tl
+                {
+                  {inside}
+                    {
+                      \use:e
+                        {
+                          \exp_not:N \node[\exp_not:V \l__pyr_lopts_tl] (#2-label)
+                            at (0pt, \exp_not:V \l__pyr_ylbl_tl pt)
+                            {\exp_not:V \l__pyr_lbody_tl};
+                        }
+                    }
+                  {left}
+                    {
+                      \fp_set:Nn \l_tmpa_fp { -0.5 * \dim_to_fp:n {\l__pyr_width_dim} - 10 }
+                      \use:e
+                        {
+                          \exp_not:N \node[\exp_not:V \l__pyr_lopts_tl] (#2-label)
+                            at (\fp_use:N \l_tmpa_fp pt, \exp_not:V \l__pyr_ymid_tl pt)
+                            {\exp_not:V \l__pyr_lbody_tl};
+                        }
+                    }
+                  {right}
+                    {
+                      \fp_set:Nn \l_tmpa_fp { 0.5 * \dim_to_fp:n {\l__pyr_width_dim} + 10 }
+                      \use:e
+                        {
+                          \exp_not:N \node[\exp_not:V \l__pyr_lopts_tl] (#2-label)
+                            at (\fp_use:N \l_tmpa_fp pt, \exp_not:V \l__pyr_ymid_tl pt)
+                            {\exp_not:V \l__pyr_lbody_tl};
+                        }
+                    }
+                }
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \pyr@render@tier \pyr_render_tier:nnn
+\ModelTeXDeclareShapeMapping{pyramid/tier}{\pyr@render@tier}
+
+\NewDocumentCommand\PyramidTier{O{} m +m}
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_t_weight_tl {1}
+      \tl_clear:N \l__pyr_t_rest_tl
+      \pgfqkeys{/pyr/tier}{#1}
+      \tl_gset_eq:NN \g__pyr_tmpw_tl \l__pyr_t_weight_tl
+    \group_end:
+    \seq_put_right:Nn \l__pyr_tiers_seq {#2}
+    \prop_put:NnV \l__pyr_tier_weight_prop {#2} \g__pyr_tmpw_tl
+    \ModelTeXIfCollectingTF
+      { \ModelTeXViewShape[#1]{pyramid/tier}{#2}{#3} }
+      { \pyr_render_tier:nnn {#1}{#2}{#3} }
+  }
+\tl_new:N \g__pyr_tmpw_tl
+%    \end{modeltexmanualcode}
+%
+% \subsection{Subdivided Tier Cells (\cs{PyramidCell})}
+%
+% \cs{PyramidCell} attaches a named sub-trapezoid to an existing tier \meta{tier-id}. During
+% collection it registers the cell ID in \cs{l\_\_pyr\_tier\_cells\_prop}, validates that
+% \meta{tier-id} is registered via \cs{ModelTeXStageConnection}, and registers the cell itself as
+% an OMG~DD~1.1 shape (\texttt{pyramid/cell}) so its identifier, \texttt{model=} binding, and
+% anchors behave identically to top-level shapes.
+%
+%    \begin{modeltexmanualcode}
+\tl_new:N \l__pyr_c_weight_tl
+\tl_new:N \l__pyr_c_fill_tl
+\tl_new:N \l__pyr_c_draw_tl
+\tl_new:N \l__pyr_c_text_tl
+\tl_new:N \l__pyr_c_shared_tl
+\tl_new:N \l__pyr_c_font_tl
+\tl_new:N \l__pyr_c_rest_tl
+
+\pgfqkeys{/pyr/cell}{
+  weight/.code={\tl_set:Nn \l__pyr_c_weight_tl {#1}},
+  fill/.code={\tl_set:Nn \l__pyr_c_fill_tl {#1}},
+  color/.code={\tl_set:Nn \l__pyr_c_fill_tl {#1}},
+  draw/.code={\tl_set:Nn \l__pyr_c_draw_tl {#1}},
+  text/.code={\tl_set:Nn \l__pyr_c_text_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__pyr_c_shared_tl {#1}},
+  model/.code={},
+  font/.code={\tl_set:Nn \l__pyr_c_font_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_c_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_render_cell:nnn #1#2#3
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_c_weight_tl {1}
+      \tl_clear:N \l__pyr_c_fill_tl
+      \tl_clear:N \l__pyr_c_draw_tl
+      \tl_clear:N \l__pyr_c_text_tl
+      \tl_clear:N \l__pyr_c_shared_tl
+      \tl_clear:N \l__pyr_c_font_tl
+      \tl_clear:N \l__pyr_c_rest_tl
+      \pgfqkeys{/pyr/cell}{#1}
+      \prop_get:NnN \l__pyr_cell_parent_prop {#2} \l__pyr_cp_tl
+      \prop_get:NVN \l__pyr_ybot_prop \l__pyr_cp_tl \l__pyr_ybot_tl
+      \prop_get:NVN \l__pyr_ytop_prop \l__pyr_cp_tl \l__pyr_ytop_tl
+      \prop_get:NnN \l__pyr_cell_xbl_prop {#2} \l__pyr_xbl_tl
+      \prop_get:NnN \l__pyr_cell_xbr_prop {#2} \l__pyr_xbr_tl
+      \prop_get:NnN \l__pyr_cell_xtr_prop {#2} \l__pyr_xtr_tl
+      \prop_get:NnN \l__pyr_cell_xtl_prop {#2} \l__pyr_xtl_tl
+      \prop_get:NnN \l__pyr_cell_xc_prop {#2}  \l__pyr_xc_tl
+      \prop_get:NnN \l__pyr_cell_yc_prop {#2}  \l__pyr_yc_tl
+      \prop_get:NnN \l__pyr_cell_wmid_prop {#2} \l__pyr_wmid_tl
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/cell}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \tl_if_empty:NTF \l__pyr_c_shared_tl
+        { \tl_clear:N \l__pyr_ush_tl }
+        { \modeltex@resolve@shared \l__pyr_c_shared_tl \l__pyr_ush_tl }
+      \tl_set:Nx \l__pyr_cpoly_tl
+        {
+          \tl_if_empty:NTF \l__pyr_c_fill_tl {fill=none}{fill=\exp_not:V \l__pyr_c_fill_tl}
+          ,draw=\tl_if_empty:NTF \l__pyr_c_draw_tl {pyrBorder!65}{\exp_not:V \l__pyr_c_draw_tl}
+          ,line~width=0.6pt
+          \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+          \tl_if_empty:NF \l__pyr_ush_tl {,\exp_not:V \l__pyr_ush_tl}
+          \tl_if_empty:NF \l__pyr_c_rest_tl {\exp_not:V \l__pyr_c_rest_tl}
+          \bool_if:NT \l__pyr_mono_bool {,fill=white,draw=black}
+        }
+      \use:e
+        {
+          \exp_not:N \path[\exp_not:V \l__pyr_cpoly_tl]
+            (\exp_not:V \l__pyr_xbl_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xbr_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xtr_tl pt, \exp_not:V \l__pyr_ytop_tl pt) --
+            (\exp_not:V \l__pyr_xtl_tl pt, \exp_not:V \l__pyr_ytop_tl pt) -- cycle;
+        }
+      \fp_set:Nn \l_tmpb_fp { (\l__pyr_ytop_tl) - (\l__pyr_ybot_tl) }
+      \use:e
+        {
+          \exp_not:N \node[inner~sep=0pt,outer~sep=0pt,draw=none,fill=none,
+            minimum~width=\exp_not:V \l__pyr_wmid_tl pt,
+            minimum~height=\fp_use:N \l_tmpb_fp pt]
+            (\exp_not:n {#2}) at (\exp_not:V \l__pyr_xc_tl pt, \exp_not:V \l__pyr_yc_tl pt) {};
+        }
+      \tl_if_blank:nF {#3}
+        {
+          \tl_set:Nx \l__pyr_clopts_tl
+            {
+              pyr~cell~label
+              \tl_if_empty:NF \l__pyr_c_text_tl {,text=\exp_not:V \l__pyr_c_text_tl}
+              \tl_if_empty:NF \l__pyr_c_font_tl {,font=\exp_not:V \l__pyr_c_font_tl}
+              \bool_if:NT \l__pyr_mono_bool {,text=black}
+            }
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_clopts_tl] (#2-label)
+                at (\exp_not:V \l__pyr_xc_tl pt, \exp_not:V \l__pyr_yc_tl pt)
+                {\exp_not:n {#3}};
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \pyr@render@cell \pyr_render_cell:nnn
+\ModelTeXDeclareShapeMapping{pyramid/cell}{\pyr@render@cell}
+
+\NewDocumentCommand\PyramidCell{O{} m m +m}
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_c_weight_tl {1}
+      \tl_clear:N \l__pyr_c_rest_tl
+      \pgfqkeys{/pyr/cell}{#1}
+      \tl_gset_eq:NN \g__pyr_tmpw_tl \l__pyr_c_weight_tl
+    \group_end:
+    \prop_get:NnNTF \l__pyr_tier_cells_prop {#2} \l_tmpa_tl
+      {
+        \tl_put_right:Nn \l_tmpa_tl {,#3}
+        \prop_put:NnV \l__pyr_tier_cells_prop {#2} \l_tmpa_tl
+      }
+      { \prop_put:Nnn \l__pyr_tier_cells_prop {#2} {#3} }
+    \prop_put:NnV \l__pyr_cell_weight_prop {#3} \g__pyr_tmpw_tl
+    \prop_put:Nnn \l__pyr_cell_parent_prop {#3} {#2}
+    \ModelTeXIfCollectingTF
+      {
+        \ModelTeXStageConnection{#2}{}
+        \ModelTeXViewShape[#1]{pyramid/cell}{#3}{#4}
+      }
+      { \pyr_render_cell:nnn {#1}{#3}{#4} }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \section{External Callouts, Side Axis Arrows, and Legends}
+%
+% \subsection{External Side Callouts (\cs{PyramidCallout})}
+%
+% \cs{PyramidCallout} stages a validated connection against \meta{target-id} so Phase~1 catches
+% nonexistent targets. During Phase~5 it draws a horizontal leader line from the tier or cell's
+% \texttt{.east} or \texttt{.west} anchor to a unified vertical column at
+% $\pm(\textrm{width}/2 + \textrm{distance})$, ensuring crisp vertical alignment across slanted tiers.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N  \l__pyr_co_side_tl
+\dim_new:N \l__pyr_co_dist_dim
+\dim_new:N \l__pyr_co_tw_dim
+\tl_new:N  \l__pyr_co_leader_tl
+\bool_new:N \l__pyr_co_dot_bool
+\tl_new:N  \l__pyr_co_title_tl
+\tl_new:N  \l__pyr_co_col_tl
+\tl_new:N  \l__pyr_co_rest_tl
+
+\pgfqkeys{/pyr/callout}{
+  side/.is~choice,
+  side/left/.code={\tl_set:Nn \l__pyr_co_side_tl {left}},
+  side/right/.code={\tl_set:Nn \l__pyr_co_side_tl {right}},
+  distance/.code={\dim_set:Nn \l__pyr_co_dist_dim {#1}},
+  text~width/.code={\dim_set:Nn \l__pyr_co_tw_dim {#1}},
+  leader/.code={\tl_set:Nn \l__pyr_co_leader_tl {#1}},
+  dot/.code={\bool_set_true:N \l__pyr_co_dot_bool},
+  no~dot/.code={\bool_set_false:N \l__pyr_co_dot_bool},
+  title/.code={\tl_set:Nn \l__pyr_co_title_tl {#1}},
+  color/.code={\tl_set:Nn \l__pyr_co_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_co_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_draw_callout:nnn #1#2#3
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_co_side_tl {right}
+      \dim_set_eq:NN \l__pyr_co_dist_dim \l__pyr_callout_dist_dim
+      \dim_set_eq:NN \l__pyr_co_tw_dim \l__pyr_callout_width_dim
+      \tl_set:Nn \l__pyr_co_leader_tl {solid}
+      \bool_set_true:N \l__pyr_co_dot_bool
+      \tl_clear:N \l__pyr_co_title_tl
+      \tl_clear:N \l__pyr_co_col_tl
+      \tl_clear:N \l__pyr_co_rest_tl
+      \pgfqkeys{/pyr/callout}{#1}
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/callout}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \str_if_eq:VnTF \l__pyr_co_side_tl {left}
+        {
+          \tl_set:Nn \l__pyr_co_anch_tl {#2.west}
+          \fp_set:Nn \l_tmpa_fp
+            { -0.5 * \dim_to_fp:n {\l__pyr_width_dim} - \dim_to_fp:n {\l__pyr_co_dist_dim} }
+          \tl_set:Nn \l__pyr_co_nanch_tl {east}
+          \tl_set:Nn \l__pyr_co_align_tl {right}
+        }
+        {
+          \tl_set:Nn \l__pyr_co_anch_tl {#2.east}
+          \fp_set:Nn \l_tmpa_fp
+            { 0.5 * \dim_to_fp:n {\l__pyr_width_dim} + \dim_to_fp:n {\l__pyr_co_dist_dim} }
+          \tl_set:Nn \l__pyr_co_nanch_tl {west}
+          \tl_set:Nn \l__pyr_co_align_tl {left}
+        }
+      \tl_set:Nx \l__pyr_lneopts_tl
+        {
+          pyr~callout~line
+          \str_if_eq:VnF \l__pyr_co_leader_tl {none} {,\exp_not:V \l__pyr_co_leader_tl}
+          \bool_if:NF \l__pyr_mono_bool
+            { \tl_if_empty:NF \l__pyr_co_col_tl {,draw=\exp_not:V \l__pyr_co_col_tl} }
+        }
+      % Compute target anchor coordinates using TikZ let/coordinate
+      \path (\l__pyr_co_anch_tl);
+      \pgfgetlastxy{\pyr@cox}{\pyr@coy}
+      \tl_set:Nx \l__pyr_co_end_tl { (\fp_use:N \l_tmpa_fp pt, \pyr@coy) }
+      \ModelTeXPlaceCoordinate{\l__pyr_co_end_tl}{pyr@co@end}
+      \str_if_eq:VnF \l__pyr_co_leader_tl {none}
+        {
+          \use:e
+            {
+              \exp_not:N \draw[\exp_not:V \l__pyr_lneopts_tl]
+                (\exp_not:V \l__pyr_co_anch_tl) -- (pyr@co@end);
+            }
+          \bool_if:NT \l__pyr_co_dot_bool
+            {
+              \tl_set:Nx \l__pyr_dotcol_tl
+                {
+                  \bool_if:NTF \l__pyr_mono_bool {black}
+                    { \tl_if_empty:NTF \l__pyr_co_col_tl {pyrBorder}{\exp_not:V \l__pyr_co_col_tl} }
+                }
+              \use:e
+                {
+                  \exp_not:N \fill[\exp_not:V \l__pyr_dotcol_tl]
+                    (\exp_not:V \l__pyr_co_anch_tl) circle[radius=1.6pt];
+                }
+            }
+        }
+      \tl_set:Nx \l__pyr_txtopts_tl
+        {
+          pyr~callout~text,
+          anchor=\exp_not:V \l__pyr_co_nanch_tl,
+          align=\exp_not:V \l__pyr_co_align_tl,
+          text~width=\dim_use:N \l__pyr_co_tw_dim
+          \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+          \tl_if_empty:NF \l__pyr_co_rest_tl {\exp_not:V \l__pyr_co_rest_tl}
+          \bool_if:NT \l__pyr_mono_bool {,text=black}
+        }
+      \tl_if_empty:NTF \l__pyr_co_title_tl
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_txtopts_tl] at (pyr@co@end)
+                {\exp_not:n {#3}};
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_txtopts_tl] at (pyr@co@end)
+                {\exp_not:N \textbf{\exp_not:V \l__pyr_co_title_tl}\exp_not:N \\\exp_not:n {#3}};
+            }
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand\PyramidCallout{O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXStageConnection{#2}{\pyr_draw_callout:nnn {#1}{#2}{#3}} }
+      { \pyr_draw_callout:nnn {#1}{#2}{#3} }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Side Axis Arrows (\cs{PyramidAxis})}
+%
+% \cs{PyramidAxis} schedules a Phase~6 annotation drawing either a rotated block arrow
+% (\texttt{style=block}, inspired by classic DIKW figures) or a sleek line arrow
+% (\texttt{style=line}) along the left or right flank of the pyramid. Passing \texttt{sloped}
+% aligns the arrow parallel to the pyramid's slanted edge.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N   \l__pyr_ax_side_tl
+\tl_new:N   \l__pyr_ax_dir_tl
+\tl_new:N   \l__pyr_ax_style_tl
+\dim_new:N  \l__pyr_ax_off_dim
+\dim_new:N  \l__pyr_ax_len_dim
+\bool_new:N \l__pyr_ax_len_set_bool
+\bool_new:N \l__pyr_ax_sloped_bool
+\tl_new:N   \l__pyr_ax_col_tl
+\tl_new:N   \l__pyr_ax_rest_tl
+
+\pgfqkeys{/pyr/axis}{
+  side/.is~choice,
+  side/left/.code={\tl_set:Nn \l__pyr_ax_side_tl {left}},
+  side/right/.code={\tl_set:Nn \l__pyr_ax_side_tl {right}},
+  direction/.is~choice,
+  direction/up/.code={\tl_set:Nn \l__pyr_ax_dir_tl {up}},
+  direction/down/.code={\tl_set:Nn \l__pyr_ax_dir_tl {down}},
+  direction/both/.code={\tl_set:Nn \l__pyr_ax_dir_tl {both}},
+  style/.is~choice,
+  style/block/.code={\tl_set:Nn \l__pyr_ax_style_tl {block}},
+  style/line/.code={\tl_set:Nn \l__pyr_ax_style_tl {line}},
+  offset/.code={\dim_set:Nn \l__pyr_ax_off_dim {#1}},
+  length/.code={\dim_set:Nn \l__pyr_ax_len_dim {#1}\bool_set_true:N \l__pyr_ax_len_set_bool},
+  sloped/.code={\bool_set_true:N \l__pyr_ax_sloped_bool},
+  color/.code={\tl_set:Nn \l__pyr_ax_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_ax_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_draw_axis:nn #1#2
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_ax_side_tl {left}
+      \tl_set:Nn \l__pyr_ax_dir_tl {up}
+      \tl_set:Nn \l__pyr_ax_style_tl {block}
+      \dim_set:Nn \l__pyr_ax_off_dim { 0.95cm }
+      \bool_set_false:N \l__pyr_ax_len_set_bool
+      \bool_set_false:N \l__pyr_ax_sloped_bool
+      \tl_clear:N \l__pyr_ax_col_tl
+      \tl_clear:N \l__pyr_ax_rest_tl
+      \pgfqkeys{/pyr/axis}{#1}
+      \bool_if:NF \l__pyr_ax_len_set_bool
+        { \dim_set_eq:NN \l__pyr_ax_len_dim \l__pyr_height_dim }
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/axis}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \fp_set:Nn \l_tmpa_fp { 0.5 * \dim_to_fp:n {\l__pyr_height_dim} }
+      \fp_set:Nn \l_tmpb_fp
+        { 0.5 * \dim_to_fp:n {\l__pyr_width_dim} + \dim_to_fp:n {\l__pyr_ax_off_dim} }
+      \str_if_eq:VnT \l__pyr_ax_side_tl {left}
+        { \fp_set:Nn \l_tmpb_fp { -\l_tmpb_fp } }
+      \tl_set:Nx \l__pyr_ax_center_tl { (\fp_use:N \l_tmpb_fp pt, \fp_use:N \l_tmpa_fp pt) }
+      % Optional slope tilt angle
+      \fp_zero:N \l__pyr_slope_fp
+      \bool_if:NT \l__pyr_ax_sloped_bool
+        {
+          \fp_set:Nn \l__pyr_dx_fp
+            { 0.5 * (\dim_to_fp:n {\l__pyr_width_dim} - \dim_to_fp:n {\l__pyr_topwidth_dim}) }
+          \fp_set:Nn \l__pyr_dy_fp { \dim_to_fp:n {\l__pyr_height_dim} }
+          \fp_set:Nn \l__pyr_slope_fp { atand(\l__pyr_dx_fp / \l__pyr_dy_fp) }
+          \bool_if:NT \l__pyr_inverted_bool { \fp_set:Nn \l__pyr_slope_fp { -\l__pyr_slope_fp } }
+          \str_if_eq:VnT \l__pyr_ax_side_tl {left}
+            { \fp_set:Nn \l__pyr_slope_fp { -\l__pyr_slope_fp } }
+        }
+      \str_if_eq:VnTF \l__pyr_ax_style_tl {block}
+        {
+          \str_case:Vn \l__pyr_ax_dir_tl
+            {
+              {up}
+                {
+                  \fp_set:Nn \l__pyr_rot_fp { 90 + \l__pyr_slope_fp }
+                  \tl_set:Nn \l__pyr_ax_base_tl {pyr~axis~block}
+                }
+              {down}
+                {
+                  \fp_set:Nn \l__pyr_rot_fp { -90 + \l__pyr_slope_fp }
+                  \tl_set:Nn \l__pyr_ax_base_tl {pyr~axis~block}
+                }
+              {both}
+                {
+                  \fp_set:Nn \l__pyr_rot_fp { 90 + \l__pyr_slope_fp }
+                  \tl_set:Nn \l__pyr_ax_base_tl {pyr~axis~double}
+                }
+            }
+          \tl_set:Nx \l__pyr_axopts_tl
+            {
+              \exp_not:V \l__pyr_ax_base_tl,
+              rotate=\fp_use:N \l__pyr_rot_fp,
+              minimum~height=\dim_use:N \l__pyr_ax_len_dim
+              \bool_if:NF \l__pyr_mono_bool
+                { \tl_if_empty:NF \l__pyr_ax_col_tl {,fill=\exp_not:V \l__pyr_ax_col_tl} }
+              \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+              \tl_if_empty:NF \l__pyr_ax_rest_tl {\exp_not:V \l__pyr_ax_rest_tl}
+              \bool_if:NT \l__pyr_mono_bool {,fill=white,draw=black,text=black}
+            }
+          \ModelTeXPlaceCoordinate{\l__pyr_ax_center_tl}{pyr@ax@c}
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_axopts_tl] at (pyr@ax@c)
+                {\exp_not:n {#2}};
+            }
+        }
+        {
+          % Line-style axis arrow with rotated label beside the shaft
+          \fp_set:Nn \l__pyr_hl_fp { 0.5 * \dim_to_fp:n {\l__pyr_ax_len_dim} }
+          \ModelTeXBeginShiftedScope{\l__pyr_ax_center_tl}
+            \begin{scope}[rotate=\fp_use:N \l__pyr_slope_fp]
+              \tl_set:Nx \l__pyr_axlopts_tl
+                {
+                  \str_if_eq:VnTF \l__pyr_ax_dir_tl {both} {pyr~axis~line~both}{pyr~axis~line}
+                  \bool_if:NF \l__pyr_mono_bool
+                    { \tl_if_empty:NF \l__pyr_ax_col_tl {,draw=\exp_not:V \l__pyr_ax_col_tl} }
+                  \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+                  \tl_if_empty:NF \l__pyr_ax_rest_tl {\exp_not:V \l__pyr_ax_rest_tl}
+                  \bool_if:NT \l__pyr_mono_bool {,draw=black}
+                }
+              \str_if_eq:VnTF \l__pyr_ax_dir_tl {down}
+                {
+                  \use:e
+                    {
+                      \exp_not:N \draw[\exp_not:V \l__pyr_axlopts_tl]
+                        (0pt, \fp_use:N \l__pyr_hl_fp pt) --
+                        (0pt, -\fp_use:N \l__pyr_hl_fp pt);
+                    }
+                }
+                {
+                  \use:e
+                    {
+                      \exp_not:N \draw[\exp_not:V \l__pyr_axlopts_tl]
+                        (0pt, -\fp_use:N \l__pyr_hl_fp pt) --
+                        (0pt, \fp_use:N \l__pyr_hl_fp pt);
+                    }
+                }
+              \str_if_eq:VnTF \l__pyr_ax_side_tl {left}
+                {
+                  \node[pyr~side~label,rotate=90,anchor=south] at (-4pt,0pt) {#2};
+                }
+                {
+                  \node[pyr~side~label,rotate=-90,anchor=south] at (4pt,0pt) {#2};
+                }
+            \end{scope}
+          \ModelTeXEndShiftedScope
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand\PyramidAxis{O{} +m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXViewAnnotation{\pyr_draw_axis:nn {#1}{#2}} }
+      { \pyr_draw_axis:nn {#1}{#2} }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \subsection{Legend (\cs{PyramidLegend})}
+%
+% \cs{PyramidLegend} parses a comma-separated list of \texttt{color/Label} entries and renders a
+% horizontal legend row centered below (or above) the pyramid. In \texttt{monochrome} mode, every
+% swatch uses a white fill with a crisp black border so zero color is emitted.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\tl_new:N  \l__pyr_leg_pos_tl
+\dim_new:N \l__pyr_leg_off_dim
+\tl_new:N  \l__pyr_leg_title_tl
+
+\pgfqkeys{/pyr/legend}{
+  pos/.is~choice,
+  pos/bottom/.code={\tl_set:Nn \l__pyr_leg_pos_tl {bottom}},
+  pos/top/.code={\tl_set:Nn \l__pyr_leg_pos_tl {top}},
+  offset/.code={\dim_set:Nn \l__pyr_leg_off_dim {#1}},
+  title/.code={\tl_set:Nn \l__pyr_leg_title_tl {#1}},
+}
+
+\cs_new_protected:Npn \pyr_legend_entry:w #1/#2\q_stop
+  {
+    \tikz[baseline=-0.5ex]{
+      \bool_if:NTF \l__pyr_mono_bool
+        { \draw[draw=black,fill=white,line~width=0.6pt] (0,0) rectangle (0.30cm,0.22cm); }
+        { \draw[draw=pyrBorder,fill=#1,line~width=0.5pt] (0,0) rectangle (0.30cm,0.22cm); }
+    }\hspace{3pt}#2\hspace{10pt}
+  }
+
+\cs_new_protected:Npn \pyr_draw_legend:nn #1#2
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_leg_pos_tl {bottom}
+      \dim_set:Nn \l__pyr_leg_off_dim { 0.55cm }
+      \tl_clear:N \l__pyr_leg_title_tl
+      \pgfqkeys{/pyr/legend}{#1}
+      \str_if_eq:VnTF \l__pyr_leg_pos_tl {top}
+        {
+          \fp_set:Nn \l_tmpa_fp
+            { \dim_to_fp:n {\l__pyr_height_dim} + \dim_to_fp:n {\l__pyr_leg_off_dim} }
+          \tl_set:Nn \l__pyr_leg_anch_tl {south}
+        }
+        {
+          \fp_set:Nn \l_tmpa_fp { -\dim_to_fp:n {\l__pyr_leg_off_dim} }
+          \tl_set:Nn \l__pyr_leg_anch_tl {north}
+        }
+      \tl_set:Nx \l__pyr_leg_pt_tl { (0pt, \fp_use:N \l_tmpa_fp pt) }
+      \ModelTeXPlaceCoordinate{\l__pyr_leg_pt_tl}{pyr@leg@p}
+      \node[pyr~legend~text,anchor=\l__pyr_leg_anch_tl,
+            draw=\bool_if:NTF \l__pyr_mono_bool {black}{pyrBorder!40},
+            fill=white,rounded~corners=2.5pt,inner~sep=4.5pt] at (pyr@leg@p)
+        {
+          \tl_if_empty:NF \l__pyr_leg_title_tl
+            { \textbf{\tl_use:N \l__pyr_leg_title_tl \c_colon_str}\hspace{6pt} }
+          \clist_map_inline:nn {#2} { \pyr_legend_entry:w ##1\q_stop }
+          \unskip
+        };
+    \group_end:
+  }
+
+\NewDocumentCommand\PyramidLegend{O{} +m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXViewAnnotation{\pyr_draw_legend:nn {#1}{#2}} }
+      { \pyr_draw_legend:nn {#1}{#2} }
+  }
+\ExplSyntaxOff
+%    \end{modeltexmanualcode}
+%
+% \iffalse
+%</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-pyramid}
+\begin{document}
+
+% Test 1: Basic upright pointed pyramid with proportional weights and dashed dividers
+\begin{pyramiddiagram}[name=pyr-basic,width=7cm,height=4.8cm,divider=dashed]
+  \PyramidTier[weight=1.2]{t1}{Data}
+  \PyramidTier[weight=1.0]{t2}{Information}
+  \PyramidTier[weight=1.0]{t3}{Knowledge}
+  \PyramidTier[weight=1.3]{t4}{Wisdom}
+\end{pyramiddiagram}
+\typeout{PYRAMID TEST basic-upright passed}
+
+% Test 2: Truncated frustum and inverted conversion funnel
+\begin{pyramiddiagram}[name=pyr-frustum,width=7cm,top width=2.4cm,height=4.2cm,divider=dashed,palette=cool]
+  \PyramidTier{s1}{Quality Focus}
+  \PyramidTier{s2}{Process Model}
+  \PyramidTier{s3}{Methods}
+  \PyramidTier{s4}{Tools}
+\end{pyramiddiagram}
+\begin{pyramiddiagram}[name=pyr-funnel,width=7cm,top width=1.6cm,height=4.4cm,funnel,gap=2pt,palette=amber]
+  \PyramidTier{f1}{Awareness}
+  \PyramidTier{f2}{Interest}
+  \PyramidTier{f3}{Evaluation}
+  \PyramidTier{f4}{Purchase}
+\end{pyramiddiagram}
+\typeout{PYRAMID TEST frustum-and-inverted passed}
+
+% Test 3: Subdivided cells, side callouts, block and line side axes, and legend
+\begin{pyramiddiagram}[name=pyr-complex,width=8.6cm,top width=2.2cm,height=4.8cm,gap=2pt,title={Value Pyramid}]
+  \PyramidTier[fill=pyrWarm2]{b1}{Functional}
+  \PyramidCell{b1}{c1}{Saves Time}
+  \PyramidCell{b1}{c2}{Simplifies}
+  \PyramidCell{b1}{c3}{Quality}
+  \PyramidTier[fill=pyrWarm3]{b2}{Emotional}
+  \PyramidCell{b2}{c4}{Design}
+  \PyramidCell{b2}{c5}{Wellness}
+  \PyramidTier[fill=pyrWarm4]{b3}{Impact}
+  \PyramidCallout[side=right,title={Core}]{b1}{Everyday utility}
+  \PyramidCallout[side=right,leader=dashed]{b3}{Long-term value}
+  \PyramidAxis[side=left,direction=up,style=block,offset=1.8cm]{Value}
+  \PyramidAxis[side=right,direction=both,style=line,offset=4.8cm]{Scope}
+  \PyramidLegend[pos=bottom,title={Layers}]{pyrWarm2/Functional,pyrWarm3/Emotional,pyrWarm4/Impact}
+\end{pyramiddiagram}
+\typeout{PYRAMID TEST subtiers-callouts-axes-legend passed}
+
+% Test 4: Phase 1 validation suppresses duplicate tier ID and unknown callout target
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{pyramiddiagram}[name=pyr-invalid]
+  \PyramidTier{dup}{First}
+  \PyramidTier{dup}{Duplicate}
+  \PyramidCallout{nonexistent}{Should be rejected}
+\end{pyramiddiagram}
+\endgroup
+\typeout{PYRAMID TEST validation passed}
+
+% Test 5: Strict monochrome mode across all constructs
+\begin{pyramiddiagram}[monochrome,name=pyr-mono,width=7cm,height=4.8cm,divider=dashed]
+  \PyramidTier{m1}{Base}
+  \PyramidCell{m1}{mc1}{Left}
+  \PyramidCell{m1}{mc2}{Right}
+  \PyramidTier{m2}{Middle}
+  \PyramidTier{m3}{Apex}
+  \PyramidCallout[side=right,leader=dotted]{m2}{Print-ready callout}
+  \PyramidAxis[side=left,direction=up,style=block,offset=1.4cm]{Abstraction}
+  \PyramidLegend[pos=bottom]{pyrWarm1/Base,pyrWarm2/Apex}
+\end{pyramiddiagram}
+\typeout{PYRAMID TEST monochrome passed}
+
+% Test 6: Scoped restyling via \ModelTeXSetStyle, model= binding, isolation, and plain tikzpicture
+\begingroup
+\ModelTeXSetStyle{pyramid/tier}{fill=orange!20,draw=orange!80!black}
+\begin{pyramiddiagram}[name=pyr-restyle,width=6cm,height=3.6cm,gap=2pt]
+  \ModelTeXModelElement{dom-tier}{ConceptualStratum}{Core Layer}
+  \PyramidTier[model=dom-tier]{r1}{Restyled Layer}
+  \PyramidTier{r2}{Top Layer}
+\end{pyramiddiagram}
+\endgroup
+\begin{pyramiddiagram}[name=pyr-iso,width=6cm,height=3.6cm]
+  \PyramidTier{i1}{Isolated Base}
+  \PyramidTier{i2}{Isolated Top}
+\end{pyramiddiagram}
+\begin{tikzpicture}
+  \node[draw] (plain) at (0,0) {Plain TikZ};
+\end{tikzpicture}
+\typeout{PYRAMID TEST restyle-isolation-omgdd passed}
+
+\end{document}
+%</test>
+%<*quickref>
+\documentclass{article}
+\usepackage{modeltex-quickref}
+\usepackage{modeltex-pyramid}
+
+\ModelTeXQRSetup{
+  package=pyramid,
+  accent=B45309,
+  version=v0.1.0,
+  subtitle={Layered Conceptual Pyramids, Frustums \& Funnels},
+  standard={OMG DD 1.1}
+}
+
+\begin{document}
+\ModelTeXQRHeader
+
+\begin{multicols}{3}
+
+\begin{qrpanel}[theme=amber]{1. Core Pyramid Geometries}
+  \qrRow{%
+    \resizebox{0.92\linewidth}{!}{%
+      \begin{pyramiddiagram}[width=6.4cm,height=4.0cm,divider=dashed]
+        \PyramidTier{a}{Data}
+        \PyramidTier{b}{Info}
+        \PyramidTier{c}{Wisdom}
+      \end{pyramiddiagram}}%
+  }{\textbackslash pyramiddiagram}{Upright pointed apex (default \texttt{top width=0cm}, \texttt{bottom-to-top}).}
+
+  \qrRow{%
+    \resizebox{0.92\linewidth}{!}{%
+      \begin{pyramiddiagram}[width=6.2cm,top width=2.4cm,height=3.6cm,palette=cool,divider=dashed]
+        \PyramidTier{a}{Quality}
+        \PyramidTier{b}{Process}
+        \PyramidTier{c}{Tools}
+      \end{pyramiddiagram}}%
+  }{frustum / top width=}{Truncated frustum with flat top stratum for wider apex labels.}
+
+  \qrRow{%
+    \resizebox{0.92\linewidth}{!}{%
+      \begin{pyramiddiagram}[width=6.2cm,top width=1.8cm,height=3.6cm,funnel,gap=2pt,palette=amber]
+        \PyramidTier{a}{Reach}
+        \PyramidTier{b}{Leads}
+        \PyramidTier{c}{Sales}
+      \end{pyramiddiagram}}%
+  }{funnel / inverted}{Inverted funnel (\texttt{inverted, order=top-to-bottom}) with \texttt{gap=2pt}.}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=blue]{2. Subdivisions, Callouts \& Axes}
+  \qrRow{%
+    \resizebox{0.95\linewidth}{!}{%
+      \begin{pyramiddiagram}[width=4.8cm,top width=1.5cm,height=2.5cm,gap=2pt]
+        \PyramidTier[fill=pyrWarm2]{t1}{Base}
+        \PyramidCell{t1}{c1}{A}
+        \PyramidCell{t1}{c2}{B}
+        \PyramidCell{t1}{c3}{C}
+        \PyramidTier[fill=pyrWarm4]{t2}{Top}
+      \end{pyramiddiagram}}%
+  }{\textbackslash PyramidCell}{Horizontal sub-trapezoids inside a tier (\texttt{weight=}, own OMG~DD ID).}
+
+  \qrRow{%
+    \resizebox{0.95\linewidth}{!}{%
+      \begin{pyramiddiagram}[width=3.2cm,height=2.2cm,callout distance=0.45cm,callout width=1.6cm]
+        \PyramidTier{t1}{Base}
+        \PyramidTier{t2}{Top}
+        \PyramidCallout[side=right]{t1}{Note 1}
+        \PyramidCallout[side=right,leader=dashed]{t2}{Note 2}
+      \end{pyramiddiagram}}%
+  }{\textbackslash PyramidCallout}{Aligned left/right notes with \texttt{solid}, \texttt{dashed}, \texttt{dotted}, or \texttt{none} leaders.}
+
+  \qrRow{%
+    \resizebox{0.95\linewidth}{!}{%
+      \begin{pyramiddiagram}[width=3.2cm,height=2.5cm]
+        \PyramidTier{t1}{Base}
+        \PyramidTier{t2}{Top}
+        \PyramidAxis[side=left,direction=up,style=block,offset=0.6cm]{Up}
+        \PyramidAxis[side=right,direction=down,style=line,offset=0.5cm]{Down}
+      \end{pyramiddiagram}}%
+  }{\textbackslash PyramidAxis}{Block or line side arrows (\texttt{up}, \texttt{down}, \texttt{both}, \texttt{sloped}).}
+\end{qrpanel}
+
+\columnbreak
+
+\begin{qrpanel}[theme=green]{3. Color Customization (Palettes \& Restyling)}
+  \textbf{A. Built-in Palette Switching (\texttt{palette=cool}):}\par\vspace{2pt}
+  \begin{center}
+  \resizebox{0.78\linewidth}{!}{%
+    \begin{pyramiddiagram}[width=6.8cm,height=3.8cm,palette=cool,gap=1.5pt]
+      \PyramidTier{p1}{Infrastructure}
+      \PyramidTier{p2}{Platform}
+      \PyramidTier{p3}{Services}
+      \PyramidLegend[pos=bottom]{pyrCool1/Infra,pyrCool2/Platform,pyrCool3/Services}
+    \end{pyramiddiagram}}
+  \end{center}
+  \vspace{2pt}
+  \textbf{B. Scoped \texttt{\textbackslash ModelTeXSetStyle} \& Local Override:}\par\vspace{2pt}
+  \begin{center}
+  \resizebox{0.78\linewidth}{!}{%
+    \begingroup
+    \ModelTeXSetStyle{pyramid/tier}{draw=pyrAccent,line width=0.9pt}
+    \begin{pyramiddiagram}[width=7.4cm,height=3.6cm,gap=2pt]
+      \PyramidTier[fill=pyrAmber1]{s1}{Foundation}
+      \PyramidTier[fill=pyrAmber3]{s2}{Core}
+      \PyramidTier[fill=pyrAccent,text=white]{s3}{Highlight}
+    \end{pyramiddiagram}
+    \endgroup}
+  \end{center}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=slate]{4. Strict Monochrome (Print-Ready)}
+  Use \texttt{[monochrome]} on \texttt{pyramiddiagram} or \texttt{\textbackslash usepackage[monochrome]\{modeltex-pyramid\}} for pure black foreground on white background:\par\vspace{3pt}
+  \begin{center}
+  \resizebox{0.88\linewidth}{!}{%
+    \begin{pyramiddiagram}[monochrome,width=7.2cm,height=4.8cm,divider=dashed,
+                           callout distance=0.7cm,callout width=2.4cm]
+      \PyramidTier{m1}{Data}
+      \PyramidTier{m2}{Information}
+      \PyramidTier{m3}{Knowledge}
+      \PyramidTier{m4}{Wisdom}
+      \PyramidAxis[side=left,direction=up,style=block,offset=0.85cm]{Meaning}
+      \PyramidCallout[side=right,leader=dotted]{m1}{Raw facts}
+      \PyramidCallout[side=right,leader=dotted]{m4}{Judgment}
+    \end{pyramiddiagram}}
+  \end{center}
+\end{qrpanel}
+
+\columnbreak
+
+\begin{qrpanel}[theme=purple]{5. Command \& Option Cheat Sheet}
+  \textbf{Environment:}\par
+  \texttt{\textbackslash begin\{pyramiddiagram\}[keys] ... \textbackslash end\{pyramiddiagram\}}\par
+  \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\leftmargin}{10pt}
+    \item \texttt{width=8cm}, \texttt{top width=0cm}, \texttt{height=5.6cm}, \texttt{gap=0pt}
+    \item \texttt{frustum}, \texttt{pointed}, \texttt{upright}, \texttt{inverted}, \texttt{funnel}
+    \item \texttt{order=bottom-to-top|top-to-bottom}
+    \item \texttt{divider=solid|dashed|dotted|none}
+    \item \texttt{palette=warm|amber|cool|slate|monochrome}
+    \item \texttt{monochrome}, \texttt{title=...}, \texttt{callout distance=...}
+  \end{itemize}
+  \vspace{2pt}
+  \textbf{Elements \& Annotations:}\par
+  \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\leftmargin}{10pt}
+    \item \texttt{\textbackslash PyramidTier[weight=,fill=,subtitle=,label pos=]\{id\}\{Lbl\}}
+    \item \texttt{\textbackslash PyramidCell[weight=,fill=]\{tier\}\{id\}\{Lbl\}}
+    \item \texttt{\textbackslash PyramidCallout[side=,leader=,title=]\{id\}\{Text\}}
+    \item \texttt{\textbackslash PyramidAxis[side=,direction=,style=,sloped]\{Lbl\}}
+    \item \texttt{\textbackslash PyramidLegend[pos=bottom|top,title=]\{c1/L1,...\}}
+  \end{itemize}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=rose]{6. OMG DD 1.1 Anchors, Styles \& Build}
+  \textbf{Anchors:} Every tier/cell \texttt{id} exposes \texttt{(id.center)}, \texttt{(id.north)}, \texttt{(id.south)}, and slanted edge midpoints \texttt{(id.west)}, \texttt{(id.east)}.\par\vspace{2pt}
+  \textbf{Style Keys:} \texttt{pyramid/tier}, \texttt{pyramid/cell}, \texttt{pyramid/callout}, \texttt{pyramid/axis} via \texttt{\textbackslash ModelTeXSetStyle}.\par\vspace{2pt}
+  \textbf{Build \& Verify:}\par
+  \texttt{latex modeltex-pyramid.ins}\\
+  \texttt{pdflatex modeltex-pyramid-tests.tex}\\
+  \texttt{lualatex modeltex-pyramid-tests.tex}\\
+  \texttt{lualatex modeltex-pyramid.dtx}
+\end{qrpanel}
+
+\end{multicols}
+\ModelTeXQRFooter
+\end{document}
+%</quickref>
+% \fi
+% \Finale
+\endinput

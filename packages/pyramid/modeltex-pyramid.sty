@@ -1,0 +1,1110 @@
+%%
+%% This is file `modeltex-pyramid.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-pyramid.dtx  (with options: `package')
+%% modeltex-pyramid -- Layered conceptual pyramids with TikZ over OMG DD 1.1
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%% GENERATED FILE: do not edit; change modeltex-pyramid.dtx instead.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-pyramid}[2026/12/28 v0.1.0 Layered conceptual pyramids with TikZ over OMG DD 1.1]
+\RequirePackage{xparse}
+\RequirePackage{xcolor}
+\RequirePackage{modeltex-base}[2026/12/20]
+\usetikzlibrary{shapes.arrows,calc}
+
+\def\pyr@global@mono{0}
+\DeclareOption{monochrome}{\def\pyr@global@mono{1}}
+\ProcessOptions\relax
+\definecolor{pyrInk}{HTML}{1B2540}
+\definecolor{pyrBorder}{HTML}{334155}
+\definecolor{pyrMuted}{HTML}{475569}
+\definecolor{pyrAccent}{HTML}{B45309}
+
+\definecolor{pyrWarm1}{HTML}{F1F5F9}
+\definecolor{pyrWarm2}{HTML}{E0F2FE}
+\definecolor{pyrWarm3}{HTML}{DCFCE7}
+\definecolor{pyrWarm4}{HTML}{FEF3C7}
+\definecolor{pyrWarm5}{HTML}{FED7AA}
+\definecolor{pyrWarm6}{HTML}{FECACA}
+\definecolor{pyrWarm7}{HTML}{EDE9FE}
+
+\definecolor{pyrAmber1}{HTML}{FFFBEB}
+\definecolor{pyrAmber2}{HTML}{FEF3C7}
+\definecolor{pyrAmber3}{HTML}{FDE68A}
+\definecolor{pyrAmber4}{HTML}{FCD34D}
+\definecolor{pyrAmber5}{HTML}{FDBA74}
+\definecolor{pyrAmber6}{HTML}{FED7AA}
+\definecolor{pyrAmber7}{HTML}{FFEDD5}
+
+\definecolor{pyrCool1}{HTML}{F0F9FF}
+\definecolor{pyrCool2}{HTML}{E0F2FE}
+\definecolor{pyrCool3}{HTML}{BAE6FD}
+\definecolor{pyrCool4}{HTML}{CCFBF1}
+\definecolor{pyrCool5}{HTML}{99F6E4}
+\definecolor{pyrCool6}{HTML}{E0E7FF}
+\definecolor{pyrCool7}{HTML}{C7D2FE}
+
+\definecolor{pyrSlate1}{HTML}{F8FAFC}
+\definecolor{pyrSlate2}{HTML}{F1F5F9}
+\definecolor{pyrSlate3}{HTML}{E2E8F0}
+\definecolor{pyrSlate4}{HTML}{CBD5E1}
+\definecolor{pyrSlate5}{HTML}{E2E8F0}
+\definecolor{pyrSlate6}{HTML}{F1F5F9}
+\definecolor{pyrSlate7}{HTML}{F8FAFC}
+
+\tikzset{
+  pyr tier label/.style={font=\sffamily\bfseries\small,text=pyrInk,align=center,inner sep=2pt},
+  pyr tier sub/.style={font=\sffamily\scriptsize,text=pyrMuted,align=center},
+  pyr cell label/.style={font=\sffamily\scriptsize,text=pyrInk,align=center,inner sep=1.5pt},
+  pyr side label/.style={font=\sffamily\bfseries\footnotesize,text=pyrInk,align=right,inner sep=2pt},
+  pyr callout text/.style={font=\sffamily\footnotesize,text=pyrInk,inner sep=2.5pt},
+  pyr callout line/.style={draw=pyrBorder,line width=0.7pt},
+  pyr axis block/.style={single arrow,draw=pyrBorder,fill=pyrWarm1,text=pyrInk,
+    line width=0.8pt,font=\sffamily\bfseries\footnotesize,
+    single arrow head extend=3pt,single arrow head indent=1pt,inner sep=3pt},
+  pyr axis double/.style={double arrow,draw=pyrBorder,fill=pyrWarm1,text=pyrInk,
+    line width=0.8pt,font=\sffamily\bfseries\footnotesize,
+    double arrow head extend=3pt,double arrow head indent=1pt,inner sep=3pt},
+  pyr axis line/.style={draw=pyrBorder,line width=1.1pt,-{Stealth[length=2.6mm,width=2mm]}},
+  pyr axis line both/.style={draw=pyrBorder,line width=1.1pt,
+    {Stealth[length=2.6mm,width=2mm]}-{Stealth[length=2.6mm,width=2mm]}},
+  pyr outer frame/.style={draw=pyrInk,line width=1.1pt},
+  pyr divider/.style={draw=pyrBorder,line width=0.75pt},
+  pyr title/.style={font=\sffamily\bfseries\normalsize,text=pyrInk,align=center},
+  pyr legend text/.style={font=\sffamily\scriptsize,text=pyrInk,inner sep=1.5pt},
+}
+
+\ModelTeXDeclareStyle{pyramid/tier}{}
+\ModelTeXDeclareStyle{pyramid/cell}{}
+\ModelTeXDeclareStyle{pyramid/callout}{}
+\ModelTeXDeclareStyle{pyramid/axis}{}
+
+\ModelTeXDeclareDiagramKind{pyramid/diagram}{}
+\ExplSyntaxOn
+\seq_new:N  \l__pyr_tiers_seq
+\prop_new:N \l__pyr_tier_weight_prop
+\prop_new:N \l__pyr_tier_index_prop
+\prop_new:N \l__pyr_tier_cells_prop
+\prop_new:N \l__pyr_cell_weight_prop
+\prop_new:N \l__pyr_cell_parent_prop
+
+\prop_new:N \l__pyr_ybot_prop
+\prop_new:N \l__pyr_ytop_prop
+\prop_new:N \l__pyr_xbot_prop
+\prop_new:N \l__pyr_xtop_prop
+\prop_new:N \l__pyr_xmid_prop
+\prop_new:N \l__pyr_ymid_prop
+\prop_new:N \l__pyr_ylbl_prop
+
+\prop_new:N \l__pyr_cell_xbl_prop
+\prop_new:N \l__pyr_cell_xbr_prop
+\prop_new:N \l__pyr_cell_xtr_prop
+\prop_new:N \l__pyr_cell_xtl_prop
+\prop_new:N \l__pyr_cell_xc_prop
+\prop_new:N \l__pyr_cell_yc_prop
+\prop_new:N \l__pyr_cell_wmid_prop
+
+\dim_new:N  \l__pyr_width_dim
+\dim_new:N  \l__pyr_topwidth_dim
+\dim_new:N  \l__pyr_height_dim
+\dim_new:N  \l__pyr_gap_dim
+\dim_new:N  \l__pyr_callout_dist_dim
+\dim_new:N  \l__pyr_callout_width_dim
+\bool_new:N \l__pyr_inverted_bool
+\bool_new:N \l__pyr_topdown_bool
+\bool_new:N \l__pyr_mono_bool
+\tl_new:N   \l__pyr_palette_tl
+\tl_new:N   \l__pyr_divider_tl
+\tl_new:N   \l__pyr_title_tl
+\tl_new:N   \l__pyr_dname_tl
+\tl_new:N   \l__pyr_drest_tl
+
+\fp_new:N \l__pyr_wsum_fp
+\fp_new:N \l__pyr_husable_fp
+\fp_new:N \l__pyr_ycur_fp
+\fp_new:N \l__pyr_ybot_fp
+\fp_new:N \l__pyr_ytop_fp
+\fp_new:N \l__pyr_xbot_fp
+\fp_new:N \l__pyr_xtop_fp
+\fp_new:N \l__pyr_xmid_fp
+\fp_new:N \l__pyr_ymid_fp
+\fp_new:N \l__pyr_ylbl_fp
+\fp_new:N \l__pyr_tierh_fp
+\fp_new:N \l__pyr_tbot_fp
+\fp_new:N \l__pyr_ttop_fp
+\fp_new:N \l__pyr_bhalf_fp
+\fp_new:N \l__pyr_thalf_fp
+\fp_new:N \l__pyr_htot_fp
+\fp_new:N \l__pyr_gap_fp
+\fp_new:N \l__pyr_cwsum_fp
+\fp_new:N \l__pyr_cfprev_fp
+\fp_new:N \l__pyr_cfcur_fp
+\int_new:N \l__pyr_ntiers_int
+\int_new:N \l__pyr_idx_int
+
+\cs_new:Npn \pyr_palette_color:nn #1#2
+  {
+    \bool_if:NTF \l__pyr_mono_bool
+      { white }
+      {
+        \str_case:nnF {#1}
+          {
+            {warm}       { pyrWarm\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {amber}      { pyrAmber\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {cool}       { pyrCool\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {slate}      { pyrSlate\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+            {monochrome} { white }
+          }
+          { pyrWarm\int_eval:n { \int_mod:nn { #2 - 1 } { 7 } + 1 } }
+      }
+  }
+\cs_generate_variant:Nn \pyr_palette_color:nn { VV }
+
+\cs_new:Npn \pyr_halfwidth_at_t:n #1
+  {
+    \bool_if:NTF \l__pyr_inverted_bool
+      { (1 - (#1)) * \l__pyr_thalf_fp + (#1) * \l__pyr_bhalf_fp }
+      { (1 - (#1)) * \l__pyr_bhalf_fp + (#1) * \l__pyr_thalf_fp }
+  }
+
+\cs_new_protected:Npn \pyr_compute_layout:
+  {
+    \int_set:Nn \l__pyr_ntiers_int { \seq_count:N \l__pyr_tiers_seq }
+    \int_compare:nNnF { \l__pyr_ntiers_int } = { 0 }
+      {
+        \fp_set:Nn \l__pyr_htot_fp  { \dim_to_fp:n { \l__pyr_height_dim } }
+        \fp_set:Nn \l__pyr_bhalf_fp { 0.5 * \dim_to_fp:n { \l__pyr_width_dim } }
+        \fp_set:Nn \l__pyr_thalf_fp { 0.5 * \dim_to_fp:n { \l__pyr_topwidth_dim } }
+        \fp_set:Nn \l__pyr_gap_fp   { \dim_to_fp:n { \l__pyr_gap_dim } }
+        \fp_set:Nn \l__pyr_husable_fp
+          { \l__pyr_htot_fp - (\l__pyr_ntiers_int - 1) * \l__pyr_gap_fp }
+        \fp_zero:N \l__pyr_wsum_fp
+        \seq_map_inline:Nn \l__pyr_tiers_seq
+          {
+            \prop_get:NnN \l__pyr_tier_weight_prop {##1} \l_tmpa_tl
+            \fp_add:Nn \l__pyr_wsum_fp { \l_tmpa_tl }
+          }
+        \bool_if:NTF \l__pyr_topdown_bool
+          { \fp_set_eq:NN \l__pyr_ycur_fp \l__pyr_htot_fp }
+          { \fp_zero:N \l__pyr_ycur_fp }
+        \int_zero:N \l__pyr_idx_int
+        \seq_map_inline:Nn \l__pyr_tiers_seq
+          {
+            \int_incr:N \l__pyr_idx_int
+            \prop_put:Nnx \l__pyr_tier_index_prop {##1} { \int_use:N \l__pyr_idx_int }
+            \prop_get:NnN \l__pyr_tier_weight_prop {##1} \l_tmpa_tl
+            \fp_set:Nn \l__pyr_tierh_fp
+              { \l__pyr_husable_fp * (\l_tmpa_tl) / \l__pyr_wsum_fp }
+            \bool_if:NTF \l__pyr_topdown_bool
+              {
+                \fp_set_eq:NN \l__pyr_ytop_fp \l__pyr_ycur_fp
+                \fp_set:Nn \l__pyr_ybot_fp { \l__pyr_ytop_fp - \l__pyr_tierh_fp }
+                \fp_set:Nn \l__pyr_ycur_fp { \l__pyr_ybot_fp - \l__pyr_gap_fp }
+              }
+              {
+                \fp_set_eq:NN \l__pyr_ybot_fp \l__pyr_ycur_fp
+                \fp_set:Nn \l__pyr_ytop_fp { \l__pyr_ybot_fp + \l__pyr_tierh_fp }
+                \fp_set:Nn \l__pyr_ycur_fp { \l__pyr_ytop_fp + \l__pyr_gap_fp }
+              }
+            \fp_set:Nn \l__pyr_tbot_fp { \l__pyr_ybot_fp / \l__pyr_htot_fp }
+            \fp_set:Nn \l__pyr_ttop_fp { \l__pyr_ytop_fp / \l__pyr_htot_fp }
+            \fp_set:Nn \l__pyr_xbot_fp { \pyr_halfwidth_at_t:n { \l__pyr_tbot_fp } }
+            \fp_set:Nn \l__pyr_xtop_fp { \pyr_halfwidth_at_t:n { \l__pyr_ttop_fp } }
+            \fp_set:Nn \l__pyr_ymid_fp { 0.5 * (\l__pyr_ybot_fp + \l__pyr_ytop_fp) }
+            \fp_set:Nn \l__pyr_xmid_fp { 0.5 * (\l__pyr_xbot_fp + \l__pyr_xtop_fp) }
+            % Shift label toward base of pointed apex triangle for optimal clearance
+            \fp_compare:nNnTF { \l__pyr_xtop_fp } < { 0.05 }
+              { \fp_set:Nn \l__pyr_ylbl_fp { \l__pyr_ybot_fp + 0.30 * \l__pyr_tierh_fp } }
+              {
+                \fp_compare:nNnTF { \l__pyr_xbot_fp } < { 0.05 }
+                  { \fp_set:Nn \l__pyr_ylbl_fp { \l__pyr_ytop_fp - 0.30 * \l__pyr_tierh_fp } }
+                  { \fp_set_eq:NN \l__pyr_ylbl_fp \l__pyr_ymid_fp }
+              }
+            \prop_put:Nnx \l__pyr_ybot_prop {##1} { \fp_use:N \l__pyr_ybot_fp }
+            \prop_put:Nnx \l__pyr_ytop_prop {##1} { \fp_use:N \l__pyr_ytop_fp }
+            \prop_put:Nnx \l__pyr_xbot_prop {##1} { \fp_use:N \l__pyr_xbot_fp }
+            \prop_put:Nnx \l__pyr_xtop_prop {##1} { \fp_use:N \l__pyr_xtop_fp }
+            \prop_put:Nnx \l__pyr_xmid_prop {##1} { \fp_use:N \l__pyr_xmid_fp }
+            \prop_put:Nnx \l__pyr_ymid_prop {##1} { \fp_use:N \l__pyr_ymid_fp }
+            \prop_put:Nnx \l__pyr_ylbl_prop {##1} { \fp_use:N \l__pyr_ylbl_fp }
+            % Compute horizontal cell subdivisions if this tier has cells
+            \prop_get:NnNT \l__pyr_tier_cells_prop {##1} \l_tmpb_tl
+              {
+                \clist_set:NV \l_tmpa_clist \l_tmpb_tl
+                \fp_zero:N \l__pyr_cwsum_fp
+                \clist_map_inline:Nn \l_tmpa_clist
+                  {
+                    \prop_get:NnN \l__pyr_cell_weight_prop {####1} \l_tmpa_tl
+                    \fp_add:Nn \l__pyr_cwsum_fp { \l_tmpa_tl }
+                  }
+                \fp_zero:N \l__pyr_cfprev_fp
+                \clist_map_inline:Nn \l_tmpa_clist
+                  {
+                    \prop_get:NnN \l__pyr_cell_weight_prop {####1} \l_tmpa_tl
+                    \fp_set:Nn \l__pyr_cfcur_fp
+                      { \l__pyr_cfprev_fp + (\l_tmpa_tl) / \l__pyr_cwsum_fp }
+                    \prop_put:Nnx \l__pyr_cell_xbl_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xbot_fp + 2 * \l__pyr_cfprev_fp * \l__pyr_xbot_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xbr_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xbot_fp + 2 * \l__pyr_cfcur_fp  * \l__pyr_xbot_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xtr_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xtop_fp + 2 * \l__pyr_cfcur_fp  * \l__pyr_xtop_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xtl_prop {####1}
+                      { \fp_eval:n { -\l__pyr_xtop_fp + 2 * \l__pyr_cfprev_fp * \l__pyr_xtop_fp } }
+                    \prop_put:Nnx \l__pyr_cell_xc_prop {####1}
+                      { \fp_eval:n { (\l__pyr_cfprev_fp + \l__pyr_cfcur_fp - 1) * \l__pyr_xmid_fp } }
+                    \prop_put:Nnx \l__pyr_cell_yc_prop {####1}
+                      { \fp_use:N \l__pyr_ymid_fp }
+                    \prop_put:Nnx \l__pyr_cell_wmid_prop {####1}
+                      { \fp_eval:n { 2 * (\l__pyr_cfcur_fp - \l__pyr_cfprev_fp) * \l__pyr_xmid_fp } }
+                    \fp_set_eq:NN \l__pyr_cfprev_fp \l__pyr_cfcur_fp
+                  }
+              }
+          }
+      }
+  }
+\cs_new_eq:NN \pyr@compute@layout \pyr_compute_layout:
+\ExplSyntaxOff
+\ExplSyntaxOn
+\cs_new_protected:Npn \pyr_apply_mono:
+  {
+    \bool_set_true:N \l__pyr_mono_bool
+    \tikzset{
+      pyr~tier~label/.append~style={text=black},
+      pyr~tier~sub/.append~style={text=black},
+      pyr~cell~label/.append~style={text=black},
+      pyr~side~label/.append~style={text=black},
+      pyr~callout~text/.append~style={text=black},
+      pyr~callout~line/.append~style={draw=black},
+      pyr~axis~block/.append~style={draw=black,fill=white,text=black},
+      pyr~axis~double/.append~style={draw=black,fill=white,text=black},
+      pyr~axis~line/.append~style={draw=black},
+      pyr~axis~line~both/.append~style={draw=black},
+      pyr~outer~frame/.append~style={draw=black},
+      pyr~divider/.append~style={draw=black},
+      pyr~title/.append~style={text=black},
+      pyr~legend~text/.append~style={text=black},
+    }
+  }
+
+\cs_new_protected:Npn \pyr_draw_frame_and_title:
+  {
+    \int_compare:nNnF { \l__pyr_ntiers_int } = { 0 }
+      {
+        \dim_compare:nNnT { \l__pyr_gap_dim } = { 0pt }
+          {
+            % Draw inner horizontal dividers between contiguous tiers
+            \str_if_eq:VnF \l__pyr_divider_tl {none}
+              {
+                \int_zero:N \l_tmpa_int
+                \seq_map_inline:Nn \l__pyr_tiers_seq
+                  {
+                    \int_incr:N \l_tmpa_int
+                    \int_compare:nNnT { \l_tmpa_int } < { \l__pyr_ntiers_int }
+                      {
+                        \bool_if:NTF \l__pyr_topdown_bool
+                          {
+                            \prop_get:NnN \l__pyr_ybot_prop {##1} \l_tmpa_tl
+                            \prop_get:NnN \l__pyr_xbot_prop {##1} \l_tmpb_tl
+                          }
+                          {
+                            \prop_get:NnN \l__pyr_ytop_prop {##1} \l_tmpa_tl
+                            \prop_get:NnN \l__pyr_xtop_prop {##1} \l_tmpb_tl
+                          }
+                        \use:e
+                          {
+                            \exp_not:N \draw[pyr~divider,\exp_not:V \l__pyr_divider_tl]
+                              (-\exp_not:V \l_tmpb_tl pt, \exp_not:V \l_tmpa_tl pt) --
+                              (\exp_not:V \l_tmpb_tl pt, \exp_not:V \l_tmpa_tl pt);
+                          }
+                      }
+                  }
+              }
+            % Draw crisp outer pyramid contour
+            \fp_set:Nn \l_tmpa_fp { \pyr_halfwidth_at_t:n { 0 } }
+            \fp_set:Nn \l_tmpb_fp { \pyr_halfwidth_at_t:n { 1 } }
+            \use:e
+              {
+                \exp_not:N \draw[pyr~outer~frame]
+                  (-\fp_use:N \l_tmpa_fp pt, 0pt) --
+                  (\fp_use:N \l_tmpa_fp pt, 0pt) --
+                  (\fp_use:N \l_tmpb_fp pt, \fp_use:N \l__pyr_htot_fp pt) --
+                  (-\fp_use:N \l_tmpb_fp pt, \fp_use:N \l__pyr_htot_fp pt) -- cycle;
+              }
+          }
+        % Optional diagram title above the pyramid
+        \tl_if_empty:NF \l__pyr_title_tl
+          {
+            \use:e
+              {
+                \exp_not:N \node[pyr~title,anchor=south] at
+                  (0pt, \fp_eval:n { \l__pyr_htot_fp + 10 } pt)
+                  {\exp_not:V \l__pyr_title_tl};
+              }
+          }
+      }
+  }
+
+\pgfqkeys{/pyr/diagram}{
+  width/.code={\dim_set:Nn \l__pyr_width_dim {#1}},
+  top~width/.code={\dim_set:Nn \l__pyr_topwidth_dim {#1}},
+  frustum/.code={\dim_set:Nn \l__pyr_topwidth_dim {2.4cm}},
+  pointed/.code={\dim_set:Nn \l__pyr_topwidth_dim {0cm}},
+  height/.code={\dim_set:Nn \l__pyr_height_dim {#1}},
+  gap/.code={\dim_set:Nn \l__pyr_gap_dim {#1}},
+  orientation/.is~choice,
+  orientation/upright/.code={\bool_set_false:N \l__pyr_inverted_bool},
+  orientation/inverted/.code={\bool_set_true:N \l__pyr_inverted_bool},
+  upright/.code={\bool_set_false:N \l__pyr_inverted_bool},
+  inverted/.code={\bool_set_true:N \l__pyr_inverted_bool},
+  order/.is~choice,
+  order/bottom-to-top/.code={\bool_set_false:N \l__pyr_topdown_bool},
+  order/top-to-bottom/.code={\bool_set_true:N \l__pyr_topdown_bool},
+  funnel/.code={\bool_set_true:N \l__pyr_inverted_bool \bool_set_true:N \l__pyr_topdown_bool},
+  divider/.code={\tl_set:Nn \l__pyr_divider_tl {#1}},
+  palette/.code={
+    \tl_set:Nn \l__pyr_palette_tl {#1}
+    \str_if_eq:nnT {#1} {monochrome} { \pyr_apply_mono: }
+  },
+  monochrome/.code={\pyr_apply_mono:},
+  callout~distance/.code={\dim_set:Nn \l__pyr_callout_dist_dim {#1}},
+  callout~width/.code={\dim_set:Nn \l__pyr_callout_width_dim {#1}},
+  title/.code={\tl_set:Nn \l__pyr_title_tl {#1}},
+  name/.code={\tl_set:Nn \l__pyr_dname_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_drest_tl{#1}}
+}
+
+\NewDocumentEnvironment{pyramiddiagram}{O{}}
+  {
+    \group_begin:
+    \seq_clear:N  \l__pyr_tiers_seq
+    \prop_clear:N \l__pyr_tier_weight_prop
+    \prop_clear:N \l__pyr_tier_index_prop
+    \prop_clear:N \l__pyr_tier_cells_prop
+    \prop_clear:N \l__pyr_cell_weight_prop
+    \prop_clear:N \l__pyr_cell_parent_prop
+    \prop_clear:N \l__pyr_ybot_prop
+    \prop_clear:N \l__pyr_ytop_prop
+    \prop_clear:N \l__pyr_xbot_prop
+    \prop_clear:N \l__pyr_xtop_prop
+    \prop_clear:N \l__pyr_xmid_prop
+    \prop_clear:N \l__pyr_ymid_prop
+    \prop_clear:N \l__pyr_ylbl_prop
+    \prop_clear:N \l__pyr_cell_xbl_prop
+    \prop_clear:N \l__pyr_cell_xbr_prop
+    \prop_clear:N \l__pyr_cell_xtr_prop
+    \prop_clear:N \l__pyr_cell_xtl_prop
+    \prop_clear:N \l__pyr_cell_xc_prop
+    \prop_clear:N \l__pyr_cell_yc_prop
+    \prop_clear:N \l__pyr_cell_wmid_prop
+    \dim_set:Nn \l__pyr_width_dim { 8.0cm }
+    \dim_set:Nn \l__pyr_topwidth_dim { 0cm }
+    \dim_set:Nn \l__pyr_height_dim { 5.6cm }
+    \dim_set:Nn \l__pyr_gap_dim { 0pt }
+    \dim_set:Nn \l__pyr_callout_dist_dim { 1.0cm }
+    \dim_set:Nn \l__pyr_callout_width_dim { 3.6cm }
+    \bool_set_false:N \l__pyr_inverted_bool
+    \bool_set_false:N \l__pyr_topdown_bool
+    \bool_set_false:N \l__pyr_mono_bool
+    \tl_set:Nn \l__pyr_palette_tl { warm }
+    \tl_set:Nn \l__pyr_divider_tl { solid }
+    \tl_clear:N \l__pyr_title_tl
+    \tl_clear:N \l__pyr_dname_tl
+    \tl_clear:N \l__pyr_drest_tl
+    \ifnum\pyr@global@mono=1 \pyr_apply_mono: \fi
+    \pgfqkeys{/pyr/diagram}{#1}
+    \tl_set:Nx \l_tmpa_tl
+      {
+        kind=pyramid/diagram
+        \tl_if_empty:NF \l__pyr_dname_tl {,name=\exp_not:V \l__pyr_dname_tl}
+        \bool_if:NT \l__pyr_mono_bool {,monochrome}
+        \tl_if_empty:NF \l__pyr_drest_tl {\exp_not:V \l__pyr_drest_tl}
+      }
+    \use:e { \exp_not:N \modeltexdiagram[\exp_not:V \l_tmpa_tl] }
+    \ModelTeXViewLayout{\pyr@compute@layout}
+    \ModelTeXViewAnnotation{\pyr_draw_frame_and_title:}
+  }
+  {
+    \endmodeltexdiagram
+    \group_end:
+  }
+\ExplSyntaxOff
+\ExplSyntaxOn
+\tl_new:N \l__pyr_t_weight_tl
+\tl_new:N \l__pyr_t_fill_tl
+\tl_new:N \l__pyr_t_draw_tl
+\tl_new:N \l__pyr_t_text_tl
+\tl_new:N \l__pyr_t_sub_tl
+\tl_new:N \l__pyr_t_lpos_tl
+\tl_new:N \l__pyr_t_shared_tl
+\tl_new:N \l__pyr_t_font_tl
+\tl_new:N \l__pyr_t_rest_tl
+\tl_new:N \l__pyr_sh_tl
+\tl_new:N \l__pyr_ush_tl
+\tl_new:N \l__pyr_sh_key_tl
+\tl_new:N \l__pyr_ybot_tl
+\tl_new:N \l__pyr_ytop_tl
+\tl_new:N \l__pyr_xbot_tl
+\tl_new:N \l__pyr_xtop_tl
+\tl_new:N \l__pyr_xmid_tl
+\tl_new:N \l__pyr_ymid_tl
+\tl_new:N \l__pyr_ylbl_tl
+\tl_new:N \l__pyr_tidx_tl
+\tl_new:N \l__pyr_polyopts_tl
+\tl_new:N \l__pyr_lopts_tl
+\tl_new:N \l__pyr_lbody_tl
+\tl_new:N \l__pyr_cp_tl
+\tl_new:N \l__pyr_xbl_tl
+\tl_new:N \l__pyr_xbr_tl
+\tl_new:N \l__pyr_xtr_tl
+\tl_new:N \l__pyr_xtl_tl
+\tl_new:N \l__pyr_xc_tl
+\tl_new:N \l__pyr_yc_tl
+\tl_new:N \l__pyr_wmid_tl
+\tl_new:N \l__pyr_cpoly_tl
+\tl_new:N \l__pyr_clopts_tl
+\tl_new:N \l__pyr_co_anch_tl
+\tl_new:N \l__pyr_co_nanch_tl
+\tl_new:N \l__pyr_co_align_tl
+\tl_new:N \l__pyr_lneopts_tl
+\tl_new:N \l__pyr_co_end_tl
+\tl_new:N \l__pyr_dotcol_tl
+\tl_new:N \l__pyr_txtopts_tl
+\tl_new:N \l__pyr_ax_center_tl
+\tl_new:N \l__pyr_ax_base_tl
+\tl_new:N \l__pyr_axopts_tl
+\tl_new:N \l__pyr_axlopts_tl
+\tl_new:N \l__pyr_leg_anch_tl
+\tl_new:N \l__pyr_leg_pt_tl
+\fp_new:N \l__pyr_slope_fp
+\fp_new:N \l__pyr_dx_fp
+\fp_new:N \l__pyr_dy_fp
+\fp_new:N \l__pyr_rot_fp
+\fp_new:N \l__pyr_hl_fp
+
+\pgfqkeys{/pyr/tier}{
+  weight/.code={\tl_set:Nn \l__pyr_t_weight_tl {#1}},
+  fill/.code={\tl_set:Nn \l__pyr_t_fill_tl {#1}},
+  color/.code={\tl_set:Nn \l__pyr_t_fill_tl {#1}},
+  draw/.code={\tl_set:Nn \l__pyr_t_draw_tl {#1}},
+  text/.code={\tl_set:Nn \l__pyr_t_text_tl {#1}},
+  subtitle/.code={\tl_set:Nn \l__pyr_t_sub_tl {#1}},
+  label~pos/.code={\tl_set:Nn \l__pyr_t_lpos_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__pyr_t_shared_tl {#1}},
+  model/.code={},
+  font/.code={\tl_set:Nn \l__pyr_t_font_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_t_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_render_tier:nnn #1#2#3
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_t_weight_tl {1}
+      \tl_clear:N \l__pyr_t_fill_tl
+      \tl_clear:N \l__pyr_t_draw_tl
+      \tl_clear:N \l__pyr_t_text_tl
+      \tl_clear:N \l__pyr_t_sub_tl
+      \tl_set:Nn \l__pyr_t_lpos_tl {auto}
+      \tl_clear:N \l__pyr_t_shared_tl
+      \tl_clear:N \l__pyr_t_font_tl
+      \tl_clear:N \l__pyr_t_rest_tl
+      \pgfqkeys{/pyr/tier}{#1}
+      \prop_get:NnN \l__pyr_ybot_prop {#2} \l__pyr_ybot_tl
+      \prop_get:NnN \l__pyr_ytop_prop {#2} \l__pyr_ytop_tl
+      \prop_get:NnN \l__pyr_xbot_prop {#2} \l__pyr_xbot_tl
+      \prop_get:NnN \l__pyr_xtop_prop {#2} \l__pyr_xtop_tl
+      \prop_get:NnN \l__pyr_xmid_prop {#2} \l__pyr_xmid_tl
+      \prop_get:NnN \l__pyr_ymid_prop {#2} \l__pyr_ymid_tl
+      \prop_get:NnN \l__pyr_ylbl_prop {#2} \l__pyr_ylbl_tl
+      \prop_get:NnN \l__pyr_tier_index_prop {#2} \l__pyr_tidx_tl
+      % Resolve fill color from palette unless overridden
+      \tl_if_empty:NT \l__pyr_t_fill_tl
+        { \tl_set:Nx \l__pyr_t_fill_tl { \pyr_palette_color:VV \l__pyr_palette_tl \l__pyr_tidx_tl } }
+      % Resolve OMG DD shared styles
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/tier}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \tl_if_empty:NTF \l__pyr_t_shared_tl
+        { \tl_clear:N \l__pyr_ush_tl }
+        { \modeltex@resolve@shared \l__pyr_t_shared_tl \l__pyr_ush_tl }
+      % Build path drawing options
+      \tl_set:Nx \l__pyr_polyopts_tl
+        {
+          fill=\exp_not:V \l__pyr_t_fill_tl
+          \dim_compare:nNnTF { \l__pyr_gap_dim } > { 0pt }
+            { ,draw=\tl_if_empty:NTF \l__pyr_t_draw_tl {pyrBorder}{\exp_not:V \l__pyr_t_draw_tl}, line~width=0.8pt }
+            { \tl_if_empty:NTF \l__pyr_t_draw_tl {,draw=none}{,draw=\exp_not:V \l__pyr_t_draw_tl} }
+          \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+          \tl_if_empty:NF \l__pyr_ush_tl {,\exp_not:V \l__pyr_ush_tl}
+          \tl_if_empty:NF \l__pyr_t_rest_tl {\exp_not:V \l__pyr_t_rest_tl}
+          \bool_if:NT \l__pyr_mono_bool
+            {
+              ,fill=white
+              \dim_compare:nNnT { \l__pyr_gap_dim } > { 0pt } {,draw=black}
+            }
+        }
+      \use:e
+        {
+          \exp_not:N \path[\exp_not:V \l__pyr_polyopts_tl]
+            (-\exp_not:V \l__pyr_xbot_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xbot_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xtop_tl pt, \exp_not:V \l__pyr_ytop_tl pt) --
+            (-\exp_not:V \l__pyr_xtop_tl pt, \exp_not:V \l__pyr_ytop_tl pt) -- cycle;
+        }
+      % Place named OMG DD anchor node whose .west/.east match slanted edge midpoints
+      \fp_set:Nn \l_tmpa_fp { 2 * (\l__pyr_xmid_tl) }
+      \fp_set:Nn \l_tmpb_fp { (\l__pyr_ytop_tl) - (\l__pyr_ybot_tl) }
+      \use:e
+        {
+          \exp_not:N \node[inner~sep=0pt,outer~sep=0pt,draw=none,fill=none,
+            minimum~width=\fp_use:N \l_tmpa_fp pt,
+            minimum~height=\fp_use:N \l_tmpb_fp pt]
+            (\exp_not:n {#2}) at (0pt, \exp_not:V \l__pyr_ymid_tl pt) {};
+        }
+      % Decide label placement: auto -> left if tier has cells, else inside
+      \str_if_eq:VnT \l__pyr_t_lpos_tl {auto}
+        {
+          \prop_if_in:NnTF \l__pyr_tier_cells_prop {#2}
+            { \tl_set:Nn \l__pyr_t_lpos_tl {left} }
+            { \tl_set:Nn \l__pyr_t_lpos_tl {inside} }
+        }
+      % Typeset label if non-empty and not suppressed
+      \tl_if_blank:nF {#3}
+        {
+          \str_if_eq:VnF \l__pyr_t_lpos_tl {none}
+            {
+              \tl_set:Nx \l__pyr_lopts_tl
+                {
+                  \str_case:VnF \l__pyr_t_lpos_tl
+                    {
+                      {inside} { pyr~tier~label }
+                      {left}   { pyr~side~label, anchor=east }
+                      {right}  { pyr~side~label, align=left, anchor=west }
+                    }
+                    { pyr~tier~label }
+                  \tl_if_empty:NF \l__pyr_t_text_tl {,text=\exp_not:V \l__pyr_t_text_tl}
+                  \tl_if_empty:NF \l__pyr_t_font_tl {,font=\exp_not:V \l__pyr_t_font_tl}
+                  \bool_if:NT \l__pyr_mono_bool {,text=black}
+                }
+              \tl_set:Nn \l__pyr_lbody_tl {#3}
+              \tl_if_empty:NF \l__pyr_t_sub_tl
+                {
+                  \tl_put_right:Nn \l__pyr_lbody_tl
+                    { \\[-1pt]{\normalfont\sffamily\scriptsize\color{pyrMuted}\l__pyr_t_sub_tl} }
+                  \bool_if:NT \l__pyr_mono_bool
+                    {
+                      \tl_set:Nn \l__pyr_lbody_tl {#3}
+                      \tl_put_right:Nn \l__pyr_lbody_tl
+                        { \\[-1pt]{\normalfont\sffamily\scriptsize\color{black}\l__pyr_t_sub_tl} }
+                    }
+                }
+              \str_case:Vn \l__pyr_t_lpos_tl
+                {
+                  {inside}
+                    {
+                      \use:e
+                        {
+                          \exp_not:N \node[\exp_not:V \l__pyr_lopts_tl] (#2-label)
+                            at (0pt, \exp_not:V \l__pyr_ylbl_tl pt)
+                            {\exp_not:V \l__pyr_lbody_tl};
+                        }
+                    }
+                  {left}
+                    {
+                      \fp_set:Nn \l_tmpa_fp { -0.5 * \dim_to_fp:n {\l__pyr_width_dim} - 10 }
+                      \use:e
+                        {
+                          \exp_not:N \node[\exp_not:V \l__pyr_lopts_tl] (#2-label)
+                            at (\fp_use:N \l_tmpa_fp pt, \exp_not:V \l__pyr_ymid_tl pt)
+                            {\exp_not:V \l__pyr_lbody_tl};
+                        }
+                    }
+                  {right}
+                    {
+                      \fp_set:Nn \l_tmpa_fp { 0.5 * \dim_to_fp:n {\l__pyr_width_dim} + 10 }
+                      \use:e
+                        {
+                          \exp_not:N \node[\exp_not:V \l__pyr_lopts_tl] (#2-label)
+                            at (\fp_use:N \l_tmpa_fp pt, \exp_not:V \l__pyr_ymid_tl pt)
+                            {\exp_not:V \l__pyr_lbody_tl};
+                        }
+                    }
+                }
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \pyr@render@tier \pyr_render_tier:nnn
+\ModelTeXDeclareShapeMapping{pyramid/tier}{\pyr@render@tier}
+
+\NewDocumentCommand\PyramidTier{O{} m +m}
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_t_weight_tl {1}
+      \tl_clear:N \l__pyr_t_rest_tl
+      \pgfqkeys{/pyr/tier}{#1}
+      \tl_gset_eq:NN \g__pyr_tmpw_tl \l__pyr_t_weight_tl
+    \group_end:
+    \seq_put_right:Nn \l__pyr_tiers_seq {#2}
+    \prop_put:NnV \l__pyr_tier_weight_prop {#2} \g__pyr_tmpw_tl
+    \ModelTeXIfCollectingTF
+      { \ModelTeXViewShape[#1]{pyramid/tier}{#2}{#3} }
+      { \pyr_render_tier:nnn {#1}{#2}{#3} }
+  }
+\tl_new:N \g__pyr_tmpw_tl
+\tl_new:N \l__pyr_c_weight_tl
+\tl_new:N \l__pyr_c_fill_tl
+\tl_new:N \l__pyr_c_draw_tl
+\tl_new:N \l__pyr_c_text_tl
+\tl_new:N \l__pyr_c_shared_tl
+\tl_new:N \l__pyr_c_font_tl
+\tl_new:N \l__pyr_c_rest_tl
+
+\pgfqkeys{/pyr/cell}{
+  weight/.code={\tl_set:Nn \l__pyr_c_weight_tl {#1}},
+  fill/.code={\tl_set:Nn \l__pyr_c_fill_tl {#1}},
+  color/.code={\tl_set:Nn \l__pyr_c_fill_tl {#1}},
+  draw/.code={\tl_set:Nn \l__pyr_c_draw_tl {#1}},
+  text/.code={\tl_set:Nn \l__pyr_c_text_tl {#1}},
+  shared~style/.code={\tl_set:Nn \l__pyr_c_shared_tl {#1}},
+  model/.code={},
+  font/.code={\tl_set:Nn \l__pyr_c_font_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_c_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_render_cell:nnn #1#2#3
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_c_weight_tl {1}
+      \tl_clear:N \l__pyr_c_fill_tl
+      \tl_clear:N \l__pyr_c_draw_tl
+      \tl_clear:N \l__pyr_c_text_tl
+      \tl_clear:N \l__pyr_c_shared_tl
+      \tl_clear:N \l__pyr_c_font_tl
+      \tl_clear:N \l__pyr_c_rest_tl
+      \pgfqkeys{/pyr/cell}{#1}
+      \prop_get:NnN \l__pyr_cell_parent_prop {#2} \l__pyr_cp_tl
+      \prop_get:NVN \l__pyr_ybot_prop \l__pyr_cp_tl \l__pyr_ybot_tl
+      \prop_get:NVN \l__pyr_ytop_prop \l__pyr_cp_tl \l__pyr_ytop_tl
+      \prop_get:NnN \l__pyr_cell_xbl_prop {#2} \l__pyr_xbl_tl
+      \prop_get:NnN \l__pyr_cell_xbr_prop {#2} \l__pyr_xbr_tl
+      \prop_get:NnN \l__pyr_cell_xtr_prop {#2} \l__pyr_xtr_tl
+      \prop_get:NnN \l__pyr_cell_xtl_prop {#2} \l__pyr_xtl_tl
+      \prop_get:NnN \l__pyr_cell_xc_prop {#2}  \l__pyr_xc_tl
+      \prop_get:NnN \l__pyr_cell_yc_prop {#2}  \l__pyr_yc_tl
+      \prop_get:NnN \l__pyr_cell_wmid_prop {#2} \l__pyr_wmid_tl
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/cell}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \tl_if_empty:NTF \l__pyr_c_shared_tl
+        { \tl_clear:N \l__pyr_ush_tl }
+        { \modeltex@resolve@shared \l__pyr_c_shared_tl \l__pyr_ush_tl }
+      \tl_set:Nx \l__pyr_cpoly_tl
+        {
+          \tl_if_empty:NTF \l__pyr_c_fill_tl {fill=none}{fill=\exp_not:V \l__pyr_c_fill_tl}
+          ,draw=\tl_if_empty:NTF \l__pyr_c_draw_tl {pyrBorder!65}{\exp_not:V \l__pyr_c_draw_tl}
+          ,line~width=0.6pt
+          \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+          \tl_if_empty:NF \l__pyr_ush_tl {,\exp_not:V \l__pyr_ush_tl}
+          \tl_if_empty:NF \l__pyr_c_rest_tl {\exp_not:V \l__pyr_c_rest_tl}
+          \bool_if:NT \l__pyr_mono_bool {,fill=white,draw=black}
+        }
+      \use:e
+        {
+          \exp_not:N \path[\exp_not:V \l__pyr_cpoly_tl]
+            (\exp_not:V \l__pyr_xbl_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xbr_tl pt, \exp_not:V \l__pyr_ybot_tl pt) --
+            (\exp_not:V \l__pyr_xtr_tl pt, \exp_not:V \l__pyr_ytop_tl pt) --
+            (\exp_not:V \l__pyr_xtl_tl pt, \exp_not:V \l__pyr_ytop_tl pt) -- cycle;
+        }
+      \fp_set:Nn \l_tmpb_fp { (\l__pyr_ytop_tl) - (\l__pyr_ybot_tl) }
+      \use:e
+        {
+          \exp_not:N \node[inner~sep=0pt,outer~sep=0pt,draw=none,fill=none,
+            minimum~width=\exp_not:V \l__pyr_wmid_tl pt,
+            minimum~height=\fp_use:N \l_tmpb_fp pt]
+            (\exp_not:n {#2}) at (\exp_not:V \l__pyr_xc_tl pt, \exp_not:V \l__pyr_yc_tl pt) {};
+        }
+      \tl_if_blank:nF {#3}
+        {
+          \tl_set:Nx \l__pyr_clopts_tl
+            {
+              pyr~cell~label
+              \tl_if_empty:NF \l__pyr_c_text_tl {,text=\exp_not:V \l__pyr_c_text_tl}
+              \tl_if_empty:NF \l__pyr_c_font_tl {,font=\exp_not:V \l__pyr_c_font_tl}
+              \bool_if:NT \l__pyr_mono_bool {,text=black}
+            }
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_clopts_tl] (#2-label)
+                at (\exp_not:V \l__pyr_xc_tl pt, \exp_not:V \l__pyr_yc_tl pt)
+                {\exp_not:n {#3}};
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \pyr@render@cell \pyr_render_cell:nnn
+\ModelTeXDeclareShapeMapping{pyramid/cell}{\pyr@render@cell}
+
+\NewDocumentCommand\PyramidCell{O{} m m +m}
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_c_weight_tl {1}
+      \tl_clear:N \l__pyr_c_rest_tl
+      \pgfqkeys{/pyr/cell}{#1}
+      \tl_gset_eq:NN \g__pyr_tmpw_tl \l__pyr_c_weight_tl
+    \group_end:
+    \prop_get:NnNTF \l__pyr_tier_cells_prop {#2} \l_tmpa_tl
+      {
+        \tl_put_right:Nn \l_tmpa_tl {,#3}
+        \prop_put:NnV \l__pyr_tier_cells_prop {#2} \l_tmpa_tl
+      }
+      { \prop_put:Nnn \l__pyr_tier_cells_prop {#2} {#3} }
+    \prop_put:NnV \l__pyr_cell_weight_prop {#3} \g__pyr_tmpw_tl
+    \prop_put:Nnn \l__pyr_cell_parent_prop {#3} {#2}
+    \ModelTeXIfCollectingTF
+      {
+        \ModelTeXStageConnection{#2}{}
+        \ModelTeXViewShape[#1]{pyramid/cell}{#3}{#4}
+      }
+      { \pyr_render_cell:nnn {#1}{#3}{#4} }
+  }
+\ExplSyntaxOff
+\ExplSyntaxOn
+\tl_new:N  \l__pyr_co_side_tl
+\dim_new:N \l__pyr_co_dist_dim
+\dim_new:N \l__pyr_co_tw_dim
+\tl_new:N  \l__pyr_co_leader_tl
+\bool_new:N \l__pyr_co_dot_bool
+\tl_new:N  \l__pyr_co_title_tl
+\tl_new:N  \l__pyr_co_col_tl
+\tl_new:N  \l__pyr_co_rest_tl
+
+\pgfqkeys{/pyr/callout}{
+  side/.is~choice,
+  side/left/.code={\tl_set:Nn \l__pyr_co_side_tl {left}},
+  side/right/.code={\tl_set:Nn \l__pyr_co_side_tl {right}},
+  distance/.code={\dim_set:Nn \l__pyr_co_dist_dim {#1}},
+  text~width/.code={\dim_set:Nn \l__pyr_co_tw_dim {#1}},
+  leader/.code={\tl_set:Nn \l__pyr_co_leader_tl {#1}},
+  dot/.code={\bool_set_true:N \l__pyr_co_dot_bool},
+  no~dot/.code={\bool_set_false:N \l__pyr_co_dot_bool},
+  title/.code={\tl_set:Nn \l__pyr_co_title_tl {#1}},
+  color/.code={\tl_set:Nn \l__pyr_co_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_co_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_draw_callout:nnn #1#2#3
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_co_side_tl {right}
+      \dim_set_eq:NN \l__pyr_co_dist_dim \l__pyr_callout_dist_dim
+      \dim_set_eq:NN \l__pyr_co_tw_dim \l__pyr_callout_width_dim
+      \tl_set:Nn \l__pyr_co_leader_tl {solid}
+      \bool_set_true:N \l__pyr_co_dot_bool
+      \tl_clear:N \l__pyr_co_title_tl
+      \tl_clear:N \l__pyr_co_col_tl
+      \tl_clear:N \l__pyr_co_rest_tl
+      \pgfqkeys{/pyr/callout}{#1}
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/callout}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \str_if_eq:VnTF \l__pyr_co_side_tl {left}
+        {
+          \tl_set:Nn \l__pyr_co_anch_tl {#2.west}
+          \fp_set:Nn \l_tmpa_fp
+            { -0.5 * \dim_to_fp:n {\l__pyr_width_dim} - \dim_to_fp:n {\l__pyr_co_dist_dim} }
+          \tl_set:Nn \l__pyr_co_nanch_tl {east}
+          \tl_set:Nn \l__pyr_co_align_tl {right}
+        }
+        {
+          \tl_set:Nn \l__pyr_co_anch_tl {#2.east}
+          \fp_set:Nn \l_tmpa_fp
+            { 0.5 * \dim_to_fp:n {\l__pyr_width_dim} + \dim_to_fp:n {\l__pyr_co_dist_dim} }
+          \tl_set:Nn \l__pyr_co_nanch_tl {west}
+          \tl_set:Nn \l__pyr_co_align_tl {left}
+        }
+      \tl_set:Nx \l__pyr_lneopts_tl
+        {
+          pyr~callout~line
+          \str_if_eq:VnF \l__pyr_co_leader_tl {none} {,\exp_not:V \l__pyr_co_leader_tl}
+          \bool_if:NF \l__pyr_mono_bool
+            { \tl_if_empty:NF \l__pyr_co_col_tl {,draw=\exp_not:V \l__pyr_co_col_tl} }
+        }
+      % Compute target anchor coordinates using TikZ let/coordinate
+      \path (\l__pyr_co_anch_tl);
+      \pgfgetlastxy{\pyr@cox}{\pyr@coy}
+      \tl_set:Nx \l__pyr_co_end_tl { (\fp_use:N \l_tmpa_fp pt, \pyr@coy) }
+      \ModelTeXPlaceCoordinate{\l__pyr_co_end_tl}{pyr@co@end}
+      \str_if_eq:VnF \l__pyr_co_leader_tl {none}
+        {
+          \use:e
+            {
+              \exp_not:N \draw[\exp_not:V \l__pyr_lneopts_tl]
+                (\exp_not:V \l__pyr_co_anch_tl) -- (pyr@co@end);
+            }
+          \bool_if:NT \l__pyr_co_dot_bool
+            {
+              \tl_set:Nx \l__pyr_dotcol_tl
+                {
+                  \bool_if:NTF \l__pyr_mono_bool {black}
+                    { \tl_if_empty:NTF \l__pyr_co_col_tl {pyrBorder}{\exp_not:V \l__pyr_co_col_tl} }
+                }
+              \use:e
+                {
+                  \exp_not:N \fill[\exp_not:V \l__pyr_dotcol_tl]
+                    (\exp_not:V \l__pyr_co_anch_tl) circle[radius=1.6pt];
+                }
+            }
+        }
+      \tl_set:Nx \l__pyr_txtopts_tl
+        {
+          pyr~callout~text,
+          anchor=\exp_not:V \l__pyr_co_nanch_tl,
+          align=\exp_not:V \l__pyr_co_align_tl,
+          text~width=\dim_use:N \l__pyr_co_tw_dim
+          \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+          \tl_if_empty:NF \l__pyr_co_rest_tl {\exp_not:V \l__pyr_co_rest_tl}
+          \bool_if:NT \l__pyr_mono_bool {,text=black}
+        }
+      \tl_if_empty:NTF \l__pyr_co_title_tl
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_txtopts_tl] at (pyr@co@end)
+                {\exp_not:n {#3}};
+            }
+        }
+        {
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_txtopts_tl] at (pyr@co@end)
+                {\exp_not:N \textbf{\exp_not:V \l__pyr_co_title_tl}\exp_not:N \\\exp_not:n {#3}};
+            }
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand\PyramidCallout{O{} m +m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXStageConnection{#2}{\pyr_draw_callout:nnn {#1}{#2}{#3}} }
+      { \pyr_draw_callout:nnn {#1}{#2}{#3} }
+  }
+\ExplSyntaxOff
+\ExplSyntaxOn
+\tl_new:N   \l__pyr_ax_side_tl
+\tl_new:N   \l__pyr_ax_dir_tl
+\tl_new:N   \l__pyr_ax_style_tl
+\dim_new:N  \l__pyr_ax_off_dim
+\dim_new:N  \l__pyr_ax_len_dim
+\bool_new:N \l__pyr_ax_len_set_bool
+\bool_new:N \l__pyr_ax_sloped_bool
+\tl_new:N   \l__pyr_ax_col_tl
+\tl_new:N   \l__pyr_ax_rest_tl
+
+\pgfqkeys{/pyr/axis}{
+  side/.is~choice,
+  side/left/.code={\tl_set:Nn \l__pyr_ax_side_tl {left}},
+  side/right/.code={\tl_set:Nn \l__pyr_ax_side_tl {right}},
+  direction/.is~choice,
+  direction/up/.code={\tl_set:Nn \l__pyr_ax_dir_tl {up}},
+  direction/down/.code={\tl_set:Nn \l__pyr_ax_dir_tl {down}},
+  direction/both/.code={\tl_set:Nn \l__pyr_ax_dir_tl {both}},
+  style/.is~choice,
+  style/block/.code={\tl_set:Nn \l__pyr_ax_style_tl {block}},
+  style/line/.code={\tl_set:Nn \l__pyr_ax_style_tl {line}},
+  offset/.code={\dim_set:Nn \l__pyr_ax_off_dim {#1}},
+  length/.code={\dim_set:Nn \l__pyr_ax_len_dim {#1}\bool_set_true:N \l__pyr_ax_len_set_bool},
+  sloped/.code={\bool_set_true:N \l__pyr_ax_sloped_bool},
+  color/.code={\tl_set:Nn \l__pyr_ax_col_tl {#1}},
+  .unknown/.code={\modeltex@appendopt\l__pyr_ax_rest_tl{#1}}
+}
+
+\cs_new_protected:Npn \pyr_draw_axis:nn #1#2
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_ax_side_tl {left}
+      \tl_set:Nn \l__pyr_ax_dir_tl {up}
+      \tl_set:Nn \l__pyr_ax_style_tl {block}
+      \dim_set:Nn \l__pyr_ax_off_dim { 0.95cm }
+      \bool_set_false:N \l__pyr_ax_len_set_bool
+      \bool_set_false:N \l__pyr_ax_sloped_bool
+      \tl_clear:N \l__pyr_ax_col_tl
+      \tl_clear:N \l__pyr_ax_rest_tl
+      \pgfqkeys{/pyr/axis}{#1}
+      \bool_if:NF \l__pyr_ax_len_set_bool
+        { \dim_set_eq:NN \l__pyr_ax_len_dim \l__pyr_height_dim }
+      \tl_set:Nn \l__pyr_sh_key_tl {pyramid/axis}
+      \modeltex@resolve@shared \l__pyr_sh_key_tl \l__pyr_sh_tl
+      \fp_set:Nn \l_tmpa_fp { 0.5 * \dim_to_fp:n {\l__pyr_height_dim} }
+      \fp_set:Nn \l_tmpb_fp
+        { 0.5 * \dim_to_fp:n {\l__pyr_width_dim} + \dim_to_fp:n {\l__pyr_ax_off_dim} }
+      \str_if_eq:VnT \l__pyr_ax_side_tl {left}
+        { \fp_set:Nn \l_tmpb_fp { -\l_tmpb_fp } }
+      \tl_set:Nx \l__pyr_ax_center_tl { (\fp_use:N \l_tmpb_fp pt, \fp_use:N \l_tmpa_fp pt) }
+      % Optional slope tilt angle
+      \fp_zero:N \l__pyr_slope_fp
+      \bool_if:NT \l__pyr_ax_sloped_bool
+        {
+          \fp_set:Nn \l__pyr_dx_fp
+            { 0.5 * (\dim_to_fp:n {\l__pyr_width_dim} - \dim_to_fp:n {\l__pyr_topwidth_dim}) }
+          \fp_set:Nn \l__pyr_dy_fp { \dim_to_fp:n {\l__pyr_height_dim} }
+          \fp_set:Nn \l__pyr_slope_fp { atand(\l__pyr_dx_fp / \l__pyr_dy_fp) }
+          \bool_if:NT \l__pyr_inverted_bool { \fp_set:Nn \l__pyr_slope_fp { -\l__pyr_slope_fp } }
+          \str_if_eq:VnT \l__pyr_ax_side_tl {left}
+            { \fp_set:Nn \l__pyr_slope_fp { -\l__pyr_slope_fp } }
+        }
+      \str_if_eq:VnTF \l__pyr_ax_style_tl {block}
+        {
+          \str_case:Vn \l__pyr_ax_dir_tl
+            {
+              {up}
+                {
+                  \fp_set:Nn \l__pyr_rot_fp { 90 + \l__pyr_slope_fp }
+                  \tl_set:Nn \l__pyr_ax_base_tl {pyr~axis~block}
+                }
+              {down}
+                {
+                  \fp_set:Nn \l__pyr_rot_fp { -90 + \l__pyr_slope_fp }
+                  \tl_set:Nn \l__pyr_ax_base_tl {pyr~axis~block}
+                }
+              {both}
+                {
+                  \fp_set:Nn \l__pyr_rot_fp { 90 + \l__pyr_slope_fp }
+                  \tl_set:Nn \l__pyr_ax_base_tl {pyr~axis~double}
+                }
+            }
+          \tl_set:Nx \l__pyr_axopts_tl
+            {
+              \exp_not:V \l__pyr_ax_base_tl,
+              rotate=\fp_use:N \l__pyr_rot_fp,
+              minimum~height=\dim_use:N \l__pyr_ax_len_dim
+              \bool_if:NF \l__pyr_mono_bool
+                { \tl_if_empty:NF \l__pyr_ax_col_tl {,fill=\exp_not:V \l__pyr_ax_col_tl} }
+              \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+              \tl_if_empty:NF \l__pyr_ax_rest_tl {\exp_not:V \l__pyr_ax_rest_tl}
+              \bool_if:NT \l__pyr_mono_bool {,fill=white,draw=black,text=black}
+            }
+          \ModelTeXPlaceCoordinate{\l__pyr_ax_center_tl}{pyr@ax@c}
+          \use:e
+            {
+              \exp_not:N \node[\exp_not:V \l__pyr_axopts_tl] at (pyr@ax@c)
+                {\exp_not:n {#2}};
+            }
+        }
+        {
+          % Line-style axis arrow with rotated label beside the shaft
+          \fp_set:Nn \l__pyr_hl_fp { 0.5 * \dim_to_fp:n {\l__pyr_ax_len_dim} }
+          \ModelTeXBeginShiftedScope{\l__pyr_ax_center_tl}
+            \begin{scope}[rotate=\fp_use:N \l__pyr_slope_fp]
+              \tl_set:Nx \l__pyr_axlopts_tl
+                {
+                  \str_if_eq:VnTF \l__pyr_ax_dir_tl {both} {pyr~axis~line~both}{pyr~axis~line}
+                  \bool_if:NF \l__pyr_mono_bool
+                    { \tl_if_empty:NF \l__pyr_ax_col_tl {,draw=\exp_not:V \l__pyr_ax_col_tl} }
+                  \tl_if_empty:NF \l__pyr_sh_tl {,\exp_not:V \l__pyr_sh_tl}
+                  \tl_if_empty:NF \l__pyr_ax_rest_tl {\exp_not:V \l__pyr_ax_rest_tl}
+                  \bool_if:NT \l__pyr_mono_bool {,draw=black}
+                }
+              \str_if_eq:VnTF \l__pyr_ax_dir_tl {down}
+                {
+                  \use:e
+                    {
+                      \exp_not:N \draw[\exp_not:V \l__pyr_axlopts_tl]
+                        (0pt, \fp_use:N \l__pyr_hl_fp pt) --
+                        (0pt, -\fp_use:N \l__pyr_hl_fp pt);
+                    }
+                }
+                {
+                  \use:e
+                    {
+                      \exp_not:N \draw[\exp_not:V \l__pyr_axlopts_tl]
+                        (0pt, -\fp_use:N \l__pyr_hl_fp pt) --
+                        (0pt, \fp_use:N \l__pyr_hl_fp pt);
+                    }
+                }
+              \str_if_eq:VnTF \l__pyr_ax_side_tl {left}
+                {
+                  \node[pyr~side~label,rotate=90,anchor=south] at (-4pt,0pt) {#2};
+                }
+                {
+                  \node[pyr~side~label,rotate=-90,anchor=south] at (4pt,0pt) {#2};
+                }
+            \end{scope}
+          \ModelTeXEndShiftedScope
+        }
+    \group_end:
+  }
+
+\NewDocumentCommand\PyramidAxis{O{} +m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXViewAnnotation{\pyr_draw_axis:nn {#1}{#2}} }
+      { \pyr_draw_axis:nn {#1}{#2} }
+  }
+\ExplSyntaxOff
+\ExplSyntaxOn
+\tl_new:N  \l__pyr_leg_pos_tl
+\dim_new:N \l__pyr_leg_off_dim
+\tl_new:N  \l__pyr_leg_title_tl
+
+\pgfqkeys{/pyr/legend}{
+  pos/.is~choice,
+  pos/bottom/.code={\tl_set:Nn \l__pyr_leg_pos_tl {bottom}},
+  pos/top/.code={\tl_set:Nn \l__pyr_leg_pos_tl {top}},
+  offset/.code={\dim_set:Nn \l__pyr_leg_off_dim {#1}},
+  title/.code={\tl_set:Nn \l__pyr_leg_title_tl {#1}},
+}
+
+\cs_new_protected:Npn \pyr_legend_entry:w #1/#2\q_stop
+  {
+    \tikz[baseline=-0.5ex]{
+      \bool_if:NTF \l__pyr_mono_bool
+        { \draw[draw=black,fill=white,line~width=0.6pt] (0,0) rectangle (0.30cm,0.22cm); }
+        { \draw[draw=pyrBorder,fill=#1,line~width=0.5pt] (0,0) rectangle (0.30cm,0.22cm); }
+    }\hspace{3pt}#2\hspace{10pt}
+  }
+
+\cs_new_protected:Npn \pyr_draw_legend:nn #1#2
+  {
+    \group_begin:
+      \tl_set:Nn \l__pyr_leg_pos_tl {bottom}
+      \dim_set:Nn \l__pyr_leg_off_dim { 0.55cm }
+      \tl_clear:N \l__pyr_leg_title_tl
+      \pgfqkeys{/pyr/legend}{#1}
+      \str_if_eq:VnTF \l__pyr_leg_pos_tl {top}
+        {
+          \fp_set:Nn \l_tmpa_fp
+            { \dim_to_fp:n {\l__pyr_height_dim} + \dim_to_fp:n {\l__pyr_leg_off_dim} }
+          \tl_set:Nn \l__pyr_leg_anch_tl {south}
+        }
+        {
+          \fp_set:Nn \l_tmpa_fp { -\dim_to_fp:n {\l__pyr_leg_off_dim} }
+          \tl_set:Nn \l__pyr_leg_anch_tl {north}
+        }
+      \tl_set:Nx \l__pyr_leg_pt_tl { (0pt, \fp_use:N \l_tmpa_fp pt) }
+      \ModelTeXPlaceCoordinate{\l__pyr_leg_pt_tl}{pyr@leg@p}
+      \node[pyr~legend~text,anchor=\l__pyr_leg_anch_tl,
+            draw=\bool_if:NTF \l__pyr_mono_bool {black}{pyrBorder!40},
+            fill=white,rounded~corners=2.5pt,inner~sep=4.5pt] at (pyr@leg@p)
+        {
+          \tl_if_empty:NF \l__pyr_leg_title_tl
+            { \textbf{\tl_use:N \l__pyr_leg_title_tl \c_colon_str}\hspace{6pt} }
+          \clist_map_inline:nn {#2} { \pyr_legend_entry:w ##1\q_stop }
+          \unskip
+        };
+    \group_end:
+  }
+
+\NewDocumentCommand\PyramidLegend{O{} +m}
+  {
+    \ModelTeXIfCollectingTF
+      { \ModelTeXViewAnnotation{\pyr_draw_legend:nn {#1}{#2}} }
+      { \pyr_draw_legend:nn {#1}{#2} }
+  }
+\ExplSyntaxOff
+\endinput
+%%
+%% End of file `modeltex-pyramid.sty'.
