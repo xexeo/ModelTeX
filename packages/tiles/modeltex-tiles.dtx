@@ -1,0 +1,732 @@
+% \iffalse meta-comment
+%
+% modeltex-tiles.dtx -- Dominoes, Triominoes, Mahjong, Blocks, Hive & Path Tiles over OMG DD 1.1
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-tiles.ins
+%      to generate modeltex-tiles.sty, modeltex-tiles-tests.tex,
+%      and modeltex-tiles-quickref.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-tiles.dtx (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-tiles}
+\usepackage[interior]{modeltex-doc}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\ModelTeXDocSetup{
+  package=tiles,
+  accent=0F766E,
+  subtitle={Dominoes, Triominoes, Mahjong, Letter/Number Blocks, Hive \& Path-Tile Nodes},
+  series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} GAMES},
+  right top={OMG DD 1.1 \textperiodcentered{} TILES},
+  right sub={pdfLaTeX \& LuaLaTeX Native},
+  version={v0.1.0},
+  standard={OMG DD 1.1},
+  license={LPPL 1.3c},
+  date={December 2026},
+  showcase title={LIVE TILES SHOWCASE (DOMINOES, TRIOMINOES, MAHJONG \& HIVE)},
+  showcase caption={Compiled natively with \texttt{modeltex-tiles} v0.1.0 over OMG DD 1.1.},
+  showcase tag={v0.1.0}
+}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DeleteShortVerb{\|}
+  \DocInput{modeltex-tiles.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-tiles.sty}
+% \ModelTeXMakeCover{%
+%   \diagramfit[0.92\linewidth]{%
+%   \begin{tilediagram}[title={Tabletop Tile Families --- Dominoes, Triominoes, Mahjong \& Hive}]
+%     \DominoTile[at={(0,0)},shadow]{cd1}{6}{4}
+%     \DominoTile[at={(2.05,0)},rot=90,highlight,shadow]{cd2}{4}{4}
+%     \TriominoTile[at={(4.25,0)},shadow]{ct1}{3}{5}{2}
+%     \MahjongTile[at={(6.4,0)},shadow]{cm1}{5}{pin}
+%     \MahjongTile[at={(7.65,0)},shadow]{cm2}{R}{dragon}
+%     \HiveTile[at={(9.8,0)},player=white]{ch1}{Bee}
+%     \HiveTile[at={(9.8,0)},player=black,stack=1]{ch2}{Btl}
+%   \end{tilediagram}}%
+% }
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-tiles} implements rigid tabletop game tiles as first-class
+% OMG Diagram Definition~1.1 nodes on top of \textsf{modeltex-base}, fully
+% compatible with \textsf{modeltex-boardgame}. It covers \textbf{classic
+% Dominoes} (Double-6 and Double-9 pips, spinners, and branching chains),
+% \textbf{Triominoes} (equilateral up/down numbered triangles), \textbf{Mahjong
+% tiles} (3D bevelled Pin/Dots, Sou/Bamboo, Man/Characters, Winds, Dragons, and
+% Riichi sideways calls), \textbf{Letter \& Number Blocks} (Scrabble letter
+% tiles with point subscripts and Rummikub color-coded runs), \textbf{Hive
+% polymorphic hex tile-pieces} (boardless axial placement with vertical
+% \texttt{stack=} Beetle climbing), and \textbf{Abstract Path-Tile Nodes}
+% (square and hexagonal tiles with named edge ports, internal port-to-port
+% links via \cs{TilePathLink}, and orthogonal \texttt{image=} artwork via
+% \textsf{modeltex-base} \texttt{DG::Image}). Every construct compiles cleanly
+% on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} and supports strict
+% \texttt{[monochrome]} print output.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and Architecture}
+%
+% \section{Why Tiles Are Distinct from Cards and Static Boards}
+% Unlike paper playing cards (\textsf{modeltex-playingcards}) or static game
+% boards (\textsf{modeltex-boardgame}), rigid tiles act simultaneously as
+% \emph{playing pieces} and \emph{spatial board elements} that connect along
+% matching edges (Dominoes, Triominoes, Tsuro, Tantrix) or stack vertically
+% (Hive). Every tile macro works inside \texttt{tilediagram},
+% \texttt{boardgame}, or any plain \texttt{tikzpicture}.
+%
+% \part{Models, Variations, and Sequences of Play}
+%
+% \section{Classic Dominoes: Normal Game Sequence with Spinner and Corner Turn}
+% \cs{DominoTile} renders Double-6 and Double-9 pips (`0`--`9`) with optional
+% colored pips (`colorpips`), `rot=0|90|180|270`, and `highlight`. The example
+% below shows a normal Dominoes layout branching from the `[4|4]` spinner.
+%
+% \begin{center}
+% \diagramfit[0.92\linewidth]{%
+% \begin{tilediagram}[title={Normal Dominoes Game --- Matching Pips, Double Spinner \& Corner Turn}]
+%   \DominoTile[at={(0,0)},shadow]{d1}{6}{4}
+%   \DominoTile[at={(1.52,0)},rot=90,highlight,shadow]{d2}{4}{4}
+%   \DominoTile[at={(3.04,0)},shadow]{d3}{4}{2}
+%   \DominoTile[at={(4.98,0)},shadow]{d4}{2}{5}
+%   \DominoTile[at={(5.46,-1.48)},rot=90,shadow]{d5}{5}{1}
+%   \DominoTile[at={(1.52,1.94)},rot=90,shadow]{d6}{3}{4}
+%   \DominoTile[at={(1.52,-1.94)},rot=90,shadow]{d7}{4}{0}
+% \end{tilediagram}}
+% \end{center}
+%
+% \section{Triominoes: Up/Down Equilateral Matching Tiles}
+% \cs{TriominoTile} draws equilateral triangular tiles (`up` or `down`) with
+% three corner values matching along shared edges.
+%
+% \begin{center}
+% \diagramfit[0.78\linewidth]{%
+% \begin{tilediagram}[title={Triominoes --- Edge-Matching Up \& Down Triangles}]
+%   \TriominoTile[at={(0,0)},shadow]{tr1}{1}{3}{5}
+%   \TriominoTile[at={(0.92,0)},down,highlight,shadow]{tr2}{3}{5}{2}
+%   \TriominoTile[at={(1.84,0)},shadow]{tr3}{5}{2}{4}
+%   \TriominoTile[at={(2.76,0)},down,shadow]{tr4}{2}{4}{0}
+% \end{tilediagram}}
+% \end{center}
+%
+% \section{Mahjong Tiles \& Hand Melds (Pin, Sou, Man, Winds, Dragons)}
+% \cs{MahjongTile} renders 3D bevelled ivory/jade Mahjong tiles across all
+% suits (`pin`, `sou`, `man`, `wind`, `dragon`, `back`) and supports
+% `sideways` for Riichi declarations and called melds (\emph{Chii/Pon}).
+%
+% \begin{center}
+% \diagramfit[0.92\linewidth]{%
+% \begin{tilediagram}[title={Mahjong --- Pin, Sou, Man, Winds, Dragons \& Riichi Sideways Tile}]
+%   \MahjongTile[at={(0,0)},shadow]{m1}{1}{pin}
+%   \MahjongTile[at={(1.05,0)},shadow]{m2}{5}{pin}
+%   \MahjongTile[at={(2.10,0)},shadow]{m3}{9}{pin}
+%   \MahjongTile[at={(3.35,0)},shadow]{m4}{3}{sou}
+%   \MahjongTile[at={(4.40,0)},shadow]{m5}{7}{man}
+%   \MahjongTile[at={(5.65,0)},shadow]{m6}{E}{wind}
+%   \MahjongTile[at={(6.70,0)},shadow]{m7}{G}{dragon}
+%   \MahjongTile[at={(7.75,0)},shadow]{m8}{R}{dragon}
+%   \MahjongTile[at={(9.15,-0.15)},sideways,highlight,shadow]{m9}{4}{sou}
+% \end{tilediagram}}
+% \end{center}
+%
+% \section{Letter \& Number Blocks (Scrabble \& Rummikub)}
+% \cs{BlockTile} supports `style=scrabble` (warm wooden tile with letter and
+% point subscript) and `style=rummikub` (ivory tile with color-coded numeral).
+%
+% \begin{center}
+% \diagramfit[0.88\linewidth]{%
+% \begin{tilediagram}[title={Scrabble Word Rack \& Rummikub Color-Coded Run}]
+%   \BlockTile[at={(0,0)},style=scrabble,points=3]{sc1}{M}
+%   \BlockTile[at={(0.98,0)},style=scrabble,points=1]{sc2}{O}
+%   \BlockTile[at={(1.96,0)},style=scrabble,points=2]{sc3}{D}
+%   \BlockTile[at={(2.94,0)},style=scrabble,points=1]{sc4}{E}
+%   \BlockTile[at={(3.92,0)},style=scrabble,points=1]{sc5}{L}
+%   \BlockTile[at={(5.6,0)},style=rummikub,color=red]{rk1}{7}
+%   \BlockTile[at={(6.58,0)},style=rummikub,color=blue]{rk2}{7}
+%   \BlockTile[at={(7.56,0)},style=rummikub,color=orange]{rk3}{7}
+%   \BlockTile[at={(8.54,0)},style=rummikub,color=black]{rk4}{7}
+% \end{tilediagram}}
+% \end{center}
+%
+% \section{Hive Polymorphic Hex Tiles \& Abstract Path-Tile Nodes}
+% \cs{HiveTile} places boardless hexagonal tiles using axial `(q,r)`
+% coordinates (or explicit `at=`) and supports vertical `stack=1|2` elevation
+% when a Beetle climbs atop another tile. \cs{PathTile} creates square or
+% hexagonal OMG~DD tile nodes with named edge ports (`n/e/s/w` or `e1..e6`)
+% connected internally by \cs{TilePathLink}.
+%
+% \begin{center}
+% \diagramfit[0.92\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{10mm}}c@{}}
+% \begin{tilediagram}[title={Hive --- Boardless Hex Cluster \& Stacked Beetle}]
+%   \HiveTile[axial={(0,0)},player=white]{hv1}{Bee}
+%   \HiveTile[axial={(1,0)},player=black]{hv2}{Bee}
+%   \HiveTile[axial={(0,1)},player=white]{hv3}{Ant}
+%   \HiveTile[axial={(1,-1)},player=black]{hv4}{Ghp}
+%   \HiveTile[axial={(0,0)},player=black,stack=1,highlight]{hv5}{Btl}
+% \end{tilediagram}
+% &
+% \begin{tilediagram}[title={Abstract Path Tiles --- Internal Port-to-Port Links}]
+%   \PathTile[at={(0,0)},shape=square,size=1.55cm]{pt1}
+%   \TilePathLink[color=blue!70!black]{pt1}{w}{n}
+%   \TilePathLink[color=red!75!black]{pt1}{s}{e}
+%   \PathTile[at={(2.2,0)},shape=hex,size=0.92cm]{pt2}
+%   \TilePathLink[color=teal!80!black]{pt2}{e1}{e4}
+%   \TilePathLink[color=orange!85!black]{pt2}{e2}{e6}
+%   \TilePathLink[color=blue!70!black]{pt2}{e3}{e5}
+% \end{tilediagram}
+% \end{tabular}}
+% \end{center}
+%
+% \section{Strict Monochrome Print Edition}
+% \begin{center}
+% \diagramfit[0.86\linewidth]{%
+% \begin{tilediagram}[monochrome,title={Monochrome Print Edition --- Domino, Triomino, Mahjong \& Hive}]
+%   \DominoTile[at={(0,0)}]{md1}{5}{3}
+%   \TriominoTile[at={(2.2,0)}]{mt1}{2}{4}{6}
+%   \MahjongTile[at={(4.2,0)}]{mm1}{5}{pin}
+%   \HiveTile[at={(6.2,0)},player=white]{mh1}{Bee}
+%   \HiveTile[at={(6.2,0)},player=black,stack=1]{mh2}{Btl}
+% \end{tilediagram}}
+% \end{center}
+%
+% \part{Complete Command Reference and Verification}
+%
+% \section{Complete Command Reference (v0.1.0)}
+% \begin{table}[htbp]\centering\footnotesize
+% \caption{All public environments, commands, and options in \textsf{modeltex-tiles} v0.1.0.}
+% \begin{tabular}{@{}p{4.0cm}p{9.1cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Key Options \& Purpose}\\
+% \midrule
+% \texttt{tilediagram}[opts] & Diagram environment: \texttt{title=}, \texttt{monochrome}, \texttt{scale=}. All tile macros also work inside \texttt{boardgame} and \texttt{tikzpicture}.\\
+% \cs{DominoTile}[opts]\{id\}\{a\}\{b\} & Classic Domino (`0`--`9` pips). Keys: \texttt{at=}, \texttt{rot=}, \texttt{size=}, \texttt{colorpips}, \texttt{highlight}, \texttt{shadow}, \texttt{image=}.\\
+% \cs{TriominoTile}[opts]\{id\}\{a\}\{b\}\{c\} & Equilateral 3-corner Triomino. Keys: \texttt{at=}, \texttt{down}, \texttt{size=}, \texttt{highlight}, \texttt{shadow}.\\
+% \cs{MahjongTile}[opts]\{id\}\{val\}\{suit\} & 3D bevelled Mahjong tile (\texttt{suit=pin\textbar sou\textbar man\textbar wind\textbar dragon\textbar back}). Keys: \texttt{at=}, \texttt{sideways}, \texttt{highlight}, \texttt{shadow}.\\
+% \cs{BlockTile}[opts]\{id\}\{glyph\} & Letter/number block (\texttt{style=scrabble\textbar rummikub}, \texttt{points=}, \texttt{color=}, \texttt{at=}, \texttt{highlight}).\\
+% \cs{HiveTile}[opts]\{id\}\{insect\} & Polymorphic Hive hex tile-piece (\texttt{axial=\{(q,r)\}} or \texttt{at=}, \texttt{player=white\textbar black}, \texttt{stack=0\textbar 1\textbar 2}, \texttt{radius=}, \texttt{highlight}).\\
+% \cs{PathTile}[opts]\{id\}, \cs{TilePathLink}[opts]\{id\}\{pA\}\{pB\} & Abstract square (\texttt{n/e/s/w}) or hex (\texttt{e1..e6}) tile node with orthogonal \texttt{image=} and smooth internal port-to-port path links.\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{References}
+% \begin{itemize}
+%   \item OMG (2015). \emph{Diagram Definition (DD), Version 1.1}. Object Management Group (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+%   \item Bell, R. C. (1979). \emph{Board and Table Games from Many Civilizations}. Dover Publications (no DOI).
+% \end{itemize}
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \section{Package Header, Palette, and Environment}
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-tiles}[2026/12/28 v0.1.0 Dominoes, Triominoes, Mahjong, Blocks, Hive and Path Tiles over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/28]
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\definecolor{tl@ink}{HTML}{1B2540}
+\definecolor{tl@ivory}{HTML}{FFFDF7}
+\definecolor{tl@jade}{HTML}{0F766E}
+\definecolor{tl@wood}{HTML}{F5DEB3}
+\definecolor{tl@woodbd}{HTML}{8B5A2B}
+\definecolor{tl@red}{HTML}{B91C1C}
+\definecolor{tl@blue}{HTML}{1D4ED8}
+\definecolor{tl@green}{HTML}{15803D}
+\definecolor{tl@orange}{HTML}{D97706}
+\definecolor{tl@hl}{HTML}{E08A2E}
+
+\newif\iftl@mono\tl@monofalse
+\def\tl@title{}\def\tl@scale{1}
+\pgfkeys{/tiles/env/.cd,
+  monochrome/.code={\tl@monotrue},
+  title/.store in=\tl@title,
+  scale/.store in=\tl@scale}
+
+\NewDocumentEnvironment{tilediagram}{O{}}{%
+  \begingroup
+  \tl@monofalse\def\tl@title{}\def\tl@scale{1}%
+  \pgfqkeys{/tiles/env}{#1}%
+  \begin{tikzpicture}[scale=\tl@scale, transform shape]
+}{%
+  \ifx\tl@title\@empty\else
+    \edef\tl@ttxt{\iftl@mono black\else tl@ink\fi}%
+    \edef\tl@tbg{\iftl@mono white\else tl@ivory\fi}%
+    \edef\tl@tbd{\iftl@mono black\else tl@ink!35\fi}%
+    \node[anchor=south, font=\sffamily\bfseries\small,
+      text=\tl@ttxt, fill=\tl@tbg, draw=\tl@tbd,
+      rounded corners=3pt, inner xsep=8pt, inner ysep=2.5pt]
+      at ([yshift=7pt]current bounding box.north) {\tl@title};
+  \fi
+  \end{tikzpicture}
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \section{Dominoes (\cs{DominoTile})}
+%    \begin{modeltexmanualcode}
+\def\tl@dat{(0,0)}\def\tl@drot{0}\def\tl@dsize{0.92cm}\def\tl@dcp{0}\def\tl@dhl{0}\def\tl@dsh{0}
+\pgfkeys{/tiles/domino/.cd,
+  at/.store in=\tl@dat,
+  rot/.store in=\tl@drot,
+  size/.store in=\tl@dsize,
+  colorpips/.code={\def\tl@dcp{1}},
+  highlight/.code={\def\tl@dhl{1}},
+  shadow/.code={\def\tl@dsh{1}}}
+\ModelTeXImageInstall{/tiles/domino}
+
+\def\tl@draw@pips#1#2#3#4{% #1=cx, #2=cy, #3=n(0..9), #4=unit_r
+  \edef\tl@pcol{\iftl@mono black\else tl@ink\fi}%
+  \ifnum\tl@dcp=1\relax\iftl@mono\else
+    \ifcase#3\relax
+    \or\def\tl@pcol{tl@blue}\or\def\tl@pcol{tl@green}\or\def\tl@pcol{tl@red}%
+    \or\def\tl@pcol{tl@orange}\or\def\tl@pcol{tl@jade}\or\def\tl@pcol{tl@ink}%
+    \or\def\tl@pcol{purple}\or\def\tl@pcol{brown}\or\def\tl@pcol{tl@red}\fi
+  \fi\fi
+  \pgfmathsetmacro{\tl@po}{0.52*#4}%
+  \pgfmathsetmacro{\tl@pr}{0.145*#4}%
+  \ifcase#3\relax
+  \or % 1
+    \fill[\tl@pcol] (#1,#2) circle (\tl@pr);
+  \or % 2
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 3
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1,#2) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 4
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1+\tl@po,#2+\tl@po) circle (\tl@pr)
+                    (#1-\tl@po,#2-\tl@po) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 5
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1+\tl@po,#2+\tl@po) circle (\tl@pr)
+                    (#1,#2) circle (\tl@pr)
+                    (#1-\tl@po,#2-\tl@po) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 6
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1,#2+\tl@po) circle (\tl@pr) (#1+\tl@po,#2+\tl@po) circle (\tl@pr)
+                    (#1-\tl@po,#2-\tl@po) circle (\tl@pr) (#1,#2-\tl@po) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 7
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1,#2+\tl@po) circle (\tl@pr) (#1+\tl@po,#2+\tl@po) circle (\tl@pr)
+                    (#1,#2) circle (\tl@pr)
+                    (#1-\tl@po,#2-\tl@po) circle (\tl@pr) (#1,#2-\tl@po) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 8
+    \fill[\tl@pcol] (#1-\tl@po,#2+\tl@po) circle (\tl@pr) (#1,#2+\tl@po) circle (\tl@pr) (#1+\tl@po,#2+\tl@po) circle (\tl@pr)
+                    (#1-\tl@po,#2) circle (\tl@pr) (#1+\tl@po,#2) circle (\tl@pr)
+                    (#1-\tl@po,#2-\tl@po) circle (\tl@pr) (#1,#2-\tl@po) circle (\tl@pr) (#1+\tl@po,#2-\tl@po) circle (\tl@pr);
+  \or % 9
+    \foreach \px in {-1,0,1}{\foreach \py in {-1,0,1}{\fill[\tl@pcol] (#1+\px*\tl@po,#2+\py*\tl@po) circle (\tl@pr);}}%
+  \fi}
+
+\NewDocumentCommand\DominoTile{O{} m m m}{% [opts]{id}{left}{right}
+  \begingroup
+  \def\tl@dat{(0,0)}\def\tl@drot{0}\def\tl@dsize{0.92cm}\def\tl@dcp{0}\def\tl@dhl{0}\def\tl@dsh{0}%
+  \ModelTeXImageReset
+  \pgfqkeys{/tiles/domino}{#1}%
+  \pgfmathsetmacro{\tl@s}{\tl@dsize/1cm}%
+  \pgfmathsetmacro{\tl@hs}{0.5*\tl@s}%
+  \edef\tl@dfill{\iftl@mono white\else tl@ivory\fi}%
+  \edef\tl@dbd{\ifnum\tl@dhl=1 \iftl@mono black\else tl@hl\fi\else \iftl@mono black\else tl@ink\fi\fi}%
+  \edef\tl@dbw{\ifnum\tl@dhl=1 1.6pt\else 0.9pt\fi}%
+  \ModelTeXBeginShiftedScope[rotate=\tl@drot]{\tl@dat}
+    \ifnum\tl@dsh=1\relax
+      \fill[black!18, rounded corners=2.8pt] (-\tl@s+0.05,-\tl@hs-0.05) rectangle (\tl@s+0.05,\tl@hs-0.05);
+    \fi
+    \fill[\tl@dfill, rounded corners=2.8pt] (-\tl@s,-\tl@hs) rectangle (\tl@s,\tl@hs);
+    \draw[\tl@dbd, line width=\tl@dbw, rounded corners=2.8pt] (-\tl@s,-\tl@hs) rectangle (\tl@s,\tl@hs);
+    \draw[\tl@dbd, line width=0.75pt] (0,-\tl@hs+0.07) -- (0,\tl@hs-0.07);
+    \tl@draw@pips{-\tl@hs}{0}{#3}{\tl@hs}%
+    \tl@draw@pips{\tl@hs}{0}{#4}{\tl@hs}%
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-w) at (-\tl@s,0); \coordinate (#2-e) at (\tl@s,0);
+    \coordinate (#2-n) at (0,\tl@hs); \coordinate (#2-s) at (0,-\tl@hs);
+  \ModelTeXEndShiftedScope
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \section{Triominoes (\cs{TriominoTile})}
+%    \begin{modeltexmanualcode}
+\def\tl@trat{(0,0)}\def\tl@trdown{0}\def\tl@trsize{1.55cm}\def\tl@trhl{0}\def\tl@trsh{0}
+\pgfkeys{/tiles/triomino/.cd,
+  at/.store in=\tl@trat,
+  down/.code={\def\tl@trdown{1}},
+  size/.store in=\tl@trsize,
+  highlight/.code={\def\tl@trhl{1}},
+  shadow/.code={\def\tl@trsh{1}}}
+\NewDocumentCommand\TriominoTile{O{} m m m m}{% [opts]{id}{top/bot}{left}{right}
+  \begingroup
+  \def\tl@trat{(0,0)}\def\tl@trdown{0}\def\tl@trsize{1.55cm}\def\tl@trhl{0}\def\tl@trsh{0}%
+  \pgfqkeys{/tiles/triomino}{#1}%
+  \pgfmathsetmacro{\tl@ts}{\tl@trsize/1cm}%
+  \pgfmathsetmacro{\tl@th}{0.866025*\tl@ts}%
+  \edef\tl@tf{\iftl@mono white\else tl@ivory\fi}%
+  \edef\tl@td{\ifnum\tl@trhl=1 \iftl@mono black\else tl@hl\fi\else \iftl@mono black\else tl@ink\fi\fi}%
+  \edef\tl@tbw{\ifnum\tl@trhl=1 1.6pt\else 0.9pt\fi}%
+  \ModelTeXBeginShiftedScope{\tl@trat}
+    \ifnum\tl@trdown=0\relax
+      \ifnum\tl@trsh=1\relax
+        \fill[black!16, rounded corners=2pt] (-0.5*\tl@ts+0.05,-0.333*\tl@th-0.05) -- (0.5*\tl@ts+0.05,-0.333*\tl@th-0.05) -- (0.05,0.667*\tl@th-0.05) -- cycle;
+      \fi
+      \fill[\tl@tf, rounded corners=2pt] (-0.5*\tl@ts,-0.333*\tl@th) -- (0.5*\tl@ts,-0.333*\tl@th) -- (0,0.667*\tl@th) -- cycle;
+      \draw[\tl@td, line width=\tl@tbw, rounded corners=2pt] (-0.5*\tl@ts,-0.333*\tl@th) -- (0.5*\tl@ts,-0.333*\tl@th) -- (0,0.667*\tl@th) -- cycle;
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@td] at (0,0.34*\tl@th) {#3};
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@td] at (-0.26*\tl@ts,-0.16*\tl@th) {#4};
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@td] at (0.26*\tl@ts,-0.16*\tl@th) {#5};
+    \else
+      \ifnum\tl@trsh=1\relax
+        \fill[black!16, rounded corners=2pt] (-0.5*\tl@ts+0.05,0.333*\tl@th-0.05) -- (0.5*\tl@ts+0.05,0.333*\tl@th-0.05) -- (0.05,-0.667*\tl@th-0.05) -- cycle;
+      \fi
+      \fill[\tl@tf, rounded corners=2pt] (-0.5*\tl@ts,0.333*\tl@th) -- (0.5*\tl@ts,0.333*\tl@th) -- (0,-0.667*\tl@th) -- cycle;
+      \draw[\tl@td, line width=\tl@tbw, rounded corners=2pt] (-0.5*\tl@ts,0.333*\tl@th) -- (0.5*\tl@ts,0.333*\tl@th) -- (0,-0.667*\tl@th) -- cycle;
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@td] at (-0.26*\tl@ts,0.16*\tl@th) {#3};
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@td] at (0.26*\tl@ts,0.16*\tl@th) {#4};
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@td] at (0,-0.34*\tl@th) {#5};
+    \fi
+    \coordinate (#2) at (0,0);
+  \ModelTeXEndShiftedScope
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \section{Mahjong Tiles (\cs{MahjongTile}) and Letter/Number Blocks (\cs{BlockTile})}
+%    \begin{modeltexmanualcode}
+\def\tl@mjat{(0,0)}\def\tl@mjside{0}\def\tl@mjhl{0}\def\tl@mjsh{0}
+\pgfkeys{/tiles/mahjong/.cd,
+  at/.store in=\tl@mjat,
+  sideways/.code={\def\tl@mjside{1}},
+  highlight/.code={\def\tl@mjhl{1}},
+  shadow/.code={\def\tl@mjsh{1}}}
+\NewDocumentCommand\MahjongTile{O{} m m m}{% [opts]{id}{val}{suit}
+  \begingroup
+  \def\tl@mjat{(0,0)}\def\tl@mjside{0}\def\tl@mjhl{0}\def\tl@mjsh{0}%
+  \pgfqkeys{/tiles/mahjong}{#1}%
+  \edef\tl@mjrot{\ifnum\tl@mjside=1 90\else 0\fi}%
+  \edef\tl@mjbk{\iftl@mono black!25\else tl@jade\fi}%
+  \edef\tl@mjf{\iftl@mono white\else tl@ivory\fi}%
+  \edef\tl@mjd{\ifnum\tl@mjhl=1 \iftl@mono black\else tl@hl\fi\else \iftl@mono black\else tl@ink\fi\fi}%
+  \edef\tl@mjbw{\ifnum\tl@mjhl=1 1.5pt\else 0.8pt\fi}%
+  \ModelTeXBeginShiftedScope[rotate=\tl@mjrot]{\tl@mjat}
+    % 3D bevelled green/jade back
+    \fill[\tl@mjbk, rounded corners=2.4pt] (-0.42,-0.62) rectangle (0.48,0.68);
+    \draw[\tl@mjd, line width=0.6pt, rounded corners=2.4pt] (-0.42,-0.62) rectangle (0.48,0.68);
+    % Ivory face
+    \fill[\tl@mjf, rounded corners=2.2pt] (-0.45,-0.65) rectangle (0.42,0.62);
+    \draw[\tl@mjd, line width=\tl@mjbw, rounded corners=2.2pt] (-0.45,-0.65) rectangle (0.42,0.62);
+    \def\tl@ms{#4}%
+    \def\tl@ms@pin{pin}\def\tl@ms@sou{sou}\def\tl@ms@man{man}\def\tl@ms@wind{wind}\def\tl@ms@drg{dragon}\def\tl@ms@bk{back}%
+    \ifx\tl@ms\tl@ms@bk
+      \fill[\tl@mjbk, rounded corners=2pt] (-0.45,-0.65) rectangle (0.42,0.62);
+    \else\ifx\tl@ms\tl@ms@pin
+      \edef\tl@pc{\iftl@mono black\else tl@blue\fi}%
+      \edef\tl@pr{\iftl@mono black\else tl@red\fi}%
+      \ifnum#3=1\relax
+        \fill[\tl@pr!25, draw=\tl@pr, line width=0.9pt] (-0.015,-0.015) circle (0.28);
+        \fill[\tl@pc] (-0.015,-0.015) circle (0.11);
+      \else
+        \tl@draw@pips{-0.015}{-0.015}{#3}{0.44}%
+      \fi
+    \else\ifx\tl@ms\tl@ms@sou
+      \edef\tl@sc{\iftl@mono black\else tl@green\fi}%
+      \foreach \bx in {-0.18,0,0.18}{\fill[\tl@sc, rounded corners=1pt] (\bx-0.04,-0.32) rectangle (\bx+0.04,0.28);}%
+      \node[font=\sffamily\bfseries\tiny, text=\tl@sc, anchor=north west, inner sep=1pt] at (-0.41,0.58) {#3S};
+    \else\ifx\tl@ms\tl@ms@man
+      \edef\tl@mc{\iftl@mono black\else tl@red\fi}%
+      \node[font=\sffamily\bfseries\normalsize, text=\tl@mjd] at (-0.015,0.18) {#3};
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@mc] at (-0.015,-0.25) {WAN};
+    \else\ifx\tl@ms\tl@ms@wind
+      \node[font=\sffamily\bfseries\large, text=\tl@mjd] at (-0.015,0.02) {#3};
+      \node[font=\sffamily\tiny, text=\tl@mjd] at (-0.015,-0.42) {WIND};
+    \else
+      \def\tl@dr@R{R}\def\tl@dr@G{G}%
+      \edef\tl@dc{\iftl@mono black\else \ifx#3\tl@dr@R tl@red\else\ifx#3\tl@dr@G tl@green\else tl@blue\fi\fi\fi}%
+      \draw[\tl@dc, line width=1pt, rounded corners=1.5pt] (-0.30,-0.44) rectangle (0.27,0.40);
+      \node[font=\sffamily\bfseries\normalsize, text=\tl@dc] at (-0.015,-0.02) {#3};
+    \fi\fi\fi\fi\fi
+    \coordinate (#2) at (-0.015,-0.015);
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\def\tl@bkat{(0,0)}\def\tl@bkst{scrabble}\def\tl@bkpts{}\def\tl@bkcol{black}\def\tl@bkhl{0}
+\pgfkeys{/tiles/block/.cd,
+  at/.store in=\tl@bkat,
+  style/.store in=\tl@bkst,
+  points/.store in=\tl@bkpts,
+  color/.store in=\tl@bkcol,
+  highlight/.code={\def\tl@bkhl{1}}}
+\NewDocumentCommand\BlockTile{O{} m m}{% [opts]{id}{glyph}
+  \begingroup
+  \def\tl@bkat{(0,0)}\def\tl@bkst{scrabble}\def\tl@bkpts{}\def\tl@bkcol{black}\def\tl@bkhl{0}%
+  \pgfqkeys{/tiles/block}{#1}%
+  \def\tl@bk@rum{rummikub}%
+  \ifx\tl@bkst\tl@bk@rum
+    \edef\tl@bf{\iftl@mono white\else tl@ivory\fi}%
+    \edef\tl@bd{\iftl@mono black\else tl@ink!80\fi}%
+    \edef\tl@bt{\iftl@mono black\else \tl@bkcol\fi}%
+    \def\tl@bw{0.82}\def\tl@bh{1.05}%
+  \else
+    \edef\tl@bf{\iftl@mono white\else tl@wood\fi}%
+    \edef\tl@bd{\iftl@mono black\else tl@woodbd\fi}%
+    \edef\tl@bt{\iftl@mono black\else tl@ink\fi}%
+    \def\tl@bw{0.86}\def\tl@bh{0.86}%
+  \fi
+  \ModelTeXBeginShiftedScope{\tl@bkat}
+    \fill[\tl@bf, rounded corners=2.4pt] (-0.5*\tl@bw,-0.5*\tl@bh) rectangle (0.5*\tl@bw,0.5*\tl@bh);
+    \draw[\tl@bd, line width=0.9pt, rounded corners=2.4pt] (-0.5*\tl@bw,-0.5*\tl@bh) rectangle (0.5*\tl@bw,0.5*\tl@bh);
+    \node[font=\sffamily\bfseries\large, text=\tl@bt] (#2) at (0,0.03) {#3};
+    \ifx\tl@bkpts\@empty\else
+      \node[font=\sffamily\bfseries\tiny, text=\tl@bt, anchor=south east, inner sep=1.5pt]
+        at (0.5*\tl@bw,-0.5*\tl@bh) {\tl@bkpts};
+    \fi
+  \ModelTeXEndShiftedScope
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \section{Hive Stacked Hex Tiles (\cs{HiveTile}) and Abstract Path-Tile Nodes (\cs{PathTile}, \cs{TilePathLink})}
+%    \begin{modeltexmanualcode}
+\def\tl@hvat{}\def\tl@hvax{}\def\tl@hvpl{white}\def\tl@hvstk{0}\def\tl@hvrad{0.68cm}\def\tl@hvhl{0}
+\pgfkeys{/tiles/hive/.cd,
+  at/.store in=\tl@hvat,
+  axial/.store in=\tl@hvax,
+  player/.store in=\tl@hvpl,
+  stack/.store in=\tl@hvstk,
+  radius/.store in=\tl@hvrad,
+  highlight/.code={\def\tl@hvhl{1}}}
+\def\tl@parse@qr(#1,#2){\def\tl@hq{#1}\def\tl@hr{#2}}
+\NewDocumentCommand\HiveTile{O{} m m}{% [opts]{id}{insect}
+  \begingroup
+  \def\tl@hvat{}\def\tl@hvax{}\def\tl@hvpl{white}\def\tl@hvstk{0}\def\tl@hvrad{0.68cm}\def\tl@hvhl{0}%
+  \pgfqkeys{/tiles/hive}{#1}%
+  \pgfmathsetmacro{\tl@hrd}{\tl@hvrad/1cm}%
+  \ifx\tl@hvax\@empty
+    \ifx\tl@hvat\@empty\def\tl@hvat{(0,0)}\fi
+  \else
+    \expandafter\tl@parse@qr\tl@hvax
+    \pgfmathsetmacro{\tl@hx}{\tl@hrd*(1.73205*\tl@hq + 0.866025*\tl@hr)}%
+    \pgfmathsetmacro{\tl@hy}{\tl@hrd*(1.5*\tl@hr)}%
+    \edef\tl@hvat{(\tl@hx,\tl@hy)}%
+  \fi
+  \pgfmathsetmacro{\tl@sox}{\tl@hvstk*0.09}%
+  \pgfmathsetmacro{\tl@soy}{\tl@hvstk*0.13}%
+  \def\tl@pl@blk{black}%
+  \ifx\tl@hvpl\tl@pl@blk
+    \edef\tl@hf{\iftl@mono black!85\else tl@ink\fi}%
+    \edef\tl@ht{white}%
+  \else
+    \edef\tl@hf{\iftl@mono white\else tl@ivory\fi}%
+    \edef\tl@ht{\iftl@mono black\else tl@ink\fi}%
+  \fi
+  \edef\tl@hbd{\ifnum\tl@hvhl=1 \iftl@mono black\else tl@hl\fi\else \iftl@mono black\else tl@ink\fi\fi}%
+  \edef\tl@hbw{\ifnum\tl@hvhl=1 1.6pt\else 1.0pt\fi}%
+  \ModelTeXBeginShiftedScope{\tl@hvat}
+    \begin{scope}[shift={(\tl@sox,\tl@soy)}]
+      \fill[black!22] (30:\tl@hrd) ++(0.04,-0.05) -- ++(90-30:0)
+        \foreach \a in {30,90,150,210,270,330}{ -- ([shift={(0.04,-0.05)}]\a:\tl@hrd) } -- cycle;
+      \fill[\tl@hf] (30:\tl@hrd) \foreach \a in {90,150,210,270,330}{ -- (\a:\tl@hrd) } -- cycle;
+      \draw[\tl@hbd, line width=\tl@hbw] (30:\tl@hrd) \foreach \a in {90,150,210,270,330}{ -- (\a:\tl@hrd) } -- cycle;
+      \node[font=\sffamily\bfseries\scriptsize, text=\tl@ht] (#2) at (0,0) {#3};
+    \end{scope}
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\def\tl@ptat{(0,0)}\def\tl@ptsh{square}\def\tl@ptsz{1.5cm}\def\tl@ptfill{tl@ivory}
+\pgfkeys{/tiles/pathtile/.cd,
+  at/.store in=\tl@ptat,
+  shape/.store in=\tl@ptsh,
+  size/.store in=\tl@ptsz,
+  fill/.store in=\tl@ptfill}
+\ModelTeXImageInstall{/tiles/pathtile}
+\NewDocumentCommand\PathTile{O{} m}{% [opts]{id}
+  \begingroup
+  \def\tl@ptat{(0,0)}\def\tl@ptsh{square}\def\tl@ptsz{1.5cm}\def\tl@ptfill{tl@ivory}%
+  \ModelTeXImageReset
+  \pgfqkeys{/tiles/pathtile}{#1}%
+  \edef\tl@pf{\iftl@mono white\else \tl@ptfill\fi}%
+  \edef\tl@pd{\iftl@mono black\else tl@ink\fi}%
+  \def\tl@sh@hex{hex}%
+  \ModelTeXBeginShiftedScope{\tl@ptat}
+    \coordinate (#2) at (0,0);
+    \coordinate (#2-center) at (0,0);
+    \ifx\tl@ptsh\tl@sh@hex
+      \pgfmathsetmacro{\tl@pr}{\tl@ptsz/1cm}%
+      \fill[\tl@pf] (0:\tl@pr) \foreach \a in {60,120,180,240,300}{ -- (\a:\tl@pr) } -- cycle;
+      \ModelTeXIfImageTF{%
+        \begin{scope}
+          \clip (0:\tl@pr) \foreach \a in {60,120,180,240,300}{ -- (\a:\tl@pr) } -- cycle;
+          \ModelTeXDrawActiveImageInBox{(-\tl@pr,-\tl@pr)}{(\tl@pr,\tl@pr)}
+        \end{scope}%
+      }{}%
+      \draw[\tl@pd, line width=0.9pt] (0:\tl@pr) \foreach \a in {60,120,180,240,300}{ -- (\a:\tl@pr) } -- cycle;
+      \foreach \k/\a in {1/30, 2/90, 3/150, 4/210, 5/270, 6/330}{%
+        \coordinate (#2-e\k) at (\a:0.866025*\tl@pr);
+      }%
+    \else
+      \pgfmathsetmacro{\tl@ph}{0.5*\tl@ptsz/1cm}%
+      \fill[\tl@pf] (-\tl@ph,-\tl@ph) rectangle (\tl@ph,\tl@ph);
+      \ModelTeXIfImageTF{%
+        \begin{scope}
+          \clip (-\tl@ph,-\tl@ph) rectangle (\tl@ph,\tl@ph);
+          \ModelTeXDrawActiveImageInBox{(-\tl@ph,-\tl@ph)}{(\tl@ph,\tl@ph)}
+        \end{scope}%
+      }{}%
+      \draw[\tl@pd, line width=0.9pt] (-\tl@ph,-\tl@ph) rectangle (\tl@ph,\tl@ph);
+      \coordinate (#2-n) at (0,\tl@ph); \coordinate (#2-s) at (0,-\tl@ph);
+      \coordinate (#2-e) at (\tl@ph,0); \coordinate (#2-w) at (-\tl@ph,0);
+    \fi
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\def\tl@plcol{tl@jade}\def\tl@plw{2.6pt}
+\pgfkeys{/tiles/pathlink/.cd, color/.store in=\tl@plcol, width/.store in=\tl@plw}
+\NewDocumentCommand\TilePathLink{O{} m m m}{% [opts]{tile}{portA}{portB}
+  \begingroup
+  \def\tl@plcol{tl@jade}\def\tl@plw{2.6pt}%
+  \pgfqkeys{/tiles/pathlink}{#1}%
+  \edef\tl@plc{\iftl@mono black\else \tl@plcol\fi}%
+  \draw[\tl@plc, line width=\tl@plw, line cap=butt]
+    (#2-#3) .. controls ($ (#2-#3)!0.55!(#2-center) $) and ($ (#2-#4)!0.55!(#2-center) $) .. (#2-#4);
+  \endgroup}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{modeltex-tiles}
+\begin{document}
+\section*{Test 1: Classic Dominoes Chain \& Spinner}
+\begin{tilediagram}[title={Test 1: Dominoes}]
+  \DominoTile[at={(0,0)},shadow]{d1}{6}{4}
+  \DominoTile[at={(1.52,0)},rot=90,highlight,shadow]{d2}{4}{4}
+  \DominoTile[at={(3.04,0)},colorpips,shadow]{d3}{4}{2}
+\end{tilediagram}
+
+\section*{Test 2: Triominoes \& Mahjong}
+\begin{tilediagram}[title={Test 2: Triominoes \& Mahjong}]
+  \TriominoTile[at={(0,0)}]{t1}{1}{3}{5}
+  \TriominoTile[at={(0.92,0)},down]{t2}{3}{5}{2}
+  \MahjongTile[at={(2.8,0)}]{m1}{5}{pin}
+  \MahjongTile[at={(3.85,0)}]{m2}{3}{sou}
+  \MahjongTile[at={(4.9,0)}]{m3}{7}{man}
+  \MahjongTile[at={(5.95,0)},sideways]{m4}{R}{dragon}
+\end{tilediagram}
+
+\section*{Test 3: Blocks, Hive Stack, Path Tiles \& Monochrome}
+\begin{tilediagram}[title={Test 3: Blocks, Hive \& Path Tiles}]
+  \BlockTile[at={(0,0)},style=scrabble,points=10]{b1}{Q}
+  \BlockTile[at={(1.1,0)},style=rummikub,color=red]{b2}{13}
+  \HiveTile[axial={(2,0)},player=white]{h1}{Bee}
+  \HiveTile[axial={(2,0)},player=black,stack=1]{h2}{Btl}
+  \PathTile[at={(5.4,0)},shape=hex,size=0.85cm]{p1}
+  \TilePathLink[color=blue]{p1}{e1}{e4}
+\end{tilediagram}
+\begin{tilediagram}[monochrome,title={Test 4: Monochrome}]
+  \DominoTile[at={(0,0)}]{md}{6}{5}
+  \HiveTile[at={(2.6,0)},player=white]{mh}{Ant}
+\end{tilediagram}
+\typeout{TILES TESTS PASSED}
+\end{document}
+%</test>
+%<*quickref>
+\documentclass[a4paper,landscape,9pt]{article}
+\usepackage{modeltex-quickref}
+\usepackage{modeltex-tiles}
+\ModelTeXQRSetup{
+  package=tiles,
+  accent=0F766E,
+  version=v0.1.0,
+  subtitle={Dominoes, Triominoes, Mahjong, Blocks, Hive \& Path-Tile Nodes},
+  standard={OMG DD 1.1}
+}
+\begin{document}
+\ModelTeXQRHeader
+\begin{multicols}{3}
+\textbf{\sffamily\color{qrGreenBd} 1. Dominoes \& Triominoes}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{tilediagram}
+  \DominoTile[at={(0,0)},size=0.76cm,shadow]{qd1}{6}{4}
+  \DominoTile[at={(1.26,0)},size=0.76cm,rot=90,highlight]{qd2}{4}{4}
+  \TriominoTile[at={(2.9,0)},size=1.25cm]{qt1}{1}{3}{5}
+  \TriominoTile[at={(3.92,0)},size=1.25cm,down]{qt2}{3}{5}{2}
+\end{tilediagram}}
+\end{center}
+\texttt{\textbackslash DominoTile[rot=90]\{id\}\{4\}\{4\}}\par
+\texttt{\textbackslash TriominoTile[down]\{id\}\{3\}\{5\}\{2\}}\par\medskip
+
+\columnbreak
+\textbf{\sffamily\color{qrBlueBd} 2. Mahjong \& Letter/Number Blocks}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{tilediagram}
+  \MahjongTile[at={(0,0)}]{qm1}{5}{pin}
+  \MahjongTile[at={(1.0,0)}]{qm2}{3}{sou}
+  \MahjongTile[at={(2.0,0)}]{qm3}{R}{dragon}
+  \BlockTile[at={(3.3,0)},style=scrabble,points=10]{qb1}{Q}
+  \BlockTile[at={(4.3,0)},style=rummikub,color=red]{qb2}{7}
+\end{tilediagram}}
+\end{center}
+\texttt{\textbackslash MahjongTile[sideways]\{id\}\{5\}\{pin\}}\par
+\texttt{\textbackslash BlockTile[style=scrabble,points=10]\{id\}\{Q\}}\par\medskip
+
+\columnbreak
+\textbf{\sffamily\color{qrAmberBd} 3. Hive Stack, Path Tiles \& Monochrome}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{tilediagram}
+  \HiveTile[at={(0,0)},player=white,radius=0.55cm]{qh1}{Bee}
+  \HiveTile[at={(0,0)},player=black,stack=1,radius=0.55cm]{qh2}{Btl}
+  \PathTile[at={(1.8,0)},shape=hex,size=0.62cm]{qp1}
+  \TilePathLink[color=blue]{qp1}{e1}{e4}
+  \TilePathLink[color=orange]{qp1}{e2}{e5}
+\end{tilediagram}}
+\end{center}
+\begin{center}
+\diagramfit[0.72\linewidth]{%
+\begin{tilediagram}[monochrome]
+  \DominoTile[at={(0,0)},size=0.72cm]{qmm1}{6}{3}
+  \MahjongTile[at={(2.0,0)}]{qmm2}{1}{pin}
+\end{tilediagram}}
+\end{center}
+\end{multicols}
+\end{document}
+%</quickref>
+% \fi
+%
+% \Finale
+\endinput
