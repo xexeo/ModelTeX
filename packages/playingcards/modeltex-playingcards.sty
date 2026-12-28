@@ -12,7 +12,7 @@
 %% GENERATED FILE: do not edit; change modeltex-playingcards.dtx instead.
 %% 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-playingcards}[2026/12/28 v0.3.0 Playing Cards and Traditional Decks over OMG DD 1.1]
+\ProvidesPackage{modeltex-playingcards}[2026/12/28 v0.4.0 Playing Cards, Traditional and Universal Decks over OMG DD 1.1]
 \RequirePackage{modeltex-base}[2026/12/28]
 \RequirePackage{xparse}
 \RequirePackage{graphicx}
@@ -450,6 +450,286 @@
     \fi
   }}
 
+\ExplSyntaxOn
+\cs_new_protected:Npn \pc_uc_resolve:nn #1#2
+  % #1=suit name, #2=deck name; sets \pc@ucol, \pc@ufill, \pc@uicon
+  {
+    \tl_set:Nx \l_tmpa_tl { \tl_lower_case:n { #1 } }
+    \str_case:VnF \l_tmpa_tl
+      {
+        {s}        { \tl_set:Nn \l_tmpa_tl {spades} }
+        {h}        { \tl_set:Nn \l_tmpa_tl {hearts} }
+        {d}        { \tl_set:Nn \l_tmpa_tl {diamonds} }
+        {c}        { \tl_set:Nn \l_tmpa_tl {clubs} }
+        {cu}       { \tl_set:Nn \l_tmpa_tl {cups} }
+        {sh}       { \tl_set:Nn \l_tmpa_tl {shields} }
+        {cr}       { \tl_set:Nn \l_tmpa_tl {crowns} }
+        {bo}       { \tl_set:Nn \l_tmpa_tl {bottles} }
+        {an}       { \tl_set:Nn \l_tmpa_tl {anchors} }
+        {moon}     { \tl_set:Nn \l_tmpa_tl {moons} }
+        {sun}      { \tl_set:Nn \l_tmpa_tl {suns} }
+        {wave}     { \tl_set:Nn \l_tmpa_tl {waves} }
+        {leaf}     { \tl_set:Nn \l_tmpa_tl {leaves} }
+        {wyrm}     { \tl_set:Nn \l_tmpa_tl {wyrms} }
+        {knot}     { \tl_set:Nn \l_tmpa_tl {knots} }
+        {coin}     { \tl_set:Nn \l_tmpa_tl {coins} }
+        {crown}    { \tl_set:Nn \l_tmpa_tl {crowns} }
+        {star}     { \tl_set:Nn \l_tmpa_tl {stars} }
+        {pyramid}  { \tl_set:Nn \l_tmpa_tl {pyramids} }
+        {flower}   { \tl_set:Nn \l_tmpa_tl {flowers} }
+        {bat}      { \tl_set:Nn \l_tmpa_tl {bats} }
+      }
+      {}
+    \edef\pc@uicon{ \tl_use:N \l_tmpa_tl }
+    \str_case:VnF \l_tmpa_tl
+      {
+        {spades}   { \def\pc@ucol{pc@ink}    \def\pc@ufill{black!10} }
+        {clubs}    { \def\pc@ucol{pc@ink}    \def\pc@ufill{black!10} }
+        {hearts}   { \def\pc@ucol{pc@red}    \def\pc@ufill{pc@red!10} }
+        {diamonds} { \def\pc@ucol{pc@red}    \def\pc@ufill{pc@red!10} }
+        {cups}     { \def\pc@ucol{pc@ink}    \def\pc@ufill{black!10} }
+        {shields}  { \def\pc@ucol{pc@red}    \def\pc@ufill{pc@red!10} }
+        {crowns}   { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!10} }
+        {bottles}  { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!10} }
+        {anchors}  { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!10} }
+        {coins}    { \def\pc@ucol{pc@gold}   \def\pc@ufill{pc@gold!12} }
+        {moons}    { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!12} }
+        {stars}    { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!12} }
+        {suns}     { \def\pc@ucol{pc@gold}   \def\pc@ufill{pc@gold!14} }
+        {waves}    { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!12} }
+        {leaves}   { \def\pc@ucol{pc@green}  \def\pc@ufill{pc@green!12} }
+        {wyrms}    { \def\pc@ucol{pc@red}    \def\pc@ufill{pc@red!12} }
+        {knots}    { \def\pc@ucol{pc@purple} \def\pc@ufill{pc@purple!12} }
+        {pyramids} { \def\pc@ucol{pc@purple} \def\pc@ufill{pc@purple!12} }
+        {flowers}  { \def\pc@ucol{pc@red}    \def\pc@ufill{pc@red!10} }
+        {bats}     { \def\pc@ucol{pc@ink}    \def\pc@ufill{black!10} }
+        {excuse}   { \def\pc@ucol{pc@gold}   \def\pc@ufill{pc@cream} }
+      }
+      { \def\pc@ucol{pc@ink} \def\pc@ufill{pc@cream} }
+    % Everdeck overrides crowns -> gold; Badger overrides clubs -> green, diamonds -> gold, spades -> blue, stars -> green, coins -> gold
+    \str_if_eq:nnT {#2} {everdeck}
+      {
+        \str_if_eq:VnT \l_tmpa_tl {crowns} { \def\pc@ucol{pc@gold} \def\pc@ufill{pc@gold!12} }
+      }
+    \str_if_eq:nnT {#2} {badger}
+      {
+        \str_case:Vn \l_tmpa_tl
+          {
+            {clubs}    { \def\pc@ucol{pc@green}  \def\pc@ufill{pc@green!12} }
+            {diamonds} { \def\pc@ucol{pc@gold}   \def\pc@ufill{pc@gold!12} }
+            {spades}   { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!12} }
+            {moons}    { \def\pc@ucol{pc@ink}    \def\pc@ufill{black!10} }
+            {stars}    { \def\pc@ucol{pc@blue}   \def\pc@ufill{pc@blue!12} }
+          }
+      }
+    \ifpc@mono
+      \def\pc@ucol{black}
+      \def\pc@ufill{pc@mfaint}
+    \fi
+    \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:V \l_tmpa_tl }
+    \edef\pc@uicon{\tl_use:N \l_tmpa_tl}
+  }
+\cs_new_protected:Npn \pc_uc_render_suitelem:nnn #1#2#3
+  % #1=suit name, #2=deck name, #3=scale
+  {
+    \group_begin:
+      \pc_uc_resolve:nn {#1} {#2}
+      \pc@uc@draw@emblem{\pc@uicon}{\pc@ucol}{#3}
+    \group_end:
+  }
+\cs_new_protected:Npn \pc_decktet_split:nn #1#2
+  % #1=plus-separated suit string, #2=callbackTakingCountAndCommaList
+  {
+    \seq_set_split:Nnn \l_tmpa_seq { + } {#1}
+    \tl_clear:N \l_tmpa_tl
+    \seq_map_inline:Nn \l_tmpa_seq
+      {
+        \tl_if_empty:NF \l_tmpa_tl { \tl_put_right:Nn \l_tmpa_tl { , } }
+        \tl_put_right:Nx \l_tmpa_tl { \tl_trim_spaces:n {##1} }
+      }
+    \use:x { \exp_not:N \pc@decktet@render {\int_use:N \l_tmpa_seq} }
+  }
+\cs_new_protected:Npn \pc_decktet_draw_all:nn #1#2
+  % #1=rank, #2=suit spec (e.g. moons or waves+leaves)
+  {
+    \seq_set_split:Nnn \l_tmpa_seq { + } {#2}
+    \int_set:Nn \l__pc_n_int { \seq_count:N \l_tmpa_seq }
+    \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {1} } }
+    \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {2} } }
+    \tl_set:Nx \l_tmpc_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {3} } }
+    \use:x
+      {
+        \exp_not:N \pc@draw@decktet@core
+          { #1 }
+          { \int_use:N \l__pc_n_int }
+          { \exp_not:V \l_tmpa_tl }
+          { \exp_not:V \l_tmpb_tl }
+          { \exp_not:V \l_tmpc_tl }
+      }
+  }
+\cs_new_eq:NN \pc@uc@resolve \pc_uc_resolve:nn
+\cs_new_eq:NN \pc@uc@drawsuitelem \pc_uc_render_suitelem:nnn
+\cs_new_eq:NN \pc@draw@decktet \pc_decktet_draw_all:nn
+\ExplSyntaxOff
+
+\def\pc@uc@draw@emblem#1#2#3{% #1=normalized suit, #2=color, #3=scale
+  \begin{scope}[scale=#3]
+    \edef\pc@ui{#1}%
+    \def\pc@ui@sp{spades}\def\pc@ui@ht{hearts}\def\pc@ui@dm{diamonds}\def\pc@ui@cl{clubs}%
+    \def\pc@ui@mn{moons}\def\pc@ui@sn{suns}\def\pc@ui@wv{waves}\def\pc@ui@lf{leaves}%
+    \def\pc@ui@wy{wyrms}\def\pc@ui@kn{knots}\def\pc@ui@ex{excuse}%
+    \def\pc@ui@cn{coins}\def\pc@ui@cr{crowns}\def\pc@ui@st{stars}%
+    \def\pc@ui@py{pyramids}\def\pc@ui@fl{flowers}\def\pc@ui@bt{bats}%
+    \def\pc@ui@cp{cups}\def\pc@ui@sd{shields}\def\pc@ui@bo{bottles}\def\pc@ui@an{anchors}%
+    \ifx\pc@ui\pc@ui@sp
+      \node[text=#2,font=\normalsize,inner sep=0pt] at (0,0) {$\spadesuit$};
+    \else\ifx\pc@ui\pc@ui@ht
+      \node[text=#2,font=\normalsize,inner sep=0pt] at (0,0) {$\heartsuit$};
+    \else\ifx\pc@ui\pc@ui@dm
+      \node[text=#2,font=\normalsize,inner sep=0pt] at (0,0) {$\diamondsuit$};
+    \else\ifx\pc@ui\pc@ui@cl
+      \node[text=#2,font=\normalsize,inner sep=0pt] at (0,0) {$\clubsuit$};
+    \else\ifx\pc@ui\pc@ui@mn
+      \fill[#2] (0.04,0) circle (0.24);
+      \fill[white] (0.14,0.03) circle (0.19);
+      \draw[#2,line width=0.55pt] (0.04,0) circle (0.24);
+    \else\ifx\pc@ui\pc@ui@sn
+      \foreach \a in {0,45,...,315}{\draw[#2,line width=0.8pt] (\a:0.15) -- (\a:0.27);}
+      \fill[\ifpc@mono black!20\else #2!45\fi,draw=#2,line width=0.8pt] (0,0) circle (0.14);
+    \else\ifx\pc@ui\pc@ui@wv
+      \draw[#2,line width=1.1pt] (-0.25,0.07) sin (-0.125,0.14) cos (0,0.07) sin (0.125,0) cos (0.25,0.07);
+      \draw[#2,line width=1.1pt] (-0.25,-0.07) sin (-0.125,0) cos (0,-0.07) sin (0.125,-0.14) cos (0.25,-0.07);
+    \else\ifx\pc@ui\pc@ui@lf
+      \fill[\ifpc@mono black!25\else #2!45\fi,draw=#2,line width=0.8pt]
+        (0,-0.24) .. controls (-0.24,-0.04) and (-0.20,0.20) .. (0,0.26)
+        .. controls (0.20,0.20) and (0.24,-0.04) .. (0,-0.24) -- cycle;
+      \draw[#2,line width=0.65pt] (0,-0.24) -- (0,0.22);
+    \else\ifx\pc@ui\pc@ui@wy
+      \draw[#2,line width=1.3pt,line cap=round]
+        (-0.18,-0.18) .. controls (0.22,-0.14) and (-0.22,0.12) .. (0.16,0.20);
+      \fill[#2] (0.18,0.20) circle (0.06);
+      \draw[#2,line width=0.7pt] (0.08,0.26) -- (0.20,0.22);
+    \else\ifx\pc@ui\pc@ui@kn
+      \draw[#2,line width=1.05pt,rounded corners=1.5pt]
+        (-0.20,0) -- (0,0.20) -- (0.20,0) -- (0,-0.20) -- cycle;
+      \draw[#2,line width=0.9pt] (-0.12,-0.12) rectangle (0.12,0.12);
+    \else\ifx\pc@ui\pc@ui@cn
+      \fill[\ifpc@mono black!15\else #2!35\fi,draw=#2,line width=0.85pt] (0,0) circle (0.23);
+      \draw[#2,line width=0.55pt] (0,0) circle (0.14);
+    \else\ifx\pc@ui\pc@ui@cr
+      \fill[\ifpc@mono black!20\else #2!35\fi,draw=#2,line width=0.8pt]
+        (-0.24,-0.16) -- (0.24,-0.16) -- (0.28,0.16) -- (0.12,0.00) -- (0,0.20) -- (-0.12,0.00) -- (-0.28,0.16) -- cycle;
+    \else\ifx\pc@ui\pc@ui@st
+      \node[star,star points=5,star point ratio=2.2,fill=\ifpc@mono black!20\else #2!45\fi,draw=#2,
+        line width=0.75pt,minimum size=0.46cm,inner sep=0pt] at (0,0) {};
+    \else\ifx\pc@ui\pc@ui@py
+      \fill[\ifpc@mono black!20\else #2!35\fi,draw=#2,line width=0.8pt]
+        (-0.26,-0.18) -- (0,0.25) -- (0.26,-0.18) -- cycle;
+      \draw[#2,line width=0.5pt] (0,0.25) -- (0.07,-0.18);
+    \else\ifx\pc@ui\pc@ui@fl
+      \foreach \a in {0,60,...,300}{\fill[\ifpc@mono black!20\else #2!35\fi,draw=#2,line width=0.55pt] (\a:0.13) circle (0.09);}
+      \fill[#2] (0,0) circle (0.065);
+    \else\ifx\pc@ui\pc@ui@bt
+      \fill[#2] (0,0.08) -- (-0.06,0.18) -- (-0.10,0.08) -- (-0.28,0.12) .. controls (-0.20,-0.04) .. (-0.10,-0.08)
+        -- (0,-0.18) -- (0.10,-0.08) .. controls (0.20,-0.04) .. (0.28,0.12) -- (0.10,0.08) -- (0.06,0.18) -- cycle;
+    \else\ifx\pc@ui\pc@ui@cp
+      \fill[\ifpc@mono black!20\else #2!45\fi,draw=#2,line width=0.8pt]
+        (-0.20,0.22) -- (0.20,0.22) .. controls (0.16,0.02) .. (0.04,-0.02)
+        -- (0.04,-0.18) -- (0.16,-0.22) -- (-0.16,-0.22) -- (-0.04,-0.18)
+        -- (-0.04,-0.02) .. controls (-0.16,0.02) .. (-0.20,0.22) -- cycle;
+    \else\ifx\pc@ui\pc@ui@sd
+      \fill[\ifpc@mono black!20\else #2!35\fi,draw=#2,line width=0.8pt]
+        (-0.20,0.22) -- (0.20,0.22) -- (0.20,-0.02) -- (0,-0.24) -- (-0.20,-0.02) -- cycle;
+    \else\ifx\pc@ui\pc@ui@bo
+      \fill[\ifpc@mono black!20\else #2!35\fi,draw=#2,line width=0.8pt]
+        (-0.07,0.24) -- (0.07,0.24) -- (0.07,0.12) -- (0.16,0.02) -- (0.16,-0.22) -- (-0.16,-0.22) -- (-0.16,0.02) -- (-0.07,0.12) -- cycle;
+    \else\ifx\pc@ui\pc@ui@an
+      \draw[#2,line width=1.1pt] (0,0.18) -- (0,-0.20) (-0.14,0.08) -- (0.14,0.08);
+      \draw[#2,line width=0.9pt] (0,0.22) circle (0.055);
+      \draw[#2,line width=1.1pt] (-0.20,-0.08) arc (200:340:0.21 and 0.14);
+    \else
+      % Excuse / fallback starburst
+      \foreach \a in {0,30,...,330}{\draw[#2,line width=0.65pt] (\a:0.10) -- (\a:0.26);}
+      \fill[white,draw=#2,line width=0.8pt] (0,0) circle (0.11);
+    \fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi
+  \end{scope}}
+
+\def\pc@draw@decktet@core#1#2#3#4#5{% #1=rank, #2=count, #3=s1, #4=s2, #5=s3
+  \pc@uc@resolve{#3}{decktet}%
+  \fill[\ifpc@mono white\else \pc@ucol!10\fi,rounded corners=2pt]
+    (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+  \draw[\ifpc@mono black\else \pc@ucol\fi,line width=0.7pt,rounded corners=2pt]
+    (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+  % Corner indices (rank top-left & mirrored bottom-right)
+  \node[anchor=north west,font=\sffamily\bfseries\scriptsize,text=\ifpc@mono black\else \pc@ucol\fi,inner sep=1.2pt]
+    at (-\pc@hw+0.12,\pc@hh-0.12) {#1};
+  \node[anchor=south east,font=\sffamily\bfseries\scriptsize,text=\ifpc@mono black\else \pc@ucol\fi,inner sep=1.2pt]
+    at (\pc@hw-0.12,-\pc@hh+0.12) {\rotatebox[origin=c]{180}{#1}};
+  % 1, 2, or 3 central suit emblems (clear of corners)
+  \ifnum#2=1\relax
+    \begin{scope}[shift={(0,0)}]\pc@uc@drawsuitelem{#3}{decktet}{1.35*\pc@tscale}\end{scope}
+  \else\ifnum#2=2\relax
+    \begin{scope}[shift={(-0.22,0.18)}]\pc@uc@drawsuitelem{#3}{decktet}{0.92*\pc@tscale}\end{scope}
+    \begin{scope}[shift={(0.22,-0.16)}]\pc@uc@drawsuitelem{#4}{decktet}{0.92*\pc@tscale}\end{scope}
+  \else
+    \begin{scope}[shift={(0,0.24)}]\pc@uc@drawsuitelem{#3}{decktet}{0.80*\pc@tscale}\end{scope}
+    \begin{scope}[shift={(-0.24,-0.14)}]\pc@uc@drawsuitelem{#4}{decktet}{0.80*\pc@tscale}\end{scope}
+    \begin{scope}[shift={(0.24,-0.14)}]\pc@uc@drawsuitelem{#5}{decktet}{0.80*\pc@tscale}\end{scope}
+  \fi\fi
+  \ifx\pc@ctitle\@empty\else
+    \node[anchor=south,fill=white,draw=\ifpc@mono black\else \pc@ucol!55\fi,rounded corners=1pt,
+      inner xsep=2pt,inner ysep=0.6pt,font=\sffamily\bfseries\fontsize{4.3pt}{5pt}\selectfont,
+      text=\ifpc@mono black\else pc@ink\fi] at (0,-\pc@hh+0.14) {\pc@ctitle};
+  \fi}
+
+\def\pc@draw@everdeck#1#2{% #1=rank, #2=suit
+  \pc@uc@resolve{#2}{everdeck}%
+  \def\pc@ev@face{0}%
+  \def\pc@ev@r{#1}\def\pc@r@X{X}\def\pc@r@J{J}\def\pc@r@Q{Q}\def\pc@r@K{K}\def\pc@r@A{A}%
+  \ifx\pc@ev@r\pc@r@X\def\pc@ev@face{1}\fi
+  \ifx\pc@ev@r\pc@r@J\def\pc@ev@face{1}\fi
+  \ifx\pc@ev@r\pc@r@Q\def\pc@ev@face{1}\fi
+  \ifx\pc@ev@r\pc@r@K\def\pc@ev@face{1}\fi
+  \ifx\pc@ev@r\pc@r@A\def\pc@ev@face{1}\fi
+  \ifnum\pc@ev@face=1\relax
+    \draw[\ifpc@mono black\else pc@ink\fi,line width=1.4pt,rounded corners=2pt]
+      (-\pc@hw+0.10,-\pc@hh+0.10) rectangle (\pc@hw-0.10,\pc@hh-0.10);
+    \node[anchor=north west,fill=\ifpc@mono black\else pc@ink\fi,text=white,
+      font=\sffamily\bfseries\scriptsize,rounded corners=1pt,inner xsep=2pt,inner ysep=1pt]
+      at (-\pc@hw+0.13,\pc@hh-0.13) {#1};
+    \node[anchor=south east,fill=\ifpc@mono black\else pc@ink\fi,text=white,
+      font=\sffamily\bfseries\scriptsize,rounded corners=1pt,inner xsep=2pt,inner ysep=1pt]
+      at (\pc@hw-0.13,-\pc@hh+0.13) {\rotatebox[origin=c]{180}{#1}};
+  \else
+    \draw[\pc@ucol!45,line width=0.55pt,rounded corners=2pt]
+      (-\pc@hw+0.10,-\pc@hh+0.10) rectangle (\pc@hw-0.10,\pc@hh-0.10);
+    \node[anchor=north west,font=\sffamily\bfseries\scriptsize,text=\pc@ucol,inner sep=1.2pt]
+      at (-\pc@hw+0.13,\pc@hh-0.13) {#1};
+    \node[anchor=south east,font=\sffamily\bfseries\scriptsize,text=\pc@ucol,inner sep=1.2pt]
+      at (\pc@hw-0.13,-\pc@hh+0.13) {\rotatebox[origin=c]{180}{#1}};
+  \fi
+  \begin{scope}[shift={(-\pc@hw+0.25,\pc@hh-0.46)}]\pc@uc@drawsuitelem{#2}{everdeck}{0.45*\pc@tscale}\end{scope}
+  \begin{scope}[shift={(\pc@hw-0.25,-\pc@hh+0.46)}]\pc@uc@drawsuitelem{#2}{everdeck}{0.45*\pc@tscale}\end{scope}
+  \pc@uc@drawsuitelem{#2}{everdeck}{1.55*\pc@tscale}
+  \ifx\pc@cfoot\@empty\else
+    \node[anchor=south,font=\sffamily\tiny,text=\pc@ucol] at (0,-\pc@hh+0.11) {\pc@cfoot};
+  \fi}
+
+\def\pc@draw@badger#1#2#3{% #1=rank, #2=suit, #3=deck(badger|9suit)
+  \pc@uc@resolve{#2}{#3}%
+  \fill[\ifpc@mono white\else \pc@ucol!7\fi,rounded corners=2pt]
+    (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+  \draw[\pc@ucol,line width=0.7pt,rounded corners=2pt]
+    (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+  \node[anchor=north west,font=\sffamily\bfseries\scriptsize,text=\pc@ucol,inner sep=1.2pt]
+    at (-\pc@hw+0.12,\pc@hh-0.12) {#1};
+  \node[anchor=south east,font=\sffamily\bfseries\scriptsize,text=\pc@ucol,inner sep=1.2pt]
+    at (\pc@hw-0.12,-\pc@hh+0.12) {\rotatebox[origin=c]{180}{#1}};
+  \begin{scope}[shift={(-\pc@hw+0.24,\pc@hh-0.49)}]\pc@uc@drawsuitelem{#2}{#3}{0.38*\pc@tscale}\end{scope}
+  \begin{scope}[shift={(\pc@hw-0.24,-\pc@hh+0.49)}]\pc@uc@drawsuitelem{#2}{#3}{0.38*\pc@tscale}\end{scope}
+  \pc@uc@drawsuitelem{#2}{#3}{1.40*\pc@tscale}
+  \node[anchor=south,font=\sffamily\fontsize{4.3pt}{5pt}\selectfont,text=\pc@ucol] at (0,-\pc@hh+0.11) {\pc@uicon};}
+
 \def\pc@draw@card#1#2#3#4{% #1=opts, #2=id, #3=rank, #4=suit
   \begingroup
   \def\pc@at{(0,0)}\def\pc@rot{0}\def\pc@cscale{1}\def\pc@size{poker}%
@@ -473,6 +753,7 @@
     \edef\pc@bdw{\ifnum\pc@hlflag=1 1.6pt\else 0.8pt\fi}%
     \def\pc@dk@hana{hanafuda}\def\pc@dk@sp{spanish}\def\pc@dk@tr{tarot}\def\pc@dk@cu{custom}%
     \def\pc@dk@tcg{tcg}\def\pc@dk@trf{trunfo}\def\pc@dk@mon{monopoly}\def\pc@dk@sym{symbol}%
+    \def\pc@dk@dkt{decktet}\def\pc@dk@evd{everdeck}\def\pc@dk@bdg{badger}\def\pc@dk@ns{9suit}\def\pc@dk@exns{extended9}%
     \ifx\pc@deck\pc@dk@hana
       \fill[\ifpc@mono white\else pc@cream\fi, rounded corners=1.6pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
       \draw[\ifpc@mono black\else black!90\fi, line width=2.2pt, rounded corners=1.6pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
@@ -606,7 +887,17 @@
             \ModelTeXDrawActiveImageInBox{(-\pc@hw+0.08,-\pc@hh+0.08)}{(\pc@hw-0.08,\pc@hh-0.08)}
           \end{scope}%
         }{%
-          \ifx\pc@deck\pc@dk@hana
+          \ifx\pc@deck\pc@dk@dkt
+            \pc@draw@decktet{#3}{#4}%
+          \else\ifx\pc@deck\pc@dk@evd
+            \pc@draw@everdeck{#3}{#4}%
+          \else\ifx\pc@deck\pc@dk@bdg
+            \pc@draw@badger{#3}{#4}{badger}%
+          \else\ifx\pc@deck\pc@dk@ns
+            \pc@draw@badger{#3}{#4}{9suit}%
+          \else\ifx\pc@deck\pc@dk@exns
+            \pc@draw@badger{#3}{#4}{9suit}%
+          \else\ifx\pc@deck\pc@dk@hana
             \pc@draw@hanafuda{#3}{#4}{\pc@hw}{\pc@hh}%
           \else\ifx\pc@deck\pc@dk@cu
             % Custom game card layout
@@ -667,7 +958,7 @@
             \node[anchor=south east, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
               inner sep=1.2pt] at (\pc@hw-0.07,-\pc@hh+0.07) {\rotatebox[origin=c]{180}{\begin{tabular}{@{}c@{}}#3\\[-2pt]\tiny\pc@ssym\end{tabular}}};
             \node[font=\Large, text=\pc@scol] at (0,0) {\pc@ssym};
-          \fi\fi\fi\fi
+          \fi\fi\fi\fi\fi\fi\fi\fi\fi
         }%
       \fi\fi\fi\fi
     \fi
