@@ -95,7 +95,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \GetFileInfo{modeltex-base.sty}
 % \title{The \textsf{modeltex-base} and \textsf{modeltex-basic} Packages\\\large Version \fileversion{} --- OMG Diagram Definition 1.1 Core for \LaTeX{} and TikZ}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{20 December 2026}
+% \date{28 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
@@ -277,6 +277,17 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-base-primitives.tex}
 % \begin{center}\diagramfit{\input{modeltex-base-primitives.tex}}\end{center}
 %
+% \subsection{Orthogonal Auto-Scaled Node Artwork (\texttt{DG::Image})}
+% Any TikZ or ModelTeX node accepts \texttt{modeltex image=\meta{file}} together with
+% \texttt{modeltex image fit=contain\textbar cover\textbar fill}, \texttt{modeltex image pad=\meta{dim}},
+% \texttt{modeltex image pos=center\textbar\allowbreak north\textbar\allowbreak south\textbar\allowbreak east\textbar\allowbreak west}, and
+% \texttt{modeltex image opacity=\meta{0..1}}. The image scales automatically to the
+% node's bounding box and clips to the node's own shape path (rectangles, circles,
+% hexagons, or custom polygons via \cs{ModelTeXDrawImageInBox}).
+%
+% \VerbatimInput[fontsize=\small,numbers=left,xleftmargin=2em,breaklines=true,breakanywhere=true,breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,}]{modeltex-base-image.tex}
+% \begin{center}\diagramfit{\input{modeltex-base-image.tex}}\end{center}
+%
 % \clearpage
 % \part{Reference Manual and Verification}
 %
@@ -453,6 +464,20 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 %     Safe TikZ coordinate helpers: expand \meta{point} (even when stored in a \texttt{pgfkeys}
 %     macro such as \verb|\pkg@at|) before passing a literal \texttt{(...)} coordinate to
 %     \cs{coordinate} or \texttt{shift=\{(modeltex@shift)\}}.
+%   \item[] \DescribeMacro{\ModelTeXDrawImageInBox}\cs{ModelTeXDrawImageInBox}\oarg{keys}\marg{sw}\marg{ne}\marg{file},
+%     \DescribeMacro{\ModelTeXImageInstall}\cs{ModelTeXImageInstall}\marg{prefix},
+%     \DescribeMacro{\ModelTeXImageReset}\cs{ModelTeXImageReset}\par
+%     Orthogonal OMG~DD~1.1 \texttt{DG::Image} node-artwork support. Any TikZ or
+%     ModelTeX node accepts \texttt{modeltex image=\meta{file}},
+%     \texttt{modeltex image fit=contain\textbar cover\textbar fill},
+%     \texttt{modeltex image pad=\meta{dim}},
+%     \texttt{modeltex image opacity=\meta{0..1}}, and
+%     \texttt{modeltex image pos=center\textbar\allowbreak north\textbar\allowbreak south\textbar\allowbreak east\textbar\allowbreak west}, automatically
+%     scaling and clipping imported PNG/JPG/PDF artwork to the node's own shape
+%     bounding box. Package authors may install \texttt{image}, \texttt{image fit},
+%     \texttt{image pad}, and \texttt{image opacity} into their own key family via
+%     \cs{ModelTeXImageInstall} and render artwork inside any clipped custom shape
+%     with \cs{ModelTeXDrawImageInBox}.
 %   \item[] \DescribeMacro{\ModelTeXStageNode}\cs{ModelTeXStageNode}, \DescribeMacro{\ModelTeXStageGroup}\cs{ModelTeXStageGroup}, \DescribeMacro{\ModelTeXStageEdge}\cs{ModelTeXStageEdge}, \DescribeMacro{\ModelTeXStageConnection}\cs{ModelTeXStageConnection}, \DescribeMacro{\ModelTeXIfCollectingTF}\cs{ModelTeXIfCollectingTF}\par
 %     Low-level staging hooks enabling notation packages to defer custom shapes, background
 %     containers (with member validation and group-ID registration), and connections inside
@@ -729,6 +754,37 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   \modeltexLink[route=vh,label pos=sw,label at=0.65]{b.s}{c.w}{vh}
 \end{modeltexpicture}
 %</primitives>
+%<*image>
+\begin{modeltexpicture}
+  \node[modeltex node, minimum width=2.8cm, minimum height=1.5cm,
+    modeltex image=logo.png, modeltex image fit=contain, modeltex image pad=3pt]
+    (a) at (0,0) {};
+  \node[below=3pt of a, font=\scriptsize\sffamily] {\texttt{fit=contain} (rect)};
+
+  \node[circle, draw=black!70, line width=0.8pt, minimum size=1.65cm,
+    modeltex image=logo.png, modeltex image fit=cover, modeltex image pad=0pt]
+    (b) at (3.6,0) {};
+  \node[below=3pt of b, font=\scriptsize\sffamily] {\texttt{fit=cover} (circle)};
+
+  \node[modeltex node, minimum width=2.8cm, minimum height=1.5cm,
+    modeltex image=logo.png, modeltex image fit=fill, modeltex image opacity=0.22]
+    (c) at (7.2,0) {\bfseries Watermark};
+  \node[below=3pt of c, font=\scriptsize\sffamily, align=center]
+    {\texttt{fit=fill}\\(\texttt{opacity=0.22})};
+
+  \begin{scope}
+    \clip (10.3,-0.75) -- (11.9,-0.75) -- (12.3,0.75) -- (10.7,0.75) -- cycle;
+    \ModelTeXDrawImageInBox[fit=cover, pad=0pt]{(10.3,-0.75)}{(12.3,0.75)}{logo.png}
+  \end{scope}
+  \draw[black!70, line width=0.8pt]
+    (10.3,-0.75) -- (11.9,-0.75) -- (12.3,0.75) -- (10.7,0.75) -- cycle;
+  \node[font=\scriptsize\sffamily, align=center] at (11.3,-1.18)
+    {\texttt{\string\ModelTeXDrawImageInBox}\\(clipped polygon)};
+
+  \modeltexLink[route=straight]{a.east}{b.west}{}
+  \modeltexLink[route=straight]{b.east}{c.west}{}
+\end{modeltexpicture}
+%</image>
 %<*basicminimal>
 \begin{basicdiagram}
   \BasicNode{in}{Input}
@@ -1118,6 +1174,28 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 \ifnum\pgfmathresult=1\else
   \PackageError{modeltex-base}{DG::Transform wrong: got (\XfX,\XfY)}{}\fi
 \typeout{BASE TEST DG::Transform passed}
+
+% 18. OMG DD 1.1 DG::Image (orthogonal auto-scaled node artwork).
+\ModelTeXImageInstall{/modeltex/imgtest}
+\begin{tikzpicture}
+  \node[modeltex node, minimum width=2.4cm, minimum height=1.2cm,
+    modeltex image=logo.png, modeltex image fit=contain, modeltex image pad=2pt]
+    (imgA) at (0,0) {};
+  \node[circle, draw, minimum size=1.4cm,
+    modeltex image=logo.png, modeltex image fit=cover, modeltex image pad=0pt]
+    (imgB) at (3.2,0) {};
+  \node[modeltex node, minimum width=2.4cm, minimum height=1.2cm,
+    modeltex image=logo.png, modeltex image fit=fill, modeltex image opacity=0.25]
+    (imgC) at (6.4,0) {Overlay};
+  \begin{scope}
+    \clip (8.4,-0.6) -- (9.6,-0.6) -- (10.0,0.6) -- (8.8,0.6) -- cycle;
+    \ModelTeXDrawImageInBox[fit=cover, pad=0pt]{(8.4,-0.6)}{(10.0,0.6)}{logo.png}
+  \end{scope}
+  \ModelTeXImageReset
+  \pgfkeys{/modeltex/imgtest/.cd, image=logo.png, image fit=cover, image pad=1pt, image opacity=0.8}
+  \ModelTeXIfImageTF{}{\PackageError{modeltex-base}{DG::Image key install failed}{}}
+\end{tikzpicture}\par
+\typeout{BASE TEST DG::Image passed}
 \end{document}
 %</test>
 % \fi
@@ -1133,7 +1211,7 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
 % \textbf{Callers:} Loaded by \textsf{modeltex-basic} and every \textsf{modeltex-*} package.
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-base}[2026/12/27 v0.8.1 OMG Diagram Definition 1.1 core for ModelTeX]
+\ProvidesPackage{modeltex-base}[2026/12/28 v0.9.0 OMG Diagram Definition 1.1 core for ModelTeX]
 \RequirePackage{tikz}
 \RequirePackage{graphicx}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
@@ -2409,6 +2487,186 @@ GENERATED FILE: do not edit; change modeltex-base.dtx instead.
   }
 \NewDocumentCommand \ModelTeXEndTransformScope {}
   { \end{scope} }
+% OMG DD 1.1 DG::Image (orthogonal auto-scaled node artwork)
+\tl_new:N \l__modeltex_img_file_tl
+\tl_new:N \l__modeltex_img_fit_tl
+\tl_new:N \l__modeltex_img_pos_tl
+\tl_new:N \l__modeltex_img_opacity_tl
+\dim_new:N \l__modeltex_img_pad_dim
+\dim_new:N \l__modeltex_img_w_dim
+\dim_new:N \l__modeltex_img_h_dim
+\dim_new:N \l__modeltex_img_nw_dim
+\dim_new:N \l__modeltex_img_nh_dim
+\box_new:N \l__modeltex_img_box
+\NewDocumentCommand \ModelTeXImageReset {}
+  {
+    \tl_clear:N \l__modeltex_img_file_tl
+    \tl_set:Nn \l__modeltex_img_fit_tl { contain }
+    \tl_set:Nn \l__modeltex_img_pos_tl { center }
+    \tl_set:Nn \l__modeltex_img_opacity_tl { 1 }
+    \dim_set:Nn \l__modeltex_img_pad_dim { 2pt }
+  }
+\ModelTeXImageReset
+\NewDocumentCommand \ModelTeXIfImageTF { +m +m }
+  {
+    \tl_if_blank:VTF \l__modeltex_img_file_tl { #2 } { #1 }
+  }
+\NewDocumentCommand \ModelTeXImageInstall { m }
+  {
+    \pgfkeys{
+      #1/.cd,
+      image/.code={ \tl_set:Nn \l__modeltex_img_file_tl {##1} },
+      artwork/.code={ \tl_set:Nn \l__modeltex_img_file_tl {##1} },
+      image~fit/.code={ \tl_set:Nn \l__modeltex_img_fit_tl {##1} },
+      image~pad/.code={ \dim_set:Nn \l__modeltex_img_pad_dim {##1} },
+      image~pos/.code={ \tl_set:Nn \l__modeltex_img_pos_tl {##1} },
+      image~opacity/.code={ \tl_set:Nn \l__modeltex_img_opacity_tl {##1} },
+    }
+  }
+\cs_new_protected:Npn \__modeltex_render_image_dims:nnnnn #1#2#3#4#5
+  {
+    \tl_if_blank:nF {#5}
+      {
+        \dim_set:Nn \l__modeltex_img_w_dim {#2}
+        \dim_set:Nn \l__modeltex_img_h_dim {#3}
+        \bool_if:nT
+          {
+            \dim_compare_p:nNn { \l__modeltex_img_w_dim } > { 0.5pt }
+            && \dim_compare_p:nNn { \l__modeltex_img_h_dim } > { 0.5pt }
+          }
+          {
+            \str_case_e:nnF {#1}
+              {
+                { fill }
+                  {
+                    \includegraphics[
+                      width=\l__modeltex_img_w_dim,
+                      height=\l__modeltex_img_h_dim,
+                      keepaspectratio=false
+                    ]{#5}
+                  }
+                { cover }
+                  {
+                    \hbox_set:Nn \l__modeltex_img_box { \includegraphics{#5} }
+                    \dim_set:Nn \l__modeltex_img_nw_dim { \box_wd:N \l__modeltex_img_box }
+                    \dim_set:Nn \l__modeltex_img_nh_dim
+                      { \box_ht:N \l__modeltex_img_box + \box_dp:N \l__modeltex_img_box }
+                    \bool_if:nTF
+                      {
+                        \dim_compare_p:nNn { \l__modeltex_img_nw_dim } > { 0.1pt }
+                        && \dim_compare_p:nNn { \l__modeltex_img_nh_dim } > { 0.1pt }
+                      }
+                      {
+                        \fp_compare:nTF
+                          {
+                            \dim_to_fp:n { \l__modeltex_img_w_dim } * \dim_to_fp:n { \l__modeltex_img_nh_dim }
+                            >=
+                            \dim_to_fp:n { \l__modeltex_img_h_dim } * \dim_to_fp:n { \l__modeltex_img_nw_dim }
+                          }
+                          { \includegraphics[width=\l__modeltex_img_w_dim]{#5} }
+                          { \includegraphics[height=\l__modeltex_img_h_dim]{#5} }
+                      }
+                      {
+                        \includegraphics[
+                          width=\l__modeltex_img_w_dim,
+                          height=\l__modeltex_img_h_dim,
+                          keepaspectratio
+                        ]{#5}
+                      }
+                  }
+              }
+              {
+                \includegraphics[
+                  width=\l__modeltex_img_w_dim,
+                  height=\l__modeltex_img_h_dim,
+                  keepaspectratio
+                ]{#5}
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__modeltex_render_image_dims:nnnnn { VnnVV }
+\cs_new_protected:Npn \__modeltex_draw_image_pathpic:n #1
+  {
+    \path let
+      \p1 = (path~picture~bounding~box.south~west),
+      \p2 = (path~picture~bounding~box.north~east)
+    in
+      \pgfextra{
+        \dim_set:Nn \l__modeltex_img_w_dim { \x2 - \x1 - 2\l__modeltex_img_pad_dim }
+        \dim_set:Nn \l__modeltex_img_h_dim { \y2 - \y1 - 2\l__modeltex_img_pad_dim }
+      }
+      node[
+        inner~sep=0pt,
+        outer~sep=0pt,
+        anchor=\l__modeltex_img_pos_tl,
+        opacity=\l__modeltex_img_opacity_tl
+      ] at (path~picture~bounding~box.\l__modeltex_img_pos_tl)
+      {
+        \__modeltex_render_image_dims:nnnnn
+          { \l__modeltex_img_fit_tl }
+          { \l__modeltex_img_w_dim }
+          { \l__modeltex_img_h_dim }
+          { \l__modeltex_img_opacity_tl }
+          { #1 }
+      };
+  }
+\pgfkeys{
+  /tikz/modeltex~image~fit/.code={ \tl_set:Nn \l__modeltex_img_fit_tl {#1} },
+  /tikz/modeltex~image~pad/.code={ \dim_set:Nn \l__modeltex_img_pad_dim {#1} },
+  /tikz/modeltex~image~pos/.code={ \tl_set:Nn \l__modeltex_img_pos_tl {#1} },
+  /tikz/modeltex~image~opacity/.code={ \tl_set:Nn \l__modeltex_img_opacity_tl {#1} },
+  /tikz/modeltex~image/.style={
+    path~picture={ \__modeltex_draw_image_pathpic:n {#1} }
+  },
+  /modeltex/imagebox/.cd,
+  fit/.code={ \tl_set:Nn \l__modeltex_img_fit_tl {#1} },
+  pad/.code={ \dim_set:Nn \l__modeltex_img_pad_dim {#1} },
+  pos/.code={ \tl_set:Nn \l__modeltex_img_pos_tl {#1} },
+  opacity/.code={ \tl_set:Nn \l__modeltex_img_opacity_tl {#1} },
+}
+\NewDocumentCommand \ModelTeXDrawImageInBox { O{} m m m }
+  {
+    \group_begin:
+      \pgfkeys{/modeltex/imagebox/.cd, #1}
+      \__modeltex_place_coord:en {#2} {modeltex@img@sw}
+      \__modeltex_place_coord:en {#3} {modeltex@img@ne}
+      \path let
+        \p1 = (modeltex@img@sw),
+        \p2 = (modeltex@img@ne)
+      in
+        \pgfextra{
+          \dim_set:Nn \l__modeltex_img_w_dim { \x2 - \x1 - 2\l__modeltex_img_pad_dim }
+          \dim_set:Nn \l__modeltex_img_h_dim { \y2 - \y1 - 2\l__modeltex_img_pad_dim }
+        }
+        node[
+          inner~sep=0pt,
+          outer~sep=0pt,
+          opacity=\l__modeltex_img_opacity_tl
+        ] at ($ (modeltex@img@sw)!0.5!(modeltex@img@ne) $)
+        {
+          \__modeltex_render_image_dims:nnnnn
+            { \l__modeltex_img_fit_tl }
+            { \l__modeltex_img_w_dim }
+            { \l__modeltex_img_h_dim }
+            { \l__modeltex_img_opacity_tl }
+            { #4 }
+        };
+    \group_end:
+  }
+\NewDocumentCommand \ModelTeXDrawActiveImageInBox { m m }
+  {
+    \ModelTeXIfImageTF
+      {
+        \ModelTeXDrawImageInBox[
+          fit=\l__modeltex_img_fit_tl,
+          pad=\l__modeltex_img_pad_dim,
+          pos=\l__modeltex_img_pos_tl,
+          opacity=\l__modeltex_img_opacity_tl
+        ]{#1}{#2}{\l__modeltex_img_file_tl}
+      }
+      {}
+  }
 \ExplSyntaxOff
 %    \end{modeltexmanualcode}
 % \iffalse
