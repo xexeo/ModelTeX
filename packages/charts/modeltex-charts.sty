@@ -1,0 +1,851 @@
+%%
+%% This is file `modeltex-charts.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-charts.dtx  (with options: `package')
+%% This is a generated file from modeltex-charts.dtx (ModelTeX family).
+%% Copyright (C) 2026 Geraldo Xexéo
+%% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-charts}[2026/12/28 v0.1.0 Shared Layer 2 Quantitative and Qualitative Chart Engine over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/28]
+\RequirePackage{xparse}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\definecolor{ch@ink}{HTML}{1B2540}
+\definecolor{ch@muted}{HTML}{64748B}
+\definecolor{ch@grid}{HTML}{E2E8F0}
+\definecolor{ch@band}{HTML}{F1F5F9}
+\definecolor{ch@ref}{HTML}{334155}
+\definecolor{ch@fewm1}{HTML}{5DA5DA}
+\definecolor{ch@fewm2}{HTML}{FAA43A}
+\definecolor{ch@fewm3}{HTML}{60BD68}
+\definecolor{ch@fewm4}{HTML}{F17CB0}
+\definecolor{ch@fewm5}{HTML}{B2912F}
+\definecolor{ch@fewm6}{HTML}{B276B2}
+\definecolor{ch@fewm7}{HTML}{F15854}
+\definecolor{ch@fewm8}{HTML}{4D4D4D}
+\definecolor{ch@fewl1}{HTML}{A6CEE3}
+\definecolor{ch@fewl2}{HTML}{FDBF6F}
+\definecolor{ch@fewl3}{HTML}{B2DF8A}
+\definecolor{ch@fewl4}{HTML}{F4CAE4}
+\definecolor{ch@fewl5}{HTML}{E5D8BD}
+\definecolor{ch@fewl6}{HTML}{DECBE4}
+\definecolor{ch@fewl7}{HTML}{FBB4AE}
+\definecolor{ch@fewl8}{HTML}{BDBDBD}
+\definecolor{ch@fewd1}{HTML}{265DAB}
+\definecolor{ch@fewd2}{HTML}{DF5C24}
+\definecolor{ch@fewd3}{HTML}{059748}
+\definecolor{ch@fewd4}{HTML}{E5126F}
+\definecolor{ch@fewd5}{HTML}{9D722A}
+\definecolor{ch@fewd6}{HTML}{7B3A96}
+\definecolor{ch@fewd7}{HTML}{CB2027}
+\definecolor{ch@fewd8}{HTML}{222222}
+\definecolor{ch@mg1}{gray}{0.15}
+\definecolor{ch@mg2}{gray}{0.42}
+\definecolor{ch@mg3}{gray}{0.62}
+\definecolor{ch@mg4}{gray}{0.28}
+\definecolor{ch@mbg}{gray}{0.92}
+
+\newif\ifch@mono\ch@monofalse
+\newif\ifch@range\ch@rangefalse
+\def\ch@palette{medium}
+\def\ch@title{}\def\ch@scale{1}\def\ch@w{6.4cm}\def\ch@h{3.8cm}
+\def\ch@xmin{0}\def\ch@xmax{5}\def\ch@ymin{0}\def\ch@ymax{100}
+\def\ch@xticks{}\def\ch@yticks{}\def\ch@xlbl{}\def\ch@ylbl{}\def\ch@grid{y}
+
+\pgfkeys{/charts/env/.cd,
+  monochrome/.code={\ch@monotrue},
+  rangeframe/.code={\ch@rangetrue},
+  palette/.store in=\ch@palette,
+  title/.store in=\ch@title,
+  scale/.store in=\ch@scale,
+  width/.store in=\ch@w,
+  height/.store in=\ch@h,
+  xmin/.store in=\ch@xmin,
+  xmax/.store in=\ch@xmax,
+  ymin/.store in=\ch@ymin,
+  ymax/.store in=\ch@ymax,
+  xticks/.store in=\ch@xticks,
+  yticks/.store in=\ch@yticks,
+  xlabel/.store in=\ch@xlbl,
+  ylabel/.store in=\ch@ylbl,
+  grid/.store in=\ch@grid}
+
+\def\ch@seriescolor#1{% #1=1..8 -> sets \ch@scol
+  \ifch@mono
+    \ifcase#1\relax\def\ch@scol{black}\or\def\ch@scol{ch@mg1}\or\def\ch@scol{ch@mg2}\or\def\ch@scol{ch@mg3}\or\def\ch@scol{ch@mg4}\else\def\ch@scol{black}\fi
+  \else
+    \edef\ch@pt{\ch@palette}%
+    \def\ch@pl@lt{light}\def\ch@pl@dk{dark}%
+    \ifx\ch@pt\ch@pl@lt \edef\ch@scol{ch@fewl#1}%
+    \else\ifx\ch@pt\ch@pl@dk \edef\ch@scol{ch@fewd#1}%
+    \else \edef\ch@scol{ch@fewm#1}\fi\fi
+  \fi}
+
+\def\ch@mapx#1{% maps data x #1 -> cm in \ch@mx
+  \pgfmathsetmacro{\ch@mx}{((\the\dimexpr\ch@w\relax)/28.45274)*((\numexpr1\relax*(#1) - (\ch@xmin))/(max(0.0001,(\ch@xmax)-(\ch@xmin))))}}
+
+\ExplSyntaxOn
+\fp_new:N \l__ch_cw_fp
+\fp_new:N \l__ch_ch_fp
+\fp_new:N \l__ch_xmin_fp
+\fp_new:N \l__ch_xmax_fp
+\fp_new:N \l__ch_ymin_fp
+\fp_new:N \l__ch_ymax_fp
+\cs_new_protected:Npn \ch_init_scale:
+  {
+    \fp_set:Nn \l__ch_cw_fp { \dim_to_fp:n {\ch@w} / 28.452743 }
+    \fp_set:Nn \l__ch_ch_fp { \dim_to_fp:n {\ch@h} / 28.452743 }
+    \fp_set:Nn \l__ch_xmin_fp { \ch@xmin }
+    \fp_set:Nn \l__ch_xmax_fp { \ch@xmax }
+    \fp_set:Nn \l__ch_ymin_fp { \ch@ymin }
+    \fp_set:Nn \l__ch_ymax_fp { \ch@ymax }
+  }
+\cs_new:Npn \ch_x_to_cm:n #1
+  { \fp_eval:n { \l__ch_cw_fp * ( (#1) - \l__ch_xmin_fp ) / max(0.0001, \l__ch_xmax_fp - \l__ch_xmin_fp) } }
+\cs_new:Npn \ch_y_to_cm:n #1
+  { \fp_eval:n { \l__ch_ch_fp * ( (#1) - \l__ch_ymin_fp ) / max(0.0001, \l__ch_ymax_fp - \l__ch_ymin_fp) } }
+\cs_new_eq:NN \ch@initscale \ch_init_scale:
+\cs_new_eq:NN \ch@xtocm \ch_x_to_cm:n
+\cs_new_eq:NN \ch@ytocm \ch_y_to_cm:n
+\ExplSyntaxOff
+
+\NewDocumentEnvironment{chart}{O{}}{%
+  \begingroup
+  \ch@monofalse\ch@rangefalse
+  \def\ch@palette{medium}\def\ch@title{}\def\ch@scale{1}%
+  \def\ch@w{6.4cm}\def\ch@h{3.8cm}%
+  \def\ch@xmin{0}\def\ch@xmax{5}\def\ch@ymin{0}\def\ch@ymax{100}%
+  \def\ch@xticks{}\def\ch@yticks{}\def\ch@xlbl{}\def\ch@ylbl{}\def\ch@grid{y}%
+  \pgfqkeys{/charts/env}{#1}%
+  \ch@initscale
+  \begin{tikzpicture}[scale=\ch@scale, transform shape]
+  % Grid & Axes drawn first in background layer order
+  \edef\ch@axc{\ifch@mono black\else ch@ink\fi}%
+  \edef\ch@grc{\ifch@mono ch@mbg\else ch@grid\fi}%
+  \edef\ch@txc{\ifch@mono black\else ch@muted\fi}%
+  \pgfmathsetmacro{\ch@cw}{\ch@w/1cm}%
+  \pgfmathsetmacro{\ch@chh}{\ch@h/1cm}%
+  \ch@draw@axes
+}{%
+  \ifx\ch@title\@empty\else
+    \edef\ch@tbg{\ifch@mono white\else ch@band\fi}%
+    \edef\ch@tbd{\ifch@mono black\else ch@ink!30\fi}%
+    \node[anchor=south, font=\sffamily\bfseries\small,
+      text=\ifch@mono black\else ch@ink\fi, fill=\ch@tbg, draw=\ch@tbd,
+      rounded corners=3pt, inner xsep=8pt, inner ysep=2.5pt]
+      at ([yshift=7pt]current bounding box.north) {\ch@title};
+  \fi
+  \end{tikzpicture}
+  \endgroup}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \ch_draw_axes_aux:
+  {
+    \group_begin:
+      % Y ticks & horizontal gridlines
+      \tl_if_empty:NF \ch@yticks
+        {
+          \exp_args:NNV \seq_set_from_clist:Nn \l_tmpa_seq \ch@yticks
+          \seq_map_inline:Nn \l_tmpa_seq
+            {
+              \seq_set_split:Nnn \l_tmpb_seq { / } { ##1 }
+              \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+              \int_compare:nNnTF { \seq_count:N \l_tmpb_seq } > { 1 }
+                { \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } } }
+                { \tl_set:Nx \l_tmpb_tl { \l_tmpa_tl } }
+              \edef\ch@yval{\ch@ytocm{\l_tmpa_tl}}
+              \use:x { \exp_not:N \ch@one@ytick { \ch@yval } { \exp_not:V \l_tmpb_tl } }
+            }
+        }
+      % X ticks
+      \tl_if_empty:NF \ch@xticks
+        {
+          \exp_args:NNV \seq_set_from_clist:Nn \l_tmpa_seq \ch@xticks
+          \seq_map_inline:Nn \l_tmpa_seq
+            {
+              \seq_set_split:Nnn \l_tmpb_seq { / } { ##1 }
+              \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+              \int_compare:nNnTF { \seq_count:N \l_tmpb_seq } > { 1 }
+                { \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } } }
+                { \tl_set:Nx \l_tmpb_tl { \l_tmpa_tl } }
+              \edef\ch@xval{\ch@xtocm{\l_tmpa_tl}}
+              \use:x { \exp_not:N \ch@one@xtick { \ch@xval } { \exp_not:V \l_tmpb_tl } }
+            }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \ch@draw@ticks \ch_draw_axes_aux:
+\ExplSyntaxOff
+
+\def\ch@one@ytick#1#2{% #1=ycm, #2=lbl
+  \def\ch@g@y{y}\def\ch@g@xy{xy}%
+  \def\ch@gok{0}%
+  \ifx\ch@grid\ch@g@y\def\ch@gok{1}\fi\ifx\ch@grid\ch@g@xy\def\ch@gok{1}\fi
+  \ifnum\ch@gok=1\relax\draw[\ch@grc,line width=0.45pt] (0,#1) -- (\ch@cw,#1);\fi
+  \draw[\ch@axc,line width=0.55pt] (0,#1) -- (-0.09,#1);
+  \node[anchor=east,font=\sffamily\tiny,text=\ch@txc,inner sep=1.5pt] at (-0.11,#1) {#2};}
+
+\def\ch@one@xtick#1#2{% #1=xcm, #2=lbl
+  \def\ch@g@x{x}\def\ch@g@xy{xy}%
+  \def\ch@gok{0}%
+  \ifx\ch@grid\ch@g@x\def\ch@gok{1}\fi\ifx\ch@grid\ch@g@xy\def\ch@gok{1}\fi
+  \ifnum\ch@gok=1\relax\draw[\ch@grc,line width=0.45pt] (#1,0) -- (#1,\ch@chh);\fi
+  \draw[\ch@axc,line width=0.55pt] (#1,0) -- (#1,-0.09);
+  \node[anchor=north,font=\sffamily\tiny,text=\ch@txc,inner sep=1.5pt] at (#1,-0.11) {#2};}
+
+\def\ch@draw@axes{%
+  \ch@draw@ticks
+  \ifch@range
+    \draw[\ch@axc,line width=0.8pt] (0.05*\ch@cw,0) -- (0.95*\ch@cw,0);
+    \draw[\ch@axc,line width=0.8pt] (0,0.05*\ch@chh) -- (0,0.95*\ch@chh);
+  \else
+    \draw[\ch@axc,line width=0.8pt] (0,0) -- (\ch@cw,0);
+    \draw[\ch@axc,line width=0.8pt] (0,0) -- (0,\ch@chh);
+  \fi
+  \ifx\ch@xlbl\@empty\else
+    \node[anchor=north,font=\sffamily\bfseries\tiny,text=\ch@axc] at (0.5*\ch@cw,-0.46) {\ch@xlbl};
+  \fi
+  \ifx\ch@ylbl\@empty\else
+    \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\ch@axc] at (-0.65,0.5*\ch@chh) {\ch@ylbl};
+  \fi}
+\def\ch@snum{1}\def\ch@dlbl{0}\def\ch@bw{0.52cm}\def\ch@boff{0cm}\def\ch@shoriz{0}
+\def\ch@smark{none}\def\ch@smsz{2.2pt}\def\ch@sdash{0}\def\ch@sarea{0}\def\ch@slbl{}
+\pgfkeys{/charts/series/.cd,
+  series/.store in=\ch@snum,
+  direct labels/.code={\def\ch@dlbl{1}},
+  bar width/.store in=\ch@bw,
+  offset/.store in=\ch@boff,
+  horizontal/.code={\def\ch@shoriz{1}},
+  markers/.store in=\ch@smark,
+  marker size/.store in=\ch@smsz,
+  dashed/.code={\def\ch@sdash{1}},
+  area/.code={\def\ch@sarea{1}},
+  label/.store in=\ch@slbl}
+
+\ExplSyntaxOn
+\seq_new:N \l__ch_pairs_seq
+\seq_new:N \l__ch_xy_seq
+\seq_new:N \l__ch_split_tmp_seq
+\tl_new:N \l__ch_x_tl
+\tl_new:N \l__ch_y_tl
+\tl_new:N \l__ch_pts_tl
+\tl_new:N \l__ch_lastx_tl
+\tl_new:N \l__ch_lasty_tl
+
+\cs_new_protected:Npn \ch_parse_pair_items:nN #1#2
+  {
+    \seq_clear:N #2
+    \seq_set_split:Nnn \l__ch_split_tmp_seq { ) } {#1}
+    \seq_map_inline:Nn \l__ch_split_tmp_seq
+      {
+        \tl_if_blank:nF {##1}
+          {
+            \seq_set_split:Nnn \l_tmpb_seq { ( } {##1}
+            \int_compare:nNnTF { \seq_count:N \l_tmpb_seq } > { 1 }
+              { \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq { -1 } } } }
+              { \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:n {##1} } }
+            \tl_if_blank:VF \l_tmpa_tl { \seq_put_right:NV #2 \l_tmpa_tl }
+          }
+      }
+  }
+
+\cs_new_protected:Npn \ch_extract_xy:n #1
+  {
+    \seq_set_split:Nnn \l__ch_xy_seq { , } {#1}
+    \tl_set:Nx \l__ch_x_tl { \tl_trim_spaces:e { \seq_item:Nn \l__ch_xy_seq {1} } }
+    \tl_set:Nx \l__ch_y_tl { \tl_trim_spaces:e { \seq_item:Nn \l__ch_xy_seq {2} } }
+    \tl_replace_all:Nnn \l__ch_x_tl { ( } { }
+    \tl_replace_all:Nnn \l__ch_y_tl { ) } { }
+    \tl_set:Nx \l__ch_x_tl { \tl_trim_spaces:V \l__ch_x_tl }
+    \tl_set:Nx \l__ch_y_tl { \tl_trim_spaces:V \l__ch_y_tl }
+  }
+
+\cs_new_protected:Npn \ch_draw_bar_series:nnn #1#2#3
+  {
+    \group_begin:
+      \def\ch@snum{1}\def\ch@dlbl{0}\def\ch@bw{0.52cm}\def\ch@boff{0cm}\def\ch@shoriz{0}%
+      \pgfqkeys{/charts/series}{#1}
+      \ch@seriescolor{\ch@snum}
+      \fp_set:Nn \l_tmpa_fp { \dim_to_fp:n {\ch@bw} / 28.452743 }
+      \fp_set:Nn \l_tmpb_fp { \dim_to_fp:n {\ch@boff} / 28.452743 }
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \seq_set_split:Nnn \l_tmpb_seq { / } { ##1 }
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+          \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+          \int_compare:nNnTF { \ch@shoriz } = { 1 }
+            {
+              \edef\ch@bx{\ch@ytocm{\l_tmpa_tl}}
+              \edef\ch@by{\ch@xtocm{\l_tmpb_tl}}
+              \edef\ch@bbase{\ch@xtocm{0}}
+            }
+            {
+              \edef\ch@bx{\ch@xtocm{\l_tmpa_tl}}
+              \edef\ch@by{\ch@ytocm{\l_tmpb_tl}}
+              \edef\ch@bbase{\ch@ytocm{0}}
+            }
+          \use:x
+            {
+              \exp_not:N \ch@one@bar
+                { \ch@bx } { \ch@by } { \ch@bbase }
+                { \fp_use:N \l_tmpa_fp } { \fp_use:N \l_tmpb_fp }
+                { \exp_not:V \l_tmpb_tl } { \ch@shoriz }
+            }
+        }
+      \coordinate (#2) at (0,0);
+    \group_end:
+  }
+
+\cs_new_protected:Npn \ch_draw_line_series:nnnn #1#2#3#4
+  % #1=opts, #2=id, #3=coords, #4=isScatter(0|1)
+  {
+    \group_begin:
+      \def\ch@snum{1}\def\ch@smark{none}\def\ch@smsz{2.2pt}\def\ch@sdash{0}\def\ch@sarea{0}\def\ch@slbl{}%
+      \pgfqkeys{/charts/series}{#1}
+      \ch@seriescolor{\ch@snum}
+      \tl_clear:N \l__ch_pts_tl
+      \tl_clear:N \l__ch_lastx_tl
+      \tl_clear:N \l__ch_lasty_tl
+      \ch_parse_pair_items:nN {#3} \l__ch_pairs_seq
+      \seq_map_inline:Nn \l__ch_pairs_seq
+        {
+          \ch_extract_xy:n {##1}
+          \edef\ch@px{\ch@xtocm{\l__ch_x_tl}}
+          \edef\ch@py{\ch@ytocm{\l__ch_y_tl}}
+          \tl_if_empty:NF \l__ch_pts_tl { \tl_put_right:Nn \l__ch_pts_tl { -- } }
+          \tl_put_right:Nx \l__ch_pts_tl { (\ch@px,\ch@py) }
+          \tl_set:Nx \l__ch_lastx_tl { \ch@px }
+          \tl_set:Nx \l__ch_lasty_tl { \ch@py }
+        }
+      \tl_if_empty:NTF \l__ch_pts_tl
+        { \coordinate (#2) at (0,0); }
+        {
+          \ifnum#4=0\relax
+            \use:x { \exp_not:N \ch@emit@polyline { #2 } { \exp_not:V \l__ch_pts_tl } { \exp_not:V \l__ch_lastx_tl } { \exp_not:V \l__ch_lasty_tl } }
+          \fi
+          \def\ch@mk@none{none}
+          \ifx\ch@smark\ch@mk@none\else
+            \seq_map_inline:Nn \l__ch_pairs_seq
+              {
+                \ch_extract_xy:n {##1}
+                \edef\ch@px{\ch@xtocm{\l__ch_x_tl}}
+                \edef\ch@py{\ch@ytocm{\l__ch_y_tl}}
+                \ch@one@marker{\ch@px}{\ch@py}
+              }
+          \fi
+          \coordinate (#2) at (\l__ch_lastx_tl, \l__ch_lasty_tl);
+        }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \ch_split_data_pair:n #1
+  {
+    \ch_extract_xy:n {#1}
+    \edef\ch@px{\ch@xtocm{\l__ch_x_tl}}
+    \edef\ch@py{\ch@ytocm{\l__ch_y_tl}}
+  }
+\cs_new_protected:Npn \ch_split_norm_pair:n #1
+  {
+    \ch_extract_xy:n {#1}
+    \edef\qh@nx{\l__ch_x_tl}
+    \edef\qh@ny{\l__ch_y_tl}
+  }
+\cs_new_eq:NN \ch@draw@bars \ch_draw_bar_series:nnn
+\cs_new_eq:NN \ch@draw@line \ch_draw_line_series:nnnn
+\cs_new_eq:NN \ch@split@datapair \ch_split_data_pair:n
+\cs_new_eq:NN \ch@split@normpair \ch_split_norm_pair:n
+\ExplSyntaxOff
+
+\def\ch@one@marker#1#2{%
+  \def\ch@mk@sq{square}\def\ch@mk@tr{triangle}%
+  \ifx\ch@smark\ch@mk@sq
+    \fill[\ch@scol, draw=white, line width=0.5pt] (#1-0.06,#2-0.06) rectangle (#1+0.06,#2+0.06);
+  \else\ifx\ch@smark\ch@mk@tr
+    \fill[\ch@scol, draw=white, line width=0.5pt] (#1,#2+0.075) -- (#1-0.07,#2-0.055) -- (#1+0.07,#2-0.055) -- cycle;
+  \else
+    \fill[\ch@scol, draw=white, line width=0.5pt] (#1,#2) circle (\ch@smsz);
+  \fi\fi}
+
+\def\ch@emit@polyline#1#2#3#4{% #1=id, #2=pts, #3=lx, #4=ly
+  \ifnum\ch@sarea=1\relax
+    \edef\ch@ab{\ch@ytocm{0}}%
+    \fill[\ch@scol!18] (0,\ch@ab) -- #2 -- (#3,\ch@ab) -- cycle;
+  \fi
+  \edef\ch@dpat{\ifnum\ch@sdash=1 dashed\else solid\fi}%
+  \draw[\ch@scol,\ch@dpat,line width=1.35pt,line join=round] #2;
+  \ifx\ch@slbl\@empty\else
+    \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ch@scol,inner sep=2pt] at (#3+0.08,#4) {\ch@slbl};
+  \fi}
+
+\def\ch@one@bar#1#2#3#4#5#6#7{% #1=cat_cm, #2=val_cm, #3=base_cm, #4=w, #5=off, #6=val, #7=horiz(0|1)
+  \pgfmathsetmacro{\ch@xA}{#1 + #5 - 0.5*#4}%
+  \pgfmathsetmacro{\ch@xB}{#1 + #5 + 0.5*#4}%
+  \ifnum#7=1\relax
+    \fill[\ch@scol] (#3,\ch@xA) rectangle (#2,\ch@xB);
+    \ifch@mono\draw[black,line width=0.55pt] (#3,\ch@xA) rectangle (#2,\ch@xB);\fi
+    \ifnum\ch@dlbl=1\relax
+      \node[anchor=west,font=\sffamily\bfseries\tiny,text=\ifch@mono black\else ch@ink\fi,inner sep=1.5pt]
+        at (#2,{#1+#5}) {#6};
+    \fi
+  \else
+    \fill[\ch@scol] (\ch@xA,#3) rectangle (\ch@xB,#2);
+    \ifch@mono\draw[black,line width=0.55pt] (\ch@xA,#3) rectangle (\ch@xB,#2);\fi
+    \ifnum\ch@dlbl=1\relax
+      \node[anchor=south,font=\sffamily\bfseries\tiny,text=\ifch@mono black\else ch@ink\fi,inner sep=1.5pt]
+        at ({#1+#5},#2) {#6};
+    \fi
+  \fi}
+
+\NewDocumentCommand\ChartBarSeries{O{} m m}{\ch@draw@bars{#1}{#2}{#3}}
+\NewDocumentCommand\ChartLineSeries{O{} m m}{\ch@draw@line{#1}{#2}{#3}{0}}
+\NewDocumentCommand\ChartScatter{O{markers=circle} m m}{\ch@draw@line{markers=circle,#1}{#2}{#3}{1}}
+
+\def\ch@rblbl{}\def\ch@rbcol{ch@band}
+\pgfkeys{/charts/ref/.cd, label/.store in=\ch@rblbl, color/.store in=\ch@rbcol,
+  dashed/.code={\def\ch@sdash{1}}, series/.store in=\ch@snum}
+\NewDocumentCommand\ChartRefBand{O{} m m m}{% [opts]{id}{lo}{hi}
+  \begingroup
+  \def\ch@rblbl{}\def\ch@rbcol{ch@band}%
+  \pgfqkeys{/charts/ref}{#1}%
+  \edef\ch@ya{\ch@ytocm{#3}}\edef\ch@yb{\ch@ytocm{#4}}%
+  \edef\ch@bfc{\ifch@mono ch@mbg\else \ch@rbcol\fi}%
+  \fill[\ch@bfc] (0,\ch@ya) rectangle (\ch@cw,\ch@yb);
+  \ifx\ch@rblbl\@empty\else
+    \node[anchor=north east,font=\sffamily\tiny,text=\ifch@mono black\else ch@muted\fi,inner sep=2pt]
+      at (\ch@cw-0.06,\ch@yb-0.03) {\ch@rblbl};
+  \fi
+  \coordinate (#2) at (0.5*\ch@cw,{0.5*(\ch@ya+\ch@yb)});
+  \endgroup}
+
+\NewDocumentCommand\ChartRefLine{O{} m m}{% [opts]{id}{val}
+  \begingroup
+  \def\ch@rblbl{}\def\ch@rbcol{ch@ref}\def\ch@sdash{1}%
+  \pgfqkeys{/charts/ref}{#1}%
+  \edef\ch@yc{\ch@ytocm{#3}}%
+  \edef\ch@lc{\ifch@mono black\else \ch@rbcol\fi}%
+  \draw[\ch@lc,dashed,line width=0.8pt] (0,\ch@yc) -- (\ch@cw,\ch@yc);
+  \ifx\ch@rblbl\@empty\else
+    \node[anchor=south east,font=\sffamily\bfseries\tiny,text=\ch@lc,inner sep=1.5pt] at (\ch@cw-0.05,\ch@yc) {\ch@rblbl};
+  \fi
+  \coordinate (#2) at (0.5*\ch@cw,\ch@yc);
+  \endgroup}
+
+\NewDocumentCommand\ChartCallout{O{} m m m}{% [opts]{x,y}{(dx_cm,dy_cm)}{text}
+  \begingroup
+  \def\ch@snum{1}\pgfqkeys{/charts/ref}{#1}\ch@seriescolor{\ch@snum}%
+  \ch@split@datapair{#2}%
+  \draw[-{Stealth[length=1.8mm,width=1.4mm]},\ch@scol,line width=0.7pt]
+    (\ch@px,\ch@py) + #3 node[font=\sffamily\bfseries\tiny,text=\ch@scol,fill=white,inner sep=1.5pt] {#4} -- (\ch@px,\ch@py);
+  \endgroup}
+
+\def\ch@blat{(0,0)}\def\ch@blw{5.4cm}\def\ch@blmax{100}\def\ch@blrng{50,75,100}\def\ch@bllbl{Metric}\def\ch@blun{}
+\pgfkeys{/charts/bullet/.cd, at/.store in=\ch@blat, width/.store in=\ch@blw,
+  max/.store in=\ch@blmax, ranges/.store in=\ch@blrng, label/.store in=\ch@bllbl, unit/.store in=\ch@blun}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ch_draw_bullet:nnnn #1#2#3#4
+  {
+    \group_begin:
+      \def\ch@blat{(0,0)}\def\ch@blw{5.4cm}\def\ch@blmax{100}\def\ch@blrng{50,75,100}\def\ch@bllbl{Metric}\def\ch@blun{}%
+      \pgfqkeys{/charts/bullet}{#1}
+      \fp_set:Nn \l_tmpa_fp { \dim_to_fp:n {\ch@blw} / 28.452743 }
+      \exp_args:NNV \seq_set_from_clist:Nn \l_tmpa_seq \ch@blrng
+      \tl_set:Nx \l_tmpa_tl { \seq_item:Nn \l_tmpa_seq {1} }
+      \tl_set:Nx \l_tmpb_tl { \seq_item:Nn \l_tmpa_seq {2} }
+      \tl_set:Nx \l_tmpc_tl { \seq_item:Nn \l_tmpa_seq {3} }
+      \use:x
+        {
+          \exp_not:N \ch@render@bullet
+            { #2 } { #3 } { #4 }
+            { \fp_use:N \l_tmpa_fp }
+            { \exp_not:V \l_tmpa_tl }
+            { \exp_not:V \l_tmpb_tl }
+            { \exp_not:V \l_tmpc_tl }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \ch@draw@bullet \ch_draw_bullet:nnnn
+\ExplSyntaxOff
+
+\def\ch@render@bullet#1#2#3#4#5#6#7{% #1=id,#2=val,#3=target,#4=wcm,#5=r1,#6=r2,#7=r3
+  \pgfmathsetmacro{\ch@xrA}{#4 * (#5)/(#7)}%
+  \pgfmathsetmacro{\ch@xrB}{#4 * (#6)/(#7)}%
+  \pgfmathsetmacro{\ch@xact}{#4 * (#2)/(#7)}%
+  \pgfmathsetmacro{\ch@xtgt}{#4 * (#3)/(#7)}%
+  \ModelTeXBeginShiftedScope{\ch@blat}
+    \fill[black!10] (0,-0.22) rectangle (#4,0.22);
+    \fill[black!22] (0,-0.22) rectangle (\ch@xrB,0.22);
+    \fill[black!36] (0,-0.22) rectangle (\ch@xrA,0.22);
+    \fill[\ifch@mono black\else ch@ink\fi] (0,-0.09) rectangle (\ch@xact,0.09);
+    \draw[\ifch@mono black\else ch@ink\fi,line width=1.4pt] (\ch@xtgt,-0.17) -- (\ch@xtgt,0.17);
+    \foreach \t in {0,0.5,1}{%
+      \pgfmathsetmacro{\ch@tx}{#4*\t}%
+      \pgfmathtruncatemacro{\ch@tv}{(#7)*\t}%
+      \draw[black!60,line width=0.45pt] (\ch@tx,-0.22) -- (\ch@tx,-0.29);
+      \node[anchor=north,font=\sffamily\tiny,text=\ifch@mono black\else ch@muted\fi,inner sep=1pt] at (\ch@tx,-0.29) {\ch@tv\ch@blun};
+    }%
+    \node[anchor=east,font=\sffamily\bfseries\scriptsize,text=\ifch@mono black\else ch@ink\fi] at (-0.12,0) {\ch@bllbl};
+    \coordinate (#1) at (\ch@xact,0);
+  \ModelTeXEndShiftedScope}
+\NewDocumentCommand\BulletChart{O{} m m m}{\ch@draw@bullet{#1}{#2}{#3}{#4}}
+
+\def\ch@spat{(0,0)}\def\ch@spw{2.8cm}\def\ch@sph{0.62cm}\def\ch@spbnd{}\def\ch@splbl{}
+\pgfkeys{/charts/spark/.cd, at/.store in=\ch@spat, width/.store in=\ch@spw,
+  height/.store in=\ch@sph, band/.store in=\ch@spbnd, label/.store in=\ch@splbl}
+\ExplSyntaxOn
+\fp_new:N \l__ch_min_fp
+\fp_new:N \l__ch_max_fp
+\fp_new:N \l__ch_cur_fp
+\int_new:N \l__ch_n_int
+\cs_new_protected:Npn \ch_draw_sparkline:nnn #1#2#3
+  {
+    \group_begin:
+      \def\ch@spat{(0,0)}\def\ch@spw{2.8cm}\def\ch@sph{0.62cm}\def\ch@spbnd{}\def\ch@splbl{}%
+      \pgfqkeys{/charts/spark}{#1}
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \int_set:Nn \l__ch_n_int { \seq_count:N \l_tmpa_seq }
+      \fp_set:Nn \l__ch_min_fp { 1e9 }
+      \fp_set:Nn \l__ch_max_fp { -1e9 }
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \fp_set:Nn \l__ch_cur_fp { ##1 }
+          \fp_compare:nNnT { \l__ch_cur_fp } < { \l__ch_min_fp } { \fp_set:Nn \l__ch_min_fp { \l__ch_cur_fp } }
+          \fp_compare:nNnT { \l__ch_cur_fp } > { \l__ch_max_fp } { \fp_set:Nn \l__ch_max_fp { \l__ch_cur_fp } }
+        }
+      \fp_set:Nn \l_tmpa_fp { \dim_to_fp:n {\ch@spw} / 28.452743 }
+      \fp_set:Nn \l_tmpb_fp { \dim_to_fp:n {\ch@sph} / 28.452743 }
+      \tl_clear:N \l__ch_pts_tl
+      \int_zero:N \l_tmpa_int
+      \seq_map_inline:Nn \l_tmpa_seq
+        {
+          \int_incr:N \l_tmpa_int
+          \fp_set:Nn \l_tmpc_fp { \l_tmpa_fp * (\l_tmpa_int - 1) / max(1, \l__ch_n_int - 1) }
+          \fp_set:Nn \l_tmpd_fp { \l_tmpb_fp * (##1 - \l__ch_min_fp) / max(0.0001, \l__ch_max_fp - \l__ch_min_fp) }
+          \tl_if_empty:NF \l__ch_pts_tl { \tl_put_right:Nn \l__ch_pts_tl { -- } }
+          \tl_put_right:Nx \l__ch_pts_tl { (\fp_use:N \l_tmpc_fp, \fp_use:N \l_tmpd_fp) }
+          \tl_set:Nx \l__ch_lastx_tl { \fp_use:N \l_tmpc_fp }
+          \tl_set:Nx \l__ch_lasty_tl { \fp_use:N \l_tmpd_fp }
+          \tl_set:Nx \l_tmpa_tl { ##1 }
+        }
+      \use:x
+        {
+          \exp_not:N \ch@render@spark
+            { #2 }
+            { \fp_use:N \l_tmpa_fp }
+            { \fp_use:N \l_tmpb_fp }
+            { \exp_not:V \l__ch_pts_tl }
+            { \exp_not:V \l__ch_lastx_tl }
+            { \exp_not:V \l__ch_lasty_tl }
+            { \exp_not:V \l_tmpa_tl }
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \ch@draw@spark \ch_draw_sparkline:nnn
+\ExplSyntaxOff
+
+\def\ch@render@spark#1#2#3#4#5#6#7{% #1=id,#2=w,#3=h,#4=pts,#5=lx,#6=ly,#7=lastval
+  \ModelTeXBeginShiftedScope{\ch@spat}
+    \ifx\ch@spbnd\@empty\else
+      \fill[\ifch@mono black!8\else ch@band\fi] (0,0.22*#3) rectangle (#2,0.72*#3);
+    \fi
+    \draw[\ifch@mono black\else ch@ink\fi,line width=0.9pt,line join=round] #4;
+    \fill[\ifch@mono black\else ch@fewd7\fi] (#5,#6) circle (1.6pt);
+    \ifx\ch@splbl\@empty\else
+      \node[anchor=east,font=\sffamily\bfseries\scriptsize,text=\ifch@mono black\else ch@ink\fi] at (-0.10,0.5*#3) {\ch@splbl};
+    \fi
+    \node[anchor=west,font=\sffamily\bfseries\scriptsize,text=\ifch@mono black\else ch@fewd7\fi] at (#2+0.08,0.5*#3) {#7};
+    \coordinate (#1) at (#5,#6);
+  \ModelTeXEndShiftedScope}
+\NewDocumentCommand\Sparkline{O{} m m}{\ch@draw@spark{#1}{#2}{#3}}
+\newif\ifqh@mono\qh@monofalse
+\def\qh@title{}\def\qh@w{5.8cm}\def\qh@h{3.6cm}\def\qh@scale{1}
+\pgfkeys{/charts/qual/.cd,
+  monochrome/.code={\qh@monotrue},
+  title/.store in=\qh@title,
+  width/.store in=\qh@w,
+  height/.store in=\qh@h,
+  scale/.store in=\qh@scale}
+
+\NewDocumentEnvironment{qualchart}{O{}}{%
+  \begingroup
+  \qh@monofalse\def\qh@title{}\def\qh@w{5.8cm}\def\qh@h{3.6cm}\def\qh@scale{1}%
+  \pgfqkeys{/charts/qual}{#1}%
+  \ifqh@mono\ch@monotrue\fi
+  \pgfmathsetmacro{\qh@cw}{\qh@w/1cm}%
+  \pgfmathsetmacro{\qh@chh}{\qh@h/1cm}%
+  \begin{tikzpicture}[scale=\qh@scale, transform shape]
+    \fill[white] (0,0) rectangle (\qh@cw,\qh@chh);
+}{%
+  \ifx\qh@title\@empty\else
+    \edef\qh@tbg{\ifch@mono white\else ch@band\fi}%
+    \edef\qh@tbd{\ifch@mono black\else ch@ink!30\fi}%
+    \node[anchor=south, font=\sffamily\bfseries\small,
+      text=\ifch@mono black\else ch@ink\fi, fill=\qh@tbg, draw=\qh@tbd,
+      rounded corners=3pt, inner xsep=8pt, inner ysep=2.5pt]
+      at ([yshift=7pt]current bounding box.north) {\qh@title};
+  \fi
+  \end{tikzpicture}
+  \endgroup}
+
+\def\qh@xticks{}\def\qh@ylmarks{}
+\pgfkeys{/charts/qaxis/.cd, ticks/.store in=\qh@xticks, landmarks/.store in=\qh@ylmarks}
+
+\NewDocumentCommand\QAxisX{O{} m}{%
+  \begingroup
+  \def\qh@xticks{}\pgfqkeys{/charts/qaxis}{#1}%
+  \edef\qh@ac{\ifch@mono black\else ch@ink\fi}%
+  \draw[-{Stealth[length=2mm,width=1.4mm]},\qh@ac,line width=0.85pt] (0,0) -- (\qh@cw,0);
+  \node[anchor=north,font=\sffamily\bfseries\tiny,text=\qh@ac] at (0.5*\qh@cw,-0.32) {#2};
+  \ifx\qh@xticks\@empty\else\ch@draw@qxticks\fi
+  \endgroup}
+
+\NewDocumentCommand\QAxisY{O{} m}{%
+  \begingroup
+  \def\qh@ylmarks{}\pgfqkeys{/charts/qaxis}{#1}%
+  \edef\qh@ac{\ifch@mono black\else ch@ink\fi}%
+  \draw[-{Stealth[length=2mm,width=1.4mm]},\qh@ac,line width=0.85pt] (0,0) -- (0,\qh@chh);
+  \node[anchor=south,rotate=90,font=\sffamily\bfseries\tiny,text=\qh@ac] at (-0.42,0.5*\qh@chh) {#2};
+  \ifx\qh@ylmarks\@empty\else\ch@draw@qylmarks\fi
+  \endgroup}
+
+\ExplSyntaxOn
+\cs_new_protected:Npn \ch_draw_qxticks:
+  {
+    \exp_args:NNV \seq_set_from_clist:Nn \l_tmpa_seq \qh@xticks
+    \seq_map_inline:Nn \l_tmpa_seq
+      {
+        \seq_set_split:Nnn \l_tmpb_seq { / } { ##1 }
+        \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+        \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+        \use:x { \exp_not:N \ch@one@qxtick { \exp_not:V \l_tmpa_tl } { \exp_not:V \l_tmpb_tl } }
+      }
+  }
+\cs_new_protected:Npn \ch_draw_qylmarks:
+  {
+    \exp_args:NNV \seq_set_from_clist:Nn \l_tmpa_seq \qh@ylmarks
+    \seq_map_inline:Nn \l_tmpa_seq
+      {
+        \seq_set_split:Nnn \l_tmpb_seq { / } { ##1 }
+        \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+        \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+        \use:x { \exp_not:N \ch@one@qylmark { \exp_not:V \l_tmpa_tl } { \exp_not:V \l_tmpb_tl } }
+      }
+  }
+\cs_new_eq:NN \ch@draw@qxticks \ch_draw_qxticks:
+\cs_new_eq:NN \ch@draw@qylmarks \ch_draw_qylmarks:
+\ExplSyntaxOff
+
+\def\ch@one@qxtick#1#2{\draw[\qh@ac,line width=0.5pt] (#1*\qh@cw,0) -- (#1*\qh@cw,-0.08); \node[anchor=north,font=\sffamily\tiny,text=\qh@ac,inner sep=1pt] at (#1*\qh@cw,-0.09) {#2};}
+\def\ch@one@qylmark#1#2{\draw[\ifch@mono black!30\else ch@grid\fi,dotted,line width=0.55pt] (0,#1*\qh@chh) -- (\qh@cw,#1*\qh@chh); \node[anchor=east,font=\sffamily\tiny,text=\qh@ac,inner sep=1.5pt] at (-0.08,#1*\qh@chh) {#2};}
+
+\def\qh@zxA{0.3}\def\qh@zxB{0.6}\def\qh@zyA{0}\def\qh@zyB{1}\def\qh@zcol{ch@band}\def\qh@zlbl{}
+\def\qh@ty{0.8}\def\qh@tx{}\def\qh@tcol{ch@fewd7}
+\def\qh@gx{0.8}\def\qh@gyA{0.2}\def\qh@gyB{0.8}\def\qh@glbl{}
+\def\qh@cat{(0.5,0.5)}\def\qh@clbl{}\def\qh@cpos{above right}\def\qh@sx{0.5}\def\qh@slbl{}
+\pgfkeys{/charts/qann/.cd,
+  x0/.store in=\qh@zxA, x1/.store in=\qh@zxB, y0/.store in=\qh@zyA, y1/.store in=\qh@zyB,
+  color/.store in=\qh@zcol, label/.store in=\qh@zlbl,
+  y/.store in=\qh@ty, x/.store in=\qh@tx,
+  at/.store in=\qh@cat, pos/.store in=\qh@cpos}
+
+\NewDocumentCommand\QZone{O{} m}{%
+  \begingroup
+  \def\qh@zxA{0.3}\def\qh@zxB{0.6}\def\qh@zyA{0}\def\qh@zyB{1}\def\qh@zcol{ch@band}\def\qh@zlbl{}%
+  \pgfqkeys{/charts/qann}{#1}%
+  \edef\qh@zf{\ifch@mono ch@mbg\else \qh@zcol\fi}%
+  \fill[\qh@zf] (\qh@zxA*\qh@cw,\qh@zyA*\qh@chh) rectangle (\qh@zxB*\qh@cw,\qh@zyB*\qh@chh);
+  \ifx\qh@zlbl\@empty\else
+    \node[anchor=north,font=\sffamily\tiny,text=\ifch@mono black\else ch@muted\fi,inner sep=1.5pt]
+      at ({0.5*(\qh@zxA+\qh@zxB)*\qh@cw},\qh@zyB*\qh@chh-0.05) {\qh@zlbl};
+  \fi
+  \coordinate (#2) at ({0.5*(\qh@zxA+\qh@zxB)*\qh@cw},{0.5*(\qh@zyA+\qh@zyB)*\qh@chh});
+  \endgroup}
+
+\NewDocumentCommand\QThreshold{O{} m}{%
+  \begingroup
+  \def\qh@ty{0.8}\def\qh@tx{}\def\qh@zcol{ch@fewd7}\def\qh@zlbl{}%
+  \pgfqkeys{/charts/qann}{#1}%
+  \edef\qh@tc{\ifch@mono black\else \qh@zcol\fi}%
+  \ifx\qh@tx\@empty
+    \draw[\qh@tc,dashed,line width=0.8pt] (0,\qh@ty*\qh@chh) -- (\qh@cw,\qh@ty*\qh@chh);
+    \ifx\qh@zlbl\@empty\else
+      \node[anchor=south east,font=\sffamily\bfseries\tiny,text=\qh@tc,inner sep=1.5pt] at (\qh@cw-0.04,\qh@ty*\qh@chh) {\qh@zlbl};
+    \fi
+    \coordinate (#2) at (0.5*\qh@cw,\qh@ty*\qh@chh);
+  \else
+    \draw[\qh@tc,dashed,line width=0.8pt] (\qh@tx*\qh@cw,0) -- (\qh@tx*\qh@cw,\qh@chh);
+    \coordinate (#2) at (\qh@tx*\qh@cw,0.5*\qh@chh);
+  \fi
+  \endgroup}
+
+\NewDocumentCommand\QGap{O{} m}{%
+  \begingroup
+  \def\qh@tx{0.85}\def\qh@zyA{0.25}\def\qh@zyB{0.80}\def\qh@zlbl{Gap}\def\qh@zcol{ch@fewd2}%
+  \pgfqkeys{/charts/qann}{#1}%
+  \edef\qh@gc{\ifch@mono black\else \qh@zcol\fi}%
+  \draw[{Stealth[length=1.7mm,width=1.3mm]}-{Stealth[length=1.7mm,width=1.3mm]},\qh@gc,line width=0.85pt]
+    (\qh@tx*\qh@cw,\qh@zyA*\qh@chh) -- (\qh@tx*\qh@cw,\qh@zyB*\qh@chh);
+  \ifx\qh@zlbl\@empty\else
+    \node[anchor=west,font=\sffamily\bfseries\tiny,text=\qh@gc,fill=white,inner sep=1.2pt]
+      at (\qh@tx*\qh@cw+0.05,{0.5*(\qh@zyA+\qh@zyB)*\qh@chh}) {\qh@zlbl};
+  \fi
+  \coordinate (#2) at (\qh@tx*\qh@cw,{0.5*(\qh@zyA+\qh@zyB)*\qh@chh});
+  \endgroup}
+
+\NewDocumentCommand\QCrossing{O{} m}{%
+  \begingroup
+  \def\qh@cat{(0.5,0.5)}\def\qh@zlbl{}\def\qh@cpos{above right}\def\qh@zcol{ch@fewd7}%
+  \pgfqkeys{/charts/qann}{#1}%
+  \edef\qh@cc{\ifch@mono black\else \qh@zcol\fi}%
+  \expandafter\ch@split@normpair\expandafter{\qh@cat}%
+  \coordinate (#2) at (\qh@nx*\qh@cw,\qh@ny*\qh@chh);
+  \fill[\qh@cc,draw=white,line width=0.6pt] (#2) circle (2.5pt);
+  \ifx\qh@zlbl\@empty\else
+    \node[\qh@cpos=2pt of #2,font=\sffamily\bfseries\tiny,text=\qh@cc,fill=white,inner sep=1pt] {\qh@zlbl};
+  \fi
+  \endgroup}
+
+\NewDocumentCommand\QShift{O{} m}{%
+  \begingroup
+  \def\qh@tx{0.5}\def\qh@zlbl{Shift}\def\qh@zcol{ch@fewd6}%
+  \pgfqkeys{/charts/qann}{#1}%
+  \edef\qh@sc{\ifch@mono black\else \qh@zcol\fi}%
+  \draw[\qh@sc,dashdotted,line width=0.8pt] (\qh@tx*\qh@cw,0) -- (\qh@tx*\qh@cw,\qh@chh);
+  \ifx\qh@zlbl\@empty\else
+    \node[anchor=south,fill=\qh@sc,text=white,font=\sffamily\bfseries\tiny,rounded corners=1.2pt,inner xsep=2.5pt,inner ysep=0.8pt]
+      at (\qh@tx*\qh@cw,\qh@chh+0.02) {\qh@zlbl};
+  \fi
+  \coordinate (#2) at (\qh@tx*\qh@cw,0.5*\qh@chh);
+  \endgroup}
+
+\def\qh@cxA{0.06}\def\qh@cxB{0.94}\def\qh@cyA{0.10}\def\qh@cyB{0.86}
+\def\qh@csnum{1}\def\qh@cdash{0}\def\qh@clbl{}\def\qh@cpts{}\def\qh@clpos{1.0}
+\pgfkeys{/charts/qcurve/.cd,
+  x0/.store in=\qh@cxA, x1/.store in=\qh@cxB, y0/.store in=\qh@cyA, y1/.store in=\qh@cyB,
+  series/.store in=\qh@csnum, dashed/.code={\def\qh@cdash{1}},
+  label/.store in=\qh@clbl, points/.store in=\qh@cpts,
+  label pos/.store in=\qh@clpos}
+
+\ExplSyntaxOn
+\fp_new:N \l__qh_u_fp
+\fp_new:N \l__qh_y_fp
+\fp_new:N \l__qh_px_fp
+\fp_new:N \l__qh_py_fp
+\int_new:N \l__qh_lbl_idx_int
+\int_new:N \l__qh_pts_cnt_int
+\tl_new:N \l__qh_path_tl
+\tl_new:N \l__qh_lx_tl
+\tl_new:N \l__qh_ly_tl
+\tl_new:N \l__qh_endx_tl
+\tl_new:N \l__qh_endy_tl
+
+\cs_new:Npn \ch_eval_archetype:nn #1#2
+  % #1=archetype name, #2=u in [0,1] -> fp value in [0,1]
+  {
+    \str_case:nnF {#1}
+      {
+        {linear}             { #2 }
+        {exp-growth}         { (exp(3.2*(#2))-1)/(exp(3.2)-1) }
+        {exp-decay}          { 1 - (1 - exp(-3.5*(#2)))/(1 - exp(-3.5)) }
+        {goal-seeking}       { (1 - exp(-4.2*(#2)))/(1 - exp(-4.2)) }
+        {s-curve}            { (1/(1+exp(-9*((#2)-0.5))) - 1/(1+exp(4.5))) / (1/(1+exp(-4.5)) - 1/(1+exp(4.5))) }
+        {bathtub}            { 0.14 + 0.80*exp(-14*(#2)) + 0.80*exp(-14*(1-(#2))) }
+        {bell}               { exp(-18*((#2)-0.5)*((#2)-0.5)) }
+        {hockey-stick}       { ((#2) < 0.65) ? (0.08*(#2)/0.65) : (0.08 + 0.92*(((#2)-0.65)/0.35)^2) }
+        {overshoot-collapse} { min(1.0, 2.7*sin(3.14159*(#2))*exp(-1.8*(#2))) }
+        {oscillation}        { 0.5 + 0.38*sin(4*3.14159*(#2)) }
+        {damped}             { 0.5 + 0.45*exp(-3.0*(#2))*cos(5*3.14159*(#2)) }
+        {step}               { ((#2) < 0.45) ? 0.15 : 0.85 }
+        {j-curve}            { 0.32 - 0.52*sin(3.14159*(#2))*((1-(#2))^1.4) + 0.68*((#2)^2) }
+        {spikes}             { 0.12 + 0.78*(exp(-160*((#2)-0.25)^2) + exp(-160*((#2)-0.62)^2) + 0.7*exp(-160*((#2)-0.85)^2)) }
+      }
+      { #2 }
+  }
+
+\cs_new_protected:Npn \ch_draw_qcurve:nnn #1#2#3
+  {
+    \group_begin:
+      \def\qh@cxA{0.06}\def\qh@cxB{0.94}\def\qh@cyA{0.10}\def\qh@cyB{0.86}%
+      \def\qh@csnum{1}\def\qh@cdash{0}\def\qh@clbl{}\def\qh@cpts{}\def\qh@clpos{1.0}%
+      \pgfqkeys{/charts/qcurve}{#1}
+      \def\ch@palette{dark}
+      \ch@seriescolor{\qh@csnum}
+      \tl_clear:N \l__qh_path_tl
+      \tl_clear:N \l__qh_lx_tl
+      \tl_clear:N \l__qh_ly_tl
+      \str_if_eq:nnTF {#3} {waypoints}
+        {
+          \exp_args:NV \ch_parse_pair_items:nN \qh@cpts \l__ch_pairs_seq
+          \seq_if_empty:NT \l__ch_pairs_seq
+            {
+              \PackageWarning{modeltex-charts}{QCurve~waypoints~requires~points={...};~using~default~line}
+              \ch_parse_pair_items:nN {(0.06,0.20),(0.94,0.86)} \l__ch_pairs_seq
+            }
+          \int_set:Nn \l__qh_pts_cnt_int { \seq_count:N \l__ch_pairs_seq }
+          \int_set:Nn \l__qh_lbl_idx_int { \fp_to_int:n { max(1, min(\l__qh_pts_cnt_int, round(\qh@clpos * \l__qh_pts_cnt_int))) } }
+          \int_zero:N \l_tmpa_int
+          \seq_map_inline:Nn \l__ch_pairs_seq
+            {
+              \int_incr:N \l_tmpa_int
+              \ch_extract_xy:n {##1}
+              \fp_set:Nn \l__qh_px_fp { (\l__ch_x_tl) * \qh@cw }
+              \fp_set:Nn \l__qh_py_fp { (\l__ch_y_tl) * \qh@chh }
+              \tl_if_empty:NF \l__qh_path_tl { \tl_put_right:Nn \l__qh_path_tl { -- } }
+              \tl_put_right:Nx \l__qh_path_tl { (\fp_use:N \l__qh_px_fp, \fp_use:N \l__qh_py_fp) }
+              \tl_set:Nx \l__qh_endx_tl { \fp_use:N \l__qh_px_fp }
+              \tl_set:Nx \l__qh_endy_tl { \fp_use:N \l__qh_py_fp }
+              \int_compare:nNnT { \l_tmpa_int } = { \l__qh_lbl_idx_int }
+                {
+                  \tl_set:Nx \l__qh_lx_tl { \fp_use:N \l__qh_px_fp }
+                  \tl_set:Nx \l__qh_ly_tl { \fp_use:N \l__qh_py_fp }
+                }
+            }
+        }
+        {
+          \int_set:Nn \l__qh_lbl_idx_int { \fp_to_int:n { max(0, min(32, round(\qh@clpos * 32))) } }
+          \int_step_inline:nnn {0} {32}
+            {
+              \fp_set:Nn \l__qh_u_fp { ##1 / 32 }
+              \fp_set:Nn \l__qh_y_fp { \ch_eval_archetype:nn {#3} { \l__qh_u_fp } }
+              \fp_set:Nn \l__qh_px_fp { (\qh@cxA + \l__qh_u_fp * (\qh@cxB - \qh@cxA)) * \qh@cw }
+              \fp_set:Nn \l__qh_py_fp { (\qh@cyA + \l__qh_y_fp * (\qh@cyB - \qh@cyA)) * \qh@chh }
+              \tl_if_empty:NF \l__qh_path_tl { \tl_put_right:Nn \l__qh_path_tl { -- } }
+              \tl_put_right:Nx \l__qh_path_tl { (\fp_use:N \l__qh_px_fp, \fp_use:N \l__qh_py_fp) }
+              \tl_set:Nx \l__qh_endx_tl { \fp_use:N \l__qh_px_fp }
+              \tl_set:Nx \l__qh_endy_tl { \fp_use:N \l__qh_py_fp }
+              \int_compare:nNnT { ##1 } = { \l__qh_lbl_idx_int }
+                {
+                  \tl_set:Nx \l__qh_lx_tl { \fp_use:N \l__qh_px_fp }
+                  \tl_set:Nx \l__qh_ly_tl { \fp_use:N \l__qh_py_fp }
+                }
+            }
+        }
+      \use:x { \exp_not:N \ch@emit@qcurve { #2 } { \exp_not:V \l__qh_path_tl } { \exp_not:V \l__qh_lx_tl } { \exp_not:V \l__qh_ly_tl } { \exp_not:V \l__qh_endx_tl } { \exp_not:V \l__qh_endy_tl } }
+    \group_end:
+  }
+\cs_new_eq:NN \ch@draw@qcurve \ch_draw_qcurve:nnn
+\ExplSyntaxOff
+
+\def\ch@emit@qcurve#1#2#3#4#5#6{% #1=id,#2=path,#3=lx,#4=ly,#5=endx,#6=endy
+  \edef\qh@dpat{\ifnum\qh@cdash=1 dashed\else solid\fi}%
+  \draw[\ch@scol,\qh@dpat,line width=1.45pt,line join=round] #2;
+  \ifx\qh@clbl\@empty\else
+    \pgfmathsetmacro{\ch@useanc}{\qh@clpos>0.85 ? 1 : 0}%
+    \ifnum\ch@useanc=1\relax
+      \node[anchor=east,font=\sffamily\bfseries\tiny,text=\ch@scol,fill=white,fill opacity=0.88,text opacity=1,inner sep=1.2pt]
+        at (#3,#4+0.15) {\qh@clbl};
+    \else
+      \node[anchor=south,font=\sffamily\bfseries\tiny,text=\ch@scol,fill=white,fill opacity=0.88,text opacity=1,inner sep=1.2pt]
+        at (#3,#4+0.12) {\qh@clbl};
+    \fi
+  \fi
+  \coordinate (#1) at (#5,#6);}
+
+\NewDocumentCommand\QCurve{O{} m m}{\ch@draw@qcurve{#1}{#2}{#3}}
+\endinput
+%%
+%% End of file `modeltex-charts.sty'.
