@@ -7,6 +7,7 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{multicol}
 \usepackage{hyperref}
 
 % Load Layer 1 (base + doc style), Layer 2 (palette, polar), and Layer 3 examples
@@ -30,15 +31,15 @@
   series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} UNIFIED GUIDE},
   right top={127 PACKAGES \textperiodcentered{} 3 LAYERS},
   right sub={OMG DD 1.1 \textperiodcentered{} pdfLaTeX \& LuaLaTeX},
-  version={v1.1.0},
+  version={v1.2.0},
   standard={OMG DD 1.1},
   license={LPPL 1.3c},
   date={December 2026},
   logo={./logo.png},
-  showcase title={LIVE ARCHITECTURE SHOWCASE \textperiodcentered{} THREE-LAYER MODELTEX SUITE},
-  showcase pkg={\textbackslash usepackage\{modeltex-base,modeltex-palette,modeltex-polar\}},
-  showcase caption={Compiled natively with modeltex-base, modeltex-palette, modeltex-polar, modeltex-sd, modeltex-hierarchy, and modeltex-sankey.},
-  showcase tag={127 Domain Packages}
+  showcase title={THREE-LAYER MODELTEX ARCHITECTURE},
+  showcase pkg={\textbackslash usepackage\{modeltex-base,modeltex-palette\}},
+  showcase caption={Compiled natively with ModelTeX Layer 1, 2, and 3 packages.},
+  showcase tag={127 Packages}
 }
 
 \begin{document}
@@ -68,7 +69,7 @@
 % ==========================================================================
 \section{What Is ModelTeX, What Is It Used For, and Why It Is Different}
 % ==========================================================================
-\textbf{ModelTeX} is an open-source (\texttt{LPPL 1.3c}) suite of 126 semantic
+\textbf{ModelTeX} is an open-source (\texttt{LPPL 1.3c}) suite of 127 semantic
 LaTeX/TikZ diagramming packages built over a single OMG Diagram Definition
 (DD~1.1) core (\texttt{modeltex-base}). Rather than asking authors to draw
 boxes, arrows, and coordinates by hand in raw TikZ or export bitmaps from
@@ -76,7 +77,7 @@ external GUI editors, ModelTeX lets authors declare domain models directly in
 LaTeX source code alongside the prose of papers, theses, books, and slides.
 
 \subsection{What ModelTeX Is Used For}
-ModelTeX supports reproducible technical communication across six broad areas:
+ModelTeX supports reproducible technical communication across four broad domains:
 \begin{itemize}
   \item \textbf{Software \& Systems Engineering:} UML~2.5.1, SysML~v1/v2, C4,
     AADL, UAF, ArchiMate~3.2, STPA/STAMP safety control structures, Fault Trees,
@@ -105,7 +106,7 @@ architectural differences that distinguish ModelTeX.
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}p{3.4cm}p{5.5cm}p{5.8cm}@{}}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}p{5.9cm} @{}}
 \toprule
 \textbf{Dimension} & \textbf{Conventional TikZ Packages} & \textbf{ModelTeX Family} \\
 \midrule
@@ -117,7 +118,7 @@ architectural differences that distinguish ModelTeX.
   One semantic declaration renders across multiple normative profiles without duplicating model logic. \\
 \textbf{Cross-Diagram Theming} &
   Each package hardcodes its own colors; mixing UML, Sankey, and Charts in one book looks inconsistent. &
-  Shared \texttt{modeltex-base} + \texttt{modeltex-palette} contract unifies palettes, tones, and strict \texttt{[monochrome]} across all 126 packages. \\
+  Shared \texttt{modeltex-base} + \texttt{modeltex-palette} contract unifies palettes, tones, and strict \texttt{[monochrome]} across all 127 packages. \\
 \textbf{Scope Isolation} &
   Global \texttt{\textbackslash tikzset} rules frequently leak into unrelated figures in the same document. &
   Every diagram is strictly scoped; plain \texttt{tikzpicture} environments remain completely unaffected. \\
@@ -130,47 +131,97 @@ architectural differences that distinguish ModelTeX.
 \label{tab:comparison}
 \end{table}
 
+\clearpage
 % ==========================================================================
-\section{Architecture Overview: The Three-Layer ModelTeX Family}
+\section{Quick Start and Installation}
 % ==========================================================================
-ModelTeX organizes 126 LaTeX/TikZ diagramming packages into three clean layers.
-This separation keeps every modeling language semantically independent while
-sharing core geometry, validation, orthogonal routing, monochrome printing, and
-publication-wide color palettes.
+Every ModelTeX package is a self-contained \texttt{.sty} file extracted from a
+single literate \texttt{.dtx} source and requires only standard TeX~Live or
+MiKTeX packages (\texttt{tikz}, \texttt{pgfkeys}, \texttt{xcolor}).
+
+\subsection{Minimal Working Document}
+Load \texttt{modeltex-base} (loaded automatically by any Layer~2 or Layer~3
+package), optionally choose a publication-wide palette with
+\texttt{modeltex-palette}, and write semantic diagrams directly inside any
+\texttt{article}, \texttt{book}, \texttt{report}, or \texttt{beamer} document:
+
+\begin{mtxcode}
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-palette}
+\usepackage{modeltex-sd}
+
+\ModelTeXSetPalette[tone=pastel]{okabe-ito}   % shared palette for all figures
+
+\begin{document}
+\begin{sdcld}[notation=vensim]
+  \SDVariable[at={(0,0)}]{work}{Work Pressure}
+  \SDVariable[at={(4.8,0)}]{err}{Error Rate}
+  \SDCausal[polarity=+, bend=24]{work}{err}
+  \SDCausal[polarity=+, bend=24]{err}{work}
+  \SDLoop[at={(2.4,0)}]{r1}{R}
+\end{sdcld}
+\end{document}
+\end{mtxcode}
+
+\subsection{Installing Locally or Using in Overleaf}
+\begin{itemize}
+  \item \textbf{Local TeX tree (\texttt{texmf}) or \texttt{TEXINPUTS}:} Clone
+    \url{https://github.com/xexeo/ModelTeX} and point \texttt{TEXINPUTS} to
+    \texttt{packages/base//} plus any needed package folder, or copy the
+    extracted \texttt{.sty} files into your local \texttt{texmf/tex/latex/modeltex/}
+    directory.
+  \item \textbf{Overleaf:} Upload \texttt{modeltex-base.sty} (and any desired
+    \texttt{modeltex-\meta{pkg}.sty} files) into the root of your Overleaf
+    project. Both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} compilers work out of
+    the box with zero shell-escape or external binaries.
+\end{itemize}
+
+% ==========================================================================
+\section{Architecture Overview: OMG DD 1.1 Pipeline and Three Layers}
+% ==========================================================================
+ModelTeX organizes 127 packages into three strict layers. Instead of mixing
+domain logic with low-level TikZ coordinates, every diagram flows cleanly
+through the OMG Diagram Definition (DD~1.1) pipeline shown below:
 
 \begin{center}
+\resizebox{0.96\linewidth}{!}{%
 \begin{tikzpicture}[
-  layer/.style={draw=mtxStroke1,fill=mtxFill1,rounded corners=6pt,
-    minimum width=12.6cm,minimum height=1.25cm,align=center,font=\sffamily\small},
-  l2/.style={layer,draw=mtxStroke2,fill=mtxFill2},
-  l3/.style={layer,draw=mtxStroke3,fill=mtxFill3},
-  arr/.style={-{Stealth[length=2.5mm]},thick,draw=black!65}
+  box/.style={draw=mtxStroke1,fill=mtxFill1,rounded corners=5pt,
+    minimum width=3.1cm,minimum height=1.35cm,align=center,font=\sffamily\footnotesize},
+  b2/.style={box,draw=mtxStroke2,fill=mtxFill2},
+  b3/.style={box,draw=mtxStroke3,fill=mtxFill3},
+  b4/.style={box,draw=mtxNavy,fill=mtxNavy!8},
+  arr/.style={-{Stealth[length=2.4mm]},thick,draw=mtxNavy!80}
 ]
-  \node[l3] (L3) at (0,3.2) {\textbf{Layer 3 --- Domain Modeling Language \& Profile Packages (126 packages)}\\
-    \footnotesize Isolated semantics: \texttt{uml}, \texttt{bpmn}, \texttt{er}, \texttt{sd}, \texttt{sankey}, \texttt{hierarchy}, \texttt{psychometrics}, \texttt{archimate}, \dots};
-  \node[l2] (L2) at (0,1.6) {\textbf{Layer 2 --- Shared Mid-Layer Structural \& Visual Engines}\\
-    \footnotesize Zero domain semantics: \texttt{modeltex-palette} (themes \& tones), \texttt{modeltex-table-basic} (grids \& matrices)};
-  \node[layer] (L1) at (0,0) {\textbf{Layer 1 --- Core Engine (\texttt{modeltex-base}, OMG DD 1.1)}\\
-    \footnotesize DC geometry, DI deferred ID/endpoint validation, DG scoped styles, routing, \texttt{monochrome}, palette contract};
-  \draw[arr] (L3) -- (L2);
-  \draw[arr] (L2) -- (L1);
-\end{tikzpicture}
+  \node[b3] (decl) at (0,0) {\textbf{1. Author Model}\\Layer 3 Semantic Macros\\(\texttt{\textbackslash SDStock}, \texttt{\textbackslash HNode})};
+  \node[b2] (mid)  at (4.0,0) {\textbf{2. Shared Engines}\\Layer 2 Geometry/Theme\\(\texttt{palette}, \texttt{polar}, \texttt{table})};
+  \node[box] (di)  at (8.0,0) {\textbf{3. DC \& DI Core}\\Deferred ID \& Endpoint\\Validation (\texttt{base})};
+  \node[b4] (dg)   at (12.0,0) {\textbf{4. DG Rendering}\\Scoped TikZ, Routing,\\Transforms, Monochrome};
+  \draw[arr] (decl) -- (mid);
+  \draw[arr] (mid) -- (di);
+  \draw[arr] (di) -- (dg);
+\end{tikzpicture}%
+}
 \end{center}
 
 \begin{description}
   \item[Layer 1 (\texttt{modeltex-base}):] Implements the OMG Diagram Definition
-    (DD 1.1) separation of concerns: Diagram Common (DC) geometry, Diagram
+    (DD~1.1) separation of concerns: Diagram Common (DC) geometry, Diagram
     Interchange (DI) deferred identifier and endpoint validation, and Diagram
-    Graphics (DG) scoped styling, orthogonal routing, \texttt{[monochrome]}
-    print mode, and the core palette contract (\texttt{background=white},
-    \texttt{foreground=black}, cyclic slots \texttt{mtxColor1..12},
-    \texttt{mtxFill1..12}, \texttt{mtxStroke1..12}, and semantic roles).
+    Graphics (DG) scoped styling, \texttt{DG::Transform} rotation/mirroring,
+    orthogonal routing, \texttt{[monochrome]} print mode, and the core palette
+    contract (\texttt{background=white}, \texttt{foreground=black}, cyclic slots
+    \texttt{mtxColor1..12}, \texttt{mtxFill1..12}, \texttt{mtxStroke1..12}, and
+    semantic roles).
   \item[Layer 2 (Shared Mid-Layer Engines):] Supplies reusable visual and
-    structural engines without introducing domain vocabulary.
-    \texttt{modeltex-palette} ships 16 curated palettes and swatch previews;
-    \texttt{modeltex-table-basic} powers tabular and grid-based packages
-    (\texttt{tables}, \texttt{gantt}, \texttt{storymap}, \texttt{dsm}).
-  \item[Layer 3 (Domain Language Packages):] Owns one modeling language or
+    structural engines without introducing domain vocabulary:
+    \texttt{modeltex-palette} (16 curated palettes and swatch previews),
+    \texttt{modeltex-polar} (shared polar/radar grids, concentric rings, sectors,
+    and 2D quadrant axes), and \texttt{modeltex-table-basic} (grids and matrices
+    powering \texttt{tables}, \texttt{gantt}, \texttt{storymap}, and \texttt{dsm}).
+  \item[Layer 3 (127 Domain Language Packages):] Owns one modeling language or
     formal specification per package. When one semantic model admits multiple
     visual notations (for example, Entity--Relationship in Chen, Crow's Foot,
     and Barker; System Dynamics in Vensim and STELLA; or a hierarchy as Org
@@ -210,6 +261,7 @@ Every \texttt{modeltexdiagram} and TikZ-based ModelTeX environment also accepts
 local overrides \texttt{[palette=\meta{name}, tone=\meta{tone}]} and
 \texttt{[monochrome]} scoped strictly to that single figure.
 
+\clearpage
 % ==========================================================================
 \section{Semantic Modeling Examples}
 % ==========================================================================
@@ -238,7 +290,7 @@ notation (circle-with-faucet spigot valve and circular converters):
 \end{mtxcode}
 
 \begin{center}
-\resizebox{0.88\linewidth}{!}{%
+\resizebox{0.86\linewidth}{!}{%
 \begin{sdsfd}[notation=vensim]
   \SDSource[at={(-0.4,0)}]{raw}
   \SDFlow[at={(2.2,0)}]{prod}{raw}{inv}{Production}
@@ -253,7 +305,7 @@ notation (circle-with-faucet spigot valve and circular converters):
 {\footnotesize\textit{Rendered with \texttt{[notation=vensim]} (default vertical hourglass valve).}}
 
 \medskip
-\resizebox{0.88\linewidth}{!}{%
+\resizebox{0.86\linewidth}{!}{%
 \begin{sdsfd}[notation=stella,monochrome]
   \SDSource[at={(-0.4,0)}]{raw}
   \SDFlow[at={(2.2,0)}]{prod}{raw}{inv}{Production}
@@ -268,6 +320,7 @@ notation (circle-with-faucet spigot valve and circular converters):
 {\footnotesize\textit{Same model rendered with \texttt{[notation=stella, monochrome]} (STELLA circle-with-faucet valve).}}
 \end{center}
 
+\clearpage
 % --------------------------------------------------------------------------
 \subsection{One Hierarchy, Multiple Views \& Palettes (\texttt{modeltex-hierarchy})}
 % --------------------------------------------------------------------------
@@ -282,7 +335,7 @@ switching across seven hierarchical representations (\texttt{orgchart},
   \HNode{ceo}{Executive}
   \HNode[parent=ceo,weight=2]{eng}{Engineering}
   \HNode[parent=ceo,weight=2]{prod}{Product}
-  \HNode[parent=ceo,weight=1]{ops}{Operations}
+  \HNode[parent=ceo,weight=1]{ops}{Ops}
   \HNode[parent=eng]{fe}{Frontend}
   \HNode[parent=eng]{be}{Backend}
   \HNode[parent=prod]{ux}{UX Design}
@@ -291,12 +344,12 @@ switching across seven hierarchical representations (\texttt{orgchart},
 \end{mtxcode}
 
 \begin{center}
-\resizebox{0.82\linewidth}{!}{%
+\resizebox{0.78\linewidth}{!}{%
 \begin{hierarchy}[view=pyramid,palette=okabe-ito,tone=pastel,title={Organization --- Pyramid View (okabe-ito + pastel)}]
   \HNode{ceo}{Executive}
   \HNode[parent=ceo,weight=2]{eng}{Engineering}
   \HNode[parent=ceo,weight=2]{prod}{Product}
-  \HNode[parent=ceo,weight=1]{ops}{Operations}
+  \HNode[parent=ceo,weight=1]{ops}{Ops}
   \HNode[parent=eng]{fe}{Frontend}
   \HNode[parent=eng]{be}{Backend}
   \HNode[parent=prod]{ux}{UX Design}
@@ -318,15 +371,13 @@ conservation, and pulls node and ribbon colors from the active palette:
   \SankeyNode[at={(7.2,0.5)}]{elec}{Electricity}
   \SankeyNode[at={(7.2,-0.8)}]{heat}{Heat}
   \SankeyNode[at={(7.2,-1.9)}]{loss}{Stack Loss}
-  \SankeyFlow{fuel}{boiler}{100}
-  \SankeyFlow{boiler}{elec}{42}
-  \SankeyFlow{boiler}{heat}{36}
-  \SankeyFlow{boiler}{loss}{22}
+  \SankeyFlow{fuel}{boiler}{100} \SankeyFlow{boiler}{elec}{42}
+  \SankeyFlow{boiler}{heat}{36}  \SankeyFlow{boiler}{loss}{22}
 \end{sankeydiagram}
 \end{mtxcode}
 
 \begin{center}
-\resizebox{0.86\linewidth}{!}{%
+\resizebox{0.84\linewidth}{!}{%
 \begin{sankeydiagram}[palette=tol-muted,scale=0.028,unit=MW,title={Power Plant Energy Flow (tol-muted)}]
   \SankeyNode[at={(0,0)}]{fuel}{Fuel Input}
   \SankeyNode[at={(3.6,0)}]{boiler}{Boiler}
@@ -340,28 +391,48 @@ conservation, and pulls node and ribbon colors from the active palette:
 \end{sankeydiagram}}
 \end{center}
 
+\clearpage
 % --------------------------------------------------------------------------
-\subsection{Declarative Psychometrics Profile (\texttt{modeltex-psychometrics})}
+\subsection{Psychometrics: OCEAN Radar and Chernoff Faces (\texttt{modeltex-psychometrics})}
 % --------------------------------------------------------------------------
 Domain-specific semantic commands (\cs{Openness}, \cs{Conscientiousness},
-\cs{Extraversion}, \cs{Agreeableness}, \cs{Neuroticism}) separate psychometric
-scores from their visual representation (\texttt{view=radar|bars|both|chernoff}):
+\cs{Extraversion}, \cs{Agreeableness}, \cs{Neuroticism}, and \cs{ChernoffFace})
+separate psychometric scores from their visual representation
+(\texttt{view=radar|\allowbreak bars|\allowbreak both|\allowbreak chernoff}):
 
 \begin{mtxcode}
 \begin{ocean}[view=radar, palette=okabe-ito, title={Big Five (OCEAN) Profile}]
   \Openness{82} \Conscientiousness{74} \Extraversion{58}
   \Agreeableness{68} \Neuroticism{34}
 \end{ocean}
+
+% Multivariate Chernoff faces mapped directly from 0..100 trait scores:
+\begin{tikzpicture}
+  \ChernoffFace[at={(0,0)}, facewidth=85, eyes=90, brows=85,
+    nose=45, smile=92, ears=75, label={High O, A}]
+  \ChernoffFace[at={(3.5,0)}, facewidth=55, eyes=55, brows=55,
+    nose=55, smile=52, ears=50, label={Balanced (50)}]
+  \ChernoffFace[at={(7.0,0)}, facewidth=35, eyes=30, brows=18,
+    nose=75, smile=15, ears=35, label={Low A, High N}]
+\end{tikzpicture}
 \end{mtxcode}
 
 \begin{center}
 \begingroup\ModelTeXSetPalette{okabe-ito}%
+\resizebox{0.56\linewidth}{!}{%
 \begin{ocean}[view=radar,title={Big Five (OCEAN) Profile}]
   \Openness{82}\Conscientiousness{74}\Extraversion{58}\Agreeableness{68}\Neuroticism{34}
-\end{ocean}%
-\endgroup
+\end{ocean}}%
+\endgroup\par\medskip
+\resizebox{0.72\linewidth}{!}{%
+\begin{tikzpicture}
+  \ChernoffFace[at={(0,0)}, facewidth=85, eyes=90, brows=85, nose=45, smile=92, ears=75, label={High O, A}]
+  \ChernoffFace[at={(3.5,0)}, facewidth=55, eyes=55, brows=55, nose=55, smile=52, ears=50, label={Balanced (50)}]
+  \ChernoffFace[at={(7.0,0)}, facewidth=35, eyes=30, brows=18, nose=75, smile=15, ears=35, label={Low A, High N}]
+\end{tikzpicture}}
 \end{center}
 
+\clearpage
 % ==========================================================================
 \section{Functional Command Reference: Core, Mid-Tier Engines, and Domain Highlights}
 % ==========================================================================
@@ -387,13 +458,13 @@ switches fills and strokes to strict black-on-white for academic printing.
 
 \subsection{Directions, Rotations, Mirroring, and Scaling (\texttt{DG::Transform})}
 Directional packages (\texttt{hierarchy}, \texttt{flowchart}, \texttt{trees},
-\texttt{sankey}) accept layout orientation keys such as \texttt{direction=LR},
-\texttt{RL}, \texttt{TB}, or \texttt{BT}. For individual shapes,
-\texttt{modeltex-base} implements OMG DD~1.1 \texttt{DG::Transform} through
-\cs{ModelTeXTransformInstall} and \cs{ModelTeXBeginTransformScope}, supporting
-\texttt{rotate=\meta{deg}}, \texttt{mirror x} (alias \texttt{flip h}),
-\texttt{mirror y} (alias \texttt{flip v}), and \texttt{scale=\meta{factor}}
-around the shape anchor while keeping external captions upright:
+\texttt{sankey}) accept layout keys such as \texttt{direction=LR}, \texttt{RL},
+\texttt{TB}, or \texttt{BT}. For individual shapes, \texttt{modeltex-base}
+implements OMG DD~1.1 \texttt{DG::Transform} through
+\cs{ModelTeXTransformInstall} and \cs{ModelTeXBeginTransformScope}, supporting \texttt{rotate=\meta{deg}},
+\texttt{mirror x} (\texttt{flip h}), \texttt{mirror y} (\texttt{flip v}), and
+\texttt{scale=\meta{factor}} around the shape anchor while keeping captions
+upright:
 
 \begin{mtxcode}
 \pgfkeys{/mtxdemo/xf/.is family}
@@ -405,9 +476,10 @@ around the shape anchor while keeping external captions upright:
 \end{mtxcode}
 
 \begin{center}
-\includegraphics[width=0.90\linewidth]{../packages/base/docs/ex-transforms.png}
+\includegraphics[width=0.86\linewidth]{../packages/base/docs/ex-transforms.png}
 \end{center}
 
+\clearpage
 \subsection{Routing, Waypoints, Anchors, and Named Ports}
 The unified router in \texttt{modeltex-base} connects shapes via straight lines,
 curved arcs, orthogonal L/U/Z paths, or explicit OMG DI waypoints. Endpoints
@@ -428,8 +500,12 @@ at equal intervals, and named ports declared with \cs{ModelTeXViewPort}:
 \ModelTeXViewEdge[waypoints={(2.4,1.2),(4.8,1.2)}]{arrow}{e1}{client.out}{srv.w}{sync}
 \end{mtxcode}
 
+\begin{center}
+\includegraphics[width=0.84\linewidth]{../packages/base/docs/gallery/routes.png}
+\end{center}
+
 \subsection{Relative, Absolute, and Automatic Positioning}
-Authors can freely mix absolute coordinates (\texttt{at=\{(x,y)\}} or OMG DC
+Authors freely mix absolute coordinates (\texttt{at=\{(x,y)\}} or OMG DC
 \texttt{bounds=\{x,y,w,h\}}), relative TikZ \texttt{positioning} keys
 (\texttt{right=2cm of a}, \texttt{below=of a}), and automatic layout engines
 (\texttt{hierarchy}, \texttt{trees}, \texttt{sankey}, \texttt{gantt},
@@ -446,6 +522,7 @@ distorting aspect ratio:
 }
 \end{mtxcode}
 
+\clearpage
 \subsection{Layer 2 Mid-Tier Shared Engines}
 Mid-tier packages supply reusable geometry, theming, tabular, and documentation
 primitives shared across multiple Layer~3 modeling languages:
@@ -474,7 +551,7 @@ primitives shared across multiple Layer~3 modeling languages:
 
 \begin{center}
 \begingroup\ModelTeXSetPalette{okabe-ito}%
-\resizebox{0.58\linewidth}{!}{%
+\resizebox{0.56\linewidth}{!}{%
 \begin{polargrid}[radius=2.6,rings=4,polygon,
   axes={Clarity,Validation,Theming,Portability,Docs},
   ring labels={25,50,75,100}]
@@ -485,6 +562,7 @@ primitives shared across multiple Layer~3 modeling languages:
 {\footnotesize\textit{Live Layer~2 \texttt{modeltex-polar} radar comparing ModelTeX (series~1) against ad-hoc TikZ scripts (series~2).}}
 \end{center}
 
+\clearpage
 \subsection{Notable Domain-Specific Commands Across Packages}
 The table below highlights representative high-level semantic commands across
 diverse Layer~3 packages:
@@ -526,11 +604,12 @@ diverse Layer~3 packages:
 \end{tabular}
 \end{center}
 
+\clearpage
 % ==========================================================================
 \section{Tutorial: Authoring Your Own ModelTeX Package}
 % ==========================================================================
-Creating a new Layer 3 ModelTeX package requires less than 30 lines of LaTeX
-thanks to the OMG DD 1.1 factories in \texttt{modeltex-base}. Every package
+Creating a new Layer~3 ModelTeX package requires less than 30 lines of LaTeX
+thanks to the OMG DD~1.1 factories in \texttt{modeltex-base}. Every package
 built with these factories automatically gains deferred ID and endpoint
 validation, scoped \cs{ModelTeXSetStyle}, orthogonal routing,
 \texttt{[monochrome]} printing, and \texttt{[palette=..., tone=...]} theming.
@@ -576,6 +655,7 @@ and a scoped diagram environment (\texttt{serviceflowdiagram}):
   draw=sfCallDraw, -{Stealth[length=2.2mm]}, thick}
 \ModelTeXDefineDiagramEnv{serviceflowdiagram}{sf/main}
 
+\clearpage
 \subsection{Step 2 --- Use the New Package with Any Palette or Monochrome}
 Because \texttt{serviceflowdiagram} inherits from \texttt{modeltex-base}, the
 same declarations immediately support orthogonal routing, palettes, tones, and
@@ -611,21 +691,25 @@ monochrome output:
 {\footnotesize\textit{Top: \texttt{[palette=okabe-ito, tone=pastel]}. Bottom: identical model with \texttt{[monochrome]}.}}
 \end{center}
 
-\subsection{Step 3 --- Packaging and Quality Checklist}
-To publish a new package inside the ModelTeX monorepo (\texttt{packages/\meta{slug}/}):
+\subsection{Step 3 --- Packaging, Versioning, and Quality Checklist}
+To publish a package inside the ModelTeX monorepo (\texttt{packages/\meta{slug}/}):
 \begin{enumerate}
   \item \textbf{Single literate source:} Author \texttt{modeltex-\meta{slug}.dtx}
     and \texttt{modeltex-\meta{slug}.ins} generating both
     \texttt{modeltex-\meta{slug}.sty} and \texttt{modeltex-\meta{slug}-tests.tex}.
   \item \textbf{Dual-engine verification:} Run
-    \texttt{python tools/verify\_packages.py --only \meta{slug} --engine pdflatex}
-    and \texttt{--engine lualatex} with zero failures.
-  \item \textbf{Visual identity:} Provide a \texttt{176px} horizontal
-    \texttt{logo.svg} and \texttt{64x64} \texttt{favicon.svg} following
-    \texttt{padronizacaologo.md}.
-  \item \textbf{Bilingual docs \& catalog:} Add EN/PT documentation referencing
-    the shared \texttt{package-page.css}, register the package in
-    \texttt{packages.yml}, and verify \texttt{python tools/build\_site.py --strict}.
+    \texttt{tools/verify\_packages.py --only \meta{slug}} on both
+    \texttt{pdflatex} and \texttt{lualatex} with zero failures.
+  \item \textbf{Modern manual \& Quick Reference:} Build the book-style manual
+    via \texttt{modeltex-doc.sty} and a 1-page landscape cheat sheet
+    (\texttt{quickref.pdf}) via \texttt{modeltex-quickref.sty}.
+  \item \textbf{Visual identity \& bilingual docs:} Provide a \texttt{176px}
+    horizontal \texttt{logo.svg} and \texttt{64x64} \texttt{favicon.svg}, add
+    canonical EN/PT pages, and verify \texttt{tools/build\_site.py --strict}.
+  \item \textbf{Semantic versioning:} Bump the patch number
+    (\texttt{vx.y.\meta{z+1}}) for manual, quick-reference, or web updates, and
+    the minor number (\texttt{vx.\meta{y+1}.0}) for \texttt{.dtx}/\texttt{.sty}
+    code changes.
   \item \textbf{Verified references:} Validate every bibliographic reference
     against \texttt{https://doi.org/\meta{DOI}} (or explicitly note
     \emph{no DOI} when absent).
@@ -658,4 +742,41 @@ To publish a new package inside the ModelTeX monorepo (\texttt{packages/\meta{sl
     Statistical Association}, 68(342), 361--368.
     \url{https://doi.org/10.1080/01621459.1973.10482434}
 \end{itemize}
+
+\clearpage
+\appendix
+% ==========================================================================
+\section{Complete 127-Package Directory by Domain}
+% ==========================================================================
+Every package below is hosted at
+\url{https://xexeo.github.io/ModelTeX/<slug>/} with EN/PT documentation and a
+downloadable reference manual.
+
+\subsection*{Business \& Process (12 packages)}
+{\small\ttfamily\raggedright
+archimate, aris, bmm, bpmn, cmmn, consulting, demo, dmn, e3value, idef,
+serviceblueprint, vsm.\par}
+
+\subsection*{Management, Research \& Core (22 packages)}
+{\small\ttfamily\raggedright
+argument, base, bowtie, concept, decision, dsm, gantt, hierarchy, ishikawa,
+multiview, opdesign, organogram, pertcpm, psychometrics, quadrants, research,
+sankey, sd, ssm, storymap, tables, wardley.\par}
+
+\subsection*{Software, Systems \& Data (93 packages)}
+\begin{multicols}{3}
+{\small\ttfamily\raggedright
+aadl\\ automata\\ bayes\\ behaviortree\\ block\\ boardgame\\ bondgraph\\ c4\\
+causal\\ cgt\\ circuits\\ cloud\\ compiler\\ contextmap\\ datastructures\\
+datavault\\ devs\\ dfd\\ digital\\ dimensional\\ eip\\ er\\ essence\\
+eventstorming\\ eventtree\\ expressg\\ faulttree\\ feature\\ ffbd\\
+flowchart\\ fram\\ gameflow\\ gametree\\ goals\\ gpss\\ grafcet\\ grammar\\
+graph\\ hasse\\ ibis\\ iec61499\\ ifml\\ ir\\ jackson\\ kg\\ kinematic\\
+machinations\\ markov\\ memory\\ mission\\ msc\\ nassi\\ navigation\\ neural\\
+odm\\ ontology\\ opm\\ ovm\\ palette\\ petri\\ pipeline\\ polar\\ ppmn\\
+problemframes\\ provenance\\ queueing\\ raaml\\ rbd\\ sacm\\ sdl\\ sdmn\\
+semnet\\ sets\\ skillatoms\\ smm\\ spem\\ story\\ stpa\\ structurechart\\
+sysml\\ sysml2\\ taskmodels\\ threat\\ timedautomata\\ timing\\ trace\\ trees\\
+uaf\\ uml\\ usecasemap\\ utp2\\ wireframe\\ yang\par}
+\end{multicols}
 \end{document}
