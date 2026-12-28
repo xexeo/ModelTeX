@@ -1,5 +1,9 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-doc}[2026/12/27 v0.1.0 Modern book-style manual cover and layout for ModelTeX]
+\ProvidesPackage{modeltex-doc}[2026/12/27 v0.2.0 Modern book-style manual cover and interior layout for ModelTeX]
+
+\newif\ifmtxdoc@interior\mtxdoc@interiorfalse
+\DeclareOption{interior}{\mtxdoc@interiortrue}
+\ProcessOptions\relax
 
 \RequirePackage{xcolor}
 \RequirePackage{graphicx}
@@ -10,6 +14,12 @@
 \RequirePackage{fancyhdr}
 \RequirePackage{titlesec}
 \RequirePackage{pgfkeys}
+\ifmtxdoc@interior
+  \RequirePackage[scaled=0.94]{helvet}
+  \@ifpackageloaded{geometry}{}{%
+    \RequirePackage[a4paper,top=2.3cm,bottom=2.2cm,left=2.6cm,right=2.0cm,headheight=19pt,headsep=0.65cm,footskip=0.95cm]{geometry}%
+  }
+\fi
 
 % --- Brand & Semantic Palette (echoing ModelTeX web design) ---
 \definecolor{mtxNavy}{HTML}{1B2540}
@@ -327,4 +337,39 @@
     \includegraphics[max width=0.90\linewidth, max height=8.4cm, keepaspectratio]{#1}%
   }%
 }
+
+% --- Modern Book Interior Mode for ltxdoc (.dtx manuals) ---
+\ifmtxdoc@interior
+  \AtBeginDocument{%
+    \setcounter{page}{2}%
+    \color{mtxInk}%
+    \@ifpackageloaded{hyperref}{\hypersetup{colorlinks=true,linkcolor=mtxNavy,urlcolor=mtxAccent,citecolor=mtxNavy}}{}%
+    \renewcommand{\maketitle}{%
+      \thispagestyle{fancy}%
+      \noindent
+      \begin{tikzpicture}
+        \fill[mtxNavy] (0,0) rectangle (2.8cm, 2.2pt);
+        \fill[mtxGold] (2.8cm,0) rectangle (5.0cm, 2.2pt);
+        \fill[mtxSlateLine] (5.0cm,0.6pt) rectangle (\linewidth, 1.3pt);
+      \end{tikzpicture}\par\vspace{0.35cm}%
+      \noindent{\sffamily\bfseries\LARGE\textcolor{mtxNavy}{\mtxDocPkgStem}\textcolor{mtxAccent}{\mtxDocPkgSuffix}}\hfill
+      \mtxBadge{mtxAccent}{mtxAccentTint}{mtxAccent}{\mtxDocVersion}\par\vspace{0.18cm}%
+      \noindent{\sffamily\normalsize\textcolor{mtxSlateMuted}{\mtxDocSubtitle}}\par\vspace{0.25cm}%
+      \noindent{\sffamily\footnotesize\textcolor{mtxSlateMuted}{\mtxDocAuthor{} \textperiodcentered{} \mtxDocAffiliationOne{} \textperiodcentered{} \mtxDocAffiliationTwo}}\par\vspace{0.45cm}%
+    }%
+    \fvset{
+      fontsize=\footnotesize,
+      breaklines=true,
+      breakanywhere=true,
+      breaksymbolleft={\textcolor{mtxBreakRed}{\ensuremath{\hookrightarrow}}\,},
+      breakindent=1.5em,
+      frame=leftline,
+      framerule=2.0pt,
+      rulecolor=\color{mtxAccent},
+      framesep=6pt,
+      bgcolor=mtxSlateBg,
+      bgcolorpadding=5pt
+    }%
+  }
+\fi
 \endinput

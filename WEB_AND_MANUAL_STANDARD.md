@@ -5,6 +5,13 @@
 
 ---
 
+## 0. Versioning Rule (`vx.y.z`)
+- **Manual, quick-reference, or web page updates** (docs/site only): increment the patch revision **`vx.y.<z+1>`** (e.g., `v0.2.0` → `v0.2.1`).
+- **Code updates** (macros, options, styles, or fixes in `.dtx` / `.sty`): increment the minor revision **`vx.<y+1>.0`** (or `vx.<y+1>.z`).
+- Keep the version synchronized across `\ProvidesPackage`, `packages.yml`, HTML version badges, the manual cover, and `docs/quickref.pdf`.
+
+---
+
 ## 1. Web Page Standard (`docs/index.html` and `docs/pt/index.html`)
 
 Every ModelTeX package publishes a bilingual static site under `/docs` (`index.html` in English and `pt/index.html` in Portuguese). Both pages MUST follow the **exact canonical template** exemplified by `packages/ovm/docs/` and `packages/archimate/docs/` — **never** a dark-gradient banner header or inline ad-hoc CSS.
@@ -19,14 +26,23 @@ Every ModelTeX package publishes a bilingual static site under `/docs` (`index.h
    - Centered `.badges` pill strip (`vX.Y.Z · OMG DD 1.1`, domain standard/scope, `pdfLaTeX & LuaLaTeX`, `LPPL 1.3c`).
    - Centered navy `<h1>` (`#1B2540`), centered muted `<p class="lead">`, and centered `.cta-row` buttons (`GitHub`, `Manual (PDF)`, `Quick Reference`, `ModelTeX`).
 3. **Dedicated Canonical Stylesheet:** Use `style.css` (copied from `packages/ovm/docs/style.css` or `docs/assets/package-page.css`) declaring only package-specific `--accent`, `--accent-dark`, `--accent-soft` tokens.
-4. **Seven Ordered Sections:**
-   1. Hero (`<section class="hero">`)
-   2. Overview & Architecture (`<section class="alt" id="overview">`, `.cards-3` with `.pill-tag`)
-   3. Examples Gallery (`<section id="examples">`, `.cards-2` / `.card.wide` with `.fig` + `<details class="mtx-code-box">`)
-   4. Installation, Build & Verification (`<section class="alt" id="install">`)
-   5. Quick Reference (`<section id="quick-reference">`)
-   6. References, Standards & Tools (`<section class="alt" id="references">`, mandatory `doi.org`-verified entries)
-   7. Shared Chrome Scripts (`header.js`, `modeltex-chrome.js`, `footer.js`)
+4. **Seven Ordered Sections (modeled on `ModelTeX-archimate`):**
+   1. **Top Bars:** Xexéo bar (`header.js`) → ModelTeX bar (`modeltex-chrome.js`) → Model bar (`<header class="site-header">`).
+   2. **Title Part (`<section class="hero">`):** Centered `logo.svg`, info ovals (`.badges`: version, reference/standard, engines `pdfLaTeX & LuaLaTeX`, license `LPPL 1.3c`), `<h1>`, `<p class="lead">`, action buttons (`.cta-row`: **GitHub**, **Manual (PDF)**, **Quick Reference (PDF)** → `quickref.pdf`, **ModelTeX**), and optional characteristics/metrics strip (`.stats-strip`).
+   3. **Body 1 (`#overview`):** Characteristics in structured boxes (`.cards-3`).
+   4. **Examples (`#examples`):** Every drawing paired with its inline LaTeX snippet (`<details class="mtx-code-box">`).
+   5. **Body 2 (optional):** Additional notation/architecture details when needed.
+   6. **Quick Start & Installation (`#install`)** and **References, Standards & Tools (`#references`)** (mandatory `doi.org`-verified entries).
+   7. **Footers:** ModelTeX footer (`modeltex-chrome.js`) → Xexéo footer (`footer.js`).
+
+---
+
+## 1.5 Quick Reference Cheat-Sheet Standard (`modeltex-quickref.sty` → `docs/quickref.pdf`)
+
+Every package's **Quick Reference** button links to a compiled landscape cheat-sheet PDF (`docs/quickref.pdf`), generated from a `%<*quickref>` guard in `modeltex-<pkg>.dtx` using the shared `packages/base/modeltex-quickref.sty` style (compact multi-column color-coded panels inspired by SysML/BPMN/ARIS/mXrap reference cards). Every `quickref.pdf` MUST include:
+1. **Complete visual catalog in color:** every node, every link/edge, and every drawing construct provided by the package, rendered live alongside its macro name.
+2. **Two color-customization examples:** demonstrating palette/tone switching and scoped style or local color overrides.
+3. **One `[monochrome]` example:** strict print-ready black-and-white output.
 
 ### Section 1 — Hero (`<section class="hero">`)
 - Language switcher (`EN` / `PT-BR`) pointing to `./` and `pt/` (or `../` and `./` from `pt/`).

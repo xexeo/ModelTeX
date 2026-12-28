@@ -246,7 +246,8 @@
         '<span class="mc-tag">' + (pt ? 'Diagramas para LaTeX e TikZ' : 'Diagrams for LaTeX &amp; TikZ') + '</span>' +
         '<div class="mc-nav">' +
           '<a href="' + hubHref + '">' + (pt ? 'Catálogo' : 'Catalog') + '</a>' +
-          '<a href="https://xexeo.github.io/ModelTeX-base/' + (pt ? 'pt/' : '') + '">Base</a>' +
+          '<a href="' + hubHref + 'faq.html">FAQ</a>' +
+          '<a href="https://xexeo.github.io/ModelTeX/base/' + (pt ? 'pt/' : '') + '">Base</a>' +
           '<details class="mc-menu">' +
             '<summary>' + (pt ? 'Modelos (' + sorted.length + ') ▾' : 'Models (' + sorted.length + ') ▾') + '</summary>' +
             '<div class="mc-dropdown">' +
@@ -323,17 +324,15 @@
       if (el.parentNode) { el.parentNode.removeChild(el); }
     });
 
-    // 1. Sub-header bar right below #xexeo-topbar (unless hub mode)
-    if (!isHub) {
-      var bar = buildTopBar();
-      var xTop = document.getElementById('xexeo-topbar');
-      if (xTop && xTop.parentNode) {
-        xTop.parentNode.insertBefore(bar, xTop.nextSibling);
-      } else if (document.body.firstChild) {
-        document.body.insertBefore(bar, document.body.firstChild);
-      } else {
-        document.body.appendChild(bar);
-      }
+    // 1. Sub-header bar right below #xexeo-topbar (shown on both root hub and package pages)
+    var bar = buildTopBar();
+    var xTop = document.getElementById('xexeo-topbar');
+    if (xTop && xTop.parentNode) {
+      xTop.parentNode.insertBefore(bar, xTop.nextSibling);
+    } else if (document.body.firstChild) {
+      document.body.insertBefore(bar, document.body.firstChild);
+    } else {
+      document.body.appendChild(bar);
     }
 
     // 2. Family pre-footer + identification note right before #xexeo-footer

@@ -52,6 +52,10 @@ Antes de criar ou alterar qualquer módulo da família ModelTeX, leia **sempre**
 
 ### Padrão obrigatório das páginas web (`docs/`)
 
+- **Versionamento semântico (`vx.y.z`):**
+  - **Atualização de manual, quick-reference ou página web** (sem alteração de código `.sty`): incrementar a revisão de patch **`vx.y.<z+1>`** (ex.: `v0.2.0` → `v0.2.1`).
+  - **Atualização de código** (macros, opções, estilos ou correções no `.dtx`/`.sty`): incrementar a revisão minor **`vx.<y+1>.0`** (ou `vx.<y+1>.z`).
+  - Manter a versão sincronizada em `\ProvidesPackage`, `packages.yml`, badges HTML, capa do manual e `quickref.pdf`.
 - **Template único da família (obrigatório para toda página nova ou atualizada):** siga exatamente o formato canônico de `packages/ovm/docs/` e `packages/archimate/docs/` nas duas línguas (`docs/index.html` e `docs/pt/index.html`): barra superior fixa branca (`<header class="site-header">` com `favicon.svg`, nome `ModelTeX-<slug>`, links de seção, pílula `ModelTeX` e seletor de idioma `EN`/`PT-BR` com bandeiras), hero claro centralizado (`<section class="hero">` com `.hero-logo-wrap`, `.badges`, `<h1>`, `.lead` e `.cta-row` — **nunca** usar banner escuro com gradiente), seções alternadas (`#overview`, `#examples` com `<details class="mtx-code-box">`, `#install`, `#quick-reference`, `#references`), folha `style.css` dedicada e os três scripts de chrome (`header.js`, `modeltex-chrome.js`, `footer.js`). Consultar `WEB_AND_MANUAL_STANDARD.md`.
 - **Botões após a explicação:** coloque GitHub, Manual, Referência rápida e ModelTeX, nessa ordem, imediatamente após a explicação e antes do corpo. Use os destinos do pacote e do idioma correspondente. A referência rápida pode ser um PDF, uma página dedicada ou uma seção da página.
 - **Rodapés:** depois do corpo, apresente o rodapé da família ModelTeX e em seguida o rodapé Geraldo Xexéo.
