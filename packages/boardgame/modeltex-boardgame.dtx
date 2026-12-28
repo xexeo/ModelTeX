@@ -22,9 +22,25 @@
 \usepackage{array}
 \usepackage{chessfss}
 \usepackage{modeltex-boardgame}
+\usepackage[interior]{modeltex-doc}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{fvextra}
+\ModelTeXDocSetup{
+  package=boardgame,
+  accent=B45309,
+  subtitle={Board Game Diagram Definition (BGDD) --- Grids, Tilings, Walls, Tracks, Rooms, Routes, Regions \& Wargames},
+  series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} GAMES},
+  right top={OMG DD 1.1 \textperiodcentered{} BGDD},
+  right sub={pdfLaTeX \& LuaLaTeX Native},
+  version={v0.4.0},
+  standard={OMG DD 1.1 / Ludii},
+  license={LPPL 1.3c},
+  date={December 2026},
+  showcase title={LIVE BGDD SHOWCASE (CAIRO TILING + WALLS \& DOORS)},
+  showcase caption={Compiled natively with \texttt{modeltex-boardgame} v0.4.0 on OMG DD 1.1.},
+  showcase tag={v0.4.0}
+}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
   fontsize=\footnotesize,
   breaklines=true,
@@ -41,16 +57,28 @@
 \DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
   {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
+  \DeleteShortVerb{\|}
   \DocInput{modeltex-boardgame.dtx}
 \end{document}
 %</driver>
 % \fi
 %
 % \GetFileInfo{modeltex-boardgame.sty}
-% \title{The \textsf{modeltex-boardgame} package\\\large Board Game Diagram Definition (BGDD) for Grids, Graphs, Wargames, Walls, Tiles, Triangular \& Cairo Tilings, version 0.3.0}
-% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{28 December 2026}
-% \maketitle
+% \ModelTeXMakeCover{%
+%   \diagramfit[0.88\linewidth]{%
+%   \begin{boardgame}[title={Cairo Corridor --- True Equilateral Cairo Pentagonal Tiling}]
+%     \BoardDefinePiece[player=blue,shape=circle,scale=0.68]{covB}{B}
+%     \BoardDefinePiece[player=red,shape=circle,scale=0.68]{covR}{R}
+%     \BoardCairoGrid[cols=4,rows=3,size=0.72cm]
+%     \BoardWall[player=blue]{c1-1-n}{c1-1-e}
+%     \BoardWall[player=blue]{c1-1-e}{c2-2-s}
+%     \BoardWall[player=red]{c2-2-n}{c2-2-w}
+%     \BoardWall[door=open]{c2-2-e}{c3-1-n}
+%     \covB{c1-1-s}\covR{c3-3-n}
+%     \BoardMove[kind=move]{c1-1-s}{c1-1-n}
+%     \BoardMove[kind=capture]{c3-3-n}{c2-2-e}
+%   \end{boardgame}}%
+% }
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-boardgame} implements a four-layer \textbf{Board Game Diagram
@@ -289,24 +317,276 @@
 % \end{boardgame}}
 % \end{center}
 %
-% \section{Command Reference Summary (v0.3.0)}
+% \section{Extended Topologies, Variations, and Sequences of Play (v0.4.0)}
 %
-% \begin{table}[htbp]\centering\small
-% \caption{New v0.3.0 commands and key-value options in \textsf{modeltex-boardgame}.}
-% \begin{tabular}{@{}p{3.6cm}p{8.2cm}@{}}
+% Version~0.4.0 generalizes BGDD beyond regular grids and tilings to cover
+% configurable perimeter loops, concentric rings, branching paths, Clue-style
+% room mansions, Euro-game sub-boards, measured skirmish canvases, route
+% networks, and watertight curved-boundary region maps.
+%
+% \subsection{Diagram Variations: Configurable Loops (Monopoly Classic vs.\ Monopoly Jr)}
+% \cs{BoardLoop} accepts any \texttt{cols} $\times$ \texttt{rows} dimensions
+% (yielding $2(\text{cols}+\text{rows}-2)$ spaces) rather than hardcoding 40
+% spaces. Changing \texttt{cols=7,rows=7} to \texttt{cols=11,rows=11} switches
+% immediately from a 24-space Monopoly~Jr track to a 40-space classic board.
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{8mm}}c@{}}
+% \begin{boardgame}[title={Variation A: Monopoly Jr (7$\times$7 = 24 Spaces)}]
+%   \BoardDefinePiece[player=red,shape=circle,scale=0.65]{mpR}{R}
+%   \BoardLoop[cols=7,rows=7,cell size=0.54cm,corner size=0.80cm,
+%     bands={2/brown,4/brown,8/cyan,10/cyan,14/magenta,16/magenta,20/red,22/red},
+%     labels={1/GO,7/Jail,13/Free,19/Police},center title={Monopoly\\Jr (24)}]
+%   \mpR{s1}
+%   \BoardMove[kind=move,bend left=18]{s1}{s4}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Variation B: Classic Loop (9$\times$9 = 32 Spaces, Monochrome)},monochrome]
+%   \BoardDefinePiece[player=black,shape=circle,scale=0.62]{mpB}{P}
+%   \BoardLoop[cols=9,rows=9,cell size=0.44cm,corner size=0.72cm,
+%     bands={2/brown,4/brown,10/cyan,12/cyan,18/red,20/red,26/blue,28/blue},
+%     labels={1/GO,9/Jail,17/Free,25/Police},center title={Print\\Edition}]
+%   \mpB{s1}
+% \end{boardgame}
+% \end{tabular}}
+% \end{center}
+%
+% \subsection{Concentric Rings \& Branching Paths (Talisman, Ratrace, Game of Life)}
+% \cs{BoardConcentric} supports both \texttt{shape=square} (Talisman's three
+% concentric square regions around the Crown of Command) and
+% \texttt{shape=circle} (Ratrace / Cashflow's inner Rat Race and outer Fast
+% Track). \cs{BoardTrackSpace} and \cs{BoardTrackLink} build winding,
+% branching paths such as \emph{The Game of Life / Jogo da Vida}.
+%
+% \begin{center}
+% \diagramfit[0.96\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{}}
+% \begin{boardgame}[title={Talisman (Square Rings)}]
+%   \BoardDefinePiece[player=blue,shape=circle,scale=0.55]{tlB}{W}
+%   \BoardConcentric[shape=square,rings={outer/16/2.05/bg@light!45, inner/8/1.18/bg@light!85},
+%     band=0.44cm,center={Crown}]
+%   \tlB{outer-b2}
+%   \BoardMove[kind=move]{outer-b2}{inner-b1}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Ratrace (Circular Rings)}]
+%   \BoardDefinePiece[player=red,shape=circle,scale=0.55]{rrR}{P}
+%   \BoardConcentric[shape=circle,rings={fast/16/2.05/bg@light!45, rat/10/1.18/bg@light!85},
+%     band=0.44cm,center={Cash}]
+%   \rrR{rat-1}
+%   \BoardMove[kind=threat]{rat-1}{fast-1}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Jogo da Vida (Branching Path)}]
+%   \BoardTrackSpace[fill=green!20]{st}{(0,0)}{Start}
+%   \BoardTrackSpace[fill=blue!15]{col}{(1.2,0.8)}{College}
+%   \BoardTrackSpace[fill=orange!18]{car}{(1.2,-0.8)}{Career}
+%   \BoardTrackSpace[fill=yellow!25]{pay}{(2.6,0)}{Payday}
+%   \BoardTrackSpace[fill=purple!15]{ret}{(3.9,0)}{Retire}
+%   \BoardTrackLink{st}{col}\BoardTrackLink{st}{car}
+%   \BoardTrackLink{col}{pay}\BoardTrackLink{car}{pay}
+%   \BoardTrackLink{pay}{ret}
+% \end{boardgame}
+% \end{tabular}}
+% \end{center}
+%
+% \subsection{Clue-Style Room Mansions \& Euro-Game Sub-Boards}
+% \cs{BoardRoom} merges rectangular cell blocks over a \cs{BoardGrid} with thick
+% perimeter walls, dashed doorway gaps (\texttt{doors=\{s:2,e:1\}}), and
+% \cs{BoardSecretPassage} diagonals. \cs{BoardSubBoard} and \cs{BoardLocation}
+% compose nested Euro-game action markets with worker-placement slots and
+% cost/reward badges.
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{8mm}}c@{}}
+% \begin{boardgame}[title={Clue / Detetive --- Rooms, Doors \& Secret Passage}]
+%   \BoardDefinePiece[player=red,shape=circle,scale=0.62]{clR}{S}
+%   \BoardGrid[cols=7,rows=5,cell size=0.64cm]
+%   \BoardRoom[at={(1,4)},cols=2,rows=2,doors={s:2,e:1},label={Study},secret={K}]{study}
+%   \BoardRoom[at={(6,1)},cols=2,rows=2,doors={n:1,w:2},label={Kitchen},secret={S}]{kitchen}
+%   \BoardRoom[at={(5,4)},cols=3,rows=2,doors={s:2,w:1},label={Lounge}]{lounge}
+%   \BoardSecretPassage{study}{kitchen}
+%   \clR{c3}
+%   \BoardMove[route=hv]{c3}{study}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Euro Board --- Nested Sub-Boards \& Worker Slots}]
+%   \BoardSubBoard[at={(0,0)},width=4.6cm,height=2.8cm,title={Village Actions}]{vil}
+%   \BoardLocation[at={(1.2,1.65)},slots=2,cost={1W},reward={2VP}]{loc1}{Harvest}
+%   \BoardLocation[at={(3.4,1.65)},slots=1,cost={2G},reward={4VP}]{loc2}{Build}
+%   \BoardLocation[at={(2.3,0.62)},width=3.6cm,slots=3,cost={1Food},reward={+1 Worker}]{loc3}{Town Hall}
+% \end{boardgame}
+% \end{tabular}}
+% \end{center}
+%
+% \subsection{Measured Skirmish Canvas, Route Networks (Pandemic / Ticket to Ride) \& Curved Regions (Small World)}
+% \cs{BoardCanvas} adds perimeter ruler scales with \cs{BoardMeasure} and
+% \cs{BoardRange} templates; \cs{BoardCity}, \cs{BoardSlotRoute}, and
+% \cs{BoardTrack} model Pandemic and Ticket to Ride networks; and
+% \cs{BoardVertex}/\cs{BoardBorder}/\cs{BoardRegion} construct watertight
+% curved territories by reusing shared half-edge borders (\texttt{-b3}).
+%
+% \begin{center}
+% \diagramfit[0.96\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{}}
+% \begin{boardgame}[title={Measured Skirmish Canvas}]
+%   \BoardCanvas[width=4,height=3,scale=0.68cm,unit={"}]
+%   \BoardSite[at={(0.9,0.9)},label={A}]{sa}
+%   \BoardSite[at={(2.1,1.6)},label={B}]{sb}
+%   \BoardMeasure[label={3"}]{sa}{sb}
+%   \BoardRange[radius=0.65cm,label={Blast}]{sb}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Pandemic \& Ticket to Ride Routes}]
+%   \BoardCity[at={(0,0)},region=blue,cubes=2,station]{atl}{Atlanta}
+%   \BoardCity[at={(2.8,0.8)},region=yellow,cubes=1]{mia}{Miami}
+%   \BoardCity[at={(2.8,-1.0)},region=red,cubes=3]{tok}{Tokyo}
+%   \BoardSlotRoute[slots=3,color=blue,loco=1]{atl}{mia}
+%   \BoardSlotRoute[slots=4,color=red,double=yellow]{atl}{tok}
+%   \BoardTrack[at={(0,-2.0)},steps={0,1,2,3,4,5},step size=0.46cm,marker=2,title={Outbreaks}]{ob}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Small World --- Curved Regions}]
+%   \BoardVertex{v1}{(0,0)} \BoardVertex{v2}{(2.1,0.2)} \BoardVertex{v3}{(4.2,0)}
+%   \BoardVertex{v4}{(0.2,2.0)} \BoardVertex{v5}{(2.2,1.8)} \BoardVertex{v6}{(4.1,2.1)}
+%   \BoardBorder[bend=12]{b1}{v1}{v2} \BoardBorder[bend=-10]{b2}{v2}{v3}
+%   \BoardBorder[bend=14]{b3}{v2}{v5} \BoardBorder[bend=-12]{b4}{v5}{v4}
+%   \BoardBorder[bend=10]{b5}{v4}{v1} \BoardBorder[bend=12]{b6}{v3}{v6}
+%   \BoardBorder[bend=-14]{b7}{v6}{v5}
+%   \BoardRegion[terrain=forest,center={(1.1,1.0)},label={Forest}]{reg1}{b1,b3,b4,b5}
+%   \BoardRegion[terrain=swamp,center={(3.15,1.05)},label={Swamp}]{reg2}{b2,b6,b7,-b3}
+%   \BoardMove[kind=capture,label={conquer}]{reg1}{reg2}
+% \end{boardgame}
+% \end{tabular}}
+% \end{center}
+%
+% \subsection{Sequence of Play: Carcassonne 1$\to$3 Tile Evolution \& Turn Progression}
+% Incremental tile placement and \cs{BoardTileLink} port connections let authors
+% illustrate turn-by-turn board evolution directly inside a single figure.
+%
+% \begin{center}
+% \diagramfit[0.95\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{}}
+% \begin{boardgame}[title={Turn 1: Starting Tile}]
+%   \BoardTile[at={(0,0)},size=1.25cm,n=city,e=road,s=field,w=road,center=road,highlight,step=1]{sq1}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Turn 2: Road + Meeple}]
+%   \BoardTile[at={(0,0)},size=1.25cm,n=city,e=road,s=field,w=road,center=road,step=1]{sq1}
+%   \BoardTile[at={(1,0)},size=1.25cm,n=field,e=road,s=field,w=road,center=crossroad,meeple=red@w,highlight,step=2]{sq2}
+% \end{boardgame}
+% &
+% \begin{boardgame}[title={Turn 3: Abstract Port-Link Tile}]
+%   \BoardTile[at={(0,0)},size=1.25cm,n=city,e=road,s=field,w=road,center=road,step=1]{sq1}
+%   \BoardTile[at={(1,0)},size=1.25cm,n=field,e=road,s=field,w=road,center=crossroad,meeple=red@w,step=2]{sq2}
+%   \BoardTile[at={(2,0)},size=1.25cm,n=field,e=field,s=field,w=field,highlight,step=3]{sq3}
+%   \BoardTileLink[kind=road]{sq3}{w}{n}
+%   \BoardTileLink[kind=river]{sq3}{s}{e}
+% \end{boardgame}
+% \end{tabular}}
+% \end{center}
+%
+% \section{Complete Command Reference (v0.1.0--v0.4.0)}
+%
+% \begin{table}[htbp]\centering\footnotesize
+% \caption{Core BGDD commands: players, pieces, grids, graphs, moves, and wargames (v0.1.0--v0.2.0).}
+% \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
 % \toprule
 % \textbf{Command} & \textbf{Key Options \& Purpose}\\
 % \midrule
-% \cs{BoardWall}[opts]\{A\}\{B\} & \texttt{player=}, \texttt{color=}, \texttt{style=solid\textbar double\textbar dashed}, \texttt{door=none\textbar open\textbar gap\textbar closed\textbar locked}, \texttt{width=}, \texttt{extend=}. Draws exact shared boundary wall/door between adjacent sites \texttt{A} and \texttt{B}.\\
-% \cs{BoardWallChain}[opts]\{pairs\} & Comma-separated \texttt{A1/B1, A2/B2, ...} multi-segment fence or maze wall helper.\\
-% \cs{BoardTile}[opts]\{id\} & \texttt{at=\{(c,r)\}}, \texttt{size=}, \texttt{n\textbar e\textbar s\textbar w=field\textbar road\textbar city}, \texttt{center=field\textbar road\textbar city\textbar cloister\textbar crossroad}, \texttt{shield}, \texttt{meeple=player@pos}, \texttt{image=}, \texttt{highlight}, \texttt{step=}. Incremental Carcassonne-style tile node with named ports (\texttt{id-n/e/s/w/ne/nw/se/sw/center}).\\
-% \cs{BoardTileLink}[opts]\{tile\}\{pA\}\{pB\} & \texttt{kind=road\textbar river\textbar rail\textbar path}, \texttt{color=}, \texttt{width=}. Draws smooth internal port-to-port path inside a tile node.\\
-% \cs{BoardTriGrid}[opts] & \texttt{shape=rect\textbar hex\textbar star}, \texttt{cols=}, \texttt{rows=}, \texttt{radius=}, \texttt{size=}, \texttt{coords=none\textbar index\textbar algebraic}, \texttt{fill=}, \texttt{draw=}. Alternating equilateral triangular grid.\\
-% \cs{BoardTriFill}[opts]\{sites\} & Alias \cs{BoardTriRegion}. \texttt{player=}, \texttt{color=}, \texttt{border=}. Fills polyiamond or special triangular regions.\\
-% \cs{BoardCairoGrid}[opts] & \texttt{cols=}, \texttt{rows=}, \texttt{size=}, \texttt{coords=none\textbar id}, \texttt{fill=}, \texttt{draw=}. Exact equilateral Cairo pentagonal tiling with sites \texttt{c<i>-<j>-n\textbar s\textbar e\textbar w}.\\
+% \texttt{boardgame}[opts] & Diagram environment: \texttt{title=}, \texttt{monochrome}, \texttt{cell size=}, \texttt{scale=}.\\
+% \cs{BoardDefinePlayer}[opts]\{id\} & \texttt{bg=}, \texttt{fg=}, \texttt{draw=}. Declares a named player color palette.\\
+% \cs{BoardDefinePiece}[opts]\{name\}\{glyph\} & \texttt{player=}, \texttt{shape=circle\textbar box\textbar simple\textbar seeds}, \texttt{code=}, \texttt{font=}, \texttt{rotate=}, \texttt{scale=}. Creates shortcut macro \cs{\meta{name}}.\\
+% \cs{BoardPiece}[opts]\{name\}\{site\} & Places a piece at \texttt{site} (\texttt{ghost=dashed\textbar dotted}, \texttt{rotate=}, \texttt{scale=}).\\
+% \cs{BoardUnion}[opts]\{p1\}\{p2\}\{site\} & Draws a two-color split Paco Sako union piece at \texttt{site}.\\
+% \cs{BoardPosition}[opts]\{fen\} & Generalized FEN grid loader (supports \texttt{\{R+n\}} unions and \texttt{mode=counts} for Mancala).\\
+% \cs{BoardGrid}[opts] & \texttt{cols=}, \texttt{rows=}, \texttt{cell size=}, \texttt{checker}, \texttt{transparent}, \texttt{coords=algebraic\textbar numeric\textbar none}.\\
+% \cs{BoardIntersections}[opts] & Go/Gomoku intersection grid with \texttt{hoshi=\{c3,g3,...\}}.\\
+% \cs{BoardHexGrid}[opts] & \texttt{cols=}, \texttt{rows=}, \texttt{radius=}, \texttt{coords=}. Hexagonal board grid.\\
+% \cs{BoardSite}[opts]\{id\}, \cs{BoardEdge}[opts]\{a\}\{b\} & Arbitrary board-graph vertices (\texttt{at=}, \texttt{label=}) and edges.\\
+% \cs{BoardMorris}[opts], \cs{BoardMancala}[opts] & Built-in Nine Men's Morris graph and Mancala pit/store boards.\\
+% \cs{BoardMove}[opts]\{a\}\{b\}, \cs{BoardChain}[opts]\{list\} & \texttt{kind=move\textbar capture\textbar threat\textbar union}, \texttt{route=hv\textbar vh\textbar hvh\textbar vhv}, \texttt{bend left=}, \texttt{label=}.\\
+% \cs{BoardHighlight}[opts]\{sites\} & Highlights cells/sites (\texttt{color=}, \texttt{style=}).\\
+% \cs{BoardBackground}[opts]\{img\} & Places a background map image behind any transparent grid.\\
+% \cs{BoardTerrain}[opts]\{sites\}, \cs{BoardPath}[opts]\{sites\} & Wargame terrain (\texttt{forest}, \texttt{hills}, \texttt{mountain}, \texttt{water}, \texttt{swamp}, \texttt{city}, \texttt{fortress}, \texttt{desert}) and roads/rivers.\\
+% \cs{BoardCounter}[opts]\{site\} & NATO APP-6 wargame counter (\texttt{player=}, \texttt{nato=}, \texttt{echelon=}, \texttt{stats=}, \texttt{tl/tr/bl/br=}, \texttt{ghost=}).\\
 % \bottomrule
 % \end{tabular}
 % \end{table}
+%
+% \begin{table}[htbp]\centering\footnotesize
+% \caption{Walls, tiles, non-square tilings, tracks, rooms, sub-boards, routes, and curved regions (v0.3.0--v0.4.0).}
+% \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{7.8cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Key Options \& Purpose}\\
+% \midrule
+% \cs{BoardWall}[opts]\{A\}\{B\} & \texttt{player=}, \texttt{color=}, \texttt{style=solid\textbar double\textbar dashed}, \texttt{door=none\textbar open\textbar gap\textbar closed\textbar locked}, \texttt{width=}, \texttt{extend=}. Shared-edge wall/door.\\
+% \cs{BoardWallChain}[opts]\{pairs\} & Multi-segment fence/maze helper (\texttt{A1/B1, A2/B2, ...}).\\
+% \cs{BoardTile}[opts]\{id\} & \texttt{at=\{(c,r)\}}, \texttt{size=}, \texttt{n\textbar e\textbar s\textbar w=field\textbar road\textbar city}, \texttt{center=}, \texttt{shield}, \texttt{meeple=player@pos}, \texttt{image=}, \texttt{highlight}, \texttt{step=}.\\
+% \cs{BoardTileLink}[opts]\{tile\}\{pA\}\{pB\} & \texttt{kind=road\textbar river\textbar rail\textbar path}, \texttt{color=}, \texttt{width=}. Internal port-to-port path inside a tile node.\\
+% \cs{BoardTriGrid}[opts], \cs{BoardTriFill}[opts]\{sites\} & \texttt{shape=rect\textbar hex\textbar star}, \texttt{cols=}, \texttt{rows=}, \texttt{radius=}, \texttt{size=}. Triangular grids \& polyiamond fills.\\
+% \cs{BoardCairoGrid}[opts] & \texttt{cols=}, \texttt{rows=}, \texttt{size=}. Exact equilateral Cairo pentagonal tiling (\texttt{c<i>-<j>-n\textbar s\textbar e\textbar w}).\\
+% \cs{BoardLoop}[opts] & Configurable perimeter loop (\texttt{cols=}, \texttt{rows=}, \texttt{bands=}, \texttt{labels=}, \texttt{center title=}): Monopoly (40), Monopoly Jr (24), etc.\\
+% \cs{BoardConcentric}[opts] & Configurable concentric rings (\texttt{shape=square\textbar circle}, \texttt{rings=\{name/N/R/fill,...\}}, \texttt{center=}): Talisman, Ratrace.\\
+% \cs{BoardTrackSpace}[opts]\{id\}\{pt\}\{lbl\}, \cs{BoardTrackLink} & Winding/branching path spaces and arrows (Game of Life / Jogo da Vida).\\
+% \cs{BoardRoom}[opts]\{id\}, \cs{BoardSecretPassage} & Clue/Cluedo multi-cell merged rooms with thick walls, doorway gaps (\texttt{doors=\{s:2,e:1\}}), and secret passages.\\
+% \cs{BoardSubBoard}[opts]\{id\}, \cs{BoardLocation}[opts]\{id\}\{lbl\} & Euro-game nested sub-boards, worker-placement slots, and cost/reward badges.\\
+% \cs{BoardCanvas}[opts], \cs{BoardMeasure}, \cs{BoardRange} & Free-form playfield with perimeter rulers (\texttt{unit=}), distance measurement lines, and blast/range templates.\\
+% \cs{BoardCity}[opts]\{id\}\{name\}, \cs{BoardSlotRoute}, \cs{BoardTrack} & Pandemic cities (cubes, stations), Ticket to Ride single/double segmented train-car routes, and perimeter tracks.\\
+% \cs{BoardVertex}, \cs{BoardBorder}, \cs{BoardRegion} & Watertight curved-boundary area maps (Small World, Risk) via shared half-edge borders (\texttt{b1, b2, -b3}).\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{Verification and Regression Test Suite}
+%
+% Running \texttt{latex modeltex-boardgame.ins} extracts the standalone
+% executable suite \texttt{modeltex-boardgame-tests.tex} (DocStrip guard
+% \texttt{test}). Both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} must compile
+% all 15 tests without errors or warnings about missing shapes or undefined
+% colors:
+% \begin{itemize}
+%   \item \textbf{Tests 1--3:} Chess grid, Paco Sako split union, ghost piece,
+%     L-turn Knight arrow, Go intersections with \emph{hoshi}, Nine Men's
+%     Morris graph, Mancala pits/stores, and strict \texttt{[monochrome]}
+%     isolation.
+%   \item \textbf{Tests 4--6:} Hex wargame with 9 terrains, roads, and NATO
+%     APP-6 counters; rotated Fairy Chess pieces on a transparent grid; custom
+%     \cs{BoardSite}/\cs{BoardEdge} graphs.
+%   \item \textbf{Tests 7--11:} Inter-cell \cs{BoardWall}/\cs{BoardWallChain}
+%     fences and open/closed/locked doors; incremental Carcassonne
+%     \cs{BoardTile} placement with \texttt{meeple=player@pos}; triangular
+%     \texttt{rect}/\texttt{star} grids; exact Cairo pentagonal tiling with
+%     shared-edge walls; and \texttt{[monochrome]} isolation for v0.3.0
+%     constructs.
+%   \item \textbf{Tests 12--15:} 24-space \cs{BoardLoop} and square
+%     \cs{BoardConcentric}; Clue \cs{BoardRoom} with doorway gaps and
+%     \cs{BoardSecretPassage} plus Euro \cs{BoardSubBoard}/\cs{BoardLocation};
+%     \cs{BoardCanvas}/\cs{BoardMeasure}/\cs{BoardRange}, Pandemic
+%     \cs{BoardCity}/\cs{BoardTrack}, and Ticket to Ride
+%     \cs{BoardSlotRoute}; and Small World watertight curved
+%     \cs{BoardRegion} maps.
+% \end{itemize}
+%
+% \section{Standards and Bibliographic References}
+%
+% \begin{itemize}
+%   \item Piette, \'E., Soemers, D. J. N. J., Stephenson, M., Sironi, C. F.,
+%     Winands, M. H. M., \& Browne, C. (2020). Ludii --- The Ludemic General
+%     Game System. \emph{Frontiers in Artificial Intelligence and Applications}
+%     (ECAI 2020), IOS Press, pp.\ 411--418.
+%     DOI: \texttt{10.3233/FAIA200120}.
+%   \item Parlett, D. (1999). \emph{The Oxford History of Board Games}.
+%     Oxford University Press, ISBN 978-0-19-212998-7 (no DOI).
+%   \item Object Management Group (OMG). \emph{Diagram Definition (DD),
+%     Version 1.1}. \url{https://www.omg.org/spec/DD/1.1/} (no DOI).
+%   \item NATO Standardization Office. \emph{APP-6 / MIL-STD-2525 Joint
+%     Military Symbology} (clean-room TikZ geometry).
+%   \item Albers, F. \emph{Paco Sako (Peace Chess)}. \url{https://pacosako.com/}
+%     (no DOI).
+% \end{itemize}
 %
 % \section{Implementation}
 %
@@ -318,7 +598,7 @@
 %
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-boardgame}[2026/12/28 v0.3.0 Board Game Diagram Definition (BGDD) for ModelTeX]
+\ProvidesPackage{modeltex-boardgame}[2026/12/28 v0.4.0 Board Game Diagram Definition (BGDD) for ModelTeX]
 \RequirePackage{modeltex-base}
 \RequirePackage{xparse}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns}
@@ -435,6 +715,7 @@
 \def\bgd@begin@diagram#1{%
   \begingroup
   \def\bgd@dname{}\def\bgd@dtitle{}\def\bgd@dmono{0}\def\bgd@drest{}%
+  \gdef\bgd@grid@cs{}%
   \def\bgd@inboard{1}%
   \pgfqkeys{/bgd/diagram}{#1}%
   \edef\bgd@mtargs{kind=boardgame/board%
@@ -594,6 +875,7 @@
   \pgfqkeys{/bgd/board}{#1}%
   \xdef\bgd@cols{\bgd@gcols}\xdef\bgd@rows{\bgd@grows}\gdef\bgd@gridkind{grid}%
   \pgfmathsetlengthmacro{\bgd@cs}{\bgd@cellsize}%
+  \xdef\bgd@grid@cs{\bgd@cs}%
   \foreach \r in {1,...,\bgd@grows}{%
     \foreach \c in {1,...,\bgd@gcols}{%
       \pgfmathsetmacro{\bgd@parity}{mod(\r+\c,2)}%
@@ -649,6 +931,7 @@
   \pgfqkeys{/bgd/board}{#1}%
   \xdef\bgd@cols{\bgd@gcols}\xdef\bgd@rows{\bgd@grows}\gdef\bgd@gridkind{intersections}%
   \pgfmathsetlengthmacro{\bgd@cs}{\bgd@cellsize}%
+  \xdef\bgd@grid@cs{\bgd@cs}%
   \pgfmathsetlengthmacro{\bgd@pad}{0.55*\bgd@cs}%
   \edef\bgd@ifill{\ifnum\bgd@dmono=1 white\else\bgd@gwood\fi}%
   \edef\bgd@idraw{\ifnum\bgd@dmono=1 black\else bg@pitdraw\fi}%
@@ -779,6 +1062,7 @@
   \pgfqkeys{/bgd/board}{#1}%
   \xdef\bgd@cols{\bgd@gcols}\gdef\bgd@rows{2}\gdef\bgd@gridkind{mancala}%
   \pgfmathsetlengthmacro{\bgd@cs}{\bgd@cellsize}%
+  \xdef\bgd@grid@cs{\bgd@cs}%
   \pgfmathsetlengthmacro{\bgd@w}{(\bgd@gcols+2)*\bgd@cs+0.8*\bgd@cs}%
   \edef\bgd@mcbg{\ifnum\bgd@dmono=1 white\else bg@wood\fi}%
   \edef\bgd@mcdr{\ifnum\bgd@dmono=1 black\else bg@pitdraw\fi}%
@@ -2036,7 +2320,7 @@
   kind/.store in=\bgd@tlkind,
   color/.store in=\bgd@tlcol,
   width/.store in=\bgd@tlw}
-\def\bgd@tl@river{river}\def\bgd@tl@rail{rail}\def\bgd@tl@path{path}
+\def\bgd@tl@road{road}\def\bgd@tl@river{river}\def\bgd@tl@rail{rail}\def\bgd@tl@path{path}
 \def\bgd@draw@tilelink#1#2#3#4{%
   \begingroup
   \def\bgd@tlkind{road}\def\bgd@tlcol{}\def\bgd@tlw{3.2pt}%
@@ -2052,10 +2336,15 @@
       \fi\fi\fi
     \fi
   \fi
-  \draw[\bgd@tlcol,line width=\bgd@tlw,line cap=round]
+  \ifx\bgd@tlkind\bgd@tl@road
+    \edef\bgd@tledge{\ifnum\bgd@dmono=1 black\else bg@croadedge\fi}%
+    \draw[\bgd@tledge,line width=\dimexpr\bgd@tlw+1.4pt\relax,line cap=butt]
+      (#2-#3) .. controls ($ (#2-#3)!0.55!(#2-center) $) and ($ (#2-#4)!0.55!(#2-center) $) .. (#2-#4);
+  \fi
+  \draw[\bgd@tlcol,line width=\bgd@tlw,line cap=butt]
     (#2-#3) .. controls ($ (#2-#3)!0.55!(#2-center) $) and ($ (#2-#4)!0.55!(#2-center) $) .. (#2-#4);
   \ifx\bgd@tlkind\bgd@tl@rail
-    \draw[white,line width=0.8pt,dashed]
+    \draw[white,line width=0.8pt,dashed,line cap=butt]
       (#2-#3) .. controls ($ (#2-#3)!0.55!(#2-center) $) and ($ (#2-#4)!0.55!(#2-center) $) .. (#2-#4);
   \fi
   \endgroup}
@@ -2431,6 +2720,801 @@
   \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@cairo{#1}}}{\bgd@draw@cairo{#1}}}
 %    \end{modeltexmanualcode}
 %
+% \subsection{v0.4.0 Topologies: Configurable Loops, Concentric Rings, Tracks, Rooms, Sub-Boards, Measured Canvases, Route Networks \& Curved Regions}
+%
+%    \begin{modeltexmanualcode}
+% --- 1. Configurable Perimeter Loop (\BoardLoop: Monopoly Classic 11x11=40, Monopoly Jr 7x7=24, any MxN) ---
+\def\bgd@lpcols{7}\def\bgd@lprows{7}\def\bgd@lpcsize{0.68cm}\def\bgd@lpcorner{0.96cm}
+\def\bgd@lppfx{s}\def\bgd@lpbands{}\def\bgd@lplbls{}\def\bgd@lpctr{}
+\pgfkeys{/bgd/loop/.cd,
+  cols/.store in=\bgd@lpcols,
+  rows/.store in=\bgd@lprows,
+  cell size/.store in=\bgd@lpcsize,
+  corner size/.store in=\bgd@lpcorner,
+  prefix/.store in=\bgd@lppfx,
+  bands/.store in=\bgd@lpbands,
+  labels/.store in=\bgd@lplbls,
+  center title/.store in=\bgd@lpctr}
+\ExplSyntaxOn
+\prop_new:N \l__bgd_lp_band_prop
+\prop_new:N \l__bgd_lp_lbl_prop
+\int_new:N \l__bgd_lp_idx_int
+\fp_new:N \l__bgd_lp_w_fp
+\fp_new:N \l__bgd_lp_c_fp
+\fp_new:N \l__bgd_lp_totx_fp
+\fp_new:N \l__bgd_lp_toty_fp
+\cs_new_protected:Npn \bgd_lp_parse_kv:Nn #1#2
+  {
+    \prop_clear:N #1
+    \clist_map_inline:nn {#2}
+      {
+        \tl_if_blank:nF {##1}
+          {
+            \seq_set_split:Nnn \l_tmpa_seq { / } {##1}
+            \int_compare:nNnT { \seq_count:N \l_tmpa_seq } > { 1 }
+              {
+                \prop_put:Nxx #1
+                  { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {1} } }
+                  { \seq_item:Nn \l_tmpa_seq {2} }
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \bgd_lp_parse_kv:Nn { NV }
+\cs_new_protected:Npn \bgd_lp_draw_cell:nnnnnn #1#2#3#4#5#6
+  {
+    \edef\bgd@lpfill{\ifnum\bgd@dmono=1 white\else bg@light!45\fi}
+    \edef\bgd@lpdrw{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}
+    \edef\bgd@lptxt{\ifnum\bgd@dmono=1 black\else bg@ink\fi}
+    \fill[\bgd@lpfill] (#2pt,#3pt) rectangle (\fp_eval:n{#2+#4}pt,\fp_eval:n{#3+#5}pt);
+    \prop_get:NeNT \l__bgd_lp_band_prop {#1} \l_tmpa_tl
+      {
+        \tl_set:Nx \l_tmpb_tl { \ifnum\bgd@dmono=1 black!25\else \l_tmpa_tl \fi }
+        \str_case:nn {#6}
+          {
+            { b } { \fill[\l_tmpb_tl] (#2pt,\fp_eval:n{#3+#5*0.74}pt) rectangle (\fp_eval:n{#2+#4}pt,\fp_eval:n{#3+#5}pt); }
+            { l } { \fill[\l_tmpb_tl] (\fp_eval:n{#2+#4*0.74}pt,#3pt) rectangle (\fp_eval:n{#2+#4}pt,\fp_eval:n{#3+#5}pt); }
+            { t } { \fill[\l_tmpb_tl] (#2pt,#3pt) rectangle (\fp_eval:n{#2+#4}pt,\fp_eval:n{#3+#5*0.26}pt); }
+            { r } { \fill[\l_tmpb_tl] (#2pt,#3pt) rectangle (\fp_eval:n{#2+#4*0.26}pt,\fp_eval:n{#3+#5}pt); }
+          }
+      }
+    \draw[\bgd@lpdrw, line~width=0.65pt]
+      (#2pt,#3pt) rectangle (\fp_eval:n{#2+#4}pt,\fp_eval:n{#3+#5}pt);
+    \coordinate (\bgd@lppfx #1) at (\fp_eval:n{#2+#4*0.5}pt,\fp_eval:n{#3+#5*0.5}pt);
+    \prop_get:NeNT \l__bgd_lp_lbl_prop {#1} \l_tmpa_tl
+      {
+        \node[font=\sffamily\bfseries\tiny, text=\bgd@lptxt,
+          align=center, inner~sep=0.5pt] at (\bgd@lppfx #1) {\l_tmpa_tl};
+      }
+  }
+\cs_new_protected:Npn \bgd_draw_loop:n #1
+  {
+    \group_begin:
+      \bgd@sync@mono
+      \def\bgd@lpcols{7}\def\bgd@lprows{7}\def\bgd@lpcsize{0.68cm}\def\bgd@lpcorner{0.96cm}%
+      \def\bgd@lppfx{s}\def\bgd@lpbands{}\def\bgd@lplbls{}\def\bgd@lpctr{}%
+      \pgfqkeys{/bgd/loop}{#1}
+      \bgd_lp_parse_kv:NV \l__bgd_lp_band_prop \bgd@lpbands
+      \bgd_lp_parse_kv:NV \l__bgd_lp_lbl_prop \bgd@lplbls
+      \fp_set:Nn \l__bgd_lp_w_fp { \dim_to_fp:n {\bgd@lpcsize} }
+      \fp_set:Nn \l__bgd_lp_c_fp { \dim_to_fp:n {\bgd@lpcorner} }
+      \int_set:Nn \l_tmpa_int { \bgd@lpcols - 2 }
+      \int_set:Nn \l_tmpb_int { \bgd@lprows - 2 }
+      \fp_set:Nn \l__bgd_lp_totx_fp { 2*\l__bgd_lp_c_fp + \l_tmpa_int * \l__bgd_lp_w_fp }
+      \fp_set:Nn \l__bgd_lp_toty_fp { 2*\l__bgd_lp_c_fp + \l_tmpb_int * \l__bgd_lp_w_fp }
+      \edef\bgd@lpctrf{\ifnum\bgd@dmono=1 black!4\else bg@light!28\fi}
+      \edef\bgd@lpctrt{\ifnum\bgd@dmono=1 black\else bg@ink!75\fi}
+      \edef\bgd@lpoutd{\ifnum\bgd@dmono=1 black\else bg@ink\fi}
+      \fill[\bgd@lpctrf]
+        (\fp_use:N \l__bgd_lp_c_fp pt, \fp_use:N \l__bgd_lp_c_fp pt) rectangle
+        (\fp_eval:n{\l__bgd_lp_totx_fp - \l__bgd_lp_c_fp}pt, \fp_eval:n{\l__bgd_lp_toty_fp - \l__bgd_lp_c_fp}pt);
+      \coordinate (\bgd@lppfx -center) at (\fp_eval:n{0.5*\l__bgd_lp_totx_fp}pt,\fp_eval:n{0.5*\l__bgd_lp_toty_fp}pt);
+      \tl_if_blank:VF \bgd@lpctr
+        {
+          \node[font=\sffamily\bfseries\small, text=\bgd@lpctrt, align=center]
+            at (\bgd@lppfx -center) {\bgd@lpctr};
+        }
+      \int_set:Nn \l__bgd_lp_idx_int { 1 }
+      \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+        {\fp_eval:n{\l__bgd_lp_totx_fp - \l__bgd_lp_c_fp}}{0}{\fp_use:N \l__bgd_lp_c_fp}{\fp_use:N \l__bgd_lp_c_fp}{c}
+      \int_step_inline:nn {\l_tmpa_int}
+        {
+          \int_incr:N \l__bgd_lp_idx_int
+          \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+            {\fp_eval:n{\l__bgd_lp_totx_fp - \l__bgd_lp_c_fp - ##1 * \l__bgd_lp_w_fp}}{0}
+            {\fp_use:N \l__bgd_lp_w_fp}{\fp_use:N \l__bgd_lp_c_fp}{b}
+        }
+      \int_incr:N \l__bgd_lp_idx_int
+      \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+        {0}{0}{\fp_use:N \l__bgd_lp_c_fp}{\fp_use:N \l__bgd_lp_c_fp}{c}
+      \int_step_inline:nn {\l_tmpb_int}
+        {
+          \int_incr:N \l__bgd_lp_idx_int
+          \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+            {0}{\fp_eval:n{\l__bgd_lp_c_fp + (##1 - 1) * \l__bgd_lp_w_fp}}
+            {\fp_use:N \l__bgd_lp_c_fp}{\fp_use:N \l__bgd_lp_w_fp}{l}
+        }
+      \int_incr:N \l__bgd_lp_idx_int
+      \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+        {0}{\fp_eval:n{\l__bgd_lp_toty_fp - \l__bgd_lp_c_fp}}
+        {\fp_use:N \l__bgd_lp_c_fp}{\fp_use:N \l__bgd_lp_c_fp}{c}
+      \int_step_inline:nn {\l_tmpa_int}
+        {
+          \int_incr:N \l__bgd_lp_idx_int
+          \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+            {\fp_eval:n{\l__bgd_lp_c_fp + (##1 - 1) * \l__bgd_lp_w_fp}}
+            {\fp_eval:n{\l__bgd_lp_toty_fp - \l__bgd_lp_c_fp}}
+            {\fp_use:N \l__bgd_lp_w_fp}{\fp_use:N \l__bgd_lp_c_fp}{t}
+        }
+      \int_incr:N \l__bgd_lp_idx_int
+      \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+        {\fp_eval:n{\l__bgd_lp_totx_fp - \l__bgd_lp_c_fp}}
+        {\fp_eval:n{\l__bgd_lp_toty_fp - \l__bgd_lp_c_fp}}
+        {\fp_use:N \l__bgd_lp_c_fp}{\fp_use:N \l__bgd_lp_c_fp}{c}
+      \int_step_inline:nn {\l_tmpb_int}
+        {
+          \int_incr:N \l__bgd_lp_idx_int
+          \bgd_lp_draw_cell:nnnnnn {\int_use:N \l__bgd_lp_idx_int}
+            {\fp_eval:n{\l__bgd_lp_totx_fp - \l__bgd_lp_c_fp}}
+            {\fp_eval:n{\l__bgd_lp_toty_fp - \l__bgd_lp_c_fp - ##1 * \l__bgd_lp_w_fp}}
+            {\fp_use:N \l__bgd_lp_c_fp}{\fp_use:N \l__bgd_lp_w_fp}{r}
+        }
+      \draw[\bgd@lpoutd, line~width=1.1pt]
+        (0,0) rectangle (\fp_use:N \l__bgd_lp_totx_fp pt,\fp_use:N \l__bgd_lp_toty_fp pt);
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@draw@loop \bgd_draw_loop:n
+\ExplSyntaxOff
+\NewDocumentCommand\BoardLoop{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@loop{#1}}}{\bgd@draw@loop{#1}}}
+
+% --- 2. Configurable Concentric Rings (\BoardConcentric: Talisman 3-ring, Ratrace 2-ring) ---
+\def\bgd@cnshape{circle}\def\bgd@cnrings{outer/18/2.5/bg@light!50, inner/10/1.4/bg@light!85}
+\def\bgd@cnctr{}\def\bgd@cnunit{1cm}\def\bgd@cnband{0.56cm}
+\pgfkeys{/bgd/concentric/.cd,
+  shape/.store in=\bgd@cnshape,
+  rings/.store in=\bgd@cnrings,
+  center/.store in=\bgd@cnctr,
+  unit/.store in=\bgd@cnunit,
+  band/.store in=\bgd@cnband}
+\ExplSyntaxOn
+\fp_new:N \l__bgd_cn_u_fp
+\fp_new:N \l__bgd_cn_b_fp
+\fp_new:N \l__bgd_cn_r_fp
+\fp_new:N \l__bgd_cn_rin_fp
+\fp_new:N \l__bgd_cn_rout_fp
+\cs_generate_variant:Nn \clist_map_inline:nn { Vn }
+\cs_generate_variant:Nn \seq_set_split:Nnn { NVn }
+\cs_new_protected:Npn \bgd_draw_concentric:n #1
+  {
+    \group_begin:
+      \bgd@sync@mono
+      \def\bgd@cnshape{circle}\def\bgd@cnrings{outer/18/2.5/bg@light!50, inner/10/1.4/bg@light!85}%
+      \def\bgd@cnctr{}\def\bgd@cnunit{1cm}\def\bgd@cnband{0.56cm}%
+      \pgfqkeys{/bgd/concentric}{#1}
+      \fp_set:Nn \l__bgd_cn_u_fp { \dim_to_fp:n {\bgd@cnunit} }
+      \fp_set:Nn \l__bgd_cn_b_fp { \dim_to_fp:n {\bgd@cnband} }
+      \edef\bgd@cndrw{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}
+      \edef\bgd@cndiv{\ifnum\bgd@dmono=1 black!70\else bg@ink!55\fi}
+      \edef\bgd@cnctrd{\ifnum\bgd@dmono=1 black\else bg@ink\fi}
+      \edef\bgd@cnctrf{\ifnum\bgd@dmono=1 white\else bg@threat!18\fi}
+      \clist_map_inline:Vn \bgd@cnrings
+        {
+          \tl_if_blank:nF {##1}
+            {
+              \seq_set_split:Nnn \l_tmpa_seq { / } {##1}
+              \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {1} } }
+              \int_set:Nn \l_tmpa_int { \seq_item:Nn \l_tmpa_seq {2} }
+              \fp_set:Nn \l__bgd_cn_r_fp { (\seq_item:Nn \l_tmpa_seq {3}) * \l__bgd_cn_u_fp }
+              \tl_set:Nx \l_tmpb_tl
+                {
+                  \int_compare:nNnTF { \seq_count:N \l_tmpa_seq } > { 3 }
+                    { \seq_item:Nn \l_tmpa_seq {4} } { bg@light!55 }
+                }
+              \ifnum\bgd@dmono=1\relax \tl_set:Nn \l_tmpb_tl { white } \fi
+              \fp_set:Nn \l__bgd_cn_rin_fp { \l__bgd_cn_r_fp - 0.5*\l__bgd_cn_b_fp }
+              \fp_set:Nn \l__bgd_cn_rout_fp { \l__bgd_cn_r_fp + 0.5*\l__bgd_cn_b_fp }
+              \str_if_eq:VnTF \bgd@cnshape { square }
+                {
+                  \int_set:Nn \l_tmpb_int { \int_max:nn { 1 } { \int_div_truncate:nn { \l_tmpa_int } { 4 } } }
+                  \fill[\l_tmpb_tl, even~odd~rule]
+                    (-\fp_use:N \l__bgd_cn_rout_fp pt,-\fp_use:N \l__bgd_cn_rout_fp pt) rectangle
+                    (\fp_use:N \l__bgd_cn_rout_fp pt,\fp_use:N \l__bgd_cn_rout_fp pt)
+                    (-\fp_use:N \l__bgd_cn_rin_fp pt,-\fp_use:N \l__bgd_cn_rin_fp pt) rectangle
+                    (\fp_use:N \l__bgd_cn_rin_fp pt,\fp_use:N \l__bgd_cn_rin_fp pt);
+                  \draw[\bgd@cndrw, line~width=0.8pt]
+                    (-\fp_use:N \l__bgd_cn_rout_fp pt,-\fp_use:N \l__bgd_cn_rout_fp pt) rectangle
+                    (\fp_use:N \l__bgd_cn_rout_fp pt,\fp_use:N \l__bgd_cn_rout_fp pt);
+                  \draw[\bgd@cndrw, line~width=0.8pt]
+                    (-\fp_use:N \l__bgd_cn_rin_fp pt,-\fp_use:N \l__bgd_cn_rin_fp pt) rectangle
+                    (\fp_use:N \l__bgd_cn_rin_fp pt,\fp_use:N \l__bgd_cn_rin_fp pt);
+                  \int_step_inline:nn { \l_tmpb_int }
+                    {
+                      \fp_set:Nn \l_tmpa_fp { -\l__bgd_cn_rin_fp + (####1 - 0.5) * (2*\l__bgd_cn_rin_fp / \l_tmpb_int) }
+                      \fp_set:Nn \l_tmpb_fp { -\l__bgd_cn_rin_fp + (####1) * (2*\l__bgd_cn_rin_fp / \l_tmpb_int) }
+                      \draw[\bgd@cndiv, line~width=0.5pt]
+                        (\fp_use:N \l_tmpb_fp pt, -\fp_use:N \l__bgd_cn_rin_fp pt) -- (\fp_use:N \l_tmpb_fp pt, -\fp_use:N \l__bgd_cn_rout_fp pt)
+                        (\fp_use:N \l_tmpb_fp pt, \fp_use:N \l__bgd_cn_rin_fp pt) -- (\fp_use:N \l_tmpb_fp pt, \fp_use:N \l__bgd_cn_rout_fp pt)
+                        (-\fp_use:N \l__bgd_cn_rin_fp pt, \fp_use:N \l_tmpb_fp pt) -- (-\fp_use:N \l__bgd_cn_rout_fp pt, \fp_use:N \l_tmpb_fp pt)
+                        (\fp_use:N \l__bgd_cn_rin_fp pt, \fp_use:N \l_tmpb_fp pt) -- (\fp_use:N \l__bgd_cn_rout_fp pt, \fp_use:N \l_tmpb_fp pt);
+                      \coordinate (\l_tmpa_tl -b####1) at (\fp_use:N \l_tmpa_fp pt, -\fp_use:N \l__bgd_cn_r_fp pt);
+                      \coordinate (\l_tmpa_tl -t####1) at (\fp_use:N \l_tmpa_fp pt, \fp_use:N \l__bgd_cn_r_fp pt);
+                      \coordinate (\l_tmpa_tl -l####1) at (-\fp_use:N \l__bgd_cn_r_fp pt, \fp_use:N \l_tmpa_fp pt);
+                      \coordinate (\l_tmpa_tl -r####1) at (\fp_use:N \l__bgd_cn_r_fp pt, \fp_use:N \l_tmpa_fp pt);
+                    }
+                  \coordinate (\l_tmpa_tl -sw) at (-\fp_use:N \l__bgd_cn_r_fp pt, -\fp_use:N \l__bgd_cn_r_fp pt);
+                  \coordinate (\l_tmpa_tl -se) at (\fp_use:N \l__bgd_cn_r_fp pt, -\fp_use:N \l__bgd_cn_r_fp pt);
+                  \coordinate (\l_tmpa_tl -nw) at (-\fp_use:N \l__bgd_cn_r_fp pt, \fp_use:N \l__bgd_cn_r_fp pt);
+                  \coordinate (\l_tmpa_tl -ne) at (\fp_use:N \l__bgd_cn_r_fp pt, \fp_use:N \l__bgd_cn_r_fp pt);
+                }
+                {
+                  \fill[\l_tmpb_tl, even~odd~rule]
+                    (0,0) circle (\fp_use:N \l__bgd_cn_rout_fp pt)
+                    (0,0) circle (\fp_use:N \l__bgd_cn_rin_fp pt);
+                  \draw[\bgd@cndrw, line~width=0.8pt]
+                    (0,0) circle (\fp_use:N \l__bgd_cn_rout_fp pt)
+                    (0,0) circle (\fp_use:N \l__bgd_cn_rin_fp pt);
+                  \int_step_inline:nn { \l_tmpa_int }
+                    {
+                      \fp_set:Nn \l_tmpa_fp { 90 - (####1 - 1) * (360 / \l_tmpa_int) }
+                      \fp_set:Nn \l_tmpb_fp { 90 - (####1 - 0.5) * (360 / \l_tmpa_int) }
+                      \use:x
+                        {
+                          \exp_not:N \draw[\bgd@cndiv, line~width=0.5pt]
+                            (\fp_use:N \l_tmpa_fp \c_colon_str \fp_use:N \l__bgd_cn_rin_fp pt) --
+                            (\fp_use:N \l_tmpa_fp \c_colon_str \fp_use:N \l__bgd_cn_rout_fp pt);
+                          \exp_not:N \coordinate (\l_tmpa_tl -####1) at
+                            (\fp_use:N \l_tmpb_fp \c_colon_str \fp_use:N \l__bgd_cn_r_fp pt);
+                        }
+                    }
+                }
+            }
+        }
+      \coordinate (center) at (0,0);
+      \tl_if_blank:VF \bgd@cnctr
+        {
+          \node[circle, draw=\bgd@cnctrd,
+            fill=\bgd@cnctrf,
+            line~width=0.8pt, font=\sffamily\bfseries\scriptsize, align=center,
+            inner~sep=3pt] at (center) {\bgd@cnctr};
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@draw@concentric \bgd_draw_concentric:n
+\ExplSyntaxOff
+\NewDocumentCommand\BoardConcentric{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@concentric{#1}}}{\bgd@draw@concentric{#1}}}
+
+% --- 3. Winding / Branching Track Path (\BoardTrackSpace & \BoardTrackLink: Jogo da Vida) ---
+\def\bgd@tpsize{0.62cm}\def\bgd@tpshape{rounded}\def\bgd@tpfill{bg@light!70}
+\pgfkeys{/bgd/trackpath/.cd,
+  cell size/.store in=\bgd@tpsize,
+  shape/.store in=\bgd@tpshape,
+  fill/.store in=\bgd@tpfill}
+\tikzset{bgd trackbox/.style={rounded corners=3pt},bgd trackcirc/.style={circle}}
+\def\bgd@draw@trackspace#1#2#3#4{%
+  \begingroup
+  \bgd@sync@mono
+  \def\bgd@tpsize{0.62cm}\def\bgd@tpshape{rounded}\def\bgd@tpfill{bg@light!70}%
+  \pgfqkeys{/bgd/trackpath}{#1}%
+  \def\bgd@tpshopt{bgd trackbox}%
+  \def\bgd@tp@circ{circle}\ifx\bgd@tpshape\bgd@tp@circ\def\bgd@tpshopt{bgd trackcirc}\fi
+  \edef\bgd@tpf{\ifnum\bgd@dmono=1 white\else \bgd@tpfill\fi}%
+  \edef\bgd@tpd{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}%
+  \node[\bgd@tpshopt, draw=\bgd@tpd, fill=\bgd@tpf, line width=0.7pt,
+    minimum size=\bgd@tpsize, font=\sffamily\bfseries\tiny, text=\bgd@tpd,
+    align=center, inner sep=1.5pt] (#2) at #3 {#4};
+  \endgroup}
+\NewDocumentCommand\BoardTrackSpace{O{} m m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@trackspace{#1}{#2}{#3}{#4}}}{\bgd@draw@trackspace{#1}{#2}{#3}{#4}}}
+\def\bgd@draw@tracklink#1#2#3{%
+  \begingroup\bgd@sync@mono
+  \edef\bgd@tplcol{\ifnum\bgd@dmono=1 black\else bg@ink!70\fi}%
+  \draw[-{Stealth[length=2.1mm,width=1.5mm]},
+    \bgd@tplcol, line width=0.85pt, #1] (#2) -- (#3);
+  \endgroup}
+\NewDocumentCommand\BoardTrackLink{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@tracklink{#1}{#2}{#3}}}{\bgd@draw@tracklink{#1}{#2}{#3}}}
+
+% --- 4. Clue / Cluedo Room Boards (\BoardRoom & \BoardSecretPassage) ---
+\def\bgd@rmat{(1,1)}\def\bgd@rmcols{3}\def\bgd@rmrows{2}\def\bgd@rmfill{bg@light!65}
+\def\bgd@rmdoors{}\def\bgd@rmlbl{}\def\bgd@rmsecret{}\def\bgd@rmcs{}
+\pgfkeys{/bgd/room/.cd,
+  at/.store in=\bgd@rmat,
+  cols/.store in=\bgd@rmcols,
+  rows/.store in=\bgd@rmrows,
+  cell size/.store in=\bgd@rmcs,
+  fill/.store in=\bgd@rmfill,
+  doors/.store in=\bgd@rmdoors,
+  label/.store in=\bgd@rmlbl,
+  secret/.store in=\bgd@rmsecret}
+\ExplSyntaxOn
+\fp_new:N \l__bgd_rm_u_fp
+\fp_new:N \l__bgd_rm_xmin_fp
+\fp_new:N \l__bgd_rm_ymin_fp
+\fp_new:N \l__bgd_rm_xmax_fp
+\fp_new:N \l__bgd_rm_ymax_fp
+\cs_new_protected:Npn \bgd_draw_room:nn #1#2
+  {
+    \group_begin:
+      \bgd@sync@mono
+      \def\bgd@rmat{(1,1)}\def\bgd@rmcols{3}\def\bgd@rmrows{2}\def\bgd@rmfill{bg@light!65}%
+      \def\bgd@rmdoors{}\def\bgd@rmlbl{}\def\bgd@rmsecret{}\def\bgd@rmcs{}%
+      \pgfqkeys{/bgd/room}{#1}
+      \expandafter\bgd@parse@xy\bgd@rmat
+      \tl_if_blank:VF \bgd@rmcs
+        { \fp_set:Nn \l__bgd_rm_u_fp { \dim_to_fp:n {\bgd@rmcs} } }
+      \tl_if_blank:VT \bgd@rmcs
+        {
+          \ifx\bgd@grid@cs\@empty
+            \fp_set:Nn \l__bgd_rm_u_fp { \dim_to_fp:n {\bgd@cellsize} }
+          \else
+            \fp_set:Nn \l__bgd_rm_u_fp { \dim_to_fp:n {\bgd@grid@cs} }
+          \fi
+        }
+      \fp_set:Nn \l__bgd_rm_xmin_fp { (\bgd@tx - 1) * \l__bgd_rm_u_fp }
+      \fp_set:Nn \l__bgd_rm_ymin_fp { (\bgd@ty - 1) * \l__bgd_rm_u_fp }
+      \fp_set:Nn \l__bgd_rm_xmax_fp { (\bgd@tx - 1 + \bgd@rmcols) * \l__bgd_rm_u_fp }
+      \fp_set:Nn \l__bgd_rm_ymax_fp { (\bgd@ty - 1 + \bgd@rmrows) * \l__bgd_rm_u_fp }
+      \edef\bgd@rmf{\ifnum\bgd@dmono=1 black!6\else \bgd@rmfill\fi}
+      \edef\bgd@rmd{\ifnum\bgd@dmono=1 black\else bg@ink\fi}
+      \fill[\bgd@rmf]
+        (\fp_use:N \l__bgd_rm_xmin_fp pt,\fp_use:N \l__bgd_rm_ymin_fp pt) rectangle
+        (\fp_use:N \l__bgd_rm_xmax_fp pt,\fp_use:N \l__bgd_rm_ymax_fp pt);
+      \draw[\bgd@rmd, line~width=2.1pt]
+        (\fp_use:N \l__bgd_rm_xmin_fp pt,\fp_use:N \l__bgd_rm_ymin_fp pt) rectangle
+        (\fp_use:N \l__bgd_rm_xmax_fp pt,\fp_use:N \l__bgd_rm_ymax_fp pt);
+      \clist_map_inline:Vn \bgd@rmdoors
+        {
+          \tl_if_blank:nF {##1}
+            {
+              \seq_set_split:NVn \l_tmpa_seq \c_colon_str {##1}
+              \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpa_seq {1} } }
+              \fp_set:Nn \l_tmpa_fp { \seq_item:Nn \l_tmpa_seq {2} }
+              \str_case:Vn \l_tmpa_tl
+                {
+                  { s }
+                    {
+                      \fp_set:Nn \l_tmpb_fp { \l__bgd_rm_xmin_fp + (\l_tmpa_fp - 0.5) * \l__bgd_rm_u_fp }
+                      \draw[white, line~width=2.6pt]
+                        (\fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymin_fp pt) --
+                        (\fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymin_fp pt);
+                      \draw[\bgd@rmd, line~width=0.9pt, densely~dashed]
+                        (\fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymin_fp pt) --
+                        (\fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymin_fp pt);
+                    }
+                  { n }
+                    {
+                      \fp_set:Nn \l_tmpb_fp { \l__bgd_rm_xmin_fp + (\l_tmpa_fp - 0.5) * \l__bgd_rm_u_fp }
+                      \draw[white, line~width=2.6pt]
+                        (\fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymax_fp pt) --
+                        (\fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymax_fp pt);
+                      \draw[\bgd@rmd, line~width=0.9pt, densely~dashed]
+                        (\fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymax_fp pt) --
+                        (\fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt, \fp_use:N \l__bgd_rm_ymax_fp pt);
+                    }
+                  { e }
+                    {
+                      \fp_set:Nn \l_tmpb_fp { \l__bgd_rm_ymin_fp + (\l_tmpa_fp - 0.5) * \l__bgd_rm_u_fp }
+                      \draw[white, line~width=2.6pt]
+                        (\fp_use:N \l__bgd_rm_xmax_fp pt, \fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt) --
+                        (\fp_use:N \l__bgd_rm_xmax_fp pt, \fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt);
+                      \draw[\bgd@rmd, line~width=0.9pt, densely~dashed]
+                        (\fp_use:N \l__bgd_rm_xmax_fp pt, \fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt) --
+                        (\fp_use:N \l__bgd_rm_xmax_fp pt, \fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt);
+                    }
+                  { w }
+                    {
+                      \fp_set:Nn \l_tmpb_fp { \l__bgd_rm_ymin_fp + (\l_tmpa_fp - 0.5) * \l__bgd_rm_u_fp }
+                      \draw[white, line~width=2.6pt]
+                        (\fp_use:N \l__bgd_rm_xmin_fp pt, \fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt) --
+                        (\fp_use:N \l__bgd_rm_xmin_fp pt, \fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt);
+                      \draw[\bgd@rmd, line~width=0.9pt, densely~dashed]
+                        (\fp_use:N \l__bgd_rm_xmin_fp pt, \fp_eval:n{\l_tmpb_fp - 0.30*\l__bgd_rm_u_fp}pt) --
+                        (\fp_use:N \l__bgd_rm_xmin_fp pt, \fp_eval:n{\l_tmpb_fp + 0.30*\l__bgd_rm_u_fp}pt);
+                    }
+                }
+            }
+        }
+      \coordinate (#2) at (\fp_eval:n{0.5*(\l__bgd_rm_xmin_fp+\l__bgd_rm_xmax_fp)}pt,
+                           \fp_eval:n{0.5*(\l__bgd_rm_ymin_fp+\l__bgd_rm_ymax_fp)}pt);
+      \tl_if_blank:VF \bgd@rmlbl
+        {
+          \node[font=\sffamily\bfseries\scriptsize, text=\bgd@rmd, align=center] at (#2) {\bgd@rmlbl};
+        }
+      \tl_if_blank:VF \bgd@rmsecret
+        {
+          \node[draw=\bgd@rmd, fill=white, rounded~corners=2pt, inner~sep=1.2pt,
+            font=\sffamily\tiny, text=\bgd@rmd, anchor=north~west]
+            at (\fp_eval:n{\l__bgd_rm_xmin_fp + 3}pt, \fp_eval:n{\l__bgd_rm_ymax_fp - 3}pt) {\bgd@rmsecret};
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@draw@room \bgd_draw_room:nn
+\ExplSyntaxOff
+\NewDocumentCommand\BoardRoom{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@room{#1}{#2}}}{\bgd@draw@room{#1}{#2}}}
+\def\bgd@draw@secretpassage#1#2#3{%
+  \begingroup\bgd@sync@mono
+  \edef\bgd@spcol{\ifnum\bgd@dmono=1 black\else bg@union\fi}%
+  \draw[dashed, <->, >={Stealth[length=2.2mm]}, line width=0.9pt,
+    shorten >=9pt, shorten <=9pt, \bgd@spcol, #1] (#2) to[bend left=18] (#3);
+  \endgroup}
+\NewDocumentCommand\BoardSecretPassage{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@secretpassage{#1}{#2}{#3}}}{\bgd@draw@secretpassage{#1}{#2}{#3}}}
+
+% --- 5. Euro-Game Sub-Boards & Action Locations (\BoardSubBoard & \BoardLocation) ---
+\def\bgd@sbat{(0,0)}\def\bgd@sbw{4.0cm}\def\bgd@sbh{2.4cm}\def\bgd@sbtitle{}\def\bgd@sbfill{bg@light!40}
+\pgfkeys{/bgd/subboard/.cd,
+  at/.store in=\bgd@sbat,
+  width/.store in=\bgd@sbw,
+  height/.store in=\bgd@sbh,
+  title/.store in=\bgd@sbtitle,
+  fill/.store in=\bgd@sbfill}
+\def\bgd@draw@subboard#1#2{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@sbat{(0,0)}\def\bgd@sbw{4.0cm}\def\bgd@sbh{2.4cm}\def\bgd@sbtitle{}\def\bgd@sbfill{bg@light!40}%
+  \pgfqkeys{/bgd/subboard}{#1}%
+  \edef\bgd@sbf{\ifnum\bgd@dmono=1 white\else \bgd@sbfill\fi}%
+  \edef\bgd@sbd{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}%
+  \ModelTeXBeginShiftedScope{\bgd@sbat}
+    \fill[\bgd@sbf, rounded corners=4pt] (0,0) rectangle (\bgd@sbw,\bgd@sbh);
+    \draw[\bgd@sbd, line width=0.95pt, rounded corners=4pt] (0,0) rectangle (\bgd@sbw,\bgd@sbh);
+    \ifx\bgd@sbtitle\@empty\else
+      \edef\bgd@sbhdr{\ifnum\bgd@dmono=1 black!12\else bg@ink!12\fi}%
+      \fill[\bgd@sbhdr, rounded corners=3pt]
+        (0,\dimexpr\bgd@sbh-0.46cm\relax) rectangle (\bgd@sbw,\bgd@sbh);
+      \draw[\bgd@sbd, line width=0.6pt] (0,\dimexpr\bgd@sbh-0.46cm\relax) -- (\bgd@sbw,\dimexpr\bgd@sbh-0.46cm\relax);
+      \node[font=\sffamily\bfseries\scriptsize, text=\bgd@sbd]
+        at (0.5*\bgd@sbw,\dimexpr\bgd@sbh-0.23cm\relax) {\bgd@sbtitle};
+    \fi
+    \coordinate (#2) at (0.5*\bgd@sbw,0.5*\bgd@sbh);
+    \coordinate (#2-sw) at (0,0); \coordinate (#2-ne) at (\bgd@sbw,\bgd@sbh);
+  \ModelTeXEndShiftedScope
+  \endgroup}
+\NewDocumentCommand\BoardSubBoard{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@subboard{#1}{#2}}}{\bgd@draw@subboard{#1}{#2}}}
+
+\def\bgd@lcat{(0,0)}\def\bgd@lcw{1.65cm}\def\bgd@lch{0.82cm}\def\bgd@lcslots{1}
+\def\bgd@lccost{}\def\bgd@lcreward{}\def\bgd@lcfill{white}
+\pgfkeys{/bgd/location/.cd,
+  at/.store in=\bgd@lcat,
+  width/.store in=\bgd@lcw,
+  height/.store in=\bgd@lch,
+  slots/.store in=\bgd@lcslots,
+  cost/.store in=\bgd@lccost,
+  reward/.store in=\bgd@lcreward,
+  fill/.store in=\bgd@lcfill}
+\def\bgd@draw@location#1#2#3{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@lcat{(0,0)}\def\bgd@lcw{1.65cm}\def\bgd@lch{0.82cm}\def\bgd@lcslots{1}%
+  \def\bgd@lccost{}\def\bgd@lcreward{}\def\bgd@lcfill{white}%
+  \pgfqkeys{/bgd/location}{#1}%
+  \edef\bgd@lcf{\ifnum\bgd@dmono=1 white\else \bgd@lcfill\fi}%
+  \edef\bgd@lcd{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}%
+  \edef\bgd@lccostc{\ifnum\bgd@dmono=1 black\else bg@capture\fi}%
+  \edef\bgd@lcrewc{\ifnum\bgd@dmono=1 black\else bg@move\fi}%
+  \ModelTeXBeginShiftedScope{\bgd@lcat}
+    \node[draw=\bgd@lcd, fill=\bgd@lcf, rounded corners=3pt, line width=0.7pt,
+      minimum width=\bgd@lcw, minimum height=\bgd@lch] (#2) at (0,0) {};
+    \node[font=\sffamily\bfseries\tiny, text=\bgd@lcd, anchor=north] at (#2.north) {#3};
+    \ifnum\bgd@lcslots>0\relax
+      \foreach \k in {1,...,\bgd@lcslots}{%
+        \pgfmathsetmacro{\bgd@sx}{(\k - 0.5*(\bgd@lcslots+1))*0.34}%
+        \draw[\bgd@lcd, fill=white, line width=0.55pt] (\bgd@sx,-0.12) circle (0.13cm);
+        \coordinate (#2-s\k) at (\bgd@sx,-0.12);
+      }%
+    \fi
+    \ifx\bgd@lccost\@empty\else
+      \node[font=\sffamily\tiny, text=\bgd@lccostc,
+        anchor=south west, inner sep=1.2pt] at (#2.south west) {\bgd@lccost};
+    \fi
+    \ifx\bgd@lcreward\@empty\else
+      \node[font=\sffamily\bfseries\tiny, text=\bgd@lcrewc,
+        anchor=south east, inner sep=1.2pt] at (#2.south east) {\bgd@lcreward};
+    \fi
+  \ModelTeXEndShiftedScope
+  \endgroup}
+\NewDocumentCommand\BoardLocation{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@location{#1}{#2}{#3}}}{\bgd@draw@location{#1}{#2}{#3}}}
+
+% --- 6. Free-Form Measured Canvas (\BoardCanvas, \BoardMeasure, \BoardRange) ---
+\def\bgd@cvw{8}\def\bgd@cvh{5}\def\bgd@cvsc{0.85cm}\def\bgd@cvunit{"}\def\bgd@cvfill{bg@light!25}
+\pgfkeys{/bgd/canvas/.cd,
+  width/.store in=\bgd@cvw,
+  height/.store in=\bgd@cvh,
+  scale/.store in=\bgd@cvsc,
+  unit/.store in=\bgd@cvunit,
+  fill/.store in=\bgd@cvfill}
+\def\bgd@draw@canvas#1{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@cvw{8}\def\bgd@cvh{5}\def\bgd@cvsc{0.85cm}\def\bgd@cvunit{"}\def\bgd@cvfill{bg@light!25}%
+  \pgfqkeys{/bgd/canvas}{#1}%
+  \edef\bgd@cvf{\ifnum\bgd@dmono=1 white\else \bgd@cvfill\fi}%
+  \edef\bgd@cvd{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}%
+  \edef\bgd@cvgrid{\ifnum\bgd@dmono=1 black!18\else bg@ink!18\fi}%
+  \pgfmathsetlengthmacro{\bgd@cvU}{\bgd@cvsc}%
+  \pgfmathsetlengthmacro{\bgd@cvW}{\bgd@cvw*\bgd@cvU}%
+  \pgfmathsetlengthmacro{\bgd@cvH}{\bgd@cvh*\bgd@cvU}%
+  \fill[\bgd@cvf] (0,0) rectangle (\bgd@cvW,\bgd@cvH);
+  \foreach \x in {0,...,\bgd@cvw}{%
+    \draw[\bgd@cvgrid, line width=0.3pt] (\x*\bgd@cvU,0) -- (\x*\bgd@cvU,\bgd@cvH);
+    \draw[\bgd@cvd, line width=0.6pt] (\x*\bgd@cvU,0) -- (\x*\bgd@cvU,-3.5pt);
+    \node[font=\sffamily\tiny, text=\bgd@cvd, anchor=north] at (\x*\bgd@cvU,-3.5pt) {\x\bgd@cvunit};
+  }%
+  \foreach \y in {0,...,\bgd@cvh}{%
+    \draw[\bgd@cvgrid, line width=0.3pt] (0,\y*\bgd@cvU) -- (\bgd@cvW,\y*\bgd@cvU);
+    \draw[\bgd@cvd, line width=0.6pt] (0,\y*\bgd@cvU) -- (-3.5pt,\y*\bgd@cvU);
+    \node[font=\sffamily\tiny, text=\bgd@cvd, anchor=east] at (-3.5pt,\y*\bgd@cvU) {\y\bgd@cvunit};
+  }%
+  \draw[\bgd@cvd, line width=1pt] (0,0) rectangle (\bgd@cvW,\bgd@cvH);
+  \endgroup}
+\NewDocumentCommand\BoardCanvas{O{}}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@canvas{#1}}}{\bgd@draw@canvas{#1}}}
+
+\def\bgd@mslbl{}\def\bgd@mscol{}
+\pgfkeys{/bgd/measure/.cd, label/.store in=\bgd@mslbl, color/.store in=\bgd@mscol}
+\def\bgd@draw@measure#1#2#3{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@mslbl{}\def\bgd@mscol{}%
+  \pgfqkeys{/bgd/measure}{#1}%
+  \edef\bgd@msd{\ifnum\bgd@dmono=1 black\else \ifx\bgd@mscol\@empty bg@threat\else \bgd@mscol\fi\fi}%
+  \draw[{Bar[width=3.5pt]Stealth[length=2mm]}-{Stealth[length=2mm]Bar[width=3.5pt]},
+    \bgd@msd, line width=0.85pt, dashed] (#2) -- (#3)
+    node[midway, fill=white, inner sep=1.2pt, font=\sffamily\bfseries\tiny, text=\bgd@msd] {\bgd@mslbl};
+  \endgroup}
+\NewDocumentCommand\BoardMeasure{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@measure{#1}{#2}{#3}}}{\bgd@draw@measure{#1}{#2}{#3}}}
+
+\def\bgd@rgrad{1.2cm}\def\bgd@rgcol{}\def\bgd@rglbl{}
+\pgfkeys{/bgd/range/.cd, radius/.store in=\bgd@rgrad, color/.store in=\bgd@rgcol, label/.store in=\bgd@rglbl}
+\def\bgd@draw@range#1#2{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@rgrad{1.2cm}\def\bgd@rgcol{}\def\bgd@rglbl{}%
+  \pgfqkeys{/bgd/range}{#1}%
+  \edef\bgd@rgd{\ifnum\bgd@dmono=1 black\else \ifx\bgd@rgcol\@empty bg@capture\else \bgd@rgcol\fi\fi}%
+  \fill[\bgd@rgd, opacity=0.10] (#2) circle (\bgd@rgrad);
+  \draw[\bgd@rgd, line width=0.8pt, dashed] (#2) circle (\bgd@rgrad);
+  \ifx\bgd@rglbl\@empty\else
+    \node[font=\sffamily\tiny, text=\bgd@rgd, anchor=south] at ($ (#2) + (0,\bgd@rgrad) $) {\bgd@rglbl};
+  \fi
+  \endgroup}
+\NewDocumentCommand\BoardRange{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@range{#1}{#2}}}{\bgd@draw@range{#1}{#2}}}
+
+% --- 7. Route-Network Boards (Pandemic & Ticket to Ride: \BoardCity, \BoardSlotRoute, \BoardTrack) ---
+\def\bgd@ctat{(0,0)}\def\bgd@ctreg{blue}\def\bgd@ctcubes{0}\def\bgd@ctsta{0}\def\bgd@ctlpos{below}
+\pgfkeys{/bgd/city/.cd,
+  at/.store in=\bgd@ctat,
+  region/.store in=\bgd@ctreg,
+  cubes/.store in=\bgd@ctcubes,
+  station/.code={\def\bgd@ctsta{1}},
+  label pos/.store in=\bgd@ctlpos}
+\def\bgd@draw@city#1#2#3{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@ctat{(0,0)}\def\bgd@ctreg{blue}\def\bgd@ctcubes{0}\def\bgd@ctsta{0}\def\bgd@ctlpos{below}%
+  \pgfqkeys{/bgd/city}{#1}%
+  \def\bgd@ct@b{blue}\def\bgd@ct@y{yellow}\def\bgd@ct@k{black}\def\bgd@ct@r{red}%
+  \ifnum\bgd@dmono=1\relax
+    \def\bgd@ctcol{black!75}%
+  \else
+    \ifx\bgd@ctreg\bgd@ct@b\def\bgd@ctcol{blue!72!black}%
+    \else\ifx\bgd@ctreg\bgd@ct@y\def\bgd@ctcol{orange!85!yellow}%
+    \else\ifx\bgd@ctreg\bgd@ct@k\def\bgd@ctcol{black!80}%
+    \else\ifx\bgd@ctreg\bgd@ct@r\def\bgd@ctcol{red!75!black}%
+    \else\def\bgd@ctcol{bg@ink!70}%
+    \fi\fi\fi\fi
+  \fi
+  \edef\bgd@ctink{\ifnum\bgd@dmono=1 black\else bg@ink\fi}%
+  \ModelTeXBeginShiftedScope{\bgd@ctat}
+    \node[circle, draw=\bgd@ctcol, fill=\bgd@ctcol!22, line width=1.4pt,
+      minimum size=0.42cm, inner sep=0pt] (#2) at (0,0) {};
+    \fill[\bgd@ctcol] (0,0) circle (0.10cm);
+    \ifnum\bgd@ctcubes>0\relax
+      \foreach \c in {1,...,\bgd@ctcubes}{%
+        \pgfmathsetmacro{\bgd@ca}{45 + (\c-1)*38}%
+        \node[rectangle, draw=white, fill=\bgd@ctcol, line width=0.4pt,
+          minimum size=0.16cm, inner sep=0pt] at (\bgd@ca:0.32cm) {};
+      }%
+    \fi
+    \ifnum\bgd@ctsta=1\relax
+      \fill[white, draw=\bgd@ctink, line width=0.6pt]
+        (-0.34,0.14) -- (-0.24,0.25) -- (-0.14,0.14) -- (-0.14,0.02) -- (-0.34,0.02) -- cycle;
+    \fi
+    \node[\bgd@ctlpos=3pt of #2, font=\sffamily\bfseries\tiny,
+      text=\bgd@ctink] {#3};
+  \ModelTeXEndShiftedScope
+  \endgroup}
+\NewDocumentCommand\BoardCity{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@city{#1}{#2}{#3}}}{\bgd@draw@city{#1}{#2}{#3}}}
+
+\def\bgd@srslots{3}\def\bgd@srcol{gray}\def\bgd@srdbl{}\def\bgd@srloco{0}\def\bgd@srclm{}\def\bgd@srbend{0}
+\pgfkeys{/bgd/slotroute/.cd,
+  slots/.store in=\bgd@srslots,
+  color/.store in=\bgd@srcol,
+  double/.store in=\bgd@srdbl,
+  loco/.store in=\bgd@srloco,
+  claimed/.store in=\bgd@srclm,
+  bend/.store in=\bgd@srbend}
+\ExplSyntaxOn
+\cs_new_protected:Npn \bgd_draw_one_slotroute:nnnnnn #1#2#3#4#5#6
+  {
+    \path let \p1 = (#1), \p2 = (#2) in \pgfextra{
+      \pgfmathsetmacro{\bgd@dx}{\x2-\x1}
+      \pgfmathsetmacro{\bgd@dy}{\y2-\y1}
+      \pgfmathsetmacro{\bgd@len}{veclen(\bgd@dx,\bgd@dy)}
+      \pgfmathsetmacro{\bgd@ang}{atan2(\bgd@dy,\bgd@dx)}
+      \pgfmathsetmacro{\bgd@nx}{-\bgd@dy/max(\bgd@len,1)}
+      \pgfmathsetmacro{\bgd@ny}{\bgd@dx/max(\bgd@len,1)}
+      \pgfmathsetmacro{\bgd@slen}{max(6, (\bgd@len - 18)/(#3) - 2.6)}
+      \xdef\bgd@sr@ang{\bgd@ang}
+      \xdef\bgd@sr@nx{\bgd@nx}
+      \xdef\bgd@sr@ny{\bgd@ny}
+      \xdef\bgd@sr@slen{\bgd@slen}
+    };
+    \int_step_inline:nn {#3}
+      {
+        \fp_set:Nn \l_tmpa_fp { (##1 - 0.5) / (#3) }
+        \fp_set:Nn \l_tmpb_fp { 0.12 + 0.76 * \l_tmpa_fp }
+        \edef\bgd@srf{\ifnum\bgd@dmono=1 white\else #4!32\fi}
+        \edef\bgd@srd{\ifnum\bgd@dmono=1 black\else #4!85!black\fi}
+        \node[rectangle, draw=\bgd@srd, fill=\bgd@srf, line~width=0.75pt,
+          minimum~width=\bgd@sr@slen pt, minimum~height=4.8pt, inner~sep=0pt,
+          rotate=\bgd@sr@ang]
+          at ($ (#1)!\fp_use:N \l_tmpb_fp!(#2) + (\fp_eval:n{#5*\bgd@sr@nx}pt, \fp_eval:n{#5*\bgd@sr@ny}pt) $)
+          {\int_compare:nT {##1 <= #6} {\tiny\sffamily$\star$}};
+      }
+  }
+\cs_new_protected:Npn \bgd_draw_slotroute:nnn #1#2#3
+  {
+    \group_begin:
+      \bgd@sync@mono
+      \def\bgd@srslots{3}\def\bgd@srcol{gray}\def\bgd@srdbl{}\def\bgd@srloco{0}\def\bgd@srclm{}\def\bgd@srbend{0}%
+      \pgfqkeys{/bgd/slotroute}{#1}
+      \tl_if_blank:VTF \bgd@srdbl
+        {
+          \bgd_draw_one_slotroute:nnnnnn {#2}{#3}{\bgd@srslots}{\bgd@srcol}{0}{\bgd@srloco}
+        }
+        {
+          \bgd_draw_one_slotroute:nnnnnn {#2}{#3}{\bgd@srslots}{\bgd@srcol}{3.4}{\bgd@srloco}
+          \bgd_draw_one_slotroute:nnnnnn {#2}{#3}{\bgd@srslots}{\bgd@srdbl}{-3.4}{0}
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@draw@slotroute \bgd_draw_slotroute:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\BoardSlotRoute{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@slotroute{#1}{#2}{#3}}}{\bgd@draw@slotroute{#1}{#2}{#3}}}
+
+\def\bgd@tkat{(0,0)}\def\bgd@tksteps{0,1,2,3,4,5}\def\bgd@tksize{0.52cm}\def\bgd@tkmark{}\def\bgd@tkvert{0}\def\bgd@tktitle{}
+\pgfkeys{/bgd/track/.cd,
+  at/.store in=\bgd@tkat,
+  steps/.store in=\bgd@tksteps,
+  step size/.store in=\bgd@tksize,
+  marker/.store in=\bgd@tkmark,
+  vertical/.code={\def\bgd@tkvert{1}},
+  title/.store in=\bgd@tktitle}
+\def\bgd@draw@track#1#2{%
+  \begingroup\bgd@sync@mono
+  \def\bgd@tkat{(0,0)}\def\bgd@tksteps{0,1,2,3,4,5}\def\bgd@tksize{0.52cm}\def\bgd@tkmark{}\def\bgd@tkvert{0}\def\bgd@tktitle{}%
+  \pgfqkeys{/bgd/track}{#1}%
+  \edef\bgd@tkd{\ifnum\bgd@dmono=1 black\else bg@ink!80\fi}%
+  \edef\bgd@tkmarkbg{\ifnum\bgd@dmono=1 black\else bg@capture\fi}%
+  \ModelTeXBeginShiftedScope{\bgd@tkat}
+    \ifx\bgd@tktitle\@empty\else
+      \node[font=\sffamily\bfseries\tiny, text=\bgd@tkd, anchor=south west]
+        at (-0.25*\bgd@tksize, 0.55*\bgd@tksize) {\bgd@tktitle};
+    \fi
+    \foreach \st [count=\i from 0] in \bgd@tksteps {%
+      \pgfmathsetlengthmacro{\bgd@txp}{\ifnum\bgd@tkvert=1 0pt\else \i*\bgd@tksize\fi}%
+      \pgfmathsetlengthmacro{\bgd@typ}{\ifnum\bgd@tkvert=1 -\i*\bgd@tksize\else 0pt\fi}%
+      \edef\bgd@isM{0}\ifx\bgd@tkmark\@empty\else\ifx\st\bgd@tkmark\edef\bgd@isM{1}\fi\fi
+      \edef\bgd@tkcellf{\ifnum\bgd@isM=1 \bgd@tkmarkbg\else white\fi}%
+      \edef\bgd@tkcellt{\ifnum\bgd@isM=1 white\else \bgd@tkd\fi}%
+      \node[rectangle, draw=\bgd@tkd,
+        fill=\bgd@tkcellf,
+        text=\bgd@tkcellt,
+        minimum size=\bgd@tksize, inner sep=0pt, font=\sffamily\bfseries\tiny, line width=0.65pt]
+        (#2-\st) at (\bgd@txp,\bgd@typ) {\st};
+    }%
+  \ModelTeXEndShiftedScope
+  \endgroup}
+\NewDocumentCommand\BoardTrack{O{} m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@track{#1}{#2}}}{\bgd@draw@track{#1}{#2}}}
+
+% --- 8. Watertight Curved-Boundary Area Maps (Small World / Risk: \BoardVertex, \BoardBorder, \BoardRegion) ---
+\ExplSyntaxOn
+\prop_new:N \l__bgd_bd_from_prop
+\prop_new:N \l__bgd_bd_to_prop
+\prop_new:N \l__bgd_bd_bend_prop
+\prop_new:N \l__bgd_bd_kind_prop
+\NewDocumentCommand \BoardVertex { m m }
+  { \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\coordinate (#1) at #2;}}{\coordinate (#1) at #2;} }
+\def\bgd@bdbend{0}\def\bgd@bdkind{land}
+\pgfkeys{/bgd/border/.cd, bend/.store~in=\bgd@bdbend, kind/.store~in=\bgd@bdkind}
+\NewDocumentCommand \BoardBorder { O{} m m m }
+  {
+    \group_begin:
+      \def\bgd@bdbend{0}\def\bgd@bdkind{land}%
+      \pgfqkeys{/bgd/border}{#1}
+      \prop_gput:Nne \l__bgd_bd_from_prop {#2} {#3}
+      \prop_gput:Nne \l__bgd_bd_to_prop   {#2} {#4}
+      \prop_gput:Nne \l__bgd_bd_bend_prop {#2} {\bgd@bdbend}
+      \prop_gput:Nne \l__bgd_bd_kind_prop {#2} {\bgd@bdkind}
+    \group_end:
+  }
+\def\bgd@rgter{farmland}\def\bgd@rgctr{(0,0)}\def\bgd@rglbl{}
+\pgfkeys{/bgd/region/.cd,
+  terrain/.store~in=\bgd@rgter,
+  center/.store~in=\bgd@rgctr,
+  label/.store~in=\bgd@rglbl}
+\tl_new:N \l__bgd_rg_path_tl
+\bool_new:N \l__bgd_rg_first_bool
+\cs_new_protected:Npn \bgd_draw_region:nnn #1#2#3
+  {
+    \group_begin:
+      \bgd@sync@mono
+      \def\bgd@rgter{farmland}\def\bgd@rgctr{(0,0)}\def\bgd@rglbl{}%
+      \pgfqkeys{/bgd/region}{#1}
+      \tl_clear:N \l__bgd_rg_path_tl
+      \bool_set_true:N \l__bgd_rg_first_bool
+      \clist_map_inline:nn {#3}
+        {
+          \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:n {##1} }
+          \str_if_eq:eeTF { \tl_head:N \l_tmpa_tl } { - }
+            {
+              \tl_set:Nx \l_tmpb_tl { \tl_tail:N \l_tmpa_tl }
+              \prop_get:NVN \l__bgd_bd_to_prop   \l_tmpb_tl \l_tmpc_tl
+              \prop_get:NVN \l__bgd_bd_from_prop \l_tmpb_tl \l_tmpd_tl
+              \prop_get:NVN \l__bgd_bd_bend_prop \l_tmpb_tl \l_tmpe_tl
+              \tl_set:Nx \l_tmpf_tl { bend~right=\l_tmpe_tl }
+            }
+            {
+              \tl_set_eq:NN \l_tmpb_tl \l_tmpa_tl
+              \prop_get:NVN \l__bgd_bd_from_prop \l_tmpb_tl \l_tmpc_tl
+              \prop_get:NVN \l__bgd_bd_to_prop   \l_tmpb_tl \l_tmpd_tl
+              \prop_get:NVN \l__bgd_bd_bend_prop \l_tmpb_tl \l_tmpe_tl
+              \tl_set:Nx \l_tmpf_tl { bend~left=\l_tmpe_tl }
+            }
+          \bool_if:NT \l__bgd_rg_first_bool
+            {
+              \tl_put_right:Nx \l__bgd_rg_path_tl { (\l_tmpc_tl) }
+              \bool_set_false:N \l__bgd_rg_first_bool
+            }
+          \tl_put_right:Nx \l__bgd_rg_path_tl { ~to[\l_tmpf_tl]~(\l_tmpd_tl) }
+        }
+      \tl_put_right:Nn \l__bgd_rg_path_tl { ~--~cycle }
+      \str_case_e:nnF {\bgd@rgter}
+        {
+          { forest }   { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 black!14\else bg@cfield!75\fi } }
+          { mountain } { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 black!22\else gray!32\fi } }
+          { swamp }    { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 black!10\else teal!24\fi } }
+          { hill }     { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 black!8\else brown!25\fi } }
+          { sea }      { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 black!5\else cyan!25\fi } }
+          { desert }   { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 black!6\else yellow!28\fi } }
+        }
+        { \tl_set:Nn \l_tmpa_tl { \ifnum\bgd@dmono=1 white\else lime!22\fi } }
+      \use:x
+        {
+          \exp_not:N \fill[\l_tmpa_tl] \l__bgd_rg_path_tl ;
+          \exp_not:N \draw[\ifnum\bgd@dmono=1 black\else bg@ink!80\fi, line~width=0.95pt, line~join=round]
+            \l__bgd_rg_path_tl ;
+        }
+      \ModelTeXPlaceCoordinate{\bgd@rgctr}{#2}
+      \tl_if_blank:VF \bgd@rglbl
+        {
+          \edef\bgd@rgtxt{\ifnum\bgd@dmono=1 black\else bg@ink\fi}
+          \node[font=\sffamily\bfseries\tiny, text=\bgd@rgtxt, align=center]
+            at (#2) {\bgd@rglbl};
+        }
+    \group_end:
+  }
+\cs_new_eq:NN \bgd@draw@region \bgd_draw_region:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\BoardRegion{O{} m m}{%
+  \ModelTeXIfCollectingTF{\ModelTeXViewAnnotation{\bgd@draw@region{#1}{#2}{#3}}}{\bgd@draw@region{#1}{#2}{#3}}}
+%    \end{modeltexmanualcode}
+%
 % \iffalse
 %</package>
 % \fi
@@ -2577,8 +3661,231 @@
   \BoardWall[door=open]{mt1}{mt2}
 \end{boardgame}
 
+\section*{Test 12: Configurable Loops \& Concentric Rings (Monopoly Jr \& Talisman)}
+\begin{boardgame}[title={Test 12a: 24-Space Configurable Loop}]
+  \BoardLoop[cols=7,rows=7,cell size=0.58cm,corner size=0.82cm,
+    bands={2/brown,4/brown,8/cyan,10/cyan,14/magenta,20/red},
+    labels={1/GO,7/Jail,13/Free,19/Police},center title={Monopoly\\Jr (24)}]
+  \BoardPiece{rT}{s1}
+\end{boardgame}
+\begin{boardgame}[title={Test 12b: Concentric Square Rings}]
+  \BoardConcentric[shape=square,rings={outer/16/2.1/bg@light!45, inner/8/1.2/bg@light!85},
+    band=0.48cm,center={Crown}]
+  \BoardPiece{rT}{outer-b1}
+\end{boardgame}
+
+\section*{Test 13: Clue Rooms \& Euro Sub-Boards}
+\begin{boardgame}[title={Test 13a: Clue Mansion}]
+  \BoardGrid[cols=7,rows=5,cell size=0.68cm]
+  \BoardRoom[at={(1,4)},cols=2,rows=2,doors={s:2,e:1},label={Study},secret={K}]{study}
+  \BoardRoom[at={(6,1)},cols=2,rows=2,doors={n:1,w:2},label={Kitchen},secret={S}]{kitchen}
+  \BoardSecretPassage{study}{kitchen}
+\end{boardgame}
+\begin{boardgame}[title={Test 13b: Euro Sub-Board \& Locations}]
+  \BoardSubBoard[at={(0,0)},width=4.4cm,height=2.2cm,title={Action Market}]{mkt}
+  \BoardLocation[at={(1.1,0.85)},slots=2,cost={1W},reward={2VP}]{loc1}{Harvest}
+  \BoardLocation[at={(3.2,0.85)},slots=1,cost={2G},reward={4VP}]{loc2}{Build}
+\end{boardgame}
+
+\section*{Test 14: Free Measured Canvas, Pandemic \& Ticket to Ride}
+\begin{boardgame}[title={Test 14a: Measured Canvas}]
+  \BoardCanvas[width=5,height=3,scale=0.72cm,unit={"}]
+  \BoardSite[at={(1.1,1.1)},label={A}]{sa}
+  \BoardSite[at={(2.9,1.8)},label={B}]{sb}
+  \BoardMeasure[label={3"}]{sa}{sb}
+  \BoardRange[radius=0.75cm,label={Blast}]{sb}
+\end{boardgame}
+\begin{boardgame}[title={Test 14b: Pandemic \& Ticket to Ride Routes}]
+  \BoardCity[at={(0,0)},region=blue,cubes=2,station]{atl}{Atlanta}
+  \BoardCity[at={(3.2,0.8)},region=yellow,cubes=1]{mia}{Miami}
+  \BoardCity[at={(3.2,-1.1)},region=red,cubes=3]{tok}{Tokyo}
+  \BoardSlotRoute[slots=3,color=blue,loco=1]{atl}{mia}
+  \BoardSlotRoute[slots=4,color=red,double=yellow]{atl}{tok}
+  \BoardTrack[at={(0,-2.1)},steps={0,1,2,3,4,5},marker=2,title={Outbreaks}]{ob}
+\end{boardgame}
+
+\section*{Test 15: Watertight Curved Regions (Small World)}
+\begin{boardgame}[title={Test 15: Small World Curved Regions}]
+  \BoardVertex{v1}{(0,0)} \BoardVertex{v2}{(2.4,0.2)} \BoardVertex{v3}{(4.8,0)}
+  \BoardVertex{v4}{(0.2,2.2)} \BoardVertex{v5}{(2.5,2.0)} \BoardVertex{v6}{(4.7,2.3)}
+  \BoardBorder[bend=12]{b1}{v1}{v2} \BoardBorder[bend=-10]{b2}{v2}{v3}
+  \BoardBorder[bend=14]{b3}{v2}{v5} \BoardBorder[bend=-12]{b4}{v5}{v4}
+  \BoardBorder[bend=10]{b5}{v4}{v1} \BoardBorder[bend=12]{b6}{v3}{v6}
+  \BoardBorder[bend=-14]{b7}{v6}{v5}
+  \BoardRegion[terrain=forest,center={(1.25,1.1)},label={Forest}]{reg1}{b1,b3,b4,b5}
+  \BoardRegion[terrain=swamp,center={(3.6,1.15)},label={Swamp}]{reg2}{b2,b6,b7,-b3}
+  \BoardMove[kind=capture]{reg1}{reg2}
+\end{boardgame}
+
 \end{document}
 %</test>
+%<*quickref>
+\documentclass[a4paper,landscape,9pt]{article}
+\usepackage{modeltex-quickref}
+\usepackage{modeltex-boardgame}
+\ModelTeXQRSetup{
+  package=boardgame,
+  accent=B45309,
+  version=v0.4.0,
+  subtitle={Grids, Tilings, Walls, Tracks, Rooms, Routes, Regions \& Wargames},
+  standard={OMG DD 1.1 / Ludii}
+}
+\begin{document}
+\ModelTeXQRHeader
+\begin{multicols}{3}
+\begin{qrpanel}[theme=green]{1. Topologies: Grids, Go, Hex, Morris \& Mancala}
+\begin{center}
+\diagramfit[0.98\linewidth]{%
+\begin{tabular}{@{}c@{\hspace{4pt}}c@{\hspace{4pt}}c@{}}
+\begin{boardgame}
+  \BoardDefinePiece[player=white,shape=circle,code=K]{qK}{K}
+  \BoardDefinePiece[player=black,shape=circle,code=n]{qn}{N}
+  \BoardGrid[cols=3,rows=3,cell size=0.48cm,checker,coords=none]
+  \BoardPosition{3/1{K+n}1/3}
+\end{boardgame}
+&
+\begin{boardgame}
+  \BoardDefinePiece[player=black,shape=circle,code=B]{qb}{}
+  \BoardDefinePiece[player=white,shape=circle,code=W]{qw}{}
+  \BoardIntersections[cols=3,rows=3,cell size=0.48cm,hoshi={b2},coords=none]
+  \BoardPosition{1B1/1W1/3}
+\end{boardgame}
+&
+\begin{boardgame}
+  \BoardMancala[pits=3,stores=true,cell size=0.42cm]
+  \BoardPosition[mode=counts]{4,4,4 / 4,4,4}
+\end{boardgame}
+\end{tabular}}
+\end{center}
+\texttt{\textbackslash BoardGrid}, \texttt{\textbackslash BoardIntersections}, \texttt{\textbackslash BoardHexGrid}, \texttt{\textbackslash BoardMorris}, \texttt{\textbackslash BoardMancala}, \texttt{\textbackslash BoardSite}, \texttt{\textbackslash BoardEdge}.
+\end{qrpanel}
+
+\begin{qrpanel}[theme=blue]{2. Pieces, FEN, Paco Sako, Ghosts \& Arrows}
+\begin{center}
+\diagramfit[0.96\linewidth]{%
+\begin{boardgame}
+  \BoardDefinePiece[player=white,shape=circle,code=N]{qN}{N}
+  \BoardDefinePiece[player=red,shape=box]{qR}{R}
+  \BoardGrid[cols=4,rows=3,cell size=0.52cm,checker,coords=algebraic]
+  \qN[ghost=dashed]{b1}\qN{c3}\qR{d2}
+  \BoardMove[route=vh,kind=move]{b1}{c3}
+  \BoardMove[kind=capture,bend left=18]{c3}{d2}
+\end{boardgame}}
+\end{center}
+\texttt{\textbackslash BoardDefinePiece}, \texttt{\textbackslash BoardPosition}, \texttt{\textbackslash BoardUnion}, \texttt{ghost=dashed|dotted}, \texttt{route=hv|vh|hvh|vhv}, \texttt{\textbackslash BoardChain}.
+\end{qrpanel}
+
+\begin{qrpanel}[theme=amber]{3. Wargames (NATO APP-6), Terrains \& Map BG}
+\begin{center}
+\diagramfit[0.96\linewidth]{%
+\begin{boardgame}
+  \BoardHexGrid[cols=4,rows=2,radius=0.52cm,coords=none]
+  \BoardTerrain[type=forest]{a2}\BoardTerrain[type=mountain]{c2}
+  \BoardTerrain[type=city]{b1}\BoardTerrain[type=water]{d1}
+  \BoardPath[kind=road]{a1,b1,c1}
+  \BoardCounter[player=blue,nato=armor,echelon=XX,stats={6-8-4}]{b1}
+  \BoardCounter[player=red,frame=air,nato=fighter]{c2}
+\end{boardgame}}
+\end{center}
+\texttt{\textbackslash BoardTerrain[type=...]}, \texttt{\textbackslash BoardPath[kind=road|rail|river]}, \texttt{\textbackslash BoardCounter[player=,frame=,nato=]}, \texttt{\textbackslash BoardBackground}.
+\end{qrpanel}
+
+\columnbreak
+\begin{qrpanel}[theme=purple]{4. Walls, Carcassonne Tiles, Tri \& Cairo Tilings}
+\begin{center}
+\diagramfit[0.98\linewidth]{%
+\begin{tabular}{@{}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{}}
+\begin{boardgame}
+  \BoardTile[at={(0,0)},size=0.95cm,n=city,e=road,s=field,w=road,center=road,step=1]{qt1}
+  \BoardTile[at={(1,0)},size=0.95cm,n=field,e=field,s=field,w=road,meeple=red@w,step=2]{qt2}
+  \BoardTileLink[kind=river]{qt2}{s}{e}
+\end{boardgame}
+&
+\begin{boardgame}
+  \BoardTriGrid[shape=star,radius=1,size=0.45cm]
+  \BoardTriFill[player=blue]{t3-4}
+\end{boardgame}
+&
+\begin{boardgame}
+  \BoardCairoGrid[cols=2,rows=2,size=0.40cm]
+  \BoardWall[player=blue]{c1-1-n}{c1-1-e}
+  \BoardWall[door=open]{c1-1-e}{c2-2-s}
+\end{boardgame}
+\end{tabular}}
+\end{center}
+\texttt{\textbackslash BoardWall}, \texttt{\textbackslash BoardWallChain}, \texttt{\textbackslash BoardTile[meeple=p@pos]}, \texttt{\textbackslash BoardTileLink}, \texttt{\textbackslash BoardTriGrid}, \texttt{\textbackslash BoardCairoGrid}.
+\end{qrpanel}
+
+\begin{qrpanel}[theme=rose]{5. Loops, Rings, Clue Rooms, Euro, Routes \& Regions}
+\begin{center}
+\diagramfit[0.98\linewidth]{%
+\begin{tabular}{@{}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{}}
+\begin{boardgame}
+  \BoardLoop[cols=5,rows=5,cell size=0.32cm,corner size=0.48cm,
+    bands={2/red,6/blue},labels={1/GO},center title={Loop}]
+\end{boardgame}
+&
+\begin{boardgame}
+  \BoardConcentric[shape=circle,unit=0.46cm,band=0.28cm,
+    rings={out/10/1.9/bg@light!50,in/6/1.1/bg@light!85},center={R}]
+\end{boardgame}
+&
+\begin{boardgame}
+  \BoardVertex{qv1}{(0,0)}\BoardVertex{qv2}{(1.2,0.1)}
+  \BoardVertex{qv3}{(1.3,1.1)}\BoardVertex{qv4}{(0.1,1.1)}
+  \BoardBorder[bend=12]{qb1}{qv1}{qv2}\BoardBorder[bend=10]{qb2}{qv2}{qv3}
+  \BoardBorder[bend=-10]{qb3}{qv3}{qv4}\BoardBorder[bend=10]{qb4}{qv4}{qv1}
+  \BoardRegion[terrain=forest,center={(0.65,0.55)},label={Reg}]{qreg}{qb1,qb2,qb3,qb4}
+\end{boardgame}
+\end{tabular}}
+\end{center}
+\texttt{\textbackslash BoardLoop}, \texttt{\textbackslash BoardConcentric}, \texttt{\textbackslash BoardTrackSpace}, \texttt{\textbackslash BoardRoom}, \texttt{\textbackslash BoardSubBoard}, \texttt{\textbackslash BoardCanvas}, \texttt{\textbackslash BoardCity}, \texttt{\textbackslash BoardSlotRoute}, \texttt{\textbackslash BoardRegion}.
+\end{qrpanel}
+
+\columnbreak
+\begin{qrpanel}[theme=slate]{6. Color Customization (2 Examples) \& Monochrome}
+\textbf{A. Custom Player Palette (\texttt{\textbackslash BoardDefinePlayer}):}\par
+\begin{center}
+\diagramfit[0.92\linewidth]{%
+\begin{boardgame}
+  \BoardDefinePlayer[bg=teal!80!black,fg=white,draw=teal!40!black]{tealp}
+  \BoardDefinePlayer[bg=orange!85!black,fg=black,draw=black]{goldp}
+  \BoardDefinePiece[player=tealp,shape=circle]{qT}{T}
+  \BoardDefinePiece[player=goldp,shape=box]{qG}{G}
+  \BoardGrid[cols=4,rows=2,cell size=0.48cm,light=teal!10,dark=teal!35,coords=none]
+  \qT{b1}\qG{c2}
+\end{boardgame}}
+\end{center}
+\texttt{\textbackslash BoardDefinePlayer[bg=teal!80!black,fg=white]\{tealp\}}\par\smallskip
+\textbf{B. Local Per-Element Color Overrides:}\par
+\begin{center}
+\diagramfit[0.92\linewidth]{%
+\begin{boardgame}
+  \BoardTrackSpace[fill=purple!15,cell size=0.46cm]{qs1}{(0,0)}{A}
+  \BoardTrackSpace[fill=cyan!18,cell size=0.46cm]{qs2}{(1.5,0)}{B}
+  \BoardTrackLink[draw=purple!70!black]{qs1}{qs2}
+  \BoardSite[at={(3.0,0)}]{qs3}\BoardPiece[bg=orange!80,fg=white,draw=black]{qT}{qs3}
+\end{boardgame}}
+\end{center}
+\texttt{\textbackslash BoardTrackSpace[fill=purple!15]}, \texttt{\textbackslash BoardPiece[bg=orange!80]}\par\smallskip
+\textbf{C. Pure Print \texttt{[monochrome]} Mode:}\par
+\begin{center}
+\diagramfit[0.92\linewidth]{%
+\begin{boardgame}[monochrome]
+  \BoardDefinePiece[player=white,shape=circle,code=R]{qmR}{R}
+  \BoardDefinePiece[player=black,shape=circle,code=n]{qmn}{N}
+  \BoardGrid[cols=4,rows=2,cell size=0.48cm,checker,coords=none]
+  \BoardPosition{4/1{R+n}2}
+  \qmR[ghost=dotted]{a1}
+  \BoardMove[route=vh]{a1}{c2}
+\end{boardgame}}
+\end{center}
+\texttt{\textbackslash begin\{boardgame\}[monochrome]}
+\end{qrpanel}
+\end{multicols}
+\ModelTeXQRFooter
+\end{document}
+%</quickref>
 % \fi
 %
 % \Finale

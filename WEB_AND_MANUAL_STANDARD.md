@@ -98,6 +98,32 @@ Load at the end of `<body>` in this exact order:
 
 Every package's `.dtx` file is the **single source of truth** for the `.sty` package, literate documentation, and manual PDF.
 
+### 2.0 Mandatory Modern Book-Style Cover & Interior (`modeltex-doc.sty`)
+**Never compile a manual with raw `ltxdoc` `\maketitle` and overwrite `docs/manual.pdf`.** Every `.dtx` driver MUST load `\usepackage[interior]{modeltex-doc}`, configure `\ModelTeXDocSetup{...}`, disable active `|` (`\DeleteShortVerb{\|}`), and render the book-style cover with `\ModelTeXMakeCover{...}`:
+
+```latex
+\usepackage[interior]{modeltex-doc}
+\ModelTeXDocSetup{
+  package=<slug>,
+  accent=<HEX>,
+  subtitle={<Concise Domain Subtitle>},
+  version={vX.Y.Z},
+  standard={OMG DD 1.1},
+  license={LPPL 1.3c},
+  date={December 2026},
+  showcase title={LIVE <PKG> SHOWCASE},
+  showcase caption={Compiled natively with \texttt{modeltex-<slug>} vX.Y.Z.},
+  showcase tag={vX.Y.Z}
+}
+% Inside \begin{document}: \DeleteShortVerb{\|} \DocInput{modeltex-<slug>.dtx}
+% After \GetFileInfo: \ModelTeXMakeCover{ <live diagram> }
+```
+
+Every manual MUST also:
+1. Be **didactic and complete**: explain concepts clearly, show minimal → intermediate → complex examples paired with LaTeX code, include **diagram variations** and **step-by-step sequences** where relevant, render examples of **every implemented feature**, and include at least one strict **`[monochrome]`** example.
+2. Include a **Complete Command Reference** table covering **every single public command and key-value option** across all versions of the package.
+3. Visually verify **Page 1 (cover)** and rendered examples of `docs/manual.pdf` before committing.
+
 ### 2.1 Mandatory Code-Wrapping and Continuous Line Numbering
 To prevent horizontal overfull boxes in code listings while preserving exact line numbering, every `.dtx` driver MUST load `xcolor` and `fvextra` and define:
 
