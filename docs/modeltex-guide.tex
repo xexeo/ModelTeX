@@ -6,12 +6,14 @@
 \usepackage[a4paper,top=2.4cm,bottom=2.3cm,left=2.2cm,right=2.2cm,headheight=19pt,headsep=0.7cm,footskip=1.0cm]{geometry}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{hyperref}
 
-% Load Layer 1 (base + doc style), Layer 2 (palette), and Layer 3 examples
+% Load Layer 1 (base + doc style), Layer 2 (palette, polar), and Layer 3 examples
 \usepackage{modeltex-base}
 \usepackage{modeltex-doc}
 \usepackage{modeltex-palette}
+\usepackage{modeltex-polar}
 \usepackage{modeltex-sd}
 \usepackage{modeltex-hierarchy}
 \usepackage{modeltex-sankey}
@@ -26,17 +28,17 @@
   accent=5B3FC4,
   subtitle={Unified Reference Guide --- Architecture, Palettes, Semantic Models \& Custom Packages},
   series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} UNIFIED GUIDE},
-  right top={126 PACKAGES \textperiodcentered{} 3 LAYERS},
+  right top={127 PACKAGES \textperiodcentered{} 3 LAYERS},
   right sub={OMG DD 1.1 \textperiodcentered{} pdfLaTeX \& LuaLaTeX},
-  version={v1.0.0},
+  version={v1.1.0},
   standard={OMG DD 1.1},
   license={LPPL 1.3c},
   date={December 2026},
   logo={./logo.png},
   showcase title={LIVE ARCHITECTURE SHOWCASE \textperiodcentered{} THREE-LAYER MODELTEX SUITE},
-  showcase pkg={\textbackslash usepackage\{modeltex-base,modeltex-palette\}},
-  showcase caption={Compiled natively with modeltex-base, modeltex-palette, modeltex-sd, modeltex-hierarchy, and modeltex-sankey.},
-  showcase tag={126 Domain Packages}
+  showcase pkg={\textbackslash usepackage\{modeltex-base,modeltex-palette,modeltex-polar\}},
+  showcase caption={Compiled natively with modeltex-base, modeltex-palette, modeltex-polar, modeltex-sd, modeltex-hierarchy, and modeltex-sankey.},
+  showcase tag={127 Domain Packages}
 }
 
 \begin{document}
@@ -49,10 +51,10 @@
       l3/.style={layer,draw=mtxStroke3,fill=mtxFill3},
       arr/.style={-{Stealth[length=2.8mm]},thick,draw=mtxNavy!75}
     ]
-      \node[l3] (L3) at (0,4.0) {\textbf{\large Layer 3 --- Domain Modeling Language \& Profile Packages (126 packages)}\\[3pt]
+      \node[l3] (L3) at (0,4.0) {\textbf{\large Layer 3 --- Domain Modeling Language \& Profile Packages (127 packages)}\\[3pt]
         \footnotesize Isolated semantics: \texttt{uml}, \texttt{bpmn}, \texttt{er}, \texttt{sd}, \texttt{sankey}, \texttt{hierarchy}, \texttt{psychometrics}, \texttt{consulting}, \texttt{archimate}, \dots};
       \node[l2] (L2) at (0,2.0) {\textbf{\large Layer 2 --- Shared Mid-Layer Structural \& Visual Engines}\\[3pt]
-        \footnotesize Zero domain semantics: \texttt{modeltex-palette} (themes \& tones), \texttt{modeltex-table-basic} (grids \& matrices)};
+        \footnotesize Zero domain semantics: \texttt{modeltex-palette} (themes), \texttt{modeltex-polar} (radars \& axes), \texttt{modeltex-table-basic} (matrices)};
       \node[layer] (L1) at (0,0) {\textbf{\large Layer 1 --- Core Engine (\texttt{modeltex-base}, OMG DD 1.1)}\\[3pt]
         \footnotesize DC geometry, DI deferred ID/endpoint validation, DG scoped styles, routing, \texttt{monochrome}, palette contract};
       \draw[arr] (L3) -- (L2);
@@ -358,6 +360,170 @@ scores from their visual representation (\texttt{view=radar|bars|both|chernoff})
   \Openness{82}\Conscientiousness{74}\Extraversion{58}\Agreeableness{68}\Neuroticism{34}
 \end{ocean}%
 \endgroup
+\end{center}
+
+% ==========================================================================
+\section{Functional Command Reference: Core, Mid-Tier Engines, and Domain Highlights}
+% ==========================================================================
+This section organizes the most useful ModelTeX commands by functionality
+rather than by package, covering every topic from the online FAQ alongside
+Layer~2 mid-tier engines and notable domain-specific commands.
+
+\subsection{Typography, Fonts, and Print Mode}
+ModelTeX inherits the document's active LaTeX font automatically in both
+\texttt{pdfLaTeX} and \texttt{LuaLaTeX}. Authors configure typography globally
+in the preamble (\texttt{lmodern}/\texttt{helvet} in pdfLaTeX, or
+\texttt{fontspec} with \cs{setsansfont} in LuaLaTeX) or override any single
+diagram with the standard TikZ \texttt{font=} key. Passing
+\texttt{[monochrome]} to \texttt{modeltex-base} or any diagram environment
+switches fills and strokes to strict black-on-white for academic printing.
+
+\begin{mtxcode}
+\usepackage[monochrome]{modeltex-base}                 % document-wide print B&W
+\begin{modeltexview}[font=\footnotesize\sffamily]      % per-diagram typography
+  \ModelTeXViewNode[at={(0,0)}]{box}{svc}{Auth Service}
+\end{modeltexview}
+\end{mtxcode}
+
+\subsection{Directions, Rotations, Mirroring, and Scaling (\texttt{DG::Transform})}
+Directional packages (\texttt{hierarchy}, \texttt{flowchart}, \texttt{trees},
+\texttt{sankey}) accept layout orientation keys such as \texttt{direction=LR},
+\texttt{RL}, \texttt{TB}, or \texttt{BT}. For individual shapes,
+\texttt{modeltex-base} implements OMG DD~1.1 \texttt{DG::Transform} through
+\cs{ModelTeXTransformInstall} and \cs{ModelTeXBeginTransformScope}, supporting
+\texttt{rotate=\meta{deg}}, \texttt{mirror x} (alias \texttt{flip h}),
+\texttt{mirror y} (alias \texttt{flip v}), and \texttt{scale=\meta{factor}}
+around the shape anchor while keeping external captions upright:
+
+\begin{mtxcode}
+\pgfkeys{/mtxdemo/xf/.is family}
+\ModelTeXTransformInstall{/mtxdemo/xf}
+\DemoGlyph[rotate=90]{(3.6,0)}{Rotated 90$^\circ$}
+\DemoGlyph[mirror x]{(10.8,0)}{Mirror X (Flip H)}
+\DemoGlyph[mirror y]{(1.8,-3.1)}{Mirror Y (Flip V)}
+\DemoGlyph[scale=1.25, rotate=25]{(9.0,-3.1)}{Scale + Rotate}
+\end{mtxcode}
+
+\begin{center}
+\includegraphics[width=0.90\linewidth]{../packages/base/docs/ex-transforms.png}
+\end{center}
+
+\subsection{Routing, Waypoints, Anchors, and Named Ports}
+The unified router in \texttt{modeltex-base} connects shapes via straight lines,
+curved arcs, orthogonal L/U/Z paths, or explicit OMG DI waypoints. Endpoints
+accept cardinal anchors (\texttt{north}/\texttt{n}/\texttt{up}), border angles
+(\texttt{r.225}, \texttt{r.-45}), \textbf{fractional side anchors}
+(\texttt{r.north@1/3}, \texttt{r.north@2/3}) so multiple arrows enter one face
+at equal intervals, and named ports declared with \cs{ModelTeXViewPort}:
+
+\begin{mtxcode}
+% Straight, curved, L (hv/vh), U (detour=), Z/S (hvh/vhv, turn=), and spelled routes:
+\modeltexLink[route=curved, bend=28]{a}{b}{feedback}
+\modeltexLink[route=U.90, detour=6mm]{a.north}{b.north}{retry}
+\modeltexLink[route=up-right-down, detour=5mm]{a.north}{b.north}{alt}
+\modeltexLink[route=vhv, turn=0.35]{p1.south}{r.north@1/3}{in 1}
+
+% Explicit DI waypoints and named semantic ports:
+\ModelTeXViewPort{client}{out}{east}
+\ModelTeXViewEdge[waypoints={(2.4,1.2),(4.8,1.2)}]{arrow}{e1}{client.out}{srv.w}{sync}
+\end{mtxcode}
+
+\subsection{Relative, Absolute, and Automatic Positioning}
+Authors can freely mix absolute coordinates (\texttt{at=\{(x,y)\}} or OMG DC
+\texttt{bounds=\{x,y,w,h\}}), relative TikZ \texttt{positioning} keys
+(\texttt{right=2cm of a}, \texttt{below=of a}), and automatic layout engines
+(\texttt{hierarchy}, \texttt{trees}, \texttt{sankey}, \texttt{gantt},
+\texttt{tables}, \texttt{polar}). Wrapping any wide diagram in
+\cs{diagramfit}\texttt{\{...\}} scales it cleanly to \cs{linewidth} without
+distorting aspect ratio:
+
+\begin{mtxcode}
+\diagramfit{%
+  \begin{modeltexview}
+    \ModelTeXViewShape[bounds={0,0,2.8cm,1.0cm}]{box}{a}{Start}
+    \node[draw, right=2cm of a] (b) {Next};
+  \end{modeltexview}%
+}
+\end{mtxcode}
+
+\subsection{Layer 2 Mid-Tier Shared Engines}
+Mid-tier packages supply reusable geometry, theming, tabular, and documentation
+primitives shared across multiple Layer~3 modeling languages:
+
+\begin{center}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{6.2cm} @{}}
+\toprule
+\textbf{Mid-Tier Package} & \textbf{Key Commands / Environments} & \textbf{Purpose \& Consumers} \\
+\midrule
+\texttt{modeltex-palette} &
+  \cs{ModelTeXSetPalette}, \cs{ModelTeXDefinePalette}, \cs{ModelTeXPaletteSwatch} &
+  16 curated palettes (Okabe--Ito, Tol, Viridis, Coad UML, ArchiMate) and 6 tones across all 127 packages. \\
+\texttt{modeltex-polar} &
+  \texttt{polargrid}, \cs{PolarSeries}, \cs{PolarRingBand}, \cs{PolarSector}, \texttt{axesframe} &
+  Shared polar/radar grids, concentric rings, sectors, and 2D quadrant axes for \texttt{consulting} and \texttt{psychometrics}. \\
+\texttt{modeltex-table-basic} &
+  Native \texttt{tabular}/\texttt{booktabs} + TikZ roof panels &
+  Matrix and grid substrate powering \texttt{tables} (QFD, SWOT, CRUD, RACI), \texttt{gantt}, \texttt{storymap}, and \texttt{dsm}. \\
+\texttt{modeltex-doc} \& \texttt{modeltex-quickref} &
+  \cs{ModelTeXMakeCover}, \texttt{mtxcode}, \texttt{quickrefcard} &
+  Unified book-style manuals (127/127 packages) and 1-page landscape cheat sheets. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begingroup\ModelTeXSetPalette{okabe-ito}%
+\resizebox{0.58\linewidth}{!}{%
+\begin{polargrid}[radius=2.6,rings=4,polygon,
+  axes={Clarity,Validation,Theming,Portability,Docs},
+  ring labels={25,50,75,100}]
+  \PolarSeries[series=1,fill opacity=0.22,markers,label={ModelTeX}]{0.95,0.92,0.96,0.98,0.94}
+  \PolarSeries[series=2,fill opacity=0.18,markers,label={Ad-hoc TikZ}]{0.60,0.40,0.35,0.65,0.50}
+\end{polargrid}}%
+\endgroup\par\smallskip
+{\footnotesize\textit{Live Layer~2 \texttt{modeltex-polar} radar comparing ModelTeX (series~1) against ad-hoc TikZ scripts (series~2).}}
+\end{center}
+
+\subsection{Notable Domain-Specific Commands Across Packages}
+The table below highlights representative high-level semantic commands across
+diverse Layer~3 packages:
+
+\begin{center}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{5.8cm} @{}}
+\toprule
+\textbf{Package} & \textbf{Representative Commands} & \textbf{What They Express} \\
+\midrule
+\texttt{modeltex-sd} &
+  \cs{SDStock}, \cs{SDFlow}\texttt{[valve=]}, \cs{SDCausal}, \cs{SDLoop} &
+  System Dynamics CLD and SFD switching cleanly between Vensim and STELLA/iThink notations. \\
+\texttt{modeltex-archimate} &
+  60 typed element macros + automatic 7-layer bands &
+  Complete Open Group ArchiMate~3.2 diagrams with corner notation icons and 3D technology nodes. \\
+\texttt{modeltex-uml} &
+  Class, Sequence, State, Component + \texttt{palette=uml-color} &
+  UML~2.5.1 views with optional Peter Coad \emph{UML in Color} archetype fills. \\
+\texttt{modeltex-hierarchy} &
+  \cs{HNode}\texttt{[parent=,weight=]}, \texttt{view=orgchart|pyramid|\allowbreak treemap|sunburst} &
+  One semantic hierarchy automatically rendered in seven distinct visual layouts. \\
+\texttt{modeltex-psychometrics} &
+  \cs{Openness}, \cs{Agreeableness}, \cs{ChernoffFace} &
+  Big Five (OCEAN), HEXACO, DISC, and multivariate Chernoff faces from numeric scores. \\
+\texttt{modeltex-consulting} &
+  Magic Quadrant, Hype Cycle, Forrester Wave, Technology Radar &
+  Executive consulting charts built over \texttt{modeltex-polar} and \texttt{axesframe}. \\
+\texttt{modeltex-tables} &
+  QFD House of Quality, SWOT, CRUD, RACI, GUT, Risk Matrix &
+  Native LaTeX tables with optional TikZ triangular correlation roofs. \\
+\texttt{modeltex-research} &
+  PRISMA~2020 multi-path screening environments &
+  Publication-ready systematic review flowcharts with parallel identification pathways. \\
+\texttt{modeltex-multiview} &
+  \texttt{MVModel}, \cs{MVNode}\texttt{[from=,to=]}, \cs{MVEdge} &
+  Multi-stage and multi-view model evolution across heterogeneous notations (e.g., Petri + Basic). \\
+\bottomrule
+\end{tabular}
 \end{center}
 
 % ==========================================================================
