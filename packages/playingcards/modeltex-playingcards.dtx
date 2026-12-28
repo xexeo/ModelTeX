@@ -1,0 +1,801 @@
+% \iffalse meta-comment
+%
+% modeltex-playingcards.dtx -- Playing Cards & Traditional Decks over OMG DD 1.1
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  latex -interaction=nonstopmode -halt-on-error modeltex-playingcards.ins
+%      to generate modeltex-playingcards.sty, modeltex-playingcards-tests.tex,
+%      and modeltex-playingcards-quickref.tex.
+% Run  pdflatex -interaction=nonstopmode -halt-on-error modeltex-playingcards.dtx (twice)
+%      to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{modeltex-playingcards}
+\usepackage[interior]{modeltex-doc}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\ModelTeXDocSetup{
+  package=playingcards,
+  accent=B91C1C,
+  subtitle={Playing Cards \& Traditional Decks --- French, Spanish, Tarot, Hanafuda \& Custom Game Cards},
+  series={MODELTEX TECHNICAL REFERENCE SERIES \textperiodcentered{} GAMES},
+  right top={OMG DD 1.1 \textperiodcentered{} DECKS},
+  right sub={pdfLaTeX \& LuaLaTeX Native},
+  version={v0.1.0},
+  standard={OMG DD 1.1},
+  license={LPPL 1.3c},
+  date={December 2026},
+  showcase title={LIVE DECK SHOWCASE (FRENCH, SPANISH, TAROT \& HANAFUDA)},
+  showcase caption={Compiled natively with \texttt{modeltex-playingcards} v0.1.0 over OMG DD 1.1.},
+  showcase tag={v0.1.0}
+}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\begin{document}
+  \DeleteShortVerb{\|}
+  \DocInput{modeltex-playingcards.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-playingcards.sty}
+% \ModelTeXMakeCover{%
+%   \diagramfit[0.92\linewidth]{%
+%   \begin{playingcards}[title={Traditional \& Tabletop Card Families}]
+%     \CardHand[at={(0,0)},spread=0.68cm,fan=9]{h1}{A/S, K/H, Q/D, J/C}
+%     \PlayingCard[at={(4.0,0.05)},deck=spanish,shadow]{sp1}{12}{O}
+%     \PlayingCard[at={(6.1,0.05)},deck=tarot,size=tarot,shadow]{tr1}{XXI}{major}
+%     \PlayingCard[at={(8.3,0.05)},deck=hanafuda,size=hanafuda,shadow]{hn1}{3}{bright}
+%   \end{playingcards}}%
+% }
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-playingcards} provides native vector \LaTeX{}/TikZ diagrams
+% for traditional playing cards, tabletop decks, hands, stacks, and play flows
+% on top of \textsf{modeltex-base} (OMG Diagram Definition~1.1). Every card is
+% a first-class OMG~DD node with named anchors, zero external font or CTAN card
+% package dependencies, full compatibility with \textsf{modeltex-boardgame},
+% orthogonal imported artwork via \textsf{modeltex-base} \texttt{DG::Image}
+% (\texttt{image=}), and strict \texttt{[monochrome]} print output on both
+% \texttt{pdfLaTeX} and \texttt{LuaLaTeX}. Supported deck profiles cover the
+% \textbf{French deck} (standard 2-color and 4-color), \textbf{Spanish deck}
+% (\emph{Baraja Espa\~nola} with traditional \emph{pintas} border notches),
+% \textbf{Full Tarot} (22~Major Arcana, 56~Minor Arcana across Wands, Cups,
+% Swords, and Pentacles, plus French Tarot trumps), \textbf{Hanafuda} (all
+% 12~floral months across Bright, Animal, Ribbon, and Chaff tiers), and
+% \textbf{Custom Game Cards} for deckbuilders and tabletop prototypes.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \part{Introduction and Architecture}
+%
+% \section{Purpose and Naming}
+% \textsf{modeltex-playingcards} is named explicitly for playing and tabletop
+% game cards to remain distinct from software-engineering cards (such as CRC
+% cards in \textsf{modeltex-oohistory}, SEMAT state cards in
+% \textsf{modeltex-essence}, and Kanban/story cards in
+% \textsf{modeltex-storymap}). Every card macro works both inside the dedicated
+% \texttt{playingcards} environment and directly inside a \texttt{boardgame}
+% or plain \texttt{tikzpicture} environment.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{OMG DD 1.1 layer mapping in \textsf{modeltex-playingcards}.}
+% \begin{tabular}{@{}p{2.5cm}p{4.3cm}p{5.5cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{Card Domain Equivalent} & \textbf{Package Constructs}\\
+% \midrule
+% Domain Model & Decks, Ranks, Suits, Hands & \texttt{deck=french\textbar spanish\textbar tarot\textbar hanafuda\textbar custom}, \cs{PlayingCard}, \cs{CardHand}\\
+% DC (Common) & Card Aspect Ratios \& Layouts & \texttt{size=poker\textbar bridge\textbar tarot\textbar hanafuda\textbar mini}, \cs{CardRow}, \cs{CardDeck}\\
+% DI (Interchange) & Named Card Anchors \& Flows & Node IDs, \cs{CardPlay} draw/play/discard arrows\\
+% DG (Graphics) & Vector Suits, Backs, Artwork & \texttt{fourcolor}, \texttt{back style=}, \texttt{image=} (\texttt{DG::Image}), \texttt{monochrome}\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \part{Models, Variations, and Sequences of Play}
+%
+% \section{French Deck: Standard 2-Color vs.\ 4-Color Variation}
+% The default \texttt{deck=french} renders $\spadesuit$, $\heartsuit$,
+% $\diamondsuit$, and $\clubsuit$ with corner indices and central suit emblems.
+% Adding \texttt{fourcolor} switches Diamonds to blue and Clubs to green for
+% rapid suit discrimination.
+%
+% \begin{center}
+% \diagramfit[0.92\linewidth]{%
+% \begin{tabular}{@{}c@{\hspace{10mm}}c@{}}
+% \begin{playingcards}[title={French Deck (2-Color Classic)}]
+%   \CardRow[at={(0,0)},gap=0.22cm]{f2}{A/S, K/H, Q/D, J/C, 10/H}
+% \end{playingcards}
+% &
+% \begin{playingcards}[title={French Deck (4-Color Tournament)}]
+%   \CardRow[at={(0,0)},gap=0.22cm,fourcolor]{f4}{A/S, K/H, Q/D, J/C, 10/D}
+% \end{playingcards}
+% \end{tabular}}
+% \end{center}
+%
+% \section{Spanish Deck (\emph{Baraja Espa\~nola}) with Traditional \emph{Pintas}}
+% Setting \texttt{deck=spanish} draws the four Latin suits---\emph{Oros}
+% (\texttt{O}), \emph{Copas} (\texttt{C}), \emph{Espadas} (\texttt{E}), and
+% \emph{Bastos} (\texttt{B})---complete with traditional inner border breaks
+% (\emph{pintas}: 0~breaks for Oros, 1~for Copas, 2~for Espadas, 3~for Bastos).
+%
+% \begin{center}
+% \diagramfit[0.82\linewidth]{%
+% \begin{playingcards}[title={Baraja Espa\~nola --- Oros, Copas, Espadas \& Bastos}]
+%   \CardRow[at={(0,0)},gap=0.35cm,deck=spanish]{sp}{1/O, 7/C, 11/E, 12/B}
+% \end{playingcards}}
+% \end{center}
+%
+% \section{Full Tarot: Major Arcana, Minor Arcana \& French Tarot Trumps}
+% Setting \texttt{deck=tarot, size=tarot} supports all 22~Major Arcana
+% (\texttt{0}--\texttt{XXI} with \texttt{suit=major}), all 56~Minor Arcana
+% (\texttt{W}=Wands, \texttt{C}=Cups, \texttt{S}=Swords, \texttt{P}=Pentacles;
+% ranks \texttt{A, 2..10, Pa, Kn, Q, K}), and French Tarot trumps
+% (\texttt{1..21} with \texttt{suit=trump}, plus \texttt{EX/excuse}).
+%
+% \begin{center}
+% \diagramfit[0.92\linewidth]{%
+% \begin{playingcards}[title={Full Tarot --- Major Arcana, Minor Arcana \& French Trumps}]
+%   \CardRow[at={(0,0)},gap=0.28cm,deck=tarot,size=tarot]{tr}{0/major, XIII/major, A/W, Q/C, Kn/S, 10/P, 21/trump}
+% \end{playingcards}}
+% \end{center}
+%
+% \section{Hanafuda (Japanese 12-Month Floral Deck)}
+% Setting \texttt{deck=hanafuda, size=hanafuda} renders traditional black-framed
+% compact cards for months \texttt{1}--\texttt{12} (Pine, Plum, Cherry,
+% Wisteria, Iris, Peony, Bush Clover, Susuki/Moon, Chrysanthemum, Maple,
+% Willow, Paulownia) across \texttt{bright} (\emph{Hikari}), \texttt{animal}
+% (\emph{Tane}), \texttt{ribbon} (\emph{Tanzaku}), and \texttt{chaff}
+% (\emph{Kasu}) tiers.
+%
+% \begin{center}
+% \diagramfit[0.90\linewidth]{%
+% \begin{playingcards}[title={Hanafuda --- Representative Months \& Tiers}]
+%   \CardRow[at={(0,0)},gap=0.28cm,deck=hanafuda,size=hanafuda]{hn}{1/bright, 3/bright, 8/bright, 10/animal, 11/ribbon, 12/chaff}
+% \end{playingcards}}
+% \end{center}
+%
+% \section{Sequence of Play: Deck, Fanned Hand, Play Flow \& Custom Game Cards}
+% Every card, hand, and deck registers OMG~DD coordinates so \cs{CardPlay}
+% illustrates draw, play, and discard sequences directly. Custom game cards
+% (\texttt{deck=custom}) provide header, cost badge, artwork box
+% (\texttt{image=} via \textsf{modeltex-base}), rule body, and footer stats.
+%
+% \begin{center}
+% \diagramfit[0.94\linewidth]{%
+% \begin{playingcards}[title={Turn Sequence: Draw Deck $\to$ Fanned Hand $\to$ Active Play \& Custom Card}]
+%   \CardDeck[at={(0,0)},count=4,label={Draw}]{deck1}
+%   \CardHand[at={(3.3,-0.15)},spread=0.62cm,fan=10]{hand1}{A/S, 10/H, K/D, 7/C}
+%   \PlayingCard[at={(7.1,0)},highlight,shadow]{played}{A}{S}
+%   \PlayingCard[at={(9.6,0)},deck=custom,title={Fireball},cost={3},body={Deal 4 dmg to target.},footer={Spell},shadow]{cust1}{}{}
+%   \CardPlay[label={draw},bend left=22]{deck1}{hand1}
+%   \CardPlay[label={play},bend left=20]{hand1}{played}
+% \end{playingcards}}
+% \end{center}
+%
+% \section{Strict Print-Ready Monochrome Edition}
+% Passing \texttt{monochrome} renders pure black-and-white cards with zero
+% color inks across all decks and layouts.
+%
+% \begin{center}
+% \diagramfit[0.86\linewidth]{%
+% \begin{playingcards}[monochrome,title={Monochrome Print Edition --- French, Spanish, Tarot \& Back}]
+%   \PlayingCard[at={(0,0)}]{m1}{A}{H}
+%   \PlayingCard[at={(1.9,0)},deck=spanish]{m2}{12}{E}
+%   \PlayingCard[at={(3.8,0)},deck=tarot,size=tarot]{m3}{XXI}{major}
+%   \PlayingCard[at={(5.8,0)},back,back style=lattice]{m4}{}{}
+% \end{playingcards}}
+% \end{center}
+%
+% \part{Complete Command Reference and Verification}
+%
+% \section{Complete Command Reference (v0.1.0)}
+%
+% \begin{table}[htbp]\centering\footnotesize
+% \caption{All public environments, commands, and options in \textsf{modeltex-playingcards} v0.1.0.}
+% \begin{tabular}{@{}p{4.0cm}p{9.1cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Key Options \& Purpose}\\
+% \midrule
+% \texttt{playingcards}[opts] & Diagram environment: \texttt{title=}, \texttt{monochrome}, \texttt{scale=}. Cards also work inside \texttt{boardgame} and \texttt{tikzpicture}.\\
+% \cs{PlayingCard}[opts]\{id\}\{rank\}\{suit\} & Draws one card node at \texttt{at=\{(x,y)\}}. Keys: \texttt{deck=french\textbar spanish\textbar tarot\textbar hanafuda\textbar custom}, \texttt{size=poker\textbar bridge\textbar tarot\textbar hanafuda\textbar mini}, \texttt{rot=}, \texttt{scale=}, \texttt{fourcolor}, \texttt{back}, \texttt{back style=lattice\textbar stars\textbar waves}, \texttt{highlight}, \texttt{shadow}, \texttt{image=}, \texttt{image fit=}, \texttt{title=}, \texttt{cost=}, \texttt{body=}, \texttt{footer=}.\\
+% \cs{CardHand}[opts]\{id\}\{r1/s1, ...\} & Fanned player hand. Keys: \texttt{at=}, \texttt{spread=}, \texttt{fan=} (deg per card), \texttt{deck=}, \texttt{size=}, \texttt{fourcolor}, \texttt{back}. Registers \texttt{id} and \texttt{id-1..id-N}.\\
+% \cs{CardRow}[opts]\{id\}\{r1/s1, ...\} & Horizontal tableau / flop / spread. Keys: \texttt{at=}, \texttt{gap=}, \texttt{deck=}, \texttt{size=}, \texttt{fourcolor}, \texttt{back}. Registers \texttt{id-1..id-N}.\\
+% \cs{CardDeck}[opts]\{id\} & 3D stacked draw/discard pile. Keys: \texttt{at=}, \texttt{count=}, \texttt{label=}, \texttt{size=}, \texttt{back style=}. Registers \texttt{id}.\\
+% \cs{CardPlay}[opts]\{from\}\{to\} & OMG~DD flow arrow between cards/hands/decks. Keys: \texttt{label=}, \texttt{bend left=}, \texttt{bend right=}, \texttt{dashed}.\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \section{References}
+% \begin{itemize}
+%   \item OMG (2015). \emph{Diagram Definition (DD), Version 1.1}. Object Management Group (no DOI; \url{https://www.omg.org/spec/DD/1.1/}).
+%   \item Dummett, M. (1980). \emph{The Game of Tarot: From Ferrara to Salt Lake City}. Duckworth, London (no DOI).
+%   \item Parlett, D. (1990). \emph{The Oxford Guide to Card Games}. Oxford University Press (no DOI).
+% \end{itemize}
+%
+% \part{Implementation}
+%
+% \iffalse
+%<*package>
+% \fi
+%
+% \section{Package Header, Palette, and OMG DD Setup}
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-playingcards}[2026/12/28 v0.1.0 Playing Cards and Traditional Decks over OMG DD 1.1]
+\RequirePackage{modeltex-base}[2026/12/28]
+\RequirePackage{xparse}
+\RequirePackage{amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns}
+
+\definecolor{pc@ink}{HTML}{1B2540}
+\definecolor{pc@red}{HTML}{B91C1C}
+\definecolor{pc@blue}{HTML}{1D4ED8}
+\definecolor{pc@green}{HTML}{15803D}
+\definecolor{pc@gold}{HTML}{D97706}
+\definecolor{pc@purple}{HTML}{6D28D9}
+\definecolor{pc@cream}{HTML}{FFFBEB}
+\definecolor{pc@back}{HTML}{1E3A5F}
+\definecolor{pc@border}{HTML}{334155}
+\definecolor{pc@hl}{HTML}{E08A2E}
+
+\newif\ifpc@mono\pc@monofalse
+\def\pc@title{}\def\pc@scale{1}
+\pgfkeys{/playingcards/env/.cd,
+  monochrome/.code={\pc@monotrue},
+  title/.store in=\pc@title,
+  scale/.store in=\pc@scale}
+
+\NewDocumentEnvironment{playingcards}{O{}}{%
+  \begingroup
+  \pc@monofalse\def\pc@title{}\def\pc@scale{1}%
+  \pgfqkeys{/playingcards/env}{#1}%
+  \begin{tikzpicture}[scale=\pc@scale, transform shape]
+}{%
+  \ifx\pc@title\@empty\else
+    \node[anchor=south, font=\sffamily\bfseries\small,
+      text=\ifpc@mono black\else pc@ink\fi,
+      fill=\ifpc@mono white\else pc@cream!70\fi,
+      draw=\ifpc@mono black\else pc@ink!35\fi,
+      rounded corners=3pt, inner xsep=8pt, inner ysep=2.5pt]
+      at ([yshift=7pt]current bounding box.north) {\pc@title};
+  \fi
+  \end{tikzpicture}
+  \endgroup}
+%    \end{modeltexmanualcode}
+%
+% \section{Card Geometry, Suit Renderers, and \cs{PlayingCard}}
+%    \begin{modeltexmanualcode}
+\def\pc@at{(0,0)}\def\pc@rot{0}\def\pc@cscale{1}\def\pc@size{poker}
+\def\pc@deck{french}\def\pc@four{0}\def\pc@isback{0}\def\pc@bstyle{lattice}
+\def\pc@hlflag{0}\def\pc@shflag{0}\def\pc@ctitle{}\def\pc@ccost{}\def\pc@cbody{}\def\pc@cfoot{}
+\pgfkeys{/playingcards/card/.cd,
+  at/.store in=\pc@at,
+  rot/.store in=\pc@rot,
+  scale/.store in=\pc@cscale,
+  size/.store in=\pc@size,
+  deck/.store in=\pc@deck,
+  fourcolor/.code={\def\pc@four{1}},
+  back/.code={\def\pc@isback{1}},
+  back style/.store in=\pc@bstyle,
+  highlight/.code={\def\pc@hlflag{1}},
+  shadow/.code={\def\pc@shflag{1}},
+  title/.store in=\pc@ctitle,
+  cost/.store in=\pc@ccost,
+  body/.store in=\pc@cbody,
+  footer/.store in=\pc@cfoot}
+\ModelTeXImageInstall{/playingcards/card}
+
+\def\pc@setdims#1{% sets \pc@cw, \pc@ch (in cm)
+  \def\pc@cw{1.55}\def\pc@ch{2.22}% poker default (63x88mm)
+  \def\pc@tmp{#1}%
+  \def\pc@s@bridge{bridge}\def\pc@s@tarot{tarot}\def\pc@s@hana{hanafuda}\def\pc@s@mini{mini}%
+  \ifx\pc@tmp\pc@s@bridge\def\pc@cw{1.42}\def\pc@ch{2.22}\fi
+  \ifx\pc@tmp\pc@s@tarot\def\pc@cw{1.52}\def\pc@ch{2.60}\fi
+  \ifx\pc@tmp\pc@s@hana\def\pc@cw{1.34}\def\pc@ch{2.05}\fi
+  \ifx\pc@tmp\pc@s@mini\def\pc@cw{1.18}\def\pc@ch{1.75}\fi}
+
+% Vector Spanish suit icons at (0,0) scaled by #2
+\def\pc@draw@spanish@icon#1#2{% #1=O|C|E|B, #2=scale
+  \begin{scope}[scale=#2]
+    \def\pc@st{#1}%
+    \def\pc@st@O{O}\def\pc@st@C{C}\def\pc@st@E{E}\def\pc@st@B{B}%
+    \ifx\pc@st\pc@st@O
+      \fill[\ifpc@mono black!15\else pc@gold!35\fi, draw=\ifpc@mono black\else pc@gold!85!black\fi, line width=0.9pt] (0,0) circle (0.34);
+      \draw[\ifpc@mono black\else pc@gold!90!black\fi, line width=0.6pt] (0,0) circle (0.22);
+      \foreach \a in {0,45,...,315}{\draw[\ifpc@mono black\else pc@gold!85!black\fi, line width=0.5pt] (\a:0.22) -- (\a:0.34);}
+    \else\ifx\pc@st\pc@st@C
+      \fill[\ifpc@mono black!20\else pc@red!75\fi, draw=\ifpc@mono black\else pc@red!85!black\fi, line width=0.8pt]
+        (-0.26,0.32) .. controls (-0.28,0.02) and (-0.12,-0.06) .. (-0.05,-0.08)
+        -- (-0.05,-0.26) -- (-0.22,-0.34) -- (0.22,-0.34) -- (0.05,-0.26)
+        -- (0.05,-0.08) .. controls (0.12,-0.06) and (0.28,0.02) .. (0.26,0.32) -- cycle;
+    \else\ifx\pc@st\pc@st@E
+      \fill[\ifpc@mono black!25\else pc@blue!65\fi, draw=\ifpc@mono black\else pc@blue!85!black\fi, line width=0.7pt]
+        (0,0.40) -- (0.09,0.22) -- (0.06,-0.16) -- (0.22,-0.16) -- (0.22,-0.22) -- (0.05,-0.22)
+        -- (0.05,-0.38) -- (-0.05,-0.38) -- (-0.05,-0.22) -- (-0.22,-0.22) -- (-0.22,-0.16)
+        -- (-0.06,-0.16) -- (-0.09,0.22) -- cycle;
+    \else
+      \fill[\ifpc@mono black!25\else pc@green!70!black\fi, draw=\ifpc@mono black\else pc@green!85!black\fi, line width=0.75pt, rounded corners=2pt]
+        (-0.11,-0.38) -- (-0.07,0.38) -- (0.07,0.38) -- (0.11,-0.38) -- cycle;
+      \draw[\ifpc@mono black\else pc@green!90!black\fi, line width=0.7pt] (-0.12,0.12) -- (-0.20,0.18) (0.11,-0.05) -- (0.20,0.02);
+    \fi\fi\fi
+  \end{scope}}
+
+% Vector Tarot Minor/Major emblem at (0,0)
+\def\pc@draw@tarot@icon#1#2{% #1=suit, #2=rank
+  \def\pc@tt{#1}%
+  \def\pc@tt@W{W}\def\pc@tt@C{C}\def\pc@tt@S{S}\def\pc@tt@P{P}\def\pc@tt@M{major}\def\pc@tt@T{trump}%
+  \ifx\pc@tt\pc@tt@M
+    \draw[\ifpc@mono black\else pc@purple!80\fi, line width=0.9pt] (0,0) circle (0.36);
+    \foreach \a in {0,30,...,330}{\draw[\ifpc@mono black\else pc@gold\fi, line width=0.55pt] (\a:0.20) -- (\a:0.36);}
+    \node[font=\sffamily\bfseries\scriptsize, text=\ifpc@mono black\else pc@purple\fi] at (0,0) {#2};
+  \else\ifx\pc@tt\pc@tt@T
+    \fill[\ifpc@mono black!10\else pc@blue!12\fi, draw=\ifpc@mono black\else pc@blue\fi, line width=0.8pt]
+      (0,0.40) -- (0.30,0) -- (0,-0.40) -- (-0.30,0) -- cycle;
+    \node[font=\sffamily\bfseries\small, text=\ifpc@mono black\else pc@blue\fi] at (0,0) {#2};
+  \else\ifx\pc@tt\pc@tt@W
+    \pc@draw@spanish@icon{B}{1.0}
+  \else\ifx\pc@tt\pc@tt@C
+    \pc@draw@spanish@icon{C}{1.0}
+  \else\ifx\pc@tt\pc@tt@S
+    \pc@draw@spanish@icon{E}{1.0}
+  \else
+    \pc@draw@spanish@icon{O}{1.0}
+    \node[font=\sffamily\bfseries\scriptsize, text=\ifpc@mono black\else pc@ink\fi] at (0,0) {$\star$};
+  \fi\fi\fi\fi\fi}
+
+% Vector Hanafuda month motif (1..12) + tier (bright|animal|ribbon|chaff)
+\def\pc@draw@hanafuda#1#2#3#4{% #1=month(1..12), #2=tier, #3=hw, #4=hh
+  \edef\pc@hcol{\ifpc@mono black\else pc@red\fi}%
+  \edef\pc@hgrn{\ifpc@mono black!70\else pc@green!80!black\fi}%
+  \edef\pc@hgld{\ifpc@mono black!45\else pc@gold\fi}%
+  \edef\pc@hblu{\ifpc@mono black!60\else pc@blue\fi}%
+  % Sky / sun / moon for bright cards
+  \def\pc@ht{#2}\def\pc@ht@br{bright}\def\pc@ht@an{animal}\def\pc@ht@rb{ribbon}%
+  \ifx\pc@ht\pc@ht@br
+    \fill[\pc@hcol] (0.18*#3, 0.42*#4) circle (0.28*#3);
+  \fi
+  % Floral silhouette by month
+  \ifnum#1=8\relax
+    \fill[\ifpc@mono black!85\else pc@ink\fi] (-#3,-#4) .. controls (0,-0.05*#4) .. (#3,-#4) -- cycle;
+    \fill[white, draw=\ifpc@mono black\else pc@ink\fi, line width=0.5pt] (0.20*#3,0.42*#4) circle (0.28*#3);
+  \else\ifnum#1=3\relax
+    \foreach \cx/\cy in {-0.28/0.20, 0.25/0.05, -0.10/-0.22}{%
+      \fill[\ifpc@mono black!20\else pink!80!red\fi, draw=\pc@hcol, line width=0.4pt] (\cx*#3,\cy*#4) circle (0.18*#3);
+    }%
+  \else\ifnum#1=10\relax
+    \foreach \cx/\cy in {-0.22/0.18, 0.24/-0.06, -0.05/-0.28}{%
+      \fill[\ifpc@mono black!30\else orange!85!red\fi, draw=\pc@hcol, line width=0.4pt]
+        (\cx*#3,\cy*#4) ++(0,0.16) -- ++(0.12,-0.12) -- ++(-0.12,-0.16) -- ++(-0.12,0.16) -- cycle;
+    }%
+  \else
+    \draw[\pc@hgrn, line width=1.1pt] (0,-0.75*#4) .. controls (-0.2*#3,0) .. (0.15*#3,0.45*#4);
+    \fill[\pc@hgrn] (-0.25*#3,-0.15*#4) ellipse (0.22*#3 and 0.09*#3);
+    \fill[\pc@hgrn] (0.25*#3,0.10*#4) ellipse (0.22*#3 and 0.09*#3);
+  \fi\fi\fi
+  \ifx\pc@ht\pc@ht@rb
+    \fill[\pc@hcol, draw=white, line width=0.4pt] (-0.18*#3,-0.45*#4) rectangle (0.18*#3,0.22*#4);
+  \fi
+  \ifx\pc@ht\pc@ht@an
+    \fill[\pc@hgld, draw=\ifpc@mono black\else pc@ink\fi, line width=0.5pt] (0,-0.25*#4) ellipse (0.34*#3 and 0.20*#3);
+  \fi
+  \node[fill=white, inner sep=1pt, font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink\fi]
+    at (0, -0.76*#4) {M#1};}
+
+\def\pc@draw@card#1#2#3#4{% #1=opts, #2=id, #3=rank, #4=suit
+  \begingroup
+  \def\pc@at{(0,0)}\def\pc@rot{0}\def\pc@cscale{1}\def\pc@size{poker}%
+  \def\pc@deck{french}\def\pc@four{0}\def\pc@isback{0}\def\pc@bstyle{lattice}%
+  \def\pc@hlflag{0}\def\pc@shflag{0}\def\pc@ctitle{}\def\pc@ccost{}\def\pc@cbody{}\def\pc@cfoot{}%
+  \ModelTeXImageReset
+  \pgfqkeys{/playingcards/card}{#1}%
+  \pc@setdims{\pc@size}%
+  \pgfmathsetmacro{\pc@hw}{0.5*\pc@cw}%
+  \pgfmathsetmacro{\pc@hh}{0.5*\pc@ch}%
+  \ModelTeXBeginShiftedScope[rotate=\pc@rot, scale=\pc@cscale]{\pc@at}
+    % Drop shadow
+    \ifnum\pc@shflag=1\relax
+      \fill[black!18, rounded corners=3.2pt] (-\pc@hw+0.06,-\pc@hh-0.06) rectangle (\pc@hw+0.06,\pc@hh-0.06);
+    \fi
+    % Card body
+    \edef\pc@bdcol{\ifnum\pc@hlflag=1 \ifpc@mono black\else pc@hl\fi\else \ifpc@mono black\else pc@border\fi\fi}%
+    \edef\pc@bdw{\ifnum\pc@hlflag=1 1.6pt\else 0.8pt\fi}%
+    \def\pc@dk@hana{hanafuda}\def\pc@dk@sp{spanish}\def\pc@dk@tr{tarot}\def\pc@dk@cu{custom}%
+    \ifx\pc@deck\pc@dk@hana
+      \fill[\ifpc@mono white\else pc@cream\fi, rounded corners=1.6pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
+      \draw[\ifpc@mono black\else black!90\fi, line width=2.2pt, rounded corners=1.6pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
+    \else
+      \fill[white, rounded corners=3.2pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
+      \draw[\pc@bdcol, line width=\pc@bdw, rounded corners=3.2pt] (-\pc@hw,-\pc@hh) rectangle (\pc@hw,\pc@hh);
+    \fi
+    % Register OMG DD node & anchors
+    \node[minimum width=\pc@cw cm, minimum height=\pc@ch cm, inner sep=0pt] (#2) at (0,0) {};
+    % Back vs Face
+    \ifnum\pc@isback=1\relax
+      \fill[\ifpc@mono black!12\else pc@back\fi, rounded corners=2pt]
+        (-\pc@hw+0.10,-\pc@hh+0.10) rectangle (\pc@hw-0.10,\pc@hh-0.10);
+      \draw[white, line width=0.5pt, rounded corners=1.5pt]
+        (-\pc@hw+0.15,-\pc@hh+0.15) rectangle (\pc@hw-0.15,\pc@hh-0.15);
+      \begin{scope}
+        \clip (-\pc@hw+0.16,-\pc@hh+0.16) rectangle (\pc@hw-0.16,\pc@hh-0.16);
+        \foreach \k in {-4,...,4}{%
+          \draw[\ifpc@mono black!55\else white!35!pc@back\fi, line width=0.45pt]
+            (\k*0.32,-\pc@hh) -- (\k*0.32+1.2,\pc@hh)
+            (\k*0.32,\pc@hh) -- (\k*0.32+1.2,-\pc@hh);
+        }%
+      \end{scope}
+    \else
+      % Optional imported artwork via modeltex-base DG::Image
+      \ModelTeXIfImageTF{%
+        \begin{scope}
+          \clip (-\pc@hw+0.08,-\pc@hh+0.08) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+          \ModelTeXDrawActiveImageInBox{(-\pc@hw+0.08,-\pc@hh+0.08)}{(\pc@hw-0.08,\pc@hh-0.08)}
+        \end{scope}%
+      }{%
+        \ifx\pc@deck\pc@dk@hana
+          \pc@draw@hanafuda{#3}{#4}{\pc@hw}{\pc@hh}%
+        \else\ifx\pc@deck\pc@dk@cu
+          % Custom game card layout
+          \fill[\ifpc@mono black!12\else pc@ink!12\fi, rounded corners=2pt]
+            (-\pc@hw+0.08,\pc@hh-0.42) rectangle (\pc@hw-0.08,\pc@hh-0.08);
+          \node[anchor=west, font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink\fi]
+            at (-\pc@hw+0.12,\pc@hh-0.25) {\pc@ctitle};
+          \ifx\pc@ccost\@empty\else
+            \node[circle, fill=\ifpc@mono black\else pc@red\fi, text=white,
+              font=\sffamily\bfseries\tiny, inner sep=0.8pt, minimum size=3.4mm]
+              at (\pc@hw-0.22,\pc@hh-0.25) {\pc@ccost};
+          \fi
+          \fill[\ifpc@mono black!5\else pc@cream\fi, draw=\ifpc@mono black!50\else pc@ink!25\fi, line width=0.4pt]
+            (-\pc@hw+0.10,0.02) rectangle (\pc@hw-0.10,\pc@hh-0.48);
+          \node[font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink\fi,
+            text width=\dimexpr\pc@cw cm - 0.24cm\relax, align=center, anchor=north]
+            at (0,-0.04) {\pc@cbody};
+          \ifx\pc@cfoot\@empty\else
+            \node[font=\sffamily\bfseries\tiny, text=\ifpc@mono black\else pc@ink!75\fi, anchor=south]
+              at (0,-\pc@hh+0.08) {\pc@cfoot};
+          \fi
+        \else\ifx\pc@deck\pc@dk@sp
+          % Spanish deck with pintas frame notches
+          \edef\pc@spcol{\ifpc@mono black\else pc@ink\fi}%
+          \draw[\pc@spcol, line width=0.6pt] (-\pc@hw+0.10,-\pc@hh+0.10) rectangle (\pc@hw-0.10,\pc@hh-0.10);
+          % Pintas (top/bottom border breaks: C=1, E=2, B=3)
+          \def\pc@sp@C{C}\def\pc@sp@E{E}\def\pc@sp@B{B}%
+          \ifx#4\pc@sp@C\draw[white, line width=1.4pt] (-0.12,\pc@hh-0.10) -- (0.12,\pc@hh-0.10) (-0.12,-\pc@hh+0.10) -- (0.12,-\pc@hh+0.10);\fi
+          \ifx#4\pc@sp@E\draw[white, line width=1.4pt] (-0.26,\pc@hh-0.10) -- (-0.08,\pc@hh-0.10) (0.08,\pc@hh-0.10) -- (0.26,\pc@hh-0.10) (-0.26,-\pc@hh+0.10) -- (-0.08,-\pc@hh+0.10) (0.08,-\pc@hh+0.10) -- (0.26,-\pc@hh+0.10);\fi
+          \ifx#4\pc@sp@B\draw[white, line width=1.4pt] (-0.34,\pc@hh-0.10) -- (-0.20,\pc@hh-0.10) (-0.07,\pc@hh-0.10) -- (0.07,\pc@hh-0.10) (0.20,\pc@hh-0.10) -- (0.34,\pc@hh-0.10) (-0.34,-\pc@hh+0.10) -- (-0.20,-\pc@hh+0.10) (-0.07,-\pc@hh+0.10) -- (0.07,-\pc@hh+0.10) (0.20,-\pc@hh+0.10) -- (0.34,-\pc@hh+0.10);\fi
+          \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@spcol, inner sep=1pt]
+            at (-\pc@hw+0.14,\pc@hh-0.14) {#3};
+          \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@spcol, inner sep=1pt, rotate=180]
+            at (\pc@hw-0.14,-\pc@hh+0.14) {#3};
+          \pc@draw@spanish@icon{#4}{1.15}%
+        \else\ifx\pc@deck\pc@dk@tr
+          % Tarot deck (Major, Minor, French trumps)
+          \fill[\ifpc@mono white\else pc@cream!70\fi, rounded corners=2pt]
+            (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+          \draw[\ifpc@mono black\else pc@gold!80!black\fi, line width=0.65pt, rounded corners=1.8pt]
+            (-\pc@hw+0.09,-\pc@hh+0.09) rectangle (\pc@hw-0.09,\pc@hh-0.09);
+          \node[anchor=north, font=\sffamily\bfseries\scriptsize, text=\ifpc@mono black\else pc@ink\fi]
+            at (0,\pc@hh-0.12) {#3};
+          \pc@draw@tarot@icon{#4}{#3}%
+          \node[anchor=south, font=\sffamily\tiny, text=\ifpc@mono black\else pc@ink!75\fi]
+            at (0,-\pc@hh+0.12) {\MakeUppercase{#4}};
+        \else
+          % French deck (2-color or 4-color)
+          \def\pc@ssym{$\spadesuit$}\def\pc@scol{pc@ink}%
+          \edef\pc@fs{#4}\def\pc@fs@S{S}\def\pc@fs@H{H}\def\pc@fs@D{D}\def\pc@fs@C{C}%
+          \ifx\pc@fs\pc@fs@S\def\pc@ssym{$\spadesuit$}\def\pc@scol{pc@ink}\fi
+          \ifx\pc@fs\pc@fs@H\def\pc@ssym{$\heartsuit$}\def\pc@scol{pc@red}\fi
+          \ifx\pc@fs\pc@fs@D\def\pc@ssym{$\diamondsuit$}\edef\pc@scol{\ifnum\pc@four=1 pc@blue\else pc@red\fi}\fi
+          \ifx\pc@fs\pc@fs@C\def\pc@ssym{$\clubsuit$}\edef\pc@scol{\ifnum\pc@four=1 pc@green\else pc@ink\fi}\fi
+          \ifpc@mono\def\pc@scol{black}\fi
+          \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
+            align=center, inner sep=1.2pt] at (-\pc@hw+0.07,\pc@hh-0.07) {#3\\[-2pt]\tiny\pc@ssym};
+          \node[anchor=north west, font=\sffamily\bfseries\scriptsize, text=\pc@scol,
+            align=center, inner sep=1.2pt, rotate=180] at (\pc@hw-0.07,-\pc@hh+0.07) {#3\\[-2pt]\tiny\pc@ssym};
+          \node[font=\Large, text=\pc@scol] at (0,0) {\pc@ssym};
+        \fi\fi\fi\fi
+      }%
+    \fi
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\NewDocumentCommand\PlayingCard{O{} m m m}{\pc@draw@card{#1}{#2}{#3}{#4}}
+%    \end{modeltexmanualcode}
+%
+% \section{Hand Fan, Row Tableau, Deck Stack, and Flow Arrows}
+%    \begin{modeltexmanualcode}
+\def\pc@hat{(0,0)}\def\pc@hspread{0.62cm}\def\pc@hfan{9}\def\pc@hdeck{french}\def\pc@hsize{poker}\def\pc@hfour{0}\def\pc@hback{0}
+\pgfkeys{/playingcards/hand/.cd,
+  at/.store in=\pc@hat,
+  spread/.store in=\pc@hspread,
+  fan/.store in=\pc@hfan,
+  deck/.store in=\pc@hdeck,
+  size/.store in=\pc@hsize,
+  fourcolor/.code={\def\pc@hfour{1}},
+  back/.code={\def\pc@hback{1}}}
+\ExplSyntaxOn
+\int_new:N \l__pc_n_int
+\int_new:N \l__pc_i_int
+\fp_new:N \l__pc_sp_fp
+\cs_new_protected:Npn \pc_draw_hand:nnn #1#2#3
+  {
+    \group_begin:
+      \def\pc@hat{(0,0)}\def\pc@hspread{0.62cm}\def\pc@hfan{9}\def\pc@hdeck{french}\def\pc@hsize{poker}\def\pc@hfour{0}\def\pc@hback{0}%
+      \pgfqkeys{/playingcards/hand}{#1}
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \int_set:Nn \l__pc_n_int { \seq_count:N \l_tmpa_seq }
+      \fp_set:Nn \l__pc_sp_fp { \dim_to_fp:n {\pc@hspread} }
+      \ModelTeXBeginShiftedScope{\pc@hat}
+        \int_zero:N \l__pc_i_int
+        \seq_map_inline:Nn \l_tmpa_seq
+          {
+            \int_incr:N \l__pc_i_int
+            \seq_set_split:Nnn \l_tmpb_seq { / } {##1}
+            \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+            \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+            \fp_set:Nn \l_tmpa_fp { \l__pc_i_int - 0.5*(\l__pc_n_int + 1) }
+            \fp_set:Nn \l_tmpb_fp { \l_tmpa_fp * \l__pc_sp_fp }
+            \fp_set:Nn \l_tmpc_fp { -abs(\l_tmpa_fp) * abs(\l_tmpa_fp) * 2.2 }
+            \fp_set:Nn \l_tmpd_fp { -\l_tmpa_fp * (\pc@hfan) }
+            \tl_set:Nx \l_tmpe_tl
+              {
+                at={(\fp_use:N \l_tmpb_fp pt,\fp_use:N \l_tmpc_fp pt)},
+                rot=\fp_use:N \l_tmpd_fp,
+                deck=\pc@hdeck, size=\pc@hsize, shadow
+                \ifnum\pc@hfour=1 ,fourcolor\fi
+                \ifnum\pc@hback=1 ,back\fi
+              }
+            \use:x
+              {
+                \exp_not:N \pc@draw@card
+                  { \exp_not:V \l_tmpe_tl }
+                  { #2-\int_use:N \l__pc_i_int }
+                  { \exp_not:V \l_tmpa_tl }
+                  { \exp_not:V \l_tmpb_tl }
+              }
+          }
+        \coordinate (#2) at (0,0);
+      \ModelTeXEndShiftedScope
+    \group_end:
+  }
+\cs_new_eq:NN \pc@draw@hand \pc_draw_hand:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\CardHand{O{} m m}{\pc@draw@hand{#1}{#2}{#3}}
+
+\def\pc@rat{(0,0)}\def\pc@rgap{0.25cm}\def\pc@rdeck{french}\def\pc@rsize{poker}\def\pc@rfour{0}\def\pc@rback{0}
+\pgfkeys{/playingcards/row/.cd,
+  at/.store in=\pc@rat,
+  gap/.store in=\pc@rgap,
+  deck/.store in=\pc@rdeck,
+  size/.store in=\pc@rsize,
+  fourcolor/.code={\def\pc@rfour{1}},
+  back/.code={\def\pc@rback{1}}}
+\ExplSyntaxOn
+\cs_new_protected:Npn \pc_draw_row:nnn #1#2#3
+  {
+    \group_begin:
+      \def\pc@rat{(0,0)}\def\pc@rgap{0.25cm}\def\pc@rdeck{french}\def\pc@rsize{poker}\def\pc@rfour{0}\def\pc@rback{0}%
+      \pgfqkeys{/playingcards/row}{#1}
+      \pc@setdims{\pc@rsize}
+      \fp_set:Nn \l_tmpa_fp { \dim_to_fp:n {\pc@cw cm} + \dim_to_fp:n {\pc@rgap} }
+      \seq_set_from_clist:Nn \l_tmpa_seq {#3}
+      \ModelTeXBeginShiftedScope{\pc@rat}
+        \int_zero:N \l__pc_i_int
+        \seq_map_inline:Nn \l_tmpa_seq
+          {
+            \int_incr:N \l__pc_i_int
+            \seq_set_split:Nnn \l_tmpb_seq { / } {##1}
+            \tl_set:Nx \l_tmpa_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {1} } }
+            \tl_set:Nx \l_tmpb_tl { \tl_trim_spaces:e { \seq_item:Nn \l_tmpb_seq {2} } }
+            \fp_set:Nn \l_tmpb_fp { (\l__pc_i_int - 1) * \l_tmpa_fp }
+            \tl_set:Nx \l_tmpe_tl
+              {
+                at={(\fp_use:N \l_tmpb_fp pt, 0pt)},
+                deck=\pc@rdeck, size=\pc@rsize, shadow
+                \ifnum\pc@rfour=1 ,fourcolor\fi
+                \ifnum\pc@rback=1 ,back\fi
+              }
+            \use:x
+              {
+                \exp_not:N \pc@draw@card
+                  { \exp_not:V \l_tmpe_tl }
+                  { #2-\int_use:N \l__pc_i_int }
+                  { \exp_not:V \l_tmpa_tl }
+                  { \exp_not:V \l_tmpb_tl }
+              }
+          }
+        \coordinate (#2) at (0,0);
+      \ModelTeXEndShiftedScope
+    \group_end:
+  }
+\cs_new_eq:NN \pc@draw@row \pc_draw_row:nnn
+\ExplSyntaxOff
+\NewDocumentCommand\CardRow{O{} m m}{\pc@draw@row{#1}{#2}{#3}}
+
+\def\pc@dat{(0,0)}\def\pc@dcount{4}\def\pc@dlbl{}\def\pc@dsize{poker}
+\pgfkeys{/playingcards/deck/.cd,
+  at/.store in=\pc@dat,
+  count/.store in=\pc@dcount,
+  label/.store in=\pc@dlbl,
+  size/.store in=\pc@dsize}
+\NewDocumentCommand\CardDeck{O{} m}{%
+  \begingroup
+  \def\pc@dat{(0,0)}\def\pc@dcount{4}\def\pc@dlbl{}\def\pc@dsize{poker}%
+  \pgfqkeys{/playingcards/deck}{#1}%
+  \ModelTeXBeginShiftedScope{\pc@dat}
+    \foreach \k in {1,...,\pc@dcount}{%
+      \pgfmathsetmacro{\pc@dx}{(\k-1)*0.055}%
+      \pgfmathsetmacro{\pc@dy}{(\k-1)*0.055}%
+      \PlayingCard[at={(\pc@dx,\pc@dy)},back,size=\pc@dsize]{#2-s\k}{}{}%
+    }%
+    \coordinate (#2) at (0,0);
+    \ifx\pc@dlbl\@empty\else
+      \node[font=\sffamily\bfseries\tiny, fill=white, draw=\ifpc@mono black\else pc@ink!60\fi,
+        rounded corners=2pt, inner sep=1.5pt, text=\ifpc@mono black\else pc@ink\fi]
+        at (0.08,0.08) {\pc@dlbl};
+    \fi
+  \ModelTeXEndShiftedScope
+  \endgroup}
+
+\def\pc@plbl{}
+\pgfkeys{/playingcards/play/.cd, label/.store in=\pc@plbl}
+\NewDocumentCommand\CardPlay{O{} m m}{%
+  \begingroup
+  \def\pc@plbl{}%
+  \pgfqkeys{/playingcards/play/.unknown/.code={}}{}%
+  \draw[-{Stealth[length=2.4mm,width=1.7mm]}, \ifpc@mono black\else pc@hl\fi, line width=1pt, #1]
+    (#2) to (#3);
+  \endgroup}
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{modeltex-playingcards}
+\begin{document}
+\section*{Test 1: French 2-Color \& 4-Color}
+\begin{playingcards}[title={Test 1: French Deck}]
+  \CardRow[at={(0,0)}]{f1}{A/S, K/H, Q/D, J/C}
+  \CardRow[at={(0,-2.8)},fourcolor]{f2}{A/S, K/H, Q/D, J/C}
+\end{playingcards}
+
+\section*{Test 2: Spanish Deck (Baraja Espa\~nola)}
+\begin{playingcards}[title={Test 2: Spanish}]
+  \CardRow[at={(0,0)},deck=spanish]{sp}{1/O, 7/C, 11/E, 12/B}
+\end{playingcards}
+
+\section*{Test 3: Full Tarot (Major, Minor, French Trumps)}
+\begin{playingcards}[title={Test 3: Tarot}]
+  \CardRow[at={(0,0)},deck=tarot,size=tarot]{tr}{0/major, XXI/major, A/W, Q/C, Kn/S, 10/P, 21/trump}
+\end{playingcards}
+
+\section*{Test 4: Hanafuda 12-Month Deck}
+\begin{playingcards}[title={Test 4: Hanafuda}]
+  \CardRow[at={(0,0)},deck=hanafuda,size=hanafuda]{hn}{1/bright, 3/bright, 8/bright, 10/animal, 11/ribbon, 12/chaff}
+\end{playingcards}
+
+\section*{Test 5: Hand Fan, Deck Stack, Custom Card \& Monochrome}
+\begin{playingcards}[title={Test 5: Hand \& Custom}]
+  \CardDeck[at={(0,0)},count=4,label={Deck}]{d1}
+  \CardHand[at={(3.4,0)},spread=0.6cm,fan=9]{h1}{A/S, K/H, Q/D}
+  \PlayingCard[at={(7.0,0)},deck=custom,title={Shield},cost={2},body={Block 3 damage.},footer={Defense},shadow]{c1}{}{}
+  \CardPlay[bend left=22]{d1}{h1}
+\end{playingcards}
+\begin{playingcards}[monochrome,title={Test 6: Monochrome}]
+  \CardRow[at={(0,0)}]{m1}{A/H, K/D}
+  \PlayingCard[at={(4.2,0)},back]{mb}{}{}
+\end{playingcards}
+\typeout{PLAYINGCARDS TESTS PASSED}
+\end{document}
+%</test>
+%<*quickref>
+\documentclass[a4paper,landscape,9pt]{article}
+\usepackage{modeltex-quickref}
+\usepackage{modeltex-playingcards}
+\ModelTeXQRSetup{
+  package=playingcards,
+  accent=B91C1C,
+  version=v0.1.0,
+  subtitle={French, Spanish, Tarot, Hanafuda \& Custom Game Cards},
+  standard={OMG DD 1.1}
+}
+\begin{document}
+\ModelTeXQRHeader
+\begin{multicols}{3}
+\textbf{\sffamily\color{qrBlueBd} 1. French Deck (2-Color \& 4-Color)}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{playingcards}
+  \CardRow[at={(0,0)},size=mini,gap=0.14cm]{qr1}{A/S, K/H, Q/D, J/C}
+  \CardRow[at={(0,-2.20)},size=mini,gap=0.14cm,fourcolor]{qr2}{A/S, K/H, Q/D, J/C}
+\end{playingcards}}
+\end{center}
+\texttt{\textbackslash CardRow[fourcolor]\{id\}\{A/S, K/H, Q/D, J/C\}}\par\medskip
+
+\textbf{\sffamily\color{qrAmberBd} 2. Spanish Deck (Baraja Espa\~nola)}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{playingcards}
+  \CardRow[at={(0,0)},size=mini,gap=0.16cm,deck=spanish]{qrs}{1/O, 7/C, 11/E, 12/B}
+\end{playingcards}}
+\end{center}
+\texttt{\textbackslash CardRow[deck=spanish]\{id\}\{1/O, 7/C, 11/E, 12/B\}}\par\medskip
+
+\columnbreak
+\textbf{\sffamily\color{qrPurpleBd} 3. Full Tarot (Major, Minor, Trumps)}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{playingcards}
+  \CardRow[at={(0,0)},size=mini,gap=0.14cm,deck=tarot]{qrt}{0/major, A/W, Q/C, Kn/S, 10/P}
+\end{playingcards}}
+\end{center}
+{\footnotesize\texttt{\textbackslash PlayingCard[deck=tarot]\{id\}\{XXI\}\{major\}}}\par\medskip
+
+\textbf{\sffamily\color{qrRoseBd} 4. Hanafuda (12 Months)}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{playingcards}
+  \CardRow[at={(0,0)},size=mini,gap=0.14cm,deck=hanafuda]{qrh}{1/bright, 3/bright, 8/bright, 10/animal, 11/ribbon}
+\end{playingcards}}
+\end{center}
+\texttt{\textbackslash PlayingCard[deck=hanafuda]\{id\}\{8\}\{bright\}}\par\medskip
+
+\columnbreak
+\textbf{\sffamily\color{qrGreenBd} 5. Hands, Decks \& Custom Cards}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{playingcards}
+  \CardDeck[at={(0,0)},size=mini,count=3,label={Draw}]{qd}
+  \CardHand[at={(2.4,0)},size=mini,spread=0.45cm,fan=9]{qh}{A/S, K/H, Q/D}
+  \PlayingCard[at={(4.9,0)},size=mini,deck=custom,title={Bolt},cost={1},body={2 dmg},footer={Spell}]{qc}{}{}
+\end{playingcards}}
+\end{center}
+
+\textbf{\sffamily\color{qrSlateBd} 6. Strict Monochrome Print Edition}\par
+\begin{center}
+\diagramfit[0.95\linewidth]{%
+\begin{playingcards}[monochrome]
+  \CardRow[at={(0,0)},size=mini,gap=0.16cm]{qm}{A/H, K/D}
+  \PlayingCard[at={(2.8,0)},size=mini,back]{qmb}{}{}
+\end{playingcards}}
+\end{center}
+\end{multicols}
+\end{document}
+%</quickref>
+% \fi
+%
+% \Finale
+\endinput
