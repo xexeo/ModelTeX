@@ -111,6 +111,7 @@
     { slug: 'modeltex-pertcpm',    short: 'PERT/CPM',        full: 'modeltex-pertcpm',    url: 'https://xexeo.github.io/ModelTeX-pertcpm/',    hasPt: true },
     { slug: 'modeltex-petri',      short: 'Petri/CPN',       full: 'modeltex-petri',      url: 'https://xexeo.github.io/ModelTeX-petri/',      hasPt: true },
     { slug: 'modeltex-pipeline',   short: 'Pipeline',        full: 'modeltex-pipeline',   url: 'https://xexeo.github.io/ModelTeX-pipeline/',   hasPt: true },
+    { slug: 'modeltex-polar',      short: 'Polar',           full: 'modeltex-polar',      url: 'https://xexeo.github.io/ModelTeX/polar/',      hasPt: true },
     { slug: 'modeltex-ppmn',         short: 'PPMN',            full: 'modeltex-ppmn',         url: 'https://xexeo.github.io/ModelTeX-ppmn/',         hasPt: true },
     { slug: 'modeltex-problemframes', short: 'Problem Frames', full: 'modeltex-problemframes', url: 'https://xexeo.github.io/ModelTeX/problemframes/', hasPt: true },
     { slug: 'modeltex-provenance',   short: 'Provenance',      full: 'modeltex-provenance',   url: 'https://xexeo.github.io/ModelTeX-provenance/',   hasPt: true },

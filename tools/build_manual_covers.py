@@ -106,7 +106,7 @@ def build_one(entry: dict) -> tuple[str, bool, str]:
 
     layer_lbl = (
         "LAYER 1 CORE ENGINE" if slug == "base"
-        else "LAYER 2 MID-LAYER ENGINE" if slug == "palette"
+        else "LAYER 2 MID-LAYER ENGINE" if slug in ("palette", "polar")
         else "LAYER 3 DOMAIN PACKAGE"
     )
 
