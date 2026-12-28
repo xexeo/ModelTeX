@@ -9,7 +9,11 @@ from pathlib import Path
 import posixpath
 import re
 import shutil
+import sys
 from urllib.parse import unquote, urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from catalog_loader import build_public_catalog, load_packages
 
 BASE = "https://xexeo.github.io/ModelTeX/"
 GITHUB = "https://github.com/xexeo/ModelTeX"
@@ -47,23 +51,30 @@ def main():
     a.add_argument("--strict", action="store_true", help="Fail on every missing resource/internal link")
     args = a.parse_args()
     root = Path(__file__).resolve().parent.parent
-    entries = sorted(json.loads((root/"packages.yml").read_text(encoding="utf-8"))["packages"],
-                     key=lambda p:p["slug"])
+    entries = load_packages(root)
     slugs = {p["slug"] for p in entries}
     if len(slugs) != len(entries): raise RuntimeError("Duplicate package slug")
     out = (root / args.output).resolve()
     if out.exists(): raise RuntimeError(f"Output already exists: {out}; select a fresh directory")
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(root/"docs", out)
+    logos_dir = out / "assets" / "logos"
+    logos_dir.mkdir(parents=True, exist_ok=True)
     problems = []
     for p in entries:
         slug=p["slug"]
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug) or (out/slug).exists():
             raise RuntimeError("Invalid or colliding slug: "+slug)
-        source=root/p["path"]/"docs"
+        pkg_root = root / p["path"]
+        source = pkg_root / "docs"
         if not source.is_dir():
             problems.append(f"{slug}: absent docs/"); continue
         shutil.copytree(source, out/slug)
+        # Auto-publish package logo into central assets/logos/ so no manual copy is needed.
+        for logo_src in (source / "logo.svg", pkg_root / "logo.svg"):
+            if logo_src.is_file():
+                shutil.copy2(logo_src, logos_dir / f"modeltex-{slug}.svg")
+                break
         manual=p.get("manual_source","manual.pdf")
         if Path(manual).name!=manual:raise RuntimeError("Invalid manual filename: "+manual)
         if manual!="manual.pdf" and (source/manual).is_file():
@@ -129,9 +140,16 @@ def main():
             f=out/target
             if f.is_dir():f=f/"index.html"
             if not f.is_file():problems.append(f"{rel}: broken {link} -> {target}")
+    # Emit dynamic-friendly catalog.json alongside statically rendered HTML pages.
+    catalog_payload = build_public_catalog(entries, out, counts)
+    (out / "catalog.json").write_text(
+        json.dumps(catalog_payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
     report={"packages":len(entries),"counts":dict(counts),"issues":problems,
             "html_pages":len(list(out.rglob("*.html"))),
-            "pdfs":len(list(out.rglob("*.pdf")))}
+            "pdfs":len(list(out.rglob("*.pdf"))),
+            "catalog_json":True}
     (out.parent/"site-report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2,ensure_ascii=False))
     if args.strict and problems: raise SystemExit(1)
