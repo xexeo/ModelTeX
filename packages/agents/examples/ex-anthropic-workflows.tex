@@ -1,0 +1,21 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-agents}
+\begin{document}
+\begin{agentarch}[title={Routing, Guardrail \& Evaluator--Optimizer Loop (Anthropic Taxonomy)}]
+  \AgentPrompt[at={(0,1.2)}]{req}{User Ticket}
+  \AgentGuardrail[at={(3.7,1.2)},kind=input]{grd}{Input Guard}
+  \AgentRouter[at={(7.4,1.2)},sub={Intent Router}]{rtr}{Router}
+  \AgentLLM[at={(11.4,2.2)},sub={Billing Model}]{bllm}{Billing LLM}
+  \AgentLLM[at={(11.4,0.2)},sub={Code Specialist}]{cllm}{Tech LLM}
+  \AgentEval[at={(15.3,0.2)},sub={Quality Rubric}]{eval}{Evaluator}
+  \AgentFlow[step=1]{req}{grd}{}
+  \AgentFlow[step=2]{grd}{rtr}{}
+  \AgentCondFlow[pos=0.55,label pos=n]{rtr.east}{bllm.west}{billing}
+  \AgentCondFlow[pos=0.55,label pos=s]{rtr.east}{cllm.west}{technical}
+  \AgentFlow[step=3]{cllm}{eval}{draft}
+  \AgentLoop[bend right=30,label pos=n]{eval.north}{cllm.north}{revise}
+\end{agentarch}
+\end{document}

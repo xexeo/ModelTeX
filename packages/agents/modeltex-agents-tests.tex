@@ -1,0 +1,78 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{modeltex-agents}
+\begin{document}
+\section*{Test 1: Augmented LLM, Routing \& Evaluator Loop}
+\begin{agentarch}[title={Test 1: Anthropic Workflow Taxonomy}]
+  \AgentPrompt[at={(0,1.2)}]{p1}{Prompt}
+  \AgentRouter[at={(3.4,1.2)}]{r1}{Router}
+  \AgentLLM[at={(7.0,2.2)}]{l1}{LLM A}
+  \AgentLLM[at={(7.0,0.2)}]{l2}{LLM B}
+  \AgentEval[at={(10.6,0.2)}]{e1}{Evaluator}
+  \AgentFlow[step=1]{p1}{r1}{}
+  \AgentCondFlow[route=hv]{r1}{l1}{route A}
+  \AgentCondFlow[route=hv]{r1}{l2}{route B}
+  \AgentFlow[step=2]{l2}{e1}{}
+  \AgentLoop[bend right=34,label pos=n]{e1.north}{l2.north}{refine}
+\end{agentarch}
+
+\section*{Test 2: LangGraph Cyclic State Graph with MCP \& HITL}
+\begin{agentgraph}[title={Test 2: LangGraph State Cycle}]
+  \AgentStateNode[at={(0,1.4)},kind=start]{gs}{START}
+  \AgentLLM[at={(3.2,1.4)},sub={StateGraph}]{ga}{Agent}
+  \AgentTool[at={(3.2,-1.0)},mcp]{gt}{MCP Server}
+  \AgentGuardrail[at={(6.8,1.4)},kind=output]{gg}{Guardrail}
+  \AgentHITL[at={(10.0,1.4)}]{gh}{HITL Gate}
+  \AgentStateNode[at={(12.8,1.4)},kind=end]{ge}{END}
+  \AgentFlow{gs}{ga}{}
+  \AgentCondFlow[bend left=18]{ga}{gt}{call}
+  \AgentLoop[bend left=18]{gt}{ga}{obs}
+  \AgentCondFlow{ga}{gg}{pass}
+  \AgentInterrupt{gg}{gh}{pause}
+  \AgentFlow{gh}{ge}{resume}
+\end{agentgraph}
+
+\section*{Test 3: Orchestrator--Workers, RAG Memory \& Containment Zones}
+\begin{agentarch}[title={Test 3: Orchestrator, RAG Memory \& Multi-Agent Handoff}]
+  \AgentOrch[at={(0,1.4)}]{o1}{Orchestrator}
+  \AgentWorker[at={(3.8,2.6)}]{w1}{RAG Agent}
+  \AgentWorker[at={(3.8,0.2)}]{w2}{Coder Agent}
+  \AgentMemory[at={(7.5,2.6)},kind=vector]{m1}{Vector DB}
+  \AgentWorker[at={(7.5,0.2)}]{w3}{Reviewer}
+  \AgentZone[kind=rag,label={RAG Subsystem},members={w1,m1}]{zr}
+  \AgentZone[kind=mcp,label={Handoff Team},members={w2,w3}]{zt}
+  \AgentFlow[route=hv]{o1}{w1}{retrieve}
+  \AgentFlow[route=hv]{o1}{w2}{solve}
+  \AgentToolCall{w1}{m1}{query}
+  \AgentHandoff[step=3]{w2}{w3}{handoff}
+\end{agentarch}
+
+\section*{Test 4: Strict Monochrome \& Post-Monochrome Recovery}
+\begin{agentarch}[monochrome,title={Test 4: Monochrome}]
+  \AgentGuardrail[at={(0,0)}]{mg}{Guardrail}
+  \AgentLLM[at={(3.4,0)}]{ml}{LLM}
+  \AgentMemory[at={(6.8,0)}]{mm}{Vector DB}
+  \AgentFlow{mg}{ml}{safe}
+  \AgentToolCall{ml}{mm}{rag}
+\end{agentarch}
+\begin{agentarch}[title={Test 5: Color Recovery}]
+  \AgentLLM[at={(0,0)}]{cl}{LLM}
+  \AgentEval[at={(3.6,0)}]{ce}{Evaluator}
+  \AgentLoop{cl}{ce}{check}
+\end{agentarch}
+
+\section*{Test 6: Deferred Validation Guard}
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{agentarch}[name=val-test]
+  \AgentLLM[at={(0,0)}]{ok}{LLM}
+  \AgentFlow{ok}{missing_agent}{broken}
+\end{agentarch}
+\endgroup
+\typeout{AGENTS TESTS PASSED}
+\end{document}

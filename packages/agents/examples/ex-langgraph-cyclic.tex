@@ -1,0 +1,21 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-agents}
+\begin{document}
+\begin{agentgraph}[title={LangGraph Cyclic State Graph with MCP Tools \& HITL Interrupt}]
+  \AgentStateNode[at={(0,1.6)},kind=start]{s}{START}
+  \AgentLLM[at={(3.2,1.6)},sub={State: messages}]{ag}{Agent Node}
+  \AgentTool[at={(3.2,-1.2)},mcp,sub={JSON-RPC Tools}]{tls}{MCP Server}
+  \AgentGuardrail[at={(7.3,1.6)},kind=output]{grd}{Policy Guard}
+  \AgentHITL[at={(11.4,1.6)},sub={Await Confirm}]{hitl}{Human Gate}
+  \AgentStateNode[at={(14.8,1.6)},kind=end]{e}{END}
+  \AgentFlow{s}{ag}{}
+  \AgentCondFlow[bend left=22,label pos=e]{ag.south}{tls.north}{tool\_calls}
+  \AgentLoop[bend left=22,label pos=w]{tls.north}{ag.south}{ToolMessage}
+  \AgentCondFlow{ag}{grd}{final}
+  \AgentInterrupt{grd}{hitl}{interrupt()}
+  \AgentFlow{hitl}{e}{resume}
+\end{agentgraph}
+\end{document}

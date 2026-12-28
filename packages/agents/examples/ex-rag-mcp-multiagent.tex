@@ -1,0 +1,20 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-agents}
+\begin{document}
+\begin{agentarch}[title={Orchestrator--Workers + Agentic RAG + Multi-Agent Handoff}]
+  \AgentOrch[at={(0,1.5)},sub={Task Planner}]{orch}{Orchestrator}
+  \AgentWorker[at={(4.5,2.8)},sub={Retriever Agent}]{w1}{RAG Worker}
+  \AgentWorker[at={(4.5,0.2)},sub={Synthesis Agent}]{w2}{Writer Worker}
+  \AgentMemory[at={(8.7,2.8)},kind=vector,sub={HNSW + BM25}]{db}{Knowledge DB}
+  \AgentWorker[at={(8.7,0.2)},sub={Verifier}]{w3}{QA Specialist}
+  \AgentZone[kind=rag,label={Retrieval Pipeline},members={w1,db}]{zrag}
+  \AgentZone[kind=mcp,label={Multi-Agent Handoff},members={w2,w3}]{zteam}
+  \AgentFlow[step=1,pos=0.58,label pos=n]{orch.east}{w1.west}{search}
+  \AgentFlow[step=2,pos=0.58,label pos=s]{orch.east}{w2.west}{draft}
+  \AgentToolCall{w1}{db}{top-k}
+  \AgentHandoff[step=3]{w2}{w3}{handoff}
+\end{agentarch}
+\end{document}
