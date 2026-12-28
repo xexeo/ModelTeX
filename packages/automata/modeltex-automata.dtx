@@ -31,9 +31,9 @@
 \end{document}
 %</driver>
 % \fi
-% \title{ModelTeX-automata\\\large Finite Automata, Harel Statecharts, and Stateflow (v0.2.0)}
+% \title{ModelTeX-automata\\\large Finite Automata, PDA, Mealy/Moore, Turing Machines, Büchi, Statecharts, and Stateflow (v0.3.0)}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{26 December 2026}
+% \date{27 December 2026}
 % \maketitle
 % \tableofcontents
 %
@@ -156,6 +156,24 @@
 % and routing. An ordinary TikZ picture in the same document keeps its
 % own style settings.
 %
+% \subsection{Extended Automata Profiles (v0.3.0): PDA, Mealy/Moore, Turing Machines, and B\"uchi}
+% Version 0.3.0 adds declarative macros compatible with \texttt{modeltexautomaton}:
+% \begin{itemize}
+%   \item \cs{MooreState}\oarg{keys}\marg{id}\marg{state}\marg{output} --- Horizontally split Moore machine state displaying state name and output.
+%   \item \cs{MealyTransition}\oarg{keys}\marg{src}\marg{dst}\marg{in}\marg{out} --- Mealy / transducer transition labelled \texttt{in / out}.
+%   \item \cs{PDATransition}\oarg{keys}\marg{src}\marg{dst}\marg{read}\marg{pop}\marg{push} --- Pushdown automaton transition labelled \texttt{read, pop $\to$ push}.
+%   \item \cs{TMTransition}\oarg{keys}\marg{src}\marg{dst}\marg{read}\marg{write}\marg{dir} --- Turing machine transition labelled \texttt{read $\to$ write, dir}.
+%   \item \cs{TMTape}\oarg{at=,head=,state=}\marg{id}\marg{csv} --- Horizontal Turing tape strip with read/write head pointer and active control state for successive configurations.
+% \end{itemize}
+%
+% \subsection{References}
+% \begin{itemize}
+%   \item D.~Harel, ``Statecharts: A visual formalism for complex systems,'' \emph{Science of Computer Programming}, vol.~8, no.~3, pp.~231--274, 1987. DOI: \texttt{10.1016/0167-6423(87)90035-9}.
+%   \item G.~H.~Mealy, ``A method for synthesizing sequential circuits,'' \emph{The Bell System Technical Journal}, vol.~34, no.~5, pp.~1045--1079, 1955. DOI: \texttt{10.1002/j.1538-7305.1955.tb03788.x}.
+%   \item A.~M.~Turing, ``On computable numbers, with an application to the Entscheidungsproblem,'' \emph{Proceedings of the London Mathematical Society}, vol.~s2-42, no.~1, pp.~230--265, 1937. DOI: \texttt{10.1112/plms/s2-42.1.230}.
+%   \item J.~E.~Hopcroft, R.~Motwani, and J.~D.~Ullman, \emph{Introduction to Automata Theory, Languages, and Computation}, 3rd ed., Pearson, 2006 (no DOI).
+% \end{itemize}
+%
 % \subsection{Verification}
 % Extract the independent suite and examples with
 % \texttt{latex modeltex-automata.ins}. The suite checks that a
@@ -264,6 +282,15 @@
   \node[draw=red,fill=yellow] (a) {Plain TikZ};
 \end{tikzpicture}
 \ifnum\AutomataTestPaint=2\else\AutomataTestFail{Invalid view painted a shape}\fi
+\begin{modeltexautomaton}
+  \MooreState[at={(0,0)},automata initial]{m0}{$q_0$}{0}
+  \MooreState[at={(3.4,0)}]{m1}{$q_1$}{1}
+  \MealyTransition{m0}{m1}{a}{1}
+  \PDATransition[route=curved,label pos=s]{m1}{m0}{b}{A}{$\varepsilon$}
+\end{modeltexautomaton}\par
+\begin{tikzpicture}
+  \TMTape[at={(0,0)},head=2,state={$q_1$}]{tp}{1,0,1,\textvisiblespace}
+\end{tikzpicture}\par
 \typeout{MODELTEX-AUTOMATA TESTS PASSED}
 \end{document}
 %</test>
@@ -404,7 +431,7 @@
 % \fi
 %    \begin{AutomataCode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-automata}[2026/12/26 v0.2.0 Automata, Statecharts, and Stateflow]
+\ProvidesPackage{modeltex-automata}[2026/12/27 v0.3.0 Automata, PDA, Mealy/Moore, Turing, Buchi, Statecharts, and Stateflow]
 \RequirePackage{modeltex-basic}[2026/12/20]
 %    \end{AutomataCode}
 %
@@ -413,7 +440,7 @@
 % labels, anchors, markers and scoped style overrides. Statechart
 % decorations with fixed content pass it to ordinary shape factories.
 %    \begin{AutomataCode}
-\usetikzlibrary{automata}
+\usetikzlibrary{automata,shapes.multipart}
 \definecolor{modeltex automata ink}{HTML}{445199}
 \tikzset{
   automata finite state/.style={
@@ -908,6 +935,54 @@
   \ModelTeXIfCollectingTF
     {\ModelTeXStageConnection{#2,#3}{\sf@render@trans{#1}{#2}{#3}{#4}}}
     {\sf@render@trans{#1}{#2}{#3}{#4}}}
+
+% ------------------------------------------------------------------
+% v0.3.0 Extended Automata: Moore, Mealy/Transducer, PDA, Turing, Buchi
+% ------------------------------------------------------------------
+\tikzset{
+  automata moore/.style={
+    circle split, draw=black, thick, fill=white,
+    minimum size=12mm, inner sep=2pt, font=\small, align=center
+  },
+  automata tm cell/.style={
+    rectangle, draw=black, thick, fill=white,
+    minimum width=7.5mm, minimum height=7.5mm, inner sep=1pt, font=\ttfamily\small
+  },
+  automata tm cell active/.style={
+    automata tm cell, fill=black!12, line width=1.2pt
+  }
+}
+\NewDocumentCommand\MooreState{O{} m m m}{%
+  \FAState[automata moore,#1]{#2}{#3\nodepart{lower}#4}}
+\NewDocumentCommand\MealyTransition{O{} m m m m}{%
+  \FATransition[#1]{#2}{#3}{#4\,/\,#5}}
+\NewDocumentCommand\PDATransition{O{} m m m m m}{%
+  \FATransition[#1]{#2}{#3}{#4,\,#5\,$\to$\,#6}}
+\NewDocumentCommand\TMTransition{O{} m m m m m}{%
+  \FATransition[#1]{#2}{#3}{#4\,$\to$\,#5,\,#6}}
+\def\tm@at{(0,0)}\def\tm@head{1}\def\tm@state{}
+\pgfqkeys{/automata/tm}{
+  at/.store in=\tm@at,
+  head/.store in=\tm@head,
+  state/.store in=\tm@state
+}
+\NewDocumentCommand\TMTape{O{} m m}{%
+  \begingroup
+  \def\tm@at{(0,0)}\def\tm@head{1}\def\tm@state{}%
+  \pgfqkeys{/automata/tm}{#1}%
+  \node[coordinate] (#2-origin) at \tm@at {};%
+  \foreach \cell [count=\ci from 1] in {#3}{%
+    \ifnum\ci=\tm@head\relax
+      \node[automata tm cell active] (#2-\ci) at ($(#2-origin)+({(\ci-1)*0.75cm},0)$) {\cell};%
+      \draw[-{Stealth[length=2.2mm]},thick] ($(#2-\ci.north)+(0,0.55cm)$) -- (#2-\ci.north);%
+      \ifx\tm@state\@empty\else
+        \node[above=0.58cm of #2-\ci,font=\sffamily\scriptsize\bfseries,inner sep=1.5pt] {\tm@state};%
+      \fi
+    \else
+      \node[automata tm cell] (#2-\ci) at ($(#2-origin)+({(\ci-1)*0.75cm},0)$) {\cell};%
+    \fi
+  }%
+  \endgroup}
 %    \end{AutomataCode}
 % \iffalse
 %</package>

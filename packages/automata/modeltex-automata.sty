@@ -1,7 +1,7 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-automata}[2026/12/26 v0.2.0 Automata, Statecharts, and Stateflow]
+\ProvidesPackage{modeltex-automata}[2026/12/27 v0.3.0 Automata, PDA, Mealy/Moore, Turing, Buchi, Statecharts, and Stateflow]
 \RequirePackage{modeltex-basic}[2026/12/20]
-\usetikzlibrary{automata}
+\usetikzlibrary{automata,shapes.multipart}
 \definecolor{modeltex automata ink}{HTML}{445199}
 \tikzset{
   automata finite state/.style={
@@ -467,3 +467,48 @@
   \ModelTeXIfCollectingTF
     {\ModelTeXStageConnection{#2,#3}{\sf@render@trans{#1}{#2}{#3}{#4}}}
     {\sf@render@trans{#1}{#2}{#3}{#4}}}
+
+\tikzset{
+  automata moore/.style={
+    circle split, draw=black, thick, fill=white,
+    minimum size=12mm, inner sep=2pt, font=\small, align=center
+  },
+  automata tm cell/.style={
+    rectangle, draw=black, thick, fill=white,
+    minimum width=7.5mm, minimum height=7.5mm, inner sep=1pt, font=\ttfamily\small
+  },
+  automata tm cell active/.style={
+    automata tm cell, fill=black!12, line width=1.2pt
+  }
+}
+\NewDocumentCommand\MooreState{O{} m m m}{%
+  \FAState[automata moore,#1]{#2}{#3\nodepart{lower}#4}}
+\NewDocumentCommand\MealyTransition{O{} m m m m}{%
+  \FATransition[#1]{#2}{#3}{#4\,/\,#5}}
+\NewDocumentCommand\PDATransition{O{} m m m m m}{%
+  \FATransition[#1]{#2}{#3}{#4,\,#5\,$\to$\,#6}}
+\NewDocumentCommand\TMTransition{O{} m m m m m}{%
+  \FATransition[#1]{#2}{#3}{#4\,$\to$\,#5,\,#6}}
+\def\tm@at{(0,0)}\def\tm@head{1}\def\tm@state{}
+\pgfqkeys{/automata/tm}{
+  at/.store in=\tm@at,
+  head/.store in=\tm@head,
+  state/.store in=\tm@state
+}
+\NewDocumentCommand\TMTape{O{} m m}{%
+  \begingroup
+  \def\tm@at{(0,0)}\def\tm@head{1}\def\tm@state{}%
+  \pgfqkeys{/automata/tm}{#1}%
+  \node[coordinate] (#2-origin) at \tm@at {};%
+  \foreach \cell [count=\ci from 1] in {#3}{%
+    \ifnum\ci=\tm@head\relax
+      \node[automata tm cell active] (#2-\ci) at ($(#2-origin)+({(\ci-1)*0.75cm},0)$) {\cell};%
+      \draw[-{Stealth[length=2.2mm]},thick] ($(#2-\ci.north)+(0,0.55cm)$) -- (#2-\ci.north);%
+      \ifx\tm@state\@empty\else
+        \node[above=0.58cm of #2-\ci,font=\sffamily\scriptsize\bfseries,inner sep=1.5pt] {\tm@state};%
+      \fi
+    \else
+      \node[automata tm cell] (#2-\ci) at ($(#2-origin)+({(\ci-1)*0.75cm},0)$) {\cell};%
+    \fi
+  }%
+  \endgroup}

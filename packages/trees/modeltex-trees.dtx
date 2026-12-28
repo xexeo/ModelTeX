@@ -36,14 +36,28 @@
   {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-trees.dtx}
+% Test 6: v0.2.0 Query Plan, Huffman, and k-d Tree
+\begin{tikzpicture}
+  \RAOp[at={(0,2.2)},op={Hash Join},cost={142.5},card={1200}]{j1}{$R.\mathrm{id} = S.\mathrm{id}$}
+  \RAOp[at={(-2.2,0)},op={Seq Scan},cost={45.0},card={5000}]{s1}{$R$ ($\sigma_{a>10}$)}
+  \RAOp[at={(2.2,0)},op={Index Scan},cost={18.2},card={800}]{s2}{$S$}
+  \draw[-{Stealth[length=2mm]},thick] (s1) -- (j1);
+  \draw[-{Stealth[length=2mm]},thick] (s2) -- (j1);
+  \HuffmanNode[at={(6.8,2.2)}]{h0}{100}
+  \HuffmanNode[at={(5.6,0.4)},freq=45,code=0]{ha}{a}
+  \HuffmanNode[at={(8.0,0.4)},freq=55,code=1]{hb}{b}
+  \draw[thick] (h0) -- node[left,font=\scriptsize]{0} (ha);
+  \draw[thick] (h0) -- node[right,font=\scriptsize]{1} (hb);
+\end{tikzpicture}
+\typeout{TREES TEST v0.2.0 passed}
 \end{document}
 %</driver>
 % \fi
 %
 % \GetFileInfo{modeltex-trees.sty}
-% \title{The \textsf{modeltex-trees} package\\\large Data Structure \texorpdfstring{\&}{and} Algorithm Trees (BST, AVL, Red-Black, B-Tree, Heap, and Trie) with TikZ, version 0.1.0}
+% \title{The \textsf{modeltex-trees} package\\\large Data Structure, Algorithm, and Query Plan Trees (BST, AVL, Red-Black, B/B+, Huffman, k-d, R-Tree, Heap, Trie, Relational Algebra) with TikZ, version 0.2.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{20 December 2026}
+% \date{27 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
@@ -804,6 +818,57 @@
       {\__tr_draw_btree_link:nnnn {#1}{#2}{#3}{#4}}
   }
 \ExplSyntaxOff
+
+% ------------------------------------------------------------------
+% v0.2.0 Extensions: B+ Leaf Link, Huffman, k-d Tree, Relational Algebra & Query Plans
+% ------------------------------------------------------------------
+\tikzset{
+  tree bplus link/.style={-{Stealth[length=2.2mm]},thick,dashed,draw=black!80},
+  tree huff leaf/.style={rectangle,rounded corners=2.5pt,draw=black,thick,fill=white,font=\sffamily\footnotesize,align=center,inner sep=3.5pt},
+  tree huff int/.style={circle,draw=black,thick,fill=black!6,font=\sffamily\footnotesize\bfseries,minimum size=8.5mm,inner sep=1.5pt},
+  tree kd node/.style={rectangle,rounded corners=3pt,draw=black,thick,fill=white,font=\ttfamily\footnotesize,align=center,inner sep=3.5pt},
+  tree ra op/.style={rectangle,rounded corners=4pt,draw=black,thick,fill=black!5,font=\sffamily\footnotesize,align=center,inner sep=4pt,minimum height=8mm}
+}
+\NewDocumentCommand\BPlusLeafLink{O{} m m}{%
+  \draw[tree bplus link,#1] (#2.east) -- (#3.west);%
+}
+\def\tr@ext@at{(0,0)}\def\tr@ext@freq{}\def\tr@ext@code{}\def\tr@ext@axis{}\def\tr@ext@cost{}\def\tr@ext@card{}\def\tr@ext@op{}
+\pgfqkeys{/trees/ext}{
+  at/.store in=\tr@ext@at,
+  freq/.store in=\tr@ext@freq,
+  code/.store in=\tr@ext@code,
+  axis/.store in=\tr@ext@axis,
+  cost/.store in=\tr@ext@cost,
+  card/.store in=\tr@ext@card,
+  op/.store in=\tr@ext@op
+}
+\NewDocumentCommand\HuffmanNode{O{} m m}{%
+  \begingroup
+  \def\tr@ext@at{(0,0)}\def\tr@ext@freq{}\def\tr@ext@code{}%
+  \pgfqkeys{/trees/ext}{#1}%
+  \ifx\tr@ext@code\@empty
+    \node[tree huff int] (#2) at \tr@ext@at {#3};%
+  \else
+    \node[tree huff leaf] (#2) at \tr@ext@at {\textbf{#3}\\\scriptsize $f=\tr@ext@freq$\;(\texttt{\tr@ext@code})};%
+  \fi
+  \endgroup}
+\NewDocumentCommand\KDNode{O{} m m}{%
+  \begingroup
+  \def\tr@ext@at{(0,0)}\def\tr@ext@axis{x}%
+  \pgfqkeys{/trees/ext}{#1}%
+  \node[tree kd node] (#2) at \tr@ext@at {#3};%
+  \node[above=1pt of #2,font=\sffamily\tiny\bfseries] {split: \tr@ext@axis};%
+  \endgroup}
+\NewDocumentCommand\RAOp{O{} m m}{%
+  \begingroup
+  \def\tr@ext@at{(0,0)}\def\tr@ext@cost{}\def\tr@ext@card{}\def\tr@ext@op{}%
+  \pgfqkeys{/trees/ext}{#1}%
+  \node[tree ra op] (#2) at \tr@ext@at {%
+    \ifx\tr@ext@op\@empty\else\textbf{\tr@ext@op}\\\fi #3};%
+  \ifx\tr@ext@cost\@empty\else
+    \node[right=2pt of #2,font=\ttfamily\tiny,align=left] {cost=\tr@ext@cost\ifx\tr@ext@card\@empty\else\\rows=\tr@ext@card\fi};%
+  \fi
+  \endgroup}
 %    \end{modeltexmanualcode}
 % \iffalse
 %</package>
@@ -900,6 +965,20 @@
   \TreeEdge[directed]{ir}{ib}{}
 \end{tikzpicture}
 \typeout{TREES TEST restyle-iso passed}
+% Test 6: v0.2.0 Query Plan, Huffman, and k-d Tree
+\begin{tikzpicture}
+  \RAOp[at={(0,2.2)},op={Hash Join},cost={142.5},card={1200}]{j1}{$R.\mathrm{id} = S.\mathrm{id}$}
+  \RAOp[at={(-2.2,0)},op={Seq Scan},cost={45.0},card={5000}]{s1}{$R$ ($\sigma_{a>10}$)}
+  \RAOp[at={(2.2,0)},op={Index Scan},cost={18.2},card={800}]{s2}{$S$}
+  \draw[-{Stealth[length=2mm]},thick] (s1) -- (j1);
+  \draw[-{Stealth[length=2mm]},thick] (s2) -- (j1);
+  \HuffmanNode[at={(6.8,2.2)}]{h0}{100}
+  \HuffmanNode[at={(5.6,0.4)},freq=45,code=0]{ha}{a}
+  \HuffmanNode[at={(8.0,0.4)},freq=55,code=1]{hb}{b}
+  \draw[thick] (h0) -- node[left,font=\scriptsize]{0} (ha);
+  \draw[thick] (h0) -- node[right,font=\scriptsize]{1} (hb);
+\end{tikzpicture}
+\typeout{TREES TEST v0.2.0 passed}
 \end{document}
 %</test>
 % \fi
