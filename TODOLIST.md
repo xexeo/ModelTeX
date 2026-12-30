@@ -316,6 +316,7 @@ Há pacote, mas um ModelTeX poderia acrescentar linguagem de modelo, atualizaç�
 - modeltex-timing v0.1.0 — Diagramas de Temporização Digital (IEEE 1164/1800 e WaveDrom) — Clocks, sinais binários, High-Z, X hachurado, barramentos multi-bit, Setup/Hold e setas causais.
 - modeltex-trace v0.1.0 — Diagramas Espaço-Tempo de Sistemas Distribuídos — Relógios de Lamport, Relógios Vetoriais, ordenação causal e cortes consistentes/inconsistentes de Chandy–Lamport sobre OMG DD 1.1.
 - modeltex-trees v0.1.0 — Árvores de estruturas de dados e algoritmos (BST, AVL com fatores de balanceamento, Rubro-Negras, Árvores B multi-chave, Heaps Binários e Tries) sobre OMG DD 1.1.
+- modeltex-ufo v0.1.0 — Diagramas de classes OntoUML fundamentados na UFO sobre `modeltex-uml` — um comando por estereótipo de classe e de associação, cores por natureza ontológica, verificação de conformidade com a especificação, listagens em Tonto e monocromático estrito.
 - modeltex-uml v1.1.0 — Todos os 14 tipos de diagrama UML 2.5.1 da especificação OMG, estereótipos de Jacobson, UML in Color, estereótipos customizados e leitores XMI em Lua e Python.
 - modeltex-vsm v0.1.0 — Mapeamento de Fluxo de Valor Lean (Rother & Shook, Learning to See) — Caixas de Processo e Dados, Estoques, Supermercados, Push/Pull/Kanban, Heijunka, Kaizen e Escada de Tempo.
 - modeltex-wardley v0.1.0 — Mapas de Wardley (Simon Wardley / E. Alex Hudson) — Cadeia de Valor × Evolução, Âncoras, Componentes, Build/Buy/Outsource, Inércia, Evolução, Obsoletos e Pipelines sobre OMG DD 1.1.
