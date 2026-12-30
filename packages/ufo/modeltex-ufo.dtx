@@ -1,0 +1,1857 @@
+% \iffalse meta-comment
+%
+% modeltex-ufo.dtx -- OntoUML class diagrams grounded in UFO over modeltex-uml
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  pdflatex modeltex-ufo.ins  to generate modeltex-ufo.sty, modeltex-ufo-tests.tex,
+%      modeltex-ufo-negative-end.tex, modeltex-ufo-negative-id.tex,
+%      modeltex-ufo-negative-nature.tex, and
+%      modeltex-ufo-quickref.tex.
+% Run  pdflatex modeltex-ufo.dtx  (twice) to typeset this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[tonto]{modeltex-ufo}
+\usepackage[interior]{modeltex-doc}
+\usepackage{csquotes}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{needspace}
+\def\partname{Part}
+\ModelTeXDocSetup{
+  package=ufo,
+  accent=9D2B53,
+  subtitle={OntoUML class diagrams grounded in the Unified Foundational Ontology, over \textsf{modeltex-uml}},
+  series={MODELTEX TECHNICAL REFERENCE SERIES},
+  right top={ONTOUML \textperiodcentered{} UFO},
+  right sub={pdfLaTeX \& LuaLaTeX Native},
+  version={v0.1.0},
+  standard={OntoUML / UFO},
+  license={LPPL 1.3c},
+  date={December 2026},
+  showcase title={LIVE ONTOUML DIAGRAM},
+  showcase caption={Compiled natively with \texttt{modeltex-ufo} v0.1.0 over \texttt{modeltex-uml}.},
+  showcase tag={v0.1.0}
+}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
+\begin{document}
+  \DeleteShortVerb{\|}
+  \DocInput{modeltex-ufo.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{modeltex-ufo.sty}
+% \ModelTeXMakeCover{%
+%   \diagramfit[0.95\linewidth]{%
+% \begin{ufodiagram}[straight]
+%   \Situation[at={(0,0)}]{Dry}{DryForest}
+%   \Event[at={(4.6,0)}]{Fire}{ForestFire}{area: number [1]}
+%   \Situation[at={(9.2,0)}]{Burnt}{BurntForest}
+%   \IntrinsicMode[at={(0,-2.5)}]{Flam}{Flammability}
+%   \Collective[at={(4.6,-2.5)}]{Forest}{Forest}
+%   \Kind[at={(9.2,-2.5)}]{Trees}{Clearing}
+%   \Triggers{Dry -> Fire}
+%   \BringsAbout{Fire -> Burnt}
+%   \Manifestation[label pos=nw]{Flam.n -> Fire.sw}
+%   \Characterization{Flam -> Forest}
+%   \Change{Fire -> Forest}
+%   \Creation[label pos=ne]{Fire.se -> Trees.n}
+% \end{ufodiagram}}%
+% }
+%
+% \begin{abstract}\noindent
+% \textsf{modeltex-ufo} typesets \textbf{OntoUML} class diagrams, the UML profile grounded in the Unified Foundational Ontology (UFO), with TikZ.
+% It is a thin profile over \textsf{modeltex-uml}: every shape, connector, multiplicity and routing rule comes from that package, and this one adds the ontological layer.
+% There is one command for each class stereotype and one for each association stereotype, classes are coloured by ontological nature, non-sortals are set in italics, and associations carry the reading direction used by the OntoUML specification.
+% While it draws, the package compares association ends and generalizations with the constraints of the specification and reports what does not conform, naming the element.
+% Three vocabularies for association names (Tonto, the specification and gUFO), two palettes, a strict black-and-white mode and an optional listing style for the textual syntax Tonto complete the module.
+% \end{abstract}
+%
+% \tableofcontents
+% \clearpage
+%
+% \Needspace{18\baselineskip}
+% \part{Introduction}
+%
+% \Needspace{8\baselineskip}
+% \section{What the package is for}
+%
+% A conceptual model says what exists in a domain, and a UML class diagram leaves open what kind of thing each class stands for.
+% OntoUML closes that gap.
+% Its stereotypes say whether a class provides a principle of identity, whether an instance can cease to belong to it without ceasing to exist, and whether it describes an object, a property, a relationship, an event or a type.
+% Those distinctions come from UFO, whose current presentation is given by Guizzardi et al.\ (2022) and whose theory of types is formalised by Guizzardi et al.\ (2021).
+%
+% \textsf{modeltex-ufo} is meant for papers, theses, books and slides in which such diagrams have to match the typography of the text, live under version control and be recompiled by anyone.
+% It does not replace a modelling tool.
+% It has no repository, it does not generate code or OWL, and the checks described in Section~\ref{sec:checks} cover only what a diagram shows.
+%
+% \Needspace{8\baselineskip}
+% \section{Vocabulary used in this manual}
+%
+% \begin{description}
+% \item[Nature.] The kind of individual a class admits: object (functional complex), collective, quantity, relator, intrinsic mode, extrinsic mode, quality, event, situation, type or abstract individual. The specification stores it in the attribute \texttt{restrictedTo}, which is a set.
+% \item[Sortal and non-sortal.] A sortal supplies, or inherits, a principle of identity for its instances. A non-sortal gathers individuals of several kinds, and is abstract. The package sets non-sortal names in italics, as UML does with abstract classes.
+% \item[Ultimate sortal.] A sortal that supplies the principle of identity itself: \texttt{kind}, \texttt{collective}, \texttt{quantity}, \texttt{relator}, the two modes and \texttt{quality}. It is painted in the full tone of its nature, while the classes below it receive the light tone.
+% \item[Rigidity.] An instance of a rigid class belongs to it in every situation in which it exists. An instance of an anti-rigid class (\texttt{role}, \texttt{phase} and their mixins) can leave it and go on existing.
+% \end{description}
+%
+% \Needspace{8\baselineskip}
+% \section{Relation to \textsf{modeltex-uml}}
+%
+% The environment \texttt{ufodiagram} opens a \texttt{umldiagram}, so everything documented in the UML manual remains available inside it: automatic placement, \texttt{at=} and \texttt{below=of}, the relation chain \texttt{A -> |label| B}, multiplicities, roles, anchors such as \texttt{A.e}, notes, packages and routing.
+% The new commands exist only inside \texttt{ufodiagram}.
+% Some of them reuse names that UML gives to something else, such as \cs{Manifestation}, and the redefinition ends with the environment.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibilities of the two packages.}
+% \begin{tabular}{@{}p{3.1cm}p{4.7cm}p{5.0cm}@{}}
+% \toprule
+% \textbf{Concern} & \textbf{\textsf{modeltex-uml}} & \textbf{\textsf{modeltex-ufo}}\\
+% \midrule
+% Class shape & Compartments, fonts, line widths & Stereotype, colour by nature, italics for non-sortals\\
+% Associations & Lines, diamonds, ends, routing & Stereotype name, reading triangle, whole-side diamond\\
+% Generalization & Triangle, shared bus & Partition, conformance of the pair\\
+% Monochrome & \cs{ModelTeXMonochrome} & White fills for every nature\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+%
+% \Needspace{18\baselineskip}
+% \part{Models and Examples}
+%
+% \Needspace{8\baselineskip}
+% \section{A minimal diagram}
+%
+% A kind, two subkinds and a partition.
+% The command \cs{Partition} draws the shared generalization and writes \texttt{\{disjoint, complete\}}.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}[TD]
+%   \Kind{Person}{Person}{name: string [1]}
+%   \Subkind[below left=1.5cm and 0.4cm of Person]{Woman}{Woman}
+%   \Subkind[below right=1.5cm and 0.4cm of Person]{Man}{Man}
+%   \Partition{Person}{Woman,Man}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}[TD]
+%   \Kind{Person}{Person}{name: string [1]}
+%   \Subkind[below left=1.5cm and 0.4cm of Person]{Woman}{Woman}
+%   \Subkind[below right=1.5cm and 0.4cm of Person]{Man}{Man}
+%   \Partition{Person}{Woman,Man}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{A relator and what it explains}
+%
+% The relator is the central construct of OntoUML for relationships.
+% A loan is what makes someone a reader of the library and a copy a lent copy, and the material relation \emph{borrows} holds because the loan exists.
+% The option \texttt{derived from=Loan} draws the dependency from the middle of the material relation to its truthmaker.
+% The phases of the loan are declared with \texttt{nature=relator}, because a phase inherits the nature of what it is a phase of.
+% The category admits several natures at once, written as the shorthand \texttt{endurant}, and is painted grey.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}[TD]
+%   \Category[nature=endurant,at={(5.1,6.1)}]{Collected}{CollectedItem}
+%   \Kind[at={(-2.6,3.4)}]{Person}{Person}
+%   \Kind[at={(5.1,3.4)}]{Copy}{BookCopy}{barcode: string [1]}
+%   \Role[at={(-2.6,0.6)}]{Reader}{Reader}
+%   \Role[at={(5.1,0.6)}]{Lent}{LentCopy}
+%   \Relator[at={(1.25,-2.2)}]{Loan}{Loan}{due: date [1]}
+%   \Phase[nature=relator,at={(0,-4.6)}]{Open}{OpenLoan}
+%   \Phase[nature=relator,at={(2.5,-4.6)}]{Late}{LateLoan}
+%   \Generalization{Reader -|> Person}
+%   \Generalization{Lent -|> Copy}
+%   \Generalization{Copy -|> Collected}
+%   \Partition{Loan}{Open,Late}
+%   \Mediation[mult 1=1..*,mult 2=1]{Loan -> |madeBy| Reader}
+%   \Mediation[mult 1=1,mult 2=1]{Loan -> |of| Lent}
+%   \Material[derived from=Loan,mult 1=1,mult 2=1..*]{Reader -> |borrows| Lent}
+%   \NatureLegend[at={(1.25,-5.9)}]{key}{object,relator,mixed/several natures}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}[TD]
+%   \Category[nature=endurant,at={(5.1,6.1)}]{Collected}{CollectedItem}
+%   \Kind[at={(-2.6,3.4)}]{Person}{Person}
+%   \Kind[at={(5.1,3.4)}]{Copy}{BookCopy}{barcode: string [1]}
+%   \Role[at={(-2.6,0.6)}]{Reader}{Reader}
+%   \Role[at={(5.1,0.6)}]{Lent}{LentCopy}
+%   \Relator[at={(1.25,-2.2)}]{Loan}{Loan}{due: date [1]}
+%   \Phase[nature=relator,at={(0,-4.6)}]{Open}{OpenLoan}
+%   \Phase[nature=relator,at={(2.5,-4.6)}]{Late}{LateLoan}
+%   \Generalization{Reader -|> Person}
+%   \Generalization{Lent -|> Copy}
+%   \Generalization{Copy -|> Collected}
+%   \Partition{Loan}{Open,Late}
+%   \Mediation[mult 1=1..*,mult 2=1]{Loan -> |madeBy| Reader}
+%   \Mediation[mult 1=1,mult 2=1]{Loan -> |of| Lent}
+%   \Material[derived from=Loan,mult 1=1,mult 2=1..*]{Reader -> |borrows| Lent}
+%   \NatureLegend[at={(1.25,-5.9)}]{key}{object,relator,mixed/several natures}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Events, situations and dispositions}
+%
+% UFO-B describes what happens in time.
+% A situation triggers an event, the event manifests a disposition of some object, and it brings about another situation.
+% The diagram also shows an event that changes one object and creates another.
+% Oblique lines ask for \texttt{label pos=}, which moves the name to one side of the line.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}[straight]
+%   \Situation[at={(0,0)}]{Dry}{DryForest}
+%   \Event[at={(4.6,0)}]{Fire}{ForestFire}{area: number [1]}
+%   \Situation[at={(9.2,0)}]{Burnt}{BurntForest}
+%   \IntrinsicMode[at={(0,-2.5)}]{Flam}{Flammability}
+%   \Collective[at={(4.6,-2.5)}]{Forest}{Forest}
+%   \Kind[at={(9.2,-2.5)}]{Trees}{Clearing}
+%   \Triggers{Dry -> Fire}
+%   \BringsAbout{Fire -> Burnt}
+%   \Manifestation[label pos=nw]{Flam.n -> Fire.sw}
+%   \Characterization{Flam -> Forest}
+%   \Change{Fire -> Forest}
+%   \Creation[label pos=ne]{Fire.se -> Trees.n}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}[straight]
+%   \Situation[at={(0,0)}]{Dry}{DryForest}
+%   \Event[at={(4.6,0)}]{Fire}{ForestFire}{area: number [1]}
+%   \Situation[at={(9.2,0)}]{Burnt}{BurntForest}
+%   \IntrinsicMode[at={(0,-2.5)}]{Flam}{Flammability}
+%   \Collective[at={(4.6,-2.5)}]{Forest}{Forest}
+%   \Kind[at={(9.2,-2.5)}]{Trees}{Clearing}
+%   \Triggers{Dry -> Fire}
+%   \BringsAbout{Fire -> Burnt}
+%   \Manifestation[label pos=nw]{Flam.n -> Fire.sw}
+%   \Characterization{Flam -> Forest}
+%   \Change{Fire -> Forest}
+%   \Creation[label pos=ne]{Fire.se -> Trees.n}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Collectives and higher-order types}
+%
+% A card is a \emph{member of} a deck, while a hand is a \emph{subcollection of} it.
+% Both relations are written from the part to the whole, and the diamond goes to the whole without further indication.
+% The rank is a type whose instances are types of card, and \cs{Instantiation} connects the two levels.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}
+%   \Collective[at={(0,0)}]{Deck}{Deck}
+%   \Kind[at={(0,-2.9)}]{Card}{Card}
+%   \Collective[at={(-4.4,0)}]{Hand}{Hand}
+%   \HigherOrderType[at={(5.0,-2.9)}]{Rank}{CardRank}{value: number [1]}
+%   \Subkind[at={(-1.5,-5.6)}]{Ace}{Ace}
+%   \Subkind[at={(1.5,-5.6)}]{King}{King}
+%   \GeneralizationSet{Card}{Ace,King}{rank: CardRank, disjoint}
+%   \MemberOf[mult 1=52,mult 2=1]{Card -> Deck}
+%   \SubCollectionOf[mult 1=*,mult 2=1]{Hand -> Deck}
+%   \Instantiation[mult 1=*,mult 2=1]{Card -> Rank}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}
+%   \Collective[at={(0,0)}]{Deck}{Deck}
+%   \Kind[at={(0,-2.9)}]{Card}{Card}
+%   \Collective[at={(-4.4,0)}]{Hand}{Hand}
+%   \HigherOrderType[at={(5.0,-2.9)}]{Rank}{CardRank}{value: number [1]}
+%   \Subkind[at={(-1.5,-5.6)}]{Ace}{Ace}
+%   \Subkind[at={(1.5,-5.6)}]{King}{King}
+%   \GeneralizationSet{Card}{Ace,King}{rank: CardRank, disjoint}
+%   \MemberOf[mult 1=52,mult 2=1]{Card -> Deck}
+%   \SubCollectionOf[mult 1=*,mult 2=1]{Hand -> Deck}
+%   \Instantiation[mult 1=*,mult 2=1]{Card -> Rank}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Individuals}
+%
+% \cs{Individual} draws an instance specification painted by nature.
+% It is useful to test a model against a concrete case.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}
+%   \Individual{ana}{ana : Reader}
+%   \Individual[nature=relator]{loan}{loan42 : OpenLoan}{due = 2027-01-15}
+%   \Individual{copy}{copy7 : LentCopy}{barcode = "000731"}
+%   \Mediation{loan -> |madeBy| ana}
+%   \Mediation{loan -> |of| copy}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}
+%   \Individual{ana}{ana : Reader}
+%   \Individual[nature=relator]{loan}{loan42 : OpenLoan}{due = 2027-01-15}
+%   \Individual{copy}{copy7 : LentCopy}{barcode = "000731"}
+%   \Mediation{loan -> |madeBy| ana}
+%   \Mediation{loan -> |of| copy}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Black and white}
+%
+% The key \texttt{monochrome} turns every fill white and every line black.
+% The stereotype then carries the whole distinction, which is the reason why the package never lets the colour say something the text does not.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}[straight,monochrome]
+%   \Kind[at={(0,0)}]{Person}{Person}
+%   \Kind[at={(5.6,0)}]{Org}{Organization}
+%   \Relator[at={(2.8,-2.6)}]{Job}{Employment}
+%   \IntrinsicMode[at={(-4.2,0)}]{Skill}{Skill}
+%   \Quality[at={(-4.2,-2.4)}]{Weight}{Weight}{kg: number [1]}
+%   \Characterization{Skill -> Person}
+%   \Characterization[label pos=nw]{Weight.e -> Person.sw}
+%   \Mediation[label pos=sw]{Job -> Person}
+%   \Mediation[label pos=se]{Job -> Org}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}[straight,monochrome]
+%   \Kind[at={(0,0)}]{Person}{Person}
+%   \Kind[at={(5.6,0)}]{Org}{Organization}
+%   \Relator[at={(2.8,-2.6)}]{Job}{Employment}
+%   \IntrinsicMode[at={(-4.2,0)}]{Skill}{Skill}
+%   \Quality[at={(-4.2,-2.4)}]{Weight}{Weight}{kg: number [1]}
+%   \Characterization{Skill -> Person}
+%   \Characterization[label pos=nw]{Weight.e -> Person.sw}
+%   \Mediation[label pos=sw]{Job -> Person}
+%   \Mediation[label pos=se]{Job -> Org}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Specification vocabulary, navigable arrows and the soft palette}
+%
+% The specification names some associations with nouns (\texttt{componenthood}, \texttt{triggering}) where the tools and Tonto use verbs (\texttt{componentOf}, \texttt{triggers}).
+% The key \texttt{vocabulary=spec} switches the printed names, and the commands stay the same.
+% The key \texttt{direction=navigable} replaces the reading triangle with an open arrowhead.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}[palette=soft,vocabulary=spec,direction=navigable]
+%   \Situation{Gas}{GasLeak}
+%   \Event{Blast}{Explosion}
+%   \Situation{Ruin}{Ruins}
+%   \Triggers{Gas -> Blast}
+%   \BringsAbout{Blast -> Ruin}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}[palette=soft,vocabulary=spec,direction=navigable]
+%   \Situation{Gas}{GasLeak}
+%   \Event{Blast}{Explosion}
+%   \Situation{Ruin}{Ruins}
+%   \Triggers{Gas -> Blast}
+%   \BringsAbout{Blast -> Ruin}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{The names of gUFO}\label{sec:gufoex}
+%
+% gUFO is the implementation of UFO in OWL (Almeida et al.\ 2026).
+% With \texttt{vocabulary=gufo} each association prints the property that corresponds to it there, so that a figure can accompany an ontology or a knowledge graph built on gUFO.
+% Some properties run against the association.
+% OntoUML goes from the event to its participant, whereas in gUFO the participant \texttt{gufo:participatedIn} the event.
+% The source of the figure does not change, and the triangle turns round with the name.
+% Section~\ref{sec:gufo} has the whole correspondence.
+%
+% \begin{modeltexmanualexample}
+% \begin{ufodiagram}[palette=soft,vocabulary=gufo,straight]
+%   \Event[at={(0,0)}]{Checkout}{Checkout}
+%   \Relator[at={(5.4,0)}]{Loan}{Loan}
+%   \Event[at={(10.8,0)}]{Return}{Return}
+%   \Role[at={(0,-2.7)}]{Reader}{Reader}
+%   \Role[at={(5.4,-2.7)}]{Lent}{LentCopy}
+%   \Creation{Checkout -> Loan}
+%   \Termination{Return -> Loan}
+%   \Participation[label pos=e]{Checkout -> Reader}
+%   \Mediation[label pos=e]{Loan -> Lent}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}[palette=soft,vocabulary=gufo,straight]
+%   \Event[at={(0,0)}]{Checkout}{Checkout}
+%   \Relator[at={(5.4,0)}]{Loan}{Loan}
+%   \Event[at={(10.8,0)}]{Return}{Return}
+%   \Role[at={(0,-2.7)}]{Reader}{Reader}
+%   \Role[at={(5.4,-2.7)}]{Lent}{LentCopy}
+%   \Creation{Checkout -> Loan}
+%   \Termination{Return -> Loan}
+%   \Participation[label pos=e]{Checkout -> Reader}
+%   \Mediation[label pos=e]{Loan -> Lent}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Extending the profile}
+%
+% The two declaration commands that build the package are public.
+% The example recolours one nature and adds the stereotype \texttt{process}.
+%
+% \begin{modeltexmanualexample}
+% \UFOSetNatureColor{relator}{orange!55}{orange!25}
+% \UFODeclareClass[nature=event,tone=full,
+%   supertypes={event,category,mixin}]{Process}{process}
+% \begin{ufodiagram}
+%   \Process{Trial}{ClinicalTrial}
+%   \Relator[tag=signed]{Consent}{Consent}
+%   \Kind{Patient}{Patient}
+%   \Creation{Trial -> Consent}
+%   \Mediation[properties=essential]{Consent -> Patient}
+% \end{ufodiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \UFOSetNatureColor{relator}{orange!55}{orange!25}
+% \UFODeclareClass[nature=event,tone=full,
+%   supertypes={event,category,mixin}]{Process}{process}
+% \begin{ufodiagram}
+%   \Process{Trial}{ClinicalTrial}
+%   \Relator[tag=signed]{Consent}{Consent}
+%   \Kind{Patient}{Patient}
+%   \Creation{Trial -> Consent}
+%   \Mediation[properties=essential]{Consent -> Patient}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \Needspace{8\baselineskip}
+% \section{Listings in Tonto}
+%
+% Tonto is a textual syntax for OntoUML (Coutinho et al.\ 2024).
+% With the package option \texttt{tonto}, the environment \texttt{tontocode} and the command \cs{inputtonto} typeset it, without colours, so that the listing also survives monochrome printing.
+%
+% \begin{modeltexmanualexample}
+% \begin{tontocode}
+% package Library
+%
+% kind Person { name: string [1] }     // ultimate sortal
+% role Reader specializes Person
+% relator Loan {
+%     due: date [1]
+%     @mediation [1..*] -- madeBy -- [1] Reader
+% }
+% \end{tontocode}
+% \end{modeltexmanualexample}
+%
+% \begin{tontocode}[gobble=2]
+% package Library
+%
+% kind Person { name: string [1] }     // ultimate sortal
+% role Reader specializes Person
+% relator Loan {
+%     due: date [1]
+%     @mediation [1..*] -- madeBy -- [1] Reader
+% }
+% \end{tontocode}
+%
+% \Needspace{18\baselineskip}
+% \part{Reference Manual}
+%
+% \Needspace{8\baselineskip}
+% \section{Loading and settings}
+%
+% \cs{usepackage}\oarg{options}\texttt{\{modeltex-ufo\}} accepts \texttt{colors} (default), \texttt{nocolors} and \texttt{tonto}.
+% The last one loads \textsf{listings}.
+%
+% \cs{UFOSet}\marg{settings} changes the settings of the current \TeX\ group.
+% The same keys, except where noted, are accepted by the environment and then hold for that diagram only.
+%
+% \begin{center}\small
+% \begin{tabular}{@{}p{3.1cm}p{3.6cm}p{6.1cm}@{}}
+% \toprule
+% \textbf{Key} & \textbf{Values} & \textbf{Effect}\\
+% \midrule
+% \texttt{colors} & \texttt{true}, \texttt{false} & Paints classes by nature. \texttt{nocolors} is the short form of \texttt{colors=false}.\\
+% \texttt{palette} & \texttt{ontouml}, \texttt{soft} & \texttt{ontouml} is the colour code used by OntoUML tools; \texttt{soft} gives each nature its own muted colour.\\
+% \texttt{vocabulary} & \texttt{tonto}, \texttt{spec}, \texttt{gufo} & Names printed on associations.\\
+% \texttt{direction} & \texttt{reading}, \texttt{navigable}, \texttt{none} & Reading triangle, open arrowhead or neither.\\
+% \texttt{check} & \texttt{warn}, \texttt{error}, \texttt{off} & What to do with a violation (Section~\ref{sec:checks}).\\
+% \texttt{monochrome} & (no value) & Environment only. Strict black and white.\\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+%
+% \texttt{\textbackslash begin\{ufodiagram\}}\oarg{keys} also accepts every key of \texttt{umldiagram} (\texttt{TD}, \texttt{gap=}, \texttt{fit}, \texttt{frame=}, \texttt{straight}) and any TikZ picture option.
+% The default distance between shapes is \texttt{gap=2.6cm}, larger than in UML because the names of the associations are long.
+%
+% \cs{UFOSetNatureColor}\marg{nature}\marg{full tone}\marg{light tone} takes two \textsf{xcolor} expressions.
+% An unknown nature stops with an error.
+%
+% \Needspace{8\baselineskip}
+% \section{Classes}
+%
+% Every class command has the form \cs{Kind}\oarg{keys}\marg{id}\marg{Name}, followed by up to two optional braced groups with attributes and operations, separated by \texttt{\textbackslash\textbackslash}.
+% The identifier names the node and is what relations refer to.
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{ufodiagram}
+%   \Kind[at={(0,0)}]{a1}{Kind}
+%   \Collective[at={(3,0)}]{a2}{Collective}
+%   \Quantity[at={(6,0)}]{a3}{Quantity}
+%   \Relator[at={(9,0)}]{a4}{Relator}
+%   \IntrinsicMode[at={(0,-1.4)}]{b1}{IntrinsicMode}
+%   \ExtrinsicMode[at={(3,-1.4)}]{b2}{ExtrinsicMode}
+%   \Quality[at={(6,-1.4)}]{b3}{Quality}
+%   \HigherOrderType[at={(9,-1.4)}]{b4}{HigherOrderType}
+%   \Subkind[at={(0,-2.8)}]{c1}{Subkind}
+%   \Role[at={(3,-2.8)}]{c2}{Role}
+%   \Phase[at={(6,-2.8)}]{c3}{Phase}
+%   \HistoricalRole[at={(9,-2.8)}]{c4}{HistoricalRole}
+%   \Category[at={(0,-4.2)}]{d1}{Category}
+%   \Mixin[at={(3,-4.2)}]{d2}{Mixin}
+%   \RoleMixin[at={(6,-4.2)}]{d3}{RoleMixin}
+%   \PhaseMixin[at={(9,-4.2)}]{d4}{PhaseMixin}
+%   \HistoricalRoleMixin[at={(0,-5.6)}]{e1}{HistoricalRoleMixin}
+%   \Event[at={(3,-5.6)}]{e2}{Event}
+%   \Situation[at={(6,-5.6)}]{e3}{Situation}
+%   \AbstractClass[at={(9,-5.6)}]{e4}{AbstractClass}
+% \end{ufodiagram}}
+% \end{center}
+%
+% \begin{center}\small
+% \begin{tabular}{@{}lllp{5.2cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Stereotype} & \textbf{Default nature} & \textbf{May specialize}\\
+% \midrule
+% \cs{Kind} & \texttt{kind} & object & \emph{upper}\\
+% \cs{Collective} & \texttt{collective} & collective & \emph{upper}\\
+% \cs{Quantity} & \texttt{quantity} & quantity & \emph{upper}\\
+% \cs{Relator} & \texttt{relator} & relator & \emph{upper}\\
+% \cs{IntrinsicMode} & \texttt{intrinsicMode} & intrinsicMode & \emph{upper}\\
+% \cs{ExtrinsicMode} & \texttt{extrinsicMode} & extrinsicMode & \emph{upper}\\
+% \cs{Quality} & \texttt{quality} & quality & \emph{upper}\\
+% \cs{Subkind} & \texttt{subkind} & object & \emph{ultimate}, abstract, event, situation, type, subkind, \emph{upper}\\
+% \cs{Role} & \texttt{role} & object & \emph{ultimate}, situation, type, subkind, role, historicalRole, phase, \emph{upper}, roleMixin, historicalRoleMixin\\
+% \cs{HistoricalRole} & \texttt{historicalRole} & object & as \cs{Role}\\
+% \cs{Phase} & \texttt{phase} & object & \emph{ultimate}, situation, type, subkind, phase, \emph{upper}, phaseMixin\\
+% \cs{Category} & \texttt{category} & object & \emph{upper}\\
+% \cs{Mixin} & \texttt{mixin} & object & \emph{upper}\\
+% \cs{RoleMixin} & \texttt{roleMixin} & object & \emph{upper}, roleMixin, historicalRoleMixin, phaseMixin\\
+% \cs{PhaseMixin} & \texttt{phaseMixin} & object & \emph{upper}, phaseMixin\\
+% \cs{HistoricalRoleMixin} & \texttt{historicalRoleMixin} & object & as \cs{RoleMixin}\\
+% \cs{Event} & \texttt{event} & event & \emph{upper}, event\\
+% \cs{Situation} & \texttt{situation} & situation & \emph{upper}, situation\\
+% \cs{HigherOrderType} & \texttt{type} & type & \emph{upper}\\
+% \cs{AbstractClass} & \texttt{abstract} & abstract & \emph{upper}, abstract\\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+%
+% In the table, \emph{upper} stands for category and mixin, and \emph{ultimate} for kind, collective, quantity, relator, intrinsicMode, extrinsicMode and quality.
+% Two entries depart from the specification on purpose.
+% The specification lets an event be specialized only by a subkind, and a situation only by a subkind or a phase.
+% In gUFO those stereotypes belong to types of endurants, which cannot specialize a type of events or of situations.
+% The program \texttt{tonto-cli} 0.4.14 agrees with gUFO: it refuses the subkind and expects \texttt{event} below \texttt{event} and \texttt{situation} below \texttt{situation}.
+% The package accepts both readings.
+%
+% \subsection{Keys of a class}
+%
+% \begin{description}
+% \item[\texttt{nature=}\meta{nature or list}] The natures admitted by the class. Besides the eleven natures, five shorthands are understood: \texttt{substantial} (object, collective, quantity), \texttt{mode} (both modes), \texttt{aspect} (relator, modes, quality), \texttt{endurant} (substantial, aspect, type) and \texttt{individual} (endurant, event, situation). A class with more than one nature is painted with the colour \texttt{mixed}.
+% \item[\texttt{tone=}\texttt{full}\textbar\texttt{light}] Overrides the tone chosen by the stereotype.
+% \item[\texttt{tag=}\meta{text}] Prints \texttt{\{text\}} below the name.
+% \item[UML keys] \texttt{at}, \texttt{below=of}, \texttt{color}, \texttt{hide attributes} and all others go to \textsf{modeltex-uml}.
+% \end{description}
+%
+% \subsection{Individuals and legend}
+%
+% \cs{Individual}\oarg{keys}\marg{id}\marg{name : Type}\marg{slots} accepts \texttt{nature=} and \texttt{tone=}, and the slots are optional.
+%
+% \cs{NatureLegend}\oarg{keys}\marg{id}\marg{list} draws colour samples.
+% Each item is a nature, or \texttt{nature/label} to print another text, which is how to translate the legend.
+% Without colours it draws nothing.
+%
+% \Needspace{8\baselineskip}
+% \section{Associations}
+%
+% Every command has the form \cs{Mediation}\oarg{keys}\marg{chain}.
+% The chain is that of \textsf{modeltex-uml}, and the operator \texttt{->} goes from the source to the target in the table below.
+% Write \texttt{-{}-} for a plain line without reading direction, and \texttt{-{}-*} for a filled diamond on the whole.
+%
+% \begin{center}\footnotesize
+% \begin{tabular}{@{}llp{3.5cm}p{4.3cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Name in \texttt{spec}} & \textbf{Source} & \textbf{Target}\\
+% \midrule
+% \cs{Mediation} & & relator & endurant\\
+% \cs{Characterization} & & modes, quality & individual\\
+% \cs{ExternalDependence} & & extrinsicMode & individual\\
+% \cs{Material} & & endurant & endurant\\
+% \cs{Comparative} & & individual & individual\\
+% \cs{Constitution} & & individual & individual\\
+% \cs{HistoricalDependence} & & endurant, event & endurant, event\\
+% \midrule
+% \cs{ComponentOf} & \texttt{componenthood} & object & object\\
+% \cs{MemberOf} & \texttt{membership} & substantial & collective\\
+% \cs{SubCollectionOf} & \texttt{subCollection} & collective & collective\\
+% \cs{SubQuantityOf} & \texttt{subQuantity} & quantity & quantity\\
+% \midrule
+% \cs{Participation} & & event & endurant\\
+% \cs{Creation}, \cs{Termination} & & event & endurant\\
+% \cs{Change} & & event & endurant\\
+% \cs{Manifestation} & & modes & event\\
+% \cs{Triggers} & \texttt{triggering} & situation & event\\
+% \cs{BringsAbout} & \texttt{bringingAbout} & event & situation\\
+% \cs{Presence} & & situation & any\\
+% \cs{Structural}, \cs{Temporal} & & event & event\\
+% \cs{Participational} & & event & event\\
+% \cs{Instantiation} & & any & type\\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+%
+% The four parthoods between substantials and the three between events place the diamond on the target.
+%
+% \subsection{Keys of an association}
+%
+% \begin{description}
+% \item[\texttt{properties=}\meta{text}] Prints \texttt{\{text\}} below the name, for instance \texttt{essential}, \texttt{inseparable} or \texttt{immutable part}.
+% \item[\texttt{derived from=}\meta{id}] Draws a dependency from the middle of the association to the class that grounds it.
+% \item[\texttt{direction=}, \texttt{vocabulary=}] Override the setting for one association.
+% \item[UML keys] \texttt{mult 1}, \texttt{mult 2}, \texttt{role 1}, \texttt{role 2}, \texttt{name}, \texttt{label pos}, \texttt{offset}, \texttt{loop}, \texttt{route} and the others go to \textsf{modeltex-uml}.
+% \end{description}
+%
+% \Needspace{8\baselineskip}
+% \section{Generalizations}
+%
+% \cs{Generalization}\marg{A -|> B} is the UML command.
+% \cs{Partition}\oarg{keys}\marg{parent}\marg{A,B} draws a shared generalization marked as disjoint and complete, which is what phases require.
+% \cs{GeneralizationSet}\oarg{keys}\marg{parent}\marg{A,B}\marg{text} prints the text you give between braces.
+% In both cases the parent must be above the subtypes.
+%
+% \Needspace{8\baselineskip}
+% \section{Extension commands}
+%
+% \cs{UFODeclareClass}\oarg{keys}\marg{Command}\marg{stereotype} makes a new class command available in every later diagram.
+% Keys: \texttt{nature=}, \texttt{tone=}, \texttt{non-sortal}, \texttt{supertypes=}\marg{stereotypes}.
+%
+% \cs{UFODeclareRelation}\oarg{keys}\marg{Command}\marg{stereotype} does the same for an association.
+% Keys: \texttt{from=}\marg{natures}, \texttt{to=}\marg{natures}, \texttt{spec name=}, \texttt{parthood}, and \texttt{gufo=}\meta{property} or \texttt{inverse gufo=}\meta{property} for the name in gUFO.
+%
+% \Needspace{8\baselineskip}
+% \section{Correspondence with gUFO and ISO/IEC 21838-5}\label{sec:gufo}
+%
+% UFO is Part~5 of ISO/IEC 21838, the standard on top-level ontologies.
+% In December 2026 the ISO catalogue gave it as under publication (stage 60.00), with publication expected in January 2027.
+% Almeida et al.\ (2026) report that gUFO was included in the standard as its formalization in OWL.
+% The correspondence below was made against gUFO 1.0.0, which is openly available.
+% The text of the standard was not consulted, and the package claims no conformance to it.
+%
+% \subsection{Associations}
+%
+% \begin{center}\footnotesize
+% \begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{4.6cm}@{}}
+% \toprule
+% \textbf{Command} & \textbf{Property in gUFO} & \textbf{Reading} & \textbf{Ends in gUFO, when they differ}\\
+% \midrule
+% \cs{Mediation} & \texttt{mediates} & same & \\
+% \cs{Characterization} & \texttt{inheresIn} & same & Any aspect as source, relators included\\
+% \cs{ExternalDependence} & \texttt{externallyDependsOn} & same & Only an endurant as target\\
+% \cs{HistoricalDependence} & \texttt{historicallyDependsOn} & same & Situations too, at both ends\\
+% \cs{Constitution} & \texttt{constitutes} & inverse & \\
+% \midrule
+% \cs{ComponentOf} & \texttt{isComponentOf} & same & Collections and quantities too, as parts\\
+% \cs{MemberOf} & \texttt{isCollectionMemberOf} & same & \\
+% \cs{SubCollectionOf} & \texttt{isSubCollectionOf} & same & \\
+% \cs{SubQuantityOf} & \texttt{isSubQuantityOf} & same & \\
+% \midrule
+% \cs{Participation} & \texttt{participatedIn} & inverse & Only substantials participate\\
+% \cs{Creation} & \texttt{wasCreatedIn} & inverse & \\
+% \cs{Termination} & \texttt{wasTerminatedIn} & inverse & \\
+% \cs{Manifestation} & \texttt{manifestedIn} & same & Any aspect as source\\
+% \cs{Triggers} & \texttt{contributedToTrigger} & same & \\
+% \cs{BringsAbout} & \texttt{broughtAbout} & same & \\
+% \cs{Presence} & \texttt{standsIn} & inverse & \\
+% \cs{Structural}, \cs{Temporal} & \texttt{isEventProperPartOf} & same & \\
+% \cs{Participational} & \texttt{isEventProperPartOf} & same & \\
+% \midrule
+% \cs{Instantiation} & \texttt{categorizes} & inverse & Only types, one of them of higher order\\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+%
+% The pairs are those of the converter from OntoUML to gUFO in \texttt{ontouml-js} 0.5.0, and the reading comes from the domain and the range that gUFO declares.
+% The converter does not list \cs{Constitution}, \cs{Presence}, \cs{Structural} and \cs{Temporal}, for which the pairs were drawn from the definitions in the two documents.
+% \cs{Change}, \cs{Material} and \cs{Comparative} have no property of their own and keep the stereotype.
+% For the last two, gUFO classifies the relationship itself, as \texttt{gufo:MaterialRelationshipType} or \texttt{gufo:ComparativeRelationshipType}.
+%
+% The key changes the printed name and its reading direction, and nothing else.
+% The checks remain those of the OntoUML specification.
+% In an ontology, the association of the figure would be declared as a subproperty of the property named.
+%
+% \subsection{Classes}
+%
+% Classes keep their stereotypes, because gUFO has two taxonomies where OntoUML has one label.
+% A \texttt{relator} becomes a class that specializes \texttt{gufo:Relator} and is an instance of \texttt{gufo:Kind}, and the same holds for the other ultimate sortals.
+% \texttt{subkind}, \texttt{phase}, \texttt{role}, \texttt{category}, \texttt{mixin}, \texttt{roleMixin} and \texttt{phaseMixin} have classes of the same name in the taxonomy of types.
+% \texttt{historicalRole} and \texttt{historicalRoleMixin} have none, and the converter treats both as \texttt{gufo:Role}.
+% The nature \texttt{object} is \texttt{gufo:FunctionalComplex}, since \texttt{gufo:Object} also covers collections and quantities, \texttt{collective} is \texttt{gufo:Collection} and \texttt{abstract} is \texttt{gufo:AbstractIndividual}.
+% The other natures keep their names.
+%
+% \subsection{Rules for taxonomies}
+%
+% Almeida et al.\ (2026) state five rules for taxonomies of endurant types, written in SHACL.
+% Three of them follow from the table of classes, and the test file verifies that they do: a rigid or semi-rigid type does not specialize an anti-rigid one, a non-sortal does not specialize a sortal, and a kind does not specialize a sortal.
+% The fourth asks that every other sortal specialize some sortal.
+% It applies to a complete ontology, and a figure rarely shows one, so the package does not check it.
+% The fifth forbids an endurant type to specialize a type of events, of situations or of abstract individuals.
+% The OntoUML specification is more permissive, and the package follows it.
+% A figure meant for gUFO should place an event below an event, and a situation below a situation.
+%
+% \Needspace{8\baselineskip}
+% \section{Tonto listings}
+%
+% The environment \texttt{tontocode} typesets the text between its delimiters, and takes \oarg{listings keys}.
+% \cs{inputtonto}\oarg{listings keys}\marg{file} reads a \texttt{.tonto} file.
+% Class stereotypes and keywords are bold, association stereotypes and comments are italic.
+% Both use the language \texttt{Tonto} and the style \texttt{tonto}, and \cs{lstset} accepts the two names.
+%
+% \Needspace{8\baselineskip}
+% \section{Conformance checks}\label{sec:checks}
+%
+% The package records the stereotype and the nature of every class it draws, and compares each association and each generalization with the tables above.
+% Elements it does not know, such as a plain \cs{Class} or an individual, are never reported.
+% Five conditions are examined.
+%
+% \begin{enumerate}
+% \item The natures of the source of an association are among those allowed for its stereotype.
+% \item The same for the target.
+% \item The stereotype of a subtype may specialize that of its supertype. This covers the rule that a rigid class cannot specialize an anti-rigid one.
+% \item The natures of a subtype are among those of its supertype.
+% \item A partition has at least two subtypes.
+% \end{enumerate}
+%
+% By default a violation is a \LaTeX\ warning and the figure is still drawn.
+% With \texttt{check=error} it stops the run, which is the right setting for continuous integration, and with \texttt{check=off} it is ignored, which serves figures that show a mistake on purpose.
+% A message reads as follows.
+%
+% \begin{modeltexmanualexample}
+% Relation <<mediation>> from `Team' to `Customer':
+% the source `Team' may be of nature collective,
+% but only relator is allowed
+% \end{modeltexmanualexample}
+%
+% A reference to an element that was not declared in the diagram is always an error, because there is nothing to draw.
+% An element of an earlier diagram does not count, although TikZ still remembers its name.
+% The checks do not see what the diagram omits.
+% They cannot tell that a role lacks a relator, that a relator mediates a single entity, or that a sortal has two ultimate sortals above it in another figure.
+%
+% \Needspace{8\baselineskip}
+% \section{Verification}\label{sec:verification}
+%
+% Running \texttt{pdflatex modeltex-ufo.ins} extracts the test files.
+%
+% \begin{description}
+% \item[\texttt{modeltex-ufo-tests.tex}] Exercises every command and stops at the first failure.
+% \begin{enumerate}
+% \item \emph{All classes.} The catalogue is drawn in both palettes. A failure means a broken declaration.
+% \item \emph{All associations.} The twenty-three commands are drawn in the three vocabularies and in the three directions, with no complaint. A failure means a wrong table entry or a broken label.
+% \item \emph{Complaints.} A diagram with one planted violation of each condition must produce exactly the expected number of complaints. Fewer means a check that does not see, more means a false alarm.
+% \item \emph{Silence.} The same diagram with \texttt{check=off} must produce none.
+% \item \emph{Isolation.} A monochrome diagram is followed by a diagram with other options, by a \texttt{umldiagram} and by a plain \texttt{tikzpicture}. The settings must return to their previous values, and the commands must not exist outside the environment.
+% \item \emph{Extension.} A declared class and a declared association work and are checked.
+% \item \emph{Agreement with gUFO.} The reading of an inverse property turns round, the table of classes satisfies the three rules of Section~\ref{sec:gufo}, and events and situations form their own hierarchies.
+% \end{enumerate}
+% \item[\texttt{modeltex-ufo-negative-end.tex}] Must \emph{fail}, with a package error about a mediation that starts at a kind.
+% \item[\texttt{modeltex-ufo-negative-id.tex}] Must \emph{fail}, with a package error about an element that only an earlier diagram declares.
+% \end{description}
+%
+% \Needspace{8\baselineskip}
+% \section{References}
+%
+% \begin{itemize}
+% \item G.~Guizzardi, A.~Botti Benevides, C.~M.~Fonseca, D.~Porello, J.~P.~A.~Almeida, and T.~Prince Sales, \enquote{UFO: Unified Foundational Ontology}, \emph{Applied Ontology}, 17(1):167--210, 2022. DOI: \href{https://doi.org/10.3233/AO-210256}{\texttt{10.3233/AO-210256}}.
+% \item G.~Guizzardi, C.~M.~Fonseca, J.~P.~A.~Almeida, T.~P.~Sales, A.~B.~Benevides, and D.~Porello, \enquote{Types and taxonomic structures in conceptual modeling: A novel ontological theory and engineering support}, \emph{Data \& Knowledge Engineering}, 134:101891, 2021. DOI: \href{https://doi.org/10.1016/j.datak.2021.101891}{\texttt{10.1016/j.datak.2021.101891}}.
+% \item G.~Guizzardi, G.~Wagner, R.~de Almeida Falbo, R.~S.~S.~Guizzardi, and J.~P.~A.~Almeida, \enquote{Towards Ontological Foundations for the Conceptual Modeling of Events}, \emph{Conceptual Modeling (ER 2013)}, 327--341, 2013. DOI: \href{https://doi.org/10.1007/978-3-642-41924-9_27}{\texttt{10.1007/978-3-642-41924-9\_27}}.
+% \item J.~P.~A.~Almeida, G.~Guizzardi, T.~Prince Sales, and C.~M.~Fonseca, \enquote{gUFO: A Gentle Foundational Ontology for Semantic Web Knowledge Graphs}, \emph{Transactions on Graph Data and Knowledge}, 4(3):5:1--5:30, 2026. DOI: \href{https://doi.org/10.4230/TGDK.4.3.5}{\texttt{10.4230/TGDK.4.3.5}}.
+% \item ISO/IEC 21838-5, \emph{Information technology --- Top level ontologies (TLO) --- Part 5: Unified Foundational Ontology (UFO)}, under publication in December 2026, \url{https://www.iso.org/standard/89915.html} (no DOI).
+% \item M.~L.~Coutinho, J.~P.~A.~Almeida, T.~P.~Sales, and G.~Guizzardi, \enquote{A Textual Syntax and Toolset for Well-Founded Ontologies}, \emph{Formal Ontology in Information Systems (FOIS 2024)}, 2024. DOI: \href{https://doi.org/10.3233/FAIA241308}{\texttt{10.3233/FAIA241308}}.
+% \item \emph{OntoUML specification}, online documentation, \url{https://ontouml.readthedocs.io/en/latest/}, consulted in December 2026 (no DOI). The tables of allowed ends and supertypes follow it.
+% \end{itemize}
+%
+% \StopEventually{}
+%
+% \Needspace{18\baselineskip}
+% \part{Commented Implementation}
+%
+% \Needspace{8\baselineskip}
+% \section{Loading}
+%
+% The two switches exist before the options are read.
+% The UML package brings TikZ and \textsf{modeltex-basic}.
+%
+% \iffalse
+%<*package>
+% \fi
+%    \begin{modeltexmanualcode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ufo}[2026/12/30 v0.1.0 OntoUML diagrams grounded in UFO over modeltex-uml]
+\newif\ifufo@colors\ufo@colorstrue
+\newif\ifufo@tonto\ufo@tontofalse
+\DeclareOption{colors}{\ufo@colorstrue}
+\DeclareOption{nocolors}{\ufo@colorsfalse}
+\DeclareOption{tonto}{\ufo@tontotrue}
+\ProcessOptions\relax
+\RequirePackage{modeltex-uml}[2026/12/20]
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Natures}
+%
+% The shorthands expand to comma lists, so that a constraint of the specification such as \enquote{a non-empty subset of the endurant natures} becomes a subset test between two lists.
+% The specification counts \texttt{TYPE} among the endurant natures.
+% \cs{ufo@trim} forgives spaces after commas.
+%
+%    \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\cs_new_protected:Npn \ufo@trim #1 { \tl_trim_spaces:N #1 }
+\ExplSyntaxOff
+\def\ufo@natures{object,collective,quantity,relator,intrinsicMode,extrinsicMode,%
+  quality,event,situation,type,abstract,mixed}
+\def\ufo@set@substantial{object,collective,quantity}
+\def\ufo@set@mode{intrinsicMode,extrinsicMode}
+\def\ufo@set@aspect{relator,intrinsicMode,extrinsicMode,quality}
+\def\ufo@set@endurant{\ufo@set@substantial,\ufo@set@aspect,type}
+\def\ufo@set@individual{\ufo@set@endurant,event,situation}
+\def\ufo@set@any{\ufo@set@individual,abstract}
+\NewDocumentCommand\UFOSetNatureColor{m m m}{%
+  \@ifundefined{ufo@isnat@#1}%
+    {\PackageError{modeltex-ufo}{Unknown nature `#1'}{Use one of: \ufo@natures.}}%
+    {\colorlet{ufo-#1}{#2}\colorlet{ufo-#1-light}{#3}}}
+\@for\ufo@n:=\ufo@natures\do{\expandafter\def\csname ufo@isnat@\ufo@n\endcsname{}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Palettes}
+%
+% Each nature has two colours.
+% \cs{ufo@applyfills} copies them, or white, to the names that the node renderer of \textsf{modeltex-uml} looks up, which all begin with \texttt{umlfill-}.
+% The copy is made inside the group of each diagram.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@hex#1#2#3{\definecolor{ufo-#1}{HTML}{#2}\definecolor{ufo-#1-light}{HTML}{#3}}
+\def\ufo@palette@ontouml{%
+  \ufo@hex{object}{FF99A3}{FFDADD}%
+  \ufo@hex{collective}{FF99A3}{FFDADD}%
+  \ufo@hex{quantity}{FF99A3}{FFDADD}%
+  \ufo@hex{relator}{99FF99}{D3FFD3}%
+  \ufo@hex{intrinsicMode}{70D7FF}{C0EDFF}%
+  \ufo@hex{extrinsicMode}{70D7FF}{C0EDFF}%
+  \ufo@hex{quality}{70D7FF}{C0EDFF}%
+  \ufo@hex{event}{F6F6A6}{FCFCD4}%
+  \ufo@hex{situation}{F8C89A}{FCE0C0}%
+  \ufo@hex{type}{B9B9F8}{D3D3FC}%
+  \ufo@hex{abstract}{FFFFFF}{FFFFFF}%
+  \ufo@hex{mixed}{E0E0E0}{E0E0E0}}
+\def\ufo@palette@soft{%
+  \ufo@hex{object}{EFC4BE}{F8E4E1}%
+  \ufo@hex{collective}{F0CFAE}{F9E9DA}%
+  \ufo@hex{quantity}{E8D6C3}{F5EDE4}%
+  \ufo@hex{relator}{BCDBB6}{DFEEDC}%
+  \ufo@hex{intrinsicMode}{B5D3E7}{DBE9F3}%
+  \ufo@hex{extrinsicMode}{A9D6D9}{D6ECEE}%
+  \ufo@hex{quality}{C3CEEB}{E2E8F6}%
+  \ufo@hex{event}{F1E49C}{F9F3D0}%
+  \ufo@hex{situation}{ECCB97}{F7E6CC}%
+  \ufo@hex{type}{CFC3E3}{E8E2F2}%
+  \ufo@hex{abstract}{FFFFFF}{FFFFFF}%
+  \ufo@hex{mixed}{DEDEDE}{EEEEEE}}
+\ufo@palette@ontouml
+\def\ufo@ifcolorsTF#1#2{\ifufo@colors#1\else#2\fi}
+\def\ufo@applyfills{%
+  \@for\ufo@n:=\ufo@natures\do{%
+    \ifufo@colors
+      \colorlet{umlfill-ufo-\ufo@n}{ufo-\ufo@n}%
+      \colorlet{umlfill-ufo-\ufo@n-light}{ufo-\ufo@n-light}%
+    \else
+      \colorlet{umlfill-ufo-\ufo@n}{white}%
+      \colorlet{umlfill-ufo-\ufo@n-light}{white}%
+    \fi}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Settings}
+%
+% \cs{ufo@choice} accepts a value only if it is in the list, so that a misspelt value is an error and not a silent default.
+% Unknown keys of \cs{UFOSet} are errors as well, while those of the environment travel to \texttt{umldiagram}.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@vocabulary{tonto}\def\ufo@direction{reading}\def\ufo@check{warn}
+\def\ufo@choice#1#2#3{%
+  \edef\ufo@tmp{#3}\let\ufo@found\@empty
+  \@for\ufo@c:=#2\do{\ifx\ufo@c\ufo@tmp\let\ufo@found\ufo@tmp\fi}%
+  \ifx\ufo@found\@empty
+    \PackageError{modeltex-ufo}{Unknown #1 `\ufo@tmp'}{Use one of: #2.}%
+  \else\expandafter\let\csname ufo@#1\endcsname\ufo@tmp\fi}
+\pgfqkeys{/ufo/set}{
+  colors/.is if=ufo@colors,
+  nocolors/.code={\ufo@colorsfalse},
+  palette/.code={\@ifundefined{ufo@palette@#1}%
+    {\PackageError{modeltex-ufo}{Unknown palette `#1'}{Use ontouml or soft.}}%
+    {\csname ufo@palette@#1\endcsname}},
+  vocabulary/.code={\ufo@choice{vocabulary}{tonto,spec,gufo}{#1}},
+  direction/.code={\ufo@choice{direction}{reading,navigable,none}{#1}},
+  check/.code={\ufo@choice{check}{warn,error,off}{#1}},
+  .unknown/.code={\PackageError{modeltex-ufo}%
+    {Unknown setting `\pgfkeyscurrentname'}%
+    {Use colors, nocolors, palette, vocabulary, direction or check.}}}
+\NewDocumentCommand\UFOSet{m}{\pgfqkeys{/ufo/set}{#1}}
+\pgfqkeys{/ufo/env}{
+  colors/.is if=ufo@colors,
+  nocolors/.code={\ufo@colorsfalse},
+  monochrome/.code={\ModelTeXMonochrome\ufo@colorsfalse},
+  palette/.code={\pgfqkeys{/ufo/set}{palette={#1}}},
+  vocabulary/.code={\pgfqkeys{/ufo/set}{vocabulary={#1}}},
+  direction/.code={\pgfqkeys{/ufo/set}{direction={#1}}},
+  check/.code={\pgfqkeys{/ufo/set}{check={#1}}},
+  .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Diagnostics}
+%
+% All complaints about a model pass through \cs{ufo@complain}.
+% The facts about each element are stored under a name that contains the number of the diagram, and globally, so that they survive a \cs{foreach} and never reach the next figure.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@off{off}\def\ufo@error{error}
+\def\ufo@complain#1{%
+  \ifx\ufo@check\ufo@error
+    \PackageError{modeltex-ufo}{#1}{Correct the model, or relax the check key.}%
+  \else\ifx\ufo@check\ufo@off\else\PackageWarning{modeltex-ufo}{#1}\fi\fi}
+\def\ufo@ifin#1#2#3#4{%
+  \edef\ufo@needle{#1}\edef\ufo@hay{#2}\let\ufo@found\@empty
+  \@for\ufo@c:=\ufo@hay\do{\ifx\ufo@c\ufo@needle\let\ufo@found\ufo@needle\fi}%
+  \ifx\ufo@found\@empty#4\else#3\fi}
+\def\ufo@ifsubset#1#2#3#4{%
+  \edef\ufo@sub{#1}\let\ufo@missing\@empty
+  \@for\ufo@s:=\ufo@sub\do{\ufo@trim\ufo@s\ufo@ifin{\ufo@s}{#2}{}{\let\ufo@missing\ufo@s}}%
+  \ifx\ufo@missing\@empty#3\else#4\fi}
+\newcount\ufo@diagram
+\def\ufo@info#1#2{\csname ufo@i@\the\ufo@diagram @#1@#2\endcsname}
+\def\ufo@ifknown#1#2#3{\@ifundefined{ufo@i@\the\ufo@diagram @stereo@#1}{#3}{#2}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Class declarations}
+%
+% A declaration records four facts about a stereotype and appends a pair to the list that the environment walks through when it opens.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@classes{}
+\pgfqkeys{/ufo/declareclass}{
+  nature/.store in=\ufo@dnature,
+  tone/.store in=\ufo@dtone,
+  non-sortal/.code={\def\ufo@dabs{1}},
+  supertypes/.store in=\ufo@dsup}
+\NewDocumentCommand\UFODeclareClass{O{} m m}{%
+  \begingroup
+  \def\ufo@dnature{object}\def\ufo@dtone{light}\def\ufo@dabs{0}\def\ufo@dsup{}%
+  \pgfqkeys{/ufo/declareclass}{#1}%
+  \expandafter\xdef\csname ufo@c@#3@nature\endcsname{\ufo@dnature}%
+  \expandafter\xdef\csname ufo@c@#3@tone\endcsname{\ufo@dtone}%
+  \expandafter\xdef\csname ufo@c@#3@abstract\endcsname{\ufo@dabs}%
+  \expandafter\xdef\csname ufo@c@#3@sup\endcsname{\ufo@dsup}%
+  \xdef\ufo@classes{\ufo@classes{#2}{#3}}%
+  \endgroup}
+\def\ufo@ultimate{kind,collective,quantity,relator,intrinsicMode,extrinsicMode,quality}
+\def\ufo@upper{category,mixin}
+\UFODeclareClass[tone=full,supertypes=\ufo@upper]{Kind}{kind}
+\UFODeclareClass[nature=collective,tone=full,supertypes=\ufo@upper]{Collective}{collective}
+\UFODeclareClass[nature=quantity,tone=full,supertypes=\ufo@upper]{Quantity}{quantity}
+\UFODeclareClass[nature=relator,tone=full,supertypes=\ufo@upper]{Relator}{relator}
+\UFODeclareClass[nature=intrinsicMode,tone=full,supertypes=\ufo@upper]{IntrinsicMode}{intrinsicMode}
+\UFODeclareClass[nature=extrinsicMode,tone=full,supertypes=\ufo@upper]{ExtrinsicMode}{extrinsicMode}
+\UFODeclareClass[nature=quality,tone=full,supertypes=\ufo@upper]{Quality}{quality}
+\UFODeclareClass[supertypes={\ufo@ultimate,abstract,event,situation,type,subkind,\ufo@upper}]{Subkind}{subkind}
+\UFODeclareClass[supertypes={\ufo@ultimate,situation,type,subkind,role,historicalRole,phase,%
+  \ufo@upper,roleMixin,historicalRoleMixin}]{Role}{role}
+\UFODeclareClass[supertypes={\ufo@ultimate,situation,type,subkind,role,historicalRole,phase,%
+  \ufo@upper,roleMixin,historicalRoleMixin}]{HistoricalRole}{historicalRole}
+\UFODeclareClass[supertypes={\ufo@ultimate,situation,type,subkind,phase,\ufo@upper,phaseMixin}]{Phase}{phase}
+\UFODeclareClass[non-sortal,supertypes=\ufo@upper]{Category}{category}
+\UFODeclareClass[non-sortal,supertypes=\ufo@upper]{Mixin}{mixin}
+\UFODeclareClass[non-sortal,supertypes={\ufo@upper,roleMixin,historicalRoleMixin,phaseMixin}]{RoleMixin}{roleMixin}
+\UFODeclareClass[non-sortal,supertypes={\ufo@upper,phaseMixin}]{PhaseMixin}{phaseMixin}
+\UFODeclareClass[non-sortal,supertypes={\ufo@upper,roleMixin,historicalRoleMixin,phaseMixin}]%
+  {HistoricalRoleMixin}{historicalRoleMixin}
+\UFODeclareClass[nature=event,tone=full,supertypes={\ufo@upper,event}]{Event}{event}
+\UFODeclareClass[nature=situation,tone=full,supertypes={\ufo@upper,situation}]{Situation}{situation}
+\UFODeclareClass[nature=type,tone=full,supertypes=\ufo@upper]{HigherOrderType}{type}
+\UFODeclareClass[nature=abstract,tone=full,supertypes={\ufo@upper,abstract}]{AbstractClass}{abstract}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Drawing a class}
+%
+% \cs{ufo@classb} receives the stereotype, the keys, the identifier, the name and the two compartments.
+% It resolves the nature, chooses the fill and hands the node to \cs{modeltexuml@dsl@emit}, the function through which \textsf{modeltex-uml} places every shape.
+% The format of the name is assembled beforehand because it is used inside a \texttt{tabular}, where a conditional that contains a row break would fail.
+%
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/ufo/class}{
+  nature/.store in=\ufo@nature,
+  tone/.store in=\ufo@tone,
+  tag/.store in=\ufo@tag,
+  .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
+\def\ufo@one{1}\def\ufo@light{light}
+\def\ufo@resolvenature#1{%
+  \@ifundefined{ufo@set@#1}{\edef\ufo@natset{#1}}{\edef\ufo@natset{\csname ufo@set@#1\endcsname}}%
+  \let\ufo@fillnat\@empty\let\ufo@badnat\@empty
+  \@for\ufo@n:=\ufo@natset\do{\ufo@trim\ufo@n
+    \@ifundefined{ufo@isnat@\ufo@n}{\let\ufo@badnat\ufo@n}{}%
+    \ifx\ufo@fillnat\@empty\let\ufo@fillnat\ufo@n\else\def\ufo@fillnat{mixed}\fi}}
+\NewDocumentCommand\ufo@node{O{} m m m}{%
+  \edef\ufo@do{\noexpand\modeltexuml@node{\unexpanded{#1}}{\ufo@fillname}{\ufo@stereo}%
+    {\noexpand\ufo@fmt}{\unexpanded{#2}}{\unexpanded{#3}}{\unexpanded{#4}}}\ufo@do}
+\def\ufo@class#1#2#3#4{\modeltexuml@dsl@g{\ufo@classa{#1}{#2}{#3}{#4}}}
+\def\ufo@classa#1#2#3#4#5{\modeltexuml@dsl@g{\ufo@classb{#1}{#2}{#3}{#4}{#5}}}
+\def\ufo@classb#1#2#3#4#5#6{%
+  \edef\ufo@nature{\csname ufo@c@#1@nature\endcsname}%
+  \edef\ufo@tone{\csname ufo@c@#1@tone\endcsname}%
+  \def\ufo@tag{}\def\ufo@rest{}\def\ufo@stereo{#1}%
+  \pgfqkeys{/ufo/class}{#2}%
+  \expandafter\ufo@resolvenature\expandafter{\ufo@nature}%
+  \ifx\ufo@badnat\@empty\else
+    \PackageError{modeltex-ufo}{Unknown nature `\ufo@badnat' in `#3'}{Use one of: \ufo@natures.}%
+    \def\ufo@fillnat{mixed}%
+  \fi
+  \edef\ufo@fillname{ufo-\ufo@fillnat\ifx\ufo@tone\ufo@light-light\fi}%
+  \expandafter\xdef\csname ufo@i@\the\ufo@diagram @stereo@#3\endcsname{#1}%
+  \expandafter\xdef\csname ufo@i@\the\ufo@diagram @nature@#3\endcsname{\ufo@natset}%
+  \ifx\ufo@tag\@empty\def\ufo@tagline{}\else
+    \edef\ufo@tagline{\noexpand\\[-1pt]{\noexpand\modeltexuml@labelfont\noexpand\{%
+      \unexpanded\expandafter{\ufo@tag}\noexpand\}}}\fi
+  \expandafter\ifx\csname ufo@c@#1@abstract\endcsname\ufo@one
+    \edef\ufo@fmt##1{\noexpand\textbf{\noexpand\textit{##1}}\unexpanded\expandafter{\ufo@tagline}}%
+  \else
+    \edef\ufo@fmt##1{\noexpand\textbf{##1}\unexpanded\expandafter{\ufo@tagline}}%
+  \fi
+  \edef\ufo@do{\noexpand\modeltexuml@dsl@emit\noexpand\ufo@node
+    {\unexpanded\expandafter{\ufo@rest}}{#3}{{\unexpanded{#4}}{\unexpanded{#5}}{\unexpanded{#6}}}}\ufo@do}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Individuals and legend}
+%
+% The individual reuses \cs{umlinstance}, and only its fill is new.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@individual#1#2#3{\modeltexuml@dsl@g{\ufo@individuala{#1}{#2}{#3}}}
+\def\ufo@individuala#1#2#3#4{%
+  \def\ufo@nature{object}\def\ufo@tone{light}\def\ufo@tag{}\def\ufo@rest{}%
+  \pgfqkeys{/ufo/class}{#1}%
+  \expandafter\ufo@resolvenature\expandafter{\ufo@nature}%
+  \edef\ufo@do{\noexpand\modeltexuml@dsl@emit\noexpand\umlinstance
+    {uml fill=umlfill-ufo-\ufo@fillnat\ifx\ufo@tone\ufo@light-light\fi\unexpanded\expandafter{\ufo@rest}}%
+    {#2}{{\unexpanded{#3}}{\unexpanded{#4}}}}\ufo@do}
+\def\ufo@swatch#1{{\fboxsep=0pt\fboxrule=.4pt\fcolorbox{black}{umlfill-ufo-#1}{\rule{0pt}{1.5ex}\rule{2.2ex}{0pt}}}}
+\def\ufo@item#1/#2/#3\@nil{\@ifundefined{ufo@isnat@#1}%
+  {\PackageError{modeltex-ufo}{Unknown nature `#1' in a legend}{Use one of: \ufo@natures.}}%
+  {\ufo@itembox{#1}{#2}}}
+\def\ufo@itembox#1#2{\mbox{\ufo@swatch{#1}\,\if\relax\detokenize{#2}\relax#1\else#2\fi}}
+\NewDocumentCommand\ufo@legendnode{O{} m}{%
+  \node[anchor=center,#1,inner sep=1mm]{\modeltexuml@labelfont\ufo@legendbody{#2}};}
+\def\ufo@legendbody#1{%
+  \let\ufo@gap\@empty
+  \@for\ufo@n:=#1\do{\ufo@trim\ufo@n\ufo@gap\expandafter\ufo@item\ufo@n//\@nil\def\ufo@gap{\hspace{3mm}}}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Association declarations}
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@relations{}
+\pgfqkeys{/ufo/declarerelation}{
+  from/.store in=\ufo@dfrom,
+  to/.store in=\ufo@dto,
+  spec name/.store in=\ufo@dspec,
+  gufo/.store in=\ufo@dgufo,
+  inverse gufo/.code={\def\ufo@dgufo{#1}\def\ufo@dinv{1}},
+  parthood/.code={\def\ufo@dpart{1}}}
+\NewDocumentCommand\UFODeclareRelation{O{} m m}{%
+  \begingroup
+  \def\ufo@dfrom{\ufo@set@any}\def\ufo@dto{\ufo@set@any}\def\ufo@dspec{#3}\def\ufo@dpart{0}%
+  \def\ufo@dgufo{}\def\ufo@dinv{0}%
+  \pgfqkeys{/ufo/declarerelation}{#1}%
+  \expandafter\xdef\csname ufo@r@#3@from\endcsname{\ufo@dfrom}%
+  \expandafter\xdef\csname ufo@r@#3@to\endcsname{\ufo@dto}%
+  \expandafter\xdef\csname ufo@r@#3@spec\endcsname{\ufo@dspec}%
+  \expandafter\xdef\csname ufo@r@#3@part\endcsname{\ufo@dpart}%
+  \expandafter\xdef\csname ufo@r@#3@gufo\endcsname{\ufo@dgufo}%
+  \expandafter\xdef\csname ufo@r@#3@inv\endcsname{\ufo@dinv}%
+  \xdef\ufo@relations{\ufo@relations{#2}{#3}}%
+  \endgroup}
+\UFODeclareRelation[from=\ufo@set@endurant,to=\ufo@set@endurant]{Material}{material}
+\UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual]{Comparative}{comparative}
+\UFODeclareRelation[from=relator,to=\ufo@set@endurant,%
+  gufo=mediates]{Mediation}{mediation}
+\UFODeclareRelation[from={\ufo@set@mode,quality},to=\ufo@set@individual,%
+  gufo=inheresIn]{Characterization}{characterization}
+\UFODeclareRelation[from=extrinsicMode,to=\ufo@set@individual,%
+  gufo=externallyDependsOn]{ExternalDependence}{externalDependence}
+\UFODeclareRelation[parthood,from=object,to=object,spec name=componenthood,%
+  gufo=isComponentOf]{ComponentOf}{componentOf}
+\UFODeclareRelation[parthood,from=\ufo@set@substantial,to=collective,spec name=membership,%
+  gufo=isCollectionMemberOf]{MemberOf}{memberOf}
+\UFODeclareRelation[parthood,from=collective,to=collective,spec name=subCollection,%
+  gufo=isSubCollectionOf]{SubCollectionOf}{subCollectionOf}
+\UFODeclareRelation[parthood,from=quantity,to=quantity,spec name=subQuantity,%
+  gufo=isSubQuantityOf]{SubQuantityOf}{subQuantityOf}
+\UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual,%
+  inverse gufo=constitutes]{Constitution}{constitution}
+\UFODeclareRelation[from={\ufo@set@endurant,event},to={\ufo@set@endurant,event},%
+  gufo=historicallyDependsOn]{HistoricalDependence}{historicalDependence}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=participatedIn]{Participation}{participation}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=wasCreatedIn]{Creation}{creation}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=wasTerminatedIn]{Termination}{termination}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant]{Change}{change}
+\UFODeclareRelation[from=\ufo@set@mode,to=event,%
+  gufo=manifestedIn]{Manifestation}{manifestation}
+\UFODeclareRelation[from=situation,to=event,spec name=triggering,%
+  gufo=contributedToTrigger]{Triggers}{triggers}
+\UFODeclareRelation[from=event,to=situation,spec name=bringingAbout,%
+  gufo=broughtAbout]{BringsAbout}{bringsAbout}
+\UFODeclareRelation[from=situation,%
+  inverse gufo=standsIn]{Presence}{presence}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Structural}{structural}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Temporal}{temporal}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Participational}{participational}
+\UFODeclareRelation[to=type,%
+  inverse gufo=categorizes]{Instantiation}{instantiation}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Drawing an association}
+%
+% \cs{ufo@relate} reads its own keys and leaves the chain to \textsf{modeltex-uml}.
+% The key \texttt{uml side name} moves the name beside vertical lines.
+% \cs{ufo@heading} measures the angle between the two elements and rounds it to the nearest right angle, which orients the reading triangle drawn by \cs{ufo@mark}.
+%
+%    \begin{modeltexmanualcode}
+\pgfqkeys{/ufo/rel}{
+  properties/.store in=\ufo@props,
+  derived from/.store in=\ufo@derived,
+  direction/.code={\pgfqkeys{/ufo/set}{direction={#1}}},
+  vocabulary/.code={\pgfqkeys{/ufo/set}{vocabulary={#1}}},
+  .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
+\def\ufo@spec{spec}\def\ufo@gufo{gufo}
+\def\ufo@relate#1#2#3{%
+  \begingroup
+  \def\ufo@props{}\def\ufo@derived{}\def\ufo@rest{uml side name}\def\ufo@rel{#1}%
+  \pgfqkeys{/ufo/rel}{#2}%
+  \ifx\ufo@vocabulary\ufo@spec
+    \edef\ufo@relname{\csname ufo@r@#1@spec\endcsname}\else\def\ufo@relname{#1}\fi
+  \edef\ufo@shown{\noexpand\modeltexuml@guil{\ufo@relname}}\def\ufo@inv{0}%
+  \ifx\ufo@vocabulary\ufo@gufo
+    \edef\ufo@tmp{\csname ufo@r@#1@gufo\endcsname}%
+    \ifx\ufo@tmp\@empty\else
+      \edef\ufo@shown{gufo:\ufo@tmp}\edef\ufo@inv{\csname ufo@r@#1@inv\endcsname}\fi\fi
+  \ifx\ufo@derived\@empty\else
+    \ufo@needs\ufo@derived{derived from}%
+    \edef\ufo@rest{\unexpanded\expandafter{\ufo@rest},mid=ufo@mid}\fi
+  \edef\ufo@do{\noexpand\modeltexuml@dsl@chain{assoc}{\unexpanded\expandafter{\ufo@rest}}{\unexpanded{#3}}}%
+  \ufo@do
+  \ifx\ufo@derived\@empty\else\umlrel[uml dependency]{ufo@mid}{\ufo@derived}{}\fi
+  \endgroup}
+\def\ufo@base#1#2{\edef#1{#2}\expandafter\ufo@basea\expandafter#1#1.\@nil}
+\def\ufo@basea#1#2.#3\@nil{\def#1{#2}}
+\def\ufo@needs#1#2{%
+  % node names outlive their picture, so the picture is compared as well
+  \edef\ufo@tmp{\csname pgf@sh@pi@#1\endcsname}%
+  \ifx\ufo@tmp\pgfpictureid\else\PackageError{modeltex-ufo}%
+    {Unknown element `#1' in #2}{Declare the element in this diagram before relating it.}\fi}
+\def\ufo@mark#1{%
+  \begin{pgfpicture}\pgfsetbaseline{0pt}%
+    \pgftransformrotate{#1}%
+    \pgfpathmoveto{\pgfpoint{.75mm}{0mm}}\pgfpathlineto{\pgfpoint{-.55mm}{.7mm}}%
+    \pgfpathlineto{\pgfpoint{-.55mm}{-.7mm}}\pgfpathclose
+    \pgfusepath{fill}\end{pgfpicture}}
+\def\ufo@heading#1#2{%
+  \path let \p1=(#1.center),\p2=(#2.center) in \pgfextra{%
+    \pgfmathsetmacro\ufo@ang{abs(\x2-\x1)>=abs(\y2-\y1)?(\x2>=\x1?0:180):(\y2>=\y1?90:270)}%
+    \xdef\ufo@angle{\ufo@ang}};%
+  \pgfmathtruncatemacro\ufo@angle{\ufo@angle}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{One hop of the chain}
+%
+% Every relation of a \texttt{umldiagram} is drawn by \cs{modeltexuml@dsl@hop}, called once for each pair of a chain.
+% Inside \texttt{ufodiagram} that name points to \cs{ufo@hop}, which composes the label, adjusts the kind of line, runs the checks and calls the original.
+% Plain UML relations pass through unchanged, except that generalizations are checked.
+% A parthood written \texttt{part -> whole} becomes an aggregation drawn from the whole.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@kdefault{default}\def\ufo@kdassoc{dassoc}\def\ufo@kgen{gen}
+\def\ufo@kagg{agg}\def\ufo@kcomp{comp}
+\def\ufo@navigable{navigable}\def\ufo@reading{reading}
+\def\ufo@hop#1#2#3#4#5{%
+  \edef\ufo@kind{#1}\ufo@base\ufo@a{#3}\ufo@base\ufo@b{#4}%
+  \ifx\ufo@rel\@empty
+    \ifx\ufo@kind\ufo@kdefault\let\ufo@kind\modeltexuml@dsl@defkind\fi
+    \ifx\ufo@kind\ufo@kgen
+      \ifnum#2=1 \ufo@checkgen\ufo@b\ufo@a\else\ufo@checkgen\ufo@a\ufo@b\fi
+    \fi
+    \ufo@umlhop{#1}{#2}{#3}{#4}{#5}%
+  \else
+    \ufo@needs\ufo@a{\ufo@relname}\ufo@needs\ufo@b{\ufo@relname}%
+    \def\ufo@rev{#2}\def\ufo@pointed{0}%
+    \ifx\ufo@kind\ufo@kdefault\def\ufo@pointed{1}\fi
+    \ifx\ufo@kind\ufo@kdassoc\def\ufo@pointed{1}\fi
+    \ifnum\csname ufo@r@\ufo@rel @part\endcsname=1
+      % a parthood reads part -> whole; the diamond belongs to the whole
+      \ifx\ufo@kind\ufo@kdefault\def\ufo@kind{agg}\def\ufo@rev{1}\fi
+      \ifx\ufo@kind\ufo@kdassoc\def\ufo@kind{agg}\def\ufo@rev{0}\fi
+      \def\ufo@pointed{0}%
+      \ifnum\ufo@rev=1 \ufo@checkrel\ufo@a\ufo@b\else
+        \ifx\ufo@kind\ufo@kagg\ufo@checkrel\ufo@b\ufo@a
+        \else\ifx\ufo@kind\ufo@kcomp\ufo@checkrel\ufo@b\ufo@a
+        \else\ufo@checkrel\ufo@a\ufo@b\fi\fi\fi
+    \else
+      \ifnum\ufo@rev=1 \ufo@checkrel\ufo@b\ufo@a\else\ufo@checkrel\ufo@a\ufo@b\fi
+      % gUFO reads some associations the other way round
+      \let\ufo@way\ufo@rev
+      \ifnum\ufo@inv=1 \edef\ufo@way{\ifnum\ufo@rev=1 0\else1\fi}\fi
+      \ifnum\ufo@pointed=1
+        \ifx\ufo@direction\ufo@navigable\def\ufo@kind{dassoc}\let\ufo@rev\ufo@way\else\def\ufo@kind{assoc}\fi
+        \ifx\ufo@direction\ufo@reading\else\def\ufo@pointed{0}\fi
+      \fi
+      \ifx\ufo@a\ufo@b\def\ufo@pointed{0}\fi
+    \fi
+    \def\ufo@name{#5}\ifx\ufo@name\@empty\let\ufo@name\modeltexuml@dsl@name\fi
+    \ifnum\ufo@pointed=1
+      \ifnum\ufo@way=1 \ufo@heading\ufo@b\ufo@a\else\ufo@heading\ufo@a\ufo@b\fi
+      \ifnum\ufo@angle=180
+        \edef\ufo@head{\noexpand\ufo@mark{180}\noexpand\,\unexpanded\expandafter{\ufo@shown}}%
+      \else
+        \edef\ufo@head{\unexpanded\expandafter{\ufo@shown}\noexpand\,\noexpand\ufo@mark{\ufo@angle}}%
+      \fi
+    \else\let\ufo@head\ufo@shown\fi
+    \edef\ufo@label{\noexpand\begin{tabular}[b]{@{}c@{}}\unexpanded\expandafter{\ufo@head}%
+      \ifx\ufo@name\@empty\else\noexpand\\[-1pt]\unexpanded\expandafter{\ufo@name}\fi
+      \ifx\ufo@props\@empty\else\noexpand\\[-1pt]\noexpand\{\unexpanded\expandafter{\ufo@props}\noexpand\}\fi
+      \noexpand\end{tabular}}%
+    \edef\ufo@do{\noexpand\ufo@umlhop{\ufo@kind}{\ufo@rev}{#3}{#4}{\unexpanded\expandafter{\ufo@label}}}%
+    \ufo@do
+  \fi}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Checks}
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@checkrel#1#2{%
+  \ufo@checkend{#1}{from}{source}{#1}{#2}\ufo@checkend{#2}{to}{target}{#1}{#2}}
+\def\ufo@checkend#1#2#3#4#5{%
+  \ufo@ifknown{#1}{%
+    \edef\ufo@allowed{\csname ufo@r@\ufo@rel @#2\endcsname}%
+    \ufo@ifsubset{\ufo@info{nature}{#1}}{\ufo@allowed}{}{%
+      \ufo@complain{Relation <<\ufo@relname>> from `#4' to `#5':\MessageBreak
+        the #3 `#1' may be of nature \ufo@missing,\MessageBreak
+        but only \ufo@allowed\space is allowed}}}{}}
+\def\ufo@checkgen#1#2{%
+  \ufo@ifknown{#1}{\ufo@ifknown{#2}{%
+    \edef\ufo@st{\ufo@info{stereo}{#1}}\edef\ufo@sp{\ufo@info{stereo}{#2}}%
+    \ufo@ifin{\ufo@sp}{\csname ufo@c@\ufo@st @sup\endcsname}{}{%
+      \ufo@complain{A <<\ufo@st>> cannot specialize a <<\ufo@sp>>:\MessageBreak
+        `#1' specializes `#2'}}%
+    \ufo@ifsubset{\ufo@info{nature}{#1}}{\ufo@info{nature}{#2}}{}{%
+      \ufo@complain{`#1' may be of nature \ufo@missing, which its\MessageBreak
+        supertype `#2' excludes; set the nature key}}}{}}{}}
+\def\ufo@genset#1#2#3#4{%
+  \@for\ufo@child:=#3\do{\ufo@trim\ufo@child
+    \ufo@needs\ufo@child{generalization set}\ufo@checkgen\ufo@child{#2}}%
+  \ufo@needs{#2}{generalization set}%
+  \umlgenset[#1]{#2}{#3}{#4}}
+\def\ufo@partition#1#2#3{%
+  \@tempcnta=\z@\@for\ufo@child:=#3\do{\advance\@tempcnta\@ne}%
+  \ifnum\@tempcnta<2 \ufo@complain{The partition of `#2' needs at least two subtypes}\fi
+  \ufo@genset{#1}{#2}{#3}{disjoint, complete}}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{The environment}
+%
+% The commands are defined after \texttt{umldiagram} has defined its own, and disappear with its group.
+%
+%    \begin{modeltexmanualcode}
+\def\ufo@activate{%
+  \expandafter\ufo@actclass\ufo@classes{}{}%
+  \expandafter\ufo@actrel\ufo@relations{}{}%
+  \DeclareDocumentCommand\Individual{O{} m m}{\ufo@individual{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\ufo@genset{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\Partition{O{} m m}{\ufo@partition{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\NatureLegend{O{} m m}{\ufo@ifcolorsTF
+    {\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@emit\ufo@legendnode{##1}{##2}{{##3}}}{}}%
+  \let\ufo@umlhop\modeltexuml@dsl@hop\let\modeltexuml@dsl@hop\ufo@hop}
+\def\ufo@actclass#1#2{\if\relax\detokenize{#1}\relax\else
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m m}{\ufo@class{#2}{##1}{##2}{##3}}%
+  \expandafter\ufo@actclass\fi}
+\def\ufo@actrel#1#2{\if\relax\detokenize{#1}\relax\else
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m}{\ufo@relate{#2}{##1}{##2}}%
+  \expandafter\ufo@actrel\fi}
+\NewDocumentEnvironment{ufodiagram}{O{}}{%
+  \begingroup
+  \def\ufo@rest{gap=2.6cm}\def\ufo@rel{}%
+  \pgfqkeys{/ufo/env}{#1}%
+  \global\advance\ufo@diagram\@ne
+  \ufo@applyfills\umlset{colors=false}%
+  \edef\ufo@do{\noexpand\umldiagram[\unexpanded\expandafter{\ufo@rest}]}\ufo@do
+  \ufo@activate
+}{\endumldiagram\endgroup}
+%    \end{modeltexmanualcode}
+%
+% \Needspace{8\baselineskip}
+% \section{Tonto}
+%
+%    \begin{modeltexmanualcode}
+\ifufo@tonto
+  \RequirePackage{listings}
+  \lstdefinelanguage{Tonto}{
+    alsoletter={@},
+    morekeywords={package,import,specializes,relation,genset,disjoint,complete,
+      general,specifics,categorizer,of,as,has,datatype,enum,class},
+    morekeywords=[2]{kind,collective,quantity,relator,mode,intrinsicMode,extrinsicMode,
+      quality,subkind,role,phase,historicalRole,category,mixin,roleMixin,phaseMixin,
+      historicalRoleMixin,event,situation,process,type,powertype},
+    morekeywords=[3]{@material,@derivation,@comparative,@mediation,@characterization,
+      @externalDependence,@componentOf,@memberOf,@subCollectionOf,@subQuantityOf,
+      @instantiation,@termination,@participational,@participation,@historicalDependence,
+      @creation,@manifestation,@bringsAbout,@triggers,@change,@constitution,@presence},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]"}
+  \lstdefinestyle{tonto}{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries,
+    keywordstyle=[2]\bfseries,
+    keywordstyle=[3]\itshape,
+    commentstyle=\itshape,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    breaklines=true,
+    breakindent=2em}
+  \lstnewenvironment{tontocode}[1][]
+    {\lstset{language=Tonto,style=tonto,#1}}
+    {}
+  \NewDocumentCommand\inputtonto{O{} m}{%
+    \lstinputlisting[language=Tonto,style=tonto,#1]{#2}}
+\fi
+%    \end{modeltexmanualcode}
+% \iffalse
+%</package>
+% \fi
+%
+% \iffalse
+%<*test>
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage[margin=15mm]{geometry}
+\usepackage[tonto]{modeltex-ufo}
+\makeatletter
+\newcount\complaints
+\let\realwarning\PackageWarning
+\renewcommand\PackageWarning[2]{%
+  \def\@tempa{#1}\def\@tempb{modeltex-ufo}%
+  \ifx\@tempa\@tempb\global\advance\complaints\@ne\else\realwarning{#1}{#2}\fi}
+\newcommand\expect[2]{%
+  \ifnum\complaints=#1\relax\typeout{PASS: #2}\else
+    \PackageError{modeltex-ufo-tests}{#2: expected #1 complaint(s), got \the\complaints}{}\fi
+  \global\complaints=0 }
+\newcommand\same[3]{%
+  \ifx#1#2\typeout{PASS: #3}\else\PackageError{modeltex-ufo-tests}{#3}{}\fi}
+\newcommand\catalogue[1]{%
+\begin{ufodiagram}[#1]
+  \Kind[at={(0,0)}]{a1}{Kind}
+  \Collective[at={(3,0)}]{a2}{Collective}
+  \Quantity[at={(6,0)}]{a3}{Quantity}
+  \Relator[at={(9,0)}]{a4}{Relator}
+  \IntrinsicMode[at={(0,-1.4)}]{b1}{IntrinsicMode}
+  \ExtrinsicMode[at={(3,-1.4)}]{b2}{ExtrinsicMode}
+  \Quality[at={(6,-1.4)}]{b3}{Quality}
+  \HigherOrderType[at={(9,-1.4)}]{b4}{HigherOrderType}
+  \Subkind[at={(0,-2.8)}]{c1}{Subkind}
+  \Role[at={(3,-2.8)}]{c2}{Role}
+  \Phase[at={(6,-2.8)}]{c3}{Phase}
+  \HistoricalRole[at={(9,-2.8)}]{c4}{HistoricalRole}
+  \Category[at={(0,-4.2)}]{d1}{Category}
+  \Mixin[at={(3,-4.2)}]{d2}{Mixin}
+  \RoleMixin[at={(6,-4.2)}]{d3}{RoleMixin}
+  \PhaseMixin[at={(9,-4.2)}]{d4}{PhaseMixin}
+  \HistoricalRoleMixin[at={(0,-5.6)}]{e1}{HistoricalRoleMixin}
+  \Event[at={(3,-5.6)}]{e2}{Event}
+  \Situation[at={(6,-5.6)}]{e3}{Situation}
+  \AbstractClass[at={(9,-5.6)}]{e4}{AbstractClass}
+\end{ufodiagram}
+}
+\newcommand\associations[1]{%
+  \begin{ufodiagram}[straight,fit,#1]
+    \Relator[at={(0,0)}]{R}{R}
+    \Kind[at={(6,0)}]{K}{K}
+    \Mediation[mult 1=1..*]{R -> |name| K}
+    \ExtrinsicMode[at={(0,-1.3)}]{X}{X}
+    \Kind[at={(6,-1.3)}]{K2}{K}
+    \Characterization{X -> K2}
+    \IntrinsicMode[at={(0,-2.6)}]{I}{I}
+    \Event[at={(6,-2.6)}]{E}{E}
+    \Manifestation{I -> E}
+    \Kind[at={(0,-3.9)}]{P}{P}
+    \Kind[at={(6,-3.9)}]{Q}{Q}
+    \ComponentOf[properties={essential, inseparable},mult 1=2]{P -> Q}
+    \Kind[at={(0,-5.2)}]{M}{M}
+    \Collective[at={(6,-5.2)}]{C}{C}
+    \MemberOf{M -> C}
+    \Collective[at={(0,-6.5)}]{D}{D}
+    \Collective[at={(6,-6.5)}]{D2}{D}
+    \SubCollectionOf{D --* D2}
+    \Quantity[at={(0,-7.8)}]{A}{A}
+    \Quantity[at={(6,-7.8)}]{B}{B}
+    \SubQuantityOf{A -> B}
+    \Situation[at={(0,-9.1)}]{S}{S}
+    \Event[at={(6,-9.1)}]{F}{F}
+    \Triggers{S -> F}
+    \ExternalDependence[loop=left]{X -> X}
+    \Kind[at={(9,0)}]{K3}{K}
+    \Event[at={(15,0)}]{G}{G}
+    \Participation{G -> K3}
+    \Kind[at={(9,-1.3)}]{K4}{K}
+    \Event[at={(15,-1.3)}]{G2}{G}
+    \Creation{K4 <- G2}
+    \Kind[at={(9,-2.6)}]{K5}{K}
+    \Event[at={(15,-2.6)}]{G3}{G}
+    \Termination{G3 -> K5}
+    \Kind[at={(9,-3.9)}]{K6}{K}
+    \Event[at={(15,-3.9)}]{G4}{G}
+    \Change{G4 -- K6}
+    \Situation[at={(9,-5.2)}]{T}{T}
+    \Event[at={(15,-5.2)}]{G5}{G}
+    \BringsAbout{G5 -> T}
+    \Situation[at={(9,-6.5)}]{T2}{T}
+    \Kind[at={(15,-6.5)}]{K7}{K}
+    \Presence{T2 -> K7}
+    \Kind[at={(9,-7.8)}]{K8}{K}
+    \HigherOrderType[at={(15,-7.8)}]{H}{H}
+    \Instantiation{K8 -> H}
+    \Kind[at={(9,-9.1)}]{U}{U}
+    \Kind[at={(15,-9.1)}]{V}{V}
+    \Relator[at={(12,-10.8)}]{W}{W}
+    \Material[derived from=W]{U -> |m| V}
+    \Event[at={(0,-10.4)}]{E1}{E1}
+    \Event[at={(6,-10.4)}]{E2}{E2}
+    \Structural{E1 -> E2}
+    \Event[at={(0,-11.7)}]{E3}{E3}
+    \Event[at={(6,-11.7)}]{E4}{E4}
+    \Temporal{E3 -> E4}
+    \Event[at={(0,-13)}]{E5}{E5}
+    \Event[at={(6,-13)}]{E6}{E6}
+    \Participational{E5 -> E6}
+    \Event[at={(9,-13)}]{E7}{E7}
+    \Event[at={(15,-13)}]{E8}{E8}
+    \HistoricalDependence{E8 -> E7}
+    \Kind[at={(0,-14.3)}]{Y}{Y}
+    \Kind[at={(6,-14.3)}]{Z}{Z}
+    \Comparative{Y -> |heavierThan| Z}
+    \Kind[at={(9,-14.3)}]{Y2}{Y}
+    \Kind[at={(15,-14.3)}]{Z2}{Z}
+    \Constitution{Y2 -> Z2}
+  \end{ufodiagram}}
+\newcommand\planted[1]{%
+  \begin{ufodiagram}[#1]
+    \Kind[at={(0,0)}]{K}{K}
+    \Kind[at={(3,0)}]{L}{L}
+    \Role[at={(6,0)}]{Q}{Q}
+    \Relator[at={(9,0)}]{R}{R}
+    \Event[at={(12,0)}]{E}{E}
+    \Subkind[at={(0,-2)}]{S}{S}
+    \Kind[at={(6,-2)}]{T}{T}
+    \Role[at={(9,-2)}]{U}{U}
+    \Mediation{K -> L}
+    \BringsAbout[loop=above]{E -> E}
+    \Generalization{T -|> Q}
+    \Generalization{U -|> R}
+    \Partition{K}{S}
+  \end{ufodiagram}}
+\begin{document}
+\section*{Test 1: all classes}
+\catalogue{palette=ontouml}\par\bigskip
+\catalogue{palette=soft}
+\expect{0}{catalogue without complaints}
+\clearpage
+\section*{Test 2: all associations}
+\associations{direction=reading}\expect{0}{associations, tonto, reading}
+\clearpage
+\associations{vocabulary=spec,direction=navigable}\expect{0}{associations, spec, navigable}
+\clearpage
+\associations{vocabulary=gufo}\expect{0}{associations, gufo, reading}
+\clearpage
+\associations{vocabulary=gufo,direction=navigable}\expect{0}{associations, gufo, navigable}
+\clearpage
+\associations{monochrome,direction=none}\expect{0}{associations, monochrome, none}
+\clearpage
+\section*{Test 3: one planted violation of each condition}
+\planted{fit}\expect{5}{five planted violations are reported}
+\section*{Test 4: silence}
+\planted{fit,check=off}\expect{0}{check=off is silent}
+\section*{Test 5: isolation}
+\begin{ufodiagram}[monochrome,vocabulary=spec,direction=none,palette=soft,check=off]
+  \Relator{R}{R}\Kind{K}{K}\Mediation{R -> K}
+\end{ufodiagram}
+\begin{ufodiagram}
+  \Relator{R}{R}\Kind{K}{K}\Mediation{R -> K}
+\end{ufodiagram}
+\begin{umldiagram}
+  \Class{A}{A}\Class{B}{B}\relate{A -> |plain| B}
+\end{umldiagram}
+\begin{tikzpicture}\draw[->] (0,0) -- (1,0) node[right]{plain};\end{tikzpicture}
+\def\expected{tonto}\same\ufo@vocabulary\expected{vocabulary restored}
+\def\expected{reading}\same\ufo@direction\expected{direction restored}
+\def\expected{warn}\same\ufo@check\expected{check restored}
+\ufo@ifcolorsTF{\typeout{PASS: colours restored}}{\PackageError{modeltex-ufo-tests}{colours}{}}
+\ModelTeXIfMonochromeTF{\PackageError{modeltex-ufo-tests}{monochrome leaked}{}}{\typeout{PASS: monochrome did not leak}}
+\@for\cmd:=Kind,Role,Mediation,Triggers,Partition,Individual\do{%
+  \@ifundefined{\cmd}{}{\PackageError{modeltex-ufo-tests}{\cmd\space leaked}{}}}
+\typeout{PASS: commands exist only inside the environment}
+\expect{0}{isolation without complaints}
+\section*{Test 6: extension}
+\UFOSetNatureColor{relator}{orange!55}{orange!25}
+\UFODeclareClass[nature=event,tone=full,
+  supertypes={event,category,mixin}]{Process}{process}
+\begin{ufodiagram}
+  \Process{Trial}{ClinicalTrial}
+  \Relator[tag=signed]{Consent}{Consent}
+  \Kind{Patient}{Patient}
+  \Creation{Trial -> Consent}
+  \Mediation[properties=essential]{Consent -> Patient}
+\end{ufodiagram}
+\expect{0}{declared class and recoloured nature}\par
+\UFODeclareRelation[from=object,to=object]{Owns}{owns}
+\begin{ufodiagram}
+  \Kind{A}{A}\Kind{B}{B}\Event{C}{C}
+  \Owns{A -> B}\Owns{B -> C}
+\end{ufodiagram}
+\expect{1}{declared association is checked}\par
+\begin{ufodiagram}
+  \Individual{i}{i : T}\Individual[nature=relator]{j}{j : U}{x = 1}
+  \Mediation{i -> j}
+  \NatureLegend[below=of i]{k}{object,relator/relators}
+\end{ufodiagram}
+\expect{0}{individuals are not checked}
+\begin{tontocode}
+package Library
+
+kind Person { name: string [1] }     // ultimate sortal
+role Reader specializes Person
+relator Loan {
+    due: date [1]
+    @mediation [1..*] -- madeBy -- [1] Reader
+}
+\end{tontocode}
+\section*{Test 7: agreement with gUFO}
+\newcommand\heads[3]{% settings, expected angle, text
+  \begin{ufodiagram}[#1]
+    \Event[at={(0,0)}]{E}{E}\Kind[at={(6,0)}]{K}{K}
+    \Participation{E -> K}
+  \end{ufodiagram}\par
+  \ifdim\ufo@angle pt=#2pt \typeout{PASS: #3}\else
+    \PackageError{modeltex-ufo-tests}{#3: angle \ufo@angle}{}\fi}
+\heads{}{0}{participation reads from the event}
+\heads{vocabulary=gufo}{180}{participatedIn reads from the participant}
+\newcommand\shape[3]{% types, forbidden supertypes, text
+  \@for\type:=#1\do{\@for\super:=#2\do{%
+    \ufo@ifin{\super}{\csname ufo@c@\type @sup\endcsname}%
+      {\PackageError{modeltex-ufo-tests}{#3: \type\space under \super}{}}{}}}%
+  \typeout{PASS: #3}}
+\def\ultimates{kind,collective,quantity,relator,intrinsicMode,extrinsicMode,quality}
+\edef\sortals{\ultimates,subkind,role,historicalRole,phase}
+\edef\unrigid{role,historicalRole,phase,roleMixin,historicalRoleMixin,phaseMixin}
+\edef\steady{\ultimates,subkind,category,mixin}
+\edef\unsortal{category,mixin,roleMixin,historicalRoleMixin,phaseMixin}
+\shape\steady\unrigid{rigid and semi-rigid types stay above anti-rigid ones}
+\shape\unsortal\sortals{non-sortals never specialize sortals}
+\shape\ultimates\sortals{ultimate sortals never specialize sortals}
+\begin{ufodiagram}
+  \Event[at={(0,0)}]{E}{Event}\Event[at={(0,-2.2)}]{E1}{Event1}
+  \Situation[at={(5,0)}]{S}{Situation}\Situation[at={(5,-2.2)}]{S1}{Situation1}
+  \Generalization{E1 -|> E}\Generalization{S1 -|> S}
+\end{ufodiagram}
+\expect{0}{events and situations form their own hierarchies}
+\end{document}
+%</test>
+% \fi
+% \iffalse
+%<*negend>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{modeltex-ufo}
+\begin{document}
+\begin{ufodiagram}[check=error]
+  \Kind{A}{A}\Kind{B}{B}
+  \Mediation{A -> B}
+\end{ufodiagram}
+\end{document}
+%</negend>
+% \fi
+% \iffalse
+%<*negid>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{modeltex-ufo}
+\begin{document}
+% The name exists in an earlier picture, which must not make it known here.
+\begin{ufodiagram}
+  \Kind{Missing}{Missing}
+\end{ufodiagram}
+\begin{ufodiagram}
+  \Relator{A}{A}
+  \Mediation{A -> Missing}
+\end{ufodiagram}
+\end{document}
+%</negid>
+% \fi
+% \iffalse
+%<*negnat>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{modeltex-ufo}
+\begin{document}
+\begin{ufodiagram}
+  \NatureLegend{key}{object,intrinsic-mode}
+\end{ufodiagram}
+\end{document}
+%</negnat>
+% \fi
+% \iffalse
+%<*quickref>
+\documentclass[a4paper,landscape,9pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{modeltex-quickref}
+\usepackage[tonto]{modeltex-ufo}
+\ModelTeXQRSetup{
+  package=ufo,
+  accent=9D2B53,
+  version=v0.1.0,
+  subtitle={OntoUML class diagrams grounded in UFO over \textsf{modeltex-uml}},
+  standard={OntoUML / UFO}
+}
+\newcommand\sample[3]{%
+  \begin{ufodiagram}[#1,gap=1.5cm]
+    \Event{E}{Lending}\Relator{R}{Loan}\Role{P}{Reader}
+    \Creation{E -> R}\Mediation{R -> P}
+  \end{ufodiagram}}
+\begin{document}
+\ModelTeXQRHeader
+\begin{multicols}{3}
+\begin{qrpanel}[theme=blue]{1. Classes}
+\centering
+\diagramfit[0.94\linewidth]{%
+\begin{ufodiagram}
+  \Kind[at={(0,0)}]{a1}{Kind}
+  \Collective[at={(3,0)}]{a2}{Collective}
+  \Quantity[at={(6,0)}]{a3}{Quantity}
+  \Relator[at={(9,0)}]{a4}{Relator}
+  \IntrinsicMode[at={(0,-1.4)}]{b1}{IntrinsicMode}
+  \ExtrinsicMode[at={(3,-1.4)}]{b2}{ExtrinsicMode}
+  \Quality[at={(6,-1.4)}]{b3}{Quality}
+  \HigherOrderType[at={(9,-1.4)}]{b4}{HigherOrderType}
+  \Subkind[at={(0,-2.8)}]{c1}{Subkind}
+  \Role[at={(3,-2.8)}]{c2}{Role}
+  \Phase[at={(6,-2.8)}]{c3}{Phase}
+  \HistoricalRole[at={(9,-2.8)}]{c4}{HistoricalRole}
+  \Category[at={(0,-4.2)}]{d1}{Category}
+  \Mixin[at={(3,-4.2)}]{d2}{Mixin}
+  \RoleMixin[at={(6,-4.2)}]{d3}{RoleMixin}
+  \PhaseMixin[at={(9,-4.2)}]{d4}{PhaseMixin}
+  \HistoricalRoleMixin[at={(0,-5.6)}]{e1}{HistoricalRoleMixin}
+  \Event[at={(3,-5.6)}]{e2}{Event}
+  \Situation[at={(6,-5.6)}]{e3}{Situation}
+  \AbstractClass[at={(9,-5.6)}]{e4}{AbstractClass}
+\end{ufodiagram}
+}\par\smallskip\raggedright
+\texttt{\textbackslash Kind[keys]\{id\}\{Name\}\{attrs\}\{ops\}}\\
+\texttt{nature=relator} \textperiodcentered{} \texttt{nature=\{object,event\}} \textperiodcentered{} \texttt{nature=endurant} \textperiodcentered{} \texttt{tone=full} \textperiodcentered{} \texttt{tag=text}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=green]{2. Relator, roles, material relation}
+\centering\diagramfit[0.72\linewidth]{%
+\begin{ufodiagram}[TD]
+  \Category[nature=endurant,at={(5.1,6.1)}]{Collected}{CollectedItem}
+  \Kind[at={(-2.6,3.4)}]{Person}{Person}
+  \Kind[at={(5.1,3.4)}]{Copy}{BookCopy}{barcode: string [1]}
+  \Role[at={(-2.6,0.6)}]{Reader}{Reader}
+  \Role[at={(5.1,0.6)}]{Lent}{LentCopy}
+  \Relator[at={(1.25,-2.2)}]{Loan}{Loan}{due: date [1]}
+  \Phase[nature=relator,at={(0,-4.6)}]{Open}{OpenLoan}
+  \Phase[nature=relator,at={(2.5,-4.6)}]{Late}{LateLoan}
+  \Generalization{Reader -|> Person}
+  \Generalization{Lent -|> Copy}
+  \Generalization{Copy -|> Collected}
+  \Partition{Loan}{Open,Late}
+  \Mediation[mult 1=1..*,mult 2=1]{Loan -> |madeBy| Reader}
+  \Mediation[mult 1=1,mult 2=1]{Loan -> |of| Lent}
+  \Material[derived from=Loan,mult 1=1,mult 2=1..*]{Reader -> |borrows| Lent}
+  \NatureLegend[at={(1.25,-5.9)}]{key}{object,relator,mixed/several natures}
+\end{ufodiagram}
+}\par\smallskip\raggedright
+\texttt{\textbackslash Material[derived from=Loan]\{A -> |name| B\}}\\
+\texttt{\textbackslash Partition\{Loan\}\{Open,Late\}}
+\end{qrpanel}
+
+\columnbreak
+\begin{qrpanel}[theme=purple]{3. Associations: source \texttt{->} target}
+\footnotesize\setlength\tabcolsep{2.5pt}
+\begin{tabular}{@{}lll@{}}
+\texttt{\textbackslash Mediation} & relator & endurant\\
+\texttt{\textbackslash Characterization} & mode, quality & individual\\
+\texttt{\textbackslash ExternalDependence} & extrinsicMode & individual\\
+\texttt{\textbackslash Material} & endurant & endurant\\
+\texttt{\textbackslash Comparative} & individual & individual\\
+\texttt{\textbackslash Constitution} & individual & individual\\
+\texttt{\textbackslash HistoricalDependence} & endurant, event & endurant, event\\[2pt]
+\texttt{\textbackslash ComponentOf} & object & object\\
+\texttt{\textbackslash MemberOf} & substantial & collective\\
+\texttt{\textbackslash SubCollectionOf} & collective & collective\\
+\texttt{\textbackslash SubQuantityOf} & quantity & quantity\\[2pt]
+\texttt{\textbackslash Participation} & event & endurant\\
+\texttt{\textbackslash Creation} & event & endurant\\
+\texttt{\textbackslash Termination} & event & endurant\\
+\texttt{\textbackslash Change} & event & endurant\\
+\texttt{\textbackslash Manifestation} & mode & event\\
+\texttt{\textbackslash Triggers} & situation & event\\
+\texttt{\textbackslash BringsAbout} & event & situation\\
+\texttt{\textbackslash Presence} & situation & any\\
+\texttt{\textbackslash Structural} & event & event\\
+\texttt{\textbackslash Temporal} & event & event\\
+\texttt{\textbackslash Participational} & event & event\\
+\texttt{\textbackslash Instantiation} & any & type\\
+\end{tabular}\par\smallskip
+\texttt{mult 1=} \texttt{mult 2=} \texttt{properties=essential} \texttt{label pos=ne}\\
+\texttt{-{}-} plain line \quad \texttt{-{}-*} filled diamond
+\end{qrpanel}
+
+\begin{qrpanel}[theme=amber]{4. Parthood and higher-order types}
+\centering\diagramfit[0.66\linewidth]{%
+\begin{ufodiagram}
+  \Collective[at={(0,0)}]{Deck}{Deck}
+  \Kind[at={(0,-2.9)}]{Card}{Card}
+  \Collective[at={(-4.4,0)}]{Hand}{Hand}
+  \HigherOrderType[at={(5.0,-2.9)}]{Rank}{CardRank}{value: number [1]}
+  \Subkind[at={(-1.5,-5.6)}]{Ace}{Ace}
+  \Subkind[at={(1.5,-5.6)}]{King}{King}
+  \GeneralizationSet{Card}{Ace,King}{rank: CardRank, disjoint}
+  \MemberOf[mult 1=52,mult 2=1]{Card -> Deck}
+  \SubCollectionOf[mult 1=*,mult 2=1]{Hand -> Deck}
+  \Instantiation[mult 1=*,mult 2=1]{Card -> Rank}
+\end{ufodiagram}
+}
+\end{qrpanel}
+
+\columnbreak
+\begin{qrpanel}[theme=blue]{5. Events, situations, dispositions}
+\centering\diagramfit[\linewidth]{%
+\begin{ufodiagram}[straight]
+  \Situation[at={(0,0)}]{Dry}{DryForest}
+  \Event[at={(4.6,0)}]{Fire}{ForestFire}{area: number [1]}
+  \Situation[at={(9.2,0)}]{Burnt}{BurntForest}
+  \IntrinsicMode[at={(0,-2.5)}]{Flam}{Flammability}
+  \Collective[at={(4.6,-2.5)}]{Forest}{Forest}
+  \Kind[at={(9.2,-2.5)}]{Trees}{Clearing}
+  \Triggers{Dry -> Fire}
+  \BringsAbout{Fire -> Burnt}
+  \Manifestation[label pos=nw]{Flam.n -> Fire.sw}
+  \Characterization{Flam -> Forest}
+  \Change{Fire -> Forest}
+  \Creation[label pos=ne]{Fire.se -> Trees.n}
+\end{ufodiagram}
+}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=rose]{6. Colours and vocabularies}
+\centering
+\texttt{palette=ontouml} (default)\par\sample{palette=ontouml}{}{}\par\smallskip
+\texttt{palette=soft,vocabulary=spec,direction=navigable}\par
+\sample{palette=soft,vocabulary=spec,direction=navigable}{}{}\par\smallskip
+\texttt{palette=soft,vocabulary=gufo}\par
+\sample{palette=soft,vocabulary=gufo}{}{}\par\smallskip
+{\UFOSetNatureColor{relator}{orange!55}{orange!25}\UFOSetNatureColor{event}{teal!35}{teal!15}%
+\texttt{\textbackslash UFOSetNatureColor\{relator\}\{orange!55\}\{orange!25\}}\par\sample{}{}{}}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=slate]{7. Strict monochrome and checks}
+\centering\sample{monochrome}{}{}\par\smallskip\raggedright
+\texttt{\textbackslash begin\{ufodiagram\}[monochrome]}\\
+\texttt{check=warn} (default) \textperiodcentered{} \texttt{check=error} \textperiodcentered{} \texttt{check=off}
+\end{qrpanel}
+
+\begin{qrpanel}[theme=green]{8. Tonto listings: option \texttt{tonto}}
+\footnotesize\texttt{\textbackslash begin\{tontocode\} ... \textbackslash end\{tontocode\}}\\
+\texttt{\textbackslash inputtonto\{model.tonto\}}
+\end{qrpanel}
+\end{multicols}
+\ModelTeXQRFooter
+\end{document}
+%</quickref>
+% \fi
+% \Finale
+\endinput

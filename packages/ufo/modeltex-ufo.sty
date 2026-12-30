@@ -1,0 +1,476 @@
+%%
+%% This is file `modeltex-ufo.sty',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% modeltex-ufo.dtx  (with options: `package')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from modeltex-ufo.sty.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file modeltex-ufo.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{modeltex-ufo}[2026/12/30 v0.1.0 OntoUML diagrams grounded in UFO over modeltex-uml]
+\newif\ifufo@colors\ufo@colorstrue
+\newif\ifufo@tonto\ufo@tontofalse
+\DeclareOption{colors}{\ufo@colorstrue}
+\DeclareOption{nocolors}{\ufo@colorsfalse}
+\DeclareOption{tonto}{\ufo@tontotrue}
+\ProcessOptions\relax
+\RequirePackage{modeltex-uml}[2026/12/20]
+\ExplSyntaxOn
+\cs_new_protected:Npn \ufo@trim #1 { \tl_trim_spaces:N #1 }
+\ExplSyntaxOff
+\def\ufo@natures{object,collective,quantity,relator,intrinsicMode,extrinsicMode,%
+  quality,event,situation,type,abstract,mixed}
+\def\ufo@set@substantial{object,collective,quantity}
+\def\ufo@set@mode{intrinsicMode,extrinsicMode}
+\def\ufo@set@aspect{relator,intrinsicMode,extrinsicMode,quality}
+\def\ufo@set@endurant{\ufo@set@substantial,\ufo@set@aspect,type}
+\def\ufo@set@individual{\ufo@set@endurant,event,situation}
+\def\ufo@set@any{\ufo@set@individual,abstract}
+\NewDocumentCommand\UFOSetNatureColor{m m m}{%
+  \@ifundefined{ufo@isnat@#1}%
+    {\PackageError{modeltex-ufo}{Unknown nature `#1'}{Use one of: \ufo@natures.}}%
+    {\colorlet{ufo-#1}{#2}\colorlet{ufo-#1-light}{#3}}}
+\@for\ufo@n:=\ufo@natures\do{\expandafter\def\csname ufo@isnat@\ufo@n\endcsname{}}
+\def\ufo@hex#1#2#3{\definecolor{ufo-#1}{HTML}{#2}\definecolor{ufo-#1-light}{HTML}{#3}}
+\def\ufo@palette@ontouml{%
+  \ufo@hex{object}{FF99A3}{FFDADD}%
+  \ufo@hex{collective}{FF99A3}{FFDADD}%
+  \ufo@hex{quantity}{FF99A3}{FFDADD}%
+  \ufo@hex{relator}{99FF99}{D3FFD3}%
+  \ufo@hex{intrinsicMode}{70D7FF}{C0EDFF}%
+  \ufo@hex{extrinsicMode}{70D7FF}{C0EDFF}%
+  \ufo@hex{quality}{70D7FF}{C0EDFF}%
+  \ufo@hex{event}{F6F6A6}{FCFCD4}%
+  \ufo@hex{situation}{F8C89A}{FCE0C0}%
+  \ufo@hex{type}{B9B9F8}{D3D3FC}%
+  \ufo@hex{abstract}{FFFFFF}{FFFFFF}%
+  \ufo@hex{mixed}{E0E0E0}{E0E0E0}}
+\def\ufo@palette@soft{%
+  \ufo@hex{object}{EFC4BE}{F8E4E1}%
+  \ufo@hex{collective}{F0CFAE}{F9E9DA}%
+  \ufo@hex{quantity}{E8D6C3}{F5EDE4}%
+  \ufo@hex{relator}{BCDBB6}{DFEEDC}%
+  \ufo@hex{intrinsicMode}{B5D3E7}{DBE9F3}%
+  \ufo@hex{extrinsicMode}{A9D6D9}{D6ECEE}%
+  \ufo@hex{quality}{C3CEEB}{E2E8F6}%
+  \ufo@hex{event}{F1E49C}{F9F3D0}%
+  \ufo@hex{situation}{ECCB97}{F7E6CC}%
+  \ufo@hex{type}{CFC3E3}{E8E2F2}%
+  \ufo@hex{abstract}{FFFFFF}{FFFFFF}%
+  \ufo@hex{mixed}{DEDEDE}{EEEEEE}}
+\ufo@palette@ontouml
+\def\ufo@ifcolorsTF#1#2{\ifufo@colors#1\else#2\fi}
+\def\ufo@applyfills{%
+  \@for\ufo@n:=\ufo@natures\do{%
+    \ifufo@colors
+      \colorlet{umlfill-ufo-\ufo@n}{ufo-\ufo@n}%
+      \colorlet{umlfill-ufo-\ufo@n-light}{ufo-\ufo@n-light}%
+    \else
+      \colorlet{umlfill-ufo-\ufo@n}{white}%
+      \colorlet{umlfill-ufo-\ufo@n-light}{white}%
+    \fi}}
+\def\ufo@vocabulary{tonto}\def\ufo@direction{reading}\def\ufo@check{warn}
+\def\ufo@choice#1#2#3{%
+  \edef\ufo@tmp{#3}\let\ufo@found\@empty
+  \@for\ufo@c:=#2\do{\ifx\ufo@c\ufo@tmp\let\ufo@found\ufo@tmp\fi}%
+  \ifx\ufo@found\@empty
+    \PackageError{modeltex-ufo}{Unknown #1 `\ufo@tmp'}{Use one of: #2.}%
+  \else\expandafter\let\csname ufo@#1\endcsname\ufo@tmp\fi}
+\pgfqkeys{/ufo/set}{
+  colors/.is if=ufo@colors,
+  nocolors/.code={\ufo@colorsfalse},
+  palette/.code={\@ifundefined{ufo@palette@#1}%
+    {\PackageError{modeltex-ufo}{Unknown palette `#1'}{Use ontouml or soft.}}%
+    {\csname ufo@palette@#1\endcsname}},
+  vocabulary/.code={\ufo@choice{vocabulary}{tonto,spec,gufo}{#1}},
+  direction/.code={\ufo@choice{direction}{reading,navigable,none}{#1}},
+  check/.code={\ufo@choice{check}{warn,error,off}{#1}},
+  .unknown/.code={\PackageError{modeltex-ufo}%
+    {Unknown setting `\pgfkeyscurrentname'}%
+    {Use colors, nocolors, palette, vocabulary, direction or check.}}}
+\NewDocumentCommand\UFOSet{m}{\pgfqkeys{/ufo/set}{#1}}
+\pgfqkeys{/ufo/env}{
+  colors/.is if=ufo@colors,
+  nocolors/.code={\ufo@colorsfalse},
+  monochrome/.code={\ModelTeXMonochrome\ufo@colorsfalse},
+  palette/.code={\pgfqkeys{/ufo/set}{palette={#1}}},
+  vocabulary/.code={\pgfqkeys{/ufo/set}{vocabulary={#1}}},
+  direction/.code={\pgfqkeys{/ufo/set}{direction={#1}}},
+  check/.code={\pgfqkeys{/ufo/set}{check={#1}}},
+  .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
+\def\ufo@off{off}\def\ufo@error{error}
+\def\ufo@complain#1{%
+  \ifx\ufo@check\ufo@error
+    \PackageError{modeltex-ufo}{#1}{Correct the model, or relax the check key.}%
+  \else\ifx\ufo@check\ufo@off\else\PackageWarning{modeltex-ufo}{#1}\fi\fi}
+\def\ufo@ifin#1#2#3#4{%
+  \edef\ufo@needle{#1}\edef\ufo@hay{#2}\let\ufo@found\@empty
+  \@for\ufo@c:=\ufo@hay\do{\ifx\ufo@c\ufo@needle\let\ufo@found\ufo@needle\fi}%
+  \ifx\ufo@found\@empty#4\else#3\fi}
+\def\ufo@ifsubset#1#2#3#4{%
+  \edef\ufo@sub{#1}\let\ufo@missing\@empty
+  \@for\ufo@s:=\ufo@sub\do{\ufo@trim\ufo@s\ufo@ifin{\ufo@s}{#2}{}{\let\ufo@missing\ufo@s}}%
+  \ifx\ufo@missing\@empty#3\else#4\fi}
+\newcount\ufo@diagram
+\def\ufo@info#1#2{\csname ufo@i@\the\ufo@diagram @#1@#2\endcsname}
+\def\ufo@ifknown#1#2#3{\@ifundefined{ufo@i@\the\ufo@diagram @stereo@#1}{#3}{#2}}
+\def\ufo@classes{}
+\pgfqkeys{/ufo/declareclass}{
+  nature/.store in=\ufo@dnature,
+  tone/.store in=\ufo@dtone,
+  non-sortal/.code={\def\ufo@dabs{1}},
+  supertypes/.store in=\ufo@dsup}
+\NewDocumentCommand\UFODeclareClass{O{} m m}{%
+  \begingroup
+  \def\ufo@dnature{object}\def\ufo@dtone{light}\def\ufo@dabs{0}\def\ufo@dsup{}%
+  \pgfqkeys{/ufo/declareclass}{#1}%
+  \expandafter\xdef\csname ufo@c@#3@nature\endcsname{\ufo@dnature}%
+  \expandafter\xdef\csname ufo@c@#3@tone\endcsname{\ufo@dtone}%
+  \expandafter\xdef\csname ufo@c@#3@abstract\endcsname{\ufo@dabs}%
+  \expandafter\xdef\csname ufo@c@#3@sup\endcsname{\ufo@dsup}%
+  \xdef\ufo@classes{\ufo@classes{#2}{#3}}%
+  \endgroup}
+\def\ufo@ultimate{kind,collective,quantity,relator,intrinsicMode,extrinsicMode,quality}
+\def\ufo@upper{category,mixin}
+\UFODeclareClass[tone=full,supertypes=\ufo@upper]{Kind}{kind}
+\UFODeclareClass[nature=collective,tone=full,supertypes=\ufo@upper]{Collective}{collective}
+\UFODeclareClass[nature=quantity,tone=full,supertypes=\ufo@upper]{Quantity}{quantity}
+\UFODeclareClass[nature=relator,tone=full,supertypes=\ufo@upper]{Relator}{relator}
+\UFODeclareClass[nature=intrinsicMode,tone=full,supertypes=\ufo@upper]{IntrinsicMode}{intrinsicMode}
+\UFODeclareClass[nature=extrinsicMode,tone=full,supertypes=\ufo@upper]{ExtrinsicMode}{extrinsicMode}
+\UFODeclareClass[nature=quality,tone=full,supertypes=\ufo@upper]{Quality}{quality}
+\UFODeclareClass[supertypes={\ufo@ultimate,abstract,event,situation,type,subkind,\ufo@upper}]{Subkind}{subkind}
+\UFODeclareClass[supertypes={\ufo@ultimate,situation,type,subkind,role,historicalRole,phase,%
+  \ufo@upper,roleMixin,historicalRoleMixin}]{Role}{role}
+\UFODeclareClass[supertypes={\ufo@ultimate,situation,type,subkind,role,historicalRole,phase,%
+  \ufo@upper,roleMixin,historicalRoleMixin}]{HistoricalRole}{historicalRole}
+\UFODeclareClass[supertypes={\ufo@ultimate,situation,type,subkind,phase,\ufo@upper,phaseMixin}]{Phase}{phase}
+\UFODeclareClass[non-sortal,supertypes=\ufo@upper]{Category}{category}
+\UFODeclareClass[non-sortal,supertypes=\ufo@upper]{Mixin}{mixin}
+\UFODeclareClass[non-sortal,supertypes={\ufo@upper,roleMixin,historicalRoleMixin,phaseMixin}]{RoleMixin}{roleMixin}
+\UFODeclareClass[non-sortal,supertypes={\ufo@upper,phaseMixin}]{PhaseMixin}{phaseMixin}
+\UFODeclareClass[non-sortal,supertypes={\ufo@upper,roleMixin,historicalRoleMixin,phaseMixin}]%
+  {HistoricalRoleMixin}{historicalRoleMixin}
+\UFODeclareClass[nature=event,tone=full,supertypes={\ufo@upper,event}]{Event}{event}
+\UFODeclareClass[nature=situation,tone=full,supertypes={\ufo@upper,situation}]{Situation}{situation}
+\UFODeclareClass[nature=type,tone=full,supertypes=\ufo@upper]{HigherOrderType}{type}
+\UFODeclareClass[nature=abstract,tone=full,supertypes={\ufo@upper,abstract}]{AbstractClass}{abstract}
+\pgfqkeys{/ufo/class}{
+  nature/.store in=\ufo@nature,
+  tone/.store in=\ufo@tone,
+  tag/.store in=\ufo@tag,
+  .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
+\def\ufo@one{1}\def\ufo@light{light}
+\def\ufo@resolvenature#1{%
+  \@ifundefined{ufo@set@#1}{\edef\ufo@natset{#1}}{\edef\ufo@natset{\csname ufo@set@#1\endcsname}}%
+  \let\ufo@fillnat\@empty\let\ufo@badnat\@empty
+  \@for\ufo@n:=\ufo@natset\do{\ufo@trim\ufo@n
+    \@ifundefined{ufo@isnat@\ufo@n}{\let\ufo@badnat\ufo@n}{}%
+    \ifx\ufo@fillnat\@empty\let\ufo@fillnat\ufo@n\else\def\ufo@fillnat{mixed}\fi}}
+\NewDocumentCommand\ufo@node{O{} m m m}{%
+  \edef\ufo@do{\noexpand\modeltexuml@node{\unexpanded{#1}}{\ufo@fillname}{\ufo@stereo}%
+    {\noexpand\ufo@fmt}{\unexpanded{#2}}{\unexpanded{#3}}{\unexpanded{#4}}}\ufo@do}
+\def\ufo@class#1#2#3#4{\modeltexuml@dsl@g{\ufo@classa{#1}{#2}{#3}{#4}}}
+\def\ufo@classa#1#2#3#4#5{\modeltexuml@dsl@g{\ufo@classb{#1}{#2}{#3}{#4}{#5}}}
+\def\ufo@classb#1#2#3#4#5#6{%
+  \edef\ufo@nature{\csname ufo@c@#1@nature\endcsname}%
+  \edef\ufo@tone{\csname ufo@c@#1@tone\endcsname}%
+  \def\ufo@tag{}\def\ufo@rest{}\def\ufo@stereo{#1}%
+  \pgfqkeys{/ufo/class}{#2}%
+  \expandafter\ufo@resolvenature\expandafter{\ufo@nature}%
+  \ifx\ufo@badnat\@empty\else
+    \PackageError{modeltex-ufo}{Unknown nature `\ufo@badnat' in `#3'}{Use one of: \ufo@natures.}%
+    \def\ufo@fillnat{mixed}%
+  \fi
+  \edef\ufo@fillname{ufo-\ufo@fillnat\ifx\ufo@tone\ufo@light-light\fi}%
+  \expandafter\xdef\csname ufo@i@\the\ufo@diagram @stereo@#3\endcsname{#1}%
+  \expandafter\xdef\csname ufo@i@\the\ufo@diagram @nature@#3\endcsname{\ufo@natset}%
+  \ifx\ufo@tag\@empty\def\ufo@tagline{}\else
+    \edef\ufo@tagline{\noexpand\\[-1pt]{\noexpand\modeltexuml@labelfont\noexpand\{%
+      \unexpanded\expandafter{\ufo@tag}\noexpand\}}}\fi
+  \expandafter\ifx\csname ufo@c@#1@abstract\endcsname\ufo@one
+    \edef\ufo@fmt##1{\noexpand\textbf{\noexpand\textit{##1}}\unexpanded\expandafter{\ufo@tagline}}%
+  \else
+    \edef\ufo@fmt##1{\noexpand\textbf{##1}\unexpanded\expandafter{\ufo@tagline}}%
+  \fi
+  \edef\ufo@do{\noexpand\modeltexuml@dsl@emit\noexpand\ufo@node
+    {\unexpanded\expandafter{\ufo@rest}}{#3}{{\unexpanded{#4}}{\unexpanded{#5}}{\unexpanded{#6}}}}\ufo@do}
+\def\ufo@individual#1#2#3{\modeltexuml@dsl@g{\ufo@individuala{#1}{#2}{#3}}}
+\def\ufo@individuala#1#2#3#4{%
+  \def\ufo@nature{object}\def\ufo@tone{light}\def\ufo@tag{}\def\ufo@rest{}%
+  \pgfqkeys{/ufo/class}{#1}%
+  \expandafter\ufo@resolvenature\expandafter{\ufo@nature}%
+  \edef\ufo@do{\noexpand\modeltexuml@dsl@emit\noexpand\umlinstance
+    {uml fill=umlfill-ufo-\ufo@fillnat\ifx\ufo@tone\ufo@light-light\fi\unexpanded\expandafter{\ufo@rest}}%
+    {#2}{{\unexpanded{#3}}{\unexpanded{#4}}}}\ufo@do}
+\def\ufo@swatch#1{{\fboxsep=0pt\fboxrule=.4pt\fcolorbox{black}{umlfill-ufo-#1}{\rule{0pt}{1.5ex}\rule{2.2ex}{0pt}}}}
+\def\ufo@item#1/#2/#3\@nil{\@ifundefined{ufo@isnat@#1}%
+  {\PackageError{modeltex-ufo}{Unknown nature `#1' in a legend}{Use one of: \ufo@natures.}}%
+  {\ufo@itembox{#1}{#2}}}
+\def\ufo@itembox#1#2{\mbox{\ufo@swatch{#1}\,\if\relax\detokenize{#2}\relax#1\else#2\fi}}
+\NewDocumentCommand\ufo@legendnode{O{} m}{%
+  \node[anchor=center,#1,inner sep=1mm]{\modeltexuml@labelfont\ufo@legendbody{#2}};}
+\def\ufo@legendbody#1{%
+  \let\ufo@gap\@empty
+  \@for\ufo@n:=#1\do{\ufo@trim\ufo@n\ufo@gap\expandafter\ufo@item\ufo@n//\@nil\def\ufo@gap{\hspace{3mm}}}}
+\def\ufo@relations{}
+\pgfqkeys{/ufo/declarerelation}{
+  from/.store in=\ufo@dfrom,
+  to/.store in=\ufo@dto,
+  spec name/.store in=\ufo@dspec,
+  gufo/.store in=\ufo@dgufo,
+  inverse gufo/.code={\def\ufo@dgufo{#1}\def\ufo@dinv{1}},
+  parthood/.code={\def\ufo@dpart{1}}}
+\NewDocumentCommand\UFODeclareRelation{O{} m m}{%
+  \begingroup
+  \def\ufo@dfrom{\ufo@set@any}\def\ufo@dto{\ufo@set@any}\def\ufo@dspec{#3}\def\ufo@dpart{0}%
+  \def\ufo@dgufo{}\def\ufo@dinv{0}%
+  \pgfqkeys{/ufo/declarerelation}{#1}%
+  \expandafter\xdef\csname ufo@r@#3@from\endcsname{\ufo@dfrom}%
+  \expandafter\xdef\csname ufo@r@#3@to\endcsname{\ufo@dto}%
+  \expandafter\xdef\csname ufo@r@#3@spec\endcsname{\ufo@dspec}%
+  \expandafter\xdef\csname ufo@r@#3@part\endcsname{\ufo@dpart}%
+  \expandafter\xdef\csname ufo@r@#3@gufo\endcsname{\ufo@dgufo}%
+  \expandafter\xdef\csname ufo@r@#3@inv\endcsname{\ufo@dinv}%
+  \xdef\ufo@relations{\ufo@relations{#2}{#3}}%
+  \endgroup}
+\UFODeclareRelation[from=\ufo@set@endurant,to=\ufo@set@endurant]{Material}{material}
+\UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual]{Comparative}{comparative}
+\UFODeclareRelation[from=relator,to=\ufo@set@endurant,%
+  gufo=mediates]{Mediation}{mediation}
+\UFODeclareRelation[from={\ufo@set@mode,quality},to=\ufo@set@individual,%
+  gufo=inheresIn]{Characterization}{characterization}
+\UFODeclareRelation[from=extrinsicMode,to=\ufo@set@individual,%
+  gufo=externallyDependsOn]{ExternalDependence}{externalDependence}
+\UFODeclareRelation[parthood,from=object,to=object,spec name=componenthood,%
+  gufo=isComponentOf]{ComponentOf}{componentOf}
+\UFODeclareRelation[parthood,from=\ufo@set@substantial,to=collective,spec name=membership,%
+  gufo=isCollectionMemberOf]{MemberOf}{memberOf}
+\UFODeclareRelation[parthood,from=collective,to=collective,spec name=subCollection,%
+  gufo=isSubCollectionOf]{SubCollectionOf}{subCollectionOf}
+\UFODeclareRelation[parthood,from=quantity,to=quantity,spec name=subQuantity,%
+  gufo=isSubQuantityOf]{SubQuantityOf}{subQuantityOf}
+\UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual,%
+  inverse gufo=constitutes]{Constitution}{constitution}
+\UFODeclareRelation[from={\ufo@set@endurant,event},to={\ufo@set@endurant,event},%
+  gufo=historicallyDependsOn]{HistoricalDependence}{historicalDependence}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=participatedIn]{Participation}{participation}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=wasCreatedIn]{Creation}{creation}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=wasTerminatedIn]{Termination}{termination}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant]{Change}{change}
+\UFODeclareRelation[from=\ufo@set@mode,to=event,%
+  gufo=manifestedIn]{Manifestation}{manifestation}
+\UFODeclareRelation[from=situation,to=event,spec name=triggering,%
+  gufo=contributedToTrigger]{Triggers}{triggers}
+\UFODeclareRelation[from=event,to=situation,spec name=bringingAbout,%
+  gufo=broughtAbout]{BringsAbout}{bringsAbout}
+\UFODeclareRelation[from=situation,%
+  inverse gufo=standsIn]{Presence}{presence}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Structural}{structural}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Temporal}{temporal}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Participational}{participational}
+\UFODeclareRelation[to=type,%
+  inverse gufo=categorizes]{Instantiation}{instantiation}
+\pgfqkeys{/ufo/rel}{
+  properties/.store in=\ufo@props,
+  derived from/.store in=\ufo@derived,
+  direction/.code={\pgfqkeys{/ufo/set}{direction={#1}}},
+  vocabulary/.code={\pgfqkeys{/ufo/set}{vocabulary={#1}}},
+  .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
+\def\ufo@spec{spec}\def\ufo@gufo{gufo}
+\def\ufo@relate#1#2#3{%
+  \begingroup
+  \def\ufo@props{}\def\ufo@derived{}\def\ufo@rest{uml side name}\def\ufo@rel{#1}%
+  \pgfqkeys{/ufo/rel}{#2}%
+  \ifx\ufo@vocabulary\ufo@spec
+    \edef\ufo@relname{\csname ufo@r@#1@spec\endcsname}\else\def\ufo@relname{#1}\fi
+  \edef\ufo@shown{\noexpand\modeltexuml@guil{\ufo@relname}}\def\ufo@inv{0}%
+  \ifx\ufo@vocabulary\ufo@gufo
+    \edef\ufo@tmp{\csname ufo@r@#1@gufo\endcsname}%
+    \ifx\ufo@tmp\@empty\else
+      \edef\ufo@shown{gufo:\ufo@tmp}\edef\ufo@inv{\csname ufo@r@#1@inv\endcsname}\fi\fi
+  \ifx\ufo@derived\@empty\else
+    \ufo@needs\ufo@derived{derived from}%
+    \edef\ufo@rest{\unexpanded\expandafter{\ufo@rest},mid=ufo@mid}\fi
+  \edef\ufo@do{\noexpand\modeltexuml@dsl@chain{assoc}{\unexpanded\expandafter{\ufo@rest}}{\unexpanded{#3}}}%
+  \ufo@do
+  \ifx\ufo@derived\@empty\else\umlrel[uml dependency]{ufo@mid}{\ufo@derived}{}\fi
+  \endgroup}
+\def\ufo@base#1#2{\edef#1{#2}\expandafter\ufo@basea\expandafter#1#1.\@nil}
+\def\ufo@basea#1#2.#3\@nil{\def#1{#2}}
+\def\ufo@needs#1#2{%
+  % node names outlive their picture, so the picture is compared as well
+  \edef\ufo@tmp{\csname pgf@sh@pi@#1\endcsname}%
+  \ifx\ufo@tmp\pgfpictureid\else\PackageError{modeltex-ufo}%
+    {Unknown element `#1' in #2}{Declare the element in this diagram before relating it.}\fi}
+\def\ufo@mark#1{%
+  \begin{pgfpicture}\pgfsetbaseline{0pt}%
+    \pgftransformrotate{#1}%
+    \pgfpathmoveto{\pgfpoint{.75mm}{0mm}}\pgfpathlineto{\pgfpoint{-.55mm}{.7mm}}%
+    \pgfpathlineto{\pgfpoint{-.55mm}{-.7mm}}\pgfpathclose
+    \pgfusepath{fill}\end{pgfpicture}}
+\def\ufo@heading#1#2{%
+  \path let \p1=(#1.center),\p2=(#2.center) in \pgfextra{%
+    \pgfmathsetmacro\ufo@ang{abs(\x2-\x1)>=abs(\y2-\y1)?(\x2>=\x1?0:180):(\y2>=\y1?90:270)}%
+    \xdef\ufo@angle{\ufo@ang}};%
+  \pgfmathtruncatemacro\ufo@angle{\ufo@angle}}
+\def\ufo@kdefault{default}\def\ufo@kdassoc{dassoc}\def\ufo@kgen{gen}
+\def\ufo@kagg{agg}\def\ufo@kcomp{comp}
+\def\ufo@navigable{navigable}\def\ufo@reading{reading}
+\def\ufo@hop#1#2#3#4#5{%
+  \edef\ufo@kind{#1}\ufo@base\ufo@a{#3}\ufo@base\ufo@b{#4}%
+  \ifx\ufo@rel\@empty
+    \ifx\ufo@kind\ufo@kdefault\let\ufo@kind\modeltexuml@dsl@defkind\fi
+    \ifx\ufo@kind\ufo@kgen
+      \ifnum#2=1 \ufo@checkgen\ufo@b\ufo@a\else\ufo@checkgen\ufo@a\ufo@b\fi
+    \fi
+    \ufo@umlhop{#1}{#2}{#3}{#4}{#5}%
+  \else
+    \ufo@needs\ufo@a{\ufo@relname}\ufo@needs\ufo@b{\ufo@relname}%
+    \def\ufo@rev{#2}\def\ufo@pointed{0}%
+    \ifx\ufo@kind\ufo@kdefault\def\ufo@pointed{1}\fi
+    \ifx\ufo@kind\ufo@kdassoc\def\ufo@pointed{1}\fi
+    \ifnum\csname ufo@r@\ufo@rel @part\endcsname=1
+      % a parthood reads part -> whole; the diamond belongs to the whole
+      \ifx\ufo@kind\ufo@kdefault\def\ufo@kind{agg}\def\ufo@rev{1}\fi
+      \ifx\ufo@kind\ufo@kdassoc\def\ufo@kind{agg}\def\ufo@rev{0}\fi
+      \def\ufo@pointed{0}%
+      \ifnum\ufo@rev=1 \ufo@checkrel\ufo@a\ufo@b\else
+        \ifx\ufo@kind\ufo@kagg\ufo@checkrel\ufo@b\ufo@a
+        \else\ifx\ufo@kind\ufo@kcomp\ufo@checkrel\ufo@b\ufo@a
+        \else\ufo@checkrel\ufo@a\ufo@b\fi\fi\fi
+    \else
+      \ifnum\ufo@rev=1 \ufo@checkrel\ufo@b\ufo@a\else\ufo@checkrel\ufo@a\ufo@b\fi
+      % gUFO reads some associations the other way round
+      \let\ufo@way\ufo@rev
+      \ifnum\ufo@inv=1 \edef\ufo@way{\ifnum\ufo@rev=1 0\else1\fi}\fi
+      \ifnum\ufo@pointed=1
+        \ifx\ufo@direction\ufo@navigable\def\ufo@kind{dassoc}\let\ufo@rev\ufo@way\else\def\ufo@kind{assoc}\fi
+        \ifx\ufo@direction\ufo@reading\else\def\ufo@pointed{0}\fi
+      \fi
+      \ifx\ufo@a\ufo@b\def\ufo@pointed{0}\fi
+    \fi
+    \def\ufo@name{#5}\ifx\ufo@name\@empty\let\ufo@name\modeltexuml@dsl@name\fi
+    \ifnum\ufo@pointed=1
+      \ifnum\ufo@way=1 \ufo@heading\ufo@b\ufo@a\else\ufo@heading\ufo@a\ufo@b\fi
+      \ifnum\ufo@angle=180
+        \edef\ufo@head{\noexpand\ufo@mark{180}\noexpand\,\unexpanded\expandafter{\ufo@shown}}%
+      \else
+        \edef\ufo@head{\unexpanded\expandafter{\ufo@shown}\noexpand\,\noexpand\ufo@mark{\ufo@angle}}%
+      \fi
+    \else\let\ufo@head\ufo@shown\fi
+    \edef\ufo@label{\noexpand\begin{tabular}[b]{@{}c@{}}\unexpanded\expandafter{\ufo@head}%
+      \ifx\ufo@name\@empty\else\noexpand\\[-1pt]\unexpanded\expandafter{\ufo@name}\fi
+      \ifx\ufo@props\@empty\else\noexpand\\[-1pt]\noexpand\{\unexpanded\expandafter{\ufo@props}\noexpand\}\fi
+      \noexpand\end{tabular}}%
+    \edef\ufo@do{\noexpand\ufo@umlhop{\ufo@kind}{\ufo@rev}{#3}{#4}{\unexpanded\expandafter{\ufo@label}}}%
+    \ufo@do
+  \fi}
+\def\ufo@checkrel#1#2{%
+  \ufo@checkend{#1}{from}{source}{#1}{#2}\ufo@checkend{#2}{to}{target}{#1}{#2}}
+\def\ufo@checkend#1#2#3#4#5{%
+  \ufo@ifknown{#1}{%
+    \edef\ufo@allowed{\csname ufo@r@\ufo@rel @#2\endcsname}%
+    \ufo@ifsubset{\ufo@info{nature}{#1}}{\ufo@allowed}{}{%
+      \ufo@complain{Relation <<\ufo@relname>> from `#4' to `#5':\MessageBreak
+        the #3 `#1' may be of nature \ufo@missing,\MessageBreak
+        but only \ufo@allowed\space is allowed}}}{}}
+\def\ufo@checkgen#1#2{%
+  \ufo@ifknown{#1}{\ufo@ifknown{#2}{%
+    \edef\ufo@st{\ufo@info{stereo}{#1}}\edef\ufo@sp{\ufo@info{stereo}{#2}}%
+    \ufo@ifin{\ufo@sp}{\csname ufo@c@\ufo@st @sup\endcsname}{}{%
+      \ufo@complain{A <<\ufo@st>> cannot specialize a <<\ufo@sp>>:\MessageBreak
+        `#1' specializes `#2'}}%
+    \ufo@ifsubset{\ufo@info{nature}{#1}}{\ufo@info{nature}{#2}}{}{%
+      \ufo@complain{`#1' may be of nature \ufo@missing, which its\MessageBreak
+        supertype `#2' excludes; set the nature key}}}{}}{}}
+\def\ufo@genset#1#2#3#4{%
+  \@for\ufo@child:=#3\do{\ufo@trim\ufo@child
+    \ufo@needs\ufo@child{generalization set}\ufo@checkgen\ufo@child{#2}}%
+  \ufo@needs{#2}{generalization set}%
+  \umlgenset[#1]{#2}{#3}{#4}}
+\def\ufo@partition#1#2#3{%
+  \@tempcnta=\z@\@for\ufo@child:=#3\do{\advance\@tempcnta\@ne}%
+  \ifnum\@tempcnta<2 \ufo@complain{The partition of `#2' needs at least two subtypes}\fi
+  \ufo@genset{#1}{#2}{#3}{disjoint, complete}}
+\def\ufo@activate{%
+  \expandafter\ufo@actclass\ufo@classes{}{}%
+  \expandafter\ufo@actrel\ufo@relations{}{}%
+  \DeclareDocumentCommand\Individual{O{} m m}{\ufo@individual{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\GeneralizationSet{O{} m m m}{\ufo@genset{##1}{##2}{##3}{##4}}%
+  \DeclareDocumentCommand\Partition{O{} m m}{\ufo@partition{##1}{##2}{##3}}%
+  \DeclareDocumentCommand\NatureLegend{O{} m m}{\ufo@ifcolorsTF
+    {\modeltexuml@dsl@noadvtrue\modeltexuml@dsl@emit\ufo@legendnode{##1}{##2}{{##3}}}{}}%
+  \let\ufo@umlhop\modeltexuml@dsl@hop\let\modeltexuml@dsl@hop\ufo@hop}
+\def\ufo@actclass#1#2{\if\relax\detokenize{#1}\relax\else
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m m}{\ufo@class{#2}{##1}{##2}{##3}}%
+  \expandafter\ufo@actclass\fi}
+\def\ufo@actrel#1#2{\if\relax\detokenize{#1}\relax\else
+  \expandafter\DeclareDocumentCommand\csname#1\endcsname{O{} m}{\ufo@relate{#2}{##1}{##2}}%
+  \expandafter\ufo@actrel\fi}
+\NewDocumentEnvironment{ufodiagram}{O{}}{%
+  \begingroup
+  \def\ufo@rest{gap=2.6cm}\def\ufo@rel{}%
+  \pgfqkeys{/ufo/env}{#1}%
+  \global\advance\ufo@diagram\@ne
+  \ufo@applyfills\umlset{colors=false}%
+  \edef\ufo@do{\noexpand\umldiagram[\unexpanded\expandafter{\ufo@rest}]}\ufo@do
+  \ufo@activate
+}{\endumldiagram\endgroup}
+\ifufo@tonto
+  \RequirePackage{listings}
+  \lstdefinelanguage{Tonto}{
+    alsoletter={@},
+    morekeywords={package,import,specializes,relation,genset,disjoint,complete,
+      general,specifics,categorizer,of,as,has,datatype,enum,class},
+    morekeywords=[2]{kind,collective,quantity,relator,mode,intrinsicMode,extrinsicMode,
+      quality,subkind,role,phase,historicalRole,category,mixin,roleMixin,phaseMixin,
+      historicalRoleMixin,event,situation,process,type,powertype},
+    morekeywords=[3]{@material,@derivation,@comparative,@mediation,@characterization,
+      @externalDependence,@componentOf,@memberOf,@subCollectionOf,@subQuantityOf,
+      @instantiation,@termination,@participational,@participation,@historicalDependence,
+      @creation,@manifestation,@bringsAbout,@triggers,@change,@constitution,@presence},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]"}
+  \lstdefinestyle{tonto}{
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries,
+    keywordstyle=[2]\bfseries,
+    keywordstyle=[3]\itshape,
+    commentstyle=\itshape,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    breaklines=true,
+    breakindent=2em}
+  \lstnewenvironment{tontocode}[1][]
+    {\lstset{language=Tonto,style=tonto,#1}}
+    {}
+  \NewDocumentCommand\inputtonto{O{} m}{%
+    \lstinputlisting[language=Tonto,style=tonto,#1]{#2}}
+\fi
+\endinput
+%%
+%% End of file `modeltex-ufo.sty'.
