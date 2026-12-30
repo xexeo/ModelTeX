@@ -35,7 +35,7 @@ pdflatex -interaction=nonstopmode -halt-on-error modeltex-ufo.dtx
 pdflatex -interaction=nonstopmode -halt-on-error modeltex-ufo-quickref.tex
 ```
 
-`modeltex-ufo-negative-end.tex` and `modeltex-ufo-negative-id.tex` must fail with a package error.
+The three `modeltex-ufo-negative-*.tex` files must fail with a package error.
 
 ## References
 
