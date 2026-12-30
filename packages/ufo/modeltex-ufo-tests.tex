@@ -160,6 +160,10 @@
 \clearpage
 \associations{vocabulary=spec,direction=navigable}\expect{0}{associations, spec, navigable}
 \clearpage
+\associations{vocabulary=gufo}\expect{0}{associations, gufo, reading}
+\clearpage
+\associations{vocabulary=gufo,direction=navigable}\expect{0}{associations, gufo, navigable}
+\clearpage
 \associations{monochrome,direction=none}\expect{0}{associations, monochrome, none}
 \clearpage
 \section*{Test 3: one planted violation of each condition}
@@ -220,6 +224,35 @@ relator Loan {
     @mediation [1..*] -- madeBy -- [1] Reader
 }
 \end{tontocode}
+\section*{Test 7: agreement with gUFO}
+\newcommand\heads[3]{% settings, expected angle, text
+  \begin{ufodiagram}[#1]
+    \Event[at={(0,0)}]{E}{E}\Kind[at={(6,0)}]{K}{K}
+    \Participation{E -> K}
+  \end{ufodiagram}\par
+  \ifdim\ufo@angle pt=#2pt \typeout{PASS: #3}\else
+    \PackageError{modeltex-ufo-tests}{#3: angle \ufo@angle}{}\fi}
+\heads{}{0}{participation reads from the event}
+\heads{vocabulary=gufo}{180}{participatedIn reads from the participant}
+\newcommand\shape[3]{% types, forbidden supertypes, text
+  \@for\type:=#1\do{\@for\super:=#2\do{%
+    \ufo@ifin{\super}{\csname ufo@c@\type @sup\endcsname}%
+      {\PackageError{modeltex-ufo-tests}{#3: \type\space under \super}{}}{}}}%
+  \typeout{PASS: #3}}
+\def\ultimates{kind,collective,quantity,relator,intrinsicMode,extrinsicMode,quality}
+\edef\sortals{\ultimates,subkind,role,historicalRole,phase}
+\edef\unrigid{role,historicalRole,phase,roleMixin,historicalRoleMixin,phaseMixin}
+\edef\steady{\ultimates,subkind,category,mixin}
+\edef\unsortal{category,mixin,roleMixin,historicalRoleMixin,phaseMixin}
+\shape\steady\unrigid{rigid and semi-rigid types stay above anti-rigid ones}
+\shape\unsortal\sortals{non-sortals never specialize sortals}
+\shape\ultimates\sortals{ultimate sortals never specialize sortals}
+\begin{ufodiagram}
+  \Event[at={(0,0)}]{E}{Event}\Event[at={(0,-2.2)}]{E1}{Event1}
+  \Situation[at={(5,0)}]{S}{Situation}\Situation[at={(5,-2.2)}]{S1}{Situation1}
+  \Generalization{E1 -|> E}\Generalization{S1 -|> S}
+\end{ufodiagram}
+\expect{0}{events and situations form their own hierarchies}
 \end{document}
 \endinput
 %%

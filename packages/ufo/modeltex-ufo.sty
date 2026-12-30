@@ -96,7 +96,7 @@
   palette/.code={\@ifundefined{ufo@palette@#1}%
     {\PackageError{modeltex-ufo}{Unknown palette `#1'}{Use ontouml or soft.}}%
     {\csname ufo@palette@#1\endcsname}},
-  vocabulary/.code={\ufo@choice{vocabulary}{tonto,spec}{#1}},
+  vocabulary/.code={\ufo@choice{vocabulary}{tonto,spec,gufo}{#1}},
   direction/.code={\ufo@choice{direction}{reading,navigable,none}{#1}},
   check/.code={\ufo@choice{check}{warn,error,off}{#1}},
   .unknown/.code={\PackageError{modeltex-ufo}%
@@ -166,7 +166,7 @@
 \UFODeclareClass[non-sortal,supertypes={\ufo@upper,roleMixin,historicalRoleMixin,phaseMixin}]%
   {HistoricalRoleMixin}{historicalRoleMixin}
 \UFODeclareClass[nature=event,tone=full,supertypes={\ufo@upper,event}]{Event}{event}
-\UFODeclareClass[nature=situation,tone=full,supertypes=\ufo@upper]{Situation}{situation}
+\UFODeclareClass[nature=situation,tone=full,supertypes={\ufo@upper,situation}]{Situation}{situation}
 \UFODeclareClass[nature=type,tone=full,supertypes=\ufo@upper]{HigherOrderType}{type}
 \UFODeclareClass[nature=abstract,tone=full,supertypes={\ufo@upper,abstract}]{AbstractClass}{abstract}
 \pgfqkeys{/ufo/class}{
@@ -232,53 +232,83 @@
   from/.store in=\ufo@dfrom,
   to/.store in=\ufo@dto,
   spec name/.store in=\ufo@dspec,
+  gufo/.store in=\ufo@dgufo,
+  inverse gufo/.code={\def\ufo@dgufo{#1}\def\ufo@dinv{1}},
   parthood/.code={\def\ufo@dpart{1}}}
 \NewDocumentCommand\UFODeclareRelation{O{} m m}{%
   \begingroup
   \def\ufo@dfrom{\ufo@set@any}\def\ufo@dto{\ufo@set@any}\def\ufo@dspec{#3}\def\ufo@dpart{0}%
+  \def\ufo@dgufo{}\def\ufo@dinv{0}%
   \pgfqkeys{/ufo/declarerelation}{#1}%
   \expandafter\xdef\csname ufo@r@#3@from\endcsname{\ufo@dfrom}%
   \expandafter\xdef\csname ufo@r@#3@to\endcsname{\ufo@dto}%
   \expandafter\xdef\csname ufo@r@#3@spec\endcsname{\ufo@dspec}%
   \expandafter\xdef\csname ufo@r@#3@part\endcsname{\ufo@dpart}%
+  \expandafter\xdef\csname ufo@r@#3@gufo\endcsname{\ufo@dgufo}%
+  \expandafter\xdef\csname ufo@r@#3@inv\endcsname{\ufo@dinv}%
   \xdef\ufo@relations{\ufo@relations{#2}{#3}}%
   \endgroup}
 \UFODeclareRelation[from=\ufo@set@endurant,to=\ufo@set@endurant]{Material}{material}
 \UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual]{Comparative}{comparative}
-\UFODeclareRelation[from=relator,to=\ufo@set@endurant]{Mediation}{mediation}
-\UFODeclareRelation[from={\ufo@set@mode,quality},to=\ufo@set@individual]{Characterization}{characterization}
-\UFODeclareRelation[from=extrinsicMode,to=\ufo@set@individual]{ExternalDependence}{externalDependence}
-\UFODeclareRelation[parthood,from=object,to=object,spec name=componenthood]{ComponentOf}{componentOf}
-\UFODeclareRelation[parthood,from=\ufo@set@substantial,to=collective,spec name=membership]{MemberOf}{memberOf}
-\UFODeclareRelation[parthood,from=collective,to=collective,spec name=subCollection]{SubCollectionOf}{subCollectionOf}
-\UFODeclareRelation[parthood,from=quantity,to=quantity,spec name=subQuantity]{SubQuantityOf}{subQuantityOf}
-\UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual]{Constitution}{constitution}
-\UFODeclareRelation[from={\ufo@set@endurant,event},to={\ufo@set@endurant,event}]{HistoricalDependence}{historicalDependence}
-\UFODeclareRelation[from=event,to=\ufo@set@endurant]{Participation}{participation}
-\UFODeclareRelation[from=event,to=\ufo@set@endurant]{Creation}{creation}
-\UFODeclareRelation[from=event,to=\ufo@set@endurant]{Termination}{termination}
+\UFODeclareRelation[from=relator,to=\ufo@set@endurant,%
+  gufo=mediates]{Mediation}{mediation}
+\UFODeclareRelation[from={\ufo@set@mode,quality},to=\ufo@set@individual,%
+  gufo=inheresIn]{Characterization}{characterization}
+\UFODeclareRelation[from=extrinsicMode,to=\ufo@set@individual,%
+  gufo=externallyDependsOn]{ExternalDependence}{externalDependence}
+\UFODeclareRelation[parthood,from=object,to=object,spec name=componenthood,%
+  gufo=isComponentOf]{ComponentOf}{componentOf}
+\UFODeclareRelation[parthood,from=\ufo@set@substantial,to=collective,spec name=membership,%
+  gufo=isCollectionMemberOf]{MemberOf}{memberOf}
+\UFODeclareRelation[parthood,from=collective,to=collective,spec name=subCollection,%
+  gufo=isSubCollectionOf]{SubCollectionOf}{subCollectionOf}
+\UFODeclareRelation[parthood,from=quantity,to=quantity,spec name=subQuantity,%
+  gufo=isSubQuantityOf]{SubQuantityOf}{subQuantityOf}
+\UFODeclareRelation[from=\ufo@set@individual,to=\ufo@set@individual,%
+  inverse gufo=constitutes]{Constitution}{constitution}
+\UFODeclareRelation[from={\ufo@set@endurant,event},to={\ufo@set@endurant,event},%
+  gufo=historicallyDependsOn]{HistoricalDependence}{historicalDependence}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=participatedIn]{Participation}{participation}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=wasCreatedIn]{Creation}{creation}
+\UFODeclareRelation[from=event,to=\ufo@set@endurant,%
+  inverse gufo=wasTerminatedIn]{Termination}{termination}
 \UFODeclareRelation[from=event,to=\ufo@set@endurant]{Change}{change}
-\UFODeclareRelation[from=\ufo@set@mode,to=event]{Manifestation}{manifestation}
-\UFODeclareRelation[from=situation,to=event,spec name=triggering]{Triggers}{triggers}
-\UFODeclareRelation[from=event,to=situation,spec name=bringingAbout]{BringsAbout}{bringsAbout}
-\UFODeclareRelation[from=situation]{Presence}{presence}
-\UFODeclareRelation[parthood,from=event,to=event]{Structural}{structural}
-\UFODeclareRelation[parthood,from=event,to=event]{Temporal}{temporal}
-\UFODeclareRelation[parthood,from=event,to=event]{Participational}{participational}
-\UFODeclareRelation[to=type]{Instantiation}{instantiation}
+\UFODeclareRelation[from=\ufo@set@mode,to=event,%
+  gufo=manifestedIn]{Manifestation}{manifestation}
+\UFODeclareRelation[from=situation,to=event,spec name=triggering,%
+  gufo=contributedToTrigger]{Triggers}{triggers}
+\UFODeclareRelation[from=event,to=situation,spec name=bringingAbout,%
+  gufo=broughtAbout]{BringsAbout}{bringsAbout}
+\UFODeclareRelation[from=situation,%
+  inverse gufo=standsIn]{Presence}{presence}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Structural}{structural}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Temporal}{temporal}
+\UFODeclareRelation[parthood,from=event,to=event,%
+  gufo=isEventProperPartOf]{Participational}{participational}
+\UFODeclareRelation[to=type,%
+  inverse gufo=categorizes]{Instantiation}{instantiation}
 \pgfqkeys{/ufo/rel}{
   properties/.store in=\ufo@props,
   derived from/.store in=\ufo@derived,
   direction/.code={\pgfqkeys{/ufo/set}{direction={#1}}},
   vocabulary/.code={\pgfqkeys{/ufo/set}{vocabulary={#1}}},
   .unknown/.code={\modeltex@appendopt\ufo@rest{#1}}}
-\def\ufo@spec{spec}
+\def\ufo@spec{spec}\def\ufo@gufo{gufo}
 \def\ufo@relate#1#2#3{%
   \begingroup
   \def\ufo@props{}\def\ufo@derived{}\def\ufo@rest{uml side name}\def\ufo@rel{#1}%
   \pgfqkeys{/ufo/rel}{#2}%
   \ifx\ufo@vocabulary\ufo@spec
     \edef\ufo@relname{\csname ufo@r@#1@spec\endcsname}\else\def\ufo@relname{#1}\fi
+  \edef\ufo@shown{\noexpand\modeltexuml@guil{\ufo@relname}}\def\ufo@inv{0}%
+  \ifx\ufo@vocabulary\ufo@gufo
+    \edef\ufo@tmp{\csname ufo@r@#1@gufo\endcsname}%
+    \ifx\ufo@tmp\@empty\else
+      \edef\ufo@shown{gufo:\ufo@tmp}\edef\ufo@inv{\csname ufo@r@#1@inv\endcsname}\fi\fi
   \ifx\ufo@derived\@empty\else
     \ufo@needs\ufo@derived{derived from}%
     \edef\ufo@rest{\unexpanded\expandafter{\ufo@rest},mid=ufo@mid}\fi
@@ -289,8 +319,10 @@
 \def\ufo@base#1#2{\edef#1{#2}\expandafter\ufo@basea\expandafter#1#1.\@nil}
 \def\ufo@basea#1#2.#3\@nil{\def#1{#2}}
 \def\ufo@needs#1#2{%
-  \@ifundefined{pgf@sh@ns@#1}{\PackageError{modeltex-ufo}%
-    {Unknown element `#1' in #2}{Declare the element before relating it.}}{}}
+  % node names outlive their picture, so the picture is compared as well
+  \edef\ufo@tmp{\csname pgf@sh@pi@#1\endcsname}%
+  \ifx\ufo@tmp\pgfpictureid\else\PackageError{modeltex-ufo}%
+    {Unknown element `#1' in #2}{Declare the element in this diagram before relating it.}\fi}
 \def\ufo@mark#1{%
   \begin{pgfpicture}\pgfsetbaseline{0pt}%
     \pgftransformrotate{#1}%
@@ -329,21 +361,24 @@
         \else\ufo@checkrel\ufo@a\ufo@b\fi\fi\fi
     \else
       \ifnum\ufo@rev=1 \ufo@checkrel\ufo@b\ufo@a\else\ufo@checkrel\ufo@a\ufo@b\fi
+      % gUFO reads some associations the other way round
+      \let\ufo@way\ufo@rev
+      \ifnum\ufo@inv=1 \edef\ufo@way{\ifnum\ufo@rev=1 0\else1\fi}\fi
       \ifnum\ufo@pointed=1
-        \ifx\ufo@direction\ufo@navigable\def\ufo@kind{dassoc}\else\def\ufo@kind{assoc}\fi
+        \ifx\ufo@direction\ufo@navigable\def\ufo@kind{dassoc}\let\ufo@rev\ufo@way\else\def\ufo@kind{assoc}\fi
         \ifx\ufo@direction\ufo@reading\else\def\ufo@pointed{0}\fi
       \fi
       \ifx\ufo@a\ufo@b\def\ufo@pointed{0}\fi
     \fi
     \def\ufo@name{#5}\ifx\ufo@name\@empty\let\ufo@name\modeltexuml@dsl@name\fi
     \ifnum\ufo@pointed=1
-      \ifnum\ufo@rev=1 \ufo@heading\ufo@b\ufo@a\else\ufo@heading\ufo@a\ufo@b\fi
+      \ifnum\ufo@way=1 \ufo@heading\ufo@b\ufo@a\else\ufo@heading\ufo@a\ufo@b\fi
       \ifnum\ufo@angle=180
-        \edef\ufo@head{\noexpand\ufo@mark{180}\noexpand\,\noexpand\modeltexuml@guil{\ufo@relname}}%
+        \edef\ufo@head{\noexpand\ufo@mark{180}\noexpand\,\unexpanded\expandafter{\ufo@shown}}%
       \else
-        \edef\ufo@head{\noexpand\modeltexuml@guil{\ufo@relname}\noexpand\,\noexpand\ufo@mark{\ufo@angle}}%
+        \edef\ufo@head{\unexpanded\expandafter{\ufo@shown}\noexpand\,\noexpand\ufo@mark{\ufo@angle}}%
       \fi
-    \else\edef\ufo@head{\noexpand\modeltexuml@guil{\ufo@relname}}\fi
+    \else\let\ufo@head\ufo@shown\fi
     \edef\ufo@label{\noexpand\begin{tabular}[b]{@{}c@{}}\unexpanded\expandafter{\ufo@head}%
       \ifx\ufo@name\@empty\else\noexpand\\[-1pt]\unexpanded\expandafter{\ufo@name}\fi
       \ifx\ufo@props\@empty\else\noexpand\\[-1pt]\noexpand\{\unexpanded\expandafter{\ufo@props}\noexpand\}\fi
