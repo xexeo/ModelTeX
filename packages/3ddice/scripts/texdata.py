@@ -33,18 +33,18 @@ for m in models:
             part.append(r'\mtdFace{'+str(j)+'}'+''.join('{'+vec(f[k])+'}' for k in ('u','v','c'))+'{'+polygon(f['xy'])+'}{'+art(f)+'}')
         parts.append(r'\mtdPart{'+'\n'.join(part)+'}');base+=len(fs)
     export('mtd-'+id+'.def',r'\mtdBody{'+parts[0]+'}{'+''.join(parts[1:])+'}')
-    code2=[];offset=0
+    code2=[];offset=0;net_base=0
     for k,g in enumerate(nets[id]):
         fs=m['parts'][k]
         x,y,X,Y=g['box']
         body=[]
         for i,r,s,t,u in g['faces']:
-            body.append(scope(cm(t,u,r,s,1,1),r'\mtdArt{'+str(i+1)+'}{'+art(fs[i])+'}'))
+            body.append(scope(cm(t,u,r,s,1,1),r'\mtdArt{'+str(net_base+i+1)+'}{'+art(fs[i])+'}'))
         for fold,p,q in g['lines']:
             body.append(r'\draw['+(r'densely dashed,draw=\mtdHidden' if fold else r'draw=\mtdFg')+'] '+pt(p)+'--'+pt(q)+';')
         for number,mid,a,h in g['labels']:
             body.append(r'\node[inner sep=0pt,text=\mtdHidden,rotate='+fmt(math.degrees(a))+'] at '+pt(mid)+r' {\resizebox{!}{'+fmt(.74*h)+r'cm}{\sffamily '+str(number)+'}};')
         code2.append(scope('shift={'+pt([offset-x,-y])+'}','\n'.join(body)))
-        offset+=X-x+.4
+        offset+=X-x+.4;net_base+=len(fs)
     export('net-'+id+'.def','\n'.join(code2))
 export('modeltex-3ddice-ink.def','\n'.join(code))

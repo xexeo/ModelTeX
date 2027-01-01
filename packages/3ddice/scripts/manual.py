@@ -48,4 +48,4 @@ p.doc.select([16,17,18]+list(range(16)))
 for i,pg in enumerate(p.doc):
     pg.draw_rect(p.pdf.Rect(528,804,564,829),fill=(1,1,1),color=None)
     pg.insert_text((536,820),str(i+1).zfill(3),fontsize=9,fontname='hebo',color=p.col(p.teal))
-p.doc.save('work/manual.pdf',garbage=3,deflate=True)
+p.doc.save('work/atlas-reference.pdf',garbage=3,deflate=True)
