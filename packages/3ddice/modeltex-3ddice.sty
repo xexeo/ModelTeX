@@ -1,0 +1,97 @@
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{modeltex-3ddice}[2027/01/01 v0.1.0 ModelTeX-3ddice prototype]
+\IfFileExists{modeltex-base.sty}{\RequirePackage{modeltex-base}}{\RequirePackage{tikz}}
+\RequirePackage{graphicx}
+\definecolor{mtdInk}{HTML}{142F45}
+\definecolor{mtdIvory}{HTML}{E0F2EF}
+\definecolor{mtdMist}{HTML}{728FA5}
+\newif\ifmtdmono
+\newif\ifmtdblank
+\newif\ifmtdlines
+\newif\ifmtdfaces
+\newif\ifmtdshade
+\pgfkeys{/mtd/.is family,/mtd,
+ x/.store in=\mtdX,y/.store in=\mtdY,z/.store in=\mtdZ,
+ width/.store in=\mtdWidth,background/.store in=\mtdBg,
+ foreground/.store in=\mtdFg,hidden/.store in=\mtdHidden,
+ hidden opacity/.store in=\mtdOpacity,
+ monochrome/.code={\mtdmonotrue\mtdshadefalse\def\mtdFg{black}\def\mtdBg{white}\def\mtdHidden{black}},
+ blank/.is if=mtdblank,hidden lines/.is if=mtdlines,
+ hidden faces/.is if=mtdfaces,shading/.is if=mtdshade,
+ face colors/.code={\pgfqkeys{/mtd/colors}{#1}},
+ colors/.unknown/.code={\expandafter\def\csname mtdColor\pgfkeyscurrentname\endcsname{#1}},
+ face drawings/.code={\pgfqkeys{/mtd/draw}{#1}},
+ draw/.unknown/.code={\expandafter\def\csname mtdDraw\pgfkeyscurrentname\endcsname{#1}}}
+\input{modeltex-3ddice-ink.def}
+% Orthographic projection of Rz Ry Rx. No division by projected face area.
+\def\mtdMatrix{%
+ \edef\mtdA{\fpeval{cosd(\mtdZ)*cosd(\mtdY)}}%
+ \edef\mtdB{\fpeval{cosd(\mtdZ)*sind(\mtdY)*sind(\mtdX)-sind(\mtdZ)*cosd(\mtdX)}}%
+ \edef\mtdC{\fpeval{cosd(\mtdZ)*sind(\mtdY)*cosd(\mtdX)+sind(\mtdZ)*sind(\mtdX)}}%
+ \edef\mtdD{\fpeval{sind(\mtdZ)*cosd(\mtdY)}}%
+ \edef\mtdE{\fpeval{sind(\mtdZ)*sind(\mtdY)*sind(\mtdX)+cosd(\mtdZ)*cosd(\mtdX)}}%
+ \edef\mtdF{\fpeval{sind(\mtdZ)*sind(\mtdY)*cosd(\mtdX)-cosd(\mtdZ)*sind(\mtdX)}}}
+\def\mtdProject#1#2#3#4#5{%
+ \edef#1{\fpeval{round(\mtdA*(#3)+\mtdB*(#4)+\mtdC*(#5),6)}}%
+ \edef#2{\fpeval{round(\mtdD*(#3)+\mtdE*(#4)+\mtdF*(#5),6)}}}
+\def\mtdArt#1#2{%
+ \ifmtdblank\else
+ \ifcsname mtdDraw#1\endcsname\csname mtdDraw#1\endcsname\else#2\fi
+ \fi}
+\def\mtdFace#1#2#3#4#5#6{%
+ \mtdProject\mtdU\mtdV#2%
+ \mtdProject\mtdW\mtdQ#3%
+ \edef\mtdDot{\fpeval{round(\mtdU*\mtdQ-\mtdV*\mtdW,6)}}%
+ \ifnum\mtdPass=1 \edef\mtdDepth{\fpeval{-(\mtdDot)}}\else\let\mtdDepth\mtdDot\fi
+ \ifdim\mtdDepth pt>.0001pt\relax
+  \mtdProject\mtdH\mtdK#4%
+  \begin{scope}[cm={\mtdU,\mtdV,\mtdW,\mtdQ,(\mtdH,\mtdK)}]
+  \ifcase\mtdPass
+   \def\mtdBase{\mtdBg}%
+   \ifcsname mtdColor#1\endcsname\edef\mtdBase{\csname mtdColor#1\endcsname}\fi
+   \ifmtdmono\def\mtdBase{white}\fi
+   \ifmtdshade
+    \edef\mtdTint{\fpeval{round(68+32*\mtdDot)}}%
+    \fill[fill=\mtdBase!\mtdTint!black] #5;
+   \else\fill[fill=\mtdBase] #5;\fi
+  \or
+   \ifdim\mtdDot pt<-.0001pt
+    \ifmtdfaces
+     \fill[fill=\mtdHidden,fill opacity=\mtdOpacity] #5;
+     \begin{scope}[opacity=.48]\def\mtdPaint{\mtdHidden}\mtdArt{#1}{#6}\end{scope}
+    \fi
+    \ifmtdlines\draw[densely dashed,thin,draw=\mtdHidden] #5;\fi
+   \fi
+  \or
+   \draw[draw=\mtdFg,line join=round] #5;
+   \def\mtdPaint{\mtdFg}\mtdArt{#1}{#6}%
+  \fi
+  \end{scope}
+ \fi}
+\def\mtdPart#1{%
+ \def\mtdPass{0}#1%
+ \ifmtdlines\mtdBack{#1}\else\ifmtdfaces\mtdBack{#1}\fi\fi
+ \def\mtdPass{2}#1}
+\def\mtdBack#1{\def\mtdPass{1}#1}
+\def\mtdBody#1#2{%
+ \ifdim\fpeval{round(cosd(\mtdX)*cosd(\mtdY),6)}pt<0pt #2#1\else #1#2\fi}
+\newcommand\mtdSetup[1]{\pgfqkeys{/mtd}{x=-63,y=31,z=0,width=32mm,
+ background=mtdIvory,foreground=mtdInk,hidden=mtdMist,hidden opacity=.15,
+ hidden lines=false,hidden faces=false,blank=false,shading=true,#1}}
+\NewDocumentCommand\DiceThreeD{O{}m}{%
+ \begingroup
+ \ifcsname mtdPose#2\endcsname
+ \edef\mtdDefaults{\csname mtdPose#2\endcsname}%
+ \expandafter\mtdSetup\expandafter{\mtdDefaults}%
+ \pgfqkeys{/mtd}{#1}\mtdMatrix
+ \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
+ \input{mtd-#2.def}%
+ \end{tikzpicture}}%
+ \else\PackageError{modeltex-3ddice}{Unknown model #2}{See the catalogue}\fi
+ \endgroup}
+\NewDocumentCommand\DiceNet{O{}m}{%
+ \begingroup\mtdSetup{width=.9\linewidth,#1}\def\mtdPaint{\mtdFg}%
+ \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
+ \input{net-#2.def}%
+ \end{tikzpicture}}\endgroup}
+

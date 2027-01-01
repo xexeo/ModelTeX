@@ -1,0 +1,1 @@
+Dados e piões com inscrições no plano de cada face, projeção ortográfica e moldes para montagem.
