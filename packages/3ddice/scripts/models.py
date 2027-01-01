@@ -1,0 +1,233 @@
+"""Geometria cartesiana, referenciais locais e inscrições do ModelTeX-3ddice."""
+from itertools import combinations, permutations, product
+import numpy as np
+import json, math
+from pathlib import Path
+Path('work').mkdir(exist_ok=True)
+from numpy import array as A
+from numpy.linalg import norm
+
+def unit(x):
+    return x/norm(x)
+def hull(points):
+    p=np.unique(np.round(A(points,float),9),axis=0)
+    i,j,k=A(list(combinations(range(len(p)),3))).T
+    n=np.cross(p[j]-p[i],p[k]-p[i])
+    s=n@p.T-(p[i]*n).sum(1)[:,None]
+    valid=(norm(n,axis=1)>1e-7)&((s.max(1)<1e-7)|(s.min(1)>-1e-7))
+    return p,sorted(set(tuple(np.where(abs(row)<1e-7)[0]) for row in s[valid]))
+def ring(n,z=0,r=1,phase=0):
+    return [[r*math.cos((2*i+phase)*math.pi/n),r*math.sin((2*i+phase)*math.pi/n),z] for i in range(n)]
+def prism(n,h=1,r=1,cap=0):
+    p=ring(n,-h,r)+ring(n,h,r)
+    f=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]
+    for t in [0,1]:
+        b=t*n
+        if cap:
+            p.append([0,0,(2*t-1)*(h+cap)])
+            f.extend([(b+i,b+(i+1)%n,2*n+t) for i in range(n)])
+        else:f.append(tuple(range(b,b+n)))
+    return A(p),f
+def bip(n):
+    return A(ring(n)+[[0,0,1.22],[0,0,-1.22]]),[(i,(i+1)%n,j) for j in [n,n+1] for i in range(n)]
+def trap(n):
+    h=1.26
+    a=h*math.tan(math.pi/(2*n))**2
+    return hull(ring(n,a)+ring(n,-a,1,1)+[[0,0,h],[0,0,-h]])
+def dual(m):
+    p,f=m
+    q=[]
+    for face in f:
+        a,b,c=p[list(face)[:3]]
+        v=np.cross(b-a,c-a)
+        q.append(v/(v@a))
+    return hull(q)
+def trunc(m,t=1/3):
+    p,f=m
+    d=min(norm(a-b) for a,b in combinations(p,2))
+    return hull([a*(1-t)+b*t for a,b in permutations(p,2) if norm(a-b)<d+1e-6])
+def top(n):
+    p=ring(n,-.78)+ring(n,.78)+[[0,0,-1.57]]
+    return A(p),[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))]+[(i,(i+1)%n,2*n) for i in range(n)]
+def mesh(m):
+    p,fs=m
+    out=[]
+    for ids in fs:
+        ids=A(ids,int)
+        vs=p[ids]
+        c=vs.mean(0)
+        normal=unit(np.cross(vs[1]-vs[0],vs[2]-vs[0]))
+        if normal@(c-p.mean(0))<0:normal=-normal
+        assert max(abs((vs-c)@normal))<1e-6 and max((p-c)@normal)<1e-6
+        u=unit(vs[0]-c)
+        v=np.cross(normal,u)
+        ids=ids[np.argsort(np.arctan2((vs-c)@v,(vs-c)@u))]
+        vs=p[ids]
+        edges=np.roll(vs,-1,axis=0)-vs
+        # Prefer a horizontal edge below the centre.
+        u=unit(max(edges,key=lambda e:round(norm(e),6)+.001*np.cross(normal,unit(e))[2]))
+        v=np.cross(normal,u)
+        xy=(vs-c)@A([u,v]).T
+        out.append(dict(ids=ids.tolist(),c=c,u=u,v=v,n=normal,xy=xy,marks=[]))
+    edges=[tuple(sorted((a,b))) for f in out for a,b in zip(f['ids'],f['ids'][1:]+f['ids'][:1])]
+    assert all(edges.count(e)==2 for e in edges) and len(p)-len(set(edges))+len(fs)==2
+    return out
+def mark(f,s,x=0,y=0,w=None,h=None,a=0):
+    if not s:return
+    q=f['xy']
+    r=min(abs(b[0]*c[1]-b[1]*c[0])/norm(b-c) for b,c in zip(q,np.roll(q,1,axis=0)))
+    if w is None:
+        w=1.50*r
+        h=1.25*r
+    f['marks'].append([str(s),x,y,w,h,a])
+def pair(fs):
+    vals=[0]*len(fs)
+    x=1
+    for i,f in enumerate(fs):
+        if vals[i]:continue
+        j=np.argmin([g['n']@f['n'] for g in fs])
+        if fs[j]['n']@f['n']>-.999999:return list(range(1,len(fs)+1))
+        vals[i],vals[j]=x,len(fs)+1-x
+        x+=1
+    return vals
+catalog=[]
+def add(id,name,m,n,rule,kind='normal',note='',source='G',words=None):
+    fs=mesh(m)
+    live=[f for f in fs if (kind not in ['bar','top'] or len(f['ids'])==4 and abs(f['n'][2])<.01) and (kind!='coin' or len(f['ids'])>4) and (kind!='cut4' or len(f['ids'])==3) and (kind!='cut8' or len(f['ids'])==6)]
+    vals=pair(live)
+    for i,f in enumerate(live):
+        val=(vals[i]-1)%n+1
+        if kind=='tetra':
+            for j,q in zip(f['ids'],f['xy']):
+                mark(f,j+1,*(.51*q),.43,.44,math.atan2(-q[0],q[1]))
+        elif kind=='bar':
+            b=math.sin(math.pi/n)
+            for label in [i+1,(i+1)%n+1]:
+                sign=np.sign(f['xy'][f['ids'].index(label-1),1])
+                mark(f,label,0,sign*b*.48,1.35*b,.68*b)
+        elif kind=='top':
+            s=words[i] if words else str(i+1)
+            angle=math.atan2(-f['u'][2],f['v'][2])
+            w=1.68*math.sin(math.pi/n)
+            for j,line in enumerate(s.split('/')):
+                dy=(len(s.split('/'))-1-2*j)*.275
+                mark(f,line,-math.sin(angle)*dy,math.cos(angle)*dy,w,1.02 if '/' not in s else .43,angle)
+        elif words:mark(f,words[val-1])
+        elif kind=='cut4':mark(f,i+1)
+        else:
+            mark(f,val)
+            if len(f['ids'])==3 and n>=16:
+                # Align the text with the short edge of an elongated triangle.
+                q=f['xy']; k=np.argmin(norm(np.roll(q,-1,axis=0)-q,axis=1))
+                b,c=q[k],q[(k+1)%3]
+                if norm(c-b)<.8*max(norm(q-np.roll(q,1,axis=0),axis=1)):
+                    f['marks']=[]
+                    mark(f,val,*((b+c)*.12),norm(c-b)*.6,min(.32,norm(c-b)*.54),math.atan2(*(c-b)[::-1]))
+    parts=[fs]
+    if kind=='top':
+        shaft=mesh(prism(8,.48,.17))
+        for f in shaft:f['c'][2]+=1.26
+        parts.append(shaft)
+    catalog.append(dict(id=id,name=name,n=n,rule=rule,note=note,source=source,parts=parts,kind=kind))
+sign=[-1,1]
+cube=hull(list(product(sign,repeat=3)))
+tet=hull([p for p in cube[0] if np.prod(p)>0])
+octa=dual(cube)
+phi=(1+5**.5)/2
+ico=hull([np.roll([0,a,b*phi],i) for a,b in product(sign,repeat=2) for i in range(3)])
+dode=dual(ico)
+rh30=dual(trunc(ico,.5))
+del24=dual(hull([np.roll([a,b,c*(1+2**.5)],i) for a,b,c in product(sign,repeat=3) for i in range(3)]))
+basic={4:('Tetraedro regular',tet),6:('Cubo',cube),8:('Octaedro regular',octa),12:('Dodecaedro regular',dode),20:('Icosaedro regular',ico),24:('Icositetraedro deltoidal',del24),30:('Triacontaedro rômbico',rh30)}
+for n in [*range(2,31),100]:
+    key='d'+str(n)
+    if n==2:add(key,'Ficha de 12 lados',prism(12,.105),2,'Leia a base superior. Relance se parar na borda.','coin','Prisma fino com duas bases inscritas.','P')
+    elif n in basic:
+        name,m=basic[n]
+        add(key,name,m,n,'Leia o valor repetido junto ao vértice superior.' if n==4 else 'Leia a face superior.','tetra' if n==4 else 'normal','Isoedro.','L' if n==24 else 'A')
+    elif n%2:
+        add(key,f'Prisma de {n} lados com pontas',prism(n,1.9,1,.63),n,'Leia o par de números iguais junto à aresta superior.','bar','Duas pontas piramidais. Cada resultado aparece nas duas faces vizinhas da aresta.','P')
+    else:
+        k=n//2
+        add(key,f'Trapezoedro de ordem {k}' if k%2 else f'Bipirâmide de base {k}-gonal',trap(k) if k%2 else bip(k),n,'Leia a face superior.',note='Isoedro teórico de faces estreitas. Amplie para ler.' if n==100 else 'Isoedro com faces opostas paralelas.',source='A' if n in (10,14,16,18) else 'G')
+add('d4t','Tetraedro truncado',trunc(tet),4,'Leia o triângulo superior. Relance se o apoio for triangular.','cut4','Quatro triângulos inscritos e quatro hexágonos de apoio.','L')
+add('d8t','Octaedro truncado',trunc(octa),8,'Leia o hexágono superior. Relance se o apoio for quadrado.','cut8','Oito hexágonos inscritos e seis quadrados auxiliares.','L')
+add('d12r','Dodecaedro rômbico',dual(trunc(cube,.5)),12,'Leia o losango superior.',source='L')
+add('d24t','Hexaedro tetrakis',dual(trunc(octa)),24,'Leia o triângulo superior.',source='L')
+add('d6t','Cubo truncado',trunc(cube,1/(2+2**.5)),6,'Leia o octógono superior. Relance nos triângulos.','cubeCut','Truncamento uniforme do cubo.','P')
+for f in catalog[-1]['parts'][0]:f['marks']=[]
+for f,i in zip((g for g in catalog[-1]['parts'][0] if len(g['ids'])==8),pair([g for g in catalog[-1]['parts'][0] if len(g['ids'])==8])):mark(f,i)
+for n in (2,3,5,7,9,11,13,15,17,19,21,23,25,27,29):
+    m=cube if n<4 else trap(n)
+    add(f'd{n}r','Cubo com repetições' if n<4 else f'Trapezoedro de ordem {n}',m,n,'Leia a face superior.',note=f'Cada valor ocorre {len(m[1])//n} vezes no isoedro.',source='G')
+for id,name,words,src in [('pontos','Pontos clássicos',['@'+str(i) for i in range(1,7)],'A'),('cores','Seis cores',['#dc4353','#208562','#3476c7','#774caa','#f29328','#efc52e'],'P'),('fate','Fate / Fudge',['+','−','','+','−',''],'F'),('pomar','Pomar • cores e figuras',['#e44642','#4d934d','#ecbd28','#33569e','basket','bird'],'H')]:
+    add(id,name,cube,6 if id!='fate' else 3,'Leia o símbolo ou a cor da face superior.',words=words,source=src,note='Arte original. A posição relativa dos símbolos é ilustrativa.')
+add('piao','Pião de oito faces',top(8),8,'Leia a lateral voltada para cima.','top',source='P')
+add('pirinola','Pirinola',top(6),6,'Execute a ação indicada.','top',source='T',words=['PONHA/1','TIRE/1','PONHA/2','TIRE/2','TIRE/TUDO','TODOS/PÕEM'])
+for id,title,w in [('dreidel','Letras hebraicas',list('נגהש')),('acoes','Ações em português',['PASSE','PEGUE/TUDO','PEGUE/METADE','PONHA/1']),('frase','Frase em português',['UM/MILAGRE','GRANDE','ACONTECEU','LÁ']),('israel','Variante israelense',list('נגהפ'))]:
+    add(id,'Dreidel • '+title,top(4),4,'Leia a lateral superior. A haste é uma peça separada.','top','Nun, guímel, hê e '+('pê.' if id=='israel' else 'shin.'),'D',w)
+def standard_pose(model,view):
+    """Map the maximum reading to world +Z, then tilt the camera about X."""
+    if not (model['id'].startswith('d') and model['id'][1].isdigit()) and model['id']!='pontos':
+        up=A([0.,0.,1.])
+        right=A([1.,0.,0.])
+        if model['kind']=='top':
+            front=model['parts'][0][0]['n']
+            right=unit(np.cross(up,front))
+    else:
+        faces=model['parts'][0]
+        target=('@' if model['id']=='pontos' else '')+str(model['n'])
+        hits=[(face,mark) for face in faces for mark in face['marks'] if mark[0]==target]
+        f,marking=hits[0]
+        kind=model['kind']
+        if kind in ('bar','tetra'):
+            # Adjacent faces share a ridge (bar) or vertex (tetrahedron).
+            up=unit(sum(face['n'] for face,_ in hits))
+        else:
+            up=f['n']
+        if kind=='tetra':
+            right=unit(np.cross(up,f['n']))
+        else:
+            angle=marking[-1]
+            right=math.cos(angle)*f['u']+math.sin(angle)*f['v']
+            right=unit(right-(right@up)*up)
+    kind=model['kind']
+    # Camera elevation and a small horizontal turn expose adjacent sides.
+    elevation,turn={'bar':(max(30,180/model['n']+14),11),'tetra':(14,55),'coin':(40,0)}.get(kind,(37,18))
+    if model['id']=='d100':elevation,turn=33,12
+    if model['id']=='d4t':elevation,turn=33,57
+    if model['id']=='d8':elevation,turn=32,29
+    if model['id']=='d10':elevation,turn=41,24
+    if model['id'] in ('d12','d20','d30'):elevation,turn=36,13
+    if model['id'] in ('d6','pontos','d2r','d3r','d6t'):turn=29
+    if kind=='top':elevation,turn=15,28
+    if model['id'] in ('cores','pomar','fate'):turn=29
+    choices={'typical':(elevation,turn),'reading':(64,0),
+             'isometric':(math.degrees(math.asin(1/math.sqrt(3))),45),
+             'front':(0,0),'back':(0,180),'top':(90,0),'bottom':(-90,0),
+             'left':(0,90),'right':(0,-90)}
+    if kind=='tetra':choices['reading']=(23,0)
+    if kind=='bar':choices['reading']=(78,0)
+    if kind=='top':choices['reading']=(0,0)
+    elevation,turn=choices[view]
+    basis=A([right,np.cross(up,right),up])
+    t,b=map(math.radians,[turn,elevation-90])
+    R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
+        [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
+    # Decompose Rz Ry Rx, fixing z at zero at the Euler singularity.
+    y=math.asin(np.clip(-R[2,0],-1,1))
+    if abs(math.cos(y))>1e-7:
+        x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
+    else:
+        x,z=math.atan2(-R[1,2],R[1,1]),0
+    return [round(math.degrees(q),6) for q in (x,y,z)]
+
+for m in catalog:
+    m['views']={v:standard_pose(m,v) for v in 'typical reading isometric top front right left back bottom'.split()}
+    m['pose']=m['views']['typical']
+
+def default(o):
+    if isinstance(o,np.ndarray):return o.round(8).tolist()
+    return o.item()
+Path('models.json').write_text(json.dumps(catalog,default=default,ensure_ascii=False,separators=(',',':')),encoding='utf8')
+print(len(catalog),'modelos')

@@ -1,0 +1,1 @@
+Compile the example with the package root on TEXINPUTS.

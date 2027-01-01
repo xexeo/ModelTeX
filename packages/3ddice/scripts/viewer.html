@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ModelTeX-3ddice • Atlas interativo</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f4ef;color:#162f43;font:16px/1.45 system-ui,sans-serif;max-width:1260px;margin:auto;padding:3vw}header,nav,.row,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #c9d3cf;padding-bottom:16px}b,small{color:#076959}header b{font-size:21px}section{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:22px;margin-top:20px}article,aside{background:#fff;padding:23px;border-radius:14px}h1{margin:8px 0;font: bold clamp(23px,3vw,36px) Georgia,serif}button,select{border:1px solid #bbcfc9;background:#fff;border-radius:7px;color:inherit;font:inherit;padding:8px;max-width:100%;cursor:pointer}button:hover{background:#e2f0eb}button.main{background:#076959;color:#fff;border:0;padding:10px 15px}input{accent-color:#00786d;cursor:pointer}input[type=range]{width:63%;flex:1}input[type=color]{width:39px;height:28px;padding:0;border:0}aside label{margin:10px 0;font-size:14px}label output{min-width:40px;text-align:right}hr{border:0;border-top:1px solid #dae3dd;margin:18px 0}#stage svg{height:clamp(275px,43vh,540px);width:100%;touch-action:none;cursor:grab}#stage svg:active{cursor:grabbing}#stage{background:radial-gradient(#f1f6f4,white 70%)}#stage [data-id]:hover{stroke:#d6791d;stroke-width:2.4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eaf0ef;padding:14px;border-radius:8px;font-size:13px}p{margin:.5rem 0}#rule{font-weight:600}select{font-size:14px}footer{margin:20px 0;font-size:13px;color:#476579}@media(max-width:810px){section{grid-template-columns:1fr}body{padding:12px}article,aside{padding:16px}}
+</style>
+<header><b>ModelTeX <span style="color:#d38023">/</span> 3ddice</b><nav><button id="prev" aria-label="Anterior">←</button><select id="pick" aria-label="Modelo"></select><button id="next" aria-label="Próximo">→</button></nav></header>
+<section><article><small id="meta"></small><h1 id="title"></h1><div id="stage"></div>
+<p id="rule"></p><p id="note"></p><hr><div class="row"><button id="save" class="main">Salvar SVG</button><button id="reset">Vista padrão</button><button id="bw">Preto e branco</button></div><pre id="code"></pre><small>A vista típica mostra o valor máximo no topo. Arraste a figura para girar. Clique em uma face para escolher sua cor. As cores do exemplo LaTeX usam definições próprias.</small></article>
+<aside><b>Orientação</b><label>Vista<select id="view"><option value="typical">Típica</option><option value="reading">Leitura</option><option value="isometric">Isométrica</option><option value="top">Superior</option><option value="front">Frontal</option><option value="right">Direita</option><option value="left">Esquerda</option><option value="back">Posterior</option><option value="bottom">Inferior</option><option value="custom" disabled>Personalizada</option></select></label><div id="angles"></div><hr><b>Camadas</b>
+<label><input type="checkbox" id="blank">Sem inscrições</label><label><input type="checkbox" id="lines">Arestas ocultas</label><label><input type="checkbox" id="faces">Faces posteriores</label><label><input type="checkbox" id="shade" checked>Sombreamento</label>
+<label>Verso<input id="opacity" type="range" min="0" max="100" value="15"><output id="op"></output></label>
+<hr><b>Paleta</b><label><input type="color" id="bg" value="#e0f2ef">Fundo · background</label><label><input type="color" id="fg" value="#142f45">Traço · foreground</label><label><input type="color" id="hid" value="#728fa5">Ocultas · hidden</label>
+<hr><b>Cor por face</b><label><select id="face"></select><input type="color" id="paint" value="#ffca71"><button id="apply">Aplicar</button></label><button id="clear">Limpar cores locais</button></aside></section>
+<footer>Projeção ortográfica • X → Y → Z • 60 modelos. Os números das faces identificam polígonos. O atlas e os moldes A4 acompanham o pacote.</footer>
+<script>
+const data=MODELS_DATA,ink=INK_DATA;
+const $=id=>document.getElementById(id), axes=['x','y','z'],rad=x=>x*Math.PI/180;
+let m,colors={},mono=false;
+$('pick').innerHTML=data.map((d,i)=>'<option value="'+i+'">'+d.id.toUpperCase()+' · '+d.name+'</option>').join('');
+$('angles').innerHTML=axes.map(a=>'<label>'+a.toUpperCase()+'<input type="range" min="-180" max="180" step="any" id="'+a+'"><output id="o'+a+'"></output></label>').join('');
+function reset(){preset('typical')}
+function preset(name){$('view').value=name;let pose=m.views[name];axes.forEach((a,i)=>$(a).value=pose[i]);draw()}
+function choose(i){$('pick').value=(i+data.length)%data.length;m=data[+$('pick').value];colors={};
+$('title').textContent=m.name;$('meta').textContent=m.id.toUpperCase()+'    /    '+m.parts[0].length+' FACES NO CORPO    /    '+(m.parts.length>1?'PIÃO':'DADO');
+$('rule').textContent=m.rule;$('note').textContent=m.note;
+$('face').innerHTML=m.parts.flat().map((f,j)=>'<option value="'+(j+1)+'">Face '+(j+1)+'</option>').join('');preset(m.views[$('view').value]?$('view').value:'typical')}
+function rotation(v,angles){let [a,b,c]=v;for(let i=0;i<3;i++){let t=rad(angles[i]),s=Math.sin(t),r=Math.cos(t);[a,b,c]=[b*r-c*s,b*s+c*r,a]}return [a,b,c]}
+function shape(q){return 'M'+q.map(x=>x.join(' ')).join('L')+'Z'}
+function tint(c,p){return '#'+c.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*p).toString(16).padStart(2,'0')).join('')}
+function art(f,back,fg){
+if($('blank').checked)return '';
+return f.marks.map(([s,x,y,w,h,a])=>{let [r,col,pp]=ink[s];w=Math.min(w,h*r);h=w/r;return '<path fill-rule="evenodd" fill="'+(mono||back?fg:col||fg)+'" transform="translate('+x+' '+y+') rotate('+a*180/Math.PI+') scale('+w+' '+h+')" d="'+pp.map(shape).join('')+'"/>'}).join('')}
+function draw(){
+let angles=axes.map(a=>+$(a).value);axes.forEach((a,i)=>$('o'+a).textContent=Math.round(angles[i]*10)/10+'°');
+let fg=mono?'#000000':$('fg').value,bg=mono?'#ffffff':$('bg').value,hid=mono?'#000000':$('hid').value;
+let op=$('opacity').value/100;$('op').textContent=Math.round(op*100)+'%';
+let idx=0,P=[],rot=v=>rotation(v,angles);
+let groups=m.parts.map(fs=>fs.map(f=>{let id=++idx,u=rot(f.u),v=rot(f.v),c=rot(f.c),d=rot(f.n)[2];for(let [x,y] of f.xy)P.push([0,1].map(j=>c[j]+x*u[j]+y*v[j]));return {id,f,u,v,c,d}}));
+if(rot([0,0,1])[2]<0)groups.reverse();
+let modes=[$('lines').checked,$('faces').checked],scale=Math.max(...P.map(p=>Math.max(...p.map(Math.abs))))*1.14;
+let html='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-350 -270 700 540" width="1050" height="810"><g transform="scale('+270/scale+' '+(-270/scale)+')" stroke-linejoin="round">';
+for(let fs of groups)for(let pass of [0,1,2])for(let {id,f,u,v,c,d} of fs){
+let back=pass==1;if(back?(d>=-.0001||!modes.some(Boolean)):d<=.0001)continue;
+let base=mono?bg:colors[id]||bg,fill=pass==0?tint(base,$('shade').checked&&!mono?.68+.32*d:1):back&&modes[1]?hid:'none';
+let stroke=pass==2?fg:back&&modes[0]?hid:'none';
+html+='<g transform="matrix('+[u[0],u[1],v[0],v[1],c[0],c[1]].join(' ')+')" '+(pass==2?'data-id="'+id+'" pointer-events="all"':'pointer-events="none"')+'><path vector-effect="non-scaling-stroke" d="'+shape(f.xy)+'" fill="'+fill+'" fill-opacity="'+(back?op:1)+'" stroke="'+stroke+'" stroke-width="'+(back?1:1.35)+'" '+(back&&modes[0]?'stroke-dasharray="4 4"':'')+'/>';
+if(pass==2||back&&modes[1])html+='<g opacity="'+(back?.48:1)+'">'+art(f,back,back?hid:fg)+'</g>';html+='</g>'}
+$('stage').innerHTML=html+'</g></svg>';
+let key=$('view').value;if(!m.views[key]||angles.some((v,i)=>Math.abs(v-m.views[key][i])>1e-5))key='custom';$('view').value=key;
+let opt=key=='custom'?angles.map((x,i)=>axes[i]+'='+x):['view='+key],defs=[];
+for(let [key,val] of Object.entries({background:bg,foreground:fg,hidden:hid})){defs.push('\\definecolor{mt'+key+'}{HTML}{'+val.slice(1)+'}');opt.push(key+'=mt'+key)}
+if(modes[0])opt.push('hidden lines');if(modes[1])opt.push('hidden faces','hidden opacity='+op);if($('blank').checked)opt.push('blank');if(!$('shade').checked)opt.push('shading=false');
+if(mono)opt.push('monochrome');else if(Object.keys(colors).length)opt.push('face colors={'+Object.entries(colors).map(([i,c])=>{defs.push('\\definecolor{local'+i+'}{HTML}{'+c.slice(1)+'}');return i+'=local'+i}).join(',')+'}');
+$('code').textContent=defs.join('\n')+'\n\\DiceThreeD['+opt.join(', ') +']{'+m.id+'}'}
+$('view').onchange=e=>preset(e.target.value);
+$('pick').onchange=e=>choose(+e.target.value);$('prev').onclick=()=>choose(+$('pick').value-1);$('next').onclick=()=>choose(+$('pick').value+1);
+document.querySelectorAll('input').forEach(el=>el.oninput=()=>{mono=false;draw()});
+$('apply').onclick=()=>{mono=false;colors[$('face').value]=$('paint').value;draw()};$('clear').onclick=()=>{colors={};draw()};$('reset').onclick=reset;$('bw').onclick=()=>{mono=!mono;draw()};
+let drag=null;$('stage').onpointerdown=e=>{drag=[e.clientX,e.clientY,+$('x').value,+$('y').value,e.target.closest('[data-id]')?.dataset.id];$('stage').setPointerCapture(e.pointerId)};
+$('stage').onpointermove=e=>{if(!drag)return;let [x,y,a,b]=drag;if(Math.hypot(e.clientX-x,e.clientY-y)<3)return;drag[4]=null;$('x').value=(a+(e.clientY-y)*.5+1980)%360-180;$('y').value=(b+(e.clientX-x)*.5+1980)%360-180;draw()};
+$('stage').onpointerup=()=>{if(drag?.[4]){$('face').value=drag[4];$('paint').value=colors[drag[4]]||$('paint').value}drag=null};$('stage').onpointercancel=()=>drag=null;
+$('save').onclick=()=>{let a=document.createElement('a');a.download=m.id+'.svg';a.href=URL.createObjectURL(new Blob([$('stage').innerHTML],{type:'image/svg+xml'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+choose(4);
+</script></html>
