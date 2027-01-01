@@ -26,3 +26,6 @@ Paper models are illustrations. Enlarge narrow faces, especially d100. Solid lin
 The package is experimental. It does not modify modeltex-dice or register objects in a shared DI diagram. The supplied PDF illustrates the reference geometry generated independently of TeX.
 
 LPPL 1.3c or later for the LaTeX code. Numeral outlines generated from DejaVu Sans Mono Bold. Game glyphs are schematic original drawings.
+
+
+See [sources](REFERENCIAS.md) and [the offline viewer](docs/atlas.html).

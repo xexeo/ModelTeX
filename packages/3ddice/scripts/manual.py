@@ -1,15 +1,14 @@
 import importlib
 from pathlib import Path
-Path('work').mkdir(exist_ok=True)
 p=importlib.import_module('print')
-p.doc=p.pdf.open('outputs/Atlas-3ddice.pdf')
+p.doc=p.pdf.open('work/Atlas-3ddice.pdf')
 p.header('GUIA    /    01','ModelTeX-3ddice    /    Guia do pacote')
 t=p.txt
 for i,(title,example,explain,key) in enumerate([
 ('Vista padrão',r'\DiceThreeD[width=35mm]{d20}','O identificador escolhe o sólido e suas inscrições.','d20'),
 ('Orientação em graus',r'\DiceThreeD[x=-45,y=22,z=10]{d10}','As rotações são aplicadas em X, depois Y e depois Z.','d10'),
-('Cores por face',r'\DiceThreeD[face colors={1=red,2=cyan}]{d6}','O índice identifica a face geométrica, não o valor inscrito.','cores'),
-('Molde em branco',r'\DiceNet[blank,width=12cm]{d4t}','As abas e os códigos de montagem são preservados.','d4t'),
+('Cubo com cores',r'\DiceThreeD{cores}','O índice identifica a face geométrica, não o valor inscrito.','cores'),
+('Sólido em branco',r'\DiceThreeD[blank]{d4t}','Para gerar o molde, use o comando DiceNet com a opção blank.','d4t'),
 ('Dreidel',r'\DiceThreeD{dreidel}   \DiceThreeD{acoes}','Use frase para a interpretação tradicional e israel para pê.','dreidel')]):
     y=150+i*132
     t(33,y-21,title,13,p.teal,True)
@@ -29,4 +28,7 @@ for i,(title,*lines) in enumerate([
     y=121+110*i;t(33,y,title,13,p.teal,True)
     for j,l in enumerate(lines):t(33,y+21+j*16,l,10)
 p.doc.select([16,17]+list(range(16)))
+for i,pg in enumerate(p.doc):
+    pg.draw_rect(p.pdf.Rect(528,804,564,829),fill=(1,1,1),color=None)
+    pg.insert_text((536,820),str(i+1).zfill(3),fontsize=9,fontname='hebo',color=p.col(p.teal))
 p.doc.save('work/manual.pdf',garbage=3,deflate=True)
