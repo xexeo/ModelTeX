@@ -28,3 +28,42 @@ for m in p.models:
                 dist=(pts-u)@np.array([u[1]-v[1],v[0]-u[0]])
                 assert min(dist)>-1e-5,(m['id'],s,min(dist))
 print('OK: marks, paired ridges, net seams, rotations')
+
+# Recover the world-up direction from the actual default projection.
+for m in p.models:
+    if m['id']!='pontos' and not m['id'][1].isdigit(): continue
+    faces=m['parts'][0]
+    target=str(m['n']) if m['id']!='pontos' else '@6'
+    R=p.projection(m)
+    def vertex(f,i):
+        u,v=f['xy'][f['ids'].index(i)]
+        return np.array(f['c'])+u*np.array(f['u'])+v*np.array(f['v'])
+    hits=[f for f in faces if any(a[0]==target for a in f['marks'])]
+    if m['kind'] in ('bar','tetra'):
+        ids=set.intersection(*(set(f['ids']) for f in hits))
+        assert len(ids)==(1 if m['kind']=='tetra' else 2)
+        x=sum(vertex(hits[0],i) for i in ids)
+    else:
+        x=np.array(hits[0]['n'])
+    top=R@(x/np.linalg.norm(x))
+    assert abs(top[0])<1e-6 and top[1]>.20 and top[2]>.20,(m['id'],top)
+    assert any((R@f['n'])[2]>.1 for f in hits)
+    if m['kind'] in ('bar','tetra'):assert sum((R@f['n'])[2]>.05 for f in hits)>=2
+    for f in faces:
+        for a in f['marks']:
+            if a[0]==target and (R@f['n'])[2]>.1:
+                mark=R@(np.array(f['c'])+np.array(f['u'])*a[1]+np.array(f['v'])*a[2])
+                if len(hits)==1: assert mark[1]>0
+print('OK: maximum outcome in the standard view')
+
+for m in p.models:
+    for name,angles in m['views'].items():
+        R=p.projection(m,angles)
+        assert np.allclose(R.T@R,np.eye(3))
+        assert abs(np.linalg.det(R)-1)<1e-7
+    top=p.projection(m,m['views']['top'])
+    for name,expected in zip(['front','back','top','bottom','left','right'],
+                             [[0,-1,0],[0,1,0],[0,0,1],[0,0,-1],[-1,0,0],[1,0,0]]):
+        assert np.allclose(p.projection(m,m['views'][name])[2]@top.T,expected,atol=1e-6),(m['id'],name)
+    assert np.allclose(abs(p.projection(m,m['views']['isometric'])[2]@top.T),1/np.sqrt(3),atol=1e-6)
+print('OK: 540 canonical views')

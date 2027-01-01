@@ -11,6 +11,7 @@
 \newif\ifmtdfaces
 \newif\ifmtdshade
 \pgfkeys{/mtd/.is family,/mtd,
+ view/.store in=\mtdView,
  x/.store in=\mtdX,y/.store in=\mtdY,z/.store in=\mtdZ,
  width/.store in=\mtdWidth,background/.store in=\mtdBg,
  foreground/.store in=\mtdFg,hidden/.store in=\mtdHidden,
@@ -82,9 +83,14 @@
 \NewDocumentCommand\DiceThreeD{O{}m}{%
  \begingroup
  \ifcsname mtdPose#2\endcsname
- \edef\mtdDefaults{\csname mtdPose#2\endcsname}%
- \expandafter\mtdSetup\expandafter{\mtdDefaults}%
- \pgfqkeys{/mtd}{#1}\mtdMatrix
+ \mtdSetup{view=typical,x=\mtdVX,y=\mtdVY,z=\mtdVZ,#1}%
+ \ifcsname mtdView#2-\mtdView\endcsname
+   \csname mtdView#2-\mtdView\endcsname
+ \else
+   \PackageError{modeltex-3ddice}{Unknown view \mtdView}{Use typical or reading}%
+   \csname mtdView#2-typical\endcsname
+ \fi
+ \mtdMatrix
  \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
  \input{mtd-#2.def}%
  \end{tikzpicture}}%

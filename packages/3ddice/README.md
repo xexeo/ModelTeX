@@ -29,3 +29,8 @@ LPPL 1.3c or later for the LaTeX code. Numeral outlines generated from DejaVu Sa
 
 
 See [sources](REFERENCIAS.md) and [the offline viewer](docs/atlas.html).
+The default view of every numeric Dn places n on top, including blank views with the same orientation. D4 reads at a vertex and odd barrels at a ridge. Set x, y and z to override the generated Euler angles. Nets retain their original numbering.
+
+## Named views
+
+Use `view=typical` (default), `reading`, `isometric`, `top`, `front`, `right`, `left`, `back` or `bottom`. The frame has the maximum reading at +Z and the front toward -Y. Explicit angles override the chosen components. The typical views are editorial choices for this catalogue. The isometric view gives equal projected lengths to all three local unit axes. Use reading for the value on a tetrahedron or a barrel, where a top-down projection can obscure the convention.

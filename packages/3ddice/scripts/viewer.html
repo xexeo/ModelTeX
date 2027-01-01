@@ -4,8 +4,8 @@
 </style>
 <header><b>ModelTeX <span style="color:#d38023">/</span> 3ddice</b><nav><button id="prev" aria-label="Anterior">←</button><select id="pick" aria-label="Modelo"></select><button id="next" aria-label="Próximo">→</button></nav></header>
 <section><article><small id="meta"></small><h1 id="title"></h1><div id="stage"></div>
-<p id="rule"></p><p id="note"></p><hr><div class="row"><button id="save" class="main">Salvar SVG</button><button id="reset">Vista padrão</button><button id="bw">Preto e branco</button></div><pre id="code"></pre><small>Arraste a figura para girar. Clique em uma face para escolher sua cor. As cores do exemplo LaTeX usam definições próprias.</small></article>
-<aside><b>Orientação</b><div id="angles"></div><hr><b>Camadas</b>
+<p id="rule"></p><p id="note"></p><hr><div class="row"><button id="save" class="main">Salvar SVG</button><button id="reset">Vista padrão</button><button id="bw">Preto e branco</button></div><pre id="code"></pre><small>A vista típica mostra o valor máximo no topo. Arraste a figura para girar. Clique em uma face para escolher sua cor. As cores do exemplo LaTeX usam definições próprias.</small></article>
+<aside><b>Orientação</b><label>Vista<select id="view"><option value="typical">Típica</option><option value="reading">Leitura</option><option value="isometric">Isométrica</option><option value="top">Superior</option><option value="front">Frontal</option><option value="right">Direita</option><option value="left">Esquerda</option><option value="back">Posterior</option><option value="bottom">Inferior</option><option value="custom" disabled>Personalizada</option></select></label><div id="angles"></div><hr><b>Camadas</b>
 <label><input type="checkbox" id="blank">Sem inscrições</label><label><input type="checkbox" id="lines">Arestas ocultas</label><label><input type="checkbox" id="faces">Faces posteriores</label><label><input type="checkbox" id="shade" checked>Sombreamento</label>
 <label>Verso<input id="opacity" type="range" min="0" max="100" value="15"><output id="op"></output></label>
 <hr><b>Paleta</b><label><input type="color" id="bg" value="#e0f2ef">Fundo · background</label><label><input type="color" id="fg" value="#142f45">Traço · foreground</label><label><input type="color" id="hid" value="#728fa5">Ocultas · hidden</label>
@@ -16,12 +16,13 @@ const data=MODELS_DATA,ink=INK_DATA;
 const $=id=>document.getElementById(id), axes=['x','y','z'],rad=x=>x*Math.PI/180;
 let m,colors={},mono=false;
 $('pick').innerHTML=data.map((d,i)=>'<option value="'+i+'">'+d.id.toUpperCase()+' · '+d.name+'</option>').join('');
-$('angles').innerHTML=axes.map(a=>'<label>'+a.toUpperCase()+'<input type="range" min="-180" max="180" id="'+a+'"><output id="o'+a+'"></output></label>').join('');
-function reset(){let pose=m.kind=='bar'?[-66,13,78]:m.kind=='coin'?[-52,22,0]:[-63,31,0];axes.forEach((a,i)=>$(a).value=pose[i]);draw()}
+$('angles').innerHTML=axes.map(a=>'<label>'+a.toUpperCase()+'<input type="range" min="-180" max="180" step="any" id="'+a+'"><output id="o'+a+'"></output></label>').join('');
+function reset(){preset('typical')}
+function preset(name){$('view').value=name;let pose=m.views[name];axes.forEach((a,i)=>$(a).value=pose[i]);draw()}
 function choose(i){$('pick').value=(i+data.length)%data.length;m=data[+$('pick').value];colors={};
 $('title').textContent=m.name;$('meta').textContent=m.id.toUpperCase()+'    /    '+m.parts[0].length+' FACES NO CORPO    /    '+(m.parts.length>1?'PIÃO':'DADO');
 $('rule').textContent=m.rule;$('note').textContent=m.note;
-$('face').innerHTML=m.parts.flat().map((f,j)=>'<option value="'+(j+1)+'">Face '+(j+1)+'</option>').join('');reset()}
+$('face').innerHTML=m.parts.flat().map((f,j)=>'<option value="'+(j+1)+'">Face '+(j+1)+'</option>').join('');preset(m.views[$('view').value]?$('view').value:'typical')}
 function rotation(v,angles){let [a,b,c]=v;for(let i=0;i<3;i++){let t=rad(angles[i]),s=Math.sin(t),r=Math.cos(t);[a,b,c]=[b*r-c*s,b*s+c*r,a]}return [a,b,c]}
 function shape(q){return 'M'+q.map(x=>x.join(' ')).join('L')+'Z'}
 function tint(c,p){return '#'+c.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*p).toString(16).padStart(2,'0')).join('')}
@@ -29,7 +30,7 @@ function art(f,back,fg){
 if($('blank').checked)return '';
 return f.marks.map(([s,x,y,w,h,a])=>{let [r,col,pp]=ink[s];w=Math.min(w,h*r);h=w/r;return '<path fill-rule="evenodd" fill="'+(mono||back?fg:col||fg)+'" transform="translate('+x+' '+y+') rotate('+a*180/Math.PI+') scale('+w+' '+h+')" d="'+pp.map(shape).join('')+'"/>'}).join('')}
 function draw(){
-let angles=axes.map(a=>+$(a).value);axes.forEach((a,i)=>$('o'+a).textContent=angles[i]+'°');
+let angles=axes.map(a=>+$(a).value);axes.forEach((a,i)=>$('o'+a).textContent=Math.round(angles[i]*10)/10+'°');
 let fg=mono?'#000000':$('fg').value,bg=mono?'#ffffff':$('bg').value,hid=mono?'#000000':$('hid').value;
 let op=$('opacity').value/100;$('op').textContent=Math.round(op*100)+'%';
 let idx=0,P=[],rot=v=>rotation(v,angles);
@@ -44,11 +45,13 @@ let stroke=pass==2?fg:back&&modes[0]?hid:'none';
 html+='<g transform="matrix('+[u[0],u[1],v[0],v[1],c[0],c[1]].join(' ')+')" '+(pass==2?'data-id="'+id+'" pointer-events="all"':'pointer-events="none"')+'><path vector-effect="non-scaling-stroke" d="'+shape(f.xy)+'" fill="'+fill+'" fill-opacity="'+(back?op:1)+'" stroke="'+stroke+'" stroke-width="'+(back?1:1.35)+'" '+(back&&modes[0]?'stroke-dasharray="4 4"':'')+'/>';
 if(pass==2||back&&modes[1])html+='<g opacity="'+(back?.48:1)+'">'+art(f,back,back?hid:fg)+'</g>';html+='</g>'}
 $('stage').innerHTML=html+'</g></svg>';
-let opt=angles.map((x,i)=>axes[i]+'='+x),defs=[];
+let key=$('view').value;if(!m.views[key]||angles.some((v,i)=>Math.abs(v-m.views[key][i])>1e-5))key='custom';$('view').value=key;
+let opt=key=='custom'?angles.map((x,i)=>axes[i]+'='+x):['view='+key],defs=[];
 for(let [key,val] of Object.entries({background:bg,foreground:fg,hidden:hid})){defs.push('\\definecolor{mt'+key+'}{HTML}{'+val.slice(1)+'}');opt.push(key+'=mt'+key)}
 if(modes[0])opt.push('hidden lines');if(modes[1])opt.push('hidden faces','hidden opacity='+op);if($('blank').checked)opt.push('blank');if(!$('shade').checked)opt.push('shading=false');
 if(mono)opt.push('monochrome');else if(Object.keys(colors).length)opt.push('face colors={'+Object.entries(colors).map(([i,c])=>{defs.push('\\definecolor{local'+i+'}{HTML}{'+c.slice(1)+'}');return i+'=local'+i}).join(',')+'}');
 $('code').textContent=defs.join('\n')+'\n\\DiceThreeD['+opt.join(', ') +']{'+m.id+'}'}
+$('view').onchange=e=>preset(e.target.value);
 $('pick').onchange=e=>choose(+e.target.value);$('prev').onclick=()=>choose(+$('pick').value-1);$('next').onclick=()=>choose(+$('pick').value+1);
 document.querySelectorAll('input').forEach(el=>el.oninput=()=>{mono=false;draw()});
 $('apply').onclick=()=>{mono=false;colors[$('face').value]=$('paint').value;draw()};$('clear').onclick=()=>{colors={};draw()};$('reset').onclick=reset;$('bw').onclick=()=>{mono=!mono;draw()};

@@ -36,8 +36,16 @@
 % d24t and dNr for 2 or odd N from 3 to 29. Cubes include pontos, cores,
 % fate and pomar. Tops include piao, pirinola, dreidel, acoes, frase, israel.
 % The keys x, y and z are angles in degrees applied in that order.
-% Default angles are $(-63,31,0)$, $(-66,13,78)$ for barrels and
-% $(-52,22,0)$ for the token. Default width is 32 mm.
+% Default angles place the maximum outcome on top for each numbered die.
+% The tetrahedron reads at the upper vertex and odd barrels at the upper ridge.
+% Blank views retain that orientation. Each supplied angle overrides the
+% corresponding default component.
+% The key view selects typical (default), reading, isometric, top, bottom,
+% front, back, left or right. For example, \verb|\DiceThreeD[view=top]{d6}|
+% looks straight at six. The reading view favors the result, including
+% special vertex and ridge markings. Isometric uses equal axis scales.
+% Explicit angles take precedence over a named view in either key order.
+% Default width is 32 mm.
 % The keys background, foreground and hidden accept xcolor colors.
 % Set hidden lines and hidden faces separately. Both default to false.
 % The hidden opacity key controls the rear fill (0.15).
@@ -78,6 +86,7 @@
 \newif\ifmtdfaces
 \newif\ifmtdshade
 \pgfkeys{/mtd/.is family,/mtd,
+ view/.store in=\mtdView,
  x/.store in=\mtdX,y/.store in=\mtdY,z/.store in=\mtdZ,
  width/.store in=\mtdWidth,background/.store in=\mtdBg,
  foreground/.store in=\mtdFg,hidden/.store in=\mtdHidden,
@@ -149,9 +158,14 @@
 \NewDocumentCommand\DiceThreeD{O{}m}{%
  \begingroup
  \ifcsname mtdPose#2\endcsname
- \edef\mtdDefaults{\csname mtdPose#2\endcsname}%
- \expandafter\mtdSetup\expandafter{\mtdDefaults}%
- \pgfqkeys{/mtd}{#1}\mtdMatrix
+ \mtdSetup{view=typical,x=\mtdVX,y=\mtdVY,z=\mtdVZ,#1}%
+ \ifcsname mtdView#2-\mtdView\endcsname
+   \csname mtdView#2-\mtdView\endcsname
+ \else
+   \PackageError{modeltex-3ddice}{Unknown view \mtdView}{Use typical or reading}%
+   \csname mtdView#2-typical\endcsname
+ \fi
+ \mtdMatrix
  \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
  \input{mtd-#2.def}%
  \end{tikzpicture}}%
@@ -183,6 +197,15 @@
 \par\DiceNet[width=65mm]{d7}
 \par\DiceNet[width=65mm,blank]{d6}
 \par\begin{tikzpicture}\draw (0,0) rectangle (1,1);\end{tikzpicture}
+\par\DiceThreeD[view=reading]{d4}
+\DiceThreeD[view=top]{d6}
+\DiceThreeD[view=isometric]{d8}
+\par\DiceThreeD[view=front]{d12}
+\DiceThreeD[view=right]{d10}
+\DiceThreeD[view=left]{d7}
+\par\DiceThreeD[view=back]{d6}
+\DiceThreeD[view=bottom]{d20}
+\DiceThreeD[x=-31,view=typical]{d30}
 \typeout{ModelTeX-3ddice test completed}
 \end{document}
 %</test>

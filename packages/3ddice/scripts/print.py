@@ -23,7 +23,7 @@ def rot(a):
     c,s=math.cos(a),math.sin(a)
     return A([[c,-s],[s,c]])
 def pose(m):
-    return [-66,13,78] if m['kind']=='bar' else ([-52,22,0] if m['kind']=='coin' else [-63,31,0])
+    return m['pose']
 def projection(m,angles=None):
     x,y,z=map(math.radians,angles or pose(m))
     R=np.eye(3)
@@ -94,7 +94,7 @@ def pages(m,blank):
         for k in (0,30*72/25.4):line((33+k,773),(33+k,781))
         txt(130,780,'30 mm',9);txt(288,780,'Emendas finas exigem ampliação ou fita interna.',9,grey)
 if __name__=='__main__':
-    for blank in [False,True]:
+    for blank in ([] if '--atlas-only' in __import__('sys').argv else [False,True]):
         doc=pdf.open()
         for m in models:pages(m,blank)
         doc.save('work/Moldes-'+('Brancos' if blank else 'Inscritos')+'.pdf',deflate=True,garbage=3)

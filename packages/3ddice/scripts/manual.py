@@ -24,10 +24,27 @@ for i,(title,*lines) in enumerate([
 ('Paleta e inscrições','Use shading=false para cores chapadas ou monochrome para impressão. A chave','face drawings recebe pares índice={código TikZ}. A origem é o centro local da face.','Use transform shape nos nós. O conteúdo personalizado deve caber no polígono.'),
 ('Identificadores','Use d2 até d30 e d100. As variantes são d4t, d6t, d8t, d12r, d24t e dNr para N igual','a 2 ou ímpar entre 3 e 29. Cubos especiais usam pontos, cores, fate e pomar.','Piões usam piao, pirinola, dreidel, acoes, frase e israel.'),
 ('Impressão','As linhas sólidas indicam corte. Vinque as tracejadas e cole cada aba à borda com','o mesmo código. Imprima sólidos de muitas faces em papel maior. Um D100','em especial requer ampliação. Os modelos de papel não foram testados fisicamente.'),
-('Escopo','Os desenhos são projeções ortográficas. A posição inicial serve à comparação visual,','sem simulação de equilíbrio. O modelo de pião representa o corpo e a haste como','dois sólidos. Cada parte recebe sua própria planificação.')]):
+('Escopo','Os desenhos são projeções ortográficas. Cada Dn inicia com n no topo. O D4 usa o','vértice superior e os prismas ímpares usam a aresta superior. O modelo de pião tem','dois sólidos, corpo e haste. Cada parte recebe sua própria planificação.')]):
     y=121+110*i;t(33,y,title,13,p.teal,True)
     for j,l in enumerate(lines):t(33,y+21+j*16,l,10)
-p.doc.select([16,17]+list(range(16)))
+p.header('GUIA    /    03','Vistas padronizadas')
+t(33,100,'A vista típica privilegia a forma do dado. A vista de leitura dá destaque ao resultado.',10)
+t(33,116,'O eixo vertical de cada dado aponta para o valor máximo. As seis vistas ortográficas usam esse referencial.',9)
+for i,(key,name) in enumerate([('typical','Típica'),('reading','Leitura'),('isometric','Isométrica'),
+                               ('front','Frontal'),('right','Direita'),('left','Esquerda'),
+                               ('back','Posterior'),('top','Superior'),('bottom','Inferior')]):
+    x=40+178*(i%3);y=150+157*(i//3)
+    t(x,y,name,11,p.teal,True)
+    t(x,y+15,'view='+key,9,p.grey)
+    m=p.models[4]
+    p.view(m,x+76,y+82,115,102,False,m['views'][key])
+p.line((33,620),(562,620),color='B2CDCF')
+t(33,647,'O que define o topo?',13,p.teal,True)
+for i,(key,title) in enumerate([('d4','Vértice do D4'),('d7','Aresta do D7'),('d20','Face do D20')]):
+    m=next(m for m in p.models if m['id']==key)
+    p.view(m,118+i*177,706,146,88,False)
+    t(73+i*177,771,title,10,p.dark,True)
+p.doc.select([16,17,18]+list(range(16)))
 for i,pg in enumerate(p.doc):
     pg.draw_rect(p.pdf.Rect(528,804,564,829),fill=(1,1,1),color=None)
     pg.insert_text((536,820),str(i+1).zfill(3),fontsize=9,fontname='hebo',color=p.col(p.teal))
