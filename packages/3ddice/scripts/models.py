@@ -42,6 +42,46 @@ def dual(m):
         v=np.cross(b-a,c-a)
         q.append(v/(v@a))
     return hull(q)
+def signed_even(base):
+    a,b,c=base; s=[-1,1]; pts=[]
+    for x,y,z in ((a,b,c),(b,c,a),(c,a,b)):
+        for sx in (s if x else [1]):
+            for sy in (s if y else [1]):
+                for sz in (s if z else [1]):
+                    pts.append([sx*x,sy*y,sz*z])
+    return pts
+def archimedean(verts):
+    p=np.unique(np.round(A(verts,float),9),axis=0)
+    D=norm(p[:,None,:]-p[None,:,:],axis=2)
+    dmin=D[D>1e-5].min()
+    adj=[np.where(np.abs(D[i]-dmin)<1e-4)[0].tolist() for i in range(len(p))]
+    for i,nbrs in enumerate(adj):
+        n=unit(p[i]); u=p[nbrs[0]]-p[i]; u=unit(u-(u@n)*n); v=np.cross(n,u)
+        nbrs.sort(key=lambda j:np.arctan2((p[j]-p[i])@v,(p[j]-p[i])@u))
+    seen=set(); faces=[]
+    for i in range(len(p)):
+        for j in adj[i]:
+            if (i,j) in seen:continue
+            face=[]; a,b=i,j
+            while (a,b) not in seen:
+                seen.add((a,b)); face.append(a)
+                nbrs=adj[b]; a,b=b,nbrs[(nbrs.index(a)-1)%len(nbrs)]
+            faces.append(tuple(face))
+    return p,faces
+def dual_mesh(m):
+    p,faces=m; q=[]
+    for face in faces:
+        a,b,c=p[list(face)[:3]]
+        v=np.cross(b-a,c-a)
+        if v@a<0:v=-v
+        q.append(v/(v@a))
+    q=A(q,float); dfaces=[]
+    for i in range(len(p)):
+        inc=[fi for fi,f in enumerate(faces) if i in f]
+        n=unit(p[i]); u=unit(q[inc[0]]-(q[inc[0]]@n)*n); v=np.cross(n,u)
+        inc.sort(key=lambda fi:np.arctan2(q[fi]@v,q[fi]@u))
+        dfaces.append(tuple(inc))
+    return q,dfaces
 def trunc(m,t=1/3):
     p,f=m
     d=min(norm(a-b) for a,b in combinations(p,2))
@@ -49,6 +89,46 @@ def trunc(m,t=1/3):
 def top(n):
     p=ring(n,-.78)+ring(n,.78)+[[0,0,-1.57]]
     return A(p),[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))]+[(i,(i+1)%n,2*n) for i in range(n)]
+def half_stick(length=3.8,r=0.58,segs=5):
+    """Semi-cylindrical casting stick (flat face at z=0, arched back on +z)."""
+    profile=[[-r,0.0]]+[[r*math.cos(math.pi*(1-k/segs)),r*math.sin(math.pi*(1-k/segs))] for k in range(1,segs)]+[[r,0.0]]
+    m=len(profile); h=length/2
+    p=[[x,-h,z] for x,z in profile]+[[x,h,z] for x,z in profile]
+    f=[tuple(range(m)),tuple(range(2*m-1,m-1,-1))]
+    for i in range(m):
+        j=(i+1)%m
+        f.append((i,j,m+j,m+i))
+    return A(p),f
+def tablet(lx=2.3,ly=0.86,lz=0.22):
+    """Rectangular divination tablet (Hakata)."""
+    return hull(list(product([-lx/2,lx/2],[-ly/2,ly/2],[-lz/2,lz/2])))
+def dome_oval(rx=1.35,ry=0.88,hz=0.62,n=10):
+    """Faceted ovoid dome with flat bottom (Cowrie, Opele, Obi)."""
+    pts=[]
+    for k in range(n):
+        a=2*math.pi*k/n
+        pts.append([rx*math.cos(a),ry*math.sin(a),0.0])
+        pts.append([0.72*rx*math.cos(a+math.pi/n),0.72*ry*math.sin(a+math.pi/n),0.72*hz])
+    pts.append([0.0,0.0,hz])
+    return hull(pts)
+def lens_seed(rx=1.25,ry=0.82,hz=0.34,n=10):
+    """Biconvex oval seed/bean/pit (Patolli, Peachpit)."""
+    pts=[]
+    for k in range(n):
+        a=2*math.pi*k/n
+        pts.append([rx*math.cos(a),ry*math.sin(a),0.0])
+        pts.append([0.55*rx*math.cos(a),0.55*ry*math.sin(a),hz])
+        pts.append([0.55*rx*math.cos(a),0.55*ry*math.sin(a),-hz])
+    return hull(pts)
+def knucklebone(lx=1.65,ly=0.92,lz=0.58):
+    """Stylized low-poly astragalus (tali) with 2 broad and 2 narrow long faces."""
+    pts=[]
+    for sx in (-1,1):
+        for sy in (-1,1):
+            for sz in (-1,1):
+                pts.append([sx*lx*0.76,sy*ly*0.5,sz*lz*0.5])
+                pts.append([sx*lx*0.98,sy*ly*0.36,sz*lz*0.34])
+    return hull(pts)
 def mesh(m):
     p,fs=m
     out=[]
@@ -138,13 +218,19 @@ ico=hull([np.roll([0,a,b*phi],i) for a,b in product(sign,repeat=2) for i in rang
 dode=dual(ico)
 rh30=dual(trunc(ico,.5))
 del24=dual(hull([np.roll([a,b,c*(1+2**.5)],i) for a,b,c in product(sign,repeat=3) for i in range(3)]))
-basic={4:('Tetraedro regular',tet),6:('Cubo',cube),8:('Octaedro regular',octa),12:('Dodecaedro regular',dode),20:('Icosaedro regular',ico),24:('Icositetraedro deltoidal',del24),30:('Triacontaedro rômbico',rh30)}
-for n in [*range(2,31),100]:
+d_ico=min(norm(a-b) for a,b in combinations(ico[0],2))
+trunc_ico=archimedean([a*(2/3)+b*(1/3) for a,b in permutations(ico[0],2) if norm(a-b)<d_ico+1e-6])
+cat48=dual_mesh(archimedean([list(p) for s in product(sign,repeat=3) for p in permutations([s[0]*1,s[1]*(1+2**.5),s[2]*(1+2*2**.5)])]))
+cat60=dual_mesh(archimedean(signed_even((1,1,phi**3))+signed_even((phi**2,phi,2*phi))+signed_even((2+phi,0,phi**2))))
+cat120=dual_mesh(archimedean(signed_even((1/phi,1/phi,3+phi))+signed_even((2/phi,phi,1+2*phi))+signed_even((1/phi,phi**2,-1+3*phi))+signed_even((2*phi-1,2,2+phi))+signed_even((phi,3,2*phi))))
+basic={4:('Tetraedro regular',tet),6:('Cubo',cube),8:('Octaedro regular',octa),12:('Dodecaedro regular',dode),20:('Icosaedro regular',ico),24:('Icositetraedro deltoidal',del24),30:('Triacontaedro rômbico',rh30),32:('Icosaedro truncado',trunc_ico),48:('Octaedro disdyakis',cat48),60:('Hexecontaedro deltoidal',cat60),120:('Triacontaedro disdyakis',cat120)}
+for n in [*range(2,31),32,36,48,50,60,100,120]:
     key='d'+str(n)
     if n==2:add(key,'Ficha de 12 lados',prism(12,.105),2,'Leia a base superior. Relance se parar na borda.','coin','Prisma fino com duas bases inscritas.','P')
     elif n in basic:
         name,m=basic[n]
-        add(key,name,m,n,'Leia o valor repetido junto ao vértice superior.' if n==4 else 'Leia a face superior.','tetra' if n==4 else 'normal','Isoedro.','L' if n==24 else 'A')
+        note='Poliedro arquimediano (12 pentágonos e 20 hexágonos).' if n==32 else 'Sólido de Catalan (isoedro).' if n in (24,30,48,60,120) else 'Isoedro.'
+        add(key,name,m,n,'Leia o valor repetido junto ao vértice superior.' if n==4 else 'Leia a face superior.','tetra' if n==4 else 'normal',note,'L' if n in (24,48,60,120) else 'A')
     elif n%2:
         add(key,f'Prisma de {n} lados com pontas',prism(n,1.9,1,.63),n,'Leia o par de números iguais junto à aresta superior.','bar','Duas pontas piramidais. Cada resultado aparece nas duas faces vizinhas da aresta.','P')
     else:
@@ -160,46 +246,101 @@ for f,i in zip((g for g in catalog[-1]['parts'][0] if len(g['ids'])==8),pair([g 
 for n in (2,3,5,7,9,11,13,15,17,19,21,23,25,27,29):
     m=cube if n<4 else trap(n)
     add(f'd{n}r','Cubo com repetições' if n<4 else f'Trapezoedro de ordem {n}',m,n,'Leia a face superior.',note=f'Cada valor ocorre {len(m[1])//n} vezes no isoedro.',source='G')
-for id,name,words,src in [('pontos','Pontos clássicos',['@'+str(i) for i in range(1,7)],'A'),('cores','Seis cores',['#dc4353','#208562','#3476c7','#774caa','#f29328','#efc52e'],'P'),('fate','Fate / Fudge',['+','−','','+','−',''],'F'),('pomar','Pomar • cores e figuras',['#e44642','#4d934d','#ecbd28','#33569e','basket','bird'],'H')]:
+for id,name,words,src in [
+    ('pontos','Pontos clássicos',['@'+str(i) for i in range(1,7)],'A'),
+    ('cores','Seis cores',['#dc4353','#208562','#3476c7','#774caa','#f29328','#efc52e'],'P'),
+    ('fate','Fate / Fudge',['+','−','','+','−',''],'F'),
+    ('pomar','Pomar • cores e figuras',['#e44642','#4d934d','#ecbd28','#33569e','basket','bird'],'H'),
+    ('backgammon','Cubo dobrador (Backgammon)',['2','4','8','16','32','64'],'A'),
+    ('poker','Dado de pôquer',['9','10','J','Q','K','A'],'A'),
+]:
     add(id,name,cube,6 if id!='fate' else 3,'Leia o símbolo ou a cor da face superior.',words=words,source=src,note='Arte original. A posição relativa dos símbolos é ilustrativa.')
+add('d100t','Decaedro de dezenas (percentil)',trap(5),10,'Combine com d10 para ler de 01 a 100.',words=['00','10','20','30','40','50','60','70','80','90'],source='A',note='Isoedro de dezenas para par de percentil.')
 add('piao','Pião de oito faces',top(8),8,'Leia a lateral voltada para cima.','top',source='P')
 add('pirinola','Pirinola',top(6),6,'Execute a ação indicada.','top',source='T',words=['PONHA/1','TIRE/1','PONHA/2','TIRE/2','TIRE/TUDO','TODOS/PÕEM'])
+add('rapa','Rapa tradicional',top(4),4,'Leia a letra superior (Rapa, Arrecada, Põe, Arrecada).','top',source='P',words=['R','A','P','A'])
+add('teetotum6','Teetotum de seis faces',top(6),6,'Leia o número da lateral superior.','top',source='A')
+add('teetotum8','Teetotum de oito faces',top(8),8,'Execute a ação indicada na lateral superior.','top',source='A',words=['TAKE/ALL','HALF','NOTHING','PUT/1','TAKE/1','PUT/2','TAKE/2','ALL/PUT'])
 for id,title,w in [('dreidel','Letras hebraicas',list('נגהש')),('acoes','Ações em português',['PASSE','PEGUE/TUDO','PEGUE/METADE','PONHA/1']),('frase','Frase em português',['UM/MILAGRE','GRANDE','ACONTECEU','LÁ']),('israel','Variante israelense',list('נגהפ'))]:
     add(id,'Dreidel • '+title,top(4),4,'Leia a lateral superior. A haste é uma peça separada.','top','Nun, guímel, hê e '+('pê.' if id=='israel' else 'shin.'),'D',w)
-def standard_pose(model,view):
-    """Map the maximum reading to world +Z, then tilt the camera about X."""
-    if not (model['id'].startswith('d') and model['id'][1].isdigit()) and model['id']!='pontos':
-        up=A([0.,0.,1.])
-        right=A([1.,0.,0.])
-        if model['kind']=='top':
-            front=model['parts'][0][0]['n']
-            right=unit(np.cross(up,front))
-    else:
-        faces=model['parts'][0]
-        target=('@' if model['id']=='pontos' else '')+str(model['n'])
-        hits=[(face,mark) for face in faces for mark in face['marks'] if mark[0]==target]
-        f,marking=hits[0]
-        kind=model['kind']
-        if kind in ('bar','tetra'):
-            # Adjacent faces share a ridge (bar) or vertex (tetrahedron).
-            up=unit(sum(face['n'] for face,_ in hits))
-        else:
-            up=f['n']
-        if kind=='tetra':
-            right=unit(np.cross(up,f['n']))
-        else:
-            angle=marking[-1]
-            right=math.cos(angle)*f['u']+math.sin(angle)*f['v']
-            right=unit(right-(right@up)*up)
+# --- Round 3 (v0.1.3): Historical polyhedral/convex GNFAs ---
+def add_ur(id,name,marked_verts,note):
+    fs=mesh(tet)
+    for f in fs:
+        for vid,q in zip(f['ids'],f['xy']):
+            if vid in marked_verts:
+                mark(f,'ur_tip',*(.66*q),.28,.28,0)
+    catalog.append(dict(id=id,name=name,n=2,rule='Leia se o vértice superior está marcado (1) ou liso (0).',note=note,source='A',parts=[fs],kind='ur',marked_verts=marked_verts))
+add_ur('ur','Dado do Jogo Real de Ur (2 pontas)',[0,1],'Tetraedro D2 prático (p=1/2). Jogado em conjunto de 4.')
+add_ur('ur1','Tetraedro de 1 ponta marcada',[0],'Tetraedro binário assimétrico (p=1/4).')
+def add_long(id,name,m,labels,rule,note):
+    fs=mesh(m)
+    sides=[f for f in fs if len(f['ids'])==4 and abs(f['n'][2])<.01]
+    for f,lbl in zip(sides,labels):
+        mark(f,lbl,0,0,0.68,0.68,0)
+    catalog.append(dict(id=id,name=name,n=len(labels),rule=rule,note=note,source='A',parts=[fs],kind='long'))
+add_long('pachisi','Dado longo de Pachisi (Pāśā)',prism(4,2.0,0.55,0.42),['@1','@2','@5','@6'],'Leia a face longa superior (1, 2, 5 ou 6).','Prisma quadrangular alongado com pontas piramidais.')
+add_long('daldos','Dado longo de Daldøs',prism(4,1.85,0.55,0.45),['A','II','III','IIII'],'Leia a face longa superior (A, II, III ou IIII).','Dado longo escandinavo de quatro lados.')
+def add_stick(id,name,length,r,back_sym,flat_sym,note):
+    fs=mesh(half_stick(length,r,5))
+    for f in fs:
+        if f['n'][2]<-0.95 and flat_sym:
+            mark(f,flat_sym,0,0,0.55,0.55,0)
+        elif f['n'][2]>0.75 and back_sym:
+            for dy in (-0.9,0,0.9):
+                mark(f,back_sym,0,dy,0.34,0.34,0)
+    catalog.append(dict(id=id,name=name,n=2,rule='Face plana para cima = 1; dorso curvo para cima = 0.',note=note,source='A',parts=[fs],kind='stick'))
+add_stick('senet','Meia-vareta de Senet',4.2,0.52,'stick_bar',None,'Vareta binária egípcia semi-cilíndrica.')
+add_stick('yut','Bastão de Yut (Yutnori)',3.5,0.66,'yut_x',None,'Bastão semi-cilíndrico coreano com cruzes no dorso.')
+add_stick('yutb','Bastão de Yut (Baek-do)',3.5,0.66,'yut_x','−','Variante de Yut com marcação de passo atrás (baek-do) na face plana.')
+for idx,(hid,hname,hsym) in enumerate([('hakata1','Hakata • Chitokwadzima','hakata_chito'),('hakata2','Hakata • Chirume','hakata_chirume'),('hakata3','Hakata • Kwami','hakata_kwami'),('hakata4','Hakata • Nokwara','hakata_nokwara')],1):
+    fs=mesh(tablet(2.3,0.86,0.22))
+    for f in fs:
+        if f['n'][2]>0.95:
+            mark(f,hsym,0,0,0.72,1.65,math.pi/2)
+    catalog.append(dict(id=hid,name=hname,n=2,rule='Face entalhada para cima = 1; dorso liso = 0.',note='Tablete divinatório tradicional da África Austral (1 de 4).',source='A',parts=[fs],kind='tablet'))
+# --- Round 4 (v0.2.0): Organic & chained historical GNFAs ---
+def add_organic_binary(id,name,m,up_sym,rule,note,sym_w=1.4,sym_h=0.9):
+    fs=mesh(m)
+    flat=min(fs,key=lambda f:f['n'][2])
+    mark(flat,up_sym,0,0,sym_w,sym_h,0)
+    catalog.append(dict(id=id,name=name,n=2,rule=rule,note=note,source='A',parts=[fs],kind='organic'))
+add_organic_binary('cowrie','Búzio (Cowrie shell)',dome_oval(1.42,0.90,0.68,10),'cowrie_slit','Boca/fenda para cima = 1; dorso liso = 0.','Concha estilizada usada em Pachisi, Chauka Bara e Merindilogun.',1.65,0.62)
+add_organic_binary('patolli','Feijão de Patolli',lens_seed(1.32,0.82,0.34,10),'patolli_hole','Face perfurada para cima = 1; lisa = 0.','Semente achatada mesoamericana com furo marcado em uma face.',0.58,0.58)
+add_organic_binary('peachpit','Caroço de Hubbub / Bowl Game',lens_seed(1.25,0.86,0.36,10),'peach_mark','Face pintada para cima = 1; natural = 0.','Semente/caroço de duas faces contrastantes.',0.72,0.72)
+add_organic_binary('obi','Gomo de Obi (Noz-de-cola)',dome_oval(1.36,0.82,0.64,8),'obi_cleft','Face interna aberta = 1; casca externa fechada = 0.','Um dos 4 gomos de noz-de-cola no lançamento tradicional.',0.52,1.15)
+add_organic_binary('opele','Casca de Opele (Ifá)',dome_oval(1.22,0.94,0.52,10),'opele_open','Casca aberta = 1; fechada = 0. Use \\OpeleThreeD{8-bit} para a corrente completa.','Meia-casca da corrente divinatória de Ifá (256 Odù).',1.05,1.05)
+# Astragalus (tali): 4 non-equiprobable faces (broad: 3, 4; narrow: 1, 6)
+fs_ast=mesh(knucklebone())
+for f in fs_ast:
+    if f['n'][2]>0.95: mark(f,'3',0,0,0.65,0.65,0)
+    elif f['n'][2]<-0.95: mark(f,'4',0,0,0.65,0.65,0)
+    elif f['n'][1]>0.95: mark(f,'1',0,0,0.48,0.48,0)
+    elif f['n'][1]<-0.95: mark(f,'6',0,0,0.48,0.48,0)
+catalog.append(dict(id='astragalus',name='Astrágalo (Tali)',n=4,rule='Faces largas valem 3 e 4 (~40% cada); faces estreitas valem 1 e 6 (~10% cada).',note='GNFA não-equiprovável clássico greco-romano (malha low-poly).',source='A',parts=[fs_ast],kind='astragalus'))
+def pose_for_hits(model,hits,view='typical'):
+    f,marking=hits[0]
     kind=model['kind']
-    # Camera elevation and a small horizontal turn expose adjacent sides.
+    if kind in ('bar','tetra'):
+        up=unit(sum(face['n'] for face,_ in hits))
+    else:
+        up=f['n']
+    if kind=='tetra':
+        right=unit(np.cross(up,f['n']))
+    elif kind=='top':
+        up=A([0.,0.,1.])
+        right=unit(np.cross(up,f['n']))
+    else:
+        angle=marking[-1]
+        right=math.cos(angle)*f['u']+math.sin(angle)*f['v']
+        right=unit(right-(right@up)*up)
     elevation,turn={'bar':(max(30,180/model['n']+14),11),'tetra':(14,55),'coin':(40,0)}.get(kind,(37,18))
     if model['id']=='d100':elevation,turn=33,12
     if model['id']=='d4t':elevation,turn=33,57
     if model['id']=='d8':elevation,turn=32,29
-    if model['id']=='d10':elevation,turn=41,24
-    if model['id'] in ('d12','d20','d30'):elevation,turn=36,13
-    if model['id'] in ('d6','pontos','d2r','d3r','d6t'):turn=29
+    if model['id'] in ('d10','d100t'):elevation,turn=41,24
+    if model['id'] in ('d12','d20','d30','d32','d48','d60','d120'):elevation,turn=36,13
+    if model['id'] in ('d6','pontos','d2r','d3r','d6t','backgammon','poker'):turn=29
     if kind=='top':elevation,turn=15,28
     if model['id'] in ('cores','pomar','fate'):turn=29
     choices={'typical':(elevation,turn),'reading':(64,0),
@@ -214,7 +355,6 @@ def standard_pose(model,view):
     t,b=map(math.radians,[turn,elevation-90])
     R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
         [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
-    # Decompose Rz Ry Rx, fixing z at zero at the Euler singularity.
     y=math.asin(np.clip(-R[2,0],-1,1))
     if abs(math.cos(y))>1e-7:
         x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
@@ -222,8 +362,91 @@ def standard_pose(model,view):
         x,z=math.atan2(-R[1,2],R[1,1]),0
     return [round(math.degrees(q),6) for q in (x,y,z)]
 
+def standard_pose(model,view):
+    """Map the maximum reading to world +Z, then tilt the camera about X."""
+    if not (model['id'].startswith('d') and model['id'][1].isdigit()) and model['id'] not in ('pontos','backgammon','poker'):
+        up=A([0.,0.,1.])
+        right=A([1.,0.,0.])
+        if model['kind']=='top':
+            front=model['parts'][0][0]['n']
+            right=unit(np.cross(up,front))
+        kind=model['kind']
+        elevation,turn={'bar':(max(30,180/model['n']+14),11),'tetra':(14,55),'coin':(40,0)}.get(kind,(37,18))
+        if kind=='top':elevation,turn=15,28
+        if model['id'] in ('cores','pomar','fate'):turn=29
+        choices={'typical':(elevation,turn),'reading':(64,0),
+                 'isometric':(math.degrees(math.asin(1/math.sqrt(3))),45),
+                 'front':(0,0),'back':(0,180),'top':(90,0),'bottom':(-90,0),
+                 'left':(0,90),'right':(0,-90)}
+        if kind=='top':choices['reading']=(0,0)
+        elevation,turn=choices[view]
+        basis=A([right,np.cross(up,right),up])
+        t,b=map(math.radians,[turn,elevation-90])
+        R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
+            [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
+        y=math.asin(np.clip(-R[2,0],-1,1))
+        if abs(math.cos(y))>1e-7:
+            x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
+        else:
+            x,z=math.atan2(-R[1,2],R[1,1]),0
+        return [round(math.degrees(q),6) for q in (x,y,z)]
+    faces=model['parts'][0]
+    if model['id']=='d100t':target='90'
+    elif model['id']=='backgammon':target='64'
+    elif model['id']=='poker':target='A'
+    else:target=('@' if model['id']=='pontos' else '')+str(model['n'])
+    hits=[(face,mark) for face in faces for mark in face['marks'] if mark[0]==target]
+    return pose_for_hits(model,hits,view)
+
+def pose_from_axes(up,right,elevation,turn):
+    basis=A([right,np.cross(up,right),up])
+    t,b=map(math.radians,[turn,elevation-90])
+    R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
+        [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
+    y=math.asin(np.clip(-R[2,0],-1,1))
+    if abs(math.cos(y))>1e-7:
+        x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
+    else:
+        x,z=math.atan2(-R[1,2],R[1,1]),0
+    return [round(math.degrees(q),6) for q in (x,y,z)]
+
+def result_poses(model):
+    faces=model['parts'][0]
+    kind=model['kind']
+    res={}
+    if kind=='ur':
+        mv=model['marked_verts']
+        for val,vid in [('1',mv[0]),('0',[v for v in range(4) if v not in mv][0])]:
+            inc=[f for f in faces if vid in f['ids']]
+            up=unit(sum(f['n'] for f in inc))
+            right=unit(np.cross(up,inc[0]['n']))
+            res[val]=pose_from_axes(up,right,14,55)
+        return res
+    if kind in ('stick','tablet','organic'):
+        up1=A([0.,0.,-1.]) if kind in ('stick','organic') else A([0.,0.,1.])
+        up0=-up1
+        res['1']=pose_from_axes(up1,A([1.,0.,0.]),38,24)
+        res['0']=pose_from_axes(up0,A([1.,0.,0.]),38,24)
+        return res
+    by_label={}
+    for face in faces:
+        if not face['marks']:continue
+        lbl=face['marks'][0][0]
+        if lbl.startswith('@'):lbl=lbl[1:]
+        if lbl.startswith('#'):continue
+        key=lbl.replace('−','-')
+        if key.isascii() and all(c.isalnum() or c in '+-' for c in key):
+            by_label.setdefault(key,[]).append((face,face['marks'][0]))
+        if kind=='tetra':
+            for mk in face['marks']:
+                by_label.setdefault(mk[0],[]).append((face,mk))
+    for k,hits in by_label.items():
+        res[k]=pose_for_hits(model,hits,'typical')
+    return res
+
 for m in catalog:
     m['views']={v:standard_pose(m,v) for v in 'typical reading isometric top front right left back bottom'.split()}
+    m['results']=result_poses(m)
     m['pose']=m['views']['typical']
 
 def default(o):

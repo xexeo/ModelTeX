@@ -26,6 +26,8 @@ for m in models:
     code.append(r'\expandafter\def\csname mtdPose'+id+r'\endcsname{x='+str(x)+',y='+str(y)+',z='+str(z)+'}')
     for label,(vx,vy,vz) in m['views'].items():
         code.append(r'\expandafter\def\csname mtdView'+id+'-'+label+r'\endcsname{\def\mtdVX{'+str(vx)+r'}\def\mtdVY{'+str(vy)+r'}\def\mtdVZ{'+str(vz)+'}}')
+    for label,(vx,vy,vz) in m.get('results',{}).items():
+        code.append(r'\expandafter\def\csname mtdRes'+id+'-'+label+r'\endcsname{\def\mtdVX{'+str(vx)+r'}\def\mtdVY{'+str(vy)+r'}\def\mtdVZ{'+str(vz)+'}}')
     parts=[];base=0
     for fs in m['parts']:
         part=[]

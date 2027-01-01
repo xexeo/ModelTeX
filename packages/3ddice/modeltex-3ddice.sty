@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}[2022-06-01]
-\ProvidesPackage{modeltex-3ddice}[2027/01/01 v0.1.0 ModelTeX-3ddice polyhedral dice and nets]
+\ProvidesPackage{modeltex-3ddice}[2027/01/01 v0.2.0 ModelTeX-3ddice polyhedral dice, GNFAs and nets]
 \IfFileExists{modeltex-base.sty}{\RequirePackage{modeltex-base}}{\RequirePackage{tikz}}
 \RequirePackage{graphicx}
 \definecolor{mtdInk}{HTML}{142F45}
@@ -10,8 +10,12 @@
 \newif\ifmtdlines
 \newif\ifmtdfaces
 \newif\ifmtdshade
+\newif\ifmtdRollFirst
 \pgfkeys{/mtd/.is family,/mtd,
  view/.store in=\mtdView,
+ result/.store in=\mtdResult,
+ top/.style={result=#1},
+ sep/.store in=\mtdSep,
  x/.store in=\mtdX,y/.store in=\mtdY,z/.store in=\mtdZ,
  width/.store in=\mtdWidth,background/.store in=\mtdBg,
  foreground/.store in=\mtdFg,hidden/.store in=\mtdHidden,
@@ -78,16 +82,26 @@
  \ifdim\fpeval{round(cosd(\mtdX)*cosd(\mtdY),6)}pt<0pt #2#1\else #1#2\fi}
 \newcommand\mtdSetup[1]{\pgfqkeys{/mtd}{x=-63,y=31,z=0,width=32mm,
  background=mtdIvory,foreground=mtdInk,hidden=mtdMist,hidden opacity=.15,
- hidden lines=false,hidden faces=false,blank=false,shading=true,#1}}
+ hidden lines=false,hidden faces=false,blank=false,shading=true,
+ result={},sep=3mm,#1}}
 \NewDocumentCommand\DiceThreeD{O{}m}{%
  \begingroup
  \ifcsname mtdPose#2\endcsname
  \mtdSetup{view=typical,x=\mtdVX,y=\mtdVY,z=\mtdVZ,#1}%
- \ifcsname mtdView#2-\mtdView\endcsname
-   \csname mtdView#2-\mtdView\endcsname
+ \if\relax\detokenize\expandafter{\mtdResult}\relax
+  \ifcsname mtdView#2-\mtdView\endcsname
+    \csname mtdView#2-\mtdView\endcsname
+  \else
+    \PackageError{modeltex-3ddice}{Unknown view \mtdView}{Use typical or reading}%
+    \csname mtdView#2-typical\endcsname
+  \fi
  \else
-   \PackageError{modeltex-3ddice}{Unknown view \mtdView}{Use typical or reading}%
-   \csname mtdView#2-typical\endcsname
+  \ifcsname mtdRes#2-\mtdResult\endcsname
+    \csname mtdRes#2-\mtdResult\endcsname
+  \else
+    \PackageError{modeltex-3ddice}{Unknown result \mtdResult\space for #2}{Check valid outcomes}%
+    \csname mtdView#2-typical\endcsname
+  \fi
  \fi
  \mtdMatrix
  \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
@@ -95,8 +109,45 @@
  \end{tikzpicture}}%
  \else\PackageError{modeltex-3ddice}{Unknown model #2}{See the catalogue}\fi
  \endgroup}
+\def\mtdRollSplit#1=#2=#3\mtdStop{%
+ \if\relax\detokenize{#2}\relax
+  \expandafter\DiceThreeD\expandafter[\mtdRollOpts]{#1}%
+ \else
+  \expandafter\DiceThreeD\expandafter[\mtdRollOpts,result=#2]{#1}%
+ \fi}
+\NewDocumentCommand\DiceRoll{O{}m}{%
+ \begingroup
+ \def\mtdRollOpts{#1}\def\mtdSep{3mm}%
+ \pgfqkeys{/mtd}{sep=3mm,#1}%
+ \global\mtdRollFirsttrue
+ \foreach \mtdItem in {#2}{%
+  \ifmtdRollFirst\global\mtdRollFirstfalse\else\hspace{\mtdSep}\fi
+  \expandafter\mtdRollSplit\mtdItem==\mtdStop
+ }%
+ \endgroup}
 \NewDocumentCommand\DiceNet{O{}m}{%
  \begingroup\mtdSetup{width=.9\linewidth,#1}\def\mtdPaint{\mtdFg}%
  \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
  \input{net-#2.def}%
  \end{tikzpicture}}\endgroup}
+\def\mtdOpeleEmit#1#2#3#4#5#6#7#8{%
+ \draw[draw=\mtdFg,line width=0.9pt] (-1.35,-3.6) -- (-1.35,0.4) arc[start angle=180,end angle=0,radius=1.35] -- (1.35,-3.6);
+ \draw[draw=\mtdFg,line width=0.6pt] (-1.35,-3.6) -- (-1.55,-4.05) (-1.35,-3.6) -- (-1.35,-4.1) (-1.35,-3.6) -- (-1.15,-4.05);
+ \draw[draw=\mtdFg,line width=0.6pt] (1.35,-3.6) -- (1.15,-4.05) (1.35,-3.6) -- (1.35,-4.1) (1.35,-3.6) -- (1.55,-4.05);
+ \node[inner sep=0pt] at (-1.35,-0.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#1]{opele}};
+ \node[inner sep=0pt] at (-1.35,-1.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#2]{opele}};
+ \node[inner sep=0pt] at (-1.35,-2.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#3]{opele}};
+ \node[inner sep=0pt] at (-1.35,-3.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#4]{opele}};
+ \node[inner sep=0pt] at (1.35,-0.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#5]{opele}};
+ \node[inner sep=0pt] at (1.35,-1.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#6]{opele}};
+ \node[inner sep=0pt] at (1.35,-2.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#7]{opele}};
+ \node[inner sep=0pt] at (1.35,-3.1) {\expandafter\DiceThreeD\expandafter[\mtdOpeleOpts,width=13mm,result=#8]{opele}};
+}
+\NewDocumentCommand\OpeleThreeD{O{}m}{%
+ \begingroup
+ \def\mtdOpeleOpts{#1}%
+ \mtdSetup{width=48mm,#1}%
+ \resizebox{\mtdWidth}{!}{\begin{tikzpicture}[line join=round]
+  \mtdOpeleEmit#2%
+ \end{tikzpicture}}%
+ \endgroup}
