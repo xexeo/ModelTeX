@@ -42,6 +42,46 @@ def dual(m):
         v=np.cross(b-a,c-a)
         q.append(v/(v@a))
     return hull(q)
+def signed_even(base):
+    a,b,c=base; s=[-1,1]; pts=[]
+    for x,y,z in ((a,b,c),(b,c,a),(c,a,b)):
+        for sx in (s if x else [1]):
+            for sy in (s if y else [1]):
+                for sz in (s if z else [1]):
+                    pts.append([sx*x,sy*y,sz*z])
+    return pts
+def archimedean(verts):
+    p=np.unique(np.round(A(verts,float),9),axis=0)
+    D=norm(p[:,None,:]-p[None,:,:],axis=2)
+    dmin=D[D>1e-5].min()
+    adj=[np.where(np.abs(D[i]-dmin)<1e-4)[0].tolist() for i in range(len(p))]
+    for i,nbrs in enumerate(adj):
+        n=unit(p[i]); u=p[nbrs[0]]-p[i]; u=unit(u-(u@n)*n); v=np.cross(n,u)
+        nbrs.sort(key=lambda j:np.arctan2((p[j]-p[i])@v,(p[j]-p[i])@u))
+    seen=set(); faces=[]
+    for i in range(len(p)):
+        for j in adj[i]:
+            if (i,j) in seen:continue
+            face=[]; a,b=i,j
+            while (a,b) not in seen:
+                seen.add((a,b)); face.append(a)
+                nbrs=adj[b]; a,b=b,nbrs[(nbrs.index(a)-1)%len(nbrs)]
+            faces.append(tuple(face))
+    return p,faces
+def dual_mesh(m):
+    p,faces=m; q=[]
+    for face in faces:
+        a,b,c=p[list(face)[:3]]
+        v=np.cross(b-a,c-a)
+        if v@a<0:v=-v
+        q.append(v/(v@a))
+    q=A(q,float); dfaces=[]
+    for i in range(len(p)):
+        inc=[fi for fi,f in enumerate(faces) if i in f]
+        n=unit(p[i]); u=unit(q[inc[0]]-(q[inc[0]]@n)*n); v=np.cross(n,u)
+        inc.sort(key=lambda fi:np.arctan2(q[fi]@v,q[fi]@u))
+        dfaces.append(tuple(inc))
+    return q,dfaces
 def trunc(m,t=1/3):
     p,f=m
     d=min(norm(a-b) for a,b in combinations(p,2))
@@ -138,13 +178,19 @@ ico=hull([np.roll([0,a,b*phi],i) for a,b in product(sign,repeat=2) for i in rang
 dode=dual(ico)
 rh30=dual(trunc(ico,.5))
 del24=dual(hull([np.roll([a,b,c*(1+2**.5)],i) for a,b,c in product(sign,repeat=3) for i in range(3)]))
-basic={4:('Tetraedro regular',tet),6:('Cubo',cube),8:('Octaedro regular',octa),12:('Dodecaedro regular',dode),20:('Icosaedro regular',ico),24:('Icositetraedro deltoidal',del24),30:('Triacontaedro rômbico',rh30)}
-for n in [*range(2,31),100]:
+d_ico=min(norm(a-b) for a,b in combinations(ico[0],2))
+trunc_ico=archimedean([a*(2/3)+b*(1/3) for a,b in permutations(ico[0],2) if norm(a-b)<d_ico+1e-6])
+cat48=dual_mesh(archimedean([list(p) for s in product(sign,repeat=3) for p in permutations([s[0]*1,s[1]*(1+2**.5),s[2]*(1+2*2**.5)])]))
+cat60=dual_mesh(archimedean(signed_even((1,1,phi**3))+signed_even((phi**2,phi,2*phi))+signed_even((2+phi,0,phi**2))))
+cat120=dual_mesh(archimedean(signed_even((1/phi,1/phi,3+phi))+signed_even((2/phi,phi,1+2*phi))+signed_even((1/phi,phi**2,-1+3*phi))+signed_even((2*phi-1,2,2+phi))+signed_even((phi,3,2*phi))))
+basic={4:('Tetraedro regular',tet),6:('Cubo',cube),8:('Octaedro regular',octa),12:('Dodecaedro regular',dode),20:('Icosaedro regular',ico),24:('Icositetraedro deltoidal',del24),30:('Triacontaedro rômbico',rh30),32:('Icosaedro truncado',trunc_ico),48:('Octaedro disdyakis',cat48),60:('Hexecontaedro deltoidal',cat60),120:('Triacontaedro disdyakis',cat120)}
+for n in [*range(2,31),32,36,48,50,60,100,120]:
     key='d'+str(n)
     if n==2:add(key,'Ficha de 12 lados',prism(12,.105),2,'Leia a base superior. Relance se parar na borda.','coin','Prisma fino com duas bases inscritas.','P')
     elif n in basic:
         name,m=basic[n]
-        add(key,name,m,n,'Leia o valor repetido junto ao vértice superior.' if n==4 else 'Leia a face superior.','tetra' if n==4 else 'normal','Isoedro.','L' if n==24 else 'A')
+        note='Poliedro arquimediano (12 pentágonos e 20 hexágonos).' if n==32 else 'Sólido de Catalan (isoedro).' if n in (24,30,48,60,120) else 'Isoedro.'
+        add(key,name,m,n,'Leia o valor repetido junto ao vértice superior.' if n==4 else 'Leia a face superior.','tetra' if n==4 else 'normal',note,'L' if n in (24,48,60,120) else 'A')
     elif n%2:
         add(key,f'Prisma de {n} lados com pontas',prism(n,1.9,1,.63),n,'Leia o par de números iguais junto à aresta superior.','bar','Duas pontas piramidais. Cada resultado aparece nas duas faces vizinhas da aresta.','P')
     else:
