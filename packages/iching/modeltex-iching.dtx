@@ -1,0 +1,1363 @@
+% \iffalse meta-comment
+%
+% modeltex-iching.dtx -- I Ching (Yijing) Diagrams, Transformations & GNFA on OMG DD 1.1
+% Copyright (C) 2027 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% Run  pdflatex modeltex-iching.ins  to generate modeltex-iching.sty, tests, and quickref.
+% Run  pdflatex modeltex-iching.dtx  (twice) to compile this manual.
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{xurl}
+\usepackage{modeltex-iching}
+\usepackage[interior]{modeltex-doc}
+\usepackage{hyperref}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  numbers=left,
+  firstnumber=last,
+  xleftmargin=2.4em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!20}
+}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}{
+  fontsize=\footnotesize,
+  breaklines=true,
+  breakanywhere=true,
+  breaksymbolleft={\textcolor{red}{\ensuremath{\hookrightarrow}}\,},
+  breakindent=1.5em,
+  frame=leftline,
+  framerule=0.6pt,
+  rulecolor=\color{black!15}
+}
+\ModelTeXDocSetup{
+  package=iching,
+  accent=9B2C2C,
+  subtitle={I Ching (Yijing) Hexagrams, Transformations, Bagua \& Casting Diagrams},
+  series={MODELTEX TECHNICAL REFERENCE SERIES},
+  right top={GAMES / GNFA},
+  right sub={OMG DD 1.1},
+  version={v0.1.0},
+  standard={OMG DD 1.1},
+  license={LPPL 1.3c},
+  date={January 2027},
+  showcase title={LIVE I CHING CASTING \& BAGUA},
+  showcase caption={Compiled natively with \texttt{modeltex-iching} v0.1.0 (pdfLaTeX \& LuaLaTeX).},
+  showcase tag={v0.1.0}
+}
+\begin{document}
+\DeleteShortVerb{\|}
+\DocInput{modeltex-iching.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \ModelTeXMakeCover{%
+%   \begin{ichingdiagram}[scale=0.82]
+%     \IChingBagua[at={(-3.1,0)},order=fuxi,radius=1.55]{cv_bg}
+%     \IChingCast[at={(2.4,0)},spacing=2.6]{cv_cast}{798678}
+%   \end{ichingdiagram}%
+% }
+%
+% \tableofcontents
+%
+% \section{Introduction, Domain Semantics, and OMG DD 1.1 Mapping}
+%
+% \textsf{modeltex-iching} typesets structural diagrams of the \emph{I Ching}
+% (\emph{Yijing}, Book of Changes) directly in \LaTeX{} and TikZ without requiring
+% external CJK or Unicode symbol fonts. Whereas existing font-based or glyph-only
+% packages render isolated hexagram characters, \textsf{modeltex-iching} models the
+% \emph{I Ching} as a formal diagram notation over \textsf{modeltex-base}
+% (OMG Diagram Definition 1.1):
+%
+% \begin{itemize}
+%   \item \textbf{Binary state space ($\mathbb{Z}_2^6$) and King Wen lookup:}
+%     every hexagram is indexed interchangeably by its classical King Wen number
+%     (\texttt{1}--\texttt{64}), a lower/upper trigram pair (e.g., \texttt{qian/kun}),
+%     or a 6-line string ordered bottom-to-top (\texttt{0}/\texttt{1} or
+%     \texttt{6}/\texttt{7}/\texttt{8}/\texttt{9}).
+%   \item \textbf{Changing lines and state transitions:}
+%     old yin (\texttt{6}, broken with $\times$) and old yang (\texttt{9}, solid with
+%     $\circ$) automatically compute and draw the transformed hexagram
+%     (\emph{Ben Gua} $\to$ \emph{Zhi Gua}).
+%   \item \textbf{Algebraic operators:}
+%     automatic generation of nuclear (\emph{Hu Gua}, lines 2--4 / 3--5), inverse
+%     (\emph{Zong Gua}), and opposite (\emph{Cuo Gua}) hexagrams.
+%   \item \textbf{Classical arrangements and casting randomizers (GNFA):}
+%     Fu Xi and King Wen circular Bagua octagons, Taiji symbol, Shao Yong's
+%     $8\times 8$ binary square, Lo Shu magic square, He Tu dot array, three-coin
+%     casts, and a probability comparison chart contrasting three coins
+%     ($\frac{1}{8}, \frac{3}{8}, \frac{3}{8}, \frac{1}{8}$) against fifty yarrow
+%     stalks ($\frac{1}{16}, \frac{5}{16}, \frac{7}{16}, \frac{3}{16}$).
+% \end{itemize}
+%
+% \subsection{OMG DD 1.1 Responsibility Split}
+% \begin{center}
+% \small
+% \begin{tabular}{@{}lp{9.6cm}@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{Mapping in \textsf{modeltex-iching}} \\
+% \midrule
+% \textbf{DC (Common)} & Local coordinates (\texttt{at=\{(x,y)\}}) resolved safely via \verb|\ModelTeXBeginShiftedScope|, line widths, and spacing constants. \\
+% \textbf{DI (Interchange)} & \texttt{ichingdiagram} wraps \texttt{modeltexcollect}; shapes register semantic ports (\texttt{id.line1}--\texttt{id.line6}, \texttt{id.lower}, \texttt{id.upper}); transitions use \verb|\ModelTeXStageConnection|. \\
+% \textbf{DG (Graphics)} & Scoped styles (\texttt{iching/yang}, \texttt{iching/yin}, \texttt{iching/changing}, \texttt{iching/frame}, \texttt{iching/transition}) and marker \texttt{iching/arrow}, customizable via \verb|\ModelTeXSetStyle| and \texttt{[monochrome]}. \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+%
+% \section{Models and Rendered Examples}
+%
+% \subsection{Minimal Example: Trigrams and Hexagrams}
+% Lines are always ordered \textbf{bottom-to-top} (line 1 at bottom, line 6 at top).
+% Pass a trigram name (\texttt{qian}, \texttt{kun}, \texttt{zhen}, \texttt{kan},
+% \texttt{gen}, \texttt{xun}, \texttt{li}, \texttt{dui}) or 3 bits to
+% \verb|\IChingTrigram|, and a King Wen number, trigram pair, or 6-digit string to
+% \verb|\IChingHexagram|:
+%
+% \begin{modeltexmanualexample}
+% \begin{ichingdiagram}
+%   \IChingTrigram[at={(0,0)},show name,show bits]{t1}{qian}
+%   \IChingTrigram[at={(2.2,0)},show name,show bits]{t2}{kun}
+%   \IChingHexagram[at={(4.8,0)},show number,show name]{h1}{11}
+%   \IChingHexagram[at={(7.6,0)},show number,show name,show lines]{h2}{798678}
+% \end{ichingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ichingdiagram}
+%   \IChingTrigram[at={(0,0)},show name,show bits]{t1}{qian}
+%   \IChingTrigram[at={(2.2,0)},show name,show bits]{t2}{kun}
+%   \IChingHexagram[at={(4.8,0)},show number,show name]{h1}{11}
+%   \IChingHexagram[at={(7.6,0)},show number,show name,show lines]{h2}{798678}
+% \end{ichingdiagram}
+% \end{center}
+%
+% \subsection{Casting Transformation (\emph{Ben Gua} $\to$ \emph{Zhi Gua}) and Structural Quartet}
+% \verb|\IChingCast| takes a 6-digit code of \texttt{6/7/8/9} values (bottom-to-top),
+% highlights the changing lines in cinnabar, and computes the transformed King Wen
+% hexagram automatically. \verb|\IChingRelations| builds the quartet of Primary,
+% Nuclear (\emph{Hu Gua}), Inverse (\emph{Zong Gua}), and Opposite (\emph{Cuo Gua}):
+%
+% \begin{modeltexmanualexample}
+% \begin{ichingdiagram}[scale=0.9]
+%   \IChingCast[at={(0,0)},spacing=3.0]{c1}{798678}
+%   \IChingRelations[at={(8.0,0)},dx=2.5,dy=2.0]{r1}{11}
+% \end{ichingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ichingdiagram}[scale=0.85]
+%   \IChingCast[at={(0,0)},spacing=2.9]{c1}{798678}
+%   \IChingRelations[at={(7.6,0)},dx=2.4,dy=3.05]{r1}{11}
+% \end{ichingdiagram}
+% \end{center}
+%
+% \subsection{Circular Bagua (Fu Xi and King Wen Orders)}
+% \verb|\IChingBagua| renders the classic radial octagon around a central Taiji in
+% either Earlier Heaven (\texttt{order=fuxi}) or Later Heaven (\texttt{order=kingwen})
+% arrangement:
+%
+% \begin{modeltexmanualexample}
+% \begin{ichingdiagram}[scale=0.85]
+%   \IChingBagua[at={(-3.1,0)},order=fuxi,radius=1.75]{bg_fx}
+%   \IChingBagua[at={(3.1,0)},order=kingwen,radius=1.75]{bg_kw}
+% \end{ichingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ichingdiagram}[scale=0.85]
+%   \IChingBagua[at={(-3.1,0)},order=fuxi,radius=1.75]{bg_fx}
+%   \IChingBagua[at={(3.1,0)},order=kingwen,radius=1.75]{bg_kw}
+% \end{ichingdiagram}
+% \end{center}
+%
+% \subsection{Shao Yong $8\times 8$ Binary Square, Lo Shu, and He Tu}
+% \verb|\IChingShaoYong| plots all 64 hexagrams in Fu Xi binary order
+% ($000_2$--$111_2$ on both axes), displaying each cell's King Wen index alongside
+% the 6 lines. \verb|\IChingLoShu| and \verb|\IChingHeTu| render the two classical
+% dot diagrams (hollow white dots for odd yang, solid dark dots for even yin):
+%
+% \begin{modeltexmanualexample}
+% \begin{ichingdiagram}[scale=0.82]
+%   \IChingShaoYong[at={(0,0)},cell=0.95]{sy1}
+%   \IChingLoShu[at={(6.8,1.5)},cell=0.95]{ls1}
+%   \IChingHeTu[at={(6.8,-2.1)},scale=0.72]{ht1}
+% \end{ichingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ichingdiagram}[scale=0.76]
+%   \IChingShaoYong[at={(0,0)},cell=0.92]{sy1}
+%   \IChingLoShu[at={(6.8,1.7)},cell=0.92]{ls1}
+%   \IChingHeTu[at={(6.8,-2.0)},step=0.95]{ht1}
+% \end{ichingdiagram}
+% \end{center}
+%
+% \subsection{Casting Randomizers (GNFA): Three Coins vs.\ Yarrow Stalks}
+% \verb|\IChingCoins| illustrates a three-coin toss (\texttt{H}=3, \texttt{T}=2) and
+% its resulting line (\texttt{6}, \texttt{7}, \texttt{8}, or \texttt{9}).
+% \verb|\IChingProbChart| contrasts the symmetric three-coin distribution
+% ($\frac{1}{8}, \frac{3}{8}, \frac{3}{8}, \frac{1}{8}$) with the asymmetric
+% 50-yarrow-stalk distribution ($\frac{1}{16}, \frac{5}{16}, \frac{7}{16}, \frac{3}{16}$):
+%
+% \begin{modeltexmanualexample}
+% \begin{ichingdiagram}[scale=0.88]
+%   \IChingCoins[at={(0,1.5)}]{cn6}{T,T,T}
+%   \IChingCoins[at={(0,0.5)}]{cn7}{H,T,T}
+%   \IChingCoins[at={(0,-0.5)}]{cn8}{H,H,T}
+%   \IChingCoins[at={(0,-1.5)}]{cn9}{H,H,H}
+%   \IChingProbChart[at={(5.5,0)}]{pc1}
+% \end{ichingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ichingdiagram}[scale=0.86]
+%   \IChingCoins[at={(0,1.45)}]{cn6}{T,T,T}
+%   \IChingCoins[at={(0,0.48)}]{cn7}{H,T,T}
+%   \IChingCoins[at={(0,-0.48)}]{cn8}{H,H,T}
+%   \IChingCoins[at={(0,-1.45)}]{cn9}{H,H,H}
+%   \IChingProbChart[at={(6.2,0)}]{pc1}
+% \end{ichingdiagram}
+% \end{center}
+%
+% \subsection{Print-Ready Monochrome Mode and Custom Styling}
+% Passing \texttt{[monochrome]} to \texttt{ichingdiagram} switches every stroke,
+% fill, changing-line marker, and chart series to strict black and white for
+% academic publication:
+%
+% \begin{modeltexmanualexample}
+% \begin{ichingdiagram}[monochrome,scale=0.85]
+%   \IChingBagua[at={(-3.0,0)},order=fuxi,radius=1.5]{mb1}
+%   \IChingCast[at={(2.2,0)},spacing=2.6]{mc1}{678978}
+% \end{ichingdiagram}
+% \end{modeltexmanualexample}
+%
+% \begin{center}
+% \begin{ichingdiagram}[monochrome,scale=0.85]
+%   \IChingBagua[at={(-3.0,0)},order=fuxi,radius=1.5]{mb1}
+%   \IChingCast[at={(2.2,0)},spacing=2.6]{mc1}{678978}
+% \end{ichingdiagram}
+% \end{center}
+%
+% \section{Complete Command, Option, and Port Reference}
+%
+% \subsection{Environment and Public Commands}
+% \begin{center}
+% \small
+% \begin{tabular}{@{}lp{8.1cm}@{}}
+% \toprule
+% \textbf{Command / Environment} & \textbf{Description} \\
+% \midrule
+% \verb|\begin{ichingdiagram}[opts]| & Scoped OMG DD 1.1 diagram container (\texttt{monochrome}, \texttt{scale=...}, TikZ options). \\
+% \verb|\IChingTrigram[opts]{id}{spec}| & Draws a 3-line trigram by name (\texttt{qian}--\texttt{kun}) or 3 bits. \\
+% \verb|\IChingHexagram[opts]{id}{spec}| & Draws a 6-line hexagram by King Wen number (\texttt{1}--\texttt{64}), pair (\texttt{lo/up}), or 6 digits (\texttt{0/1} or \texttt{6/7/8/9}). \\
+% \verb|\IChingTransition[opts]{s}{d}{lbl}| & Draws an OMG DD connector between hexagrams or ports. \\
+% \verb|\IChingCast[opts]{id}{6-digits}| & Draws primary hexagram, changing-line markers, arrow, and transformed hexagram with automatic King Wen labels. \\
+% \verb|\IChingRelations[opts]{id}{kw}| & Draws Primary, Nuclear, Inverse, and Opposite hexagram quartet for King Wen \texttt{kw}. \\
+% \verb|\IChingTaiji[opts]{id}| & Draws a vector Taijitu (Yin-Yang) symbol. \\
+% \verb|\IChingBagua[opts]{id}| & Draws circular Bagua (\texttt{order=fuxi|kingwen}) with central Taiji and radial trigrams. \\
+% \verb|\IChingShaoYong[opts]{id}| & Draws Shao Yong's $8\times 8$ binary square of all 64 hexagrams. \\
+% \verb|\IChingLoShu[opts]{id}| & Draws the $3\times 3$ Lo Shu magic square dot diagram. \\
+% \verb|\IChingHeTu[opts]{id}| & Draws the He Tu (Yellow River) 1--10 cross dot diagram. \\
+% \verb|\IChingCoins[opts]{id}{c1,c2,c3}| & Draws 3 Chinese coins (\texttt{H}/\texttt{T}), computes sum \texttt{6}--\texttt{9}, and draws the resulting line. \\
+% \verb|\IChingProbChart[opts]{id}| & Draws probability bar chart comparing Three Coins vs.\ Yarrow Stalks. \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+%
+% \subsection{Key-Value Options (\texttt{/iching} family) and Named Ports}
+% \begin{center}
+% \small
+% \begin{tabular}{@{}llp{6.6cm}@{}}
+% \toprule
+% \textbf{Option} & \textbf{Default} & \textbf{Effect} \\
+% \midrule
+% \texttt{at=\{(x,y)\}} & \texttt{(0,0)} & Center coordinate of the element (expanded via \verb|\ModelTeXBeginShiftedScope|). \\
+% \texttt{width=<dim>} & \texttt{1.2cm} & Bar width of trigrams and hexagrams. \\
+% \texttt{bar height=<dim>} & \texttt{1.8mm} & Thickness of each yang/yin bar. \\
+% \texttt{gap=<dim>} & \texttt{1.6mm} & Vertical spacing between bars. \\
+% \texttt{show name[=bool]} & \texttt{false} & Prints Pinyin name below the trigram or hexagram. \\
+% \texttt{show number[=bool]} & \texttt{false} & Prints King Wen number (\texttt{\#N}) above the hexagram. \\
+% \texttt{show bits[=bool]} & \texttt{false} & Prints bottom-to-top bitstring below the trigram/hexagram. \\
+% \texttt{show lines[=bool]} & \texttt{false} & Prints \texttt{6}/\texttt{7}/\texttt{8}/\texttt{9} code beside each line. \\
+% \texttt{box[=bool]} & \texttt{false} & Draws a subtle rounded card frame around the hexagram. \\
+% \texttt{order=fuxi|kingwen} & \texttt{fuxi} & Trigram sequence for \verb|\IChingBagua|. \\
+% \texttt{radius=<num>} & \texttt{1.7} & Radius of \verb|\IChingBagua| or \verb|\IChingTaiji|. \\
+% \texttt{spacing=<num>} & \texttt{3.0} & Horizontal distance between primary and transformed hexagrams in \verb|\IChingCast|. \\
+% \texttt{dx=<num>}, \texttt{dy=<num>} & \texttt{2.5}, \texttt{2.0} & Offset spacing in \verb|\IChingRelations|. \\
+% \texttt{cell=<num>} & \texttt{0.95} & Cell size in \verb|\IChingShaoYong| and \verb|\IChingLoShu|. \\
+% \texttt{monochrome} & off & Strict black-and-white palette for academic print. \\
+% \bottomrule
+% \end{tabular}
+% \end{center}
+% Every \verb|\IChingHexagram| registers semantic ports \texttt{id.line1} through
+% \texttt{id.line6} (plus \texttt{id.line<k>-w} and \texttt{id.line<k>-e}),
+% \texttt{id.lower}, and \texttt{id.upper} so annotations and edges can target
+% individual lines directly.
+%
+% \section{Verification and Test Suite}
+%
+% Extracting \texttt{modeltex-iching.ins} produces \texttt{modeltex-iching-tests.tex},
+% verified under both \texttt{pdfLaTeX} and \texttt{LuaLaTeX}:
+% \begin{enumerate}
+%   \item \textbf{Trigram catalog:} renders all 8 trigrams by name and verifies bitstrings.
+%   \item \textbf{Hexagram resolution:} verifies King Wen index (\texttt{1}, \texttt{2}, \texttt{11}, \texttt{63}, \texttt{64}), trigram pair (\texttt{qian/kun}), and 6-digit \texttt{6/7/8/9} casting strings.
+%   \item \textbf{Casting transformation:} verifies changing lines (\texttt{6} $\to$ yang, \texttt{9} $\to$ yin) and static casts.
+%   \item \textbf{Structural quartet:} checks \verb|\IChingRelations| (Nuclear, Inverse, Opposite) on King Wen 11 and 29.
+%   \item \textbf{Cosmological diagrams:} compiles \verb|\IChingBagua| (\texttt{fuxi} and \texttt{kingwen}), \verb|\IChingTaiji|, \verb|\IChingShaoYong|, \verb|\IChingLoShu|, and \verb|\IChingHeTu|.
+%   \item \textbf{GNFA casting:} renders all 4 three-coin outcomes (\texttt{6}, \texttt{7}, \texttt{8}, \texttt{9}) and \verb|\IChingProbChart|.
+%   \item \textbf{Monochrome, custom style, and isolation:} tests \texttt{[monochrome]}, \verb|\ModelTeXSetStyle|, and a subsequent plain TikZ rectangle to confirm zero option leakage.
+% \end{enumerate}
+%
+% \section{References and Standards}
+% \begin{itemize}
+%   \item \textbf{Perkins, F.} (2004). \emph{Leibniz and China: A Commerce of Light}. Cambridge University Press. DOI: \url{https://doi.org/10.1017/CBO9780511519994}
+%   \item \textbf{Wilhelm, R., \& Baynes, C. F.} (1950/1967). \emph{The I Ching or Book of Changes}. Princeton University Press (no DOI) --- \url{https://press.princeton.edu/books/hardcover/9780691097503/the-i-ching-or-book-of-changes}
+%   \item \textbf{Rutt, R.} (1996). \emph{The Book of Changes (Zhouyi): A Bronze Age Document}. Routledge / Curzon Press (no DOI) --- \url{https://www.routledge.com/Zhouyi-A-New-Translation-with-Commentary-of-the-Book-of-Changes/Rutt/p/book/9780700714919}
+%   \item \textbf{OMG Diagram Definition (DD) 1.1} (no DOI) --- \url{https://www.omg.org/spec/DD/1.1/}
+%   \item \textbf{Wang, X.} \emph{tikz-bagua: Draw Bagua and Yijing symbols with TikZ}. CTAN (no DOI) --- \url{https://ctan.org/pkg/tikz-bagua}
+% \end{itemize}
+%
+% \section{Implementation}
+%
+% \subsection{Package Header, Palette, and OMG DD 1.1 Styles}
+% The package requires \textsf{modeltex-base} and declares scoped styles and markers
+% in the \texttt{iching/*} namespace. All colors respect \verb|\ifiching@mono|.
+% \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{modeltex-iching}[2027/01/01 v0.1.0 ModelTeX-iching I Ching diagrams on OMG DD 1.1]
+\RequirePackage{modeltex-base}
+\RequirePackage{expl3}
+\RequirePackage{xparse}
+
+% Default cinnabar & ink palette
+\definecolor{ichingInk}{HTML}{1B2540}
+\definecolor{ichingYin}{HTML}{2C3A5E}
+\definecolor{ichingCinnabar}{HTML}{9B2C2C}
+\definecolor{ichingGold}{HTML}{D4882A}
+\definecolor{ichingSoft}{HTML}{F8FAFC}
+\definecolor{ichingBorder}{HTML}{CBD5E1}
+\definecolor{ichingMuted}{HTML}{475569}
+\definecolor{ichingBronze}{HTML}{C6923A}
+\definecolor{ichingBronzeFill}{HTML}{FDF4E3}
+\definecolor{ichingBarA}{HTML}{2563EB}
+\definecolor{ichingBarB}{HTML}{9B2C2C}
+
+\ModelTeXDeclareMarker{iching/arrow}{Stealth[length=2.4mm,width=1.8mm]}
+\ModelTeXDeclareStyle{iching/yang}{fill=ichingInk,draw=ichingInk}
+\ModelTeXDeclareStyle{iching/yin}{fill=ichingYin,draw=ichingYin}
+\ModelTeXDeclareStyle{iching/changing}{fill=ichingCinnabar,draw=ichingCinnabar}
+\ModelTeXDeclareStyle{iching/frame}{draw=ichingBorder,fill=ichingSoft,rounded corners=3pt,line width=0.6pt}
+\ModelTeXDeclareStyle{iching/transition}{draw=ichingCinnabar,line width=0.9pt}
+\ModelTeXDeclareStyle{iching/coin}{draw=ichingBronze,fill=ichingBronzeFill,line width=0.9pt}
+\ExplSyntaxOn
+\cs_new_protected:Npn \iching_apply_style:n #1
+  {
+    \prop_get:NnNT \l__modeltex_styles_prop {#1} \l_tmpa_tl
+      { \exp_args:NV \tikzset \l_tmpa_tl }
+  }
+\tikzset{modeltex~style/.code={\iching_apply_style:n {#1}}}
+\ExplSyntaxOff
+
+\newif\ifiching@mono
+\iching@monofalse
+\newif\ifiching@showname
+\newif\ifiching@shownum
+\newif\ifiching@showbits
+\newif\ifiching@showlines
+\newif\ifiching@box
+\newif\ifiching@eyes
+
+\pgfkeys{
+  /iching/.is family, /iching,
+  at/.store in=\iching@at,
+  width/.store in=\iching@width,
+  bar height/.store in=\iching@barht,
+  gap/.store in=\iching@gap,
+  label/.store in=\iching@label,
+  order/.store in=\iching@order,
+  radius/.store in=\iching@radius,
+  spacing/.store in=\iching@spacing,
+  dx/.store in=\iching@dx,
+  dy/.store in=\iching@dy,
+  cell/.store in=\iching@cell,
+  step/.store in=\iching@step,
+  rotate/.store in=\iching@rotate,
+  scale/.store in=\iching@scale,
+  show name/.is if=iching@showname,
+  show number/.is if=iching@shownum,
+  show bits/.is if=iching@showbits,
+  show lines/.is if=iching@showlines,
+  box/.is if=iching@box,
+  eyes/.is if=iching@eyes,
+  monochrome/.code={%
+    \iching@monotrue
+    \ModelTeXSetStyle{iching/yang}{fill=black,draw=black}%
+    \ModelTeXSetStyle{iching/yin}{fill=black,draw=black}%
+    \ModelTeXSetStyle{iching/changing}{fill=black,draw=black}%
+    \ModelTeXSetStyle{iching/frame}{draw=black,fill=white,rounded corners=3pt,line width=0.6pt}%
+    \ModelTeXSetStyle{iching/transition}{draw=black,line width=0.9pt}%
+    \ModelTeXSetStyle{iching/coin}{draw=black,fill=white,line width=0.9pt}%
+  },
+}
+
+\newcommand{\iching@defaults}{%
+  \def\iching@at{(0,0)}%
+  \def\iching@width{1.2cm}%
+  \def\iching@barht{1.8mm}%
+  \def\iching@gap{1.6mm}%
+  \def\iching@label{}%
+  \def\iching@order{fuxi}%
+  \def\iching@radius{1.7}%
+  \def\iching@spacing{3.0}%
+  \def\iching@dx{2.5}%
+  \def\iching@dy{3.05}%
+  \def\iching@cell{0.95}%
+  \def\iching@step{0.95}%
+  \def\iching@rotate{0}%
+  \def\iching@scale{1}%
+  \iching@shownamefalse
+  \iching@shownumfalse
+  \iching@showbitsfalse
+  \iching@showlinesfalse
+  \iching@boxfalse
+  \iching@eyestrue
+}
+% \end{modeltexmanualcode}
+%
+% \subsection{Expl3 Tables: Trigrams and Complete King Wen 1--64 Sequence}
+% All trigram mappings and the 64 King Wen hexagrams (bijection with 6-bit
+% bottom-to-top strings, Pinyin names, and English glosses) are stored in
+% \textsf{expl3} property lists so lookup, reverse lookup, transformation, nuclear,
+% inverse, and opposite operators run purely in TeX on both pdfLaTeX and LuaLaTeX.
+% \begin{modeltexmanualcode}
+\ExplSyntaxOn
+\prop_new:N \g_iching_tri_bits_prop
+\prop_new:N \g_iching_bits_tri_prop
+\prop_new:N \g_iching_tri_gloss_prop
+\prop_new:N \g_iching_kw_bits_prop
+\prop_new:N \g_iching_bits_kw_prop
+\prop_new:N \g_iching_kw_name_prop
+\prop_new:N \g_iching_kw_gloss_prop
+
+\cs_new_protected:Npn \iching_reg_tri:nnn #1#2#3
+  {
+    \prop_gput:Nnn \g_iching_tri_bits_prop {#1} {#2}
+    \prop_gput:Nnn \g_iching_bits_tri_prop {#2} {#1}
+    \prop_gput:Nnn \g_iching_tri_gloss_prop {#1} {#3}
+  }
+
+\iching_reg_tri:nnn {qian} {111} {Heaven}
+\iching_reg_tri:nnn {dui}  {110} {Lake}
+\iching_reg_tri:nnn {li}   {101} {Fire}
+\iching_reg_tri:nnn {zhen} {100} {Thunder}
+\iching_reg_tri:nnn {xun}  {011} {Wind}
+\iching_reg_tri:nnn {kan}  {010} {Water}
+\iching_reg_tri:nnn {gen}  {001} {Mountain}
+\iching_reg_tri:nnn {kun}  {000} {Earth}
+
+\cs_new_protected:Npn \iching_reg_kw:nnnn #1#2#3#4
+  {
+    \prop_gput:Nnn \g_iching_kw_bits_prop {#1} {#2}
+    \prop_gput:Nnn \g_iching_bits_kw_prop {#2} {#1}
+    \prop_gput:Nnn \g_iching_kw_name_prop {#1} {#3}
+    \prop_gput:Nnn \g_iching_kw_gloss_prop {#1} {#4}
+  }
+
+\iching_reg_kw:nnnn {1}  {111111} {Qian}      {The~Creative}
+\iching_reg_kw:nnnn {2}  {000000} {Kun}       {The~Receptive}
+\iching_reg_kw:nnnn {3}  {100010} {Zhun}      {Difficulty~at~the~Beginning}
+\iching_reg_kw:nnnn {4}  {010001} {Meng}      {Youthful~Folly}
+\iching_reg_kw:nnnn {5}  {111010} {Xu}        {Waiting}
+\iching_reg_kw:nnnn {6}  {010111} {Song}      {Conflict}
+\iching_reg_kw:nnnn {7}  {010000} {Shi}       {The~Army}
+\iching_reg_kw:nnnn {8}  {000010} {Bi}        {Holding~Together}
+\iching_reg_kw:nnnn {9}  {111011} {Xiao~Chu}  {Small~Taming}
+\iching_reg_kw:nnnn {10} {110111} {Lu}        {Treading}
+\iching_reg_kw:nnnn {11} {111000} {Tai}       {Peace}
+\iching_reg_kw:nnnn {12} {000111} {Pi}        {Standstill}
+\iching_reg_kw:nnnn {13} {101111} {Tong~Ren}  {Fellowship}
+\iching_reg_kw:nnnn {14} {111101} {Da~You}    {Great~Possession}
+\iching_reg_kw:nnnn {15} {001000} {Qian}      {Modesty}
+\iching_reg_kw:nnnn {16} {000100} {Yu}        {Enthusiasm}
+\iching_reg_kw:nnnn {17} {100110} {Sui}       {Following}
+\iching_reg_kw:nnnn {18} {011001} {Gu}        {Work~on~the~Decayed}
+\iching_reg_kw:nnnn {19} {110000} {Lin}       {Approach}
+\iching_reg_kw:nnnn {20} {000011} {Guan}      {Contemplation}
+\iching_reg_kw:nnnn {21} {100101} {Shi~He}    {Biting~Through}
+\iching_reg_kw:nnnn {22} {101001} {Bi}        {Grace}
+\iching_reg_kw:nnnn {23} {000001} {Bo}        {Splitting~Apart}
+\iching_reg_kw:nnnn {24} {100000} {Fu}        {Return}
+\iching_reg_kw:nnnn {25} {100111} {Wu~Wang}   {Innocence}
+\iching_reg_kw:nnnn {26} {111001} {Da~Chu}    {Great~Taming}
+\iching_reg_kw:nnnn {27} {100001} {Yi}        {Nourishment}
+\iching_reg_kw:nnnn {28} {011110} {Da~Guo}    {Great~Preponderance}
+\iching_reg_kw:nnnn {29} {010010} {Kan}       {The~Abysmal}
+\iching_reg_kw:nnnn {30} {101101} {Li}        {The~Clinging}
+\iching_reg_kw:nnnn {31} {001110} {Xian}      {Influence}
+\iching_reg_kw:nnnn {32} {011100} {Heng}      {Duration}
+\iching_reg_kw:nnnn {33} {001111} {Dun}       {Retreat}
+\iching_reg_kw:nnnn {34} {111100} {Da~Zhuang} {Great~Power}
+\iching_reg_kw:nnnn {35} {000101} {Jin}       {Progress}
+\iching_reg_kw:nnnn {36} {101000} {Ming~Yi}   {Darkening~of~the~Light}
+\iching_reg_kw:nnnn {37} {101011} {Jia~Ren}   {The~Family}
+\iching_reg_kw:nnnn {38} {110101} {Kui}       {Opposition}
+\iching_reg_kw:nnnn {39} {001010} {Jian}      {Obstruction}
+\iching_reg_kw:nnnn {40} {010100} {Jie}       {Deliverance}
+\iching_reg_kw:nnnn {41} {110001} {Sun}       {Decrease}
+\iching_reg_kw:nnnn {42} {100011} {Yi}        {Increase}
+\iching_reg_kw:nnnn {43} {111110} {Guai}      {Breakthrough}
+\iching_reg_kw:nnnn {44} {011111} {Gou}       {Coming~to~Meet}
+\iching_reg_kw:nnnn {45} {000110} {Cui}       {Gathering~Together}
+\iching_reg_kw:nnnn {46} {011000} {Sheng}     {Pushing~Upward}
+\iching_reg_kw:nnnn {47} {010110} {Kun}       {Oppression}
+\iching_reg_kw:nnnn {48} {011010} {Jing}      {The~Well}
+\iching_reg_kw:nnnn {49} {101110} {Ge}        {Revolution}
+\iching_reg_kw:nnnn {50} {011101} {Ding}      {The~Cauldron}
+\iching_reg_kw:nnnn {51} {100100} {Zhen}      {The~Arousing}
+\iching_reg_kw:nnnn {52} {001001} {Gen}       {Keeping~Still}
+\iching_reg_kw:nnnn {53} {001011} {Jian}      {Development}
+\iching_reg_kw:nnnn {54} {110100} {Gui~Mei}   {The~Marrying~Maiden}
+\iching_reg_kw:nnnn {55} {101100} {Feng}      {Abundance}
+\iching_reg_kw:nnnn {56} {001101} {Lu}        {The~Wanderer}
+\iching_reg_kw:nnnn {57} {011011} {Xun}       {The~Gentle}
+\iching_reg_kw:nnnn {58} {110110} {Dui}       {The~Joyous}
+\iching_reg_kw:nnnn {59} {010011} {Huan}      {Dispersion}
+\iching_reg_kw:nnnn {60} {110010} {Jie}       {Limitation}
+\iching_reg_kw:nnnn {61} {110011} {Zhong~Fu}  {Inner~Truth}
+\iching_reg_kw:nnnn {62} {001100} {Xiao~Guo}  {Small~Preponderance}
+\iching_reg_kw:nnnn {63} {101010} {Ji~Ji}     {After~Completion}
+\iching_reg_kw:nnnn {64} {010101} {Wei~Ji}    {Before~Completion}
+
+\tl_new:N \l_iching_spec_tl
+\tl_new:N \l_iching_lines_tl
+\tl_new:N \l_iching_bits_tl
+\tl_new:N \l_iching_trans_bits_tl
+\tl_new:N \l_iching_kw_tl
+\tl_new:N \l_iching_name_tl
+\tl_new:N \l_iching_gloss_tl
+\tl_new:N \l_iching_tri_name_tl
+\tl_new:N \l_iching_tri_bits_tl
+\bool_new:N \l_iching_has_change_bool
+\seq_new:N \l_iching_pair_seq
+
+\cs_new_protected:Npn \iching_resolve_trigram:n #1
+  {
+    \tl_set:Nx \l_iching_spec_tl {#1}
+    \tl_trim_spaces:N \l_iching_spec_tl
+    \tl_set:Nx \l_iching_spec_tl { \exp_args:NV \str_lowercase:n \l_iching_spec_tl }
+    \prop_get:NVNTF \g_iching_tri_bits_prop \l_iching_spec_tl \l_iching_tri_bits_tl
+      {
+        \tl_set_eq:NN \l_iching_tri_name_tl \l_iching_spec_tl
+      }
+      {
+        \tl_set_eq:NN \l_iching_tri_bits_tl \l_iching_spec_tl
+        \prop_get:NVNTF \g_iching_bits_tri_prop \l_iching_tri_bits_tl \l_iching_tri_name_tl
+          { } { \tl_set:Nn \l_iching_tri_name_tl {?} }
+      }
+  }
+
+\cs_new_protected:Npn \iching_resolve_hex:n #1
+  {
+    \tl_set:Nx \l_iching_spec_tl {#1}
+    \tl_trim_spaces:N \l_iching_spec_tl
+    \tl_clear:N \l_iching_lines_tl
+    \tl_clear:N \l_iching_bits_tl
+    \tl_clear:N \l_iching_trans_bits_tl
+    \bool_set_false:N \l_iching_has_change_bool
+    % Case 1: trigram pair lower/upper
+    \tl_if_in:NnTF \l_iching_spec_tl {/}
+      {
+        \seq_set_split:NnV \l_iching_pair_seq {/} \l_iching_spec_tl
+        \exp_args:Ne \iching_resolve_trigram:n { \seq_item:Nn \l_iching_pair_seq {1} }
+        \tl_set_eq:NN \l_iching_bits_tl \l_iching_tri_bits_tl
+        \exp_args:Ne \iching_resolve_trigram:n { \seq_item:Nn \l_iching_pair_seq {2} }
+        \tl_put_right:NV \l_iching_bits_tl \l_iching_tri_bits_tl
+        \tl_set_eq:NN \l_iching_lines_tl \l_iching_bits_tl
+      }
+      {
+        % Case 2: King Wen number 1..64
+        \prop_get:NVNTF \g_iching_kw_bits_prop \l_iching_spec_tl \l_iching_bits_tl
+          {
+            \tl_set_eq:NN \l_iching_lines_tl \l_iching_bits_tl
+          }
+          {
+            % Case 3: 6-character string (0/1 or 6/7/8/9)
+            \tl_set_eq:NN \l_iching_lines_tl \l_iching_spec_tl
+            \tl_remove_all:Nn \l_iching_lines_tl {,}
+          }
+      }
+    % Normalize lines -> primary bits & transformed bits
+    \tl_clear:N \l_iching_bits_tl
+    \tl_clear:N \l_iching_trans_bits_tl
+    \int_step_inline:nn {6}
+      {
+        \tl_set:Nx \l_tmpa_tl { \tl_item:Nn \l_iching_lines_tl {##1} }
+        \str_case:VnF \l_tmpa_tl
+          {
+            {6} { \tl_put_right:Nn \l_iching_bits_tl {0} \tl_put_right:Nn \l_iching_trans_bits_tl {1} \bool_set_true:N \l_iching_has_change_bool }
+            {7} { \tl_put_right:Nn \l_iching_bits_tl {1} \tl_put_right:Nn \l_iching_trans_bits_tl {1} }
+            {8} { \tl_put_right:Nn \l_iching_bits_tl {0} \tl_put_right:Nn \l_iching_trans_bits_tl {0} }
+            {9} { \tl_put_right:Nn \l_iching_bits_tl {1} \tl_put_right:Nn \l_iching_trans_bits_tl {0} \bool_set_true:N \l_iching_has_change_bool }
+            {1} { \tl_put_right:Nn \l_iching_bits_tl {1} \tl_put_right:Nn \l_iching_trans_bits_tl {1} }
+            {0} { \tl_put_right:Nn \l_iching_bits_tl {0} \tl_put_right:Nn \l_iching_trans_bits_tl {0} }
+          }
+          { \tl_put_right:Nn \l_iching_bits_tl {1} \tl_put_right:Nn \l_iching_trans_bits_tl {1} }
+      }
+    \prop_get:NVNTF \g_iching_bits_kw_prop \l_iching_bits_tl \l_iching_kw_tl
+      {
+        \prop_get:NVN \g_iching_kw_name_prop \l_iching_kw_tl \l_iching_name_tl
+        \prop_get:NVN \g_iching_kw_gloss_prop \l_iching_kw_tl \l_iching_gloss_tl
+      }
+      {
+        \tl_set:Nn \l_iching_kw_tl {?}
+        \tl_set:Nn \l_iching_name_tl {Unknown}
+        \tl_set:Nn \l_iching_gloss_tl {}
+      }
+  }
+
+\cs_new_protected:Npn \iching_line_code:nN #1#2
+  {
+    \tl_set:Nx #2 { \tl_item:Nn \l_iching_lines_tl {#1} }
+  }
+
+\cs_new_protected:Npn \iching_tri_bit:nN #1#2
+  {
+    \tl_set:Nx #2 { \tl_item:Nn \l_iching_tri_bits_tl {#1} }
+  }
+
+\cs_new_protected:Npn \iching_compute_nuclear:N #1
+  {
+    \tl_set:Nx #1
+      {
+        \tl_item:Nn \l_iching_bits_tl {2}
+        \tl_item:Nn \l_iching_bits_tl {3}
+        \tl_item:Nn \l_iching_bits_tl {4}
+        \tl_item:Nn \l_iching_bits_tl {3}
+        \tl_item:Nn \l_iching_bits_tl {4}
+        \tl_item:Nn \l_iching_bits_tl {5}
+      }
+  }
+
+\cs_new_protected:Npn \iching_compute_inverse:N #1
+  {
+    \tl_set:Nx #1
+      {
+        \tl_item:Nn \l_iching_bits_tl {6}
+        \tl_item:Nn \l_iching_bits_tl {5}
+        \tl_item:Nn \l_iching_bits_tl {4}
+        \tl_item:Nn \l_iching_bits_tl {3}
+        \tl_item:Nn \l_iching_bits_tl {2}
+        \tl_item:Nn \l_iching_bits_tl {1}
+      }
+  }
+
+\cs_new_protected:Npn \iching_compute_opposite:N #1
+  {
+    \tl_clear:N #1
+    \int_step_inline:nn {6}
+      {
+        \str_if_eq:eeTF { \tl_item:Nn \l_iching_bits_tl {##1} } {1}
+          { \tl_put_right:Nn #1 {0} }
+          { \tl_put_right:Nn #1 {1} }
+      }
+  }
+
+\cs_new:Npn \IChingGetKW { \tl_use:N \l_iching_kw_tl }
+\cs_new:Npn \IChingGetName { \tl_use:N \l_iching_name_tl }
+\cs_new:Npn \IChingGetBits { \tl_use:N \l_iching_bits_tl }
+\cs_new:Npn \IChingGetTransBits { \tl_use:N \l_iching_trans_bits_tl }
+\cs_new:Npn \IChingGetTriName { \tl_use:N \l_iching_tri_name_tl }
+\cs_new:Npn \IChingGetTriBits { \tl_use:N \l_iching_tri_bits_tl }
+\cs_new:Npn \IChingGetTriGloss #1 { \prop_item:Nn \g_iching_tri_gloss_prop {#1} }
+\cs_new:Npn \IChingIfHasChangeTF #1#2 { \bool_if:NTF \l_iching_has_change_bool {#1} {#2} }
+\cs_new:Npn \IChingLookupKW #1 { \prop_item:Nn \g_iching_bits_kw_prop {#1} }
+\cs_new:Npn \IChingLookupTri #1 { \prop_item:Nn \g_iching_bits_tri_prop {#1} }
+\ExplSyntaxOff
+% \end{modeltexmanualcode}
+%
+% \subsection{Core Bar Renderer, Trigrams, Hexagrams, and Diagram Environment}
+% \verb|\iching@drawbar| draws a single line centered at \texttt{(0,y)} with
+% width \verb|\iching@width| and thickness \verb|\iching@barht|, automatically
+% styling changing lines (\texttt{6} with $\times$, \texttt{9} with $\circ$).
+% \verb|ichingdiagram| wraps \texttt{modeltexcollect} so all shapes, semantic ports,
+% and edges participate in the six-phase OMG DD 1.1 pipeline.
+% \begin{modeltexmanualcode}
+\newcommand{\iching@drawbar}[2]{% #1 = y (dim/num in pt/cm), #2 = line code (0,1,6,7,8,9)
+  \pgfmathsetlengthmacro{\iching@hw}{0.5*\iching@width}%
+  \pgfmathsetlengthmacro{\iching@hh}{0.5*\iching@barht}%
+  \pgfmathsetlengthmacro{\iching@hg}{0.11*\iching@width}%
+  \ifnum#2=1\relax
+    \path[modeltex style=iching/yang] (-\iching@hw,#1-\iching@hh) rectangle (\iching@hw,#1+\iching@hh);
+  \else\ifnum#2=7\relax
+    \path[modeltex style=iching/yang] (-\iching@hw,#1-\iching@hh) rectangle (\iching@hw,#1+\iching@hh);
+  \else\ifnum#2=9\relax
+    \path[modeltex style=iching/changing] (-\iching@hw,#1-\iching@hh) rectangle (\iching@hw,#1+\iching@hh);
+    \fill[white] (0,#1) circle [radius=\dimexpr\iching@hh+0.6pt\relax];
+    \draw[modeltex style=iching/changing,fill=white,line width=0.8pt] (0,#1) circle [radius=\dimexpr\iching@hh+0.3pt\relax];
+  \else\ifnum#2=6\relax
+    \path[modeltex style=iching/changing] (-\iching@hw,#1-\iching@hh) rectangle (-\iching@hg,#1+\iching@hh);
+    \path[modeltex style=iching/changing] (\iching@hg,#1-\iching@hh) rectangle (\iching@hw,#1+\iching@hh);
+    \draw[modeltex style=iching/changing,line width=0.85pt]
+      (-\iching@hh-0.4pt,#1-\iching@hh-0.4pt) -- (\iching@hh+0.4pt,#1+\iching@hh+0.4pt)
+      (-\iching@hh-0.4pt,#1+\iching@hh+0.4pt) -- (\iching@hh+0.4pt,#1-\iching@hh-0.4pt);
+  \else
+    \path[modeltex style=iching/yin] (-\iching@hw,#1-\iching@hh) rectangle (-\iching@hg,#1+\iching@hh);
+    \path[modeltex style=iching/yin] (\iching@hg,#1-\iching@hh) rectangle (\iching@hw,#1+\iching@hh);
+  \fi\fi\fi\fi
+}
+
+\NewDocumentEnvironment{ichingdiagram}{O{}}{%
+  \begin{tikzpicture}[>=Stealth,line cap=round,line join=round]%
+  \def\iching@scale{1}%
+  \pgfqkeys{/iching}{#1}%
+  \begin{scope}[scale=\iching@scale]%
+  \begin{modeltexcollect}%
+}{%
+  \end{modeltexcollect}%
+  \end{scope}%
+  \end{tikzpicture}%
+}
+
+\NewDocumentCommand\IChingTrigram{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingTrigram[#1]{#2}{#3}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \csname iching_resolve_trigram:n\endcsname{#3}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \pgfmathsetlengthmacro{\iching@pitch}{\iching@barht+\iching@gap}%
+      \pgfmathsetlengthmacro{\iching@totht}{3*\iching@barht+2*\iching@gap}%
+      \ifiching@box
+        \path[modeltex style=iching/frame]
+          (-0.5*\iching@width-3mm,-0.5*\iching@totht-3mm) rectangle
+          (0.5*\iching@width+3mm,0.5*\iching@totht+3mm);
+      \fi
+      \foreach \k in {1,2,3} {%
+        \pgfmathsetlengthmacro{\iching@cy}{(\k-2)*\iching@pitch}%
+        \csname iching_tri_bit:nN\endcsname{\k}\iching@curbit
+        \iching@drawbar{\iching@cy}{\iching@curbit}%
+        \coordinate (#2-line\k) at (0,\iching@cy);
+      }%
+      \node[inner sep=0pt,minimum width=\iching@width,minimum height=\iching@totht] (#2) at (0,0) {};
+      \ifiching@showname
+        \node[anchor=north,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+          at (0,-0.5*\iching@totht-1.5mm) {\IChingGetTriName};
+      \fi
+      \ifiching@showbits
+        \node[anchor=north,font=\ttfamily\tiny,text=\ifiching@mono black\else ichingMuted\fi]
+          at (0,-0.5*\iching@totht-\ifiching@showname 5.2mm\else 1.5mm\fi) {\IChingGetTriBits};
+      \fi
+      \ifx\iching@label\@empty\else
+        \node[anchor=south,font=\sffamily\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+          at (0,0.5*\iching@totht+1.5mm) {\iching@label};
+      \fi
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingHexagram{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingHexagram[#1]{#2}{#3}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \csname iching_resolve_hex:n\endcsname{#3}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \pgfmathsetlengthmacro{\iching@pitch}{\iching@barht+\iching@gap}%
+      \pgfmathsetlengthmacro{\iching@totht}{6*\iching@barht+5*\iching@gap}%
+      \ifiching@box
+        \path[modeltex style=iching/frame]
+          (-0.5*\iching@width-3.5mm,-0.5*\iching@totht-3.5mm) rectangle
+          (0.5*\iching@width+3.5mm,0.5*\iching@totht+3.5mm);
+      \fi
+      \foreach \k in {1,2,3,4,5,6} {%
+        \pgfmathsetlengthmacro{\iching@cy}{(\k-3.5)*\iching@pitch}%
+        \csname iching_line_code:nN\endcsname{\k}\iching@curline
+        \iching@drawbar{\iching@cy}{\iching@curline}%
+        \coordinate (#2-line\k) at (0,\iching@cy);
+        \coordinate (#2-line\k-w) at (-0.5*\iching@width,\iching@cy);
+        \coordinate (#2-line\k-e) at (0.5*\iching@width,\iching@cy);
+        \ifiching@showlines
+          \ifiching@mono
+            \def\iching@lcol{black}%
+          \else
+            \ifnum\iching@curline=6\relax
+              \def\iching@lcol{ichingCinnabar}%
+            \else\ifnum\iching@curline=9\relax
+              \def\iching@lcol{ichingCinnabar}%
+            \else
+              \def\iching@lcol{ichingMuted}%
+            \fi\fi
+          \fi
+          \node[anchor=west,font=\ttfamily\tiny,text=\iching@lcol]
+            at (0.5*\iching@width+1mm,\iching@cy) {\iching@curline};
+        \fi
+      }%
+      \coordinate (#2-lower) at (0,-1.5*\iching@pitch);
+      \coordinate (#2-upper) at (0,1.5*\iching@pitch);
+      \node[inner sep=0pt,minimum width=\iching@width,minimum height=\iching@totht] (#2) at (0,0) {};
+      \ifiching@shownum
+        \node[anchor=south,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingCinnabar\fi]
+          at (0,0.5*\iching@totht+1.6mm) {\#\IChingGetKW};
+      \fi
+      \ifiching@showname
+        \node[anchor=north,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+          at (0,-0.5*\iching@totht-1.6mm) {\IChingGetName};
+      \fi
+      \ifiching@showbits
+        \node[anchor=north,font=\ttfamily\tiny,text=\ifiching@mono black\else ichingMuted\fi]
+          at (0,-0.5*\iching@totht-\ifiching@showname 5.4mm\else 1.6mm\fi) {\IChingGetBits};
+      \fi
+      \ifx\iching@label\@empty\else
+        \node[anchor=south,font=\sffamily\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+          at (0,0.5*\iching@totht+\ifiching@shownum 5.4mm\else 1.6mm\fi) {\iching@label};
+      \fi
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingTransition{O{} m m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageConnection{#2,#3}{\IChingTransition[#1]{#2}{#3}{#4}}}
+    {%
+      \draw[modeltex style=iching/transition,-{Stealth[length=2.2mm,width=1.6mm]},#1]
+        (#2) -- node[above,font=\sffamily\scriptsize,text=\ifiching@mono black\else ichingMuted\fi] {#4} (#3);
+    }%
+}
+% \end{modeltexmanualcode}
+%
+% \subsection{Casting Transformation, Relations Quartet, Taiji, and Bagua}
+% \verb|\IChingCast| renders a primary hexagram and, when changing lines exist,
+% its transformed hexagram linked by a transition arrow. \verb|\IChingRelations|
+% renders the Primary, Nuclear, Inverse, and Opposite quartet. \verb|\IChingTaiji|
+% and \verb|\IChingBagua| draw the Yin-Yang symbol and circular Bagua octagons.
+% \begin{modeltexmanualcode}
+\NewDocumentCommand\IChingCast{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingCast[#1]{#2}{#3}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \csname iching_resolve_hex:n\endcsname{#3}%
+      \edef\iching@tbits{\IChingGetTransBits}%
+      \edef\iching@haschg{\IChingIfHasChangeTF{1}{0}}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \ifnum\iching@haschg=1\relax
+        \IChingHexagram[at={(-\iching@spacing/2,0)},show number,show name,show lines,box,label={Ben Gua}]{#2-ben}{#3}%
+        \IChingHexagram[at={(\iching@spacing/2,0)},show number,show name,box,label={Zhi Gua}]{#2-zhi}{\iching@tbits}%
+        \draw[modeltex style=iching/transition,-{Stealth[length=2.4mm,width=1.8mm]}]
+          ([xshift=5.5mm]#2-ben.east) -- node[above,font=\sffamily\tiny,text=\ifiching@mono black\else ichingCinnabar\fi] {changes} ([xshift=-4.5mm]#2-zhi.west);
+        \node[inner sep=0pt,fit=(#2-ben)(#2-zhi)] (#2) {};
+      \else
+        \IChingHexagram[at={(0,0)},show number,show name,show lines,box,label={Static}]{#2-ben}{#3}%
+        \node[inner sep=0pt,fit=(#2-ben)] (#2) {};
+      \fi
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingRelations{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingRelations[#1]{#2}{#3}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \csname iching_resolve_hex:n\endcsname{#3}%
+      \csname iching_compute_nuclear:N\endcsname\iching@nuc
+      \csname iching_compute_inverse:N\endcsname\iching@inv
+      \csname iching_compute_opposite:N\endcsname\iching@opp
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \IChingHexagram[at={(0,0)},width=1.0cm,bar height=1.5mm,gap=1.3mm,show number,show name,box,label={Primary}]{#2-pri}{#3}%
+      \IChingHexagram[at={(0,\iching@dy)},width=0.9cm,bar height=1.3mm,gap=1.1mm,show number,show name,label={Nuclear}]{#2-nuc}{\iching@nuc}%
+      \IChingHexagram[at={(-\iching@dx,-\iching@dy*0.48)},width=0.9cm,bar height=1.3mm,gap=1.1mm,show number,show name,label={Inverse}]{#2-inv}{\iching@inv}%
+      \IChingHexagram[at={(\iching@dx,-\iching@dy*0.48)},width=0.9cm,bar height=1.3mm,gap=1.1mm,show number,show name,label={Opposite}]{#2-opp}{\iching@opp}%
+      \draw[modeltex style=iching/transition,dashed,-{Stealth[length=1.9mm]}]
+        ([yshift=9mm]#2-pri.north) -- ([yshift=-6.5mm]#2-nuc.south);
+      \draw[modeltex style=iching/transition,-{Stealth[length=1.9mm]}]
+        ([xshift=-4mm,yshift=-3mm]#2-pri.south west) -- ([xshift=3mm,yshift=4mm]#2-inv.north east);
+      \draw[modeltex style=iching/transition,-{Stealth[length=1.9mm]}]
+        ([xshift=4mm,yshift=-3mm]#2-pri.south east) -- ([xshift=-3mm,yshift=4mm]#2-opp.north west);
+      \node[inner sep=0pt,fit=(#2-pri)(#2-nuc)(#2-inv)(#2-opp)] (#2) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingTaiji{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingTaiji[#1]{#2}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \def\iching@radius{0.65}%
+      \pgfqkeys{/iching}{#1}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \begin{scope}[rotate=\iching@rotate]
+        \pgfmathsetmacro{\iching@r}{\iching@radius}%
+        \pgfmathsetmacro{\iching@hr}{0.5*\iching@r}%
+        \pgfmathsetmacro{\iching@er}{0.14*\iching@r}%
+        \fill[white] (0,0) circle [radius=\iching@r];
+        \fill[\ifiching@mono black\else ichingInk\fi]
+          (0,\iching@r) arc[start angle=90,end angle=270,radius=\iching@r]
+          arc[start angle=-90,end angle=90,radius=\iching@hr]
+          arc[start angle=270,end angle=90,radius=\iching@hr] -- cycle;
+        \ifiching@eyes
+          \fill[\ifiching@mono black\else ichingInk\fi] (0,\iching@hr) circle [radius=\iching@er];
+          \fill[white] (0,-\iching@hr) circle [radius=\iching@er];
+        \fi
+        \draw[\ifiching@mono black\else ichingInk\fi,line width=0.8pt] (0,0) circle [radius=\iching@r];
+      \end{scope}
+      \node[circle,inner sep=0pt,minimum size=2*\iching@radius cm] (#2) at (0,0) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingBagua{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingBagua[#1]{#2}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \pgfmathsetmacro{\iching@r}{\iching@radius}%
+      \pgfmathsetmacro{\iching@rin}{0.55*\iching@r}%
+      \pgfmathsetmacro{\iching@rmid}{0.86*\iching@r}%
+      \pgfmathsetmacro{\iching@rlbl}{1.18*\iching@r}%
+      \pgfmathsetmacro{\iching@roct}{1.34*\iching@r}%
+      % Outer octagon frame
+      \draw[\ifiching@mono black\else ichingBorder\fi,line width=0.8pt,fill=\ifiching@mono white\else ichingSoft\fi]
+        (22.5:\iching@roct) \foreach \a in {67.5,112.5,157.5,202.5,247.5,292.5,337.5} { -- (\a:\iching@roct) } -- cycle;
+      \IChingTaiji[at={(0,0)},radius=\iching@rin]{#2-taiji}%
+      % Eight radial trigrams (top = South in traditional Chinese Bagua orientation)
+      \def\iching@fuxi{fuxi}%
+      \ifx\iching@order\iching@fuxi
+        \def\iching@bagualist{90/qian,45/xun,0/kan,315/gen,270/kun,225/zhen,180/li,135/dui}%
+        \def\iching@bgtitle{Fu Xi (Earlier Heaven)}%
+      \else
+        \def\iching@bagualist{90/li,45/kun,0/dui,315/qian,270/kan,225/gen,180/zhen,135/xun}%
+        \def\iching@bgtitle{King Wen (Later Heaven)}%
+      \fi
+      \foreach \ang/\tname in \iching@bagualist {%
+        \begin{scope}[shift={(\ang:\iching@rmid)},rotate=\ang-90]
+          \IChingTrigram[at={(0,0)},width=0.62cm,bar height=1.1mm,gap=0.95mm]{#2-\tname}{\tname}%
+        \end{scope}
+        \node[font=\sffamily\bfseries\tiny,text=\ifiching@mono black\else ichingInk\fi]
+          at (\ang:\iching@rlbl) {\tname};
+      }%
+      \node[anchor=north,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingCinnabar\fi]
+        at (0,-\iching@roct-0.12) {\iching@bgtitle};
+      \node[circle,inner sep=0pt,minimum size=2*\iching@roct cm] (#2) at (0,0) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+% \end{modeltexmanualcode}
+%
+% \subsection{Shao Yong $8\times 8$ Square, Lo Shu, He Tu, and GNFA Casting}
+% \verb|\IChingShaoYong| iterates over Fu Xi binary trigrams (000--111) to draw all
+% 64 hexagrams in a compact $8\times 8$ grid with King Wen numbers.
+% \verb|\IChingLoShu| and \verb|\IChingHeTu| render classical dot patterns.
+% \verb|\IChingCoins| and \verb|\IChingProbChart| visualize three-coin and
+% yarrow-stalk probability distributions.
+% \begin{modeltexmanualcode}
+\NewDocumentCommand\IChingShaoYong{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingShaoYong[#1]{#2}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \def\iching@cell{0.92}%
+      \pgfqkeys{/iching}{#1}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \pgfmathsetmacro{\iching@c}{\iching@cell}%
+      \foreach \col/\ubits/\uname in {0/111/qian,1/110/dui,2/101/li,3/100/zhen,4/011/xun,5/010/kan,6/001/gen,7/000/kun} {%
+        \pgfmathsetmacro{\iching@x}{(\col-3.5)*\iching@c}%
+        \node[font=\sffamily\bfseries\tiny,text=\ifiching@mono black\else ichingCinnabar\fi]
+          at (\iching@x,4.2*\iching@c) {\uname};
+        \foreach \row/\lbits/\lname in {0/111/qian,1/110/dui,2/101/li,3/100/zhen,4/011/xun,5/010/kan,6/001/gen,7/000/kun} {%
+          \pgfmathsetmacro{\iching@y}{(3.5-\row)*\iching@c}%
+          \ifnum\col=0\relax
+            \node[anchor=east,font=\sffamily\bfseries\tiny,text=\ifiching@mono black\else ichingInk\fi]
+              at (-4.1*\iching@c,\iching@y) {\lname};
+          \fi
+          \draw[\ifiching@mono black!35\else ichingBorder\fi,line width=0.35pt]
+            (\iching@x-0.5*\iching@c,\iching@y-0.5*\iching@c) rectangle (\iching@x+0.5*\iching@c,\iching@y+0.5*\iching@c);
+          \edef\iching@hbits{\lbits\ubits}%
+          \IChingHexagram[at={(\iching@x,\iching@y-0.06*\iching@c)},width=0.52cm,bar height=0.65mm,gap=0.55mm]{#2-\row-\col}{\iching@hbits}%
+          \node[anchor=north,font=\sffamily\tiny,scale=0.65,text=\ifiching@mono black\else ichingMuted\fi]
+            at (\iching@x,\iching@y+0.49*\iching@c) {\IChingLookupKW{\iching@hbits}};
+        }%
+      }%
+      \node[anchor=north,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+        at (0,-4.2*\iching@c) {Shao Yong $8\times 8$ Square (Fu Xi Binary Order)};
+      \node[inner sep=0pt,minimum width=8*\iching@c cm,minimum height=8*\iching@c cm] (#2) at (0,0) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\newcommand{\iching@dotcluster}[3]{% #1=(x,y), #2=count (1..10), #3=yang(1)/yin(0)
+  \begin{scope}[shift={#1}]
+    \def\iching@dfill{\ifnum#3=1 white\else \ifiching@mono black\else ichingInk\fi\fi}%
+    \def\iching@dstroke{\ifiching@mono black\else ichingInk\fi}%
+    \ifcase#2
+    \or % 1
+      \filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (0,0) circle (2.1pt);
+    \or % 2
+      \draw[\iching@dstroke,line width=0.5pt] (-0.11,0) -- (0.11,0);
+      \foreach \dx in {-0.11,0.11} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,0) circle (2.1pt);}
+    \or % 3
+      \draw[\iching@dstroke,line width=0.5pt] (0,-0.16) -- (0,0.16);
+      \foreach \dy in {-0.16,0,0.16} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (0,\dy) circle (2.1pt);}
+    \or % 4
+      \draw[\iching@dstroke,line width=0.5pt] (-0.12,-0.12) rectangle (0.12,0.12);
+      \foreach \dx/\dy in {-0.12/-0.12,0.12/-0.12,-0.12/0.12,0.12/0.12} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,\dy) circle (2.0pt);}
+    \or % 5
+      \draw[\iching@dstroke,line width=0.5pt] (-0.15,0) -- (0.15,0) (0,-0.15) -- (0,0.15);
+      \foreach \dx/\dy in {0/0,-0.15/0,0.15/0,0/-0.15,0/0.15} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,\dy) circle (1.9pt);}
+    \or % 6
+      \draw[\iching@dstroke,line width=0.5pt] (-0.16,-0.1) -- (0.16,-0.1) (-0.16,0.1) -- (0.16,0.1);
+      \foreach \dx in {-0.16,0,0.16} {\foreach \dy in {-0.1,0.1} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,\dy) circle (1.9pt);}}
+    \or % 7
+      \draw[\iching@dstroke,line width=0.5pt] (-0.21,0.09) -- (0.21,0.09) (-0.14,-0.09) -- (0.14,-0.09);
+      \foreach \dx in {-0.21,-0.07,0.07,0.21} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,0.09) circle (1.8pt);}
+      \foreach \dx in {-0.14,0,0.14} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,-0.09) circle (1.8pt);}
+    \or % 8
+      \draw[\iching@dstroke,line width=0.5pt] (-0.21,0.09) -- (0.21,0.09) (-0.21,-0.09) -- (0.21,-0.09);
+      \foreach \dx in {-0.21,-0.07,0.07,0.21} {\foreach \dy in {-0.09,0.09} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,\dy) circle (1.8pt);}}
+    \or % 9
+      \draw[\iching@dstroke,line width=0.5pt] (-0.22,0.1) -- (0.22,0.1) (-0.17,-0.1) -- (0.17,-0.1);
+      \foreach \dx in {-0.22,-0.11,0,0.11,0.22} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,0.1) circle (1.7pt);}
+      \foreach \dx in {-0.17,-0.057,0.057,0.17} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,-0.1) circle (1.7pt);}
+    \or % 10
+      \draw[\iching@dstroke,line width=0.5pt] (-0.22,0.1) -- (0.22,0.1) (-0.22,-0.1) -- (0.22,-0.1);
+      \foreach \dx in {-0.22,-0.11,0,0.11,0.22} {\foreach \dy in {-0.1,0.1} {\filldraw[fill=\iching@dfill,draw=\iching@dstroke,line width=0.6pt] (\dx,\dy) circle (1.7pt);}}
+    \fi
+  \end{scope}
+}
+
+\NewDocumentCommand\IChingLoShu{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingLoShu[#1]{#2}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \def\iching@cell{0.92}%
+      \pgfqkeys{/iching}{#1}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \pgfmathsetmacro{\iching@c}{\iching@cell}%
+      \foreach \cx/\cy/\val/\parity in {-1/1/4/0, 0/1/9/1, 1/1/2/0, -1/0/3/1, 0/0/5/1, 1/0/7/1, -1/-1/8/0, 0/-1/1/1, 1/-1/6/0} {%
+        \draw[\ifiching@mono black!50\else ichingBorder\fi,fill=\ifiching@mono white\else ichingSoft\fi,line width=0.5pt]
+          (\cx*\iching@c-0.5*\iching@c,\cy*\iching@c-0.5*\iching@c) rectangle (\cx*\iching@c+0.5*\iching@c,\cy*\iching@c+0.5*\iching@c);
+        \iching@dotcluster{(\cx*\iching@c,\cy*\iching@c+0.05*\iching@c)}{\val}{\parity}%
+        \node[anchor=south east,font=\sffamily\tiny,text=\ifiching@mono black\else ichingMuted\fi]
+          at (\cx*\iching@c+0.47*\iching@c,\cy*\iching@c-0.48*\iching@c) {\val};
+      }%
+      \node[anchor=north,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+        at (0,-1.65*\iching@c) {Lo Shu (Magic Square, $\Sigma=15$)};
+      \node[inner sep=0pt,minimum width=3*\iching@c cm,minimum height=3*\iching@c cm] (#2) at (0,0) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingHeTu{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingHeTu[#1]{#2}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \def\iching@step{0.85}%
+      \pgfqkeys{/iching}{#1}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \pgfmathsetmacro{\iching@s}{\iching@step}%
+      % Center (5 & 10), South/Top (2 & 7), North/Bottom (1 & 6), East/Left (3 & 8), West/Right (4 & 9)
+      \iching@dotcluster{(0,0.22*\iching@s)}{5}{1}%
+      \iching@dotcluster{(0,-0.25*\iching@s)}{10}{0}%
+      \iching@dotcluster{(0,0.95*\iching@s)}{2}{0}%
+      \iching@dotcluster{(0,1.45*\iching@s)}{7}{1}%
+      \iching@dotcluster{(0,-0.95*\iching@s)}{1}{1}%
+      \iching@dotcluster{(0,-1.45*\iching@s)}{6}{0}%
+      \iching@dotcluster{(-0.95*\iching@s,0)}{3}{1}%
+      \iching@dotcluster{(-1.55*\iching@s,0)}{8}{0}%
+      \iching@dotcluster{(0.95*\iching@s,0)}{4}{0}%
+      \iching@dotcluster{(1.55*\iching@s,0)}{9}{1}%
+      \node[anchor=north,font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingInk\fi]
+        at (0,-1.85*\iching@s) {He Tu (Yellow River Map)};
+      \node[inner sep=0pt,minimum width=3.6*\iching@s cm,minimum height=3.4*\iching@s cm] (#2) at (0,0) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\newcommand{\iching@coinval}[2]{% #1 = H/T/3/2, #2 = counter
+  \if#1H\addtocounter{#2}{3}\else\if#1h\addtocounter{#2}{3}\else\if#13\addtocounter{#2}{3}\else\addtocounter{#2}{2}\fi\fi\fi
+}
+
+\newcounter{iching@csum}
+\NewDocumentCommand\IChingCoins{O{} m m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingCoins[#1]{#2}{#3}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \setcounter{iching@csum}{0}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      \foreach \c [count=\ci from 0] in {#3} {%
+        \pgfmathsetmacro{\iching@cx}{\ci*0.78}%
+        \iching@coinval{\c}{iching@csum}%
+        \draw[modeltex style=iching/coin] (\iching@cx,0) circle (0.31);
+        \draw[\ifiching@mono black\else ichingBronze\fi,fill=white,line width=0.55pt]
+          (\iching@cx-0.09,-0.09) rectangle (\iching@cx+0.09,0.09);
+        \node[font=\sffamily\bfseries\tiny,text=\ifiching@mono black\else ichingInk\fi]
+          at (\iching@cx,0.19) {\c};
+      }%
+      \edef\iching@sumval{\the\value{iching@csum}}%
+      \node[font=\sffamily\bfseries\scriptsize,text=\ifiching@mono black\else ichingCinnabar\fi]
+        at (2.42,0) {$=\iching@sumval$};
+      \begin{scope}[shift={(3.55,0)}]
+        \def\iching@width{1.05cm}%
+        \def\iching@barht{1.8mm}%
+        \iching@drawbar{0pt}{\iching@sumval}%
+      \end{scope}
+      \node[inner sep=0pt,minimum width=4.6cm,minimum height=0.7cm] (#2) at (2.0,0) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+
+\NewDocumentCommand\IChingProbChart{O{} m}{%
+  \ModelTeXIfCollectingTF
+    {\ModelTeXStageNode{#2}{\IChingProbChart[#1]{#2}}}
+    {%
+      \begingroup
+      \iching@defaults
+      \pgfqkeys{/iching}{#1}%
+      \ModelTeXBeginShiftedScope{\iching@at}%
+      % Axes
+      \draw[\ifiching@mono black\else ichingInk\fi,line width=0.7pt] (0,0) -- (5.2,0);
+      \draw[\ifiching@mono black\else ichingInk\fi,line width=0.7pt] (0,0) -- (0,2.55);
+      \foreach \p/\lbl in {0.5/12.5\%,1.0/25\%,1.5/37.5\%,2.0/50\%} {%
+        \draw[\ifiching@mono black!20\else ichingBorder\fi,dashed,line width=0.4pt] (0,\p*1.15) -- (5.1,\p*1.15);
+        \node[anchor=east,font=\sffamily\tiny,text=\ifiching@mono black\else ichingMuted\fi] at (-0.08,\p*1.15) {\lbl};
+      }%
+      % Bars: (idx, line label, coins prob/16, yarrow prob/16)
+      \foreach \i/\llbl/\cp/\yp in {0/{6 (Old Yin)}/2/1, 1/{7 (Yang)}/6/5, 2/{8 (Yin)}/6/7, 3/{9 (Old Yang)}/2/3} {%
+        \pgfmathsetmacro{\bx}{0.45+\i*1.22}%
+        \pgfmathsetmacro{\ch}{\cp*0.2875}%
+        \pgfmathsetmacro{\yh}{\yp*0.2875}%
+        \filldraw[fill=\ifiching@mono white\else ichingBarA!75\fi,draw=\ifiching@mono black\else ichingBarA\fi,line width=0.6pt]
+          (\bx,0) rectangle (\bx+0.38,\ch);
+        \filldraw[fill=\ifiching@mono black!75\else ichingBarB!80\fi,draw=\ifiching@mono black\else ichingBarB\fi,line width=0.6pt]
+          (\bx+0.42,0) rectangle (\bx+0.80,\yh);
+        \node[anchor=south,font=\sffamily\tiny,scale=0.82,text=\ifiching@mono black\else ichingBarA\fi]
+          at (\bx+0.19,\ch+0.02) {\cp/16};
+        \node[anchor=south,font=\sffamily\tiny,scale=0.82,text=\ifiching@mono black\else ichingBarB\fi]
+          at (\bx+0.61,\yh+0.02) {\yp/16};
+        \node[anchor=north,font=\sffamily\tiny,text=\ifiching@mono black\else ichingInk\fi]
+          at (\bx+0.40,-0.08) {\llbl};
+      }%
+      % Legend
+      \filldraw[fill=\ifiching@mono white\else ichingBarA!75\fi,draw=\ifiching@mono black\else ichingBarA\fi]
+        (0.35,2.75) rectangle (0.63,2.95);
+      \node[anchor=west,font=\sffamily\tiny,text=\ifiching@mono black\else ichingInk\fi] at (0.69,2.85) {3 Coins};
+      \filldraw[fill=\ifiching@mono black!75\else ichingBarB!80\fi,draw=\ifiching@mono black\else ichingBarB\fi]
+        (2.45,2.75) rectangle (2.73,2.95);
+      \node[anchor=west,font=\sffamily\tiny,text=\ifiching@mono black\else ichingInk\fi] at (2.79,2.85) {50 Yarrow Stalks};
+      \node[inner sep=0pt,minimum width=5.6cm,minimum height=3.4cm] (#2) at (2.5,1.3) {};
+      \ModelTeXEndShiftedScope
+      \endgroup
+    }%
+}
+%</package>
+% \end{modeltexmanualcode}
+%
+% \Finale
+% \iffalse
+%<*test>
+\documentclass[a4paper]{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{modeltex-iching}
+\begin{document}
+% 1. All 8 trigrams
+\begin{ichingdiagram}
+  \IChingTrigram[at={(0,0)},show name,show bits]{t1}{qian}
+  \IChingTrigram[at={(1.8,0)},show name,show bits]{t2}{dui}
+  \IChingTrigram[at={(3.6,0)},show name,show bits]{t3}{li}
+  \IChingTrigram[at={(5.4,0)},show name,show bits]{t4}{zhen}
+  \IChingTrigram[at={(7.2,0)},show name,show bits]{t5}{xun}
+  \IChingTrigram[at={(9.0,0)},show name,show bits]{t6}{kan}
+  \IChingTrigram[at={(10.8,0)},show name,show bits]{t7}{gen}
+  \IChingTrigram[at={(12.6,0)},show name,show bits]{t8}{kun}
+\end{ichingdiagram}
+
+% 2. Hexagrams (King Wen, trigram pair, 6-digit casting) + transition
+\begin{ichingdiagram}
+  \IChingHexagram[at={(0,0)},show number,show name]{h1}{1}
+  \IChingHexagram[at={(2.2,0)},show number,show name]{h2}{2}
+  \IChingHexagram[at={(4.4,0)},show number,show name]{h11}{qian/kun}
+  \IChingHexagram[at={(6.6,0)},show number,show name]{h63}{63}
+  \IChingHexagram[at={(8.8,0)},show number,show name,show lines]{h64}{64}
+  \IChingTransition{h11.east}{h63.west}{rel}
+\end{ichingdiagram}
+
+% 3. Casting & Relations
+\begin{ichingdiagram}[scale=0.82]
+  \IChingCast[at={(0,0)},spacing=2.8]{c1}{798678}
+  \IChingCast[at={(5.2,0)}]{c2}{778878}
+  \IChingRelations[at={(10.5,0)},dx=2.2,dy=1.8]{r1}{11}
+\end{ichingdiagram}
+
+% 4. Bagua (Fu Xi & King Wen), Shao Yong, Lo Shu, He Tu
+\begin{ichingdiagram}[scale=0.75]
+  \IChingBagua[at={(-3.0,0)},order=fuxi,radius=1.5]{b1}
+  \IChingBagua[at={(3.0,0)},order=kingwen,radius=1.5]{b2}
+\end{ichingdiagram}
+
+\begin{ichingdiagram}[scale=0.7]
+  \IChingShaoYong[at={(0,0)},cell=0.9]{sy}
+  \IChingLoShu[at={(6.8,1.5)},cell=0.9]{ls}
+  \IChingHeTu[at={(6.8,-1.8)},step=0.85]{ht}
+\end{ichingdiagram}
+
+% 5. Coins & Probability Chart
+\begin{ichingdiagram}[scale=0.85]
+  \IChingCoins[at={(0,1.2)}]{c6}{T,T,T}
+  \IChingCoins[at={(0,0.4)}]{c7}{H,T,T}
+  \IChingCoins[at={(0,-0.4)}]{c8}{H,H,T}
+  \IChingCoins[at={(0,-1.2)}]{c9}{H,H,H}
+  \IChingProbChart[at={(5.5,0)}]{pc}
+\end{ichingdiagram}
+
+% 6. Monochrome & custom style & plain TikZ isolation
+\begin{ichingdiagram}[monochrome,scale=0.85]
+  \IChingCast[at={(0,0)},spacing=2.6]{mc}{678978}
+\end{ichingdiagram}
+\begin{tikzpicture}\draw (0,0) rectangle (1,1);\end{tikzpicture}
+\typeout{ModelTeX-iching tests passed}
+\end{document}
+%</test>
+%<*quickref>
+\documentclass[a4paper,landscape,10pt]{article}
+\usepackage{modeltex-quickref}
+\usepackage{modeltex-iching}
+\ModelTeXQRSetup{
+  package=iching,
+  accent=9B2C2C,
+  version=v0.1.0,
+  subtitle={I Ching (Yijing) Hexagrams, Transformations, Bagua \& GNFA},
+  standard={OMG DD 1.1}
+}
+\begin{document}
+\ModelTeXQRHeader
+\begin{multicols}{3}
+
+\begin{qrpanel}[theme=rose]{1. Eight Trigrams \& Hexagrams (\texttt{\textbackslash IChingTrigram}, \texttt{\textbackslash IChingHexagram})}
+{\centering
+\begin{ichingdiagram}[scale=0.62]
+  \IChingTrigram[at={(0,0)},show name,width=0.9cm]{qt1}{qian}
+  \IChingTrigram[at={(1.45,0)},show name,width=0.9cm]{qt2}{dui}
+  \IChingTrigram[at={(2.9,0)},show name,width=0.9cm]{qt3}{li}
+  \IChingTrigram[at={(4.35,0)},show name,width=0.9cm]{qt4}{zhen}
+  \IChingTrigram[at={(5.8,0)},show name,width=0.9cm]{qt5}{xun}
+  \IChingTrigram[at={(7.25,0)},show name,width=0.9cm]{qt6}{kan}
+  \IChingTrigram[at={(8.7,0)},show name,width=0.9cm]{qt7}{gen}
+  \IChingTrigram[at={(10.15,0)},show name,width=0.9cm]{qt8}{kun}
+\end{ichingdiagram}\par\vspace{3pt}}
+Accepts King Wen \texttt{1}--\texttt{64}, pair \texttt{lo/up} (\texttt{qian/kun}), or 6 digits bottom-to-top (\texttt{0/1} or \texttt{6/7/8/9}).
+\end{qrpanel}
+
+\begin{qrpanel}[theme=amber]{2. Casting \& Changing Lines (\texttt{\textbackslash IChingCast})}
+{\centering
+\begin{ichingdiagram}[scale=0.68]
+  \IChingCast[at={(0,0)},spacing=2.7]{qc1}{798678}
+\end{ichingdiagram}\par\vspace{2pt}}
+\texttt{6} Old Yin ($\times\to$ Yang) $\cdot$ \texttt{7} Yang $\cdot$ \texttt{8} Yin $\cdot$ \texttt{9} Old Yang ($\circ\to$ Yin).
+\end{qrpanel}
+
+\begin{qrpanel}[theme=slate]{3. Monochrome Mode (\texttt{[monochrome]})}
+{\centering
+\begin{ichingdiagram}[monochrome,scale=0.62]
+  \IChingCast[at={(0,0)},spacing=2.6]{qm1}{678978}
+\end{ichingdiagram}\par\vspace{2pt}}
+Strict print-ready black-and-white palette.
+\end{qrpanel}
+
+\columnbreak
+
+\begin{qrpanel}[theme=blue]{4. Bagua Circles (\texttt{\textbackslash IChingBagua[order=fuxi|kingwen]})}
+{\centering
+\begin{ichingdiagram}[scale=0.64]
+  \IChingBagua[at={(-2.35,0)},order=fuxi,radius=1.45]{qb1}
+  \IChingBagua[at={(2.35,0)},order=kingwen,radius=1.45]{qb2}
+\end{ichingdiagram}\par\vspace{2pt}}
+Includes central \texttt{\textbackslash IChingTaiji} and radial trigrams.
+\end{qrpanel}
+
+\begin{qrpanel}[theme=purple]{5. Structural Quartet \& Custom Colors}
+{\centering
+\begin{ichingdiagram}[scale=0.56]
+  \ModelTeXSetStyle{iching/yang}{fill=blue!70!black,draw=blue!70!black}
+  \ModelTeXSetStyle{iching/yin}{fill=teal!70!black,draw=teal!70!black}
+  \IChingRelations[at={(0,0)},dx=2.3,dy=2.95]{qr1}{11}
+\end{ichingdiagram}\par\vspace{2pt}}
+Restyle via \texttt{\textbackslash ModelTeXSetStyle\{iching/yang|yin|changing\}\{...\}}.
+\end{qrpanel}
+
+\columnbreak
+
+\begin{qrpanel}[theme=green]{6. Lo Shu, He Tu \& GNFA Probability (\texttt{\textbackslash IChingCoins}, \texttt{\textbackslash IChingProbChart})}
+{\centering
+\begin{ichingdiagram}[scale=0.58]
+  \IChingLoShu[at={(-2.2,0)},cell=0.82]{qls}
+  \IChingProbChart[at={(1.2,-1.1)}]{qpc}
+\end{ichingdiagram}\par\vspace{3pt}
+\begin{ichingdiagram}[scale=0.62]
+  \IChingCoins[at={(0,0)}]{qcn1}{H,H,T}
+  \IChingCoins[at={(5.2,0)}]{qcn2}{H,H,H}
+\end{ichingdiagram}\par\vspace{2pt}}
+Also provides \texttt{\textbackslash IChingShaoYong} ($8\times 8$ binary square) and \texttt{\textbackslash IChingHeTu}.
+\end{qrpanel}
+
+\begin{qrpanel}[theme=rose]{7. Key Options \& Semantic Ports}
+\texttt{at=\{(x,y)\}} $\cdot$ \texttt{width} $\cdot$ \texttt{bar height} $\cdot$ \texttt{gap} $\cdot$ \texttt{box}\\
+\texttt{show name} $\cdot$ \texttt{show number} $\cdot$ \texttt{show bits} $\cdot$ \texttt{show lines}\\
+\texttt{order=fuxi|kingwen} $\cdot$ \texttt{radius} $\cdot$ \texttt{spacing} $\cdot$ \texttt{cell} $\cdot$ \texttt{monochrome}\\
+\textbf{Ports:} \texttt{id-line1}..\texttt{id-line6}, \texttt{id-lower}, \texttt{id-upper}.
+\end{qrpanel}
+
+\end{multicols}
+\ModelTeXQRFooter
+\end{document}
+%</quickref>
+% \fi
+\endinput
