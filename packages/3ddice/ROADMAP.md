@@ -29,7 +29,7 @@ Plano incremental em 4 rodadas aprovado pelo autor (incrementando o *patch* `Z` 
 - **`yut`** e **`yutb`**: bastão de Yutnori coreano (padrão e variante *baek-do*).
 - **`hakata1`**–**`hakata4`**: os quatro tabletes entalhados da África Austral (*Chitokwadzima*, *Chirume*, *Kwami*, *Nokwara*).
 
-## Rodada 4 — `v0.2.0`: Motor multi-peças ($k$-partes) + GNFA orgânicos e em cadeia
+## Rodada 4 — `v0.2.0` *(concluída)*: Motor multi-peças + GNFA orgânicos e em cadeia
 - Generalização de `\mtdBody` para ordenação por profundidade de $k$ sub-peças convexas (`\mtdMultiPart` / z-sort) e suporte a modelos sem planificação obrigatória.
 - **`cowrie`**: búzio (*kauri* / *cowrie shell*) em 3D estilizado (boca dentada para cima vs dorso liso).
 - **`patolli`**: feijão achatado de Patolli com furo branco em uma face.

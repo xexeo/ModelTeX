@@ -102,6 +102,33 @@ def half_stick(length=3.8,r=0.58,segs=5):
 def tablet(lx=2.3,ly=0.86,lz=0.22):
     """Rectangular divination tablet (Hakata)."""
     return hull(list(product([-lx/2,lx/2],[-ly/2,ly/2],[-lz/2,lz/2])))
+def dome_oval(rx=1.35,ry=0.88,hz=0.62,n=10):
+    """Faceted ovoid dome with flat bottom (Cowrie, Opele, Obi)."""
+    pts=[]
+    for k in range(n):
+        a=2*math.pi*k/n
+        pts.append([rx*math.cos(a),ry*math.sin(a),0.0])
+        pts.append([0.72*rx*math.cos(a+math.pi/n),0.72*ry*math.sin(a+math.pi/n),0.72*hz])
+    pts.append([0.0,0.0,hz])
+    return hull(pts)
+def lens_seed(rx=1.25,ry=0.82,hz=0.34,n=10):
+    """Biconvex oval seed/bean/pit (Patolli, Peachpit)."""
+    pts=[]
+    for k in range(n):
+        a=2*math.pi*k/n
+        pts.append([rx*math.cos(a),ry*math.sin(a),0.0])
+        pts.append([0.55*rx*math.cos(a),0.55*ry*math.sin(a),hz])
+        pts.append([0.55*rx*math.cos(a),0.55*ry*math.sin(a),-hz])
+    return hull(pts)
+def knucklebone(lx=1.65,ly=0.92,lz=0.58):
+    """Stylized low-poly astragalus (tali) with 2 broad and 2 narrow long faces."""
+    pts=[]
+    for sx in (-1,1):
+        for sy in (-1,1):
+            for sz in (-1,1):
+                pts.append([sx*lx*0.76,sy*ly*0.5,sz*lz*0.5])
+                pts.append([sx*lx*0.98,sy*ly*0.36,sz*lz*0.34])
+    return hull(pts)
 def mesh(m):
     p,fs=m
     out=[]
@@ -272,6 +299,25 @@ for idx,(hid,hname,hsym) in enumerate([('hakata1','Hakata • Chitokwadzima','ha
         if f['n'][2]>0.95:
             mark(f,hsym,0,0,0.72,1.65,math.pi/2)
     catalog.append(dict(id=hid,name=hname,n=2,rule='Face entalhada para cima = 1; dorso liso = 0.',note='Tablete divinatório tradicional da África Austral (1 de 4).',source='A',parts=[fs],kind='tablet'))
+# --- Round 4 (v0.2.0): Organic & chained historical GNFAs ---
+def add_organic_binary(id,name,m,up_sym,rule,note,sym_w=1.4,sym_h=0.9):
+    fs=mesh(m)
+    flat=min(fs,key=lambda f:f['n'][2])
+    mark(flat,up_sym,0,0,sym_w,sym_h,0)
+    catalog.append(dict(id=id,name=name,n=2,rule=rule,note=note,source='A',parts=[fs],kind='organic'))
+add_organic_binary('cowrie','Búzio (Cowrie shell)',dome_oval(1.42,0.90,0.68,10),'cowrie_slit','Boca/fenda para cima = 1; dorso liso = 0.','Concha estilizada usada em Pachisi, Chauka Bara e Merindilogun.',1.65,0.62)
+add_organic_binary('patolli','Feijão de Patolli',lens_seed(1.32,0.82,0.34,10),'patolli_hole','Face perfurada para cima = 1; lisa = 0.','Semente achatada mesoamericana com furo marcado em uma face.',0.58,0.58)
+add_organic_binary('peachpit','Caroço de Hubbub / Bowl Game',lens_seed(1.25,0.86,0.36,10),'peach_mark','Face pintada para cima = 1; natural = 0.','Semente/caroço de duas faces contrastantes.',0.72,0.72)
+add_organic_binary('obi','Gomo de Obi (Noz-de-cola)',dome_oval(1.36,0.82,0.64,8),'obi_cleft','Face interna aberta = 1; casca externa fechada = 0.','Um dos 4 gomos de noz-de-cola no lançamento tradicional.',0.52,1.15)
+add_organic_binary('opele','Casca de Opele (Ifá)',dome_oval(1.22,0.94,0.52,10),'opele_open','Casca aberta = 1; fechada = 0. Use \\OpeleThreeD{8-bit} para a corrente completa.','Meia-casca da corrente divinatória de Ifá (256 Odù).',1.05,1.05)
+# Astragalus (tali): 4 non-equiprobable faces (broad: 3, 4; narrow: 1, 6)
+fs_ast=mesh(knucklebone())
+for f in fs_ast:
+    if f['n'][2]>0.95: mark(f,'3',0,0,0.65,0.65,0)
+    elif f['n'][2]<-0.95: mark(f,'4',0,0,0.65,0.65,0)
+    elif f['n'][1]>0.95: mark(f,'1',0,0,0.48,0.48,0)
+    elif f['n'][1]<-0.95: mark(f,'6',0,0,0.48,0.48,0)
+catalog.append(dict(id='astragalus',name='Astrágalo (Tali)',n=4,rule='Faces largas valem 3 e 4 (~40% cada); faces estreitas valem 1 e 6 (~10% cada).',note='GNFA não-equiprovável clássico greco-romano (malha low-poly).',source='A',parts=[fs_ast],kind='astragalus'))
 def pose_for_hits(model,hits,view='typical'):
     f,marking=hits[0]
     kind=model['kind']
@@ -376,8 +422,8 @@ def result_poses(model):
             right=unit(np.cross(up,inc[0]['n']))
             res[val]=pose_from_axes(up,right,14,55)
         return res
-    if kind in ('stick','tablet'):
-        up1=A([0.,0.,-1.]) if kind=='stick' else A([0.,0.,1.])
+    if kind in ('stick','tablet','organic'):
+        up1=A([0.,0.,-1.]) if kind in ('stick','organic') else A([0.,0.,1.])
         up0=-up1
         res['1']=pose_from_axes(up1,A([1.,0.,0.]),38,24)
         res['0']=pose_from_axes(up0,A([1.,0.,0.]),38,24)

@@ -14,7 +14,7 @@ A/M/B = potencial alto/médio/baixo de uso, estimado a partir de engenharia de s
   - [x] **Rodada 1 (`v0.1.1`):** Sólidos de Catalan e $D_x$ altos usados em jogos (`d32` icosaedro truncado, `d36`, `d48` octaedro disdyakis, `d50` Zocchi, `d60` hexecontaedro deltoidal, `d120` triacontaedro disdyakis).
   - [x] **Rodada 2 (`v0.1.2`):** Chave `result=<k>`, comando `\DiceRoll` para conjuntos/lançamentos e variantes de mesa (`d100t` dezenas `00–90`, `backgammon`, `poker`, `rapa`, `teetotum6`, `teetotum8`).
   - [x] **Rodada 3 (`v0.1.3`):** GNFA históricos poliédricos/convexos em 3D (`ur`, `ur1`, `pachisi`, `daldos`, `senet`, `yut`, `yutb`, `hakata1`–`hakata4`).
-  - [ ] **Rodada 4 (`v0.2.0`):** Motor $k$-partes ordenado por profundidade + GNFA orgânicos e em cadeia (`cowrie`, `patolli`, `peachpit`, `obi`, `astragalus`, `opele` + `\OpeleThreeD{8-bit}`).
+  - [x] **Rodada 4 (`v0.2.0`):** Motor multi-peças + GNFA orgânicos e em cadeia (`cowrie`, `patolli`, `peachpit`, `obi`, `astragalus`, `opele` + `\OpeleThreeD{8-bit}`).
 - ~~`table-basic` (concluída)~~ — Camada base declarativa (`modeltex-table-basic` v0.2.0), migração de `modeltex-tables` v0.4.0, `bmm` v0.3.1, `dmn` v0.3.1, `sysml` v0.3.1 e `dimensional` v0.2.2, e os três novos pacotes `modeltex-gantt` v0.1.0, `modeltex-dsm` v0.1.0 e `modeltex-storymap` v0.1.0.
 
 ### Fila expressa do autor (2026-12-25)
