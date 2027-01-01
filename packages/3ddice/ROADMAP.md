@@ -21,7 +21,7 @@ Plano incremental em 4 rodadas aprovado pelo autor (incrementando o *patch* `Z` 
   - `rapa` (pião tradicional português `R, A, P, A`);
   - `teetotum6` e `teetotum8` (piões ingleses tradicionais).
 
-## Rodada 3 — `v0.1.3`: GNFA históricos poliédricos/convexos em 3D
+## Rodada 3 — `v0.1.3` *(concluída)*: GNFA históricos poliédricos/convexos em 3D
 - **`ur`** e **`ur1`**: tetraedros de pontas marcadas do Jogo Real de Ur (2 pontas = D2 prático; 1 ponta = 1/4).
 - **`pachisi`** (*Pāśā* / Chaupar): dado longo prismático quadrangular com pontas cônicas (`1, 2, 5, 6`).
 - **`daldos`**: dado longo escandinavo (`A, II, III, IIII`) com pontas piramidais.

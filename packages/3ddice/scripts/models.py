@@ -89,6 +89,19 @@ def trunc(m,t=1/3):
 def top(n):
     p=ring(n,-.78)+ring(n,.78)+[[0,0,-1.57]]
     return A(p),[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n,2*n))]+[(i,(i+1)%n,2*n) for i in range(n)]
+def half_stick(length=3.8,r=0.58,segs=5):
+    """Semi-cylindrical casting stick (flat face at z=0, arched back on +z)."""
+    profile=[[-r,0.0]]+[[r*math.cos(math.pi*(1-k/segs)),r*math.sin(math.pi*(1-k/segs))] for k in range(1,segs)]+[[r,0.0]]
+    m=len(profile); h=length/2
+    p=[[x,-h,z] for x,z in profile]+[[x,h,z] for x,z in profile]
+    f=[tuple(range(m)),tuple(range(2*m-1,m-1,-1))]
+    for i in range(m):
+        j=(i+1)%m
+        f.append((i,j,m+j,m+i))
+    return A(p),f
+def tablet(lx=2.3,ly=0.86,lz=0.22):
+    """Rectangular divination tablet (Hakata)."""
+    return hull(list(product([-lx/2,lx/2],[-ly/2,ly/2],[-lz/2,lz/2])))
 def mesh(m):
     p,fs=m
     out=[]
@@ -223,6 +236,42 @@ add('teetotum6','Teetotum de seis faces',top(6),6,'Leia o número da lateral sup
 add('teetotum8','Teetotum de oito faces',top(8),8,'Execute a ação indicada na lateral superior.','top',source='A',words=['TAKE/ALL','HALF','NOTHING','PUT/1','TAKE/1','PUT/2','TAKE/2','ALL/PUT'])
 for id,title,w in [('dreidel','Letras hebraicas',list('נגהש')),('acoes','Ações em português',['PASSE','PEGUE/TUDO','PEGUE/METADE','PONHA/1']),('frase','Frase em português',['UM/MILAGRE','GRANDE','ACONTECEU','LÁ']),('israel','Variante israelense',list('נגהפ'))]:
     add(id,'Dreidel • '+title,top(4),4,'Leia a lateral superior. A haste é uma peça separada.','top','Nun, guímel, hê e '+('pê.' if id=='israel' else 'shin.'),'D',w)
+# --- Round 3 (v0.1.3): Historical polyhedral/convex GNFAs ---
+def add_ur(id,name,marked_verts,note):
+    fs=mesh(tet)
+    for f in fs:
+        for vid,q in zip(f['ids'],f['xy']):
+            if vid in marked_verts:
+                mark(f,'ur_tip',*(.66*q),.28,.28,0)
+    catalog.append(dict(id=id,name=name,n=2,rule='Leia se o vértice superior está marcado (1) ou liso (0).',note=note,source='A',parts=[fs],kind='ur',marked_verts=marked_verts))
+add_ur('ur','Dado do Jogo Real de Ur (2 pontas)',[0,1],'Tetraedro D2 prático (p=1/2). Jogado em conjunto de 4.')
+add_ur('ur1','Tetraedro de 1 ponta marcada',[0],'Tetraedro binário assimétrico (p=1/4).')
+def add_long(id,name,m,labels,rule,note):
+    fs=mesh(m)
+    sides=[f for f in fs if len(f['ids'])==4 and abs(f['n'][2])<.01]
+    for f,lbl in zip(sides,labels):
+        mark(f,lbl,0,0,0.68,0.68,0)
+    catalog.append(dict(id=id,name=name,n=len(labels),rule=rule,note=note,source='A',parts=[fs],kind='long'))
+add_long('pachisi','Dado longo de Pachisi (Pāśā)',prism(4,2.0,0.55,0.42),['@1','@2','@5','@6'],'Leia a face longa superior (1, 2, 5 ou 6).','Prisma quadrangular alongado com pontas piramidais.')
+add_long('daldos','Dado longo de Daldøs',prism(4,1.85,0.55,0.45),['A','II','III','IIII'],'Leia a face longa superior (A, II, III ou IIII).','Dado longo escandinavo de quatro lados.')
+def add_stick(id,name,length,r,back_sym,flat_sym,note):
+    fs=mesh(half_stick(length,r,5))
+    for f in fs:
+        if f['n'][2]<-0.95 and flat_sym:
+            mark(f,flat_sym,0,0,0.55,0.55,0)
+        elif f['n'][2]>0.75 and back_sym:
+            for dy in (-0.9,0,0.9):
+                mark(f,back_sym,0,dy,0.34,0.34,0)
+    catalog.append(dict(id=id,name=name,n=2,rule='Face plana para cima = 1; dorso curvo para cima = 0.',note=note,source='A',parts=[fs],kind='stick'))
+add_stick('senet','Meia-vareta de Senet',4.2,0.52,'stick_bar',None,'Vareta binária egípcia semi-cilíndrica.')
+add_stick('yut','Bastão de Yut (Yutnori)',3.5,0.66,'yut_x',None,'Bastão semi-cilíndrico coreano com cruzes no dorso.')
+add_stick('yutb','Bastão de Yut (Baek-do)',3.5,0.66,'yut_x','−','Variante de Yut com marcação de passo atrás (baek-do) na face plana.')
+for idx,(hid,hname,hsym) in enumerate([('hakata1','Hakata • Chitokwadzima','hakata_chito'),('hakata2','Hakata • Chirume','hakata_chirume'),('hakata3','Hakata • Kwami','hakata_kwami'),('hakata4','Hakata • Nokwara','hakata_nokwara')],1):
+    fs=mesh(tablet(2.3,0.86,0.22))
+    for f in fs:
+        if f['n'][2]>0.95:
+            mark(f,hsym,0,0,0.72,1.65,math.pi/2)
+    catalog.append(dict(id=hid,name=hname,n=2,rule='Face entalhada para cima = 1; dorso liso = 0.',note='Tablete divinatório tradicional da África Austral (1 de 4).',source='A',parts=[fs],kind='tablet'))
 def pose_for_hits(model,hits,view='typical'):
     f,marking=hits[0]
     kind=model['kind']
@@ -303,20 +352,46 @@ def standard_pose(model,view):
     hits=[(face,mark) for face in faces for mark in face['marks'] if mark[0]==target]
     return pose_for_hits(model,hits,view)
 
+def pose_from_axes(up,right,elevation,turn):
+    basis=A([right,np.cross(up,right),up])
+    t,b=map(math.radians,[turn,elevation-90])
+    R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
+        [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
+    y=math.asin(np.clip(-R[2,0],-1,1))
+    if abs(math.cos(y))>1e-7:
+        x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
+    else:
+        x,z=math.atan2(-R[1,2],R[1,1]),0
+    return [round(math.degrees(q),6) for q in (x,y,z)]
+
 def result_poses(model):
     faces=model['parts'][0]
+    kind=model['kind']
     res={}
+    if kind=='ur':
+        mv=model['marked_verts']
+        for val,vid in [('1',mv[0]),('0',[v for v in range(4) if v not in mv][0])]:
+            inc=[f for f in faces if vid in f['ids']]
+            up=unit(sum(f['n'] for f in inc))
+            right=unit(np.cross(up,inc[0]['n']))
+            res[val]=pose_from_axes(up,right,14,55)
+        return res
+    if kind in ('stick','tablet'):
+        up1=A([0.,0.,-1.]) if kind=='stick' else A([0.,0.,1.])
+        up0=-up1
+        res['1']=pose_from_axes(up1,A([1.,0.,0.]),38,24)
+        res['0']=pose_from_axes(up0,A([1.,0.,0.]),38,24)
+        return res
     by_label={}
     for face in faces:
         if not face['marks']:continue
         lbl=face['marks'][0][0]
         if lbl.startswith('@'):lbl=lbl[1:]
         if lbl.startswith('#'):continue
-        # Only expose simple ASCII/alphanumeric/sign result keys cleanly
         key=lbl.replace('−','-')
         if key.isascii() and all(c.isalnum() or c in '+-' for c in key):
             by_label.setdefault(key,[]).append((face,face['marks'][0]))
-        if model['kind']=='tetra':
+        if kind=='tetra':
             for mk in face['marks']:
                 by_label.setdefault(mk[0],[]).append((face,mk))
     for k,hits in by_label.items():
