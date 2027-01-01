@@ -206,46 +206,46 @@ for f,i in zip((g for g in catalog[-1]['parts'][0] if len(g['ids'])==8),pair([g 
 for n in (2,3,5,7,9,11,13,15,17,19,21,23,25,27,29):
     m=cube if n<4 else trap(n)
     add(f'd{n}r','Cubo com repetições' if n<4 else f'Trapezoedro de ordem {n}',m,n,'Leia a face superior.',note=f'Cada valor ocorre {len(m[1])//n} vezes no isoedro.',source='G')
-for id,name,words,src in [('pontos','Pontos clássicos',['@'+str(i) for i in range(1,7)],'A'),('cores','Seis cores',['#dc4353','#208562','#3476c7','#774caa','#f29328','#efc52e'],'P'),('fate','Fate / Fudge',['+','−','','+','−',''],'F'),('pomar','Pomar • cores e figuras',['#e44642','#4d934d','#ecbd28','#33569e','basket','bird'],'H')]:
+for id,name,words,src in [
+    ('pontos','Pontos clássicos',['@'+str(i) for i in range(1,7)],'A'),
+    ('cores','Seis cores',['#dc4353','#208562','#3476c7','#774caa','#f29328','#efc52e'],'P'),
+    ('fate','Fate / Fudge',['+','−','','+','−',''],'F'),
+    ('pomar','Pomar • cores e figuras',['#e44642','#4d934d','#ecbd28','#33569e','basket','bird'],'H'),
+    ('backgammon','Cubo dobrador (Backgammon)',['2','4','8','16','32','64'],'A'),
+    ('poker','Dado de pôquer',['9','10','J','Q','K','A'],'A'),
+]:
     add(id,name,cube,6 if id!='fate' else 3,'Leia o símbolo ou a cor da face superior.',words=words,source=src,note='Arte original. A posição relativa dos símbolos é ilustrativa.')
+add('d100t','Decaedro de dezenas (percentil)',trap(5),10,'Combine com d10 para ler de 01 a 100.',words=['00','10','20','30','40','50','60','70','80','90'],source='A',note='Isoedro de dezenas para par de percentil.')
 add('piao','Pião de oito faces',top(8),8,'Leia a lateral voltada para cima.','top',source='P')
 add('pirinola','Pirinola',top(6),6,'Execute a ação indicada.','top',source='T',words=['PONHA/1','TIRE/1','PONHA/2','TIRE/2','TIRE/TUDO','TODOS/PÕEM'])
+add('rapa','Rapa tradicional',top(4),4,'Leia a letra superior (Rapa, Arrecada, Põe, Arrecada).','top',source='P',words=['R','A','P','A'])
+add('teetotum6','Teetotum de seis faces',top(6),6,'Leia o número da lateral superior.','top',source='A')
+add('teetotum8','Teetotum de oito faces',top(8),8,'Execute a ação indicada na lateral superior.','top',source='A',words=['TAKE/ALL','HALF','NOTHING','PUT/1','TAKE/1','PUT/2','TAKE/2','ALL/PUT'])
 for id,title,w in [('dreidel','Letras hebraicas',list('נגהש')),('acoes','Ações em português',['PASSE','PEGUE/TUDO','PEGUE/METADE','PONHA/1']),('frase','Frase em português',['UM/MILAGRE','GRANDE','ACONTECEU','LÁ']),('israel','Variante israelense',list('נגהפ'))]:
     add(id,'Dreidel • '+title,top(4),4,'Leia a lateral superior. A haste é uma peça separada.','top','Nun, guímel, hê e '+('pê.' if id=='israel' else 'shin.'),'D',w)
-def standard_pose(model,view):
-    """Map the maximum reading to world +Z, then tilt the camera about X."""
-    if not (model['id'].startswith('d') and model['id'][1].isdigit()) and model['id']!='pontos':
-        up=A([0.,0.,1.])
-        right=A([1.,0.,0.])
-        if model['kind']=='top':
-            front=model['parts'][0][0]['n']
-            right=unit(np.cross(up,front))
-    else:
-        faces=model['parts'][0]
-        target=('@' if model['id']=='pontos' else '')+str(model['n'])
-        hits=[(face,mark) for face in faces for mark in face['marks'] if mark[0]==target]
-        f,marking=hits[0]
-        kind=model['kind']
-        if kind in ('bar','tetra'):
-            # Adjacent faces share a ridge (bar) or vertex (tetrahedron).
-            up=unit(sum(face['n'] for face,_ in hits))
-        else:
-            up=f['n']
-        if kind=='tetra':
-            right=unit(np.cross(up,f['n']))
-        else:
-            angle=marking[-1]
-            right=math.cos(angle)*f['u']+math.sin(angle)*f['v']
-            right=unit(right-(right@up)*up)
+def pose_for_hits(model,hits,view='typical'):
+    f,marking=hits[0]
     kind=model['kind']
-    # Camera elevation and a small horizontal turn expose adjacent sides.
+    if kind in ('bar','tetra'):
+        up=unit(sum(face['n'] for face,_ in hits))
+    else:
+        up=f['n']
+    if kind=='tetra':
+        right=unit(np.cross(up,f['n']))
+    elif kind=='top':
+        up=A([0.,0.,1.])
+        right=unit(np.cross(up,f['n']))
+    else:
+        angle=marking[-1]
+        right=math.cos(angle)*f['u']+math.sin(angle)*f['v']
+        right=unit(right-(right@up)*up)
     elevation,turn={'bar':(max(30,180/model['n']+14),11),'tetra':(14,55),'coin':(40,0)}.get(kind,(37,18))
     if model['id']=='d100':elevation,turn=33,12
     if model['id']=='d4t':elevation,turn=33,57
     if model['id']=='d8':elevation,turn=32,29
-    if model['id']=='d10':elevation,turn=41,24
-    if model['id'] in ('d12','d20','d30'):elevation,turn=36,13
-    if model['id'] in ('d6','pontos','d2r','d3r','d6t'):turn=29
+    if model['id'] in ('d10','d100t'):elevation,turn=41,24
+    if model['id'] in ('d12','d20','d30','d32','d48','d60','d120'):elevation,turn=36,13
+    if model['id'] in ('d6','pontos','d2r','d3r','d6t','backgammon','poker'):turn=29
     if kind=='top':elevation,turn=15,28
     if model['id'] in ('cores','pomar','fate'):turn=29
     choices={'typical':(elevation,turn),'reading':(64,0),
@@ -260,7 +260,6 @@ def standard_pose(model,view):
     t,b=map(math.radians,[turn,elevation-90])
     R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
         [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
-    # Decompose Rz Ry Rx, fixing z at zero at the Euler singularity.
     y=math.asin(np.clip(-R[2,0],-1,1))
     if abs(math.cos(y))>1e-7:
         x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
@@ -268,8 +267,65 @@ def standard_pose(model,view):
         x,z=math.atan2(-R[1,2],R[1,1]),0
     return [round(math.degrees(q),6) for q in (x,y,z)]
 
+def standard_pose(model,view):
+    """Map the maximum reading to world +Z, then tilt the camera about X."""
+    if not (model['id'].startswith('d') and model['id'][1].isdigit()) and model['id'] not in ('pontos','backgammon','poker'):
+        up=A([0.,0.,1.])
+        right=A([1.,0.,0.])
+        if model['kind']=='top':
+            front=model['parts'][0][0]['n']
+            right=unit(np.cross(up,front))
+        kind=model['kind']
+        elevation,turn={'bar':(max(30,180/model['n']+14),11),'tetra':(14,55),'coin':(40,0)}.get(kind,(37,18))
+        if kind=='top':elevation,turn=15,28
+        if model['id'] in ('cores','pomar','fate'):turn=29
+        choices={'typical':(elevation,turn),'reading':(64,0),
+                 'isometric':(math.degrees(math.asin(1/math.sqrt(3))),45),
+                 'front':(0,0),'back':(0,180),'top':(90,0),'bottom':(-90,0),
+                 'left':(0,90),'right':(0,-90)}
+        if kind=='top':choices['reading']=(0,0)
+        elevation,turn=choices[view]
+        basis=A([right,np.cross(up,right),up])
+        t,b=map(math.radians,[turn,elevation-90])
+        R=A([[1,0,0],[0,math.cos(b),-math.sin(b)],[0,math.sin(b),math.cos(b)]])@A([
+            [math.cos(t),-math.sin(t),0],[math.sin(t),math.cos(t),0],[0,0,1]])@basis
+        y=math.asin(np.clip(-R[2,0],-1,1))
+        if abs(math.cos(y))>1e-7:
+            x,z=math.atan2(R[2,1],R[2,2]),math.atan2(R[1,0],R[0,0])
+        else:
+            x,z=math.atan2(-R[1,2],R[1,1]),0
+        return [round(math.degrees(q),6) for q in (x,y,z)]
+    faces=model['parts'][0]
+    if model['id']=='d100t':target='90'
+    elif model['id']=='backgammon':target='64'
+    elif model['id']=='poker':target='A'
+    else:target=('@' if model['id']=='pontos' else '')+str(model['n'])
+    hits=[(face,mark) for face in faces for mark in face['marks'] if mark[0]==target]
+    return pose_for_hits(model,hits,view)
+
+def result_poses(model):
+    faces=model['parts'][0]
+    res={}
+    by_label={}
+    for face in faces:
+        if not face['marks']:continue
+        lbl=face['marks'][0][0]
+        if lbl.startswith('@'):lbl=lbl[1:]
+        if lbl.startswith('#'):continue
+        # Only expose simple ASCII/alphanumeric/sign result keys cleanly
+        key=lbl.replace('−','-')
+        if key.isascii() and all(c.isalnum() or c in '+-' for c in key):
+            by_label.setdefault(key,[]).append((face,face['marks'][0]))
+        if model['kind']=='tetra':
+            for mk in face['marks']:
+                by_label.setdefault(mk[0],[]).append((face,mk))
+    for k,hits in by_label.items():
+        res[k]=pose_for_hits(model,hits,'typical')
+    return res
+
 for m in catalog:
     m['views']={v:standard_pose(m,v) for v in 'typical reading isometric top front right left back bottom'.split()}
+    m['results']=result_poses(m)
     m['pose']=m['views']['typical']
 
 def default(o):

@@ -11,7 +11,7 @@ Plano incremental em 4 rodadas aprovado pelo autor (incrementando o *patch* `Z` 
 - **`d120`**: triacontaedro disdyakis (maior sólido de Catalan / maior isoedro possível com simetria icosaédrica; *The Dice Lab*, 2016).
 - Regeneração via pipeline Python (`models.py` → `nets.py` → `ink.py` → `texdata.py`), incorporação no `.dtx`/`.ins`, testes `pdfLaTeX` e `LuaLaTeX`, atualização de `manual.pdf`, `quickref.pdf` e páginas web EN/PT-BR.
 
-## Rodada 2 — `v0.1.2`: Seleção `result=`, conjuntos `\DiceRoll` e variantes de jogo
+## Rodada 2 — `v0.1.2` *(concluída)*: Seleção `result=`, conjuntos `\DiceRoll` e variantes de jogo
 - Chave **`result=<k>`** em `\DiceThreeD` para orientar qualquer face/vértice/aresta numerada $k$ para o topo (sem calcular ângulos `x/y/z` manualmente).
 - Comando **`\DiceRoll[options]{spec}`** para compor lançamentos/conjuntos de dados e GNFA (ex.: 4 dados de Ur, par de percentil `d100p`, 4dF).
 - **Novos modelos de mesa reais:**
