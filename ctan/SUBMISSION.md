@@ -13,7 +13,7 @@ Envio em https://ctan.org/upload (feito pelo autor).
 | Campo | Valor |
 |---|---|
 | Id of your contribution | `modeltex` |
-| Version | `2027-01-02` |
+| Version | `1.0.0` |
 | Maintainer | `Geraldo Xexéo` |
 | Your name / Your email | preencher no envio; use sempre o mesmo e-mail nas próximas versões |
 | Suggested CTAN directory | `/macros/latex/contrib/modeltex` |
@@ -25,7 +25,7 @@ Envio em https://ctan.org/upload (feito pelo autor).
 
 **Summary**
 
-    TikZ packages for software, business and systems modelling diagrams
+    TikZ packages for software, business, games and systems modelling diagrams
 
 **Description**
 
@@ -40,7 +40,7 @@ Envio em https://ctan.org/upload (feito pelo autor).
 
 **Announcement**
 
-    First CTAN release of ModelTeX, a family of LaTeX/TikZ packages for
+    First CTAN release of ModelTeX (version 1.0.0), a family of 140 LaTeX/TikZ packages for
     modelling diagrams in software engineering, business processes, enterprise
     architecture, project management and related fields. Load only the packages
     you need. Documentation and examples: https://xexeo.github.io/ModelTeX/
@@ -71,7 +71,7 @@ completa antes de enviar.
 ## O que foi verificado
 
 - `tools/test_ctan.py`, no Windows com MiKTeX: a instalação pelo `modeltex.tds.zip` e a feita à mão com `pdftex modeltex.ins` dão os mesmos arquivos.
-- As 140 figuras do manual compilam com pdfLaTeX, com LuaLaTeX e sem `fontenc` T1, usando só os arquivos instalados.
+- As 141 figuras do manual (140 exemplos e a capa) compilam com pdfLaTeX, com LuaLaTeX e sem `fontenc` T1, usando só os arquivos instalados.
 - A primeira versão do ZIP foi gerada no TeX Live 2023. Esta não foi testada em TeX Live.
 - No MiKTeX, o programa `tex` grava letras acentuadas como `^^c3^^a9`; por isso as instruções pedem `pdftex`.
 

@@ -5,7 +5,7 @@ process, enterprise architecture, project management and related fields. Each
 diagram type is a separate package, `modeltex-<name>`, over a shared core,
 `modeltex-base`.
 
-- Version: 2027-01-02
+- Version: 1.0.0 (2027-01-02); each package also has its own version number
 - Author and maintainer: Geraldo Xexéo (PESC/COPPE, Universidade Federal do Rio de Janeiro)
 - Licence: LPPL 1.3c or later; sixteen packages are under the MIT License (see LICENSE.txt)
 - Home page (the complete, current documentation): https://xexeo.github.io/ModelTeX/

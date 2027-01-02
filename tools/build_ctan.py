@@ -121,6 +121,7 @@ def main():
         stage(ROOT / "ctan" / f, TOP / f)
     for f in ("modeltex.dtx", "modeltex-manual.ins"):
         stage(ROOT / "ctan" / f, src / f)
+    shutil.copy(ROOT / "logo.png", src / "modeltex-logo.png")
     (src / "modeltex.ins").write_bytes(master_ins().encode("utf-8"))
     (src / "modeltex-scripts.ins").write_bytes(master_ins(True).encode("utf-8"))
     slugs = []
