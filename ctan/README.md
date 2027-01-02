@@ -14,25 +14,38 @@ diagram type is a separate package, `modeltex-<name>`, over a shared core,
 ## Contents
 
 - `doc/modeltex.pdf` -- general manual: one section and example per package
-- `source/` -- the `.dtx` sources and `modeltex.ins`
+- `source/` -- the `.dtx` sources, `modeltex.ins` and `modeltex-scripts.ins`
 - `tex/` -- `modeltex-doc.sty` and `modeltex-quickref.sty`, used to typeset the
   documentation inside each `.dtx`
 
 ## Installation
 
-Use your TeX distribution's package manager when available. By hand, in `source/`:
+Use your TeX distribution's package manager when available. Otherwise choose one
+of the two ways below, and then load only what you need, for example
+`\usepackage{modeltex-flowchart}`.
 
-    tex modeltex.ins
+From the TDS archive: unzip `modeltex.tds.zip` into your personal TeX tree, the
+directory printed by `kpsewhich -var-value TEXMFHOME`. With MiKTeX, unzip it into
+any directory registered under Settings, Directories, and refresh the file name
+database.
+
+From the sources: in `source/`, run
+
+    pdftex modeltex.ins
 
 and move the generated `.sty`, `.def`, `.lua` and `.code.tex` files, plus the
-contents of `tex/`, to `tex/latex/modeltex/` in your TeX tree. Then load only
-what you need, for example `\usepackage{modeltex-flowchart}`.
+contents of `tex/`, to `tex/latex/modeltex/` in your TeX tree.
+
+The optional Python tools (converters of modelling files to TikZ) are not needed
+to draw diagrams. `pdftex modeltex-scripts.ins` unpacks them; on Windows, TeX may
+refuse to write `.py` files, in which case take them from `scripts/modeltex/` in
+the TDS archive.
 
 ## Documentation
 
 The web site is the reference. To rebuild the general manual:
 
-    tex modeltex-manual.ins
+    pdftex modeltex-manual.ins
     for f in fig-*.tex; do pdflatex "$f"; done
     pdflatex modeltex.dtx
     pdflatex modeltex.dtx

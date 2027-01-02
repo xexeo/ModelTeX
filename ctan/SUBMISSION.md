@@ -2,7 +2,9 @@
 
 Gere o arquivo com o comando abaixo; o resultado é `.build/ctan/modeltex.zip`.
 
-    python3 tools/build_ctan.py
+    pwsh tools/build_ctan.ps1          # Windows: gera e testa
+    python3 tools/build_ctan.py        # outros sistemas
+    python3 tools/test_ctan.py
 
 Envio em https://ctan.org/upload (feito pelo autor).
 
@@ -45,7 +47,8 @@ Envio em https://ctan.org/upload (feito pelo autor).
 
 **Administrative notes**
 
-    New bundle. source/modeltex.ins unpacks all runtime files. Sixteen packages
+    New bundle. pdftex source/modeltex.ins unpacks all runtime
+    files; modeltex.tds.zip is included. Sixteen packages
     are MIT licensed, the rest LPPL 1.3c (see LICENSE.txt). The numeral outlines
     in the modeltex-3ddice data files derive from DejaVu Sans Mono Bold; the font
     notice is in LICENSE.txt. The generated data files mtd-*.def and net-*.def
@@ -67,14 +70,14 @@ completa antes de enviar.
 
 ## O que foi verificado
 
-- `tex modeltex.ins`, em árvore limpa, gera os mesmos arquivos de execução que os `.ins` de cada pacote.
-- As 140 figuras do manual compilam com pdfLaTeX e LuaLaTeX, usando só os arquivos desempacotados.
-- TeX Live 2023. Não foi testado em TeX Live 2026 nem MiKTeX.
+- `tools/test_ctan.py`, no Windows com MiKTeX: a instalação pelo `modeltex.tds.zip` e a feita à mão com `pdftex modeltex.ins` dão os mesmos arquivos.
+- As 140 figuras do manual compilam com pdfLaTeX, com LuaLaTeX e sem `fontenc` T1, usando só os arquivos instalados.
+- A primeira versão do ZIP foi gerada no TeX Live 2023. Esta não foi testada em TeX Live.
+- No MiKTeX, o programa `tex` grava letras acentuadas como `^^c3^^a9`; por isso as instruções pedem `pdftex`.
 
 ## Não verificado ou pendente
 
 - O texto das seções do manual foi escrito por IA e não teve revisão humana.
 - Nem todo comando de cada pacote foi exercitado; os testes `*-tests.tex` não foram reexecutados nesta preparação.
 - Manuais individuais (`.dtx`) de `aris`, `base`, `multiview`, `quadrants` e `ppmn` pedem imagens ou arquivos que não estão no zip; `tables` e a referência rápida de `boardgame` falharam ao compilar. Vários outros exigem fvextra 1.8 ou posterior.
-- Defeitos notados: alguns pacotes (como `sysml`, `uml`, `kg`, `devs`, `bowtie`) falham com a codificação OT1 e exigem `fontenc` T1; `[monochrome]` deixa cor em `cloud` e `ffbd`; há sobreposições em exemplos de `usecasemap`, `ppmn`, `pipeline` e `sdmn`.
-- `packages/uml/LICENSE` diz domínio público, mas `modeltex-uml.dtx` diz LPPL 1.3c. O zip segue o `.dtx`.
+- Corrigidos em 02/01/2027: falha com a codificação OT1 (`base` 0.10.0, `bowtie`, `devs` e `digital` 0.2.0, `essence` 1.1.0), cor no modo `monochrome` de `cloud` 0.3.0 e `ffbd` 0.2.0, sobreposições nas figuras de `usecasemap`, `ppmn` e `pipeline`.

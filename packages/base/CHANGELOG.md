@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0 - 2027-01-02
+
+- Default definitions of the guillemets, so stereotypes compile without `fontenc` T1.
+
 ## 0.7.0 - 2026-12-22
 
 All additions are backwards compatible: no existing route, key or anchor changes meaning.
