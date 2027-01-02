@@ -14,6 +14,7 @@ Run from the monorepository with Python 3 and Git.
 | `build_site.py --output .build/preview/ModelTeX --preview --strict` | Build integrated HTML from the hub, package docs and manifest; use `python -m http.server 8765 --directory .build/preview`. |
 | `check_site_browser.cjs` | Chromium smoke tests on the generated preview with playwright-core. |
 | `package_release.py petri --version 0.1.0` | Export an independently versioned module source ZIP and SHA-256 provenance manifest; does not publish a tag or a CTAN release. |
+| `build_ctan.py` | Build the CTAN upload `.build/ctan/modeltex.zip` (master `.ins`, general manual); does not upload. See `ctan/SUBMISSION.md`. |
 
 Future PR checks choose affected modules and both engines. The unified Pages workflow is manual-only on main until explicitly enabled in the repository settings. The source-lock and migration scripts should not be rerun to overwrite modules after normal development starts.
 
